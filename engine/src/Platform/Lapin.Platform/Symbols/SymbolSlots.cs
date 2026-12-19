@@ -25,6 +25,9 @@ public static class SymbolSlots
     public static readonly IReadOnlyList<Slot> All =
     [
         new("sectionHead", "Section head", "section", "section"),
+        // Each end of a section with a head of its own (forum topic 565), over its Section head.
+        new(SectionHeadStart, "Section head at the start", "section", "section"),
+        new(SectionHeadEnd, "Section head at the end", "section", "section"),
         new("elevationHead", "Elevation mark", "elevation", "elevation"),
         new("levelHead", "Level marker", "storey", "level"),
         new("gridBubble", "Grid bubble", "grid", "grid"),
@@ -33,7 +36,23 @@ public static class SymbolSlots
         new("viewTitle", "View title (on sheets)", "view", "annotation"),
     ];
 
+    public const string SectionHeadStart = "sectionHeadStart", SectionHeadEnd = "sectionHeadEnd";
+
     public static bool Known(string slot) => All.Any(s => s.Id == slot);
+
+    /// <summary>
+    /// The symbol a section's head at one end draws (forum topic 565; <paramref name="end"/> a: its start, b: its end): the section's
+    /// own for that end, else its own Section head, else the project's for that end, else the project's Section head; null: Lapin's
+    /// own arrow. Nothing set for the ends: exactly as before.
+    /// </summary>
+    public static string? SectionHeadFor(IModelView m, Entity section, string end)
+    {
+        var slot = end == "a" ? SectionHeadStart : SectionHeadEnd;
+        foreach (var e in new[] { section, Spatial.Project(m) })
+            foreach (var s in new[] { slot, "sectionHead" })
+                if ((string?)e?.Attrs[Key]?[s] is { Length: > 0 } id && Symbols.DefOf(m, id) != null) return id;
+        return null;
+    }
 
     /// <summary>The symbol a slot draws for <paramref name="owner"/>: its own, else the project's; null (or one gone): Lapin's own drawing.</summary>
     public static string? SymbolFor(IModelView m, string slot, Entity? owner = null)

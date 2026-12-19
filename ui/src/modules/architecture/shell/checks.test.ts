@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checksCount, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks } from './checks';
+import { checkRoomName, checkText, checksCount, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck } from './checks';
 import type { ShellCheck, ShellRoom } from './read';
 
 const room = (id: string, name: string, fn: string | null = null): ShellRoom => ({ id, kind: 'room', function: fn, name, target: null, area: 0, storeys: {} });
@@ -44,5 +44,28 @@ describe('the checks panel (decision 3845)', () => {
     expect(needLine('living', 'facade', 'S')).toBe('living facade S');
     expect(needLine('', 'next', 'living')).toBeNull();
     expect(needLine('living', 'next', 'living')).toBeNull();
+  });
+
+  it('says the unassigned cells\' check without their ids (decision 3847)', () => {
+    const c = { need: 'cells on Ground floor', kind: 'assigned', ok: false, why: '54.0 m² unassigned on Ground floor (2.A, k1.A, k1.k2).', level: 'shell', spaces: [], storeys: ['Ground floor'] };
+    const s = shownCheck(c);
+    expect(s.unnamed).toBe(true);
+    expect(s.why).toBe('54.0 m² unassigned on Ground floor.');
+    expect(shownCheck({ ...c, kind: 'area' }).why).toBe(c.why);
+  });
+});
+
+describe('checks name the rooms by their display names', () => {
+  const programme: ShellRoom[] = [room('living', 'Living room', 'Living'), room('kitchen', 'Kitchen', 'Kitchen'), room('circulation', 'Hall', 'Circulation'), room('c2', 'Passage', 'Circulation')];
+  it('maps an id, else a function, to the name; the line keeps the engine\'s numbers', () => {
+    expect(checkText({ need: 'living ≈ 48 m²', spaces: ['living'] }, programme)).toBe('Living room ≈ 48 m²');
+    expect(checkText({ need: 'circulation ≈ 9 m²', spaces: ['circulation'] }, programme)).toBe('Hall ≈ 9 m²');
+    expect(checkText({ need: 'kitchen width 1.8', spaces: ['kitchen'] }, programme)).toBe('Kitchen width ≥ 1.80 m');
+    // No spaces on the check: the first word, found by id or function.
+    expect(checkText({ need: 'living ≈ 48 m²', spaces: [] }, programme)).toBe('Living room ≈ 48 m²');
+    expect(checkRoomName('Circulation', [room('x', 'Hall', 'Circulation'), room('y', 'Passage', 'Circulation')])).toBe('Hall / Passage');
+    expect(checkRoomName('study', programme)).toBe('Study');
+    expect(checkText({ need: 'stair', spaces: [] }, programme)).toBe('stair');
+    expect(shownCheck({ ...check('living ≈ 48 m²', 'area', true, 'target'), spaces: ['living'] }, programme).text).toBe('Living room ≈ 48 m²');
   });
 });

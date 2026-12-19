@@ -128,6 +128,22 @@ class Shell:
         """A storey back to "as below"."""
         return self._edit({"op": "reset", "storeyId": self.storey(storey)["storeyId"]})
 
+    def add_storey(self, height: float | None = None, carry: bool = True, name: str | None = None) -> dict:
+        """A storey made on top of the shell's highest (at its top; as high as it unless ``height`` is given; named ``name``,
+        else after the storey below: "First floor" over "Ground floor", "Etaj 2" over "Etaj 1", else "Level N" as the project
+        browser's *New level above* names one; a project storey already at that level is taken) and, with ``carry``,
+        that storey's plan copied up: its footprint as below, its lines with their references, its rooms as rooms of their own
+        (ids with ``_n``, the new storey's place from the shell's lowest), the stair going on up, its boundaries' roles. One undo
+        step (decision 3885). Returns ``{storeyId, name, made, from}``."""
+        args: dict[str, Any] = {"id": self.id, "carry": carry}
+        if height is not None:
+            args["height"] = height
+        if name is not None:
+            args["name"] = name
+        r = self._client().execute("architecture.shellAddStorey", args) or {}
+        self._read = None
+        return {k: r.get(k) for k in ("storeyId", "name", "made", "from")}
+
     def set(self, **values: Any) -> "Shell":
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
@@ -286,7 +302,9 @@ class Shell:
 
     def knives(self, storey: str) -> list[dict]:
         """The knives on a storey (the grid's axes first, ``auto``): ``id``, ``dir`` (``x``: a line at an x), ``at``, ``kind``
-        (axis, offset, value, free), ``label`` (``B + 1.20``), ``ref`` (as the layout's text writes it), ``from``/``to``."""
+        (axis, offset, value, free, ref: following another knife or a side), ``label`` (``B + 1.20``, ``k1 + 1.50``), ``ref`` (as
+        the layout's text writes it), ``parent`` (what it is placed from: ``ax.B``, ``k1``, ``face:N``), ``parentAt``, ``locked``
+        (kept by the padlock), ``from``/``to``."""
         return list(self.storey(storey).get("knives") or [])
 
     def cells(self, storey: str) -> list[dict]:
@@ -297,18 +315,21 @@ class Shell:
     def knife(self, dir: str, at: float | None = None, axis: str | None = None, offset: float | None = None,
               value: str | None = None, storey: str | None = None, storeys: list[str] | None = None,
               to: str | None = None, from_: str | None = None, id: str | None = None,
-              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None, exact: bool = False) -> "Shell":
+              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None, exact: bool = False,
+              ref: str | None = None) -> "Shell":
         """A knife: across ``dir`` (``"x"``: a line at an x, running north–south; ``"y"``: at a y). On an ``axis`` (and an
         ``offset`` from it), at a notebook ``value`` (from the axis, or from 0), else free ``at`` (on the 10 cm module).
         On one ``storey`` (its name), the ``storeys`` named, else every storey. ``from_``/``to``: the knives it stops at (a T).
         ``dir="d"`` with ``a`` and ``b``: a diagonal knife through two points (its storey is then cut into polygons).
-        ``exact=True``: a free knife kept where it is put, to the millimetre, not on the 10 cm module."""
+        ``exact=True``: a free knife kept where it is put, to the millimetre, not on the 10 cm module.
+        ``ref``: placed ``offset`` m from another knife (``ref="k1"``) or a side of the body (``ref="face:N"``: each storey's own
+        north face; ``ref="side:l0s2"``: that side), so it follows it when it moves; a loop is refused (decision 3848)."""
         op: dict[str, Any] = {"op": "knife", "dir": dir}
         if exact:
             op["exact"] = True
         if a is not None and b is not None:
             op["a"], op["b"] = list(a), list(b)
-        for k, v in (("at", at), ("axis", axis), ("offset", offset), ("value", value), ("to", to), ("from", from_), ("id", id)):
+        for k, v in (("at", at), ("axis", axis), ("offset", offset), ("value", value), ("to", to), ("from", from_), ("id", id), ("ref", ref)):
             if v is not None:
                 op[k] = v
         if storeys is not None:
@@ -332,12 +353,54 @@ class Shell:
         return self._edit(op)
 
     def set_knife(self, knife: str, **fields: Any) -> "Shell":
-        """A knife's reference or extent set (``axis``, ``offset``, ``value``, ``at``, ``to``, ``from``; None takes one away;
+        """A knife's reference or extent set (``axis``, ``offset``, ``value``, ``at``, ``ref``, ``to``, ``from``; None takes one away;
         ``every=True`` for every storey)."""
         return self._edit({"op": "setKnife", "id": knife, **{("from" if k == "from_" else k): v for k, v in fields.items()}})
 
     def delete_knife(self, knife: str) -> "Shell":
+        """A knife deleted; the knives that followed it keep their place, measured from what it followed."""
         return self._edit({"op": "deleteKnife", "id": knife})
+
+    # ─── Temporary dimensions and the padlock (decision 3848) ───────────
+
+    def _line(self, line: str) -> dict[str, Any]:
+        """A knife's id, or a side of the body (``l0s2``, or ``side:l0s2``), as the dimension ops name it."""
+        if line.startswith("side:"):
+            return {"side": line[5:]}
+        if line.startswith("l") and "s" in line[1:] and line[1:].replace("s", "").isdigit():
+            return {"side": line}
+        return {"id": line}
+
+    def dims(self, line: str, storey: str) -> list[dict]:
+        """A line's temporary dimensions on a storey, as edit mode shows them: to the nearest axis, knife or side on each side,
+        its own reference among them. ``[{to, kind, name, side, at, value, parent, locked}]``; ``line`` a knife's id or a side's
+        (``l0s2``)."""
+        args = {"id": self.id, "storeyId": self.storey(storey)["storeyId"], **{("knife" if k == "id" else k): v for k, v in self._line(line).items()}}
+        return list((self._client().query("architecture.shellDims", args) or {}).get("dims") or [])
+
+    def set_dim(self, line: str, to: str, value: float, storey: str | None = None) -> "Shell":
+        """Typing into a temporary dimension: the knife (or the side, pushed) moved so that it is ``value`` m from ``to`` (an
+        axis ``ax.B``, a knife, ``side:l0s2``, ``face:N``), exactly; a knife keeps its reference, its offset changed."""
+        op: dict[str, Any] = {"op": "setDim", **self._line(line), "to": to, "value": value}
+        if storey is not None:
+            op["storeyId"] = self.storey(storey)["storeyId"]
+        return self._edit(op)
+
+    def lock(self, knife: str, to: str, storey: str | None = None) -> "Shell":
+        """The padlock: the dimension to ``to`` (an axis ``ax.B``, a knife, ``side:l0s2``, ``face:N``) made the knife's reference,
+        at the distance it is, for good ("1.50 from the hall's line", "0.90 from the north face"); Adjust holds it."""
+        op: dict[str, Any] = {"op": "lock", "id": knife, "to": to}
+        if storey is not None:
+            op["storeyId"] = self.storey(storey)["storeyId"]
+        return self._edit(op)
+
+    def unlock(self, knife: str, storey: str | None = None) -> "Shell":
+        """The padlock opened: a knife on an axis keeps it (Adjust may move it again); one following a knife or a side is free
+        where it stands."""
+        op: dict[str, Any] = {"op": "unlock", "id": knife}
+        if storey is not None:
+            op["storeyId"] = self.storey(storey)["storeyId"]
+        return self._edit(op)
 
     def axes(self, on: bool = True) -> "Shell":
         """Whether the grid's axes cut every storey (they do unless turned off)."""

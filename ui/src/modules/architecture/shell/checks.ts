@@ -79,6 +79,36 @@ export function needRows(lines: readonly string[], checks: readonly ShellCheck[]
 /** The checks that are not need lines: targets, the stair, the brief, and Lapin's indicative minimums only when missed. */
 export const otherChecks = (checks: readonly ShellCheck[]): ShellCheck[] => checks.filter((c) => c.level !== 'need' && (c.level !== 'indicative' || !c.ok));
 
+/**
+ * A check as the panel says it (decision 3847): the engine's check of the cells no room is given names them by id (`2.A, k1.k2`);
+ * the panel leaves the ids out (they stay in notebooks and under Advanced) and says the storey's areas not named yet.
+ */
+export function shownCheck(c: ShellCheck, programme: readonly ShellRoom[] = []): ShellCheck & { unnamed: boolean; text: string } {
+  if (c.kind !== 'assigned') return { ...c, unnamed: false, text: checkText(c, programme) };
+  return { ...c, unnamed: true, text: c.need, why: c.why.replace(/\s*\([^()]*\)(?=\.?\s*$)/, '') };
+}
+
+/**
+ * The room a check's id names, as the user knows it: the programme entry's display name; else the room(s) of that function
+ * (`circulation`, `kitchen`), joined; else the word itself, capitalised.
+ */
+export function checkRoomName(id: string, programme: readonly ShellRoom[]): string {
+  const byId = programme.find((p) => p.id === id);
+  if (byId) return byId.name || byId.id;
+  const same = programme.filter((p) => (p.function ?? '').toLowerCase() === id.toLowerCase());
+  if (same.length) return same.map((p) => p.name || p.id).join(' / ');
+  return id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+/** A check's line with the room named by its display name: "Living room ≈ 48 m²", "Kitchen width ≥ 1.80 m". Other lines as the engine says them. */
+export function checkText(c: Pick<ShellCheck, 'need' | 'spaces'>, programme: readonly ShellRoom[]): string {
+  const s = c.need.trim();
+  let m: RegExpMatchArray | null;
+  if ((m = s.match(/^([\w.-]+)\s+width\s+([\d.]+)$/i))) return t('{name} width ≥ {w} m').replace('{name}', checkRoomName(c.spaces[0] ?? m[1]!, programme)).replace('{w}', Number(m[2]).toFixed(2));
+  if ((m = s.match(/^([\w.-]+)\s+(≈\s*.+)$/))) return `${checkRoomName(c.spaces[0] ?? m[1]!, programme)} ${m[2]}`;
+  return s;
+}
+
 /** How many of the checks shown are met and how many are not. */
 export function checksCount(checks: readonly ShellCheck[]): { ok: number; bad: number } {
   const shown = checks.filter((c) => c.level !== 'indicative' || !c.ok);

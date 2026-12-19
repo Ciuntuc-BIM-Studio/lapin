@@ -58,7 +58,17 @@ export function infillArgs(ids: readonly string[], pattern: string | null): Reco
   return { ids: [...ids], infill: pattern ? { pattern } : null };
 }
 
-/** Where a grip of the pattern's origin stands: the origin, else the outline's first point (the view's origin is far away). */
+/** The middle of points' bounds. */
+function middleOf(pts: readonly Vec2[]): Vec2 | null {
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+}
+
+/**
+ * Where a grip of the pattern's origin stands: the origin, else the middle of the outline's bounds (the view's origin is far
+ * away). Not its first corner (GitHub issue #241): the corner's own grip stood there and took every drag.
+ */
 export function originGripAt(node: NodeDto): Vec2 | null {
   const held = hatchOf(node);
   if (!held) return null;
@@ -66,11 +76,12 @@ export function originGripAt(node: NodeDto): Vec2 | null {
   if (own) return own;
   if (held.field === 'hatch') {
     const loops = Array.isArray(held.spec.loops) ? (held.spec.loops as unknown[][]) : [];
-    return loops.length && Array.isArray(loops[0]) && loops[0].length ? ptStrict(loops[0][0]) : null;
+    const first = loops.length && Array.isArray(loops[0]) ? loops[0].map((p) => ptStrict(p)).filter((p): p is Vec2 => !!p) : [];
+    return middleOf(first);
   }
   const s = node.props.shape ? fromJson(node.props.shape as Record<string, unknown>) : null;
   if (!s) return null;
-  if (s.type === 'polyline' || s.type === 'spline') return s.pts[0] ?? null;
+  if (s.type === 'polyline' || s.type === 'spline') return middleOf(s.pts);
   if (s.type === 'circle' || s.type === 'ellipse') return s.c;
   return null;
 }

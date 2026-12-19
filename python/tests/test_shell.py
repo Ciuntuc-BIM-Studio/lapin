@@ -187,6 +187,39 @@ class ShellTests(unittest.TestCase):
         body.knife("d", a=(0, 0), b=(12, 9), storey="P")
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "d", "a": [0, 0], "b": [12, 9], "storeyId": "p"})
 
+    def test_references_dimensions_and_the_padlock_go_to_the_engine(self):
+        # Decision 3848: a knife 1.50 from another, 0.90 inside the north face; a value typed; the padlock locked and opened.
+        fake = _Fake()
+        body = Shells(lambda: fake).get("s1")
+        body.knife("x", ref="k1", offset=1.5)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "x", "offset": 1.5, "ref": "k1", "every": True})
+        body.knife("y", ref="face:N", offset=-0.9, storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "y", "offset": -0.9, "ref": "face:N", "storeyId": "p"})
+        body.set_dim("k3", to="k1", value=1.6, storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "setDim", "id": "k3", "to": "k1", "value": 1.6, "storeyId": "p"})
+        body.set_dim("l0s1", to="ax.B", value=7.0, storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "setDim", "side": "l0s1", "to": "ax.B", "value": 7.0, "storeyId": "p"})
+        body.lock("k3", to="k1", storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "lock", "id": "k3", "to": "k1", "storeyId": "p"})
+        body.unlock("k3")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "unlock", "id": "k3"})
+        body.set_knife("k3", ref="k2")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "setKnife", "id": "k3", "ref": "k2"})
+        body.dims("k3", "P")
+        self.assertEqual(fake.asked[-1], ("query", "architecture.shellDims", {"id": "s1", "storeyId": "p", "knife": "k3"}))
+        body.dims("side:l0s0", "E")
+        self.assertEqual(fake.asked[-1], ("query", "architecture.shellDims", {"id": "s1", "storeyId": "e", "side": "l0s0"}))
+
+    def test_add_storey_goes_to_the_engine_as_one_command(self):
+        fake = _Fake()
+        body = Shell("s1", lambda: fake)
+        body.add_storey()
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": True}))
+        body.add_storey(height=2.8, carry=False)
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": False, "height": 2.8}))
+        body.add_storey(name="Mansarda")
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": True, "name": "Mansarda"}))
+
     def test_rooms_go_to_the_engine(self):
         # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.
         fake = _Fake()
@@ -299,6 +332,77 @@ class LiveShellTests(unittest.TestCase):
         r = lapinbim.layout.build(layout)
         self.assertTrue(r.get("built") or r.get("upToDate"))
         self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
+
+    def test_a_storey_added_above_copies_the_ground_floor_and_the_stair_goes_up(self):
+        # Decision 3885: a shell on the ground floor only, a hall with rooms on both sides and a stair open to it; a storey added
+        # above copies them, the stair goes from the ground floor to it, and the ground floor keeps its elements.
+        first = lapinbim.shell.create("Probe", rectangle=(0, 0, 12, 9))
+        extra = [s["storeyId"] for s in first.storeys[1:]]
+        if extra:
+            self.lapin.execute("element.delete", {"ids": extra})
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        g = body.storeys[0]["name"]
+        self.assertEqual(len(body.storeys), 1)
+        body.knife("y", at=3.7, storey=g)
+        body.knife("y", ref="k1", offset=1.5, storey=g)
+        body.knife("x", at=8, storey=g)
+        body.room("hall", "Circulation", 18).room("living", "Living", 40).room("bed", "Bedroom", 25)
+        body.room("stair", kind="stair")
+
+        def cell(storey, x, y):
+            return next(c["id"] for c in body.cells(storey) if any(r[0] < x < r[2] and r[1] < y < r[3] for r in c["rects"]))
+
+        body.assign(g, [cell(g, 4, 4.5), cell(g, 10, 4.5)], "hall").assign(g, [cell(g, 4, 1), cell(g, 10, 1)], "living")
+        body.assign(g, cell(g, 4, 7), "bed").assign(g, cell(g, 10, 7), "stair")
+        body.edge(g, "stair", "hall", "open")
+        self.assertTrue(body.build()["built"])
+        ground = self.made()
+        up = body.add_storey()
+        self.assertTrue(up["made"])
+        names = [s["name"] for s in body.storeys]
+        self.assertEqual(names, [g, up["name"]])
+        spaces = {c["space"] for c in body.cells(up["name"])}
+        self.assertEqual(spaces, {"hall_2", "living_2", "bed_2", "stair"})
+        r = body.build()
+        self.assertTrue(r["built"])
+        self.assertTrue(ground <= self.made())
+        stair = r["stairs"][0]
+        self.assertEqual(stair["space"], "stair")
+        self.assertEqual(stair["arrival"], "ahead")
+
+    def test_a_knife_follows_its_reference_and_the_padlock_keeps_it(self):
+        # Decision 3848: a knife 1.50 from the hall's line follows it; one 0.90 inside the north face follows each storey's own
+        # face; a loop is refused naming it; a typed value moves exactly; the parent deleted leaves the child measured again.
+        self.lapin.execute("storey.create", {"name": "Top floor", "height": 3})
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        names = [s["name"] for s in body.storeys]
+        body.knife("x", at=2.0, id="hall").knife("x", ref="hall", offset=1.5, id="bath")
+        at = {k["id"]: k for k in body.knives(names[0])}
+        self.assertAlmostEqual(at["bath"]["at"], 3.5, places=6)
+        self.assertEqual(at["bath"]["parent"], "hall")
+        self.assertTrue(at["bath"]["locked"])
+        body.move_knife("hall", 2.3)
+        self.assertAlmostEqual({k["id"]: k for k in body.knives(names[0])}["bath"]["at"], 3.8, places=6)
+        with self.assertRaises(Exception) as e:
+            body.set_knife("hall", ref="bath")
+        self.assertIn("hall → bath → hall", str(e.exception))
+        body.knife("y", ref="face:N", offset=-0.9, id="north")
+        north = next(s for s in body.segments(names[-1]) if s["facing"] == "N")["id"]
+        body.push(names[-1], north, -1.0)
+        self.assertAlmostEqual({k["id"]: k for k in body.knives(names[0])}["north"]["at"], 8.1, places=6)
+        self.assertAlmostEqual({k["id"]: k for k in body.knives(names[-1])}["north"]["at"], 7.1, places=6)
+        dims = body.dims("bath", names[0])
+        self.assertTrue(any(d["to"] == "hall" and d["parent"] and d["locked"] for d in dims))
+        body.set_dim("bath", to="hall", value=1.37, storey=names[0])
+        self.assertAlmostEqual({k["id"]: k for k in body.knives(names[0])}["bath"]["at"], 3.67, places=6)
+        body.unlock("bath", storey=names[0])
+        self.assertEqual({k["id"]: k for k in body.knives(names[0])}["bath"]["kind"], "free")
+        body.lock("bath", to="hall", storey=names[0])
+        body.delete_knife("hall")
+        bath = {k["id"]: k for k in body.knives(names[0])}["bath"]
+        self.assertAlmostEqual(bath["at"], 3.67, places=6)
+        self.assertEqual(bath["kind"], "free")
+        self.assertTrue(body.build()["built"])
 
     def test_the_built_house_is_edited_through_the_shell_only(self):
         # Decision 3841: a wall the shell built cannot be moved by hand; moved() answers nothing moved (it stays for older projects).

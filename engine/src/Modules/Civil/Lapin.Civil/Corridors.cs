@@ -393,8 +393,9 @@ public static class Corridors
     /// whose ring changes its count at a station is built from the next ring on.
     /// </summary>
     public static Dictionary<string, List<Solid>> Sweep(Chain c, IReadOnlyList<(double From, double To)> runs, Func<double, int, IReadOnlyList<SectionPart>> sectionAt, double step,
-        Func<double, double, List<double>>? stationsBetween = null)
+        Func<double, double, List<double>>? stationsBetween = null, bool continuous = false)
     {
+        if (continuous) return SweepOn(c, runs, sectionAt, step, stationsBetween);
         var o = new Dictionary<string, List<Solid>>();
         if (c.Segments == 0) return o;
         foreach (var (from, to) in runs)
@@ -427,6 +428,56 @@ public static class Corridors
                         }
                     }
                 }
+            }
+        return o;
+    }
+
+    /// <summary>
+    /// <see cref="Sweep"/> with each part one solid through every station it goes on through (<see cref="SiteGeometry.LoftMany"/>),
+    /// from where it starts or changes shape to where it ends or changes again, within a segment of the chain: no cap and no ring
+    /// of edges at every station (a track's rails and ballast, decision 3884: read as lines every few metres in 3D, and
+    /// as faces inside the solid), the same surfaces and volume.
+    /// </summary>
+    static Dictionary<string, List<Solid>> SweepOn(Chain c, IReadOnlyList<(double From, double To)> runs, Func<double, int, IReadOnlyList<SectionPart>> sectionAt, double step,
+        Func<double, double, List<double>>? stationsBetween)
+    {
+        var o = new Dictionary<string, List<Solid>>();
+        if (c.Segments == 0) return o;
+        void Flush(string key, List<IReadOnlyList<Vec3>> rings)
+        {
+            if (rings.Count >= 2 && SiteGeometry.LoftMany(rings, key) is { } solid)
+            {
+                if (!o.TryGetValue(key, out var list)) o[key] = list = [];
+                list.Add(solid);
+            }
+        }
+        foreach (var (from, to) in runs)
+            for (var seg = 0; seg < c.Segments; seg++)
+            {
+                var (a, b) = (Math.Max(from, c.StationOf(seg)), Math.Min(to, c.StationOf(seg + 1)));
+                if (b - a < 1e-6) continue;
+                var stations = stationsBetween?.Invoke(a, b) ?? c.StationsBetween(a, b, step);
+                if (stations.Count < 2) continue;
+                // Each part by its kind and rank (a road's right kerb goes on to the right kerb: report #136), its rings so far.
+                var open = new Dictionary<(string Key, int Nth), List<IReadOnlyList<Vec3>>>();
+                foreach (var s in stations)
+                {
+                    var (p, u) = (c.PointAt(s), c.Across(s, seg));
+                    var seen = new Dictionary<string, int>();
+                    var here = new HashSet<(string, int)>();
+                    foreach (var part in sectionAt(s, seg))
+                    {
+                        var nth = seen[part.Key] = seen.GetValueOrDefault(part.Key, -1) + 1;
+                        var id = (part.Key, nth);
+                        here.Add(id);
+                        var ring = part.Polygon.Select(x => (p + u * x.X).At(x.Y)).ToList();
+                        if (open.TryGetValue(id, out var rings) && rings[^1].Count != ring.Count) { Flush(part.Key, rings); rings = null; }
+                        if (rings == null) open[id] = rings = [];
+                        rings.Add(ring);
+                    }
+                    foreach (var gone in open.Keys.Where(k => !here.Contains(k)).ToList()) { Flush(gone.Key, open[gone]); open.Remove(gone); }
+                }
+                foreach (var (id, rings) in open) Flush(id.Key, rings);
             }
         return o;
     }
@@ -511,13 +562,15 @@ public static class Corridors
 
     /// <summary>
     /// The top of a corridor laid along it (site grading, GitHub #82): its left and right edges, and its top's lines between them
-    /// (the carriageway's edges and crown, a kerb's top), each a line in space at a station every <paramref name="step"/> m and at its
+    /// (the carriageway's edges and crown, a kerb's top; a kind's own ground line, <see cref="ICorridorKind.GroundLine"/>: a
+    /// track's subgrade), each a line in space at a station every <paramref name="step"/> m and at its
     /// corners; null when its sections differ in shape along it (the lines would not run on).
     /// </summary>
     public static List<List<Vec3>>? TopLines(IModelView m, Entity e, double step = 2.0)
     {
         var c = ChainOf(e);
         if (c.Segments == 0) return null;
+        var kind = CorridorKinds.Of(e);
         List<List<Vec3>>? lines = null;
         double? last = null;
         for (var seg = 0; seg < c.Segments; seg++)
@@ -525,8 +578,10 @@ public static class Corridors
             {
                 if (last is { } l && Math.Abs(s - l) < 1e-6) continue;
                 last = s;
-                var (parts, left, right) = Section(m, e, s);
-                var profile = TopProfile(parts, left, right);
+                // A kind laid in the ground by a line of its own (a track by its subgrade), else its section's top (a road's).
+                List<Vec2> profile;
+                if (kind?.GroundLine(m, e, c, s) is { } own) profile = [.. own];
+                else { var (parts, left, right) = Section(m, e, s); profile = TopProfile(parts, left, right); }
                 if (profile.Count < 2) return null;
                 lines ??= [.. profile.Select(_ => new List<Vec3>())];
                 if (lines.Count != profile.Count) return null;

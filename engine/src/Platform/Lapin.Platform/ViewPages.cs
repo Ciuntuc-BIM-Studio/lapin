@@ -50,5 +50,5 @@ public static class ViewPages
     }
 
     /// <summary>The views as one PDF, a page each.</summary>
-    public static byte[] Pdf(IQueryContext q, IEnumerable<Entity> views) => PdfWriter.Write(views.Select(v => Page(q, v)).ToList(), Sheets.ImageOf(q));
+    public static byte[] Pdf(IQueryContext q, IEnumerable<Entity> views) => PdfWriter.Write(views.Select(v => Page(q, v)).ToList(), Sheets.ImageOf(q), svg: Sheets.SvgOf(q));
 }

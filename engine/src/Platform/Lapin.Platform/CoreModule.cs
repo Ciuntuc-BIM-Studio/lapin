@@ -81,6 +81,7 @@ public sealed class CoreModule : ILapinModule
         MarkRules.Register(r);
         // The R and U-value of layered walls, floors and roofs, worked out from their layers (issue #67, decision 717).
         Thermal.Register(r);
+        Condensation.Register(r);
         r.Service<IIfcElementSets>(new ThermalIfcSets());
         Images.Register(r);
         ProjectFonts.Register(r);
@@ -110,6 +111,8 @@ public sealed class CoreModule : ILapinModule
         r.Service<IProjectUpgrade>(new DraftLayers.ListUpgrade());
         // A site plan's north arrow and scale bar as annotations of its own (decision 722, issue #111).
         r.Service<IProjectUpgrade>(new SitePlans.KeysUpgrade());
+        // A value in a standard set's property IFC 4 does not define (Pset_RoofCommon's areas, Pset_ChimneyCommon's AcousticRating) moves to Lapin_Parameters.
+        r.Service<IProjectUpgrade>(new PsetNotIfc4Upgrade());
         // References move, turn, mirror, copy and rise like any element (decision 448).
         var references = new ReferencePlacement();
         r.Service<IElementPlacement>(references);
@@ -150,6 +153,7 @@ public sealed class CoreModule : ILapinModule
         Attachments.Register(r);
         OutlineSplits.Register(r);
         HatchOrigins.Register(r);
+        TextureMaps.Register(r);
         StructuralUsage.Register(r);
         Components.Register(r);
         // The wholes an element is a part of, for drill-down picking.
@@ -179,6 +183,7 @@ public sealed class CoreModule : ILapinModule
         CutOrder.Register(r);
         StoreyMove.Register(r);
         StoreyCopy.Register(r);
+        Clips.Register(r);
         Links.Register(r);
         // Send to renderer (docs/plan-render-bridge.md R2): the render links, the files Twinmotion and D5 reload.
         RenderLinks.Register(r);
@@ -324,7 +329,8 @@ public sealed class CoreModule : ILapinModule
                 var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
                 // A shared definition of that name gives its set and kind when the command gives none (docs/plan-user-extensibility.md §7.3).
                 var shared = a["pset"] == null && a["kind"] == null ? ParamDefs.Find(ctx.Model, name) : null;
-                var (pset, standardKind) = StandardPsets.Check(e.Class, (string?)a["pset"] ?? shared?.Pset, name);
+                // The class it is written as in IFC (an MEP box written as an outlet takes Pset_OutletTypeCommon, IfcReclass).
+                var (pset, standardKind) = StandardPsets.Check(IfcReclass.ClassFor(ctx.Services, ctx.Model, e), (string?)a["pset"] ?? shared?.Pset, name);
                 var list = e.Attrs["params"] is JsonArray old ? (JsonArray)old.DeepClone() : new JsonArray();
                 var existing = list.OfType<JsonObject>().FirstOrDefault(p => Params.Same(p, pset, name));
                 // A formula instead of a value (docs/plan-user-extensibility.md §5.3): worked out on every ask, never stored.
@@ -384,6 +390,86 @@ public sealed class CoreModule : ILapinModule
             }
             return null;
         });
+
+        // A parameter renamed in its set (forum topic 451, Mike's point 1): {ids, pset?, name, to}; a standard set's property only to
+        // another of that set's names (its kind then that one's). Its value, formula and choices stay.
+        r.Command("element.renameParam", "Rename parameter", (ctx, a) =>
+        {
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("Which parameter?");
+            var to = ((string?)a["to"])?.Trim() is { Length: > 0 } t ? t : throw new CommandException("A parameter needs a name.");
+            var pset = (string?)a["pset"] is { Length: > 0 } ps && ps != StandardPsets.Own ? ps : null;
+            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.renameParam", Args.Ids(a), a)));
+            if (ids.Count == 0) throw new CommandException("Which element?");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
+                if (e.Attrs["params"] is not JsonArray old || old.OfType<JsonObject>().FirstOrDefault(p => Params.Same(p, pset, name)) is not { } had) continue;
+                var (_, standardKind) = StandardPsets.Check(IfcReclass.ClassFor(ctx.Services, ctx.Model, e), pset, to);
+                if (!string.Equals(name, to, StringComparison.OrdinalIgnoreCase) && old.OfType<JsonObject>().Any(p => Params.Same(p, pset, to)))
+                    throw new CommandException($"{pset ?? StandardPsets.Own} already has „{to}”.");
+                var list = (JsonArray)old.DeepClone();
+                var entry = list.OfType<JsonObject>().First(p => Params.Same(p, pset, name));
+                entry["name"] = to;
+                if (standardKind != null && standardKind != (string?)entry["kind"])
+                {
+                    entry["kind"] = standardKind;
+                    entry.Remove("options");
+                    if (entry[ParamFormulas.Key] == null) entry["value"] = Params.Check(standardKind, ConvertedValue(entry["value"], standardKind), null);
+                }
+                var attrs = e.CloneAttrs();
+                attrs["params"] = list;
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+        // A property set renamed, or its parameters moved into another set (forum topic 451, Mike's point 1): {ids, pset, to}; „Lapin_Parameters”
+        // or empty for the user's own set. Into a standard set only when each of its parameters is one of that set's for the element's class.
+        r.Command("element.renamePset", "Rename property set", (ctx, a) =>
+        {
+            var pset = (string?)a["pset"] is { Length: > 0 } ps && ps != StandardPsets.Own ? ps : null;
+            var toGiven = ((string?)a["to"])?.Trim();
+            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.renamePset", Args.Ids(a), a)));
+            if (ids.Count == 0) throw new CommandException("Which element?");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
+                if (e.Attrs["params"] is not JsonArray old) continue;
+                var cls = IfcReclass.ClassFor(ctx.Services, ctx.Model, e);
+                var list = (JsonArray)old.DeepClone();
+                var moving = list.OfType<JsonObject>().Where(p => string.Equals(Params.SetOf(p), pset, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (moving.Count == 0) continue;
+                string? to = null;
+                foreach (var p in moving)
+                {
+                    var (set, standardKind) = StandardPsets.Check(cls, toGiven, (string)p["name"]!);
+                    to = set;
+                    if (list.OfType<JsonObject>().Any(x => !moving.Contains(x) && Params.Same(x, set, (string)p["name"]!)))
+                        throw new CommandException($"{set ?? StandardPsets.Own} already has „{(string)p["name"]!}”.");
+                    if (set == null) p.Remove("pset"); else p["pset"] = set;
+                    if (standardKind != null && standardKind != (string?)p["kind"])
+                    {
+                        p["kind"] = standardKind;
+                        p.Remove("options");
+                        if (p[ParamFormulas.Key] == null) p["value"] = Params.Check(standardKind, ConvertedValue(p["value"], standardKind), null);
+                    }
+                }
+                if (string.Equals(to, pset, StringComparison.Ordinal)) continue;
+                var attrs = e.CloneAttrs();
+                attrs["params"] = list;
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+        // A value carried into a standard property's kind: a number stays one (a length, a count), yes/no from "true"/"yes", text as text; else none.
+        static JsonNode? ConvertedValue(JsonNode? v, string kind)
+        {
+            if (v == null) return null;
+            if (kind == "text") return JsonValue.Create(v is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : v.ToJsonString());
+            if (kind == "bool") return v is JsonValue b && b.TryGetValue<bool>(out var x) ? JsonValue.Create(x) : JsonValue.Create(((string?)(v as JsonValue)?.ToString())?.Trim().ToLowerInvariant() is "true" or "yes" or "1");
+            return Json.Number(v) is { } d && double.IsFinite(d) && (kind is not ("length" or "area") || d >= 0) ? JsonValue.Create(d) : null;
+        }
+
+        IfcReclass.Register(r);
 
         // A closed outline with every edge offset (ArcOutline.Offset, Archicad's "Offset all edges"): {points, arcs?, ellipses?, distance (m, outward
         // positive)} → {points, arcs (none when straight), from (each new edge's old one)}, or {problem} when it cannot be; nothing changes
@@ -1154,8 +1240,28 @@ public static class Materials
     /// <summary>The colour a material without one of its own is drawn in (a light grey), and an element without a material.</summary>
     public const string Placeholder = "#c9ced6";
 
+    /// <summary>
+    /// A material's colour in the project: its own; else, when it has an image of its own (<c>textureImage</c>), the image's
+    /// average colour (GitHub issue #236: a photo-textured material printed grey on sheets); else as <see cref="ColorOf(Entity)"/>.
+    /// The one resolver of what fills a material's faces on drawings, sheets and in the 3D's flat colours; worked out on every read.
+    /// </summary>
     public static string ColorOf(IModelView m, string? materialId) =>
-        materialId != null && m.Get(materialId) is { } mat ? ColorOf(mat) : Placeholder;
+        materialId != null && m.Get(materialId) is { } mat ? (HasOwnColour(mat) ? mat.Str("color")! : TextureColourOf(m, mat) ?? ColorOf(mat)) : Placeholder;
+
+    /// <summary>Whether a material has a colour of its own: one set, other than the grey placeholder.</summary>
+    public static bool HasOwnColour(Entity mat) =>
+        mat.Str("color") is { } own && !string.Equals(own, Placeholder, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The average colour of a material's own image (<see cref="Images.AverageOf"/>), or null: no image, or none worked out yet.</summary>
+    public static string? TextureColourOf(IModelView m, Entity mat) =>
+        mat.Class == IfcClass.Material && Images.Of(m, mat) is { } image ? Images.AverageOf(image) : null;
+
+    /// <summary>
+    /// The colour a material's drawn fill (<c>fill: "material"</c>) takes from its image when it has none of its own, for
+    /// <see cref="Lapin.Drawing.MaterialGraphics.Resolve"/>; null when its own colour (or its lack of one) stands as before.
+    /// </summary>
+    public static string? FillTextureColour(IModelView m, Entity? mat) =>
+        mat != null && !HasOwnColour(mat) ? TextureColourOf(m, mat) : null;
 
     /// <summary>
     /// A material's colour: its own; else the one its name gives (<see cref="DefaultColor"/>); else, while it has none but the plain

@@ -11,7 +11,9 @@ import { execute, query, useSession } from '../../../engine/session';
 import { t } from '../../../i18n';
 
 /** A style; `builtIn`: one Lapin ships (Modern, decision 3812), saved as a project's copy of the same name that then wins over it. */
-export interface LayoutStyle { id: string; name: string; rules: Record<string, unknown>; builtIn?: boolean }
+export interface LayoutStyle { id: string; name: string; rules: Record<string, unknown>; builtIn?: boolean;
+  /** The colour its windows' frames build (decision 3849: its card's field). */
+  frame?: string }
 
 /** A style's rules as typed: a JSON object, or why it is not one. */
 export function parseRules(text: string): { rules: Record<string, unknown> } | { error: string } {

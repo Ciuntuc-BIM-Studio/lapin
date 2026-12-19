@@ -15,7 +15,8 @@ export function headSlot(kind: unknown): string | null {
 export function automaticMark(kind: unknown, slots: SlotInfo[], mark: ViewMarkInfo | null): string | null {
   if (!mark) return null;
   const slot = headSlot(kind);
-  const symbol = slot ? slots.find((s) => s.id === slot) : undefined;
-  if (slot && !(symbol?.own || symbol?.project)) return mark.name;
+  // A section's heads may each have their own (forum topic 565): any symbol on a head writes the number.
+  const wanted = slot === 'sectionHead' ? ['sectionHead', 'sectionHeadStart', 'sectionHeadEnd'] : slot ? [slot] : [];
+  if (slot && !slots.some((s) => wanted.includes(s.id) && (s.own || s.project))) return mark.name;
   return mark.number || null;
 }

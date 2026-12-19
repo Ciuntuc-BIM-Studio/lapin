@@ -116,4 +116,32 @@ describe('the shell\'s live preview (decision 3843)', () => {
     await p.done(null);
     expect(f.calls).toEqual(['begin', 'apply 1', 'commit']);
   });
+
+  it('holds the step open before any build for a command of its own, and restarts it from the model as it was (decision 3885)', async () => {
+    const f = fake();
+    const p = createPreview(f.deps);
+    expect(await p.hold()).toBe(true);
+    expect(f.calls).toEqual(['begin']);
+    expect(p.open).toBe(true);
+    // Held again: the same step, not a second one.
+    expect(await p.hold()).toBe(true);
+    p.schedule({ at: 1 });
+    await f.flush();
+    expect(f.calls).toEqual(['begin', 'apply 1']);
+    // Restarted: taken back, closed; the next build opens a new step and builds even the draft built before.
+    await p.restart();
+    expect(p.open).toBe(false);
+    p.schedule({ at: 1 });
+    await f.flush();
+    expect(f.calls).toEqual(['begin', 'apply 1', 'rollback', 'begin', 'apply 1']);
+    await p.cancel();
+    expect(f.calls.at(-1)).toBe('rollback');
+  });
+
+  it('says blocked when the step cannot be held', async () => {
+    const f = fake({ refuse: true });
+    const p = createPreview(f.deps);
+    expect(await p.hold()).toBe(false);
+    expect(f.statuses).toContain('blocked');
+  });
 });

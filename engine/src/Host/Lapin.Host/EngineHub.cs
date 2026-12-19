@@ -48,7 +48,7 @@ public sealed class EngineHub
             try
             {
                 var spec = ScriptOutputs.Parse(outputs);
-                return ScriptOutputs.Edited(_session.Model, spec.Source, spec.Cells.Where(c => !c.Append).Select(c => c.Id));
+                return ScriptOutputs.Edited(_session.Model, spec.Source, spec.Cells.Where(c => !c.Append).Select(c => c.Id), _session.Catalog);
             }
             finally { _gate.Release(); }
         };

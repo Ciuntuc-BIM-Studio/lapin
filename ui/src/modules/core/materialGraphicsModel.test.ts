@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { useLang } from '../../i18n';
 import { splitAlpha, withOpacity } from '../../viewport/drawing';
 import {
-  copyArgs, draftGraphics, localNumber, fieldPatch, groupPatch, inheritedText, isSet, parseNumber, parseOpacity, parseWeight, previewArgs, sameGraphics, swatchFill, swatchInk, updateArgs,
+  copyArgs, draftGraphics, lineTypeChoices, lineTypePicked, localNumber, fieldPatch, groupPatch, inheritedText, isSet, parseNumber, parseOpacity, parseWeight, previewArgs, sameGraphics, swatchFill, swatchInk, updateArgs,
   type MaterialRow, type ResolvedGraphics,
 } from './materialGraphicsModel';
 
@@ -132,5 +132,20 @@ describe('a number as shown', () => {
       expect(localNumber(0.35)).toBe('0.35');
       expect(localNumber(1000)).toBe('1000');
     } finally { useLang.setState({ lang: was }); }
+  });
+});
+
+describe('a line type picked (GitHub issue #243)', () => {
+  it('goes back to the default when "default" is picked, and offers continuous to set a solid line over a dashed default', () => {
+    // "default" is the empty choice: it clears the material's own line type (the Object styles' again), not a no-op.
+    expect(lineTypePicked('')).toBeUndefined();
+    expect(lineTypePicked('dashed')).toBe('dashed');
+    expect(lineTypePicked('continuous')).toBe('continuous');
+    // Continuous is offered first after default, whatever the engine lists (it leaves it out of its list of dashes).
+    expect(lineTypeChoices(['dashed', 'dotted'], undefined)).toEqual(['continuous', 'dashed', 'dotted']);
+    expect(lineTypeChoices(['continuous', 'dashed'], undefined)).toEqual(['continuous', 'dashed']);
+    // A name the list lacks (a line type removed since) still shows as chosen.
+    expect(lineTypeChoices(['dashed'], 'Fence')).toEqual(['continuous', 'dashed', 'Fence']);
+    expect(lineTypeChoices(['dashed'], 'DASHED')).toEqual(['continuous', 'dashed']);
   });
 });

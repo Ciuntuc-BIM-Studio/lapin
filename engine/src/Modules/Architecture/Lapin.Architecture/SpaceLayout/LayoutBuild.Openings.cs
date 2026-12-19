@@ -211,10 +211,25 @@ public static partial class LayoutBuild
         {
             var cls = kind == "door" ? IfcClass.DoorType : IfcClass.WindowType;
             if ((string?)given is { Length: > 0 } named)
-                return ctx.Model.Get(named) is { Class: IfcClass.DoorType or IfcClass.WindowType } byId ? byId
+                return Framed(ctx.Model.Get(named) is { Class: IfcClass.DoorType or IfcClass.WindowType } byId ? byId
                     : ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == named) ?? Builtin(named, kind)
-                    ?? throw new CommandException($"There is no {kind} type „{named}”.");
-            return ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == fallback) ?? Builtin(fallback, kind)!;
+                    ?? throw new CommandException($"There is no {kind} type „{named}”."));
+            return Framed(ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == fallback) ?? Builtin(fallback, kind)!);
+        }
+
+        /// <summary>
+        /// The frames' colour a style asks for (<c>rules.frame</c>, decision 3849: a card's field): a window or an outside door whose
+        /// frames are another colour is built as a copy of its type in that colour (<c>Tall window 1000×2300 · #f4f1ea</c>, made once
+        /// in the project); inside doors keep theirs. Without <c>frame</c> the types are as before.
+        /// </summary>
+        Entity Framed(Entity type)
+        {
+            if ((string?)rules["frame"] is not { Length: > 0 } colour || JoinerySpec.From(type.Attrs["spec"]) is not { } spec) return type;
+            if (spec.IsDoor && !spec.IsExternal) return type;
+            if (string.Equals(spec.Colors.Frame, colour, StringComparison.OrdinalIgnoreCase)) return type;
+            var name = $"{type.Name} · {colour}";
+            return ctx.Model.OfClass(type.Class).FirstOrDefault(x => x.Name == name)
+                ?? Openings.CreateType(ctx, spec with { Name = name, Colors = spec.Colors with { Frame = colour, Leaf = spec.IsDoor ? spec.Colors.Leaf : colour } });
         }
 
         /// <summary>The built-in types the defaults use, made in the project the first time (their sizes are the usual ones, indicative).</summary>

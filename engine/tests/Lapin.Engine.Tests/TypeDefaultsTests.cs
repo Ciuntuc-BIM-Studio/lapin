@@ -166,7 +166,9 @@ public sealed class TypeDefaultsTests : IDisposable
             var sets = file.OfType("IFCRELDEFINESBYPROPERTIES").Where(r => (r[4] as List<object?> ?? []).Contains(new StepRef(wall.Id))).Select(r => file.Get(r[5])!);
             var common = sets.FirstOrDefault(s => (string?)s[2] == "Pset_WallCommon");
             var prop = (common?[4] as List<object?> ?? []).Select(p => file.Get(p)!).FirstOrDefault(p => (string?)p[0] == "Status");
-            return prop?[2] is StepTyped t ? t.Value as string : null;
+            // Status is enumerated in IFC 4 (PEnum_ElementStatus): an IfcPropertyEnumeratedValue with one IfcLabel.
+            Assert.True(prop == null || prop.Type == "IFCPROPERTYENUMERATEDVALUE");
+            return prop?[2] is List<object?> { Count: 1 } values && values[0] is StepTyped t ? t.Value as string : null;
         }
         Assert.Equal("EXISTING", Status(kept));
         Assert.Equal("DEMOLISH", Status(demolished));

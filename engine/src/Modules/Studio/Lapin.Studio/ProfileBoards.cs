@@ -94,8 +94,9 @@ public static class ProfileBoards
             switch (s)
             {
                 case Line l when (l.B - l.A).Length > Tol: open.Add([l.A, l.B]); break;
-                case Polyline { Closed: true } p when p.Pts.Count >= 3: closed.Add([.. p.Pts]); break;
-                case Polyline p when p.Pts.Count >= 2: open.Add([.. p.Pts]); break;
+                case Polyline { Closed: true } p when p.Pts.Count >= 3: closed.Add([.. p.Flat().Pts]); break;
+                // Its arc sides (bulges) laid in chords by the one rule (report #344: they were read as straight).
+                case Polyline p when p.Pts.Count >= 2: open.Add([.. p.Flat().Pts]); break;
                 case Circle c: closed.Add(Chords.Ring(c.C, c.R)); break;
                 case Arc a: open.Add(ArcPoints(a)); break;
                 case Ellipse { Whole: true } e: { var pts = e.Points(); pts.RemoveAt(pts.Count - 1); closed.Add(pts); break; }
@@ -188,8 +189,9 @@ public static class ProfileBoards
         {
             var q = o[^1];
             if ((p - q).Length <= Same) continue;
-            // A step straight up or down: the same place along the wall.
-            var u = Math.Abs(p.X - q.X) < 1e-6 ? q.X : p.X;
+            // A step straight up or down: the same place along the wall; one leaning back by up to a millimetre (a hand-drawn
+            // step, two pieces joined over a small gap: report #344) is one too, as the line's ends are kept within one.
+            var u = p.X < q.X + 1e-6 && p.X > q.X - 0.001 ? q.X : p.X;
             if (u < q.X) throw new CommandException("The line turns back along the wall: it runs from the start to the end, a step straight up or down.");
             o.Add(new Vec2(u, p.Y));
         }

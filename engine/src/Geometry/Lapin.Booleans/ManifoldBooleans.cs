@@ -35,19 +35,28 @@ public sealed class ManifoldBooleans : ISolidBooleans
 
     static bool Probe() => NativeLibrary.TryLoad(Lib, typeof(ManifoldBooleans).Assembly, null, out _);
 
+    /// <summary>The results kept (docs/plan-boolean-cache.md): the same bodies in, the same body out, done once.</summary>
+    public BooleanMemo Memo { get; } = new();
+
     public Solid? Difference(Solid a, IReadOnlyList<Solid> cutters, string? tag = null) =>
-        Run(a, cutters, manifold_difference, tag ?? a.Tag);
+        Memo.Get(1, cutters.Prepend(a), tag ?? a.Tag, () => Run(a, cutters, manifold_difference, tag ?? a.Tag));
 
     public Solid? Union(IReadOnlyList<Solid> solids, string? tag = null) =>
-        solids.Count == 0 ? null : Run(solids[0], solids.Skip(1).ToList(), manifold_union, tag ?? solids[0].Tag);
+        solids.Count == 0 ? null : Memo.Get(2, solids, tag ?? solids[0].Tag, () => Run(solids[0], solids.Skip(1).ToList(), manifold_union, tag ?? solids[0].Tag));
 
     public Solid? Intersection(Solid a, Solid b, string? tag = null) =>
-        Run(a, [b], manifold_intersection, tag ?? a.Tag);
+        Memo.Get(3, [a, b], tag ?? a.Tag, () => Run(a, [b], manifold_intersection, tag ?? a.Tag));
 
     /// <summary>The union and the differences chained in manifold, every input a body as given, the result read once.</summary>
     public Solid? UnionLess(IReadOnlyList<Solid> solids, IReadOnlyList<Solid> cutters, string? tag = null)
     {
         if (solids.Count == 0) return null;
+        // The count of the solids united goes in the key's operation: the same bodies split otherwise between the two lists are another boolean.
+        return Memo.Get(4 + 8 * solids.Count, solids.Concat(cutters), tag ?? solids[0].Tag, () => DoUnionLess(solids, cutters, tag));
+    }
+
+    Solid? DoUnionLess(IReadOnlyList<Solid> solids, IReadOnlyList<Solid> cutters, string? tag)
+    {
         var live = new List<IntPtr>();
         try
         {

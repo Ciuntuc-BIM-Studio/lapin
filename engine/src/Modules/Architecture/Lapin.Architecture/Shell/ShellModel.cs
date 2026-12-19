@@ -115,6 +115,10 @@ public static class ShellModel
                 }
                 list.Add((JsonNode)c);
             }
+            // A reference that closes a loop is refused, naming it (decision 3848).
+            foreach (var k in list.OfType<JsonObject>())
+                if (ShellRefs.Loop(list, (string)k["id"]!) is { } loop)
+                    throw new CommandException($"{ShellRefs.LoopText(loop)}: a line cannot follow what follows it.");
             if (list.Count > 0) o["knives"] = list;
         }
         if (given["axes"] is JsonValue av && av.TryGetValue<bool>(out var axes) && !axes) o["axes"] = false;
@@ -582,7 +586,7 @@ public static class ShellModel
             {
                 var knives = o["knives"] as JsonArray ?? (JsonArray)(o["knives"] = new JsonArray());
                 var k = new JsonObject { ["id"] = (string?)op["id"] is { Length: > 0 } given ? given : ShellKnives.NextId(knives), ["dir"] = (string?)op["dir"] };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to", "a", "b", "exact" }) if (op[key] is { } v) k[key] = v.DeepClone();
+                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to", "a", "b", "exact", "ref", "lock" }) if (op[key] is { } v) k[key] = v.DeepClone();
                 var every = op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
                 k["storeys"] = op["storeys"] is JsonArray st ? st.DeepClone()
                     : every ? "all"
@@ -602,13 +606,20 @@ public static class ShellModel
                 {
                     if (axes.All(a => a.Name != bind)) throw new CommandException($"There is no axis {bind} across {dir}.");
                     k["axis"] = bind;
-                    foreach (var key in new[] { "offset", "value", "at" }) k.Remove(key);
+                    foreach (var key in new[] { "offset", "value", "at", "ref", "lock" }) k.Remove(key);
                 }
                 else if (to is not { } t || !double.IsFinite(t)) throw new CommandException("Where to? to, in metres.");
                 else if (op["detach"] is JsonValue dv && dv.TryGetValue<bool>(out var detach) && detach)
                 {
-                    foreach (var key in new[] { "axis", "offset", "value" }) k.Remove(key);
+                    foreach (var key in new[] { "axis", "offset", "value", "ref", "lock" }) k.Remove(key);
                     k["at"] = ShellKnives.Snap(t, k["exact"] != null);
+                }
+                else if ((string?)k["ref"] is { Length: > 0 })
+                {
+                    // Following another knife or a side (decision 3848): dragged, its offset from it changes (the parent stays).
+                    var here = Here(read, op, (string)k["id"]!) ?? throw new CommandException($"The knife {(string?)k["id"]} is not placed on any storey.");
+                    var off = Math.Round(t - here.ParentAt!.Value, 4);
+                    if (Math.Abs(off) < 1e-9) k.Remove("offset"); else k["offset"] = off;
                 }
                 else if (k["value"] != null)
                     throw new CommandException($"The knife {(string?)k["id"]} is where the notebook's value {(string?)k["value"]} puts it: change the value, or drag with Alt to detach it.");
@@ -629,11 +640,18 @@ public static class ShellModel
                     && read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]) is { } was
                     && (was.Dir == 'x' ? read.AxesX : read.AxesY).FirstOrDefault(a => a.Name == newAxis) is { Name: not null } ax2)
                     op = new JsonObject(op.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["offset"] = Math.Round(was.At - ax2.At, 4) };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to", "a", "b", "exact" })
+                // A reference to a knife or a side given without an offset: it stays where it is, its offset from that parent (decision 3848).
+                if ((string?)op["ref"] is { Length: > 0 } newRef && newRef != (string?)k["ref"] && !op.ContainsKey("offset")
+                    && Here(read, op, (string?)k["id"] ?? "") is { } was2 && ParentAt(read, op, was2, newRef) is { } pAt)
+                    op = new JsonObject(op.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["offset"] = Math.Round(was2.At - pAt, 4) };
+                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to", "a", "b", "exact", "ref", "lock" })
                     if (op.ContainsKey(key)) { if (op[key] is null) k.Remove(key); else k[key] = op[key]!.DeepClone(); }
+                // One reference at a time: a ref given drops the axis, value and place; an axis, value or place given drops the ref.
+                if (op["ref"] is JsonValue) foreach (var key in new[] { "axis", "value", "at" }) k.Remove(key);
+                else if (op["axis"] is JsonValue || op["value"] is JsonValue || op["at"] is JsonValue) k.Remove("ref");
                 if (op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var every))
                     k["storeys"] = every ? "all" : (string?)op["storeyId"] is { Length: > 0 } sid ? new JsonArray(sid) : k["storeys"]?.DeepClone();
-                if (k["axis"] == null && k["value"] == null && k["at"] == null)
+                if (k["axis"] == null && k["value"] == null && k["at"] == null && k["ref"] == null)
                 {
                     // Detached from its axis or value: it stays where it was, free.
                     var here = read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]);
@@ -649,6 +667,8 @@ public static class ShellModel
                 var knives = o["knives"] as JsonArray ?? [];
                 var k = knives.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id) ?? throw new CommandException("There is no such knife.");
                 knives.Remove(k);
+                // The knives that followed it keep their place, measured from what it followed (decision 3848).
+                ShellRefs.Reparent(knives, k);
                 foreach (var x in knives.OfType<JsonObject>())
                 {
                     if ((string?)x["from"] == id) x.Remove("from");
@@ -657,6 +677,12 @@ public static class ShellModel
                 if (knives.Count == 0) o.Remove("knives");
                 return Check(o, m);
             }
+            case "dropStorey":
+                return ShellAddStorey.Drop(o, (string?)op["storeyId"] ?? throw new CommandException("Which storey? storeyId."));
+            case "lock":
+            case "unlock":
+            case "setDim":
+                return ShellDims.Apply(o, op, read, m);
             case "axes":
                 if (op["on"] is JsonValue on && on.TryGetValue<bool>(out var axesOn) && !axesOn) o["axes"] = false; else o.Remove("axes");
                 return o;
@@ -674,7 +700,7 @@ public static class ShellModel
             }
             default:
                 if (ShellRooms.Apply(o, op, read) is { } rooms) return Check(rooms, m);
-                throw new CommandException("An edit is push, outline, reset, values, source, rules, knife, moveKnife, setKnife, deleteKnife, axes, inputs, room, deleteRoom, assign, needs or edge.");
+                throw new CommandException("An edit is push, outline, reset, values, source, rules, knife, moveKnife, setKnife, deleteKnife, lock, unlock, setDim, axes, inputs, room, deleteRoom, assign, needs or edge.");
         }
     }
 
@@ -683,6 +709,24 @@ public static class ShellModel
         var id = (string?)op["id"];
         if (id?.StartsWith("ax.", StringComparison.Ordinal) == true) throw new CommandException("A grid axis is a knife of its own: move the axis itself.");
         return (spec["knives"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id) ?? throw new CommandException("There is no such knife.");
+    }
+
+    /// <summary>A knife as read on the op's storey (<c>storeyId</c>), else on the lowest storey it is on; null when on none.</summary>
+    internal static ShellKnife? Here(ShellRead read, JsonObject op, string id) =>
+        read.Storeys.FirstOrDefault(s => s.Storey.Id == (string?)op["storeyId"])?.Knives.FirstOrDefault(k => k.Id == id)
+        ?? read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(k => k.Id == id);
+
+    /// <summary>Where a parent (<c>ax.B</c>, a knife, a side) lies across a knife's direction on the storey the knife is read on.</summary>
+    internal static double? ParentAt(ShellRead read, JsonObject op, ShellKnife here, string parent)
+    {
+        var s = read.Storeys.FirstOrDefault(x => x.Storey.Id == (string?)op["storeyId"] && x.Knives.Any(k => k.Id == here.Id))
+            ?? read.Storeys.FirstOrDefault(x => x.Knives.Any(k => k.Id == here.Id));
+        if (s == null) return null;
+        if (ShellRefs.IsSide(parent)) return ShellRefs.SideAt(s.Rings, parent, here.Dir)?.At;
+        if (parent.StartsWith("ax.", StringComparison.Ordinal))
+            return (here.Dir == 'x' ? read.AxesX : read.AxesY).FirstOrDefault(a => a.Name == parent[3..]) is { Name: not null } ax ? ax.At : null;
+        return s.Knives.FirstOrDefault(k => k.Id == parent && k.Dir == here.Dir)?.At
+            ?? read.Storeys.SelectMany(x => x.Knives).FirstOrDefault(k => k.Id == parent && k.Dir == here.Dir)?.At;
     }
 
     static string? FacingOfId(IReadOnlyList<FootRing> rings, string seg) =>

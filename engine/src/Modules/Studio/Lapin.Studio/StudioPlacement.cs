@@ -59,7 +59,15 @@ public sealed class StudioPlacement : IElementPlacement
     }
 
     /// <summary>The solid's own numbers carried by the move: a primitive's or a body's point and turn, a pushed face's outline, the steps; a solid on another view's placement.</summary>
-    static JsonObject Carried(IModelView m, Entity e, Placement2D t)
+    /// <summary>
+    /// Whether the plane the solid is sketched on is hosted by an element this move carries (decision 3802): the plane follows its
+    /// host and takes the solid with it, so its own placement stays (else it would move twice).
+    /// </summary>
+    static bool PlaneCarries(IModelView m, Entity e, IReadOnlySet<string>? moving) =>
+        moving != null && m.Get(e.Str("profile") ?? "") is { } profile && m.Get(profile.Str("viewId") ?? "") is { } plane
+        && PlaneHosts.HostOf(plane) is { } host && moving.Contains(host) && !moving.Contains(plane.Id);
+
+    static JsonObject Carried(IModelView m, Entity e, Placement2D t, IReadOnlySet<string>? moving = null)
     {
         var attrs = e.CloneAttrs();
         Vec3 Pt(Vec3 p) { var q = t.Point(p.Xy); return new Vec3(q.X, q.Y, p.Z); }
@@ -87,7 +95,7 @@ public sealed class StudioPlacement : IElementPlacement
                 break;
             }
         }
-        if (FromSketch(e) && !OnPlan(m, e))
+        if (FromSketch(e) && !OnPlan(m, e) && !PlaneCarries(m, e, moving))
         {
             // Placed: the move after whatever placed it before.
             var old = StudioModule.Placed(e) ?? [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
@@ -108,7 +116,7 @@ public sealed class StudioPlacement : IElementPlacement
                 if (Drafts.ShapeOf(d) is { } s) Drafts.Set(ctx, d, AnnotationPlacement.Map(s, t));
                 else if (StudioModule.IsPath3D(d) && ctx.Services.All<IElementPlacement>().FirstOrDefault(x => x.Handles(d)) is { } pl) pl.Transform(ctx, d, t, moving);
             }
-        ctx.Replace(e.With(attrs: Carried(ctx.Model, e, t)));
+        ctx.Replace(e.With(attrs: Carried(ctx.Model, e, t, moving)));
     }
 
     public string? Copy(ICommandContext ctx, Entity e, Placement2D t)

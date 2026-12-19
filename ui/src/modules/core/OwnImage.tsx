@@ -13,27 +13,33 @@ import { LengthField } from '../../shell/cells';
 import { reliefArgs } from '../../viewport/textures';
 import { fetchBytes, mapUrl, setArgs, setBytes, setKey, setOf, TEXTURE_SETS, type TextureSet } from '../../viewport/textureLibrary';
 import { commitDecimalField } from '../../shell/parseDecimal';
+import { averageOfBitmap, imageAverage } from '../../viewport/imageAverage';
 
 const MAX = 2048;
 
-/** The file as base64, its longer side at most 2048 px (or `max`: a panorama's 4096) (a PNG stays a PNG, so its transparency stays). */
-export async function prepareImage(file: File, max = MAX): Promise<{ mime: string; data: string; aspect: number }> {
+/**
+ * The file as base64, its longer side at most 2048 px (or `max`: a panorama's 4096) (a PNG stays a PNG, so its transparency stays),
+ * and its average colour (GitHub issue #236: what a material with it and no colour of its own fills its faces with on sheets).
+ */
+export async function prepareImage(file: File, max = MAX): Promise<{ mime: string; data: string; aspect: number; average: string | null }> {
   const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
   const bitmap = await createImageBitmap(file);
   const aspect = bitmap.height / Math.max(1, bitmap.width);
+  let average: string | null = null;
+  try { average = averageOfBitmap(bitmap); } catch { /* the colour is worked out later, as the project's images are */ }
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   if (scale === 1 && (file.type === 'image/png' || file.type === 'image/jpeg')) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return { mime, data: btoa(bin), aspect };
+    return { mime, data: btoa(bin), aspect, average };
   }
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const url = canvas.toDataURL(mime, 0.9);
-  return { mime, data: url.slice(url.indexOf(',') + 1), aspect };
+  return { mime, data: url.slice(url.indexOf(',') + 1), aspect, average };
 }
 
 export function OwnImage({ materialId }: { materialId: string }) {
@@ -52,8 +58,8 @@ export function OwnImage({ materialId }: { materialId: string }) {
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const { mime, data, aspect } = await prepareImage(file);
-        const r = await execute('image.add', { name: file.name, mime, data }) as { id?: string } | null;
+        const { mime, data, aspect, average } = await prepareImage(file);
+        const r = await execute('image.add', { name: file.name, mime, data, ...(average ? { average } : {}) }) as { id?: string } | null;
         if (!r?.id) return;
         // Its width as before (1 m for a first image), its height as the picture's proportion.
         const w = imageId ? size[0] : 1;
@@ -104,7 +110,14 @@ export function TextureSets({ materialId }: { materialId: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const apply = async (s: TextureSet) => {
     setBusy(s.id);
-    try { await execute('material.textures', await setArgs(s, [materialId], fetchBytes)); }
+    try {
+      const args = await setArgs(s, [materialId], fetchBytes);
+      // The colour map's average colour (GitHub issue #236), kept with its image.
+      const color = (args.maps as Record<string, { mime: string; data: string; average?: string }>).color;
+      const average = color ? await imageAverage(color.mime, color.data) : null;
+      if (color && average) color.average = average;
+      await execute('material.textures', args);
+    }
     catch (e) { notify(`The texture set could not be read: ${e instanceof Error ? e.message : String(e)}`); }
     finally { setBusy(null); }
   };

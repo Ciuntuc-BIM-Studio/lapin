@@ -23,7 +23,66 @@ export interface Thermal {
 }
 
 export interface ThermalCase { id: string; label: string; flow: 'horizontal' | 'upward' | 'downward'; rsi: number; rse: number; defaultRsi: number; defaultRse: number; own: boolean }
-export interface ThermalSettings { indicative: boolean; cases: ThermalCase[] }
+/** A condensation check's design condition (issue #262): θ in °C, relative humidity in %, the surface check's Rsi in m²K/W. */
+export interface CondensationConditions { thetaI: number; rhI: number; thetaE: number; rhE: number; rsiSurface: number }
+export interface ThermalSettings {
+  indicative: boolean; cases: ThermalCase[];
+  /** The project's design condition over Lapin's indicative one (`own` when the project set a field). */
+  condensation?: { conditions: CondensationConditions; defaults: CondensationConditions; own: boolean };
+}
+
+/** The Glaser check (EN ISO 13788 § 6) the engine's `thermal.condensation` returns: layers and interfaces from inside to outside. */
+export interface GlaserLayer { index: number; name: string; thickness: number; r: number; mu: number | null; muSource: 'material' | 'indicative' | 'air' | 'none' | 'skipped'; muAs: string | null; sd: number | null }
+export interface GlaserInterface { position: number; inside: number; outside: number; s: number; theta: number; pSat: number; p: number | null; condenses: boolean; rate: number | null }
+export interface CondensationCheck {
+  id: string; case: string; conditions: CondensationConditions; conditionsOwn: boolean; conditionsFrom: 'element' | 'type' | 'project' | 'lapin';
+  layers: GlaserLayer[]; interfaces: GlaserInterface[]; pI: number; pE: number; rTotal: number; complete: boolean; missing: string[];
+  condenses: boolean; rate: number; perHour: number; perDay: number; fRsi: number | null; fRsiMin: number | null; thetaSiMin: number | null;
+  mouldRisk: boolean; surfaceCondensation: boolean; indicative: boolean; notes: string[];
+}
+
+/** A temperature in °C, one decimal. */
+export const fmtTheta = (t: number) => t.toFixed(1);
+/** A pressure in Pa, whole. */
+export const fmtPa = (p: number) => String(Math.round(p));
+/** A rate of condensate in g/(m²·h): three decimals. */
+export const fmtRate = (gPerHour: number) => gPerHour.toFixed(3);
+
+/** The interface's name: the layers on either side, the room and outside at the ends. */
+export function interfaceLabel(c: CondensationCheck, i: GlaserInterface): string {
+  const name = (idx: number) => c.layers.find((l) => l.index === idx)?.name ?? '';
+  if (i.inside < 0) return 'Inner surface';
+  if (i.outside < 0) return 'Outer surface';
+  return `${name(i.inside)} | ${name(i.outside)}`;
+}
+
+/** A number typed in a condition box (a comma is a decimal point, a minus sign either kind); null when it is not one. */
+export function parseSigned(text: string): number | null {
+  const s = text.trim().replace(',', '.').replace('−', '-');
+  if (!/^-?(\d+(\.\d+)?|\.\d+)$/.test(s)) return null;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : null;
+}
+
+/**
+ * The Glaser diagram's polylines in a box of width w and height h over s′ (m) and pressure (Pa): p_sat and p through the interfaces,
+ * the layer boundaries, the scale's top. A wall with no sd gives the interfaces evenly spaced.
+ */
+export function glaserPaths(c: CondensationCheck, w: number, h: number) {
+  const total = c.interfaces[c.interfaces.length - 1]?.s ?? 0;
+  const top = Math.max(c.pI, ...c.interfaces.map((i) => i.pSat)) * 1.05 || 1;
+  const n = Math.max(1, c.interfaces.length - 1);
+  const x = (i: GlaserInterface) => (total > 0 ? (i.s / total) * w : (i.position / n) * w);
+  const y = (p: number) => h - (p / top) * h;
+  const pt = (xx: number, yy: number) => `${xx.toFixed(1)},${yy.toFixed(1)}`;
+  return {
+    top,
+    pSat: c.interfaces.map((i) => pt(x(i), y(i.pSat))).join(' '),
+    p: c.complete ? c.interfaces.filter((i) => i.p != null).map((i) => pt(x(i), y(i.p!))).join(' ') : '',
+    bounds: c.interfaces.map((i) => x(i)),
+    planes: c.interfaces.filter((i) => i.condenses).map((i) => ({ x: x(i), y: y(i.pSat) })),
+  };
+}
 
 /** The classes the section and the command work on. */
 export const THERMAL_CLASSES = ['IfcWall', 'IfcSlab', 'IfcRoof', 'IfcWallType', 'IfcSlabType'];

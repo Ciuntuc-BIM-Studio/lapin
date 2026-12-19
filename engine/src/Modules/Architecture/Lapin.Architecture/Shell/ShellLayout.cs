@@ -114,7 +114,7 @@ public static class ShellLayout
                     var (a, b) = (r.Points[k], r.Points[(k + 1) % r.Points.Count]);
                     if (Math.Abs(a.X - b.X) < 1e-6) fix.Add((label, 'x', a.X)); else fix.Add((label, 'y', a.Y));
                 }
-            foreach (var k in s.Knives.Where(k => k.Kind is "axis" or "value")) fix.Add((label, k.Dir, k.At));
+            foreach (var k in s.Knives.Where(k => k.Kind is "axis" or "value" or "ref" || k.Locked)) fix.Add((label, k.Dir, k.At));
             var map = cellSpaces[s.Storey.Id];
             var lab = new string?[g.Nx, g.Ny];
             for (var x = 0; x < g.Nx; x++)

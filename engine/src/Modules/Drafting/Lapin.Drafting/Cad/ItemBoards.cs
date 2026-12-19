@@ -209,6 +209,8 @@ public static class ItemBoards
         {
             var attrs = new JsonObject { ["viewId"] = viewId, ["layer"] = "0", ["shape"] = s.ToJson() };
             if (hatch != null) attrs["hatch"] = hatch;
+            // The item's own pen as the drafted shape's, so the Properties panel shows it (GitHub issue #257: it showed the layer's).
+            else if (PenOf(item) is { } pen) attrs["weight"] = pen;
             if (Colour(hatch != null ? (string?)hatch["color"] ?? color : color)) attrs["color"] = hatch != null ? (string?)hatch["color"] ?? color : color;
             return new Entity(id(), IfcClass.Annotation, name(word), attrs, Drafts.Predefined);
         }
@@ -237,7 +239,22 @@ public static class ItemBoards
                 var text = item["text"]?.ToString() ?? "";
                 var h = Json.Number(item["h"]) ?? TextHeight;
                 var angle = Num(item, "angle");
-                var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(TextStart(item, text, h, angle)), ["text"] = text, ["angle"] = angle, ["textHeight"] = h };
+                // Its point and alignment as the item's (GitHub issue #257: it was laid left-aligned at its measured start), its wrap
+                // width as the text's width (the box's left side then its point, as a drafted text with a width has it).
+                var (u, up) = Axes(angle);
+                var at = P(item["at"]) - up * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
+                var share = ShareOf((string?)item["align"]);
+                var attrs = new JsonObject { ["viewId"] = viewId, ["text"] = text, ["angle"] = angle, ["textHeight"] = h };
+                if (Json.Number(item["wrap"]) is > 0 and var wrap)
+                {
+                    attrs["width"] = Math.Round(wrap * Mm, 9);
+                    at -= u * (share * wrap * Mm);
+                }
+                attrs["at"] = J(at);
+                if ((string?)item["align"] is "middle" or "end") attrs["align"] = (string?)item["align"] == "middle" ? "center" : "right";
+                if (item["bold"] is JsonValue bv && bv.TryGetValue<bool>(out var bold) && bold) attrs["bold"] = true;
+                if (item["italic"] is JsonValue iv && iv.TryGetValue<bool>(out var italic) && italic) attrs["italic"] = true;
+                if (Colour((string?)item["color"])) attrs["color"] = (string?)item["color"];
                 return new Entity(id(), IfcClass.Annotation, text.Length > 24 ? text[..24] + "…" : text.Length > 0 ? text : "Text", attrs, "TEXT");
             }
             // A drafting table (stage 4 of the drafting tables): a table on the board, at its top-left, its cells as typed.
@@ -261,18 +278,15 @@ public static class ItemBoards
         }
     }
 
-    /// <summary>
-    /// Where a text item's drafted text starts (a drafted text hangs from its start, on its baseline): an item's middle or end
-    /// anchor moved back along it, by its measured width (<see cref="TextMeasure"/>, as a placed symbol's explode reckons; the drafted
-    /// text is the Standard style's, upright and not bold).
-    /// </summary>
-    static Vec2 TextStart(JsonObject item, string text, double h, double angle)
-    {
-        var (u, n) = Axes(angle);
-        var w = TextMeasure.Width(text, h) * Mm;
-        var at = P(item["at"]);
-        return at - u * ((string?)item["align"] switch { "end" => w, "middle" => w / 2, _ => 0 }) - n * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
-    }
+    /// <summary>How far along a text's width its item's alignment puts its point (start 0, middle ½, end 1).</summary>
+    static double ShareOf(string? align) => align switch { "middle" => 0.5, "end" => 1, _ => 0 };
+
+    /// <summary>The key an item keeps its pen under: a line's and an arc's <c>w</c>, the others' <c>stroke</c> (a rectangle's <c>w</c> is its width).</summary>
+    static string PenKey(string? type) => type is "line" or "arc" ? "w" : "stroke";
+
+    /// <summary>An item's own pen (paper mm) as a drafted shape's own (within what a drafted pen may be); null: none, or no outline.</summary>
+    static double? PenOf(JsonObject item) =>
+        Json.Number(item[PenKey((string?)item["type"])]) is > 0 and var w ? Math.Round(Math.Clamp(w, Drafts.MinWeight, Drafts.MaxWeight), 4) : null;
 
     static (Vec2 U, Vec2 N) Axes(double deg)
     {
@@ -367,11 +381,20 @@ public static class ItemBoards
             var text = e.Str("text") ?? "";
             var h = e.NumOrNull("textHeight") ?? Json.Number(item["h"]) ?? TextHeight;
             var angle = e.Num("angle");
-            var (u, n) = Axes(angle);
-            var w = TextMeasure.Width(text, h) * Mm;
-            var start = Args.PointOf(e.Attrs["at"]);
-            var at = start + u * ((string?)item["align"] switch { "end" => w, "middle" => w / 2, _ => 0 }) + n * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
+            // Laid out as the board draws it (its anchor, width and alignment, GitHub issue #257), then written as the template draws
+            // a text: its alignment's point on its first baseline, the width it wraps at.
+            var style = Standards.ResolveText(DraftingResources.Book(m), Dimensions.ParamsOf(e));
+            if (e.Attrs["bold"] is JsonValue bv && bv.TryGetValue<bool>(out var bold)) style = style with { Bold = bold };
+            if (e.Attrs["italic"] is JsonValue iv && iv.TryGetValue<bool>(out var italic)) style = style with { Italic = italic };
+            var l = Texts.LayOut(style, Mm, e, text);
+            var align = l.Anchor is "middle" or "end" ? l.Anchor : "start";
+            var at = l.Left + l.U * (ShareOf(align) * (l.MaxW ?? l.W)) + l.N * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
             o["at"] = Pt(at); o["text"] = text; o["angle"] = Math.Round(angle, 6);
+            if (item.ContainsKey("align") || align != "start") o["align"] = align;
+            if (l.MaxW is { } wrap) o["wrap"] = N(wrap); else o.Remove("wrap");
+            foreach (var k in new[] { "bold", "italic" })
+                if (e.Attrs[k] is JsonValue fv && fv.TryGetValue<bool>(out var on) && (on || item.ContainsKey(k))) o[k] = on;
+            if (e.Str("color") is { } tc && tc != (string?)item["color"]) o["color"] = tc;
             if (item.ContainsKey("h") || Math.Abs(h - TextHeight) > 1e-9) o["h"] = Math.Round(h, 4);
             return o;
         }
@@ -392,8 +415,12 @@ public static class ItemBoards
             o["x"] = N(lo.X); o["y"] = N(lo.Y); o["w"] = N(hi.X - lo.X); o["h"] = N(hi.Y - lo.Y);
             return o;
         }
-        // The pen's width under the key its kind keeps it in (a line's and an arc's w, the others' stroke).
-        var width = item["w"]?.DeepClone() ?? item["stroke"]?.DeepClone();
+        // The pen under the key its kind keeps it in (a line's and an arc's w, the others' stroke; a rectangle's w is its width,
+        // GitHub issue #257: a changed rectangle took its width as its pen). The drafted shape's own pen, else its layer's when it
+        // is on a layer of its own or was laid with a pen of its own (taken off: by layer); else the item's as it was.
+        var layer = Drafts.LayerOf(m, e.Str("layer"));
+        var onLayer = layer.Name != "0";
+        var width = e.NumOrNull("weight") is > 0 || onLayer || PenOf(item) != null ? JsonValue.Create(Math.Round(Drafts.WeightOf(e, layer), 4)) : item[PenKey(type)]?.DeepClone();
         void Geometry(string kind)
         {
             foreach (var k in GeometryKeys) o.Remove(k);
@@ -472,7 +499,13 @@ public static class ItemBoards
                 Points(run, whole);
                 break;
         }
-        if (e.Str("color") is { } col && col != (string?)item["color"]) o["color"] = col;
+        if ((e.Str("color") ?? (onLayer ? layer.Color : null)) is { } col && col != (string?)item["color"]) o["color"] = col;
+        // Its dashes: its own line type's or its layer's when either says one (continuous: none); else the item's as they were.
+        if (e.Str("lineType") is { Length: > 0 } || onLayer)
+        {
+            if (Drafts.DashOf(e, layer, DraftingResources.Book(m)) is { Length: >= 2 } dash) o["dash"] = new JsonArray([.. dash.Select(d => (JsonNode)Math.Round(d, 4))]);
+            else o.Remove("dash");
+        }
         return o;
     }
 

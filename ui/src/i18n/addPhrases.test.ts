@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addPhrases, fillTemplate, loadLanguage, translate } from './index';
+
+// Each case loads a language; on a busy machine that took more than vitest's 5 s.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** An extension's phrase tables (docs/plan-extension-modules.md §3.3), merged into the translator. */
 describe('addPhrases', () => {
@@ -8,7 +11,7 @@ describe('addPhrases', () => {
     expect(addPhrases('ro', { phrases: { 'Hello from an extension': 'Salut de la o extensie', Cancel: 'Anulează (extensie)' } })).toBe(true);
     expect(translate('Hello from an extension', 'ro')).toBe('Salut de la o extensie');
     expect(translate('Cancel', 'ro')).toBe('Renunță');
-  }, 30_000);
+  });
 
   it('keeps a table until its language loads', async () => {
     expect(addPhrases('de', { phrases: { 'Only from an extension': 'Nur aus einer Erweiterung' } })).toBe(true);

@@ -11,7 +11,8 @@ import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
-import { activeStorey, engine, engineInBrowser, execute, restartEngine, useSession } from './session';
+import { activeStorey, engine, engineInBrowser, execute, query, restartEngine, useSession } from './session';
+import { isSvgName, rasteriseSvg, svgRasterSize } from './svgRaster';
 import { projectOpenedHooks } from './projectOpened';
 import { LONG_TIMEOUT_MS } from './client';
 import { begin, editableText, end, surveyIfc, useIfcImport, type EditableReport } from './ifcImport';
@@ -623,9 +624,9 @@ export const dxfFile: { current: { name: string; path?: string; data?: string; /
 /** The PDF or picture the user picked to trace over, waiting for its dialog (decision 371): by path, or its bytes. */
 export const traceFile: { current: { name: string; path?: string; data?: string } | null } = { current: null };
 
-/** A PDF or a picture (PNG, JPEG) into the view in front, to trace over: picked here, placed from the import dialog. */
+/** A PDF or a picture (PNG, JPEG, SVG) into the view in front, to trace over: picked here, placed from the import dialog. */
 export async function importTrace(): Promise<void> {
-  const exts = ['pdf', 'png', 'jpg', 'jpeg'];
+  const exts = ['pdf', 'png', 'jpg', 'jpeg', 'svg'];
   const picked = isDesktop() ? null : await pickFile('PDF or image', exts);
   const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'PDF or image', extensions: exts }]) : picked?.name ?? null;
   if (!path) return;
@@ -634,17 +635,32 @@ export async function importTrace(): Promise<void> {
 }
 
 /**
- * The title block editor's "Logo or image…" (forum topic 562): a PNG or a JPEG picked, then put on the board as an opaque
+ * An SVG picked to place as a picture (forum topic 562, decision 3875): the engine reads it and makes it safe
+ * (`drafting.svgSource`), the browser rasterises the safe text into a PNG at 600 dpi for `paperMm` millimetres of paper
+ * (svgRaster.ts); both go to `drafting.placeImage`, the PNG as the picture, the SVG kept beside it for the PDF and DXF.
+ */
+export async function svgImageArgs(file: { name: string; path?: string; data?: string }, paperMm: number): Promise<{ name: string; data: string; svg: string }> {
+  const source = await query<{ svg: string; width: number; height: number }>('drafting.svgSource', { ...file });
+  if (!source) throw new Error('The SVG could not be read.');
+  const { width, height } = svgRasterSize(source.width, source.height, paperMm);
+  const png = await rasteriseSvg(source.svg, width, height, source.width, source.height);
+  return { name: file.name, data: toBase64(png), svg: source.svg };
+}
+
+/**
+ * The title block editor's "Logo or image…" (forum topic 562): a PNG, a JPEG or an SVG picked, then put on the board as an opaque
  * picture in the bottom-left corner, `width` metres wide (paper mm / 1000). Finish sketch keeps it as the template's image
- * item. The button used to open the trace dialog with no file picked, which draws nothing.
+ * item. The button used to open the trace dialog with no file picked, which draws nothing. An SVG (decision 3875)
+ * comes with its picture made at print resolution for that width, and prints as vectors.
  */
 export async function importLogo(viewId: string, width = 0.03): Promise<string | null> {
-  const exts = ['png', 'jpg', 'jpeg'];
-  const picked = isDesktop() ? null : await pickFile('PNG or JPEG image', exts);
-  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'PNG or JPEG image', extensions: exts }]) : picked?.name ?? null;
+  const exts = ['png', 'jpg', 'jpeg', 'svg'];
+  const picked = isDesktop() ? null : await pickFile('PNG, JPEG or SVG image', exts);
+  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'PNG, JPEG or SVG image', extensions: exts }]) : picked?.name ?? null;
   if (!path) return null;
   const file = picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name: path.split(/[\\/]/).pop() ?? path, path };
-  const r = await execute('drafting.placeImage', { ...file, viewId, width, at: [0.005, 0.005], opacity: 1 }) as { id?: string } | null;
+  const args = isSvgName(file.name) ? await svgImageArgs(file, width * 1000) : file;
+  const r = await execute('drafting.placeImage', { ...args, viewId, width, at: [0.005, 0.005], opacity: 1 }) as { id?: string } | null;
   return r?.id ?? null;
 }
 

@@ -89,6 +89,12 @@ export interface Prefs {
   orbitSlowerClose: boolean;
   /** Drawing in a sketch records what the inference found as constraints (decision 520, C2); Ctrl on a click places that point free. */
   constrainWhileDrawing: boolean;
+  /**
+   * Record constraints in plain Draft (decision 3804, plan-unified-modelling.md §4.5): a plan's, section's, elevation's or reference
+   * plane's drafts that are no sketch yet (no constraints, no role, no solid built from them) record what the inference found too.
+   * Off by default (§10 answer 9), so a CAD drawing does not fill with constraints; sketches keep `constrainWhileDrawing`.
+   */
+  recordConstraintsDraft: boolean;
   /** What an opening's "Along the wall" measures (Properties): from the wall's start, the meeting wall's face or its core face, to the opening's start, centre or end. */
   openingAlong: { from: 'start' | 'face' | 'core'; point: 'start' | 'centre' | 'end' };
   /** A click outside the input box takes what is typed in it, as Enter does (forum 155); off: it stays pending, as before. Esc and a right click throw it away. */
@@ -125,6 +131,10 @@ export interface Prefs {
   dynamicInput: boolean;
   /** A right click on a selection opens the Quad (a panel of its properties and commands at the cursor) instead of the context menu (in-app idea #296); off: the context menu. */
   quadOnRightClick: boolean;
+  /** The Quad opens small near the pointer and widens as the pointer stays or hovers (decision 3950); off: every command at once, as before. */
+  quadHoverLevels: boolean;
+  /** The Quad orders its commands by how often each was chosen, per class (counts stay on this computer); off: the set's own order. */
+  quadLearn: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
   /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
@@ -152,6 +162,8 @@ export interface Prefs {
   nudgeStep: number;
   /** Subtle synthetic tactile sounds on snap, placement, undo and mission completion (docs/plan-ux-game-like.md, P9); off by default. */
   tactileSounds: boolean;
+  /** macOS desktop app only (decision 3945): the menus (File, Edit, …) are in the system's menu bar, not in the window; on by default there. */
+  nativeMenu: boolean;
   /**
    * The Flow extras (docs/plan-ux-game-like.md): on by default (the user's decision of 26.11.2026); the start screen's
    * Flow extras switch turns them all off or on, Preferences → Flow extras switches each, and the Flow preset turns them on.
@@ -237,7 +249,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], profileFavourites: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true, recordConstraintsDraft: false,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -253,6 +265,8 @@ export const DEFAULT_PREFS: Prefs = {
   toolCursor: 'crosshair',
   dynamicInput: true,
   quadOnRightClick: false,
+  quadHoverLevels: false,
+  quadLearn: false,
   showArcCenters: false,
   snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
@@ -265,6 +279,7 @@ export const DEFAULT_PREFS: Prefs = {
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
+  nativeMenu: true,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
@@ -324,6 +339,7 @@ export function readPrefs(stored: unknown): Prefs {
     orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
     orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
+    recordConstraintsDraft: o.recordConstraintsDraft === true,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
     openPropsOnSelect: o.openPropsOnSelect !== false,
@@ -338,6 +354,8 @@ export function readPrefs(stored: unknown): Prefs {
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     quadOnRightClick: o.quadOnRightClick === true,
+    quadHoverLevels: o.quadHoverLevels === true,
+    quadLearn: o.quadLearn === true,
     showArcCenters: o.showArcCenters === true,
     snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,
@@ -350,6 +368,7 @@ export function readPrefs(stored: unknown): Prefs {
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
+    nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,

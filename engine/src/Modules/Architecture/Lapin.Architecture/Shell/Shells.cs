@@ -69,6 +69,16 @@ public static class Shells
             return new JsonObject { ["spec"] = next, ["read"] = ToJson(ShellModel.Read(q.Model, q.Services, shell, next), q.Model) };
         });
 
+        // A line's temporary dimensions ({id | spec, storeyId, knife | side}; decision 3848): to the nearest axis, knife or side on
+        // each side of it, its own reference among them: {dims: [{to, kind, name, side, at, value, parent, locked}]}.
+        r.Query("shellDims", (q, a) =>
+        {
+            var shell = Find(q.Model, (string?)a["id"] ?? (string?)a["name"], required: a["spec"] == null);
+            var read = ShellModel.Read(q.Model, q.Services, shell, a["spec"] as JsonObject);
+            var storeyId = (string?)a["storeyId"] ?? throw new CommandException("On which storey? storeyId.");
+            return new JsonObject { ["dims"] = ShellDims.ToJson(ShellDims.Of(read, storeyId, (string?)a["knife"], (string?)a["side"])) };
+        });
+
         // The space layout's text a shell makes ({id | spec}; stage 3, layout_from_shell): its axes, programme and each storey's
         // cells as a cut tree whose positions are the knives' references, the storeys it maps to the project's, the notebook's
         // values it names. {ok, text, storeys, inputs, message?}.
@@ -219,6 +229,53 @@ public static class Shells
             next["source"] = src;
             Write(ctx, shell, ShellModel.Check(next, ctx.Model), null);
             return new JsonObject { ["partId"] = partId, ["made"] = true };
+        });
+
+        // Add storey above (decision 3885, ShellAddStorey): a storey made on top of the shell's highest (at its top, as high as it,
+        // named `name`, else after the storey below's convention (StoreyNames: First floor over Ground floor, Etaj 2 over Etaj 1),
+        // else as storey.create names one; a project storey already at that level is taken instead) and that storey's plan copied
+        // up ({id, spec?, height?, name?, carry?: true}). With spec (edit mode's draft) the shell is not written: the draft comes back,
+        // applied on Done with the rest (the storey is made inside the preview's held step, so Cancel takes it back). Without, the
+        // shell is written (scripts). {storeyId, name, made, from, spec, read}.
+        r.Command("shellAddStorey", "Add storey above", (ctx, a) =>
+        {
+            var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            var draft = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : null;
+            var spec = draft ?? ShellModel.SpecOf(shell);
+            var read = ShellModel.Read(ctx.Model, ctx.Services, shell, spec);
+            var top = read.Storeys.LastOrDefault()?.Storey ?? throw new CommandException("The shell reaches no storey: it has none to copy.");
+            var height = Json.Number(a["height"]) is { } h ? h : top.Num("height", 3);
+            var level = top.Num("elevation") + top.Num("height", 3);
+            var there = Spatial.Storeys(ctx.Model).FirstOrDefault(x => x.Id != top.Id && Math.Abs(x.Num("elevation") - level) < 0.01);
+            string storeyId;
+            if (there != null) storeyId = there.Id;
+            else
+            {
+                var create = (ctx.Services as ModuleCatalog)?.Command("storey.create") ?? throw new CommandException("Storeys cannot be made in this product.");
+                // Named as given, else after the storey below's name (Ground floor → First floor, Etaj 1 → Etaj 2), else Level N.
+                var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : StoreyNames.Above(top.Name, Spatial.Storeys(ctx.Model).Select(x => x.Name));
+                var args = new JsonObject { ["elevation"] = Math.Round(level, 6), ["height"] = height };
+                if (name != null) args["name"] = name;
+                storeyId = (string?)create.Handler(ctx, args)?["id"] ?? throw new CommandException("The storey was not made.");
+            }
+            // A body whose height the shell's own values set (not the project's top): raised to reach the new storey.
+            if (!ShellModel.Read(ctx.Model, ctx.Services, shell, spec).Storeys.Any(x => x.Storey.Id == storeyId)
+                && spec["source"]?["values"]?[ShellModel.TopParam] is JsonValue)
+            {
+                var z = Json.Number(spec["source"]!["z"]) ?? 0;
+                var st = ctx.Model.Get(storeyId)!;
+                spec = ShellModel.Apply(spec, new JsonObject { ["op"] = "values", ["values"] = new JsonObject { [ShellModel.TopParam] = Math.Round(st.Num("elevation") + st.Num("height", 3) - z, 6) } }, read, ctx.Model);
+            }
+            var carry = !(a["carry"] is JsonValue cv && cv.TryGetValue<bool>(out var cb) && !cb);
+            var next = carry ? ShellAddStorey.Carry(spec, ctx.Model, ctx.Services, top.Id, storeyId) : spec;
+            var after = ShellModel.Read(ctx.Model, ctx.Services, shell, next);
+            if (after.Storeys.All(x => x.Storey.Id != storeyId)) throw new CommandException("The shell's body does not reach the new storey: make it taller (Edit body…).");
+            if (draft == null) Write(ctx, shell, next, null);
+            return new JsonObject
+            {
+                ["storeyId"] = storeyId, ["name"] = ctx.Model.Get(storeyId)!.Name, ["made"] = there == null, ["from"] = top.Id,
+                ["spec"] = next.DeepClone(), ["read"] = ToJson(after, ctx.Model),
+            };
         });
 
         // {id}: a shell taken away; what it built stays, plain elements out of its group (as Explode leaves them, decision 3811). Undo brings it back.
@@ -694,6 +751,16 @@ public static class Shells
     static JsonArray ChecksJson(ShellRead read, IModelView m)
     {
         var list = new List<LayoutCheck>(ShellRooms.Unassigned(read));
+        // Lines a reference puts off the 10 cm module (decision 3848): exact, listed as information only.
+        for (var i = 0; i < read.Storeys.Count; i++)
+        {
+            var s = read.Storeys[i];
+            var off = s.Knives.Where(k => k.Kind == "ref" && Math.Abs(ShellKnives.Snap(k.At, false) - k.At) > 1e-6).ToList();
+            if (off.Count > 0)
+                list.Add(new LayoutCheck($"off the module on {s.Storey.Name}", "offModule", true,
+                    $"On {s.Storey.Name}: {string.Join(", ", off.Select(k => $"{k.Id} ({k.Label}) at {k.At.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}"))} off the 10 cm module, where their references put them (exact, as asked).",
+                    [], [ShellLayout.Label(i)], 0, "shell"));
+        }
         // An attic's areas by clear height (stage 7): said, with the limits counted (Lapin's indicative ones unless the user's).
         var (lo, hi) = ShellTops.Limits(read.Spec);
         string M(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
@@ -758,10 +825,12 @@ public static class Shells
         return new JsonObject
         {
             ["id"] = k.Id, ["dir"] = k.Dir.ToString(), ["at"] = Math.Round(k.At, 6), ["kind"] = k.Kind, ["axis"] = k.Axis,
-            ["offset"] = k.Kind is "offset" or "value" ? Math.Round(k.Offset, 6) : null, ["value"] = k.Value, ["ref"] = k.Ref, ["label"] = k.Label,
+            ["offset"] = k.Kind is "offset" or "value" or "ref" ? Math.Round(k.Offset, 6) : null, ["value"] = k.Value, ["ref"] = k.Ref, ["label"] = k.Label,
             ["auto"] = k.Auto, ["every"] = k.Every, ["from"] = Math.Round(from, 6), ["to"] = Math.Round(to, 6), ["fromKnife"] = k.FromKnife, ["toKnife"] = k.ToKnife,
             ["a"] = k.Dir == 'x' ? P(new Vec2(k.At, from)) : P(new Vec2(from, k.At)),
             ["b"] = k.Dir == 'x' ? P(new Vec2(k.At, to)) : P(new Vec2(to, k.At)),
+            // What it is placed from and where that lies here (decision 3848), and whether the padlock keeps it.
+            ["parent"] = k.Auto ? null : k.Parent, ["parentAt"] = k.Auto || k.ParentAt is not { } pa ? null : Math.Round(pa, 6), ["locked"] = !k.Auto && (k.Locked || k.Kind == "ref"),
         };
     }
 

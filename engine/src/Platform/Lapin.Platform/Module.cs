@@ -539,6 +539,12 @@ public sealed record GeometryPart
     /// <summary>A part plans cut as any other although its class draws by its symbols there (a lift's shaft walls round its car's symbol).</summary>
     public bool CutInPlan { get; init; }
     /// <summary>
+    /// The ground (a terrain's body, decision 3882): a section or an elevation draws its cut only as a band this deep
+    /// (m) under its top, the ground line and the earth under it, as civil and building sections show the ground, not the whole
+    /// body down to its base. Null: cut whole, as any part.
+    /// </summary>
+    public double? CutBand { get; init; }
+    /// <summary>
     /// A part of an element plans draw by its symbols that hides, in plan, what lies under it (a window's sill over the parapet's
     /// layers, decision 1640; a reveal's piece where the plan cuts it): the bodies' lines seen in its footprint are left out, in views at LOD 300
     /// and up, where the sills are drawn (<c>DrawPart.Covers</c>).

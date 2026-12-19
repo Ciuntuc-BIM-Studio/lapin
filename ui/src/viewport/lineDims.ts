@@ -147,7 +147,7 @@ export const framePoint = (h: Host, t: number, s: number): Vec2 => {
 };
 
 /** The other's places, ordered from the one nearest `from` outwards: near face, far face, core faces, centre of core, axis. */
-function places(at: (y: number) => number, w: DimLineInfo | null, from: number): { what: string; at: number }[] {
+export function places(at: (y: number) => number, w: DimLineInfo | null, from: number): { what: string; at: number }[] {
   if (!w) return [{ what: 'axis', at: at(0) }];
   const byNear = (p: number[]) => [...p].sort((x, y) => Math.abs(x - from) - Math.abs(y - from));
   const [nf, ff] = byNear(w.faces.map(at));
@@ -177,7 +177,7 @@ function ownPlaces(h: Host, side: 1 | -1): { what: string; at: number }[] {
  * Which of the places the reference chooses: a core face where there is one (else the face), the near face, the centre of the
  * core (else the axis: a core centred on it), the axis.
  */
-function defaultIndex(opts: { what: string }[], mode: DimRef): number {
+export function defaultIndex(opts: { what: string }[], mode: DimRef): number {
   const find = (w: string) => opts.findIndex((o) => o.what === w);
   if (mode === 'reference') return 0; // the host's reference line; the other's near face
   if (mode === 'coreCentre') { const i = find('core centre'); if (i >= 0) return i; }

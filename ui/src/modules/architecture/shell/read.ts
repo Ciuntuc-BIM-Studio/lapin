@@ -17,8 +17,8 @@ export interface ShellKnife {
   /** x: a line at an x; y: at a y; d: a diagonal through two points (stage 6). */
   dir: 'x' | 'y' | 'd';
   at: number;
-  /** axis (on a grid axis), offset (an axis and a distance), value (a notebook's value), free (on the 10 cm module). */
-  kind: 'axis' | 'offset' | 'value' | 'free';
+  /** axis (on a grid axis), offset (an axis and a distance), value (a notebook's value), free (on the 10 cm module), ref (following another knife or a side: decision 3848). */
+  kind: 'axis' | 'offset' | 'value' | 'free' | 'ref';
   axis: string | null;
   offset: number | null;
   value: string | null;
@@ -37,6 +37,12 @@ export interface ShellKnife {
   /** A diagonal's own two points (stage 6), where `a` and `b` are where it is drawn across the footprint. */
   pa?: XY;
   pb?: XY;
+  /** What it is placed from (decision 3848): `ax.B`, another knife's id, `face:N`, `side:l0s2`; null when free. */
+  parent?: string | null;
+  /** Where that lies on this storey (its offset is measured from there). */
+  parentAt?: number | null;
+  /** Kept by the padlock: Adjust holds it. */
+  locked?: boolean;
 }
 /** A piece of a boundary on a grid storey (the segment brush, decision 3749): between two spaces (or a space and `outside`), its role. */
 /** A boundary's piece with its role (decision 3757); `dir` `x`, `y` or `d` (a leaning line, on a cut storey: decision 3773). */
@@ -82,6 +88,8 @@ export interface ShellStorey {
 }
 export interface ShellParam { key: string; label: string; kind: string; value: number | null; derived: boolean; project: boolean; own: boolean }
 export interface ShellKnifeSpec { id: string; dir: 'x' | 'y'; axis?: string; offset?: number; value?: string; at?: number; storeys: 'all' | string[]; from?: string; to?: string;
+  /** Following another knife (`k1`) or a side (`face:N`, `side:l0s2`), `offset` from it (decision 3848); `lock`: kept by the padlock. */
+  ref?: string; lock?: boolean;
   /** Kept where it was put, to the millimetre, not on the 10 cm module (decision 3770). */
   exact?: boolean }
 export interface ShellSpec {
@@ -143,8 +151,9 @@ export const SHELL_CLASS = 'LapinShell';
 
 /**
  * The edit mode's three steps (docs/plan-shell-simple.md §2.6, decision 3845): *Shape* (the body, storeys, setbacks, cantilevers,
- * its parameters), *Rooms* (cut, give cells to rooms, double heights, the boundaries' walls), *Look* (the style and the roof). The
- * needs, checks and Improve (Adjust) are a panel always shown under them. `was`: the old steps each takes in.
+ * its parameters), *Rooms* (split, name and join rooms, double heights, the boundaries' walls), *Look* (the style and the roof). The
+ * needs, checks and Improve (Adjust) are a panel always shown under them. `was`: the old steps each takes in. Rooms (decision
+ * 3847): a line drawn splits a room, a click on an area names it, a drag from one area into another joins them (rooms.ts).
  */
 export const STACK = [
   { id: 'shape', label: 'Shape', was: ['body'] },
@@ -153,19 +162,17 @@ export const STACK = [
 ] as const;
 export type StackStep = typeof STACK[number]['id'];
 
-/** The Rooms step's two tools: *Cut* (draw lines across the footprint) and *Assign* (give cells to rooms, click a boundary for its wall). */
-export type RoomsTool = 'cut' | 'assign';
-
 /**
  * Where a step's name opens edit mode, the eight old names mapped onto the three (so `Shell.show("knives")` and scenes naming
- * them keep working): `body` → Shape; `knives` → Rooms, Cut; `rooms`, `roles` → Rooms, Assign; `style`, `roof`, `build` → Look;
- * `adjust` → the checks panel's Improve. Null for a name it does not know.
+ * them keep working): `body` → Shape; `knives` → Rooms with *Show cells and lines* on (decision 3847: the knives' list and the
+ * cells' ids are there, under Advanced); `rooms`, `roles` → Rooms; `style`, `roof`, `build` → Look; `adjust` → the checks panel's
+ * Improve. Null for a name it does not know.
  */
-export function stepOf(name: string): { step: StackStep | null; tool?: RoomsTool; improve?: boolean } | null {
+export function stepOf(name: string): { step: StackStep | null; cells?: boolean; improve?: boolean } | null {
   switch (name) {
     case 'shape': case 'body': return { step: 'shape' };
-    case 'knives': return { step: 'rooms', tool: 'cut' };
-    case 'rooms': case 'roles': return { step: 'rooms', tool: 'assign' };
+    case 'knives': return { step: 'rooms', cells: true };
+    case 'rooms': case 'roles': return { step: 'rooms' };
     case 'look': case 'style': case 'roof': case 'build': return { step: 'look' };
     case 'adjust': return { step: null, improve: true };
     default: return null;
@@ -314,8 +321,10 @@ export function knifeDrop(k: ShellKnife, p: { x: number; y: number }, axes: Axes
   if (snap.axis && !(k.kind === 'axis' && k.axis === snap.axis)) return { op: 'moveKnife', id: k.id, bind: snap.axis };
   if (Math.abs(snap.at - k.at) < 1e-6) return null;
   if (alt) return { op: 'moveKnife', id: k.id, to: snap.at, detach: true };
-  // Off an axis by an offset: the offset on the module (a typed offset may be finer), the module's place otherwise.
-  const axisAt = k.axis && k.kind !== 'value' ? (k.dir === 'x' ? axes.x : axes.y).find((a) => a.name === k.axis)?.at : undefined;
+  // Off an axis (or the knife or side it follows, decision 3848) by an offset: the offset on the module (a typed offset may be
+  // finer), the module's place otherwise.
+  const axisAt = k.kind === 'ref' ? k.parentAt ?? undefined
+    : k.axis && k.kind !== 'value' ? (k.dir === 'x' ? axes.x : axes.y).find((a) => a.name === k.axis)?.at : undefined;
   const to = axisAt != null ? Math.round((axisAt + Math.round((raw - axisAt) / 0.1) * 0.1) * 1e6) / 1e6 : snap.at;
   if (Math.abs(to - k.at) < 1e-6) return null;
   return { op: 'moveKnife', id: k.id, to };

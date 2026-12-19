@@ -24,6 +24,15 @@ public sealed record ShellKnife(string Id, char Dir, double At, double From, dou
     /// <summary>A diagonal knife's two points (<see cref="Dir"/> <c>'d'</c>, stage 6): its line runs through them; From and To are along it from A.</summary>
     public Vec2 A { get; init; }
     public Vec2 B { get; init; }
+    /// <summary>
+    /// What it is placed from (decision 3848, <see cref="ShellRefs"/>): <c>ax.B</c>, another knife's id, <c>face:N</c> or
+    /// <c>side:l0s2</c>; null when free (or a value from 0).
+    /// </summary>
+    public string? Parent { get; init; }
+    /// <summary>Where its offset is measured from on this storey (the parent's line; for a value knife the axis plus the value).</summary>
+    public double? ParentAt { get; init; }
+    /// <summary>Its reference made by the padlock (decision 3848): Adjust holds it.</summary>
+    public bool Locked { get; init; }
 }
 
 /// <summary>
@@ -89,14 +98,19 @@ public static class ShellKnives
             if ((string?)k["to"] is { Length: > 0 } t0) o["to"] = t0;
             return o;
         }
-        if ((string?)k["axis"] is { Length: > 0 } axis) o["axis"] = axis;
+        // A reference to another knife or a side of the body (decision 3848): it wins over an axis, a value or a free place.
+        var rf = (string?)k["ref"] is { Length: > 0 } r0 ? ShellRefs.Check(r0) : null;
+        if (rf == id) throw new CommandException($"{id} → {id}: a knife cannot follow itself.");
+        if (rf != null) o["ref"] = rf;
+        if (rf == null && (string?)k["axis"] is { Length: > 0 } axis) o["axis"] = axis;
         if (Json.Number(k["offset"]) is { } off && Math.Abs(off) > 1e-9) o["offset"] = Math.Round(off, 4);
-        if ((string?)k["value"] is { Length: > 0 } value)
+        if (rf == null && (string?)k["value"] is { Length: > 0 } value)
         {
             if (!ValueRx.IsMatch(value)) throw new CommandException($"„{value}” is not a value's name: letters, digits and _.");
             o["value"] = value;
         }
-        if (o["axis"] == null && o["value"] == null)
+        if (k["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lb) && lb && (rf != null || o["axis"] != null)) o["lock"] = true;
+        if (rf == null && o["axis"] == null && o["value"] == null)
             o["at"] = Snap(Json.Number(k["at"]) ?? throw new CommandException("A free knife says where it is: at, in metres."), exact);
         if (k["storeys"] is JsonArray st) o["storeys"] = new JsonArray([.. st.Select(x => (string?)x).Where(x => x is { Length: > 0 }).Distinct().Select(x => (JsonNode)x!)]);
         else o["storeys"] = "all";
@@ -139,38 +153,60 @@ public static class ShellKnives
                     o.Add(new ShellKnife(AxisId(name), 'y', at, double.NegativeInfinity, double.PositiveInfinity, "axis", name, 0, null, name, name, true, true, null, null));
         }
         var inputs = spec["inputs"] as JsonObject;
-        var mine = new List<(ShellKnife K, string? From, string? To)>();
-        foreach (var k in (spec["knives"] as JsonArray ?? []).OfType<JsonObject>())
+        var specs = (spec["knives"] as JsonArray ?? []).OfType<JsonObject>().Where(k => (string?)k["id"] != null).GroupBy(k => (string)k["id"]!)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        // A knife across x or y placed from its reference (decision 3848: an axis, a value, another knife, a side of this storey's
+        // footprint), in closed form; a knife it follows is placed first, wherever its own storeys are. Null, said, when it cannot be.
+        ShellKnife? Place(JsonObject k, int depth, List<string>? said)
         {
-            var every = k["storeys"] is not JsonArray;
-            if (!every && !(k["storeys"] as JsonArray ?? []).Any(x => (string?)x == storeyId)) continue;
             var id = (string)k["id"]!;
             var dir = ((string?)k["dir"] ?? "x")[0];
-            if (dir == 'd')
-            {
-                var (pa, pb) = (Args.PointOf(k["a"]), Args.PointOf(k["b"]));
-                var lab = $"{pa.X.ToString("0.00", CultureInfo.InvariantCulture)},{pa.Y.ToString("0.00", CultureInfo.InvariantCulture)} → {pb.X.ToString("0.00", CultureInfo.InvariantCulture)},{pb.Y.ToString("0.00", CultureInfo.InvariantCulture)}";
-                mine.Add((new ShellKnife(id, 'd', 0, double.NegativeInfinity, double.PositiveInfinity, "free", null, 0, null, "", lab, false, every, null, null) { A = pa, B = pb }, (string?)k["from"], (string?)k["to"]));
-                continue;
-            }
+            if (dir == 'd') return null;
             var axes = dir == 'x' ? axesX : axesY;
+            var offset = Json.Number(k["offset"]) ?? 0;
+            var locked = k["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lb) && lb;
+            if ((string?)k["ref"] is { Length: > 0 } rf0)
+            {
+                // Another knife (placed first, the graph walked in closed form) or a side of this storey.
+                double pAt;
+                string pName;
+                if (ShellRefs.IsSide(rf0))
+                {
+                    if (ShellRefs.SideAt(rings, rf0, dir) is not { } side) { said?.Add($"On {storeyName}: the knife {id} follows {ShellRefs.Name(rf0)}, which this storey has no side for; it is left out."); return null; }
+                    pAt = side.At;
+                    pName = ShellRefs.Name(rf0);
+                }
+                else
+                {
+                    if (!specs.TryGetValue(rf0, out var pk)) { said?.Add($"On {storeyName}: the knife {id} follows {rf0}, which is gone; it is left out."); return null; }
+                    if (((string?)pk["dir"] ?? "x")[0] != dir) { said?.Add($"On {storeyName}: the knife {id} follows {rf0}, which does not run the same way; it is left out."); return null; }
+                    if (depth > specs.Count || Place(pk, depth + 1, null) is not { } parent) { said?.Add($"On {storeyName}: the knife {id} follows {rf0}, which cannot be placed here; it is left out."); return null; }
+                    pAt = parent.At;
+                    pName = rf0;
+                }
+                var at1 = pAt + offset;
+                var lab = Math.Abs(offset) < 1e-9 ? pName : $"{pName} {(offset > 0 ? "+" : "−")} {ShellRefs.M(Math.Abs(offset))}";
+                return new ShellKnife(id, dir, R6(at1), double.NegativeInfinity, double.PositiveInfinity, "ref", null, offset, null, Num(R6(at1)), lab, false, true, null, null)
+                    { Parent = rf0, ParentAt = R6(pAt), Locked = locked };
+            }
             var axis = (string?)k["axis"];
             double? axisAt = null;
             if (axis != null)
             {
                 var found = axes.FirstOrDefault(a => a.Name == axis);
-                if (found.Name == null) { problems.Add($"On {storeyName}: the knife {id} is on the axis {axis}, which the grid no longer has; it is left out."); continue; }
+                if (found.Name == null) { said?.Add($"On {storeyName}: the knife {id} is on the axis {axis}, which the grid no longer has; it is left out."); return null; }
                 axisAt = found.At;
             }
-            var offset = Json.Number(k["offset"]) ?? 0;
             var value = (string?)k["value"];
             double at;
             string kind, rf, label;
+            double? from = axisAt;
             var axisText = axis != null && Writable(axis) ? axis : axisAt is { } aa ? Num(aa) : null;
             if (value != null)
             {
-                if (Json.Number(inputs?[value]) is not { } v) { problems.Add($"On {storeyName}: the knife {id} is at {(axis != null ? axis + " + " : "")}{value}, which the notebook has not given yet (Run all)."); continue; }
+                if (Json.Number(inputs?[value]) is not { } v) { said?.Add($"On {storeyName}: the knife {id} is at {(axis != null ? axis + " + " : "")}{value}, which the notebook has not given yet (Run all)."); return null; }
                 at = (axisAt ?? 0) + v + offset;
+                from = (axisAt ?? 0) + v;
                 kind = "value";
                 rf = (axisText != null ? axisText + "+" : "") + value + (Math.Abs(offset) > 1e-9 ? (offset > 0 ? "+" : "-") + Num(Math.Abs(offset)) : "");
                 label = (axis != null ? axis + " + " : "") + value;
@@ -189,7 +225,25 @@ public static class ShellKnives
                 rf = Num(at);
                 label = at.ToString("0.00", CultureInfo.InvariantCulture);
             }
-            mine.Add((new ShellKnife(id, dir, R6(at), double.NegativeInfinity, double.PositiveInfinity, kind, axis, offset, value, rf, label, false, every, null, null), (string?)k["from"], (string?)k["to"]));
+            return new ShellKnife(id, dir, R6(at), double.NegativeInfinity, double.PositiveInfinity, kind, axis, offset, value, rf, label, false, true, null, null)
+                { Parent = axis != null ? AxisId(axis) : null, ParentAt = from is { } fa ? R6(fa) : null, Locked = locked };
+        }
+        var mine = new List<(ShellKnife K, string? From, string? To)>();
+        foreach (var k in (spec["knives"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var every = k["storeys"] is not JsonArray;
+            if (!every && !(k["storeys"] as JsonArray ?? []).Any(x => (string?)x == storeyId)) continue;
+            var id = (string)k["id"]!;
+            var dir = ((string?)k["dir"] ?? "x")[0];
+            if (dir == 'd')
+            {
+                var (pa, pb) = (Args.PointOf(k["a"]), Args.PointOf(k["b"]));
+                var lab = $"{pa.X.ToString("0.00", CultureInfo.InvariantCulture)},{pa.Y.ToString("0.00", CultureInfo.InvariantCulture)} → {pb.X.ToString("0.00", CultureInfo.InvariantCulture)},{pb.Y.ToString("0.00", CultureInfo.InvariantCulture)}";
+                mine.Add((new ShellKnife(id, 'd', 0, double.NegativeInfinity, double.PositiveInfinity, "free", null, 0, null, "", lab, false, every, null, null) { A = pa, B = pb }, (string?)k["from"], (string?)k["to"]));
+                continue;
+            }
+            if (Place(k, 0, problems) is not { } pl) continue;
+            mine.Add((pl with { Every = every }, (string?)k["from"], (string?)k["to"]));
         }
         // The T-extents: as far as the knives named, when they are on this storey and run across this one.
         foreach (var (k, from, to) in mine)

@@ -20,14 +20,19 @@ public static class LayoutStyles
     {
         r.Class(new(Class, "Layout style", [], "#8a6d3b", Kind: "resource", Template: false));
 
-        // The project's styles, then the built-in ones it has none of the same name of: [{id, name, rules, builtIn?}].
+        // The project's styles, then the built-in ones it has none of the same name of: [{id, name, rules, builtIn?, frame}] (frame: the
+        // colour its frames build, for its card).
         r.Query("layoutStyles", (q, _) => new JsonObject
         {
             ["styles"] = new JsonArray([
                 .. q.Model.OfClass(Class).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-                    .Select(e => (JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["rules"] = e.Attrs["rules"]?.DeepClone() ?? new JsonObject() }),
+                    .Select(e => (JsonNode)new JsonObject
+                    {
+                        ["id"] = e.Id, ["name"] = e.Name, ["rules"] = e.Attrs["rules"]?.DeepClone() ?? new JsonObject(),
+                        ["frame"] = FrameOf(e.Name, e.Attrs["rules"] as JsonObject ?? []),
+                    }),
                 .. BuiltIn.Where(b => !q.Model.OfClass(Class).Any(e => string.Equals(e.Name, b.Name, StringComparison.OrdinalIgnoreCase)))
-                    .Select(b => (JsonNode)new JsonObject { ["id"] = b.Id, ["name"] = b.Name, ["rules"] = b.Rules(), ["builtIn"] = true }),
+                    .Select(b => (JsonNode)new JsonObject { ["id"] = b.Id, ["name"] = b.Name, ["rules"] = b.Rules(), ["builtIn"] = true, ["frame"] = FrameOf(b.Name, b.Rules()) }),
             ]),
         });
 
@@ -72,10 +77,27 @@ public static class LayoutStyles
         : BuiltIn.FirstOrDefault(b => b.Id == nameOrId || string.Equals(b.Name, nameOrId, StringComparison.OrdinalIgnoreCase))?.Rules();
 
     /// <summary>A style Lapin ships (decision 3812): its rules made in code, offered beside the project's; a project style of the same name wins.</summary>
-    public sealed record BuiltInStyle(string Id, string Name, Func<JsonObject> Rules);
+    /// <param name="Frame">The colour its doors' and windows' frames are when its rules do not say (<c>frame</c>): shown on its card.</param>
+    public sealed record BuiltInStyle(string Id, string Name, Func<JsonObject> Rules, string? Frame = null);
 
-    /// <summary>The built-in styles: <c>Modern</c> (<see cref="ModernStyle"/>).</summary>
-    public static readonly IReadOnlyList<BuiltInStyle> BuiltIn = [new("builtin:modern", ModernStyle.Name, ModernStyle.Rules)];
+    /// <summary>
+    /// The built-in styles: <c>Modern</c> (<see cref="ModernStyle"/>), <c>Traditional</c> and <c>Brick</c> (<see cref="HouseStyles"/>,
+    /// decision 3849).
+    /// </summary>
+    public static readonly IReadOnlyList<BuiltInStyle> BuiltIn =
+    [
+        new("builtin:modern", ModernStyle.Name, ModernStyle.Rules, ModernStyle.Frame),
+        new("builtin:traditional", HouseStyles.TraditionalName, HouseStyles.Traditional, HouseStyles.TraditionalFrame),
+        new("builtin:brick", HouseStyles.BrickName, HouseStyles.Brick, HouseStyles.BrickFrame),
+    ];
+
+    /// <summary>Lapin's default windows' frame colour (<see cref="JoinerySpec.DefaultWindow"/>).</summary>
+    public const string DefaultFrame = "#f2f2f2";
+
+    /// <summary>The frames' colour a style builds (decision 3849, its card's field): its <c>frame</c>, else the built-in style's of that name, else Lapin's.</summary>
+    public static string FrameOf(string name, JsonObject rules) =>
+        (string?)rules["frame"] is { Length: > 0 } f ? f
+        : BuiltIn.FirstOrDefault(b => string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase))?.Frame ?? DefaultFrame;
 
     /// <summary>
     /// A build's rules with the styles they name worked in: <c>style</c> (the rules over the style's), then each space's

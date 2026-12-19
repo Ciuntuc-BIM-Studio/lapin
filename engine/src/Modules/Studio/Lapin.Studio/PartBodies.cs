@@ -21,7 +21,9 @@ public static class PartBodies
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
     /// </summary>
-    public static readonly string[] Modes = ["new", "join", "cut", Cutter, Driving];
+    public static readonly string[] Modes = ["new", "join", "cut", Cutter, Driving, Intersect];
+    /// <summary><c>intersect</c> (decision 3803, Inventor's Intersect): only what the body shares with the one before it (or <c>of</c>) is left of that one.</summary>
+    public const string Intersect = "intersect";
     public const string Cutter = "cutter";
     /// <summary>
     /// <c>driving</c> (decision 3180, docs/plan-studio-furniture-panels.md): a reference volume the part is built round, never part of
@@ -117,6 +119,15 @@ public static class PartBodies
             r.Problems.Add($"{name}: it needs the boolean library (manifold), missing here.");
             if (mode == "cut") return;
             mode = "new";
+        }
+        if (mode == Intersect)
+        {
+            if ((of == null ? r.Items.LastOrDefault(i => !i.IsCutter && !i.IsDriving) : r.Own(of).FirstOrDefault()) is not { } kept) { r.Items.AddRange(pieces); return; }
+            var with = pieces.Count == 1 ? pieces[0].Solid : _booleans!.Union([.. pieces.Select(p => p.Solid)], kept.Solid.Tag);
+            if (with == null || !Meet(with, kept.Solid) || _booleans!.Intersection(kept.Solid, with, kept.Solid.Tag) is not { } common) r.Items.Remove(kept);
+            else kept.Solid = common;
+            r.Hosts[name] = kept.Name;
+            return;
         }
         if (mode == "cut")
         {

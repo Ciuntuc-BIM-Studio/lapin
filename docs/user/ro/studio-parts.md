@@ -129,11 +129,15 @@ Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de
 | Unealtă | Ce face |
 |---|---|
 | **Schiță** | O schiță pe un plan al originii piesei, cu o decalare opțională (o lungime sau `=formulă`). |
-| **Extrudare**, **Revoluție**, **Măturare**, **Loft** | Un corp dintr-o schiță: pe o adâncime (sau în ambele sensuri), în jurul unei axe cu un unghi, de-a lungul unei schițe-traseu sau prin mai multe schițe. Fiecare are **Operație**: **Nou**, **Îmbină** (îl unește cu corpul dinainte sau cu cel ales) sau **Tăiere** (îl scade din ele). **Găuri din contururile interioare** face gaură din orice contur închis din interiorul celui al corpului, și din unul desenat mai târziu. Un corp poate avea **Material** propriu. |
+| **Extrudare**, **Revoluție**, **Măturare**, **Loft** | Un corp dintr-o schiță: pe o adâncime (sau în ambele sensuri), în jurul unei axe cu un unghi, de-a lungul unei schițe-traseu sau prin mai multe schițe. Fiecare are **Operație**: **Nou**, **Îmbină** (îl unește cu corpul dinainte sau cu cel ales), **Tăiere** (îl scade din ele) sau **Intersectează** (păstrează doar ce are în comun cu el). **Găuri din contururile interioare** face gaură din orice contur închis din interiorul celui al corpului, și din unul desenat mai târziu. Un corp poate avea **Material** propriu. |
 | **Racordare**, **Teșire**, **Împinge/Trage**, **Coajă**, **Oglindește**, **Repetare** | Uneltele 3D ale Studio. În Editorul de piese ce fac ele e un **pas al piesei**, deci îl are fiecare obiect al piesei și urmează parametrii. |
 | **Panou dintr-o față**, **Panou vertical**, **Panou orizontal**, **Panou frontal** | Panouri făcute din fețele corpului director: vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director). |
 
 Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului sau o formulă a parametrilor.
+
+**Aceleași comenzi ca în model.** EXTRUDE, REVOLVE, SWEEP și LOFT, scrise sau din fila Studio, cer în editorul de piese ce cer în model și fac un corp al piesei. Deschide o schiță a piesei, desenează profilul închis și rulează comanda: alege profilul, apoi scrie adâncimea (sau alege axa, traseul, celelalte schițe). Schița se termină singură și corpul se adaugă, într-un singur pas de anulare. Fără nicio schiță deschisă, comanda îți cere una dintre schițele piesei după nume (**S1**, **S2**…). Scrie **NEW**, **J** (**Join**, îmbină), **CUT** (tăiere) sau **INT** (**Intersect**, intersectează) la orice prompt ca să alegi operația; pornește ca Nou. O revoluție se poate roti în jurul axei proprii **U** sau **V** a schiței, o măturare poate merge de-a lungul altei schițe a piesei, iar un loft trece prin celelalte schițe ale piesei, în ordine. Booleenele fac la fel cu corpurile piesei: dă clic pe un corp în vederea 3D, apoi **SUBTRACT**, **UNION** sau **INTERSECT** (sau **BooleanDifference**, **BooleanUnion**, **BooleanIntersection**) îl face să taie, să se îmbine sau să se intersecteze cu corpul dinaintea lui, cum face un solid în model. Un corp are aceeași mărime oricum a fost făcut.
+
+![Editorul de piese: un profil desenat pe schița piesei, EXTRUDE pe linia de comandă cu cuvintele New/Join/Cut/Intersect](shots/parts-editor-commands.webp)
 
 ### Navigatorul
 

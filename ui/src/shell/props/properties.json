@@ -1,0 +1,16 @@
+{
+  "about": "What each property IS, once for every class (forum topic 571; docs/plan-properties-descriptors.md). Where it goes for a class is in that class's layout file (modules/architecture/props/wall.json). The modules add their own properties in a file like this one.",
+  "version": 1,
+  "properties": {
+    "type":          { "label": "Type", "kind": "type", "opens": "typeEditor" },
+    "layer":         { "label": "Layer", "kind": "choice", "resetTo": "default", "default": "None", "ifc": "IfcPresentationLayerAssignment" },
+    "storey":        { "label": "Storey", "kind": "choice", "ifc": "IfcRelContainedInSpatialStructure" },
+    "baseOffset":    { "label": "Offset from level", "kind": "length", "unit": "mm", "step": 50 },
+    "baseElevation": { "label": "Base elevation", "kind": "length", "unit": "mm", "step": 50 },
+    "pinned":        { "label": "Pinned", "kind": "yesno", "resetTo": "default", "default": false },
+    "linkedTo":      { "label": "Linked to", "kind": "choice", "resetTo": "default", "default": "None" },
+    "cutPriority":   { "label": "Cut priority", "kind": "number", "step": 10 },
+    "topUnderRoof":  { "label": "Top under a roof", "kind": "choice", "field": "roofTop" },
+    "hatchAlignment": { "label": "Hatch alignment", "kind": "choice", "field": "hatchAlign" }
+  }
+}
