@@ -13350,6 +13350,7 @@ export const PT: Record<string, string> = {
   "menu|Copy": "Copiar",
   "menu|Paste": "Colar",
   "Use the macOS menu bar for the menus": "Usar a barra de menus do macOS para os menus",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Não foi possível configurar a barra de menus do macOS; os menus do Lapin ficam na janela. Você pode tentar de novo em Preferências.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Os menus (Arquivo, Editar, Visualizar…) ficam na barra de menus no alto da tela, e não na janela, dando mais espaço à área de trabalho. Desative para tê-los na janela, como no Windows e no Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor do Quad…",
