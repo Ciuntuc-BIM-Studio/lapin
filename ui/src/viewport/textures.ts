@@ -182,10 +182,10 @@ export function textureFor(kind: TextureKind, color: string): THREE.Texture {
  * Box-projected texture coordinates (metres / the texture's tile) for a geometry with normals; the tile's size given
  * (a material's own, width × height in metres) or the texture's, turned by `rotation` degrees.
  */
-export function boxUv(geometry: THREE.BufferGeometry, kind: TextureKind, size?: [number, number] | null, rotation = 0, grain?: ArrayLike<number> | null): void {
+export function boxUv(geometry: THREE.BufferGeometry, kind: TextureKind, size?: [number, number] | null, rotation = 0, grain?: ArrayLike<number> | null, engine?: ArrayLike<number> | null): void {
   const [tw, th] = size ?? [TILE[kind], TILE[kind]];
   // A drawn texture's grain runs across its width: the material's image grain is for its own image only.
-  boxUvSized(geometry, tw, th, rotation, grain);
+  boxUvSized(geometry, tw, th, rotation, grain, false, engine);
 }
 
 /**
@@ -445,8 +445,17 @@ export function imageTexture(img: OwnImage, wrap: THREE.Wrapping = THREE.RepeatW
  * material whose own image has its grain running up the picture, `imageGrain: "vertical"`) lays the image's height along the grain
  * instead. Faces with no grain set keep the box projection either way.
  */
-export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null, imageUp = false): void {
+export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null, imageUp = false, engine?: ArrayLike<number> | null): void {
   const pos = geometry.getAttribute('position');
+  // A part whose mapping is not the box (a material's flat, cylinder or sphere projection, an element's or a wall layer's own origin
+  // or rotation: GitHub #265, #266, decision 3935) comes with its coordinates in metres, worked out by the engine as its mesh exports
+  // work them out (TextureProjection): only the texture's size divides them here.
+  if (pos && engine && engine.length === pos.count * 2) {
+    const uv = new Float32Array(engine.length);
+    for (let i = 0; i < engine.length; i += 2) { uv[i] = engine[i] / width; uv[i + 1] = engine[i + 1] / height; }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return;
+  }
   const nrm = geometry.getAttribute('normal');
   if (!pos || !nrm) return;
   const uv = new Float32Array(pos.count * 2);

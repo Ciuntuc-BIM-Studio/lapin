@@ -106,6 +106,9 @@ const COMMAND_HEADS = {
   ro: { rhino: 'Cuvinte Rhino', autocad: 'Cuvinte AutoCAD', where: 'Unde merge' },
 };
 const COMMAND_PLACES_RO = {
+  "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards": 'desenele oricărei vederi, o schiță pe o față în 3D, schița unei piese, planșele de schiță',
+  "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards (a Draft dimension on drafted points)": 'desenele oricărei vederi, o schiță pe o față în 3D, schița unei piese, planșele de schiță (o cotă din Desen pe puncte desenate)',
+  "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards; a dimension string on elements spaces them once": 'desenele oricărei vederi, o schiță pe o față în 3D, schița unei piese, planșele de schiță; un lanț de cote pe elemente le distanțează o dată',
   "every view, the 3D view, a part's board": 'orice vedere, vederea 3D, planșa unei piese',
   '2D views and 3D': 'vederile 2D și 3D',
   '2D drafts and 3D solids': 'desene 2D și solide 3D',

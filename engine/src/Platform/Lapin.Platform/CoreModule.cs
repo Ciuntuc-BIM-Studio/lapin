@@ -81,6 +81,7 @@ public sealed class CoreModule : ILapinModule
         MarkRules.Register(r);
         // The R and U-value of layered walls, floors and roofs, worked out from their layers (issue #67, decision 717).
         Thermal.Register(r);
+        Condensation.Register(r);
         r.Service<IIfcElementSets>(new ThermalIfcSets());
         Images.Register(r);
         ProjectFonts.Register(r);
@@ -110,6 +111,8 @@ public sealed class CoreModule : ILapinModule
         r.Service<IProjectUpgrade>(new DraftLayers.ListUpgrade());
         // A site plan's north arrow and scale bar as annotations of its own (decision 722, issue #111).
         r.Service<IProjectUpgrade>(new SitePlans.KeysUpgrade());
+        // A value in a standard set's property IFC 4 does not define (Pset_RoofCommon's areas, Pset_ChimneyCommon's AcousticRating) moves to Lapin_Parameters.
+        r.Service<IProjectUpgrade>(new PsetNotIfc4Upgrade());
         // References move, turn, mirror, copy and rise like any element (decision 448).
         var references = new ReferencePlacement();
         r.Service<IElementPlacement>(references);
@@ -150,6 +153,7 @@ public sealed class CoreModule : ILapinModule
         Attachments.Register(r);
         OutlineSplits.Register(r);
         HatchOrigins.Register(r);
+        TextureMaps.Register(r);
         StructuralUsage.Register(r);
         Components.Register(r);
         // The wholes an element is a part of, for drill-down picking.
@@ -179,6 +183,7 @@ public sealed class CoreModule : ILapinModule
         CutOrder.Register(r);
         StoreyMove.Register(r);
         StoreyCopy.Register(r);
+        Clips.Register(r);
         Links.Register(r);
         // Send to renderer (docs/plan-render-bridge.md R2): the render links, the files Twinmotion and D5 reload.
         RenderLinks.Register(r);
@@ -1235,8 +1240,28 @@ public static class Materials
     /// <summary>The colour a material without one of its own is drawn in (a light grey), and an element without a material.</summary>
     public const string Placeholder = "#c9ced6";
 
+    /// <summary>
+    /// A material's colour in the project: its own; else, when it has an image of its own (<c>textureImage</c>), the image's
+    /// average colour (GitHub issue #236: a photo-textured material printed grey on sheets); else as <see cref="ColorOf(Entity)"/>.
+    /// The one resolver of what fills a material's faces on drawings, sheets and in the 3D's flat colours; worked out on every read.
+    /// </summary>
     public static string ColorOf(IModelView m, string? materialId) =>
-        materialId != null && m.Get(materialId) is { } mat ? ColorOf(mat) : Placeholder;
+        materialId != null && m.Get(materialId) is { } mat ? (HasOwnColour(mat) ? mat.Str("color")! : TextureColourOf(m, mat) ?? ColorOf(mat)) : Placeholder;
+
+    /// <summary>Whether a material has a colour of its own: one set, other than the grey placeholder.</summary>
+    public static bool HasOwnColour(Entity mat) =>
+        mat.Str("color") is { } own && !string.Equals(own, Placeholder, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The average colour of a material's own image (<see cref="Images.AverageOf"/>), or null: no image, or none worked out yet.</summary>
+    public static string? TextureColourOf(IModelView m, Entity mat) =>
+        mat.Class == IfcClass.Material && Images.Of(m, mat) is { } image ? Images.AverageOf(image) : null;
+
+    /// <summary>
+    /// The colour a material's drawn fill (<c>fill: "material"</c>) takes from its image when it has none of its own, for
+    /// <see cref="Lapin.Drawing.MaterialGraphics.Resolve"/>; null when its own colour (or its lack of one) stands as before.
+    /// </summary>
+    public static string? FillTextureColour(IModelView m, Entity? mat) =>
+        mat != null && !HasOwnColour(mat) ? TextureColourOf(m, mat) : null;
 
     /// <summary>
     /// A material's colour: its own; else the one its name gives (<see cref="DefaultColor"/>); else, while it has none but the plain

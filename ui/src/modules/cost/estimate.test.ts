@@ -13,7 +13,7 @@ vi.stubGlobal('localStorage', {
   removeItem: (k: string) => void stored.delete(k),
 });
 
-const { articleArg, choiceKey, durationText, forgetFromLibrary, keepInLibrary, library, linesHolding, money, parseRate, qty, remember, remembered, startingChoice, unpricedCount, FORMS, TIMES } = await import('./estimate');
+const { articleArg, choiceKey, durationText, forgetFromLibrary, keepInLibrary, library, linesHolding, money, parseRate, qty, remember, remembered, startingChoice, spans, unpricedCount, FORMS, TIMES } = await import('./estimate');
 const { FIELD_LABELS, fieldOf, setColumn, templateArg } = await import('./PriceListsDialog');
 import type { EstimateDto, LineDto } from './estimate';
 
@@ -184,5 +184,15 @@ describe('time-related items', () => {
     // An ordinary line multiplied by a duration keeps its "×".
     expect(durationText({ time: 'months', duration: '3 months', per: null })).toBe('× 3 months');
     expect(TIME_UNITS.map((u) => u.id)).toEqual(['weeks', 'months', 'workingDays', 'days']);
+  });
+});
+
+describe('the forms\' rows', () => {
+  const numeric = new Set([4, 5, 6]);
+  it('runs a heading over the empty cells after it and keeps a line\'s cells, priced or not (C7, decision 3912)', () => {
+    expect(spans(['', '', 'Fără preț', '', '', '', ''], 'chapter', numeric).map((x) => x.span)).toEqual([1, 1, 5]);
+    // An unpriced material has no code: its number stays in its own cell, not run over the code's.
+    expect(spans(['1', '', 'Brick', 'm³', '7.500', '—', '—'], 'unpriced', numeric).map((x) => x.span)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    expect(spans(['1', 'ZID01', 'Zidărie', 'mc', '7.500', '380.00', '2850.00'], 'line', numeric)).toHaveLength(7);
   });
 });

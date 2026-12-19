@@ -80,6 +80,65 @@ public class SeamTests
         Assert.Equal(2, g.Model.OfClass(Lapin.Model.IfcClass.Wall).Count());
     }
 
+    /// <summary>An item's joints of one part (by its name) lying at height z, as (x0, x1, owners).</summary>
+    static List<(double X0, double X1, string[] By)> JointsAtZ(RenderItem item, string part, double z)
+    {
+        var o = new List<(double, double, string[])>();
+        var index = item.Parts!.ToList().FindIndex(p => p.Name == part);
+        foreach (var j in item.Joints ?? [])
+        {
+            if (j.Part != index) continue;
+            var e = j.Edges;
+            for (var i = 0; i + 5 < e.Length; i += 6)
+                if (Math.Abs(e[i + 2] - z) < 1e-4 && Math.Abs(e[i + 5] - z) < 1e-4 && Math.Abs(e[i] - e[i + 3]) > 1e-4)
+                    o.Add((Math.Min(e[i], e[i + 3]), Math.Max(e[i], e[i + 3]), [.. j.By]));
+        }
+        return o;
+    }
+
+    [Fact]
+    public void The_joint_a_neighbour_takes_away_travels_with_its_owner_so_the_3D_can_bring_it_back()
+    {
+        // GitHub #263: the 3D view hid the joint for good; hiding the storey below left the upper wall without its bottom edge.
+        var f = Full();
+        var (g, below, above, _) = Stacked(f, Rendered(f));
+        var snap = g.Session.Snapshot();
+        foreach (var part in new[] { "Plaster", "Brick", "Render" })
+        {
+            // The upper wall's bottom edge (z 3, the whole 6 m) is a joint the lower wall takes away, and the other way round.
+            var up = JointsAtZ(Item(snap, above), part, 3);
+            Assert.NotEmpty(up);
+            Assert.All(up, j => Assert.Equal([below], j.By));
+            Assert.All(up, j => Assert.True(Math.Abs(j.X0) < 1e-6 && Math.Abs(j.X1 - 6) < 1e-6, $"a joint {j.X0}–{j.X1}"));
+            var down = JointsAtZ(Item(snap, below), part, 3);
+            Assert.NotEmpty(down);
+            Assert.All(down, j => Assert.Equal([above], j.By));
+            // The edges that stay are not joints: nothing at the lower wall's foot nor at the upper wall's top.
+            Assert.Empty(JointsAtZ(Item(snap, below), part, 0));
+            Assert.Empty(JointsAtZ(Item(snap, above), part, 6));
+        }
+    }
+
+    [Fact]
+    public void A_different_finish_above_has_no_joint_and_a_shorter_wall_above_owns_only_its_stretch()
+    {
+        var f = Full();
+        var stone = f.Type("Stone-faced", ("Plaster", 0.02, false), ("Brick", 0.25, true), ("Stone", 0.02, false));
+        var (g, below, above, _) = Stacked(f, Rendered(f), stone);
+        var snap = g.Session.Snapshot();
+        // The render meets stone: its edge stays a line, so nothing to bring back; the plaster goes on, its joint named.
+        Assert.Empty(JointsAtZ(Item(snap, below), "Render", 3));
+        Assert.Empty(JointsAtZ(Item(snap, above), "Stone", 3));
+        Assert.NotEmpty(JointsAtZ(Item(snap, below), "Plaster", 3));
+
+        var f2 = Full();
+        var (g2, below2, above2, _) = Stacked(f2, Rendered(f2), x2Above: 4);
+        var joints = JointsAtZ(Item(g2.Session.Snapshot(), below2), "Render", 3);
+        Assert.NotEmpty(joints);
+        // Its outer and inner faces' top edges, each a joint from 0 to 4 only; 4 to 6 stays a line.
+        Assert.All(joints, j => Assert.True(Math.Abs(j.X0) < 1e-6 && Math.Abs(j.X1 - 4) < 1e-6 && j.By.SequenceEqual([above2]), $"a joint {j.X0}–{j.X1} by {string.Join(",", j.By)}"));
+    }
+
     [Fact]
     public void A_shorter_wall_above_leaves_the_rest_of_the_edge_below()
     {

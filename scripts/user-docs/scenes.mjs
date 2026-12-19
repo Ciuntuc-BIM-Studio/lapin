@@ -9076,12 +9076,27 @@ export const scenes = [
       const at = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const side = [(-(b[1] - a[1]) / len) * 0.7, ((b[0] - a[0]) / len) * 0.7];
+      // The clicks reach the tool at once (the command goes out on the third); it is the engine that is slow to answer on a loaded machine or a cold worker
+      // (the run's hosts are rebuilt with it, their provision openings: 30 s measured at a load of 100), so the scene waits for the engine's answer to this
+      // command, not for a time. The page counts the answers of mep.detour from here.
+      await t.page.evaluate(async () => {
+        const { engine } = await import('/src/engine/session.ts');
+        const w = window; w.__detour = { sent: 0, answered: 0 };
+        const call = engine.call.bind(engine);
+        engine.call = (method, params, ...rest) => {
+          if (method !== 'doc.execute' || params?.command !== 'mep.detour') return call(method, params, ...rest);
+          w.__detour.sent++;
+          return call(method, params, ...rest).finally(() => { w.__detour.answered++; });
+        };
+      });
       await t.tool('mep.detour');
       for (const [x, y] of [at(0.3), at(0.65), [at(0.65)[0] + side[0], at(0.65)[1] + side[1]]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(300); }
+      await t.until(() => t.page.evaluate(() => window.__detour.sent > 0), 'the third click sends the detour to the engine', 30_000);
+      await t.until(() => t.page.evaluate(() => window.__detour.answered > 0), 'the engine answers the detour', 240_000);
       await t.keys('Escape');
-      // The run's hosts are rebuilt with it (their provision openings), so the new route comes in a moment later (up to 20 s: the first scene of a worker runs cold).
+      // The answer is in; its diff (the new route) lands in the session a moment later.
       let after = (await t.nodes()).find((n) => n.id === r.runId);
-      for (let i = 0; i < 200 && after.props.points.length === pts.length; i++) { await t.wait(100); after = (await t.nodes()).find((n) => n.id === r.runId); }
+      await t.until(async () => { after = (await t.nodes()).find((n) => n.id === r.runId); return after.props.points.length !== pts.length; }, `the detour adds four corners (${pts.length} → ${after.props.points.length})`, 30_000);
       t.expect(after.props.points.length === pts.length + 4, `the detour adds four corners (${pts.length} → ${after.props.points.length})`);
       await select(t, r.runId);
       await t.wait(500);
@@ -9127,6 +9142,22 @@ export const scenes = [
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-frame-devices] li').count() === 2, 'the box lists its two devices');
       await propsGroupShot(t, 'mep-frame-properties', 'mep');
+      // The IFC group (decision 3910): the box's type written as an outlet, its own predefined type, and a standard property of that class.
+      {
+        const typeId = (await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('element.ifcClass', { id }), b1.id))?.type?.id;
+        t.expect(!!typeId, 'the box has a type that says its IFC class');
+        await t.cmd('element.setIfcClass', { ids: [typeId], class: 'IfcOutlet', predefinedType: 'POWEROUTLET' });
+        await t.cmd('element.setParam', { ids: [typeId], pset: 'Pset_OutletTypeCommon', name: 'NumberOfSockets', value: 2 });
+        await t.cmd('element.setIfcClass', { ids: [b1.id], predefinedType: 'DATAOUTLET' });
+        await select(t, typeId);
+        await t.wait(800);
+        await propsTab(t, 'data');
+        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'Data / Info has the IFC group');
+        await propsGroupShot(t, 'mep-ifc-class', 'ifcClass', { maxHeight: 420 });
+        await propsGroupShot(t, 'mep-ifc-params', 'params', { maxHeight: 560 });
+        await propsTab(t, 'model');
+        await select(t, b1.id);
+      }
       await t.ui({ selection: null, selected: [] });
       await t.tool('mep.equipmentPlan');
       await t.wait(800);
@@ -14095,6 +14126,34 @@ export const scenes = [
       await t.page.keyboard.press('Escape');
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid=quad]').count() === 0, 'Esc closes the Quad');
+      // Decision 3950: the Quad in levels (small first, wider as the pointer stays), the editor, and what the Quad learned.
+      await t.ui({ dialog: 'preferences' });
+      await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
+      await t.page.locator('[data-field=prefs-mouse]').click();
+      await t.page.locator('[data-field=prefs-quad-levels]').check();
+      await t.page.locator('[data-field=prefs-quad-learn]').check();
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '1', 'the Quad opens at its first level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 0, 'the first level holds Move, Copy and Delete only');
+      await t.wait(1800);
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '3', 'staying widens it to the third level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 1, 'the second level adds Rotate');
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: 'quadEditor' });
+      await t.page.waitForSelector('[data-testid=quad-editor]', { timeout: 10_000 });
+      await t.page.locator('[data-field=quad-class]').selectOption('IfcWall');
+      await t.page.locator('[data-testid=quad-editor]').getByLabel('Scale', { exact: true }).selectOption('1');
+      await t.shot('quad-editor', { of: '[data-testid=quad-editor]', pad: 8 });
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Scale', { exact: true }).count() === 1, 'a command the editor put on level 1 is there at once');
+      await t.page.keyboard.press('Escape');
     },
   },
   {
@@ -15594,6 +15653,42 @@ export const scenes = [
       await studs.scrollIntoViewIfNeeded();
       await t.shot('layer-studs', { of: '.dialog .layer-edit, .dialog .dframe-stack', pad: 4 });
       await t.page.locator('.dialog button[title="Close"]').first().click();
+      await t.wait(300);
+    },
+  },
+  {
+    // Interstitial condensation, Glaser (GitHub #262, EN ISO 13788): a brick wall insulated on the inside without vapour control,
+    // every λ and μ the material's own; the Thermal section's check shows one condensation plane, on the cold face of the wool,
+    // with its rate, the p / p_sat diagram and the interfaces' table; then the design condition in the thermal settings.
+    id: 'thermal-condensation',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = await t.cmd('architecture.createWallType', { name: 'Brick, insulated inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.24, core: true },
+        { material: 'Mineral wool', thickness: 0.08 }, { material: 'Gypsum board', thickness: 0.0125 }] });
+      const id = async (name) => (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === name)?.id;
+      const data = (lambda, mu) => [{ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', value: lambda },
+        { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', value: mu }];
+      for (const [name, lambda, mu] of [['Render', 0.87, 15], ['Brick', 0.8, 10], ['Mineral wool', 0.04, 1], ['Gypsum board', 0.25, 10]])
+        await t.cmd('material.setData', { id: await id(name), params: data(lambda, mu) });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 8, y2: 0, typeId: type.id })).id;
+      await t.fit();
+      await select(t, wall);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      const check = t.page.locator('[data-testid=condensation-check]');
+      t.expect(await check.count() === 1, 'the Thermal section has the Glaser check');
+      t.expect(await check.locator('[data-testid=condensation-rate]').count() === 1, 'the wall insulated inside condenses, and the rate is given');
+      t.expect(await check.locator('[data-plane=true]').count() === 1, 'one condensation plane is marked in the diagram');
+      t.expect(await check.locator('tr[data-condenses=true]').count() === 1, 'and in the interfaces\' table');
+      await check.scrollIntoViewIfNeeded();
+      await t.shot('thermal-condensation', { of: '[data-testid=condensation-check]', pad: 8 });
+      await t.tool('manage.thermalSettings');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=condensation-settings]').count() === 1, 'the thermal settings hold the design condition');
+      await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
       await t.wait(300);
     },
   },
@@ -18787,6 +18882,34 @@ export const scenes = [
       await house(t, { roof: false });
       await t.tool('manage.versions');
       await t.shot('versions', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
+    // Copy and paste between projects (forum topic 435, docs/plan-copy-between-projects.md): the house's walls copied with Ctrl+C, a new
+    // project, Ctrl+V: the copied walls' outline on the cursor from their base point, a click puts them there, one undo step.
+    id: 'clip-paste',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const ids = Object.values(walls);
+      await t.ui({ selected: ids, selection: ids[0] });
+      await t.keys('ControlOrMeta+c');
+      await t.wait(800);
+      const text = await t.page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+      t.expect(text.startsWith('{"format":"lapin-clip"'), 'Ctrl+C put a Lapin clip on the system clipboard');
+      await t.fresh();
+      await t.keys('ControlOrMeta+v');
+      await t.wait(600);
+      const [px, py] = await t.planPoint(3, 2);
+      await t.page.mouse.move(px, py, { steps: 8 });
+      await t.wait(400);
+      await t.shot('clip-paste');
+      await t.page.mouse.click(px, py);
+      await t.wait(1200);
+      const pasted = (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
+      t.expect(pasted === ids.length, `the ${ids.length} walls are pasted into the new project (${pasted})`);
     },
   },
   {
@@ -24784,6 +24907,120 @@ export const scenes = [
     },
   },
   {
+    // 3D commands in every place (decision 3803, docs/plan-unified-modelling.md U5): SWEEP along the top edge of a slab clicked in 3D
+    // (Edges), the nosing following the slab when it is made longer; then EXTRUDE in the Parts editor on the part's own sketch, the
+    // same prompt with its New/Join/Cut/Intersect keywords, making a body of the part.
+    id: 'unified-solids',
+    touches: ['studio', 'architecture', 'drafting', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, 0], [6, 0], [6, 4], [0, 4]] })).id;
+      t.expect(slab, 'the slab is made');
+      const nodes = async () => t.nodes();
+      const top = (await nodes()).find((n) => n.id === slab);
+      t.expect(top, 'the slab is listed');
+      // The slab's top and south side, from its body.
+      const faces = await page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('core.faces', { id }), slab);
+      const flat = (faces ?? []).filter((f) => !f.edge);
+      const topZ = Math.max(...flat.filter((f) => f.normal[2] > 0.99).map((f) => f.outline[0][2]));
+      t.expect(Number.isFinite(topZ), `the slab's top is found (${topZ})`);
+      // A 0.2 × 0.1 nosing profile on a plane square to the slab's west end, standing on the south top edge.
+      const plane = (await t.cmd('view.create', { kind: 'plane', name: 'Nosing', points: [[0, 0, 0], [0, 1, 0], [0, 0, 1]] })).id;
+      const profile = (await t.cmd('drafting.draw', { viewId: plane, shape: { type: 'polyline', pts: [[0, topZ], [0.2, topZ], [0.2, topZ + 0.1], [0, topZ + 0.1]], closed: true } })).ids[0];
+      await open3d(t);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.9, pitch: -0.45, distance: 11, target: { x: 3, y: 2, z: 0 } }, false));
+      await t.wait(1200);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('SWEEP');
+      await page.keyboard.press('Enter');
+      await t.wait(300);
+      await page.keyboard.type('E');
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      // The south top edge, clicked on the top face near it.
+      const e = await screen({ x: 3, y: 0.08, z: topZ });
+      t.expect(e, 'the edge is on the screen');
+      await page.mouse.move(e.x, e.y, { steps: 6 });
+      await page.mouse.click(e.x, e.y);
+      await t.wait(900);
+      const said = await page.locator('[data-testid=command-line]').innerText();
+      t.expect(/Edge 1/.test(said), `the command line names the edge picked (${said.replace(/\s+/g, ' ').slice(-160)})`);
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      // The profile is picked on its plane: the plane is the work plane while it is picked.
+      await page.evaluate(async (id) => (await import('/src/viewport/sketch/sketch3d.ts')).setWorkPlane({ planeId: id, name: 'Nosing' }), plane);
+      await t.wait(500);
+      const pp = await screen({ x: 0, y: 0.1, z: topZ });
+      await page.mouse.move(pp.x, pp.y, { steps: 6 });
+      await page.mouse.click(pp.x, pp.y);
+      await t.wait(1500);
+      const swept = (await nodes()).find((n) => Array.isArray(n.props.pathRef));
+      t.expect(swept, 'the sweep keeps the edges it runs along');
+      t.expect(swept?.props.profile === profile, 'it sweeps the profile picked');
+      await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).clearWorkPlane());
+      await t.ui({ selection: swept.id, selected: [swept.id] });
+      await t.wait(1200);
+      await t.shot('studio-sweep-edges', { of: '[data-testid=view3d]', pad: 0 });
+      // The slab made 8 m long: the nosing runs along the whole edge again.
+      const reach = async () => { const r = (await nodes()).find((n) => n.id === swept.id)?.props.pathRef?.[0]; return r ? Math.max(r.a[0], r.b[0]) : null; };
+      const before = await reach();
+      await t.cmd('architecture.updateSlab', { id: slab, points: [[0, 0], [8, 0], [8, 4], [0, 4]] });
+      await t.until(async () => Math.abs(((await reach()) ?? 0) - 8) < 0.01, `the sweep follows the slab made longer (it reached ${before}, now ${await reach()})`);
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(1000);
+      await t.shot('studio-sweep-edges-follow', { of: '[data-testid=view3d]', pad: 0 });
+
+      // The Parts editor: a placed part, a new sketch of it, a rectangle on it, EXTRUDE typed: the same prompt, with the part's keywords.
+      const def = { sketches: [], bodies: [{ name: 'Base', plane: 'xy', points: [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], depth: 0.05 }] };
+      const part = await t.cmd('studio.createPart', { name: 'Bracket', def });
+      const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [2, 6] });
+      await t.ui({ selection: placed.id, selected: [placed.id] });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.7, pitch: -0.7, distance: 4, target: { x: 2.5, y: 6.3, z: 0 } }, false));
+      await t.wait(1000);
+      await t.keys('Tab');
+      const tree = page.locator('[data-testid=part-tree]');
+      await tree.waitFor({ timeout: 10_000 });
+      await page.locator('[data-part-tool=sketch]').click();
+      await page.locator('[data-testid=part-add-sketch-button]').click();
+      const bar = page.locator('[data-testid=part-sketch-bar]');
+      await bar.waitFor({ timeout: 15_000 });
+      await t.wait(1200);
+      const board = await page.evaluate(async () => (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId);
+      t.expect(board, 'the part\'s sketch is open on its board');
+      // A rectangle drawn on the sketch with its bar's Rectangle, two clicks.
+      const vbox = await page.locator('[data-testid=view3d]').boundingBox();
+      const vat = (fx, fy) => [vbox.x + vbox.width * fx, vbox.y + vbox.height * fy];
+      const vclick = async (fx, fy) => { const [x, y] = vat(fx, fy); await page.mouse.move(x, y, { steps: 3 }); await page.mouse.click(x, y); await t.wait(300); };
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await vclick(0.38, 0.38);
+      await vclick(0.62, 0.6);
+      await t.wait(800);
+      const open = await page.evaluate(async () => (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId);
+      t.expect(open === board, `the part's sketch is still open (${open})`);
+      // EXTRUDE, as the Studio tab's button and the typed word start it.
+      await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).startCommand('EXTRUDE'));
+      const prompt = async () => (await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().step?.prompt)) ?? '';
+      await t.until(async () => /part's sketch/.test(await prompt()) && /INTersect/.test(await prompt()), `EXTRUDE asks for the profile on the part's sketch, with New/Join/Cut/Intersect (${await prompt()})`);
+      // The rectangle's bottom side, clicked at its middle (the sketch's drawing is fetched once the command runs: tried again until it is).
+      await t.wait(1500);
+      for (let k = 0; k < 6 && !/Depth/.test(await prompt()); k++) { await vclick(0.5, 0.6); await t.wait(700); }
+      const host = await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().host?.viewId);
+      await t.until(async () => /Depth/.test(await prompt()), `the profile is picked, the depth asked (${await prompt()}; host ${host}, board ${board})`);
+      t.expect(/Depth/.test(await prompt()), `the profile is picked, the depth asked (${await prompt()})`);
+      await page.keyboard.type('300');
+      await t.wait(300);
+      await t.shot('parts-editor-commands');
+      await page.keyboard.press('Enter');
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the extrusion is a second body of the part');
+      await t.until(async () => (await bar.count()) === 0, 'the sketch was finished with it');
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
+    },
+  },
+  {
     // The Parts editor, task first (decision 1068, docs/plan-parts-editor.md): Library → Parts → New part opens the editor on a temporary object;
     // a sketch of a slot with a dimension typed `Slot = 400` (the parameter is made and bound), a hole from an inner outline, an extrusion,
     // a second sketch cut out of it, the Parameters with a formula, the Library's parts. The part is left as one nobody placed.
@@ -25631,6 +25868,39 @@ export const scenes = [
       await t.keys('Escape');
       { const now = await constraintsNow(); t.expect(now.length === count, `a line drawn with ⌘/Ctrl held on its points has no constraints (it has ${now.slice(count).map((c) => `${c.kind} ${c.refs.map((r) => r.part).join('/')}`).join(', ')})`); }
       await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ ortho: false }));
+
+      // The same tools on the Draft tab (decision 3804, stage U6): a Draft dimension on a drafted shape's corners made driving,
+      // then set to 3 m: the shape follows. Record constraints is off on plain drafting (its own switch).
+      // A panel drawn as RECTANGLE draws it with Record constraints on: its sides level and plumb, so it stays a rectangle.
+      const side = (kind, i) => ({ kind, refs: [{ new: 0, part: `edge:${i}` }] });
+      const panel = (await t.cmd('studio.drawConstrained', { viewId: plan, shapes: [{ type: 'polyline', pts: [[0, -3], [2.4, -3], [2.4, -1.8], [0, -1.8]], closed: true }],
+        constraints: [side('horizontal', 0), side('vertical', 1), side('horizontal', 2), side('vertical', 3)] })).ids[0];
+      const measured = (await t.cmd('drafting.addDimension', { viewId: plan, pts: [[0, -3], [2.4, -3]], at: [1.2, -3.6], dir: [1, 0] })).id;
+      t.expect(!!measured, 'a Draft dimension is drawn on the panel\'s corners');
+      await t.ui({ view: 'plan', selection: measured, selected: [measured] });
+      await t.wait(600);
+      await fitSmall();
+      await t.button('Draft', { exact: true });
+      await t.wait(400);
+      t.expect((await page.locator('.band').getByText('Constraints', { exact: true }).count()) > 0, 'the Draft tab has the Constraints group too');
+      t.expect(!(await page.evaluate(async () => (await import('/src/viewport/cad/recordSwitch.ts')).recordsConstraints(null))), 'Record constraints is off on plain drafting');
+      // The Constraints group is the tab's last: scrolled into the window for the picture.
+      await page.evaluate(() => { const g = [...document.querySelectorAll('.band .group-label')].filter((x) => x.textContent === 'Constraints').pop(); g?.closest('.group')?.scrollIntoView({ inline: 'end', block: 'nearest' }); });
+      await page.mouse.move(700, 600);
+      await t.wait(400);
+      await t.shot('sketch-constraints-draft-ribbon', { of: '.topbar', pad: 0 });
+      await page.evaluate(() => { const b = document.querySelector('.band'); if (b) b.scrollLeft = 0; });
+      await t.tool('studio.makeDriving');
+      await t.until(async () => !(await t.nodes()).some((n) => n.id === measured), 'Make driving turns the Draft dimension into the sketch\'s');
+      const driving = (await constraintsNow()).find((c) => c.kind === 'distanceX' && c.refs.some((r) => r.shape === panel));
+      t.expect(driving && driving.driving && Math.abs(driving.value - 2.4) < 1e-6, 'it drives the panel\'s width at 2.4 m');
+      await t.cmd('studio.makeDriving', { id: driving.id, value: 3 });
+      await t.until(async () => { const p = (await t.nodes()).find((n) => n.id === panel)?.props.shape.pts; return p && Math.abs(p[1][0] - p[0][0] - 3) < 1e-6 && Math.abs(p[2][0] - p[3][0] - 3) < 1e-6; }, 'set to 3 m, the panel is 3 m wide, still a rectangle');
+      await t.ui({ view: 'plan', selection: null, selected: [] });
+      await page.evaluate(async (id) => (await import('/src/viewport/cad/sketchStore.ts')).useSketch.setState({ selected: [id] }), driving.id);
+      await t.wait(800);
+      t.expect((await page.locator('[data-testid=constraint-driving]').count()) > 0, 'a selected sketch dimension offers Make driven (D)');
+      await t.shot('sketch-constraints-driving', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
@@ -26156,6 +26426,40 @@ export const scenes = [
       await t.until(async () => await dialog.locator('[data-testid=hp-list], [data-testid=fb-hatchPatterns]').count() === 1, 'the hatch patterns are listed');
       await dialog.locator('[data-testid=hp-new]').click();
       await t.wait(800);
+    },
+  },
+  {
+    // Texture mapping (GitHub #265, #266, #245; decision 3935): a material's Texture projection in Materials → 3D appearance, and a
+    // wall layer's own projection, origin and rotation from the brush beside the layer in the wall's properties.
+    id: 'layer-texture',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Clad 250', layers: [
+        { material: 'Timber cladding', thickness: 0.02 }, { material: 'Brick', thickness: 0.23, core: true },
+      ] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: type })).id;
+      await t.cmd('element.setTextureMap', { ids: [wall], part: 'layer:0', projection: 'flat', origin: [0.6, 0.3], rotation: 90 });
+      await t.wait(800);
+      await select(t, wall);
+      await t.wait(1000);
+      const brush = t.page.locator('aside.props [data-action=layer-texture][data-layer="layer:0"]');
+      t.expect(await brush.count() === 1, 'each wall layer has its texture button');
+      await brush.click();
+      await t.wait(400);
+      const fields = t.page.locator('[data-testid=layer-texture]');
+      t.expect(await fields.count() === 1, 'the layer\'s texture fields open');
+      t.expect(await fields.locator('[data-field=layer-texture-projection]').inputValue() === 'flat', 'the layer keeps its own projection');
+      await fields.scrollIntoViewIfNeeded();
+      await t.shot('layer-texture', { of: '[data-testid=layer-texture]', pad: 10 });
+      // The material's projection, in Materials → 3D appearance.
+      await t.tool('manage.materials');
+      const dialog = t.page.locator('.dialog');
+      await t.until(async () => await dialog.locator('[data-material="Timber cladding"]').count() > 0, 'Materials lists the cladding');
+      await dialog.locator('[data-material="Timber cladding"]').first().click();
+      await t.until(async () => await dialog.locator('[data-field=material-projection]').count() > 0, 'Materials → 3D appearance offers the texture projection');
+      await dialog.locator('button[title="Close"]').first().click();
     },
   },
   {

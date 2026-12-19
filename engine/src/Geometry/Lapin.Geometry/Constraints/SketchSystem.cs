@@ -174,6 +174,7 @@ internal sealed class SketchSystem
             ConstraintKind.DistanceX or ConstraintKind.DistanceY => Is(r, "PP") || Is(r, "L") || Is(r, "P"),
             ConstraintKind.Radius or ConstraintKind.Diameter => Is(r, "C"),
             ConstraintKind.Angle => Is(r, "LL") || Is(r, "L"),
+            ConstraintKind.EqualSpacing => Is(r, "PPP"),
             _ => false,
         };
         if (!ok) throw Bad(ci, $"has references that do not fit a {c.Kind} constraint");
@@ -400,6 +401,31 @@ internal sealed class SketchSystem
                     AngleBetween(w, q, V.Diff(l1.P2, l1.P1), V.Diff(l2.P2, l2.P1), value);
                 }
                 break;
+
+            case ConstraintKind.EqualSpacing:
+            {
+                int a = r[0].Index, b = r[1].Index, e = r[2].Index;
+                if (double.IsNaN(c.Value))
+                {
+                    // |P2 − P1| − |P3 − P2|, as Equal writes two lengths in one row.
+                    var (ax, ay) = V.Diff(b, a).Eval(q);
+                    var (bx, by) = V.Diff(e, b).Eval(q);
+                    double la = Math.Max(Math.Sqrt(ax * ax + ay * ay), Tiny), lb = Math.Max(Math.Sqrt(bx * bx + by * by), Tiny);
+                    w.Row(la - lb);
+                    V.Diff(b, a).Emit(w, ax / la, ay / la);
+                    V.Diff(e, b).Emit(w, -bx / lb, -by / lb);
+                }
+                else
+                {
+                    // u·(P1 + P3)/2 − u·P2: linear, the middle point halfway along u.
+                    double ux = Math.Cos(c.Value), uy = Math.Sin(c.Value);
+                    w.Row(ux * (0.5 * q[2 * a] + 0.5 * q[2 * e] - q[2 * b]) + uy * (0.5 * q[2 * a + 1] + 0.5 * q[2 * e + 1] - q[2 * b + 1]));
+                    w.D(2 * a, 0.5 * ux); w.D(2 * a + 1, 0.5 * uy);
+                    w.D(2 * e, 0.5 * ux); w.D(2 * e + 1, 0.5 * uy);
+                    w.D(2 * b, -ux); w.D(2 * b + 1, -uy);
+                }
+                break;
+            }
         }
     }
 

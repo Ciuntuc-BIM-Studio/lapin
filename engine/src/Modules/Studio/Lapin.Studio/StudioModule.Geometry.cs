@@ -42,6 +42,7 @@ public sealed partial class StudioModule
         // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1573).
         g = StudioBoards.WithGrain(e, m, g);
         g = Cutters.Ghost(e, g) ?? g;
+        if (PathLost(e, m) is { } gone) g = g with { Diagnostics = [.. g.Diagnostics ?? [], gone] };
         return HostLost(e, m) is { } lost ? g with { Diagnostics = [.. g.Diagnostics ?? [], lost] } : g;
     }
 
@@ -313,7 +314,12 @@ public sealed partial class StudioModule
                 if (inner != null) return (null, null, "a Follow Me solid is not hollowed.");
                 var (path, gProblem) = FollowedLine(m, services, e);
                 if (path == null) return (null, null, gProblem);
-                var fm = Solids.FollowMe(W(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)W(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
+                // Along edges of another element (decision 3803): the profile carried as the path's start has moved since it was drawn.
+                // Placed since (moved with the element it runs along): the path taken back into the solid's own place first, as the profile is.
+                if (e.Attrs[PathRefKey] is JsonArray && Placed(e) is { } xf) path = [.. path.Select(q => Unplaced(xf, q))];
+                var follow = AlongEdges(e, path);
+                List<Vec3> Wf(IReadOnlyList<Vec2> l) => [.. W(l).Select(follow)];
+                var fm = Solids.FollowMe(Wf(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)Wf(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
                 return (fm.Solid, null, fm.Problem);
             }
             case "loft":

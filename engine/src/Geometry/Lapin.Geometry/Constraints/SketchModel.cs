@@ -85,6 +85,12 @@ public enum ConstraintKind
     /// [L]: from the x axis to the line.
     /// </summary>
     Angle,
+    /// <summary>
+    /// [P, P, P]: three points of a dimension string spaced equally, the second midway between the first and the third (EQ on a
+    /// sketch's string, decision 3804). <see cref="SketchConstraint.Value"/> is the direction they are measured along, in radians
+    /// from the x axis (|(P2 − P1)·u| = |(P3 − P2)·u| as P2 halfway along u); NaN: end to end, |P2 − P1| = |P3 − P2|.
+    /// </summary>
+    EqualSpacing,
 }
 
 /// <summary>
@@ -127,6 +133,8 @@ public sealed record SketchConstraint(ConstraintKind Kind, IReadOnlyList<SketchR
     public static SketchConstraint Diameter(int entity, double value, bool driving = true) => new(ConstraintKind.Diameter, [E(entity)], value, driving);
     public static SketchConstraint Angle(int line1, int line2, double radians, bool driving = true) => new(ConstraintKind.Angle, [E(line1), E(line2)], radians, driving);
     public static SketchConstraint AngleToX(int line, double radians, bool driving = true) => new(ConstraintKind.Angle, [E(line)], radians, driving);
+    /// <summary>Three points spaced equally along the direction at <paramref name="radians"/> from the x axis (NaN: end to end).</summary>
+    public static SketchConstraint EqualSpacing(int p, int q, int r, double radians = double.NaN) => new(ConstraintKind.EqualSpacing, [P(p), P(q), P(r)], radians);
 }
 
 /// <summary>A sketch for the solver: its points, entities and constraints. The current geometry is the solve's start.</summary>

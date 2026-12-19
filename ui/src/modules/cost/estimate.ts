@@ -254,3 +254,15 @@ export function startingChoice(now: Choice | null, past: Choice | null, suggeste
   if (suggested) return { choice: suggested, from: 'suggested' };
   return { choice: null, from: 'none' };
 }
+
+/** A heading's or a total's label runs on over the empty text cells after it, as the printed form has it (a line, priced or not, keeps its cells). */
+export function spans(cells: string[], style: string, numeric: Set<number>): { text: string; at: number; span: number }[] {
+  const o: { text: string; at: number; span: number }[] = [];
+  for (let j = 0; j < cells.length; j++) {
+    let span = 1;
+    if (style !== 'line' && style !== 'unpriced' && cells[j] && !numeric.has(j)) while (j + span < cells.length && !cells[j + span]) span++;
+    o.push({ text: cells[j], at: j, span });
+    j += span - 1;
+  }
+  return o;
+}

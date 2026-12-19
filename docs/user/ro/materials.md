@@ -8,18 +8,31 @@ summary: Setezi culoarea, hașurile și rosturile fiecărui material, pui pe el 
 
 ![Fereastra Materiale](shots/materials-dialog.webp)
 
-## Aspect: cum se randează un material
+## Aspect 3D: cum se randează un material
 
-Fila **Aspect** setează cum arată materialul în 3D și în programele de randare în care exporți. Fila **Grafică 2D** setează hașurile, umplerile, liniile și penițele; vezi [Grafica materialelor](material-graphics.md).
+Fila **Aspect 3D** setează cum arată materialul în 3D și în programele de randare în care exporți. Fila **Grafică 2D** setează hașurile, umplerile, liniile și penițele; vezi [Grafica materialelor](material-graphics.md).
 
 ![Aspectul unui material, cu previzualizarea lui](shots/material-appearance.webp)
 
-- **Culoare** și **Textură**: o textură desenată (cărămidă, scânduri de lemn, plăci…) sau imaginea ta. Săgeata de lângă culoare deschide mostrele: culori recente, paleta proiectului și ale tale, cu **Adaugă culorile materialelor folosite** (vezi [Mostre de culoare](interface.md#mostre-de-culoare)). **W** și **H** spun cât de mare stă o placă pe model, în metri; **Rotirea** o întoarce.
+- **Culoare** și **Textură**: o textură desenată (cărămidă, scânduri de lemn, plăci…) sau imaginea ta. Săgeata de lângă culoare deschide mostrele: culori recente, paleta proiectului și ale tale, cu **Adaugă culorile materialelor folosite** (vezi [Mostre de culoare](interface.md#mostre-de-culoare)). **W** și **H** spun cât de mare stă o placă pe model, în metri; **Rotirea** o întoarce; **Proiecția texturii** spune cum se așază (vezi [Proiecția și alinierea texturii](#proiectia-si-alinierea-texturii)).
 - **Rugozitate**: 0 e o oglindă, 1 e cretă. **Metalicitate**: 1 pentru metal neacoperit (aluminiu eloxat, oțel, crom), 0 pentru tot ce e vopsit sau vopsit în câmp electrostatic, lemn și piatră.
 - **Transparență**: cât se vede prin el. La 100 % fețele nu se mai văd în 3D, nici muchiile lor (un strat de aer între două rânduri de cărămidă). **Sticlă (transmisie)** și **IOR** (1,52 pentru sticlă) fac sticla să refracte într-un program de randare.
 - **Strălucește** emite lumină, ca difuzorul unei lămpi.
 
 Sfera arată rezultatul imediat. Ce nu setezi vine din nume: un material numit *sticlă* e transparent, *oțel* e metalic, *parchet* și *laminat* sunt scânduri de lemn. **Aspectul din nume** scoate din nou valorile tale.
+
+## Proiecția și alinierea texturii
+
+O textură se așază pe fețe printr-o **proiecție**, aceeași în vederea 3D și în fiecare export 3D (GLB, glTF, USDZ, DAE, FBX, OBJ), așa că o randare arată ce arată vederea 3D.
+
+- **Proiecție cutie** (ce aveau toate materialele, și rămâne implicită): fiecare față ia textura din latura cea mai apropiată: o pardoseală de sus, un perete din față sau din lateral.
+- **Plană**: un singur plan pentru tot elementul. Pe un perete merge de-a lungul axei peretelui și în sus, oricum ar fi orientat peretele, așa că un perete la 45° își arată scândurile drepte; capetele și creasta lui se întind.
+- **Cilindrică**: în jurul unei axe verticale, pentru stâlpi rotunzi și pereți curbi (în jurul centrului peretelui). Textura își păstrează mărimea în metri pe ambele fețe ale unui perete curb; fața de sus și cea de jos se așază plan.
+- **Sferică**: în jurul mijlocului elementului, pentru cupole și sfere.
+
+Proiecția unui material se pune în Gestionare → **Materiale** → **Aspect 3D** → **Proiecția texturii**. Un perete își poate așeza fiecare strat în felul lui: selectează peretele și, la **Straturi**, apasă pensula de lângă un strat. Acolo pui **Proiecția texturii** stratului (gol: a materialului), **Originea texturii**, **de-a lungul (u)** peretelui de la început și **în sus (v)** de la baza stratului, cum se pune originea hașurii în grafica 2D, și **Rotirea texturii**, adunată la cea a materialului. Plăcile sau placajul încep atunci întregi în acel punct, pe toți pereții selectați deodată (un pas de anulare). Săgeata de lângă rotire readuce valorile materialului.
+
+![Textura unui strat de perete: proiecția, originea și rotirea](shots/layer-texture.webp)
 
 ## Din bibliotecă
 
@@ -94,14 +107,14 @@ Culoarea, grosimea, tipul de linie, opacitatea și halftone-ul hașurii, fundalu
 - **Categoria**, de exemplu finisaj, izolație sau structură. Stilurile de vedere o folosesc ca să lase finisajele afară dintr-o vedere de structură.
 - **Se desenează ca**: cum îl desenează standardul de materiale al proiectului, oricare ar fi limba numelui său. Implicit (*după nume*) standardul citește numele, în engleză sau în română, iar de la versiunea 1.2 a standardului Lapin și în italiană. Un nume pe care nu-l cunoaște, sau pe care îl citește greșit (un *Conglomerato bituminoso* italian e asfalt, nu membrana pe care ar sugera-o *bituminoso*), se desenează ca tipul ales: beton, beton armat, zidărie, blocuri, piatră, oțel, lemn, izolație, membrană, sticlă, tencuială, plăci ceramice, nisip, pietriș, pământ, asfalt, elastomer sau nimic. Grafica proprie a materialului are în continuare prioritate.
 - **Membrană** desenează un strat subțire ca linie întreruptă în loc de bandă.
-- **Desenează rosturile.** Implicit, un material trece de la un element la următorul fără linie, ca doi pereți în prelungire, o tencuială peste două etaje sau un perete curb continuat lin de unul drept (unde două fețe se întâlnesc tangent; un colț, chiar ușor, între doi pereți drepți își păstrează linia). Bifează ca să se deseneze rostul. Planșele și PDF-ul lor urmează aceeași regulă ca vederea 3D, și o vedere 3D pusă pe planșă și privită oblic. O suprafață curbă își arată conturul acolo unde se întoarce de la tine, în vederea 3D ca în desene (linia se mută când rotești).
+- **Desenează rosturile.** Implicit, un material trece de la un element la următorul fără linie, ca doi pereți în prelungire, o tencuială peste două etaje sau un perete curb continuat lin de unul drept (unde două fețe se întâlnesc tangent; un colț, chiar ușor, între doi pereți drepți își păstrează linia). Bifează ca să se deseneze rostul. Când elementul în care continuă e ascuns în vederea 3D (etajul lui lăsat deoparte, elementul ascuns, cutia de secțiune care îl scoate), nu mai continuă nimic acolo, deci linia se desenează: un perete peste un etaj ascuns își păstrează muchia de jos. Planșele și PDF-ul lor urmează aceeași regulă ca vederea 3D, și o vedere 3D pusă pe planșă și privită oblic. O suprafață curbă își arată conturul acolo unde se întoarce de la tine, în vederea 3D ca în desene (linia se mută când rotești).
 
   ![Un perete curb continuat lin de unul drept: fără linie unde se întâlnesc](shots/tangent-seam.webp)
 - **Se îmbină cu alte elemente.** Bifat implicit: elementele din acest material se îmbină unde întâlnesc altele. Pereții se îmbină la colțuri și grinzile în stâlpi, ordinea de tăiere lasă un element să taie altul (un stâlp printr-o grindă, o grindă în capul unui perete), iar un desen unește într-o singură suprafață tăieturile elementelor alăturate din același material. Debifează pentru elementele care trebuie să-și păstreze forma, ca grinzile de oțel sau fermele de lemn. Elementele lor nu se mai îmbină automat, nimic nu le taie și nu taie nimic, iar planurile și secțiunile desenează conturul fiecăruia. O grindă se oprește la fețele stâlpilor în care stau capetele ei, dar trece întreagă printr-un stâlp pe care îl traversează. Debifarea scoate îmbinările pereților, grinzilor și fundațiilor continue făcute în principal din acest material; bifarea din nou le îmbină cu ce întâlnesc. Le poți anula pe oricare într-un singur pas. Materialele de oțel și lemn din bibliotecă se îmbină implicit, ca până acum.
 
 ## Seturi de texturi
 
-Fila Aspect oferă opt **seturi de texturi**: materiale fotografiate, cu relieful lor, de la [ambientCG](https://ambientcg.com) (CC0, libere pentru orice folosință). Sunt cărămidă roșie, beton, tencuială, o pardoseală de lemn, plăci albe, pavele de piatră, oțel periat și textil.
+Fila Aspect 3D oferă opt **seturi de texturi**: materiale fotografiate, cu relieful lor, de la [ambientCG](https://ambientcg.com) (CC0, libere pentru orice folosință). Sunt cărămidă roșie, beton, tencuială, o pardoseală de lemn, plăci albe, pavele de piatră, oțel periat și textil.
 
 Apasă pe o imagine ca să pui setul pe material. Într-un singur pas, anulat la fel, materialul primește cinci hărți:
 
@@ -113,7 +126,7 @@ Apasă pe o imagine ca să pui setul pe material. Într-un singur pas, anulat la
 
 Stau la mărimea reală a setului: cărămida are 2,4 × 1,2 m pe placă, deci cărămizile ies cât cele adevărate. **Rugozitatea** de mai jos se pune la 1, pentru că ea înmulțește harta de rugozitate.
 
-![Materiale → Aspect: seturile de texturi, cu Cărămidă roșie aleasă](shots/texture-sets.webp)
+![Materiale → Aspect 3D: seturile de texturi, cu Cărămidă roșie aleasă](shots/texture-sets.webp)
 
 Imaginile setului se copiază în proiect, câteva sute de kilobytes fiecare. Proiectul arată atunci la fel pe alt calculator și în browser, iar exporturile 3D și IFC le duc cu ele. Două materiale cu același set împart o singură copie. **Scoate hărțile** le ia pe toate cinci, iar culoarea și textura desenată a materialului se văd din nou.
 
@@ -133,6 +146,8 @@ Imaginea se vede în vederea 3D și e salvată în fișierul proiectului. Merge 
 ![Aceeași casă cu imaginea proprie a materialului în 3D](shots/own-image-3d.webp)
 
 Imaginile mai mari de 2048 de pixeli se micșorează la această mărime când le imporți. Butonul cu coș de gunoi scoate imaginea de pe material.
+
+**Pe planșe și în desene.** Desenele, planșele și PDF-ul lor umplu fețele cu culori plate, nu cu imagini. Un material cu o imagine (a ta sau a unui set de texturi) și fără o culoare a lui se umple cu **culoarea medie** a imaginii: o fotografie de cărămidă iese roșu-cărămiziu, nu gri, într-o vedere 3D pusă pe culorile materialelor pe o planșă, și într-o secțiune a cărei umplutură e culoarea materialului. Lapin calculează culoarea când imaginea intră în proiect, iar pentru imaginile aflate deja într-un proiect prima dată când îl deschizi în această versiune (un pas în lista de anulare, *Image colours*). O culoare pe care o pui în **Aspect 3D** are mereu întâietate, așa că dă-i materialului una când media nu e culoarea pe care o vrei pe hârtie.
 
 ### Decoruri lemnoase și fibra
 

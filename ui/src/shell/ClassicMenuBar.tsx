@@ -25,6 +25,7 @@ import { useLayoutStyle } from '../app/layoutStyle';
 import { MenuSub } from './MenuSub';
 import { setMenu, useMenuOpen, useOpenMenuId } from './openMenu';
 import { HelpMenu } from './HelpMenu';
+import { useNativeMenuActive } from './nativeMenuState';
 import { builtLayoutParts } from './layoutBuilt';
 import { buildClassicMenus, isHead, isSep, itemsOf, mnemonics, type ClassicEntry, type ClassicItem, type ClassicMenu } from './classicMenuModel';
 
@@ -188,6 +189,8 @@ export function ClassicMenuBar() {
 /** The layout's part: the bar over the ribbon, unless the menus stand in the ribbon's own row. */
 export function ClassicMenusPart() {
   const instead = useMenusInsteadOfRibbon();
-  if (instead) return null;
+  // The menus are in the macOS menu bar (decision 3945): no strip in the window.
+  const native = useNativeMenuActive();
+  if (instead || native) return null;
   return <div className="classic-bar"><ClassicMenuBar /></div>;
 }

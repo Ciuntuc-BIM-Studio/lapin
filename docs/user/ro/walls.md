@@ -583,6 +583,19 @@ Secțiunea Termic numește montanții sub strat (material, lățime/interax, fra
 - **Montanții metalici** prin izolație nu sunt calculați: metoda EN ISO 6946 nu li se aplică. Valoarea U apare incompletă, cu o notă; scrie în datele peretelui o valoare dintr-un calcul sau o încercare.
 - Punțile termice de la îmbinări (colțuri, planșee, ferestre) nu sunt incluse.
 
+### Condensul în perete (Glaser)
+
+Sub straturi, **Condens (Glaser, EN ISO 13788)** verifică dacă vaporii de apă condensează în interiorul elementului, pentru o condiție de calcul (de iarnă): temperaturile **θ** și umiditățile relative **φ** de la interior și de la exterior. Lapin calculează temperatura la fiecare interfață dintre straturi din R-ul lor, presiunea de saturație **p_sat** de acolo (EN ISO 13788, anexa E) și presiunea vaporilor **p**, care scade de la cea a camerei la cea de afară de-a lungul **sd = μ·d** al straturilor. Unde p ar urca peste p_sat, o atinge pe p_sat: acea interfață este un **plan de condensare**, marcat cu roșu în diagramă și în tabel, iar cantitatea de condens e dată în g/(m²·h) și g/(m²·zi).
+
+![Verificarea Glaser a unui perete de cărămidă izolat la interior: presiunea vaporilor atinge presiunea de saturație pe fața rece a vatei](shots/thermal-condensation.webp)
+
+- **Diagrama** desenează p_sat (întreruptă) și p (plină) pe sd-ul straturilor, de la interior (stânga) spre exterior; ține mouse-ul pe o interfață pentru θ, p_sat și p. Tabelul de sub ea le dă pentru fiecare interfață.
+- **μ** este al materialului (Gestionare → Materiale → Date, *Pset_MaterialHygroscopic*; cel mai mare dintre cele două când are o valoare superioară și una inferioară). Un material fără μ ia μ-ul **orientativ** al Lapin după nume (cărămidă 10, vată minerală 1, EPS 60, XPS 150, beton 100, gips-carton 10, folie PE 100 000…), numit sub tabel; un strat fără niciunul e numit, iar presiunile nu se calculează. Coloana μ a secțiunii Termic arată doar valoarea proprie a materialului.
+- **Suprafața interioară**: **f_Rsi** este factorul de temperatură al suprafeței (cu Rsi 0,25 m²K/W, cum îl ia EN ISO 13788 pentru verificarea suprafeței), comparat cu minimul care ține suprafața sub 80 % umiditate, de unde începe mucegaiul. **Risc de mucegai** apare când e mai mic.
+- **Condiția de calcul** e a proiectului: Gestionare → **Setări termice → Condiția de calcul pentru condens** (cea a Lapin: 20 °C și 50 % la interior, −10 °C și 80 % la exterior, orientativă). Scrie alte valori în secțiunea Termic și devin ale tipului (săgeata revine la cele ale proiectului).
+- **Pereții și acoperișurile** se citesc de la ultimul strat (interior) la primul (exterior); **planșeele** de sus. Montanții sunt lăsați deoparte (verificarea trece prin straturile dintre ei), iar un element în contact cu solul e arătat doar informativ: metoda EN ISO 13788 nu îl acoperă.
+- Este verificarea EN ISO 13788 pentru o singură condiție. Metoda lunară (acumulare și uscare pe un an, cu date climatice lunare) nu este încă făcută.
+
 ### Datele de alcătuire
 
 Un tip de perete își poartă datele de performanță ca text liber: **Tipuri de pereți → Date de alcătuire → Date…** deschide o casetă cu **Valoare U**, **Izolare acustică Rw** (52 dB), **Rezistență la foc** (REI 60, EI 90, A2-s1,d0…) și **Control al vaporilor**; **Alte date** adaugă rânduri proprii, de exemplu *Reacție la foc* sau *Raport de încercare*. Pereții selectați au același buton **Date…** în proprietăți: valoarea proprie a unui perete are prioritate față de a tipului, iar un câmp gol revine la cea a tipului (arătată estompat).
