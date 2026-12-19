@@ -60,8 +60,8 @@ public class Ec2WorkedExamplesJrcFlatSlabDeflectionTests
     [Fact]
     public void Clause_7_4_2_actual_span_depth_of_the_JRC_flat_slab_strip_is_40_1()
     {
-        // JRC §3.3.1.4 (page 95): "For flat slab the longer span ly = 7125 − 125 − 100 = 6900 mm has to be considered, so the
-        // actual ratio of l/d is 6900/172 = 40.1". The member check reads that l/d from the strip's span and d = h − edge = 172 mm.
+        // JRC §3.3.1.4 (page 95): a flat slab is checked over its longer span, ly = 7125 − 125 − 100 = 6900 mm, so the actual
+        // l/d is 6900/172 = 40.1. The member check reads that l/d from the strip's span and d = h − edge = 172 mm.
         //
         // The strip's mid-span A-B moment is 96 kN·m on 1500 mm (§3.2.2.2, page 70: 96/143 = 0.67 of the support's ρ = 0.83 %):
         // K = 96/(1.5·0.172²·16667) = 0.12980, z = 0.172·(0.5 + √(0.25 − 0.12980/2)) = 0.16000 m, As = 96/(434783·0.16) =
@@ -81,15 +81,17 @@ public class Ec2WorkedExamplesJrcFlatSlabDeflectionTests
         Assert.Contains("7.4.2", defl.Clause);
     }
 
-    [Fact(Skip = "Gap: the span/depth row applies eq. 7.16 only, 'without the 310/σs and long-span factors (7.17)'; the engine has no steel-stress factor and no As,req/As,prov. JRC §3.3.1.4 p. 95 needs both.")]
+    [Fact(Skip = "Gap: the span/depth row applies eq. 7.16 only, 'without the 310/σs and long-span factors (7.17)'; the engine has no steel-stress factor and no As,req/As,prov. JRC §3.3.1.4 p. 95 needs both. The 27.776 below takes σs as the book's approximation fyd·Mqp/MEd; a σs worked from the cracked section would differ, so this expected value holds only for an implementation that uses that approximation.")]
     public void Clause_7_4_2_the_flat_slab_limit_is_raised_by_310_over_the_steel_stress()
     {
         // JRC §3.3.1.3-3.3.1.4 (pages 94-95): the quasi-permanent steel stress is taken as σs = fyd·MEk/MEd = 435·20.5/36.95 =
         // 241 MPa, so eq. 7.16's limit is multiplied by 310/σs (eq. 3.50, EN 1992-1-1 eq. 7.17): the JRC's 24 becomes
-        // 24·310/241 = 30.9, against the actual 40.1, "a (40.1/30.9) − 1 = 30 % increase of the longitudinal reinforcement" and
-        // ρ = 0.5·1.30 = 0.65 % > 0.56 %. On the slab's own C25/30 and the strip's ρ = 0.5349 % (the test above) the same factor
-        // 310/241.2 = 1.2851 on 21.6130 gives 27.7758, utilisation 40.1163/27.7758 = 1.4443. The quasi-permanent moment that
-        // gives σs is the JRC's 0.5548 of the ULS moment: 53.261 of 96 kN·m.
+        // 24·310/241 = 30.9, against the actual 40.1; the book reads the difference, 40.1/30.9 − 1 = 30 %, as the increase the
+        // longitudinal reinforcement needs, ρ = 0.5·1.30 = 0.65 % > 0.56 %. On the slab's own C25/30 and the strip's
+        // ρ = 0.5349 % (the test above) the same factor 310/241.2 = 1.2851 on 21.6130 gives 27.7758, utilisation
+        // 40.1163/27.7758 = 1.4443. The quasi-permanent moment that gives σs is the JRC's 0.5548 of the ULS moment: 53.261 of
+        // 96 kN·m. σs is the book's fyd·Mqp/MEd, which assumes one lever arm for both moments and As,prov = As,req; an engine
+        // that works σs from the cracked section under the quasi-permanent moment gets another σs and so another limit than 27.7758.
         var strip = new ConcreteMember(StripWidth, H, Ly, false, SlabC, Ly, Ly, KFlat, "flat slab");
         var qp = Parabola("slsq/test", Ly, 96 * 20.5 / 36.95);
         var (checks, _) = ConcreteMembers.Check(strip, [Parabola("uls/test", Ly, 96)], [qp], "XC2");
