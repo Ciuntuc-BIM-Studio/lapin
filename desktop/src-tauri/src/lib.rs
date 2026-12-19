@@ -962,7 +962,7 @@ fn spawn_hint(code: Option<i32>) -> Option<&'static str> {
     }
 }
 
-/// The engine's garbage collector on the desktop (decision PLACEHOLDER-ENGINEGC): the workstation collector with a 64 MiB
+/// The engine's garbage collector on the desktop (decision 3983): the workstation collector with a 64 MiB
 /// first generation, instead of the server collector the engine's own runtimeconfig names (Lapin.Host.csproj). Measured on
 /// an M1 Max, a fresh engine per run, interleaved: Bloc-P-4.ifc imported in 4.0 s instead of 4.2 s, the 28-storey stress tower
 /// opened in 14.9 s instead of 13.8 s (+8 %), with 4–9 % less CPU, and the engine's footprint 388 MB instead of 753 MB after the

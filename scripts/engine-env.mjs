@@ -1,4 +1,4 @@
-// The engine's garbage collector as the desktop app starts it (decision PLACEHOLDER-ENGINEGC; ENGINE_GC_ENV in
+// The engine's garbage collector as the desktop app starts it (decision 3983; ENGINE_GC_ENV in
 // desktop/src-tauri/src/lib.rs, which says why and what was measured): the workstation collector with a 64 MiB first
 // generation (hexadecimal, as .NET reads it). `pnpm dev` and the scale guard start the engine with it, so they run what users
 // run; an engine started without it keeps the server collector of its runtimeconfig. A collector the caller chose (either

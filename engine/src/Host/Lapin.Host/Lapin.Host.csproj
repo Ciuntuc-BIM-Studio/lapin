@@ -12,7 +12,7 @@
          (a large IFC's snapshot 2.6 s → 1.5 s). This is the collector of an engine started as it is (a CDE's headless jobs,
          tests). The desktop app starts it on the workstation collector with a 64 MiB first generation instead
          (ENGINE_GC_ENV in desktop/src-tauri/src/lib.rs; scripts/engine-env.mjs for pnpm dev and the scale guard; decision
-         PLACEHOLDER-ENGINEGC): measured on an M1 Max, a fresh engine per run, interleaved, 14 runs each, Bloc-P-4.ifc imported in
+         3983): measured on an M1 Max, a fresh engine per run, interleaved, 14 runs each, Bloc-P-4.ifc imported in
          4.0 s against 4.2 s with 4 % less CPU, footprint 388 MB against 753 MB; the 28-storey stress tower opened in 14.9 s
          against 13.8 s (+8 %) with 9 % less CPU, footprint 776 MB against 1,278 MB. That size can only be given as a variable,
          and the workstation collector without it is much slower (the open about 2.7× in wall time on a loaded machine, the import +57 %), so it is not
