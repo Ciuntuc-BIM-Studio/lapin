@@ -150,7 +150,7 @@ In the app (dev, engine in Debug, Chrome; `pnpm dev`, a Playwright script):
 - **Small arrays copied out of frames** (an instance's matrix; one shared object for every empty list). A typed array view kept its whole 20 MB frame alive. At 100k this took the renderer from 566 to 476 MB, and at 1M the JS heap from 4.2 GB to 1.07 GB.
 
 ## Still open
-- **glTF/GLB, USD and COLLADA with real instancing**: built when asked (Export 3D → Repeated shapes, `instances`; `MeshInstancing`, decision PLACEHOLDER-PR274): elements of the same shape, moved and not turned, share one mesh, each a node. Left: turned copies (a node rotation from the instance's own transform rather than by comparing points), `EXT_mesh_gpu_instancing`.
+- **glTF/GLB, USD and COLLADA with real instancing**: built when asked (Export 3D → Repeated shapes, `instances`; `MeshInstancing`, decision 4084): elements of the same shape, moved and not turned, share one mesh, each a node. Left: turned copies (a node rotation from the instance's own transform rather than by comparing points), `EXT_mesh_gpu_instancing`.
 - **The plan at 1M** (62 s): every instance's solid goes through the hidden-line drawing. The fix is to draw a shared body's plan once and place it.
 - **Picking at 1M** (1.8 s): the InstancedMesh raycast tries every instance. The fix is a BVH over the instances' boxes.
 - **Hitches while turning at 1M** (p95 150 ms), likely the garbage collector. Restyling only what changed is in; checking the rest is open.
