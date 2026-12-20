@@ -598,7 +598,26 @@ Sub straturi, **Condens (Glaser, EN ISO 13788)** verifică dacă vaporii de apă
 - **Suprafața interioară**: **f_Rsi** este factorul de temperatură al suprafeței (cu Rsi 0,25 m²K/W, cum îl ia EN ISO 13788 pentru verificarea suprafeței), comparat cu minimul care ține suprafața sub 80 % umiditate, de unde începe mucegaiul. **Risc de mucegai** apare când e mai mic.
 - **Condiția de calcul** e a proiectului: Gestionare → **Setări termice → Condiția de calcul pentru condens** (cea a Lapin: 20 °C și 50 % la interior, −10 °C și 80 % la exterior, orientativă). Scrie alte valori în secțiunea Termic și devin ale tipului (săgeata revine la cele ale proiectului).
 - **Pereții și acoperișurile** se citesc de la ultimul strat (interior) la primul (exterior); **planșeele** de sus. Montanții sunt lăsați deoparte (verificarea trece prin straturile dintre ei), iar un element în contact cu solul e arătat doar informativ: metoda EN ISO 13788 nu îl acoperă.
-- Este verificarea EN ISO 13788 pentru o singură condiție. Metoda lunară (acumulare și uscare pe un an, cu date climatice lunare) nu este încă făcută.
+- Este verificarea EN ISO 13788 pentru o singură condiție; metoda lunară de mai jos urmărește condensul pe parcursul unui an.
+
+#### Metoda lunară (EN ISO 13788 § 6)
+
+Metoda lunară ia clima proiectului, lună de lună, și urmărește condensul pe parcursul unui an: unde se adună, cât și dacă vara îl usucă.
+
+**Clima.** Gestionare → **Setări termice → Clima lunară** are douăsprezece rânduri începând cu ianuarie: temperatura exterioară medie a lunii **θe** și umiditatea relativă **φe**, iar dacă le ai, **θi** și **φi** de la interior în acea lună și **zilele** ei (gol: interiorul condiției de calcul și zilele unui an obișnuit). Copiază douăsprezece rânduri dintr-un tabel (numele lunii din prima coloană e sărit, virgula zecimală e citită) și lipește-le în prima celulă, sau folosește **Lipește**; dă climei un nume (stația, sursa) și **Salvează clima**, un pas de anulare. **Elimină** o scoate. Valorile sunt ale tale, din datele tale climatice sau din anexa națională: Lapin nu livrează niciuna.
+
+![Setări termice → Clima lunară: douăsprezece luni lipite dintr-un tabel, o climă ilustrativă](shots/thermal-climate.webp)
+
+**În secțiunea Termic**, sub verificarea Glaser, blocul **Metoda lunară** arată:
+
+- **Cel mai mult condens**: cel mai mult care se află în element la sfârșitul unei luni (g/m²) și luna aceea;
+- **Se usucă în cursul anului**: *Da* când tot condensul s-a evaporat până la sfârșitul ciclului, *Nu* când se adună de la un an la altul;
+- **Risc de mucegai**: lunile în care f_Rsi al suprafeței interioare scade sub minimul pentru mucegai (EN ISO 13788 § 5), fiecare cu θe, φe și interiorul ei;
+- un grafic al condensului la sfârșitul fiecărei luni și un tabel: θe și φe ale fiecărei luni, cantitatea de la fiecare interfață care ține condens (g/m²), totalul când sunt mai multe, și f_Rsi.
+
+Ciclul începe cu elementul uscat, în prima lună care condensează după una care nu condensează (▸ în tabel), așa că o iarnă care trece peste anul nou începe din toamna ei. În fiecare lună, o interfață udă e ținută la presiunea ei de saturație, așa că acolo condensul se evaporă în lunile care o usucă; o cantitate nu scade niciodată sub 0. Fără climă, blocul spune unde s-o introduci.
+
+![Metoda lunară pentru peretele de cărămidă izolat la interior: condens din noiembrie, cel mai mult în martie, uscat până în iulie](shots/thermal-condensation-monthly.webp)
 
 ### Datele de alcătuire
 

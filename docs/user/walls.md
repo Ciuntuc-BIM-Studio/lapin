@@ -564,7 +564,26 @@ Under the layers, **Condensation (Glaser, EN ISO 13788)** checks whether water v
 - **The inner surface**: **f_Rsi** is the surface's temperature factor (with Rsi 0.25 m²K/W, as EN ISO 13788 takes it for the surface check), compared with the minimum that keeps the surface under 80 % humidity, where mould starts. **Mould risk** shows when it is lower.
 - **The design condition** is the project's: Manage → **Thermal settings → Condensation design condition** (Lapin's is 20 °C and 50 % inside, −10 °C and 80 % outside, indicative). Type other values in the Thermal section and they become the type's own (the arrow takes it back to the project's).
 - **Walls and roofs** run from their last layer (inside) to their first (outside); **floors** from their top. Studs are left out (the check runs through the layers between them), and an element against the ground is shown for reading only: EN ISO 13788's method does not cover it.
-- This is EN ISO 13788's check for one condition. The monthly method (accumulation and drying over a year, with monthly climate data) is not done yet.
+- This is EN ISO 13788's check for one condition; the monthly method below follows the condensate through a year.
+
+#### The monthly method (EN ISO 13788 § 6)
+
+The monthly method takes the project's own climate, month by month, and follows the condensate through a year: where it collects, how much, and whether the summer dries it out.
+
+**The climate.** Manage → **Thermal settings → Monthly climate** holds twelve rows from January: the month's mean outside temperature **θe** and relative humidity **φe**, and, if you have them, the inside's **θi** and **φi** for that month and its **days** (empty: the design condition's inside and a common year's days). Copy twelve rows from a spreadsheet (the month's name in the first column is skipped, a decimal comma is read) and paste them into the first cell, or use **Paste**; give the climate a name (the station, the source) and **Save climate**, one undo step. **Remove** takes it away. The values are yours, from your climate data or your national annex: Lapin ships none.
+
+![Thermal settings → Monthly climate: twelve months pasted from a spreadsheet, an illustrative climate](shots/thermal-climate.webp)
+
+**In the Thermal section**, under the Glaser check, the **Monthly method** block then shows:
+
+- **Most condensate**: the most that lies inside the element at a month's end (g/m²), and that month;
+- **Dries out within the year**: *Yes* when the condensate has all evaporated by the end of the cycle, *No* when it builds up from year to year;
+- **Mould risk**: the months whose inner surface f_Rsi falls under mould's minimum (EN ISO 13788 § 5), each with its own θe, φe and inside;
+- a chart of the condensate at the end of each month, and a table: each month's θe and φe, the amount at each interface that holds condensate (g/m²), the total when there is more than one, and f_Rsi.
+
+The cycle starts with the element dry, in the first month that condenses after one that does not (▸ in the table), so a winter running over the new year starts in its autumn. Each month, a wet interface is held at its saturation pressure, so condensate evaporates there in the months that dry it; an amount never falls below 0. Without a climate, the block says where to type one.
+
+![The monthly method of the brick wall insulated inside: condensate from November, the most in March, dry by July](shots/thermal-condensation-monthly.webp)
 
 ### Assembly data
 

@@ -112,11 +112,23 @@ Fiecare plan marchează fiecare fațadă din fața clădirii, ferit de capetele 
 
 **Cât de departe ajunge o fațadă.** Selectează fațada într-un plan: linia ei are câte un grip la fiecare capăt. Trage unul de-a lungul liniei ca să lungești sau să scurtezi fațada pe partea aceea; fațada desenează atunci doar ce se află între cele două capete, iar planșele ei și PDF-ul urmează. Fiecare tragere este un pas de anulare. Până nu le tragi, linia cuprinde toată clădirea și crește odată cu ea.
 
-**Mutarea marcajului unei fațade.** Trage gripul cercului sau selectează fațada și folosește **Mută**: marcajul merge unde îl pui, mai departe de clădire sau de-a lungul liniei lui, într-un singur pas de anulare. Ca în Revit, linia marcajului este locul de unde fațada începe să vadă. Lăsată în exteriorul clădirii, unde stă marcajul unei fațade noi, vede toată clădirea. Mutată în clădire, arată doar ce se află dincolo de linia ei, iar ce taie linia se desenează tăiat, cu hașurile de tăiere ale materialelor, ca într-o secțiune: o fațadă interioară. Întinderea ei de-a lungul liniei își păstrează gripurile proprii. O fațadă privește spre nord, sud, est sau vest, deci nu se rotește și nu se oglindește. O fațadă sau o secțiune fixată (**Modifică → Fixează**) nu se mută până nu e eliberată.
+**Mutarea marcajului unei fațade.** Trage gripul cercului sau selectează fațada și folosește **Mută**: marcajul merge unde îl pui, mai departe de clădire sau de-a lungul liniei lui, într-un singur pas de anulare. Ca în Revit, linia marcajului este locul de unde fațada începe să vadă. Lăsată în exteriorul clădirii, unde stă marcajul unei fațade noi, vede toată clădirea. Mutată în clădire, arată doar ce se află dincolo de linia ei, iar ce taie linia se desenează tăiat, cu hașurile de tăiere ale materialelor, ca într-o secțiune: o fațadă interioară. Întinderea ei de-a lungul liniei își păstrează gripurile proprii. Mutarea nu rotește și nu oglindește o fațadă: ea privește spre nord, sud, est sau vest, ori la un unghi al ei (mai jos). O fațadă sau o secțiune fixată (**Modifică → Fixează**) nu se mută până nu e eliberată.
 
 ![Marcajul fațadei de sud mutat în casă: fațada văzută de acolo, peretele interior tăiat](shots/elevation-clipped.webp)
 
 ![Marcajul unei fațade în plan, mutat mai departe de casă, cu linia scurtată și capul unei secțiuni mutat de la capătul ei](shots/elevation-marker.webp)
+
+### Fațade libere
+
+**Vedere → Fațadă liberă** (<kbd>E</kbd> <kbd>F</kbd>) face o fațadă care privește la orice unghi, pentru o aripă oblică sau o fațadă care nu dă spre niciun punct cardinal. Se desenează în plan ca o secțiune: clic pe începutul liniei marcajului, pe capătul ei, apoi pe un punct din partea spre care privește; săgețile arată acea parte cât miști mouse-ul. Fațada se deschide, iar în plan marcajul ei stă pe linia desenată și ajunge cât ea, cu gripurile oricărei fațade: capetele o lungesc sau o scurtează, cercul o mută. Desenată în fața clădirii, o vede toată; desenată peste clădire, începe să vadă de la linia ei, ca un marcaj mutat înăuntru. Un singur pas de anulare.
+
+![O fațadă liberă desenată oblic în fața casei: marcajul pe linie, câte un grip la fiecare capăt](shots/free-elevation-plan.webp)
+
+![Fațada liberă: fațada de sud văzută puțin dinspre est, fereastra peretelui de est la margine](shots/free-elevation.webp)
+
+**Direcția.** Selectează o fațadă: **Direcție** (fila 2D / Vedere) e **Nord**, **Sud**, **Est**, **Vest** sau **Personalizat**. Personalizat adaugă **Privește la (°)**, direcția în care privește fațada, în grade în sens trigonometric de la +X (est): 90 privește spre nord, ca o fațadă sud. O fațadă liberă arată Personalizat cu unghiul la care a fost desenată. Schimbarea direcției e un pas de anulare; un marcaj aflat pe o linie a lui (mutat, cu întinderea setată sau desenat cu unealta) se rotește în jurul mijlocului liniei și își păstrează întinderea, oricare altul revine în fața clădirii. Săgeata din planul-cheie arată încotro privește.
+
+![Direcția unei fațade: Personalizat, privind la 96,52°](shots/elevation-direction.webp)
 
 ### Umbre de soare
 

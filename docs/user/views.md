@@ -114,11 +114,23 @@ Every plan marks each elevation in front of the building, clear of the sections'
 
 **How far an elevation reaches.** Select the elevation in a plan: its line has a grip at each end. Drag one along the line to stretch or shorten the elevation on that side; the elevation then draws only what lies between the two ends, and its sheets and PDF follow. Each drag is one undo step. Until you drag them, the line spans the whole building and grows with it.
 
-**Moving an elevation's marker.** Drag the circle's grip, or select the elevation and use **Move**: the marker goes where you put it, further out from the building or along its line, in one undo step. As in Revit, the marker's line is where the elevation starts seeing. Left outside the building, where a new elevation's marker stands, it sees the whole building. Moved into the building, it shows only what lies beyond its line, and what the line cuts is drawn cut, with the materials' cut hatches, as in a section: an interior elevation. Its reach along the line keeps its own grips. An elevation looks north, south, east or west, so it is not turned or mirrored. A pinned elevation or section (**Modify → Pin**) is not moved until it is unpinned.
+**Moving an elevation's marker.** Drag the circle's grip, or select the elevation and use **Move**: the marker goes where you put it, further out from the building or along its line, in one undo step. As in Revit, the marker's line is where the elevation starts seeing. Left outside the building, where a new elevation's marker stands, it sees the whole building. Moved into the building, it shows only what lies beyond its line, and what the line cuts is drawn cut, with the materials' cut hatches, as in a section: an interior elevation. Its reach along the line keeps its own grips. An elevation is not turned or mirrored by Move: it looks north, south, east or west, or at an angle of its own (below). A pinned elevation or section (**Modify → Pin**) is not moved until it is unpinned.
 
 ![The south elevation's marker moved into the house: the elevation from there, the inner wall cut](shots/elevation-clipped.webp)
 
 ![An elevation's marker in plan, moved out from the house, its line shortened, a section's head moved off its end](shots/elevation-marker.webp)
+
+### Free elevations
+
+**View → Free elevation** (<kbd>E</kbd> <kbd>F</kbd>) makes an elevation that looks at any angle, for a wing at a slant or a facade that faces no compass point. It is drawn in a plan as a section is: click its marker line's start, its end, then a point on the side it looks to; arrows show that side as the pointer moves. The elevation opens, and in the plan its marker stands on the line you drew and reaches as far as it, with the same grips as any elevation's: its ends stretch or shorten it, its circle moves it. Drawn in front of the building, it sees the whole of it; drawn across the building, it starts seeing at its line, as a marker moved inside does. One undo step.
+
+![A free elevation drawn in front of the house at a slant: its marker on the line, a grip at each end](shots/free-elevation-plan.webp)
+
+![The free elevation: the south facade seen a little from the east, the east wall's window at the edge](shots/free-elevation.webp)
+
+**Direction.** Select an elevation: its **Direction** (2D / View tab) is **North**, **South**, **East**, **West** or **Custom**. Custom adds **Looks at (°)**, the direction the elevation looks in, in degrees anticlockwise from +X (east): 90 looks north, as a south elevation does. A free elevation reads Custom with the angle it was drawn at. Changing the direction is one undo step; a marker on a line of its own (moved, its reach set, or drawn with the tool) turns about the line's middle and keeps its reach, any other stands in front of the building again. The key plan's arrow shows the way it looks.
+
+![An elevation's Direction: Custom, looking at 96.52°](shots/elevation-direction.webp)
 
 ### Sun shadows
 

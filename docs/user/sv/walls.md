@@ -560,7 +560,26 @@ Under skikten kontrollerar **Kondens (Glaser, EN ISO 13788)** om vattenånga kon
 - **Den inre ytan**: **f_Rsi** är ytans temperaturfaktor (med Rsi 0,25 m²K/W, så som EN ISO 13788 tar den för ytkontrollen), jämförd med det minimum som håller ytan under 80 % fuktighet, där mögel börjar växa. **Mögelrisk** visas när det är lägre.
 - **Dimensioneringsfallet** är projektets: Hantera → **Termiska inställningar → Dimensioneringsfall för kondens** (Lapins är 20 °C och 50 % inne, −10 °C och 80 % ute, vägledande). Skriv andra värden i avsnittet Termiskt så blir de typens egna (pilen tar tillbaka projektets).
 - **Väggar och tak** löper från sitt sista skikt (insida) till sitt första (utsida); **golv** från sin ovansida. Reglar utelämnas (kontrollen går genom skikten mellan dem), och ett element mot mark visas bara för läsning: EN ISO 13788:s metod täcker det inte.
-- Detta är EN ISO 13788:s kontroll för ett enskilt fall. Månadsmetoden (ackumulering och uttorkning över ett år, med månatliga klimatdata) är inte gjord ännu.
+- Detta är EN ISO 13788:s kontroll för ett enskilt fall; månadsmetoden nedan följer kondensen genom ett år.
+
+#### Månadsmetoden (EN ISO 13788 § 6)
+
+Månadsmetoden tar projektets eget klimat, månad för månad, och följer kondensen genom ett år: var den samlas, hur mycket och om sommaren torkar ut den.
+
+**Klimatet.** Hantera → **Termiska inställningar → Månadsklimat** har tolv rader från januari: månadens medeltemperatur ute **θe** och relativa fuktighet **φe**, och om du har dem, insidans **θi** och **φi** den månaden och dess **dagar** (tomt: dimensioneringsfallets insida och ett vanligt års dagar). Kopiera tolv rader från ett kalkylark (månadens namn i första kolumnen hoppas över, decimalkomma läses) och klistra in dem i den första cellen, eller använd **Klistra in**; ge klimatet ett namn (stationen, källan) och **Spara klimat**, ett ångrasteg. **Ta bort** tar bort det. Värdena är dina, från dina klimatdata eller din nationella bilaga: Lapin levererar inga.
+
+![Termiska inställningar → Månadsklimat: tolv månader inklistrade från ett kalkylark, ett illustrativt klimat](shots/thermal-climate.webp)
+
+**I avsnittet Termisk**, under Glaser-kontrollen, visar blocket **Månadsmetod** sedan:
+
+- **Mest kondens**: det mesta som ligger i elementet vid en månads slut (g/m²), och den månaden;
+- **Torkar ut inom året**: *Ja* när all kondens har avdunstat vid cykelns slut, *Nej* när den ökar från år till år;
+- **Mögelrisk**: de månader då den inre ytans f_Rsi faller under minimum för mögel (EN ISO 13788 § 5), var och en med sitt θe, φe och sin insida;
+- ett diagram över kondensen vid varje månads slut och en tabell: varje månads θe och φe, mängden vid varje skiktgräns som håller kondens (g/m²), summan när det finns fler än en, och f_Rsi.
+
+Cykeln börjar med elementet torrt, den första månaden med kondens efter en utan (▸ i tabellen), så en vinter som går över nyåret börjar på hösten. Varje månad hålls en våt skiktgräns vid sitt mättnadstryck, så kondensen avdunstar där de månader som torkar den; en mängd blir aldrig under 0. Utan klimat säger blocket var du skriver in ett.
+
+![Månadsmetoden för tegelväggen isolerad på insidan: kondens från november, mest i mars, torr i juli](shots/thermal-condensation-monthly.webp)
 
 ### Uppbyggnadsdata
 

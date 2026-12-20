@@ -12952,6 +12952,59 @@ export const scenes = [
     },
   },
   {
+    // A free elevation (in-app report #319, decision PLACEHOLDER-UIB): View → Free elevation takes three clicks in plan as the Section tool
+    // does, its marker line's start and end in front of the house at a slant, then a point inside the house, the side it looks to; the
+    // elevation opens, its marker stands on the line drawn; its Direction in its properties reads Custom with the angle it looks at.
+    id: 'free-elevation',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: 'plan' });
+      // Fitted, then a little further out, so the line drawn in front of the house is on the screen.
+      const zoomOut = async () => {
+        await t.fit();
+        const [cx, cy] = await t.planPoint(6, 3);
+        await t.page.mouse.move(cx, cy);
+        await t.page.mouse.wheel(0, 240);
+        await t.wait(600);
+      };
+      await zoomOut();
+      const elevations = async () => (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.kind === 'elevation');
+      const before = (await elevations()).length;
+      await t.tool('view.freeElevation');
+      // From west of the house to east of it, at a slant, so the elevation reaches past both its ends.
+      for (const [x, y] of [[-1, -2], [13, -0.4]]) {
+        const [px, py] = await t.planPoint(x, y);
+        await t.page.mouse.move(px, py, { steps: 4 });
+        await t.page.mouse.click(px, py);
+        await t.wait(250);
+      }
+      const [sx, sy] = await t.planPoint(6, 3);
+      await t.page.mouse.move(sx, sy, { steps: 6 });
+      await t.wait(300);
+      await t.page.mouse.click(sx, sy);
+      await t.until(async () => (await elevations()).length === before + 1, 'the third click makes the elevation');
+      const made = (await elevations()).at(-1);
+      t.expect(made.props.direction === 'custom' && Array.isArray(made.props.lookAlong), 'it looks in a direction of its own');
+      t.expect(made.props.lookAlong[1] > 0.9 && made.props.lookAlong[0] < 0, `it looks into the house, a little west of north (${JSON.stringify(made.props.lookAlong)})`);
+      t.expect(typeof made.props.extentMin === 'number' && typeof made.props.markerDepth === 'number', 'its marker stands on the line drawn, as far as it reaches');
+      await t.until(async () => (await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().view)) === 'drawing', 'the new elevation opens');
+      await t.wait(2000);
+      await t.shot('free-elevation', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ view: 'plan', selected: [made.id], selection: made.id });
+      await t.wait(800);
+      await zoomOut();
+      await t.shot('free-elevation-plan', { of: '[data-testid=plan]', pad: 0 });
+      const dir = t.page.locator('aside.props [data-testid=elevation-direction]');
+      await t.until(async () => (await dir.count()) === 1, 'its properties have its Direction');
+      t.expect(await dir.locator('[data-field=elevation-direction]').inputValue() === 'custom', 'Direction reads Custom');
+      const angle = Number(await dir.locator('[data-field=elevation-angle]').inputValue());
+      t.expect(Math.abs(angle - 96.52) < 0.5, `with the angle it looks at (${angle}°)`);
+      await propsGroupShot(t, 'elevation-direction', 'elevationView');
+    },
+  },
+  {
     id: 'views',
     async run(t) {
       await t.fresh();
@@ -16071,6 +16124,69 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=condensation-settings]').count() === 1, 'the thermal settings hold the design condition');
       await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
       await t.wait(300);
+    },
+  },
+  {
+    // The monthly method (EN ISO 13788 § 6, decision PLACEHOLDER-UIB): the brick wall insulated inside of the scene above; twelve months of an
+    // illustrative climate (made up for the picture, not a station's) pasted into Thermal settings → Monthly climate as a spreadsheet's rows
+    // and saved; then the wall's Thermal section shows the monthly block: the condensate month by month, the most and its month, whether
+    // it dries out, the mould check and the chart.
+    id: 'thermal-condensation-monthly',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = await t.cmd('architecture.createWallType', { name: 'Brick, insulated inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.24, core: true },
+        { material: 'Mineral wool', thickness: 0.08 }, { material: 'Gypsum board', thickness: 0.0125 }] });
+      const id = async (name) => (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === name)?.id;
+      const data = (lambda, mu) => [{ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', value: lambda },
+        { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', value: mu }];
+      for (const [name, lambda, mu] of [['Render', 0.87, 15], ['Brick', 0.8, 10], ['Mineral wool', 0.04, 1], ['Gypsum board', 0.25, 10]])
+        await t.cmd('material.setData', { id: await id(name), params: data(lambda, mu) });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 8, y2: 0, typeId: type.id })).id;
+      await t.fit();
+      // Before a climate, the Thermal section says where to type one.
+      await select(t, wall);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=monthly-none]').count() === 1, 'without a monthly climate the Thermal section says where to type one');
+      await t.ui({ selected: [], selection: null });
+      await t.tool('manage.thermalSettings');
+      await t.wait(600);
+      const table = t.page.locator('[data-testid=climate-table]');
+      t.expect(await table.count() === 1, 'Thermal settings hold a monthly climate table');
+      // Twelve rows copied from a spreadsheet: the month's name, θe and φe (a decimal comma in two of them).
+      const rows = [['Jan', '-3', '86'], ['Feb', '-1,5', '83'], ['Mar', '3', '78'], ['Apr', '9', '72'], ['May', '14', '70'], ['Jun', '18', '68'],
+        ['Jul', '20', '66'], ['Aug', '20', '67'], ['Sep', '15', '72'], ['Oct', '9', '79'], ['Nov', '3,5', '85'], ['Dec', '-1', '87']];
+      const text = rows.map((r) => r.join('\t')).join('\n');
+      await t.page.locator('[data-field="climate-1-0"]').evaluate((el, text) => {
+        const dt = new DataTransfer();
+        dt.setData('text', text);
+        dt.setData('text/plain', text);
+        el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      }, text);
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-field="climate-12-1"]').inputValue() === '87', 'the pasted rows fill the table from January to December');
+      t.expect(await t.page.locator('[data-field="climate-2-0"]').inputValue() === '-1.5', 'a decimal comma is read');
+      await t.page.locator('[data-field=climate-name]').fill('Illustrative climate');
+      await t.page.locator('[data-field=climate-save]').click();
+      await t.until(async () => (await t.call('doc.query', { name: 'thermal.settings', args: {} }))?.climate?.months?.length === 12, 'Save climate keeps the twelve months on the project');
+      await t.wait(400);
+      await t.page.locator('[data-testid=monthly-climate]').scrollIntoViewIfNeeded();
+      await t.shot('thermal-climate', { of: '[data-testid=monthly-climate]', pad: 8 });
+      await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
+      await t.wait(300);
+      await select(t, wall);
+      await t.wait(1000);
+      await propsTab(t, 'data');
+      const block = t.page.locator('[data-testid=condensation-monthly]');
+      await t.until(async () => (await block.count()) === 1, 'the Thermal section has the monthly block');
+      t.expect(await block.locator('[data-testid=monthly-max]').count() === 1, 'the most condensate and its month are given');
+      t.expect((await block.locator('[data-testid=monthly-dries]').getAttribute('data-dries')) === 'yes', 'the winter that runs over the new year starts in its autumn and dries out by summer');
+      t.expect(await block.locator('[data-testid=monthly-chart]').count() === 1, 'the chart shows the amount month by month');
+      t.expect(await block.locator('[data-testid=monthly-table] tbody tr').count() === 12, 'the table has the twelve months');
+      await tallShot(t, 'thermal-condensation-monthly', '[data-testid=condensation-monthly]', { pad: 8 });
     },
   },
   {
