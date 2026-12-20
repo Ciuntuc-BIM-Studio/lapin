@@ -10331,7 +10331,7 @@ export const scenes = [
       await t.page.locator('[data-split-arrow="analysis.support"]').click();
       await t.page.locator('.context-menu').waitFor({ timeout: 10_000 });
       const items = await t.page.locator('.context-menu [role=menuitem]').allTextContents();
-      t.expect(items.length === 6 && items[0].includes('Fixed') && items[3].includes('X only') && items[4].includes('Y only') && items[5].includes('Custom'),
+      t.expect(items.length === 6 && items[0].includes('Fixed') && items[1].includes('Pinned') && items[2].includes('X and Y') && items[3].includes('X only') && items[4].includes('Y only') && items[5].includes('Custom'),
         `the arrow lists Fixed, Pinned, the three rollers and Custom (${items.join(' | ')})`);
       // The pointer leaves the ribbon: once the language changes, a button that lands under it would show its tooltip over the list.
       const view = t.page.viewportSize();
