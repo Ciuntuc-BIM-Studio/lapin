@@ -2,10 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
-import { SupportGlyph } from './SupportGlyphs';
+import { SupportGlyph, supportKindTitle } from './SupportGlyphs';
 import { SupportOption } from './SupportOption';
 import { SupportNodesDrawing } from './SupportOverlays';
-import { presetStates, useSupportsCache, useSupportView } from './nodeSupports';
+import { presetStates, supportToolId, useSupportsCache, useSupportView } from './nodeSupports';
 
 /** The support symbols and the tool bar: a placed support draws solid with its kind, a derived one dashed, and both carry the click target. */
 describe('support glyphs', () => {
@@ -25,6 +25,26 @@ describe('support glyphs', () => {
     expect(renderToStaticMarkup(<SupportGlyph kind="custom" x={0} y={0} placed />)).toContain('data-support-kind="custom"');
   });
 
+  it('draws a roller that slides along X with a double arrow under its ground and one that slides along Y with a circled dot, the plain roller with neither', () => {
+    const plain = renderToStaticMarkup(<SupportGlyph kind="roller" x={0} y={0} placed />);
+    const alongX = renderToStaticMarkup(<SupportGlyph kind="rollerAlongX" x={0} y={0} placed />);
+    const alongY = renderToStaticMarkup(<SupportGlyph kind="rollerAlongY" x={0} y={0} placed />);
+    expect(alongX).toContain('data-support-kind="rollerAlongX"');
+    expect(alongY).toContain('data-support-kind="rollerAlongY"');
+    expect(plain.match(/<circle/g)).toHaveLength(2);
+    expect(plain.match(/<polyline/g)).toHaveLength(1);
+    expect(alongX.match(/<circle/g)).toHaveLength(2);
+    expect(alongX.match(/<polyline/g)).toHaveLength(3);
+    expect(alongY.match(/<circle/g)).toHaveLength(4);
+    expect(alongY.match(/<polyline/g)).toHaveLength(1);
+  });
+
+  it('names each kind as its tool does', () => {
+    expect(supportKindTitle('roller')).toBe('Roller (allows X and Y)');
+    expect(supportKindTitle('rollerAlongX')).toBe('Roller (allows X only)');
+    expect(supportKindTitle('rollerAlongY')).toBe('Roller (allows Y only)');
+  });
+
   it('renders every developed-section occurrence of derived, placed and snap markers', () => {
     const at = [4.5, 0.5, 0.25];
     const nodes = new Map();
@@ -40,7 +60,7 @@ describe('support glyphs', () => {
     const supportView = useSupportView.getInitialState() as unknown as Record<string, unknown>;
     const ui = useUi.getInitialState() as unknown as Record<string, unknown>;
     const saved = [session.nodes, cache.data, cache.at, supportView.show, ui.tool];
-    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = true; ui.tool = 'analysis.support';
+    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = true; ui.tool = supportToolId('pinned');
     try {
       const html = renderToStaticMarkup(<SupportNodesDrawing
         toScreen={(p) => ({ x: p.x * 10, y: p.y * 10 })}
@@ -68,10 +88,12 @@ describe('support glyphs', () => {
     }
   });
 
-  it('the Support tool bar offers the four presets and the Supports visibility toggle', () => {
-    const html = renderToStaticMarkup(<SupportOption />);
-    for (const label of ['Fixed', 'Pinned', 'Roller (Z)', 'Custom']) expect(html).toContain(label);
-    expect(html).toContain('data-testid="support-preset"');
-    expect(html).toContain('data-testid="support-show"');
+  it('the Support tool bar names the preset of its choice and has the Supports visibility toggle', () => {
+    for (const [preset, label] of [['fixed', 'Fixed'], ['pinned', 'Pinned'], ['roller', 'Roller (allows X and Y)'], ['rollerAlongX', 'Roller (allows X only)'], ['rollerAlongY', 'Roller (allows Y only)'], ['custom', 'Custom']] as const) {
+      const html = renderToStaticMarkup(<SupportOption preset={preset} />);
+      expect(html).toContain(`data-preset="${preset}"`);
+      expect(html).toContain(`>${label}</b>`);
+      expect(html).toContain('data-testid="support-show"');
+    }
   });
 });

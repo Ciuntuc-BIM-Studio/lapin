@@ -6,14 +6,17 @@ import { query, useSession } from '../../engine/session';
 import type { ToolInput } from '../../platform/module';
 
 export type DofState = 'held' | 'free' | 'spring';
-export type SupportPreset = 'fixed' | 'pinned' | 'roller' | 'custom';
+/** `roller` holds UZ and slides in X and Y; `rollerAlongX` holds UY and UZ and slides along X only; `rollerAlongY` holds UX and UZ and slides along Y only. */
+export type SupportPreset = 'fixed' | 'pinned' | 'roller' | 'rollerAlongX' | 'rollerAlongY' | 'custom';
 
 export const DOF_NAMES = ['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ'] as const;
 export const DOF_UNITS = ['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', 'kN·m/rad'] as const;
 export const SUPPORT_PRESETS: { id: SupportPreset; label: string }[] = [
   { id: 'fixed', label: 'Fixed' },
   { id: 'pinned', label: 'Pinned' },
-  { id: 'roller', label: 'Roller (Z)' },
+  { id: 'roller', label: 'Roller (allows X and Y)' },
+  { id: 'rollerAlongX', label: 'Roller (allows X only)' },
+  { id: 'rollerAlongY', label: 'Roller (allows Y only)' },
   { id: 'custom', label: 'Custom' },
 ];
 export const DOF_STATES: { id: DofState; label: string }[] = [
@@ -29,6 +32,8 @@ export function presetStates(preset: SupportPreset): DofState[] {
     case 'fixed': return ['held', 'held', 'held', 'held', 'held', 'held'];
     case 'pinned': return ['held', 'held', 'held', 'free', 'free', 'free'];
     case 'roller': return ['free', 'free', 'held', 'free', 'free', 'free'];
+    case 'rollerAlongX': return ['free', 'held', 'held', 'free', 'free', 'free'];
+    case 'rollerAlongY': return ['held', 'free', 'held', 'free', 'free', 'free'];
     default: return ['free', 'free', 'free', 'free', 'free', 'free'];
   }
 }
@@ -39,11 +44,13 @@ export function kindOf(dofs: readonly string[], springs: readonly (number | null
   if (dofs.every((s) => s === 'held')) return 'fixed';
   if (dofs.join() === 'held,held,held,free,free,free') return 'pinned';
   if (dofs.join() === 'free,free,held,free,free,free') return 'roller';
+  if (dofs.join() === 'free,held,held,free,free,free') return 'rollerAlongX';
+  if (dofs.join() === 'held,free,held,free,free,free') return 'rollerAlongY';
   return 'custom';
 }
-/** The engine's kind (fixed, pinned, roller, custom) as the preset the picker shows. */
+/** The engine's kind (fixed, pinned, roller, rollerAlongX, rollerAlongY, custom) as the preset the picker shows. */
 export const presetOfKind = (kind: string | null | undefined): SupportPreset =>
-  kind === 'fixed' ? 'fixed' : kind === 'pinned' ? 'pinned' : kind === 'roller' || kind === 'rollerZ' ? 'roller' : 'custom';
+  kind === 'fixed' || kind === 'pinned' || kind === 'rollerAlongX' || kind === 'rollerAlongY' ? kind : kind === 'roller' || kind === 'rollerZ' ? 'roller' : 'custom';
 
 export const heldCount = (dofs: readonly string[]): number => dofs.filter((s) => s === 'held').length;
 
@@ -92,11 +99,18 @@ export function ownSupport(props: Record<string, unknown>): { dofs: DofState[]; 
   return { dofs, springs, compressionOnly: props.compressionOnly === true };
 }
 
-/** The Supports visibility toggle, the tool's preset and the shared query. */
-interface SupportView { show: boolean; preset: SupportPreset; setShow: (show: boolean) => void; setPreset: (preset: SupportPreset) => void }
+/** The Supports visibility toggle. */
+interface SupportView { show: boolean; setShow: (show: boolean) => void }
 export const useSupportView = create<SupportView>((set) => ({
-  show: true, preset: 'pinned', setShow: (show) => set({ show }), setPreset: (preset) => set({ preset }),
+  show: true, setShow: (show) => set({ show }),
 }));
+
+/** The ids of the Supports group's tools: the split button (its old id, so a quick slot or a key bound to the Support tool still presses it) and one tool per preset. */
+export const SUPPORT_TOOLS_ID = 'analysis.support';
+export const supportToolId = (preset: SupportPreset): string => `analysis.support.${preset}`;
+/** The Support tool is on whichever of its choices is. */
+export const isSupportTool = (toolId: string | null | undefined): boolean =>
+  toolId != null && SUPPORT_PRESETS.some((p) => toolId === supportToolId(p.id));
 
 interface SupportCache { data: SupportsDto | null; at: unknown }
 export const useSupportsCache = create<SupportCache>(() => ({ data: null, at: null }));

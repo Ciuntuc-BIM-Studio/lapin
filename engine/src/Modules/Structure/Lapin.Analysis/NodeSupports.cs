@@ -7,7 +7,7 @@ using Lapin.Platform.Analysis;
 namespace Lapin.Analysis;
 
 /// <summary>
-/// Explicit support objects on analysis nodes: placed on a picked node, with a Fixed, Pinned, Roller Z or Custom preset and six
+/// Explicit support objects on analysis nodes: placed on a picked node, with a Fixed, Pinned, Roller (Z held; free in X and Y), Roller along X, Roller along Y or Custom preset and six
 /// degrees of freedom in global axes, each held, free or a spring (kN/m, kN·m/rad), compression only optional. A placed support
 /// overrides the physical support (footing, base, pile, slab, wall) at its node; the physical support stays underneath for its
 /// ground springs (Winkler, piles) and is named as overridden.
@@ -34,7 +34,7 @@ public static class NodeSupports
         r.Geometry(Class, Geometry);
         r.Service<ITransformFollowers>(new Follow());
 
-        // {node? | at?: [x, y, z], preset?: fixed | pinned | roller | rollerZ | custom, dofs?: 6 states, springs?: 6 numbers/null,
+        // {node? | at?: [x, y, z], preset?: fixed | pinned | roller | rollerZ | rollerAlongX | rollerAlongY | custom, dofs?: 6 states, springs?: 6 numbers/null,
         // compressionOnly?: bool, name?}: a support placed on a resolved analysis node; one undo step.
         r.Command("placeSupport", "Place node support", (ctx, a) =>
         {
@@ -88,7 +88,7 @@ public static class NodeSupports
                 if (a["compressionOnly"] is not JsonValue cv || !cv.TryGetValue<bool>(out var only)) throw new CommandException("compressionOnly is true or false.");
                 spec = new PlacedSupportSpec([.. current.Spec.States], [.. current.Spec.Springs], only);
             }
-            else throw new CommandException("Say a preset (fixed, pinned, roller or custom) or its six degrees of freedom (dofs).");
+            else throw new CommandException("Say a preset (fixed, pinned, roller, rollerAlongX, rollerAlongY or custom) or its six degrees of freedom (dofs).");
             var attrs = e.CloneAttrs();
             WriteSpec(attrs, spec);
             ctx.Replace(e.With(attrs: attrs));
@@ -142,7 +142,6 @@ public static class NodeSupports
         double?[]? given = null;
         if (preset != null)
         {
-            if (preset is not ("fixed" or "pinned" or "roller" or "rollerZ" or "custom")) throw new CommandException($"A support's preset is fixed, pinned, roller or custom, not „{preset}”.");
             var p = PlacedSupportSpec.Preset(preset);
             states = p.States;
         }

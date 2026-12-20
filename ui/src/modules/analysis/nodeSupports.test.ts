@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
+  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, supportToolId, withDofState,
   type SupportNodeDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -11,10 +11,12 @@ import { fixityPreset, fixitySprings } from './stability';
  * support editor writes the same presets to its springs.
  */
 describe('node support presets fill the six degrees of freedom', () => {
-  it('Fixed holds all six, Pinned holds UX, UY, UZ, Roller Z holds only UZ, Custom starts free', () => {
+  it('Fixed holds all six, Pinned holds UX, UY, UZ, Roller holds only UZ, the other two Rollers hold UZ and the direction they do not slide along, Custom starts free', () => {
     expect(presetStates('fixed')).toEqual(['held', 'held', 'held', 'held', 'held', 'held']);
     expect(presetStates('pinned')).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
     expect(presetStates('roller')).toEqual(['free', 'free', 'held', 'free', 'free', 'free']);
+    expect(presetStates('rollerAlongX')).toEqual(['free', 'held', 'held', 'free', 'free', 'free']);
+    expect(presetStates('rollerAlongY')).toEqual(['held', 'free', 'held', 'free', 'free', 'free']);
     expect(presetStates('custom')).toEqual(['free', 'free', 'free', 'free', 'free', 'free']);
     expect(DOF_NAMES).toEqual(['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ']);
     expect(DOF_UNITS).toEqual(['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', 'kN·m/rad']);
@@ -26,10 +28,29 @@ describe('node support presets fill the six degrees of freedom', () => {
     expect(kindOf(presetStates('fixed'), presetSprings())).toBe('fixed');
     expect(kindOf(presetStates('pinned'), presetSprings())).toBe('pinned');
     expect(kindOf(presetStates('roller'), presetSprings())).toBe('roller');
+    expect(kindOf(presetStates('rollerAlongX'), presetSprings())).toBe('rollerAlongX');
+    expect(kindOf(presetStates('rollerAlongY'), presetSprings())).toBe('rollerAlongY');
     expect(kindOf(presetStates('custom'), presetSprings())).toBe('custom');
+    expect(kindOf(['free', 'held', 'held', 'free', 'free', 'free'], [null, null, null, null, null, null])).toBe('rollerAlongX');
+    expect(kindOf(['free', 'spring', 'held', 'free', 'free', 'free'], [null, 800, null, null, null, null])).toBe('custom');
     expect(kindOf(['held', 'held', 'held', 'held', 'spring', 'held'], [null, null, null, null, 2500, null])).toBe('custom');
     expect(presetOfKind('roller')).toBe('roller');
+    expect(presetOfKind('rollerZ')).toBe('roller');
+    expect(presetOfKind('rollerAlongX')).toBe('rollerAlongX');
+    expect(presetOfKind('rollerAlongY')).toBe('rollerAlongY');
     expect(presetOfKind('custom')).toBe('custom');
+  });
+
+  it('lists the six presets the picker offers in the order asked, and every one fills states the engine reads back as the same kind', () => {
+    expect(SUPPORT_PRESETS.map((p) => p.id)).toEqual(['fixed', 'pinned', 'roller', 'rollerAlongX', 'rollerAlongY', 'custom']);
+    for (const p of SUPPORT_PRESETS) expect(presetOfKind(kindOf(presetStates(p.id), presetSprings()))).toBe(p.id);
+  });
+
+  it('knows the Support tool by every one of its choices', () => {
+    for (const p of SUPPORT_PRESETS) expect(isSupportTool(supportToolId(p.id))).toBe(true);
+    expect(isSupportTool('analysis.support')).toBe(false);
+    expect(isSupportTool('analysis.areaLoad')).toBe(false);
+    expect(isSupportTool(null)).toBe(false);
   });
 
   it('edits one row: Spring starts with a stiffness, Free or Held clears it, and only spring rows keep k', () => {

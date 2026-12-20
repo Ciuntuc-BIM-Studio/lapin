@@ -10321,6 +10321,29 @@ export const scenes = [
     },
   },
   {
+    // The Support tool's split button in Structure → Supports: Fixed, Pinned, three Rollers and Custom, like the loads' arrow.
+    id: 'support-types',
+    touches: ['core', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      await t.button('Structure', { exact: true });
+      await t.until(async () => (await t.page.locator('[data-split-arrow="analysis.support"]').count()) === 1, 'the Support button has a small arrow');
+      await t.page.locator('[data-split-arrow="analysis.support"]').click();
+      await t.page.locator('.context-menu').waitFor({ timeout: 10_000 });
+      const items = await t.page.locator('.context-menu [role=menuitem]').allTextContents();
+      t.expect(items.length === 6 && items[0].includes('Fixed') && items[3].includes('X only') && items[4].includes('Y only') && items[5].includes('Custom'),
+        `the arrow lists Fixed, Pinned, the three rollers and Custom (${items.join(' | ')})`);
+      // The pointer leaves the ribbon: once the language changes, a button that lands under it would show its tooltip over the list.
+      const view = t.page.viewportSize();
+      await t.page.mouse.move(8, view.height - 8);
+      await t.wait(200);
+      await t.shot('support-types-menu', { of: '.context-menu', pad: 10 });
+      await t.page.locator('.context-menu [role=menuitem]').nth(3).click();
+      await t.until(async () => (await t.page.locator('[data-pulldown="analysis.support"]').getAttribute('data-tip-tool')) === 'analysis.support.rollerAlongX', 'the button then shows the roller that allows X only');
+      await t.keys('Escape');
+    },
+  },
+  {
     // Structural analysis, stage S0 (docs/plan-fem.md §8): the load cases, an area load by its tool, a room's imposed-load category, the summary and the combinations.
     id: 'loads',
     touches: ['core', 'architecture', 'structure', 'analysis'],

@@ -13,7 +13,7 @@ export interface GlyphProps {
   onSelect?: () => void;
 }
 
-/** One support glyph in screen pixels, apex at (x, y); `kind` fixed, pinned, roller or custom. */
+/** One support glyph in screen pixels, apex at (x, y); `kind` fixed, pinned, roller, rollerAlongX, rollerAlongY or custom. */
 export function SupportGlyph({ kind, x, y, size = 7, placed, label, selected = false, onSelect }: GlyphProps): ReactNode {
   const color = placed ? SUPPORT_COLOUR : DERIVED_COLOUR;
   const k = kind === 'roller' || kind === 'rollerZ' ? 'roller' : kind;
@@ -30,11 +30,20 @@ export function SupportGlyph({ kind, x, y, size = 7, placed, label, selected = f
   } else if (k === 'pinned') {
     shapes.push(<polyline key="tri" points={`${-s},${1.0 * s} 0,0 ${s},${1.0 * s} ${-s},${1.0 * s}`} {...common} />);
     shapes.push(<line key="ground" x1={-1.3 * s} y1={1.0 * s} x2={1.3 * s} y2={1.0 * s} {...common} />);
-  } else if (k === 'roller') {
+  } else if (k === 'roller' || k === 'rollerAlongX' || k === 'rollerAlongY') {
     shapes.push(<polyline key="tri" points={`${-s},${0.8 * s} 0,0 ${s},${0.8 * s} ${-s},${0.8 * s}`} {...common} />);
     shapes.push(<circle key="r1" cx={-0.45 * s} cy={1.08 * s} r={0.22 * s} {...common} />);
     shapes.push(<circle key="r2" cx={0.45 * s} cy={1.08 * s} r={0.22 * s} {...common} />);
     shapes.push(<line key="ground" x1={-1.3 * s} y1={1.38 * s} x2={1.3 * s} y2={1.38 * s} {...common} />);
+    // Under the ground, as the tool's icons draw them: a double arrow when it slides along X, a circled dot (the way into the view) when it slides along Y.
+    if (k === 'rollerAlongX') {
+      shapes.push(<line key="slide" x1={-1.0 * s} y1={1.9 * s} x2={1.0 * s} y2={1.9 * s} {...common} />);
+      shapes.push(<polyline key="slide-l" points={`${-0.6 * s},${1.6 * s} ${-1.0 * s},${1.9 * s} ${-0.6 * s},${2.2 * s}`} {...common} />);
+      shapes.push(<polyline key="slide-r" points={`${0.6 * s},${1.6 * s} ${1.0 * s},${1.9 * s} ${0.6 * s},${2.2 * s}`} {...common} />);
+    } else if (k === 'rollerAlongY') {
+      shapes.push(<circle key="slide" cx={0} cy={1.95 * s} r={0.35 * s} {...common} />);
+      shapes.push(<circle key="slide-dot" cx={0} cy={1.95 * s} r={0.06 * s} {...common} />);
+    }
   } else {
     const zz = [-0.45, 0.45, -0.45, 0.45, -0.45, 0.45];
     const pts = Array.from({ length: 7 }, (_, i) => `${(i === 0 ? 0 : zz[i - 1]! * s).toFixed(2)},${(i * 0.14 * s).toFixed(2)}`);
@@ -53,6 +62,9 @@ export function SupportGlyph({ kind, x, y, size = 7, placed, label, selected = f
 }
 
 export const supportKindTitle = (kind: string): string => {
-  const k = kind === 'roller' || kind === 'rollerZ' ? 'Roller (Z)' : kind === 'fixed' ? 'Fixed' : kind === 'pinned' ? 'Pinned' : 'Custom';
+  const k = kind === 'roller' || kind === 'rollerZ' ? 'Roller (allows X and Y)'
+    : kind === 'rollerAlongX' ? 'Roller (allows X only)'
+    : kind === 'rollerAlongY' ? 'Roller (allows Y only)'
+    : kind === 'fixed' ? 'Fixed' : kind === 'pinned' ? 'Pinned' : 'Custom';
   return t(k, 'support');
 };
