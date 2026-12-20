@@ -94,6 +94,43 @@ public class EducationalPlaneShearTests
         Assert.Equal(Q * L, reactions.Sum(r => (double)r["f"]![2]!), 6);
     }
 
+    /// <summary>Two bars meeting at the middle, 3 m each, under one line load along both: a joint with no support between the pin and the roller.</summary>
+    static Fixture TwoSpans()
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B30x50",
+            ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 },
+            ["material"] = C30,
+        })!["id"]!;
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = L / 2, ["y2"] = 0, ["typeId"] = beamType });
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = L / 2, ["y1"] = 0, ["x2"] = L, ["y2"] = 0, ["typeId"] = beamType });
+        f.Run("analysis.defaultCases", []);
+        var z = (double)f.Session.Query("analysis.supports", [])!.AsObject()["nodes"]!.AsArray().First()!.AsObject()["at"]![2]!;
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(L, 0), ["z"] = z, ["value"] = Q,
+            ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
+        });
+        return f;
+    }
+
+    [Fact]
+    public void Plane_mode_lists_a_reaction_only_at_each_support_when_a_joint_between_two_bars_has_none()
+    {
+        var f = TwoSpans();
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        PinAndRoller(f);
+        var run = Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        // The middle joint is held by the plane only, so it lists no reaction: the old listing gave it a zero row too.
+        var reactions = Results(f)["reactions"]!.AsArray().Select(r => r!.AsObject()).ToList();
+        Assert.Equal(2, reactions.Count);
+        Assert.Equal(Q * L, reactions.Sum(r => (double)r["f"]![2]!), 6);
+    }
+
     [Fact]
     public void Shear_on_is_the_default_and_neglecting_it_gives_the_textbook_deflection()
     {

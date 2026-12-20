@@ -75,7 +75,7 @@ public static class Buckling
         var kDiag = sys.Diagonal();
         var candidates = Enumerable.Range(0, n).Where(i => gDiag[i] > 0).OrderByDescending(i => gDiag[i] / Math.Max(kDiag[i], 1e-300)).ToList();
         if (candidates.Count == 0) candidates = Enumerable.Range(0, n).Where(i => gDiag[i] != 0).ToList();
-        if (candidates.Count == 0) return new BucklingResult(true, [], [], 0, true, false);
+        if (candidates.Count == 0) return new BucklingResult(true, [], [], 0, true, true, "No buckling mode: the compressed bars are held by what is round them.");
         p = Math.Max(1, Math.Min(p, candidates.Count));
         var q = Math.Min(Math.Min(2 * p, p + 8), Math.Max(candidates.Count, 1));
         q = Math.Max(q, Math.Min(p + 1, n));
