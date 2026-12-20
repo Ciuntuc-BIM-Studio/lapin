@@ -183,6 +183,8 @@ public sealed partial class AnalysisRun
             for (var i = 0; i < variants.Count; i++)
             {
                 var (vn, dir) = Imperfections.Variants[i];
+                // Plane (2D) carries no Y motion: its ±Y variants would load columns out of the x–z plane and are not run.
+                if (p.PlaneMode && vn.EndsWith('Y')) continue;
                 var loads = Loads($"nl/{c.Key}|{vn}");
                 foreach (var (n, f) in variants[i].Loads.Nodal) loads.AddNodal(n, f);
                 var h = Math.Abs(Vec3.Dot(sum, dir));
@@ -212,10 +214,14 @@ public sealed partial class AnalysisRun
             var first = imp[0].Imperfection!;
             string Along(bool x)
             {
+                // No variant along the axis (Plane (2D)'s Y): nothing to say about it.
+                if (!imp.Any(s => s.Variant!.EndsWith(x ? 'X' : 'Y'))) return "";
                 var g = imp.Where(s => s.Variant!.EndsWith(x ? 'X' : 'Y')).Select(s => s.Imperfection!.Governing).MaxBy(v => v.Phi);
                 return g.Phi > 0 ? $"φ up to 1/{1 / g.Phi:0} along {(x ? "X" : "Y")}{(g.M > 0 ? $" (m = {g.M})" : "")}" : $"no column along {(x ? "X" : "Y")}";
             }
-            notes.Add($"Global sway imperfections (EN 1993-1-1 5.3.2; the same form for concrete, EN 1992-1-1 5.2; timber by EN 1995-1-1 5.4.4): each ultimate combination solved four times, ±X and ±Y, with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = {first.H:0.##} m, αh = {first.AlphaH:0.###}, {Along(true)}, {Along(false)}. A combination's results are the envelope of its four.");
+            var planeOnly = p.PlaneMode;
+            var alongs = string.Join(", ", new[] { Along(true), Along(false) }.Where(a => a.Length > 0));
+            notes.Add($"Global sway imperfections (EN 1993-1-1 5.3.2; the same form for concrete, EN 1992-1-1 5.2; timber by EN 1995-1-1 5.4.4): each ultimate combination solved {(planeOnly ? "twice, ±X only (Plane (2D) runs no ±Y variant)" : "four times, ±X and ±Y")}, with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = {first.H:0.##} m, αh = {first.AlphaH:0.###}, {alongs}. A combination's results are the envelope of its {(planeOnly ? "two" : "four")}.");
             if (sp.Model.Shells.Any(x => x.Source.Kind == "wall") && p.Shells.Count > 0)
                 notes.Add("The shell walls' vertical load is not tilted: the imperfections are the bar columns' only (give the walls' as loads where they matter).");
             var neglect = imp.Where(s => s.Neglectable).ToList();
@@ -312,6 +318,8 @@ public sealed partial class AnalysisRun
         if (imp.Count == 0) return null;
         JsonObject Along(char axis)
         {
+            // No variant along the axis (Plane (2D) runs no ±Y): nothing is taken there, φ and m are nought.
+            if (!imp.Any(s => s.Variant!.EndsWith(axis))) return new JsonObject { ["phi"] = 0.0, ["m"] = 0 };
             var g = imp.Where(s => s.Variant!.EndsWith(axis)).Select(s => s.Imperfection!.Governing).MaxBy(v => v.Phi);
             return new JsonObject { ["phi"] = R(g.Phi, 9), ["m"] = g.M };
         }

@@ -233,6 +233,46 @@ public class EducationalPlaneShearTests
     }
 
     /// <summary>
+    /// Plane (2D) has no Y motion, so the seismic analysis does not run in it: the modal result is absent and the note says why,
+    /// rather than a Y drift that passes with nothing checked.
+    /// </summary>
+    [Fact]
+    public void Plane_mode_does_not_run_the_seismic_analysis_and_says_why()
+    {
+        var f = LoneBeam();
+        PinAndRoller(f);
+        f.Run("analysis.setSeismic", new JsonObject { ["ag"] = 0.30, ["tc"] = 0.7, ["q"] = 1 });
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        var modal = f.Session.Query("analysis.modal", [])!.ToJsonString();
+        Assert.Contains("does not run in Plane (2D) mode", modal);
+        Assert.DoesNotContain("\"modes\":[{", modal);
+    }
+
+    /// <summary>
+    /// With the imperfections on, a column in the x–z plane takes its ±X variants only: a ±Y variant would load it out of the plane,
+    /// so the note says the combination is solved twice and names the one direction.
+    /// </summary>
+    [Fact]
+    public void Plane_mode_runs_only_the_x_imperfection_variants_of_a_column()
+    {
+        var f = LoadCaseTests.F();
+        var type = (string)f.Run("structure.createColumnType", new JsonObject { ["section"] = "IPE 300", ["material"] = "S355" })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0 });
+        f.Run("analysis.defaultCases", []);
+        var frame = Assert.Single(AnalysisRun.Of(f.Session.Reader).Problem.Model.Frames);
+        var h = frame.J.At.Z - frame.I.At.Z;
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0, 0), ["z"] = h, ["value"] = 500, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A") });
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true, ["secondOrder"] = true });
+        Assert.True((bool)Run(f)["ok"]!, Run(f).ToJsonString());
+        var rows = Run(f)["nonlinear"]!["combinations"]!.AsArray().Select(r => r!.AsObject()).Where(r => r["variants"] != null).ToList();
+        Assert.NotEmpty(rows);
+        foreach (var r in rows)
+            Assert.Equal(["+X", "-X"], r["variants"]!.AsArray().Select(v => (string)v!["variant"]!).ToArray());
+        Assert.Contains(Run(f)["notes"]!.AsArray(), n => ((string?)n)!.Contains("twice, ±X only"));
+    }
+
+    /// <summary>
     /// With plane mode off, a node no bar uses takes the load put on it and lists its reaction, so the run balances. The layout holds
     /// all six freedoms of such a node; only a plane hold is kept out of its reaction (LAPI-129), never the layout's own.
     /// </summary>
