@@ -48,8 +48,14 @@ public static class LayerSets
     /// </summary>
     public const double MaxDeclaredSd = 5000;
 
-    /// <summary>Whether a declared layer sd is one a layer takes: above 0, finite, at most <see cref="MaxDeclaredSd"/>.</summary>
-    public static bool DeclaredSdOk(double sd) => sd > 0 && sd <= MaxDeclaredSd && double.IsFinite(sd);
+    /// <summary>
+    /// The smallest declared sd a layer takes (m): 1 mm, below any product's sheet (a breathable membrane is sd ≈ 0.02 m) and the type
+    /// editors' own step, so a value a layer took survives the editors, a type file and IFC (written to 9 decimals) unchanged.
+    /// </summary>
+    public const double MinDeclaredSd = 0.001;
+
+    /// <summary>Whether a declared layer sd is one a layer takes: finite, from <see cref="MinDeclaredSd"/> to <see cref="MaxDeclaredSd"/>.</summary>
+    public static bool DeclaredSdOk(double sd) => sd >= MinDeclaredSd && sd <= MaxDeclaredSd && double.IsFinite(sd);
 
     public static Entity? Of(IModelView m, string typeId) =>
         m.RelatingOf(typeId, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
@@ -106,10 +112,11 @@ public static class LayerSets
             }
             // A declared sd of the product at this thickness (m), over μ·d in the Glaser check; none (or null): μ·d.
             double? declaredSd = null;
-            if (l["declaredSd"] is JsonValue sv)
+            // Omitted or null: none; anything else must be a number in range (an object or an array is refused, never dropped).
+            if (l["declaredSd"] is { } sdNode)
             {
-                if (Json.Number(sv) is not { } sn || !DeclaredSdOk(sn))
-                    throw new CommandException($"A layer's declared sd is above 0 and at most {MaxDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} m.");
+                if (sdNode is not JsonValue sv || Json.Number(sv) is not { } sn || !DeclaredSdOk(sn))
+                    throw new CommandException($"A layer's declared sd is a number from {MinDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} to {MaxDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} m.");
                 declaredSd = sn;
             }
             o.Add(new LayerSpec(material, thickness.Value, l["core"] is JsonValue c && c.TryGetValue<bool>(out var core) && core, (string?)l["color"], (string?)l["name"], from, to, ParseParts(l["parts"]), priority, note,
