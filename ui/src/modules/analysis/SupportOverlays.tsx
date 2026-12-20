@@ -5,6 +5,7 @@ import { useUi, select } from '../../app/store';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCamera } from '../../viewport/camera';
+import { clipAxis } from './axisClip';
 import { drawingPointsOf, isSupportTool, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
@@ -23,6 +24,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (!data || (!show && !tool) || !cam || !rect) return null;
   cam.updateMatrixWorld();
+  const viewProjection = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
   const project = (p: number[]): { x: number; y: number } | null => {
     const v = new THREE.Vector3(p[0]!, p[1]!, p[2]!).project(cam);
     return v.z > 1 || v.z < -1 ? null : { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
@@ -37,10 +39,9 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
         const p = project(s.nodeAt ?? s.at);
         return p ? <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} /> : null;
       })}
-      {tool && (data.bars ?? []).map((b) => {
-        const pts = b.points.map(project);
-        return pts.every(Boolean) ? <polyline key={`axis-${b.id}`} className="support-axis" points={pts.map((p) => `${p!.x.toFixed(1)},${p!.y.toFixed(1)}`).join(' ')} {...AXIS} /> : null;
-      })}
+      {tool && (data.bars ?? []).flatMap((b) => clipAxis(b.points, viewProjection).map((run, i) => (
+        <polyline key={`axis-${b.id}-${i}`} className="support-axis" points={run.map(([x, y]) => `${(((x + 1) / 2) * rect.width).toFixed(1)},${(((1 - y) / 2) * rect.height).toFixed(1)}`).join(' ')} {...AXIS} />
+      )))}
       {tool && data.nodes.map((n) => {
         const p = project(n.at);
         return p ? <circle key={`snap-${n.node}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={4} fill="var(--bg)" stroke="#0b7285" strokeWidth={1.5} pointerEvents={show ? 'all' : undefined} /> : null;

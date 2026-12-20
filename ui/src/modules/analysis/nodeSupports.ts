@@ -261,6 +261,36 @@ function viewOf(input: Pick<ToolInput, 'heights' | 'frame'>, at: readonly number
 }
 
 /**
+ * The part of the segment a to b that a section, elevation or developed piece shows, as the parameters (0 at a, 1 at b) of where it
+ * enters and leaves: its depth along the frame's direction within the visible clip, and its place along the piece within its span. A plan
+ * and 3D show every segment whole. Null when none of it shows. Both ends of a long beam may lie outside the piece while its middle is in.
+ */
+function visibleSpan(input: Pick<ToolInput, 'frame'>, a: readonly number[], b: readonly number[]): [number, number] | null {
+  const f = input.frame;
+  if (!f) return [0, 1];
+  let [t0, t1] = [0, 1];
+  // Each limit is linear along the segment: g(t) = ga + (gb - ga)·t must stay within [lo, hi].
+  const limit = (ga: number, gb: number, lo: number, hi: number): boolean => {
+    const slope = gb - ga;
+    if (Math.abs(slope) < 1e-12) return ga >= lo - 1e-6 && ga <= hi + 1e-6;
+    const [ta, tb] = [(lo - ga) / slope, (hi - ga) / slope];
+    t0 = Math.max(t0, Math.min(ta, tb));
+    t1 = Math.min(t1, Math.max(ta, tb));
+    return t0 <= t1;
+  };
+  if (f.dir && (f.clip != null || f.depth != null)) {
+    const [lo, hi] = f.clip ? [f.clip.from, f.clip.to ?? Infinity] : [0, f.depth!];
+    if (!limit(along(a, f.origin, f.dir), along(b, f.origin, f.dir), lo, hi)) return null;
+  }
+  if (f.x0 != null || f.x1 != null) {
+    if (!limit(along(a, f.origin, f.right), along(b, f.origin, f.right), f.x0 ?? -Infinity, f.x1 ?? Infinity)) return null;
+  }
+  return [Math.max(0, t0), Math.min(1, t1)];
+}
+
+const lerp = (a: readonly number[], b: readonly number[], t: number): number[] => a.map((v, k) => v + (b[k]! - v) * t);
+
+/**
  * The bar axis nearest a picked point and the point of it under the pick, in the way the pick reads it (a plan's x and y, a section's
  * frame, 3D's x, y and height), within `reach` metres. A plan sees the displayed storey's bars only, and no column (its axis is a point
  * there). The point lies on the axis itself (or on its end, within the node snap of it), so it is the support's anchor.
@@ -274,7 +304,10 @@ export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<Tool
   for (const bar of bars) {
     if (plan && !visibleOnStorey(bar.storeyId, storeyId)) continue;
     for (let i = 0; i + 1 < bar.points.length; i++) {
-      const a = bar.points[i]!, b = bar.points[i + 1]!;
+      // Only the part of the segment the view shows is picked.
+      const span = visibleSpan(input, bar.points[i]!, bar.points[i + 1]!);
+      if (!span) continue;
+      const a = lerp(bar.points[i]!, bar.points[i + 1]!, span[0]), b = lerp(bar.points[i]!, bar.points[i + 1]!, span[1]);
       const va = viewOf(input, a), vb = viewOf(input, b);
       if (!va || !vb) continue;
       const ab = vb.map((v, k) => v - va[k]!);
@@ -289,7 +322,7 @@ export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<Tool
   if (!best) return null;
   // Near an end of the bar the support goes on the end itself (the engine finds its node there): a plan lists only its own storey's nodes,
   // and the nodes of a beam under a slab belong to the storey above.
-  const end = best.ends.find((e) => Math.hypot(...e.map((v, k) => v - best!.at[k]!)) <= NODE_SNAP);
+  const end = best.ends.find((e) => viewOf(input, e) != null && Math.hypot(...e.map((v, k) => v - best!.at[k]!)) <= NODE_SNAP);
   return { host: best.host, at: end ? [...end] : best.at };
 }
 
@@ -305,7 +338,9 @@ export function supportTarget(data: SupportsDto, input: Pick<ToolInput, 'points'
   const bar = nearestBarPoint(data.bars ?? [], input, storeyId, reach);
   if (bar) {
     const dist = (n: SupportNodeDto) => Math.hypot(n.at[0]! - bar.at[0]!, n.at[1]! - bar.at[1]!, n.at[2]! - bar.at[2]!);
-    const near = nodes.filter((n) => dist(n) <= NODE_SNAP).sort((a, b) => dist(a) - dist(b))[0];
+    // A node close to the point on the beam is that point's, whichever storey it belongs to (a beam under a slab has the storey above's
+    // nodes), so a second support never lands a few centimetres from one; a section or elevation counts only the nodes it shows.
+    const near = data.nodes.filter((n) => viewOf(input, n.at) != null && dist(n) <= NODE_SNAP).sort((a, b) => dist(a) - dist(b))[0];
     return near ? { kind: 'node', node: near.node } : { kind: 'bar', host: bar.host, at: bar.at };
   }
   const node = nearestSupportNode(nodes, input, reach);

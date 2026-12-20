@@ -568,7 +568,7 @@ public sealed partial class AnalysisRun
             var fo = new JsonObject
             {
                 ["id"] = e.Id, ["sourceId"] = e.SourceId, ["name"] = e.Name, ["length"] = R(e.L),
-                ["piece"] = Problem.Frames[k].Piece, ["pieces"] = Problem.Frames[k].Pieces, ["offset"] = R(PieceOffsets()[k]),
+                ["piece"] = Problem.Frames[k].Piece, ["pieces"] = Problem.Frames[k].Pieces, ["member"] = Problem.Frames[k].Member, ["offset"] = R(PieceOffsets()[k]),
             };
             var stations = states.Select(s => MemberAlong(k, s)).ToList();
             var arr = new JsonArray();
@@ -635,14 +635,15 @@ public sealed partial class AnalysisRun
     double[]? _pieceOffsets;
 
     /// <summary>
-    /// How far along its element each member's i end is: an element cut into pieces (by a column or a support on its span, a
-    /// crossing) has them end to end in the order of their numbers, so a place on one is a place on the element.
+    /// How far along its member each piece's i end is: a bar cut into pieces (by a column or a support on its span, a crossing) has
+    /// them end to end in the order of their numbers, so a place on one is a place on the bar. An element with several bars (a framed
+    /// roof's rafters and plates share the roof's id) is not one bar: each starts at 0.
     /// </summary>
     double[] PieceOffsets()
     {
         if (_pieceOffsets != null) return _pieceOffsets;
         var offsets = new double[Problem.Members.Count];
-        foreach (var g in Enumerable.Range(0, offsets.Length).GroupBy(k => Problem.Frames[k].Source.SourceId))
+        foreach (var g in Enumerable.Range(0, offsets.Length).GroupBy(k => Problem.Frames[k].Member))
         {
             var run = 0.0;
             foreach (var k in g.OrderBy(k => Problem.Frames[k].Piece)) { offsets[k] = run; run += Problem.Members[k].L; }
@@ -651,18 +652,19 @@ public sealed partial class AnalysisRun
     }
 
     /// <summary>
-    /// The elements of the bars in <paramref name="frames"/> (this result's), each whole whatever its pieces: its length, the number
-    /// of pieces, and the extremes of every quantity with their places measured along the element from its first end.
+    /// The members of the bars in <paramref name="frames"/> (this result's), each whole whatever its pieces: its length, the number
+    /// of pieces, and the extremes of every quantity with their places measured along it from its first end. A member is one bar:
+    /// most elements have one, a framed roof one for each of its rafters, plates and purlins.
     /// </summary>
     JsonArray MembersOf(JsonArray frames)
     {
         var members = new JsonArray();
-        foreach (var g in frames.Select(f => f!.AsObject()).GroupBy(f => (string?)f["sourceId"]))
+        foreach (var g in frames.Select(f => f!.AsObject()).GroupBy(f => (int)f["member"]!))
         {
             var pieces = g.OrderBy(f => (int)f["piece"]!).ToList();
             var mo = new JsonObject
             {
-                ["sourceId"] = g.Key, ["name"] = (string?)pieces[0]["name"], ["length"] = R(pieces.Sum(f => (double)f["length"]!)), ["pieces"] = pieces.Count,
+                ["sourceId"] = (string?)pieces[0]["sourceId"], ["member"] = g.Key, ["name"] = (string?)pieces[0]["name"], ["length"] = R(pieces.Sum(f => (double)f["length"]!)), ["pieces"] = pieces.Count,
                 ["frames"] = new JsonArray(pieces.Select(f => (JsonNode)(string)f["id"]!).ToArray()),
             };
             var ext = new JsonObject();

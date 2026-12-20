@@ -195,11 +195,21 @@ describe('picking a point along a beam (a support may stand anywhere on it)', ()
     expect(supportTarget(data, { points: [{ x: 23.7, y: 0 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [23.7, 0, 3] });
   });
 
-  it('puts a pick within 15 cm of a beam\'s end on the end, though its node belongs to another storey than the displayed one', () => {
+  it('puts a pick within 15 cm of a beam\'s end on the end node, though that node belongs to another storey than the displayed one', () => {
     // The beam under the first floor's slab has first-floor nodes: the ground plan lists none of them, the end is still the beam's.
     const upper: SupportsDto = { ...data, nodes: nodes.map((n) => ({ ...n, storeyId: 'u' })) };
-    expect(supportTarget(upper, { points: [{ x: 23.9, y: 0.05 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [24, 0, 3] });
+    expect(supportTarget(upper, { points: [{ x: 23.9, y: 0.05 }] }, 's')).toEqual({ kind: 'node', node: 'N3' });
     expect(supportTarget(upper, { points: [{ x: 23.7, y: 0.05 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [23.7, 0, 3] });
+  });
+
+  it('takes a node along the beam that belongs to another storey than the displayed one, so a second support is not put 10 cm from it', () => {
+    // A support stands 6 m along the beam; its node is the first floor's, the beam is drawn in the ground plan (review of the pull request).
+    const upper: SupportsDto = { ...data, nodes: [...nodes, { node: 'N4', at: [6, 0, 3], storeyId: 'u', placed: 'S1' }] };
+    expect(supportTarget(upper, { points: [{ x: 6.1, y: 0.05 }] }, 's')).toEqual({ kind: 'node', node: 'N4' });
+    // 40 cm along the beam is beyond the node's snap: a point of the beam.
+    const far = supportTarget(upper, { points: [{ x: 6.4, y: 0.05 }] }, 's');
+    expect(far).toMatchObject({ kind: 'bar', host: 'beam' });
+    expect((far as { at: number[] }).at).toEqual([expect.closeTo(6.4, 9), 0, 3]);
   });
 
   it('finds nothing farther than the reach from a bar or a node', () => {
@@ -221,6 +231,38 @@ describe('picking a point along a beam (a support may stand anywhere on it)', ()
     expect(supportTarget(data, { points: [{ x: 6, y: 3.1 }], frame }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [6, 0, 3] });
     // Behind the section's visible depth the bar is not shown, so it is not picked.
     expect(supportTarget(data, { points: [{ x: 6, y: 3 }], frame: { ...frame, dir: [0, 1, 0], clip: { from: 1, to: 2 } } }, 's')).toBeNull();
+  });
+
+  it('picks the part of a beam a developed piece or a section shows, though both its ends lie outside it', () => {
+    // The 24 m beam in a developed piece of the section that spans x = 5 to 10: its ends are at 0 and 24, the pick at 6 is on it.
+    const piece = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], depth: 1, x0: 5, x1: 10 };
+    expect(supportTarget(data, { points: [{ x: 6, y: 3 }], frame: piece }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [6, 0, 3] });
+    // A piece that shows none of the beam picks nothing, and a pick beside the shown part (its clipped end) is not taken for the hidden rest.
+    expect(supportTarget(data, { points: [{ x: 6, y: 3 }], frame: { ...piece, x0: 30, x1: 40 } }, 's')).toBeNull();
+    expect(nearestBarPoint(bars, { points: [{ x: 11, y: 3 }], frame: piece }, 's', 0.5)).toBeNull();
+    // Cut at the section's depth clip, not only its span: a beam running from depth -2 to 6 shows from depth 0 to 1, that is from x = 2 to 3.
+    const oblique: SupportBarDto[] = [{ id: 'oblique', name: 'B2', storeyId: 's', points: [[0, -2, 3], [8, 6, 3]] }];
+    const clipped = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: 0, to: 1 } };
+    const at = nearestBarPoint(oblique, { points: [{ x: 2.5, y: 3 }], frame: clipped }, 's');
+    expect(at?.host).toBe('oblique');
+    expect(at?.at).toEqual([expect.closeTo(2.5, 5), expect.closeTo(0.5, 5), 3]);
+    // Beside the shown part, the pick takes the end of what shows (its clip), not a point of the hidden rest.
+    const edge = nearestBarPoint(oblique, { points: [{ x: 3.2, y: 3 }], frame: clipped }, 's');
+    expect(edge?.at).toEqual([expect.closeTo(3, 5), expect.closeTo(1, 5), 3]);
+  });
+
+  it('never takes a node the section or elevation does not show, though it is within 15 cm of the beam point', () => {
+    // A frame looking along y that shows depths 0 to 1: the beam is at y = 0.05, a node of another element at y = -0.05 is hidden.
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: 0, to: 1 } };
+    const shown: SupportsDto = {
+      supports: [], derived: [],
+      nodes: [{ node: 'Hidden', at: [12, -0.05, 3], storeyId: 's', placed: null }],
+      bars: [{ id: 'beam', name: 'B1', storeyId: 's', points: [[0, 0.05, 3], [24, 0.05, 3]] }],
+    };
+    expect(supportTarget(shown, { points: [{ x: 12, y: 3 }], frame }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [12, 0.05, 3] });
+    // The same node, when it is in view, wins.
+    const visible: SupportsDto = { ...shown, nodes: [{ node: 'Shown', at: [12, 0.1, 3], storeyId: 's', placed: null }] };
+    expect(supportTarget(visible, { points: [{ x: 12, y: 3 }], frame }, 's')).toEqual({ kind: 'node', node: 'Shown' });
   });
 });
 

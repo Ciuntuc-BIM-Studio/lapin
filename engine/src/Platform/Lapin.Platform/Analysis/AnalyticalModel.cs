@@ -32,6 +32,11 @@ public sealed record AFrame(string Id, AnalyticalFrame Source, int Piece, int Pi
     public Vec3 OffI { get; init; }
     public Vec3 OffJ { get; init; }
     public bool Eccentric => OffI.Length > 1e-9 || OffJ.Length > 1e-9;
+    /// <summary>
+    /// The physical member this bar is a piece of, numbered in the model. An element may have several (a framed roof's rafters and
+    /// plates all carry the roof's id), and only the pieces of one member lie end to end; <see cref="Piece"/> counts across the element.
+    /// </summary>
+    public int Member { get; init; }
     /// <summary>What an eccentric end or a tie connects to (a connection's name, or the member it bears on).</summary>
     public string? Connection { get; init; }
 }
@@ -947,6 +952,7 @@ public sealed class AnalyticalModel
 
         // The bars, split at every node on their span and at their eccentric crossings.
         var made = new List<(Bar Bar, ANode I, ANode J, Vec3 OffI, Vec3 OffJ, string? On)>();
+        var memberOf = bars.Select((b, i) => (b, i)).ToDictionary(x => x.b, x => x.i + 1);
         // A crossing's tie to the member it bears on eccentrically (a ring beam over a wall's top): a side element, not a piece.
         var ties = new List<(Bar Bar, ANode Axis, ANode Node, Vec3 OffI, Vec3 OffJ, string? On)>();
         foreach (var b in bars)
@@ -1007,7 +1013,7 @@ public sealed class AnalyticalModel
             // A tie, not a piece: its own ends meet, so the analysis turns it into the rigid link between the axis node and the
             // crossed member's node; piece 0 tells the exporters and the solver that it takes no piece number.
             var frame = new AFrame(id, b.Src, 0, 0, axis, host, Rotation(axis.At + oi, host.At + oj, b.Src.DepthDir), b.OffsetZ)
-            { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null };
+            { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null, Member = memberOf[b] };
             Frames.Add(frame);
             _barOf[frame] = b;
         }
@@ -1028,7 +1034,7 @@ public sealed class AnalyticalModel
             {
                 var (b, i, j, oi, oj, on) = list[k];
                 var frame = new AFrame(list.Count == 1 ? g.Key : $"{g.Key}#{k + 1}", b.Src, k + 1, list.Count, i, j, Rotation(i.At + oi, j.At + oj, b.Src.DepthDir), b.OffsetZ)
-                { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null };
+                { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null, Member = memberOf[b] };
                 Frames.Add(frame);
                 _barOf[frame] = b;
                 // The ties of the crossing this piece ends at, right after it: a bar's frames still run from its first end to its
@@ -1104,7 +1110,11 @@ public sealed class AnalyticalModel
         // The feet: a column's lower end, a wall's lowest nodes, each with the element it is the foot of.
         var owners = new Dictionary<ANode, HashSet<string>>();
         void Foot(ANode n, string id) { if (!owners.TryGetValue(n, out var set)) owners[n] = set = []; set.Add(id); }
-        foreach (var f in Frames.Where(f => f.Source.Kind == "column" && f.Piece == 1)) Foot(f.I.At.Z <= f.J.At.Z ? f.I : f.J, f.Source.SourceId);
+        // A column's foot is the lowest end over all the pieces of its bar: one drawn from its top down has its first piece above, and a
+        // support on its span cuts it so that the first piece's lower end is no longer the foot.
+        var piecesOfBar = Frames.Where(f => f.Piece > 0).ToLookup(f => f.Member);
+        foreach (var f in Frames.Where(f => f.Source.Kind == "column" && f.Piece == 1))
+            Foot(piecesOfBar[f.Member].SelectMany(x => new[] { x.I, x.J }).MinBy(n => n.At.Z)!, f.Source.SourceId);
         foreach (var g in Shells.Where(s => s.Source.Kind == "wall").GroupBy(s => s.Source.SourceId))
         {
             var z0 = g.Min(s => s.Nodes.Min(n => n.At.Z));
@@ -1177,6 +1187,26 @@ public sealed class AnalyticalModel
         foreach (var bar in _barOf.Values.Distinct().Where(b => host == null || b.Src.SourceId == host))
             if (AxisPoint(p, bar.Pts, bar.Length) is { } c) found.Add((bar.Src.SourceId, bar.Src.Name, c, (c - p).Length));
         return [.. found.GroupBy(x => x.Item1).Select(g => g.MinBy(x => x.Item4)).Select(x => (x.Item1, x.Item2, x.Item3))];
+    }
+
+    /// <summary>
+    /// The end node of a bar whose axis passes within <see cref="Tolerance"/> of a point though no node does (the point beside the axis,
+    /// near its end, farther than that from the node itself): where a support placed there stands, as no piece may be that short.
+    /// <paramref name="host"/> limits it to one element.
+    /// </summary>
+    public ANode? EndNodeNear(Vec3 p, string? host = null)
+    {
+        var piecesOf = _barOf.Where(x => x.Key.Piece > 0 && (host == null || x.Key.Source.SourceId == host)).GroupBy(x => x.Value);
+        (ANode Node, double D)? best = null;
+        foreach (var g in piecesOf)
+        {
+            var (_, d, along) = Closest(p, g.Key.Pts);
+            if (d > Tolerance + 1e-9 || (best is { } b && d >= b.D)) continue;
+            var pieces = g.Select(x => x.Key).OrderBy(f => f.Piece).ToList();
+            if (along <= Tolerance) best = (pieces[0].I, d);
+            else if (along >= g.Key.Length - Tolerance) best = (pieces[^1].J, d);
+        }
+        return best?.Node;
     }
 
     /// <summary>The bars' axes in the model's coordinates (a polyline each: two points, or the chords of a curved one), with the element, its name and its storey: what a support's pick snaps to between nodes.</summary>

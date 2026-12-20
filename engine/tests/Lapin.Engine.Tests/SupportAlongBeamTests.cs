@@ -1,7 +1,11 @@
 using System.Text.Json.Nodes;
+using Lapin.Analysis;
+using Lapin.Architecture;
 using Lapin.Model;
 using Lapin.Platform;
 using Lapin.Platform.Analysis;
+using Lapin.Steel;
+using Lapin.Structure;
 
 namespace Lapin.Engine.Tests;
 
@@ -332,5 +336,86 @@ public class SupportAlongBeamTests
         Assert.False((bool)placed["detached"]!);
         var am = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions());
         Assert.Equal(2, am.Frames.Count(x => x.Source.SourceId == t.Columns[0] && x.Piece > 0));
+    }
+
+    // The review of the pull request (the points below are its findings, each checked against the code before it was fixed).
+
+    [Fact]
+    public void A_column_drawn_from_its_top_down_keeps_its_footing_at_its_foot_when_a_support_cuts_it()
+    {
+        // A steel member runs from the point it was drawn from, so a column may be drawn top down: its first piece is then the upper one.
+        var f = new Fixture(new ArchitectureModule(), new StructureModule(), new SteelModule(), new AnalysisModule());
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0 });
+        var column = (string)f.Run("steel.addMember", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["z1"] = 4, ["x2"] = 0, ["y2"] = 0, ["z2"] = 0 })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        ANode Foot() => AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions()).Nodes.MinBy(n => n.At.Z)!;
+        Assert.NotNull(Foot().Footing);
+
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(0, 0, 2), ["preset"] = "pinned" })!["id"]!;
+        var am = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions());
+        Assert.Equal(2, am.Frames.Count(x => x.Source.SourceId == column && x.Piece > 0));
+        var foot = am.Nodes.MinBy(n => n.At.Z)!;
+        Assert.Equal(0, foot.At.Z, 6);
+        Assert.NotNull(foot.Footing);
+        Assert.NotNull(foot.Restraints);
+        Assert.Equal(id, am.Nodes.Single(n => Math.Abs(n.At.Z - 2) < 1e-6).Placed?.Id);
+    }
+
+    [Fact]
+    public void The_members_of_a_framed_roof_share_its_id_but_each_is_one_member_with_its_own_places()
+    {
+        // Every rafter, plate and purlin of a framed roof carries the roof's id: they are not pieces of one beam end to end.
+        var f = FramedRoofLoadTests.House([(0, 0), (12, 0), (12, 8), (0, 8)], "traditional_moldova");
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run["mechanism"]?.ToJsonString());
+        var res = NodeSupportTests.Results(f, new JsonObject { ["case"] = "G1" });
+        var members = res["frames"]!.AsArray().Select(x => x!.AsObject()).GroupBy(x => (string)x["name"]!).ToList();
+        Assert.True(members.Count > 10, $"{members.Count} members");
+        // Each member's first piece starts at 0, the next where the one before it ends.
+        foreach (var g in members)
+        {
+            var run0 = 0.0;
+            foreach (var piece in g.OrderBy(x => (int)x["piece"]!))
+            {
+                Assert.Equal(run0, (double)piece["offset"]!, 1e-4);
+                run0 += (double)piece["length"]!;
+            }
+        }
+        var listed = res["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(members.Count, listed.Count);
+        Assert.All(listed, m => Assert.Equal(m["frames"]!.AsArray().Sum(id => (double)res["frames"]!.AsArray().Single(x => (string)x!["id"]! == (string)id!)!["length"]!), (double)m["length"]!, 1e-4));
+    }
+
+    [Fact]
+    public void A_support_placed_at_a_node_two_beams_share_honours_the_host_asked_for_and_refuses_one_that_does_not_touch_it()
+    {
+        var (f, ground, beam, z) = Beam24();
+        var type = f.Model.OfClass("IfcBeamType").Single().Id;
+        var second = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 24, ["y1"] = 0, ["x2"] = 24, ["y2"] = 6, ["typeId"] = type })!["id"]!;
+        var apart = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 0, ["y1"] = 10, ["x2"] = 6, ["y2"] = 10, ["typeId"] = type })!["id"]!;
+
+        var refused = Assert.Throws<CommandException>(() => f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(24, 0, z), ["host"] = apart }));
+        Assert.Contains("host", refused.Message);
+        Assert.Empty(NodeSupportTests.Supports(f)["supports"]!.AsArray());
+
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(24, 0, z), ["host"] = second })!["id"]!;
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
+        Assert.Equal(second, (string?)placed["hostId"]);
+        Assert.NotEqual(beam, (string?)placed["hostId"]);
+    }
+
+    [Fact]
+    public void A_point_beside_a_beams_axis_near_its_end_is_taken_by_the_end_node_not_refused()
+    {
+        var (f, _, beam, z) = Beam24();
+        // 9 mm from the axis and 9 mm along it: 12.7 mm from the end node, so no node within 1 cm, yet the axis is within it.
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(0.009, 0.009, z), ["preset"] = "pinned" })!["id"]!;
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
+        Assert.False((bool)placed["detached"]!);
+        Assert.Equal(beam, (string?)placed["hostId"]);
+        Assert.Equal((string)NodeSupportTests.NodeOf(f, 0, 0)["node"]!, (string?)placed["node"]);
+        // It cuts nothing: the beam is still one piece.
+        var am = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions());
+        Assert.Equal(1, am.Frames.Count(x => x.Source.SourceId == beam && x.Piece > 0));
     }
 }

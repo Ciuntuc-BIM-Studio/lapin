@@ -56,12 +56,21 @@ public static class NodeSupports
                 {
                     // No node there: a bar's axis may pass through it, and the analysis will cut the bar at the support.
                     var bars = am.BarsAt(anchor, hostArg);
-                    if (bars.Count == 0)
+                    if (bars.Count == 0 && am.EndNodeNear(anchor, hostArg) is { } end)
+                        (node, anchor) = (end, end.At); // beside the axis near its end: the end's node, with no piece shorter than the tolerance
+                    else if (bars.Count == 0)
                         throw new CommandException(hostArg != null ? "The host element has no bar passing within 1 cm of there, between its nodes: pick a point on its axis or an analysis node."
                             : "There is no analysis node and no bar's axis within 1 cm of there: pick an analysis node or a point on a beam.");
-                    if (bars.Count > 1) throw new CommandException($"More than one bar passes through there ({string.Join(", ", bars.Select(b => b.Name).Distinct().Take(4))}): say which with host.");
-                    (barId, barName, anchor) = bars[0];
+                    else if (bars.Count > 1) throw new CommandException($"More than one bar passes through there ({string.Join(", ", bars.Select(b => b.Name).Distinct().Take(4))}): say which with host.");
+                    else (barId, barName, anchor) = bars[0];
                 }
+            }
+            // The host asked for stays the host when the node is one several elements share, if it has a bar or a shell on that node.
+            if (node != null && hostArg != null)
+            {
+                if (!am.Frames.Any(f => f.Source.SourceId == hostArg && (f.I == node || f.J == node)) && !am.Shells.Any(s => s.Source.SourceId == hostArg && s.Nodes.Contains(node)))
+                    throw new CommandException($"The host „{ctx.Model.Get(hostArg)?.Name ?? hostArg}” has no bar or shell at node {node.Id}: pick a node it reaches or leave the host out.");
+                barId = hostArg;
             }
             var existing = PlacedSupport.All(ctx.Model).ToList();
             if (existing.Any(p => (p.At - anchor).Length <= Tolerance + 1e-9) || (node != null && am.PlacedSupports.Any(p => p.Node == node)))
