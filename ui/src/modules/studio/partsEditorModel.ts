@@ -27,8 +27,11 @@ export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mod
 
 /** A body as `studio.partTree` lists it on its step (`body`). A depth or an angle is a number or a formula. */
 export interface BodyInfo {
-  name?: string; op?: SolidOp | 'subd' | 'panel'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
-  path?: PathInfo; profiles?: string[]; holes?: string | null; material?: string; when?: string;
+  name?: string; op?: SolidOp | 'subd' | 'panel'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string;
+  /** A revolve's axis: u, v, a line of its sketch, or a point and a direction on the sketch written in the definition. */
+  axis?: string | { at: Cell[]; dir: Cell[] };
+  /** A loft's further profiles: sketches by id, or outlines written in the definition ({points, plane?, offset?}). */
+  path?: PathInfo; profiles?: (string | InlineProfile)[]; holes?: string | null; material?: string; when?: string;
   /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1573). */
   grain?: string | number[]; partType?: string;
   taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
@@ -36,6 +39,8 @@ export interface BodyInfo {
   thickness?: Cell; offset?: Cell[]; side?: string; levels?: number; stretch?: ({ by: string; from: number } | null)[];
 }
 type Cell = number | string;
+/** An outline a loft goes through, written in the definition rather than drawn in a sketch. */
+export interface InlineProfile { points: Cell[][]; plane?: string; offset?: Cell[] }
 /** A sweep's path: a sketch (carried on through `more`), or points in space (corners rounded by `radius`, or one `smooth` curve). */
 export interface PathInfo { sketch?: string; shape?: string; more?: string[]; points?: Cell[][]; radius?: Cell; smooth?: boolean }
 
@@ -49,6 +54,8 @@ export interface BodyForm {
   pathKind: 'sketch' | 'points'; pathMore: string[]; points: string[][]; radius: string; pathSmooth: boolean;
   /** A board's grain ('' none: along the longest side; 'direction': a drawn one, kept as it is) and part type (decision 1573). */
   grain?: string; partType?: string;
+  /** What the form does not edit and keeps as the definition has it: an axis written as a point and a direction ('' in `axis`), a loft's inline profiles. */
+  keptAxis?: { at: Cell[]; dir: Cell[] }; keptProfiles?: (string | InlineProfile)[];
 }
 
 /** The sketches a part has of its own, the ones a body may be drawn from. */
@@ -77,13 +84,15 @@ export function cellOf(v: number | string | undefined, kind: 'length' | 'angle' 
 export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) => string): BodyForm {
   return {
     op: b.op === 'subd' || b.op === 'panel' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
-    angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
-    profiles: b.profiles ?? [], holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
+    angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: typeof b.axis === 'object' ? '' : b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
+    profiles: (b.profiles ?? []).filter((p): p is string => typeof p === 'string'), holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
     taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),
     rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth,
     pathKind: b.path?.points ? 'points' : 'sketch', pathMore: b.path?.more ?? [], points: (b.path?.points ?? []).map((r) => [0, 1, 2].map((i) => cellOf(r[i], 'length', length))),
     radius: cellOf(b.path?.radius, 'length', length), pathSmooth: !!b.path?.smooth,
     grain: Array.isArray(b.grain) ? 'direction' : b.grain ?? '', partType: b.partType ?? '',
+    ...(typeof b.axis === 'object' ? { keptAxis: b.axis } : {}),
+    ...(b.profiles?.some((p) => typeof p !== 'string') ? { keptProfiles: b.profiles } : {}),
   };
 }
 
@@ -161,17 +170,28 @@ export function bodyProblem(f: BodyForm, sketches: readonly TreeSketch[], length
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return 'Type the angle in degrees, or =formula.';
   if (f.op === 'sweep' && f.pathKind === 'points') { const p = pointsProblem(f, length); if (p) return p; }
   else if (f.op === 'sweep' && (!f.pathSketch || f.pathSketch === f.sketchId)) return 'Pick the path: another sketch of the part.';
-  if (f.op === 'loft' && !f.profiles.length) return 'Pick the sketches the loft goes through after the first.';
+  if (f.op === 'loft' && !profilesOf(f).length) return 'Pick the sketches the loft goes through after the first.';
   return moreProblem(f, length);
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** A loft's profiles as sent: the sketches ticked, and the inline ones the definition has kept where they were (at the end when the ticks changed). */
+export function profilesOf(f: BodyForm): (string | InlineProfile)[] {
+  const kept = f.keptProfiles;
+  if (!kept) return f.profiles;
+  const ids = kept.filter((p): p is string => typeof p === 'string');
+  if (same(ids, f.profiles)) return kept;
+  return [...f.profiles, ...kept.filter((p) => typeof p !== 'string')];
 }
 
 /** The fields of a form that depend on its tool, read into the engine's names. Null for what the tool does not take. */
 function toolFields(f: BodyForm, length: Length): Record<string, unknown> {
   switch (f.op) {
     case 'extrude': return { depth: depthInput(f.depth, length), symmetric: f.symmetric, taper: angleInput(f.taper), twist: angleInput(f.twist) };
-    case 'revolve': return { angle: angleInput(f.angle) ?? 360, axis: f.axis || 'u' };
+    case 'revolve': return { angle: angleInput(f.angle) ?? 360, axis: f.axis || f.keptAxis || 'u' };
     case 'sweep': return { path: pathOf(f, length), twist: angleInput(f.twist), scaleEnd: plainInput(f.scaleEnd), rise: depthInput(f.rise, length), turns: plainInput(f.turns) };
-    case 'loft': return { profiles: f.profiles, smooth: f.smooth || null };
+    case 'loft': return { profiles: profilesOf(f), smooth: f.smooth || null };
   }
 }
 
@@ -194,8 +214,6 @@ export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly Tree
   };
 }
 
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-
 /** `studio.updatePartBody`'s arguments for what the form changed in a body (a cleared field is null), or null when nothing changed. */
 export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, length: Length): { args: Record<string, unknown> } | { problem: string } | null {
   const name = original.name ?? '';
@@ -206,7 +224,7 @@ export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, 
   if (f.op === 'extrude' && wanted.depth == null) return { problem: 'Type the depth: a length, or =formula.' };
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return { problem: 'Type the angle in degrees, or =formula.' };
   if (f.op === 'sweep' && f.pathKind === 'sketch' && !f.pathSketch) return { problem: 'Pick the path: another sketch of the part.' };
-  if (f.op === 'loft' && !f.profiles.length) return { problem: 'Pick the sketches the loft goes through after the first.' };
+  if (f.op === 'loft' && !profilesOf(f).length) return { problem: 'Pick the sketches the loft goes through after the first.' };
   const other = (f.op === 'sweep' && f.pathKind === 'points' ? pointsProblem(f, length) : null) ?? moreProblem(f, length);
   if (other) return { problem: other };
   const had: Record<string, unknown> = {

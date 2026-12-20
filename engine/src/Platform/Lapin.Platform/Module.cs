@@ -397,6 +397,12 @@ public interface ICommandContext : IEdit
     /// context does not pass on, so the callers that read that one are left as they were.
     /// </summary>
     IReadOnlyList<Change<Entity>> CommandChanges => [];
+    /// <summary>
+    /// Who the command is run by: the session's author for this call (<see cref="History.Me"/>, the computer's own user, or a
+    /// shared session's guest, as the host sets it per call). What a module records as its author (the ideation board's log)
+    /// reads it here, never from an argument.
+    /// </summary>
+    string Author => History.Me;
 }
 
 public interface IQueryContext

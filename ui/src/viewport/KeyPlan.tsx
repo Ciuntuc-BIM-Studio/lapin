@@ -173,7 +173,9 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
     const left = (p: { x: number; y: number }, q: { x: number; y: number }) => { const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1; return { x: dy / l, y: -dx / l }; };
     cut = { pts, looks: [left(pts[0], pts[1]), left(pts[pts.length - 2], pts[pts.length - 1])] };
   }
-  const elevationLook = view?.props.kind === 'elevation' ? ({ south: { x: 0, y: -1 }, north: { x: 0, y: 1 }, east: { x: 1, y: 0 }, west: { x: -1, y: 0 } } as Record<string, { x: number; y: number }>)[String(view.props.direction ?? 'south')] : null;
+  // An elevation in a direction of its own (view.addFreeElevation) looks along `lookAlong`; the arrow points the other way, as the compass ones do.
+  const along = view?.props.kind === 'elevation' && view.props.direction === 'custom' && Array.isArray(view.props.lookAlong) ? (view.props.lookAlong as number[]) : null;
+  const elevationLook = view?.props.kind === 'elevation' ? (along ? { x: -along[0], y: -along[1] } : ({ south: { x: 0, y: -1 }, north: { x: 0, y: 1 }, east: { x: 1, y: 0 }, west: { x: -1, y: 0 } } as Record<string, { x: number; y: number }>)[String(view.props.direction ?? 'south')]) : null;
 
   const title = mode === '3d' ? 'Key plan' : mode === 'plan' ? 'On screen' : view?.props.kind === 'elevation' ? 'Seen from' : 'Cut at';
   return (

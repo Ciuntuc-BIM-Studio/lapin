@@ -89,18 +89,31 @@ public static class ColladaWriter
             }
             w.WriteEndElement();
 
-            // One geometry per element: its parts' points one after the other (and its edges' after them), triangles by material.
+            // One geometry per shared prototype (instancing, Amânate #42) and one per unique element.
+            var instancing = MeshInstancing.Analyze(scene);
+            var protoIds = new string[instancing.Prototypes.Count];
             var geometryOf = new Dictionary<MeshElement, string>();
             w.WriteStartElement("library_geometries");
+            foreach (var proto in instancing.Prototypes)
+            {
+                var pid = $"p{proto.Index}";
+                protoIds[proto.Index] = pid;
+                Geometry(w, pid, $"Prototype_{proto.Index}", proto.LocalParts, proto.LocalEdges);
+            }
             var n = 0;
             foreach (var g in scene.Groups)
                 foreach (var e in g.Elements.SelectMany(x => x.Flatten()))
                 {
                     // An assembly has no geometry of its own: it is a node over its parts' nodes.
                     if (e.Parts.Count == 0 && e.Edges.Length < 6) continue;
+                    if (instancing.Instances.TryGetValue(e, out var inst))
+                    {
+                        geometryOf[e] = protoIds[inst.PrototypeIndex];
+                        continue;
+                    }
                     var id = $"g{n++}";
                     geometryOf[e] = id;
-                    Geometry(w, id, e);
+                    Geometry(w, id, e.Name, e.Parts, e.Edges);
                 }
             w.WriteEndElement();
 
@@ -112,10 +125,19 @@ public static class ColladaWriter
             w.WriteStartElement("node"); w.WriteAttributeString("id", "building"); w.WriteAttributeString("name", Name(scene.Building));
             var s = 0;
             var assemblies = 0;
+            var instNodes = 0;
             void ElementNode(MeshElement e, MeshGroup g)
             {
-                var nodeId = geometryOf.TryGetValue(e, out var gid) ? gid + "-node" : $"a{assemblies++}-node";
+                var isInst = instancing.Instances.TryGetValue(e, out var inst);
+                var hasGeo = geometryOf.TryGetValue(e, out var gid);
+                var nodeId = isInst ? $"i{instNodes++}-node" : hasGeo ? gid + "-node" : $"a{assemblies++}-node";
                 w.WriteStartElement("node"); w.WriteAttributeString("id", nodeId); w.WriteAttributeString("name", Name(e.Name));
+                if (isInst && (inst.Translation.X != 0 || inst.Translation.Y != 0 || inst.Translation.Z != 0))
+                {
+                    w.WriteStartElement("translate"); w.WriteAttributeString("sid", "location");
+                    w.WriteString($"{F(inst.Translation.X)} {F(inst.Translation.Y)} {F(inst.Translation.Z)}");
+                    w.WriteEndElement();
+                }
                 if (gid != null)
                 {
                     w.WriteStartElement("instance_geometry"); w.WriteAttributeString("url", "#" + gid);
@@ -167,12 +189,12 @@ public static class ColladaWriter
         w.WriteEndElement();
     }
 
-    static void Geometry(XmlWriter w, string id, MeshElement e)
+    static void Geometry(XmlWriter w, string id, string name, IReadOnlyList<MeshPart> parts, float[] edges)
     {
         var positions = new List<float>();
         var normals = new List<float>();
         var groups = new List<(int Material, List<int> Indices)>();
-        foreach (var p in e.Parts)
+        foreach (var p in parts)
         {
             var baseIndex = positions.Count / 3;
             positions.AddRange(p.Positions);
@@ -183,13 +205,13 @@ public static class ColladaWriter
         }
         // The edges' points after the faces', with a normal each so the two arrays stay index for index.
         var edgeStart = positions.Count / 3;
-        if (e.Edges.Length >= 6)
+        if (edges.Length >= 6)
         {
-            positions.AddRange(e.Edges);
-            for (var i = 0; i < e.Edges.Length / 3; i++) normals.AddRange([0, 0, 1]);
+            positions.AddRange(edges);
+            for (var i = 0; i < edges.Length / 3; i++) normals.AddRange([0, 0, 1]);
         }
 
-        w.WriteStartElement("geometry"); w.WriteAttributeString("id", id); w.WriteAttributeString("name", Name(e.Name));
+        w.WriteStartElement("geometry"); w.WriteAttributeString("id", id); w.WriteAttributeString("name", Name(name));
         w.WriteStartElement("mesh");
         Source(w, id + "-positions", positions, ["X", "Y", "Z"]);
         Source(w, id + "-normals", normals, ["X", "Y", "Z"]);
@@ -204,9 +226,9 @@ public static class ColladaWriter
             w.WriteElementString("p", string.Join(' ', indices));
             w.WriteEndElement();
         }
-        if (e.Edges.Length >= 6)
+        if (edges.Length >= 6)
         {
-            var segments = e.Edges.Length / 6;
+            var segments = edges.Length / 6;
             w.WriteStartElement("lines"); w.WriteAttributeString("material", "medges"); w.WriteAttributeString("count", segments.ToString(CultureInfo.InvariantCulture));
             Input(w, "VERTEX", id + "-vertices");
             w.WriteElementString("p", string.Join(' ', Enumerable.Range(edgeStart, segments * 2)));

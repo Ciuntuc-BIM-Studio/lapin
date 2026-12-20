@@ -65,6 +65,32 @@ public sealed record CondensationResult(string Id, string Case, CondensationCond
     }
 }
 
+/// <summary>One month of the monthly method: its condition and days, the net rate (kg/(m²·s), negative: drying), the change over the month (kg/m², a dry interface's evaporation stopping at 0), the condensate at the month's end (kg/m², in all and per interface), and the inner surface's mould check.</summary>
+public sealed record MonthRow(int Month, CondensationConditions Conditions, double Days, double Rate, double Change, double Amount, IReadOnlyList<double> PerInterface,
+    bool MouldRisk, double? FRsi, double? FRsiMin);
+
+/// <summary>
+/// The monthly method's result (EN ISO 13788 § 6, issue #262 stage 2): the month the cycle starts in (the first in which vapour condenses; null:
+/// none does), the twelve months from January, the most condensate (kg/m²) and its month, and whether it all dries out within the year.
+/// </summary>
+public sealed record MonthlyResult(string Id, int? StartMonth, IReadOnlyList<MonthRow> Months, double MaxAmount, int? MaxMonth, bool DriesOut,
+    bool Condenses, IReadOnlyList<string> Missing, bool Indicative)
+{
+    public JsonObject ToJson() => new()
+    {
+        ["id"] = Id, ["startMonth"] = StartMonth, ["condenses"] = Condenses, ["driesOut"] = DriesOut,
+        ["maxAmount"] = Math.Round(MaxAmount * 1000, 2), ["maxMonth"] = MaxMonth,
+        ["complete"] = Missing.Count == 0, ["missing"] = new JsonArray([.. Missing.Select(x => (JsonNode)x)]), ["indicative"] = Indicative,
+        ["months"] = new JsonArray([.. Months.Select(r => (JsonNode)new JsonObject
+        {
+            ["month"] = r.Month, ["conditions"] = r.Conditions.ToJson(), ["days"] = r.Days,
+            ["rate"] = r.Rate, ["change"] = Math.Round(r.Change * 1000, 2), ["amount"] = Math.Round(r.Amount * 1000, 2),
+            ["perInterface"] = new JsonArray([.. r.PerInterface.Select(x => (JsonNode)Math.Round(x * 1000, 2))]),
+            ["mouldRisk"] = r.MouldRisk, ["fRsi"] = r.FRsi is { } f ? Math.Round(f, 3) : null, ["fRsiMin"] = r.FRsiMin is { } g ? Math.Round(g, 3) : null,
+        })]),
+    };
+}
+
 /// <summary>
 /// Interstitial condensation by the Glaser method (EN ISO 13788 § 6; issue #262, stage 1), one design condition: the temperature through
 /// the layers from <see cref="Thermal.Of"/>'s resistances, each interface's p_sat (Annex E), and the vapour pressure as the tightest line
@@ -186,11 +212,11 @@ public static class Condensation
 
     // ─── the calculation
 
-    /// <summary>The Glaser check of an element or a type; null when it has no layers.</summary>
-    public static CondensationResult? Of(IModelView m, Entity e)
+    /// <summary>The Glaser check of an element or a type; null when it has no layers. <paramref name="given"/>: a condition to take instead of its own (a month's, stage 2).</summary>
+    public static CondensationResult? Of(IModelView m, Entity e, CondensationConditions? given = null)
     {
         if (Thermal.Of(m, e) is not { } t) return null;
-        var (cond, own, from) = ConditionsOf(m, e);
+        var (cond, own, from) = given is { } over ? (over, true, "given") : ConditionsOf(m, e);
         var useIndicative = Thermal.UsesIndicative(m);
         var flow = Thermal.Cases.First(x => x.Id == t.Case).Flow;
         // The layers run from outside to inside (the first layer is the exterior's), but a floor's from its top, the room's side.
@@ -243,33 +269,56 @@ public static class Condensation
         var pressures = new double?[n + 1];
         if (missing.Count == 0)
         {
-            var total = s[^1];
-            if (total <= 0) notes.Add("No layer resists vapour: the check needs μ and thickness.");
+            if (s[^1] <= 0) notes.Add("No layer resists vapour: the check needs μ and thickness.");
             else
             {
-                // The tightest line from p_i to p_e under every interface's p_sat: the lower convex hull of the points (s′, p_sat).
-                var pts = new List<(double S, double P, int K)> { (0, Math.Min(pI, pSat[0]), 0) };
-                for (var k = 1; k < n; k++) pts.Add((s[k], pSat[k], k));
-                pts.Add((total, Math.Min(pE, pSat[n]), n));
-                var hull = new List<(double S, double P, int K)>();
-                foreach (var p in pts)
-                {
-                    while (hull.Count >= 2 && Cross(hull[^2], hull[^1], p) <= 0) hull.RemoveAt(hull.Count - 1);
-                    hull.Add(p);
-                }
-                for (var k = 0; k <= n; k++) pressures[k] = Along(hull, s[k]);
-                for (var h = 1; h < hull.Count - 1; h++)
-                {
-                    var (a, b, c) = (hull[h - 1], hull[h], hull[h + 1]);
-                    if (b.S - a.S < 1e-12 || c.S - b.S < 1e-12) continue;
-                    var g = Delta0 * ((c.P - b.P) / (c.S - b.S) - (b.P - a.P) / (b.S - a.S));
-                    if (g > 1e-15) rates[b.K] = g;
-                }
+                var (p, g) = Profile(s, pSat, pI, pE, new bool[n + 1]);
+                for (var k = 0; k <= n; k++) { pressures[k] = p[k]; if (g[k] > 1e-15) rates[k] = g[k]; }
             }
         }
         var interfaces = Enumerable.Range(0, n + 1).Select(k => new GlaserInterface(k, k == 0 ? -1 : layers[k - 1].Index, k == n ? -1 : layers[k].Index,
             s[k], thetas[k], pSat[k], pressures[k], rates[k])).ToList();
         return new CondensationResult(e.Id, t.Case, cond, own, from, layers, interfaces, pI, pE, rTotal, missing, indicative, notes, fRsi, fMin, thetaMin, surface);
+    }
+
+    /// <summary>
+    /// The vapour pressure at each interface and the rate of condensate there (kg/(m²·s), negative: evaporating), over s′ (<paramref name="s"/>, 0 the
+    /// inner surface) with every interface's p_sat: the tightest line from p_i to p_e under the p_sat of every interface, held at p_sat where
+    /// <paramref name="wet"/> says condensate lies (EN ISO 13788 § 6.4: the pressure at a wet interface is its p_sat); between two held points
+    /// the lower convex hull of the points (s′, p_sat). The rate at a bend is δ0 (slope out − slope in): the flux in less the flux out.
+    /// </summary>
+    static (double[] P, double[] G) Profile(IReadOnlyList<double> s, IReadOnlyList<double> pSat, double pI, double pE, bool[] wet)
+    {
+        var n = s.Count - 1;
+        var hull = new List<(double S, double P, int K)>();
+        var from = 0;
+        var anchor = (S: 0.0, P: Math.Min(pI, pSat[0]), K: 0);
+        for (var k = 1; k <= n; k++)
+        {
+            if (k < n && !wet[k]) continue;
+            var to = (S: s[k], P: k == n ? Math.Min(pE, pSat[n]) : pSat[k], K: k);
+            var part = new List<(double S, double P, int K)>();
+            var pts = new List<(double S, double P, int K)> { anchor };
+            for (var j = from + 1; j < k; j++) pts.Add((s[j], pSat[j], j));
+            pts.Add(to);
+            foreach (var p in pts)
+            {
+                while (part.Count >= 2 && Cross(part[^2], part[^1], p) <= 0) part.RemoveAt(part.Count - 1);
+                part.Add(p);
+            }
+            hull.AddRange(hull.Count == 0 ? part : part.Skip(1));
+            (from, anchor) = (k, to);
+        }
+        var pressures = new double[n + 1];
+        var rates = new double[n + 1];
+        for (var k = 0; k <= n; k++) pressures[k] = Along(hull, s[k]);
+        for (var h = 1; h < hull.Count - 1; h++)
+        {
+            var (a, b, c) = (hull[h - 1], hull[h], hull[h + 1]);
+            if (b.S - a.S < 1e-12 || c.S - b.S < 1e-12) continue;
+            rates[b.K] += Delta0 * ((c.P - b.P) / (c.S - b.S) - (b.P - a.P) / (b.S - a.S));
+        }
+        return (pressures, rates);
     }
 
     static double Cross((double S, double P, int K) o, (double S, double P, int K) a, (double S, double P, int K) b) =>
@@ -287,6 +336,76 @@ public static class Condensation
         return hull[^1].P;
     }
 
+    // ─── the monthly method (stage 2)
+
+    /// <summary>The days of each month from January (a common year), the monthly method's default.</summary>
+    public static readonly int[] MonthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    /// <summary>Twelve months' conditions as JSON, from January: <c>{thetaE, rhE, thetaI?, rhI?, days?}</c>, the inside's left out the element's design condition's.</summary>
+    public static IReadOnlyList<(CondensationConditions Conditions, double Days)> MonthsOf(IModelView m, Entity e, JsonNode? node)
+    {
+        if (node is not JsonArray { Count: 12 } arr)
+            throw new CommandException("The monthly method needs 12 months from January: [{thetaE, rhE, thetaI?, rhI?, days?}, …].");
+        var (design, _, _) = ConditionsOf(m, e);
+        var months = new List<(CondensationConditions, double)>(12);
+        for (var i = 0; i < 12; i++)
+        {
+            if (arr[i] is not JsonObject o) throw new CommandException($"Month {i + 1} is not an object.");
+            var days = Json.Number(o["days"]) ?? MonthDays[i];
+            if (!(days > 0 && days <= 31)) throw new CommandException($"Month {i + 1}: days are from 1 to 31.");
+            var fields = new JsonObject();
+            foreach (var k in new[] { "thetaE", "rhE", "thetaI", "rhI" }) if (o[k] is { } v) fields[k] = v.DeepClone();
+            var c = Validate(fields);
+            if (c["thetaE"] == null || c["rhE"] == null) throw new CommandException($"Month {i + 1} needs thetaE and rhE.");
+            months.Add((design with
+            {
+                ThetaE = Json.Number(c["thetaE"])!.Value, RhE = Json.Number(c["rhE"])!.Value,
+                ThetaI = Json.Number(c["thetaI"]) ?? design.ThetaI, RhI = Json.Number(c["rhI"]) ?? design.RhI,
+            }, days));
+        }
+        return months;
+    }
+
+    /// <summary>
+    /// The monthly method (EN ISO 13788 § 6.3–6.5): from the first month in which vapour condenses with the element dry, each month in turn
+    /// with its own condition; at an interface where condensate lies the pressure is its p_sat, so it may evaporate there (a negative rate);
+    /// the amount at each interface is the last month's plus the rate × the month's seconds, never below 0. Null when the element has no layers,
+    /// or its check is not complete (a layer without λ or μ).
+    /// </summary>
+    public static MonthlyResult? Monthly(IModelView m, Entity e, IReadOnlyList<(CondensationConditions Conditions, double Days)> months)
+    {
+        var checks = months.Select(x => Of(m, e, x.Conditions)).ToList();
+        if (checks.Any(c => c == null)) return null;
+        var first = checks[0]!;
+        if (!first.Complete || first.Interfaces[^1].S <= 0)
+            return new MonthlyResult(e.Id, null, [], 0, null, true, false, first.Missing, first.Indicative);
+        var n = first.Interfaces.Count - 1;
+        var start = checks.FindIndex(c => c!.Condenses);
+        var rows = new MonthRow[12];
+        var amount = new double[n + 1];
+        var max = 0.0;
+        int? maxMonth = null;
+        for (var step = 0; step < 12; step++)
+        {
+            var i = start < 0 ? step : (start + step) % 12;
+            var c = checks[i]!;
+            var seconds = months[i].Days * 86400;
+            var rates = new double[n + 1];
+            if (start >= 0)
+            {
+                var wet = amount.Select((x, k) => k > 0 && k < n && x > 0).ToArray();
+                (_, rates) = Profile(c.Interfaces.Select(x => x.S).ToList(), c.Interfaces.Select(x => x.PSat).ToList(), c.PI, c.PE, wet);
+                for (var k = 1; k < n; k++) amount[k] = Math.Max(0, amount[k] + rates[k] * seconds);
+            }
+            var before = step == 0 ? 0 : rows[(i + 11) % 12].Amount;
+            var total = amount.Sum();
+            if (total > max + 1e-12) { max = total; maxMonth = i + 1; }
+            rows[i] = new MonthRow(i + 1, months[i].Conditions, months[i].Days, rates.Sum(), total - before, total, [.. amount], c.MouldRisk, c.FRsi, c.FRsiMin);
+        }
+        var dries = amount.All(x => x <= 0);
+        return new MonthlyResult(e.Id, start < 0 ? null : start + 1, rows, max, maxMonth, dries, start >= 0, [], checks.Any(c => c!.Indicative));
+    }
+
     // ─── registration
 
     public static void Register(IModuleRegistry r)
@@ -296,6 +415,14 @@ public static class Condensation
         {
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which element?");
             return Of(q.Model, e)?.ToJson();
+        });
+
+        // The monthly method (EN ISO 13788 § 6, issue #262 stage 2): {id, months: 12 × {thetaE, rhE, thetaI?, rhI?, days?}} from January,
+        // the inside's left out taken from the element's design condition; the condensate accumulated and dried month by month (amounts in g/m²).
+        r.Query("thermal.condensationMonthly", (q, a) =>
+        {
+            var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which element?");
+            return Monthly(q.Model, e, MonthsOf(q.Model, e, a["months"]))?.ToJson();
         });
 
         // {ids, conditions: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null}: an element's or a type's own design condition (null: the project's).

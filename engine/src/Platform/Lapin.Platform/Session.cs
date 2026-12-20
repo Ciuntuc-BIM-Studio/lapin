@@ -454,7 +454,7 @@ public sealed partial class Session
         var allowLinked = command.StartsWith("link.", StringComparison.Ordinal) || command.EndsWith(".importDxf", StringComparison.Ordinal);
         var t = Commit(LabelOf(entry, args), edit =>
         {
-            var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked);
+            var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
             r = entry.Handler(ctx, args);
             // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
             Driven.After(ctx, edit, command);
@@ -568,7 +568,7 @@ public sealed partial class Session
         {
             if (Stale(d.Since, d.Reads)) { o.Add(new(d.Label, "stale", d.Since.Author)); continue; }
             Transaction? t;
-            try { t = Commit(d.Label, edit => d.Apply(new CommandContext(edit, _catalog, new QueryContext(this))), d.Since.Author); }
+            try { t = Commit(d.Label, edit => d.Apply(new CommandContext(edit, _catalog, new QueryContext(this), author: d.Since.Author)), d.Since.Author); }
             catch (Exception ex)
             {
                 // A background result must not take the session down: the model is as it was, the host says why.
@@ -2095,8 +2095,9 @@ public sealed partial class Session
 public sealed record HistoryEvent(string Kind, Transaction? Transaction = null, string? Author = null, Action<Session>? Replay = null);
 
 /// <summary>A command's view of the edit: the model, the services, and a refusal for what this product cannot change.</summary>
-sealed class CommandContext(IEdit edit, ModuleCatalog catalog, IQueryContext query, bool allowLinked = false) : ICommandContext
+sealed class CommandContext(IEdit edit, ModuleCatalog catalog, IQueryContext query, bool allowLinked = false, string author = History.Me) : ICommandContext
 {
+    public string Author => author;
     public IQueryContext Query => query;
     public IModelView Model => edit.Model;
     public IServices Services => catalog;
