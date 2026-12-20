@@ -224,4 +224,36 @@ public class ExteriorDimensionTests
         Assert.Equal(9, (double)rules["exterior"]!["spacing"]!);
         Assert.Equal(6, (double)rules["rooms"]!["offset"]!);
     }
+
+    /// <summary>
+    /// Forum topic 584: a facade one of whose walls runs across it (a garage's front and back walls through to the side wall's
+    /// outer face, their ends in line with it) is as deep as its side wall, not as long as the walls across: the rooms behind it
+    /// are read just inside the side wall, and the walls across are measured as walls meeting it, not points far inside.
+    /// </summary>
+    [Fact]
+    public void A_wall_across_a_facade_does_not_make_it_as_deep_as_the_wall_is_long()
+    {
+        var f = New();
+        var type = f.Type("Brick 30", ("Brick", 0.3, true));
+        var thin = f.Type("Brick 15", ("Brick", 0.15, true));
+        string Wall(double x1, double y1, double x2, double y2, string t) => (string)f.Run("architecture.addWall", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2, ["typeId"] = t, ["join"] = false,
+        })!["id"]!;
+        Wall(-0.15, 0, 10.15, 0, type);
+        Wall(10.15, 8, -0.15, 8, type);
+        Wall(0, 0.15, 0, 7.85, type);
+        Wall(10, 0.15, 10, 7.85, type);
+        Wall(4, 4, 9.85, 4, thin);
+        f.Run("drafting.setDimensionRules", new JsonObject { ["exterior"] = new JsonObject { ["strings"] = Order("rooms", "overall") } });
+        Run(f);
+        var drawing = Views.Generate(f.Session.Reader, Views.Find(f.Model, Plan(f))!).Drawing!;
+        var east = f.Model.OfClass(IfcClass.Annotation).Where(d => d.Str(ExteriorDimensions.Key) != null).Select(d =>
+        {
+            var pts = Dimensions.Points(f.Model, "plan", d, drawing).Pts;
+            return (Kind: d.Str(ExteriorDimensions.Key)!, Values: Dimensions.Values(d, pts), Pts: pts);
+        }).Where(s => s.Pts.All(p => Math.Abs(p.X - 10.15) < 1e-6)).ToList();
+        Values([8.3], east.Single(s => s.Kind == "overall").Values);
+        Values([0.3, 3.775, 0.15, 3.775, 0.3], east.Single(s => s.Kind == "rooms").Values);
+    }
 }
