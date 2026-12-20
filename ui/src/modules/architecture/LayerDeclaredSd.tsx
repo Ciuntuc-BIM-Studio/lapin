@@ -6,6 +6,9 @@ export const DECLARED_SD_TIP = 'A declared sd of this layer (m), the water vapou
 /** The largest sd a layer takes, as the engine's LayerSets.MaxDeclaredSd (m): one limit for the editors, commands and IFC import. */
 export const MAX_DECLARED_SD = 5000;
 
+/** The smallest sd a layer takes, as the engine's LayerSets.MinDeclaredSd (m): the field's own floor, so what it saves the engine takes. */
+export const MIN_DECLARED_SD = 0.001;
+
 export function LayerDeclaredSd({ value, onCommit }: { value: number | null; onCommit: (sd: number | null) => void }) {
-  return <NumberField className="layer-sd" testId="layer-declared-sd" value={value} placeholder="μ·d" blank min={0.001} max={MAX_DECLARED_SD} title={DECLARED_SD_TIP} onCommit={onCommit} />;
+  return <NumberField className="layer-sd" testId="layer-declared-sd" value={value} placeholder="μ·d" blank min={MIN_DECLARED_SD} max={MAX_DECLARED_SD} title={DECLARED_SD_TIP} onCommit={onCommit} />;
 }
