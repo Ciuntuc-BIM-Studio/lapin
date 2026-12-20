@@ -44,7 +44,7 @@ public static class Drainage
     public static List<Leg> DefaultRoute(double outFromWall) =>
         outFromWall > 0.05 ? [new Leg(Math.Round(outFromWall * Math.Sqrt(2), 4), 45), new Leg(null, 0)] : [new Leg(null, 0)];
 
-    /// <summary>The outline edge an eave line runs along: parallel to it, as far out as its overhang.</summary>
+    /// <summary>The outline edge an eave line runs along (an eave's, or a half-hipped gable's hip): parallel to it, as far out as its overhang.</summary>
     public static int EdgeOf(Roof.Resolved r, RoofLine l)
     {
         var n = r.Outline.Count;
@@ -54,7 +54,8 @@ public static class Drainage
         var bestErr = double.PositiveInfinity;
         for (var i = 0; i < n; i++)
         {
-            if (r.Rules[i].Kind != EdgeKind.Eave) continue;
+            // An eave, or a half-hipped gable (its hip's eave: a full hip's takes a gutter; a raised one's is left out before).
+            if (r.Rules[i].Kind != EdgeKind.Eave && r.Rules[i].Hip == null) continue;
             var (a, b) = (r.Outline[i], r.Outline[(i + 1) % n]);
             var e = (b - a).Normalized();
             if (Math.Abs(Vec2.Cross(d, e)) > 0.02) continue;

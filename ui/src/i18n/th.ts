@@ -8167,6 +8167,7 @@ export const TH: Record<string, string> = {
   "Shed": "เพิงหมาแหงน",
   "Mansard": "แมนซาร์ด",
   "Barrel": "โค้งครึ่งวงกลม",
+  "halfhip": "จั่วตัดปั้นหยา", "Half-hip": "จั่วตัดปั้นหยา", "Half-hip: hip pitch": "จั่วตัดปั้นหยา: ความชันส่วนปั้นหยา", "Half-hip: hip height": "จั่วตัดปั้นหยา: ความสูงส่วนปั้นหยา",
   "Flat": "ราบ",
   "hip": "ปั้นหยา",
   "gable": "จั่ว",

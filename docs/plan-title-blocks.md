@@ -38,13 +38,15 @@ An entity of the project (not exported to IFC), named, holding its template:
 - The block is a box `w × h` paper mm; its items are in mm from the box's bottom-left, y up (as CAD draws). The box sits in
   the frame's corner named by `anchor` (bottom-right by default), so one template fits A4 to A0, portrait or landscape. The
   frame's margins are the template's (ISO 5457's 20 mm filing margin on the left, if wanted); `frame.show: false` leaves
-  the frame out.
+  the frame out. A block larger than the frame is kept on the paper, and one covering the whole frame is the sheet's border
+  (views go inside it, no "over the title block" warning; decision 4112).
 - Items: `line`, `rect`, `polyline` (closed or not), fills (a rect's or a closed polyline's `fill`, or a `hatch` pattern
   of Drafting standards), `text` (height in mm or a text style of Drafting standards, bold, italic, anchor start / middle /
   end, angle; `fit`, a width in mm: shrunk to it when wider; `wrap`, a box width in mm: broken into rows between words
   by their printed widths; `maxLines`: more rows shrink it until it wraps into them, as a word wider than the box does;
   `grow`: `down`, the default, the first row at `at`, or `up`, the last row at `at` and the others above it; decision 3450),
-  `image` (a LapinImage of the project: a logo) and `revisions` (the revision table: a box, a row height, its
+  a text's box as a drafted text has it (`frame`, `frameWeight`, `frameColor`, `background`, `margin`; decision 4111), and `anchor`,
+  the board's nine-point anchor kept for the editor alone (decision 4110); `image` (a LapinImage of the project: a logo) and `revisions` (the revision table: a box, a row height, its
   rows newest first, as many as fit).
 - **Live text**: any text may hold tokens, `Project: {project.name}`. Three sources:
   - `project.*`: the name and every field of Project information, the user's own parameters; `param.<Name>` the

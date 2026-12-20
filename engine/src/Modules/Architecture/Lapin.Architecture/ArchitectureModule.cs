@@ -981,6 +981,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("gableOverhang", "Gable overhang", "length", Min: 0, Max: 5),
             new("upperPitch", "Mansard: upper pitch", "angle", Min: 1, Max: 60, ShowIf: Mansard),
             new("mansardInset", "Mansard: break inset", "length", Min: 0.2, Max: 5, ShowIf: Mansard),
+            new(Roof.HipPitchKey, "Half-hip: hip pitch", "angle", Min: 1, Max: 85, ShowIf: FieldDescriptor.When("shape", Roof.HalfHipShape)),
+            new(Roof.HipHeightKey, "Half-hip: hip height", "length", Min: 0, Max: 30, ShowIf: FieldDescriptor.When("shape", Roof.HalfHipShape)),
             new("rise", "Barrel: rise at the crown", "length", Min: 0.05, Max: 30, ShowIf: FieldDescriptor.When("shape", "barrel")),
             new("ridgeDirection", "Ridge direction (gable, shed)", "choice", Choices: ["auto", "x", "y"]),
             new("shedFlip", "Shed: flip the slope", "bool", ShowIf: FieldDescriptor.When("shape", "shed")),
@@ -2063,6 +2065,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             foreach (var (k, v) in Roof.Attrs(style, Roof.Contour(roof))) if (k != RoofCoverings.Key && (!own.Contains(k) || attrs[k] == null)) attrs[k] = v?.DeepClone();
             if (style.Shape != "mansard") { attrs.Remove("upperPitch"); attrs.Remove("mansardInset"); }
             if (style.Shape != "barrel") attrs.Remove("rise");
+            if (style.Shape != Roof.HalfHipShape) { attrs.Remove(Roof.HipPitchKey); attrs.Remove(Roof.HipHeightKey); }
             if (style.GutterColor.Length == 0) attrs.Remove("gutterColor");
         }
         var fields = RoofClass?.Fields ?? [];
@@ -2151,8 +2154,11 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 {
                     if (e is not JsonObject o) { clean.Add(null); continue; }
                     var c = new JsonObject();
-                    if ((string?)o["kind"] is { } kind) c["kind"] = kind is "eave" or "gable" ? kind : throw new CommandException("An edge is an eave or a gable.");
+                    if ((string?)o["kind"] is { } kind) c["kind"] = kind is "eave" or "gable" or Roof.HalfHipShape ? kind : throw new CommandException("An edge is an eave, a gable or a half-hip.");
                     if (Json.Number(o["pitch"]) is { } p) c["pitch"] = p;
+                    // A half-hipped edge's hip: its pitch and its height from foot to ridge.
+                    if (Json.Number(o[Roof.HipPitchKey]) is { } hp) c[Roof.HipPitchKey] = hp;
+                    if (Json.Number(o[Roof.HipHeightKey]) is { } hh) c[Roof.HipHeightKey] = hh;
                     if (Json.Number(o["overhang"]) is { } oh) c["overhang"] = oh;
                     // An eave edge without its gutter (decision 235).
                     if (o["gutter"] is JsonValue gv && gv.TryGetValue<bool>(out var gutter) && !gutter) c["gutter"] = false;

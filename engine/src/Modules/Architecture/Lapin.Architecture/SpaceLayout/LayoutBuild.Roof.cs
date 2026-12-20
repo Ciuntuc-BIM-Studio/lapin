@@ -23,7 +23,7 @@ public static partial class LayoutBuild
         static readonly Dictionary<string, string> RoofShapes = new(StringComparer.OrdinalIgnoreCase)
         {
             ["hipped"] = "hip", ["hip"] = "hip", ["gable"] = "gable", ["gabled"] = "gable", ["shed"] = "shed", ["mono"] = "shed", ["flat"] = "flat",
-            ["mansard"] = "mansard", ["barrel"] = "barrel",
+            ["mansard"] = "mansard", ["barrel"] = "barrel", ["halfhip"] = "halfhip", ["half-hip"] = "halfhip", ["jerkinhead"] = "halfhip",
         };
 
         void Roof()

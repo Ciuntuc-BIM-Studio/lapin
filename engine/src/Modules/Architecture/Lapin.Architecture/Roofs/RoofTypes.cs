@@ -19,7 +19,7 @@ public static class RoofTypes
     public const string BuildUpKey = "buildUp";
 
     /// <summary>What shapes a roof: its own, never its type's.</summary>
-    static readonly string[] Shape = ["shape", "pitch", "overhang", "gableOverhang", "ridgeDirection", "shedFlip", "upperPitch", "mansardInset"];
+    static readonly string[] Shape = ["shape", "pitch", "overhang", "gableOverhang", "ridgeDirection", "shedFlip", "upperPitch", "mansardInset", Roof.HipPitchKey, Roof.HipHeightKey];
 
     /// <summary>The fields a roof type's build-up carries: a project style's (<see cref="ProjectRoofStyles.Fields"/>) less the shape.</summary>
     public static readonly string[] Fields = [.. ProjectRoofStyles.Fields.Except(Shape)];
