@@ -89,7 +89,8 @@ public static class SurfaceHatches
     /// are those of the parts below the cut and within the view's depth that look up; what hides them is its cut areas and the
     /// faces seen nearer, but not what a plan draws by its symbols (doors, stairs, furniture: their lines go over the hatch).
     /// </summary>
-    public static List<Pen> PlanPensOf(IModelView m, Entity view, ViewSpec spec, ViewDrawing drawing, IReadOnlyList<DrawPart> parts, Pens.Options options)
+    /// <param name="cacheKey">Its visible faces' cache (a plan region's own, decision 4124); null: the view's.</param>
+    public static List<Pen> PlanPensOf(IModelView m, Entity view, ViewSpec spec, ViewDrawing drawing, IReadOnlyList<DrawPart> parts, Pens.Options options, string? cacheKey = null)
     {
         if (!FloorsAllowed(m, view, spec)) return [];
         // A diagram plan (decision 885) fills every face of a category it sees from above below its cut, not the floors alone.
@@ -120,7 +121,7 @@ public static class SurfaceHatches
         }
         ViewFaces? scene = null;
         var piece = new Piece(spec, 0, () => scene ??= new ViewFaces(ViewFaces.FacesOf(solids), spec.Frame, true, spec.Below, caps));
-        return PensOf(m, view, view.Id + "#floors", [piece], parts, options, [], Takes);
+        return PensOf(m, view, cacheKey ?? view.Id + "#floors", [piece], parts, options, [], Takes);
     }
 
     /// <param name="floors">A plan's floors only (<see cref="PlanPensOf"/>): the parts it picks, lines only, on <see cref="FloorLayer"/>; null: an elevation's or a section's faces.</param>

@@ -170,7 +170,7 @@
 
 ## 4. Desenare 2D (Drafting), Adnotări, Cote, Text & Planșe
 
-- **Plan Regions (R3–R5)** — R1 (motorul) și R2 (uneltele) gata pe `feat/b2-regions` (decizia 4000, `plan-plan-regions.md`); rămân R3 (cote, etichete, ștampile de încăpere și editarea prin desenul comun, verificate), R4 (ieșiri, șabloane de vedere), R5 (regiunea care urmează încăperea). `[Forum #414, #253]` `[Amânate #38]`
+- **Plan Regions (R5)** — R1 (motorul) și R2 (uneltele) gata (decizia 4000), R3 (cote, etichete, selecție și snap prin desenul comun, cote de nivel și scări la secționarea regiunii) și R4 (planșe, PDF, DXF, tipărirea conturului în stilurile de vedere, duplicare cu adnotări; hașuri de pardoseală, umbre și măști pe fiecare parte; Din încăpere cu Shift-clic) gata pe `feat/b3-regions` (deciziile 4123–4127, `plan-plan-regions.md`); rămâne R5 (regiunea care urmează încăperea). `[Forum #414, #253]` `[Amânate #38]`
 - **Trace & Reference** — construit (16.12): comutator Trace (Alt+T), `view.setUnderlay` cu `viewId` pentru planuri, References B1–B2. **Rămân** referințe pentru secțiuni, elevații și detalii, bara contextuală (etapa 5), B3 și B4. `[Forum #436, #270]` `[Amânate #52]` `[plan-trace-reference.md]`
 - **Elevații pe direcție liberă** — trasate ca o secțiune, în orice unghi. Motorul construit: `view.addFreeElevation {start, end}` (PR #274, DP 4084). **Rămâne** unealta din interfață (trasarea liniei în plan). `[App #319]`
 - **Crop poligonal pentru vederi**, cu tip de linie propriu — există crop poligonal pe viewport de planșă și pe detail callout. **Neconfirmat:** crop poligonal al unei vederi de plan sau secțiune cu tip de linie. `[Forum #402]`
