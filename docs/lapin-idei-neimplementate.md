@@ -71,7 +71,7 @@
 | Vopsea pe o față oarecare | #274 | Fețele erau numite după indexul din B-rep, deci finisajul sărea pe altă față după o editare; schimba ElementParts, PlaneHosts și cofrajele pentru toate clasele | `docs/plan-face-finishes.md` §4: fiecare modul își numește fețele |
 | Descriptorii Properties pentru placă, ușă, acoperiș | #274 | Layouturile n-aveau rânduri proprii: tipul, grosimea, lățimea, panta ar fi dispărut din panou | `docs/plan-properties-descriptors.md` pasul 4, cu rânduri reale, câte o clasă |
 | Pre-plasare și pachete de workspace | #274 | `prePlacement.ts`, `workspacePack.ts` nelegate de nimic | De reluat de la cerință |
-| Unealtă de elevație liberă (butoane pentru Blender LiveSync și presetări de planșă: făcute, DP PLACEHOLDER-UIA) | #274 | Intrate doar în motor (Python/MCP) | O unealtă de elevație desenată în plan |
+| Unealtă de elevație liberă (butoane pentru Blender LiveSync și presetări de planșă: făcute, DP 4089) | #274 | Intrate doar în motor (Python/MCP) | O unealtă de elevație desenată în plan |
 | Aliniere de fețe 3D, blocare plan de lucru, distanța de îmbinare, AISC H1 | #275 | Existau deja pe main (`element.align` 4040, `arrowLock3`, `joinCapture` 1076, `AiscDesign` 1179) | Nimic de făcut; A3 (blocare pe o față numită) rămâne în §2 |
 | Umpluturi 3D (`LapinFill3D`) | #275 | Entități pe care nimic nu le desena, exporta sau punea pe planșe | Decizia 3223 |
 | Previzualizare helix pentru matrice | #275 | Interogare pe care n-o apela nimic | Legată de matricele existente |
@@ -175,7 +175,7 @@
 - **Elevații pe direcție liberă** — trasate ca o secțiune, în orice unghi. Motorul construit: `view.addFreeElevation {start, end}` (PR #274, DP 4084). **Rămâne** unealta din interfață (trasarea liniei în plan). `[App #319]`
 - **Crop poligonal pentru vederi**, cu tip de linie propriu — există crop poligonal pe viewport de planșă și pe detail callout. **Neconfirmat:** crop poligonal al unei vederi de plan sau secțiune cu tip de linie. `[Forum #402]`
 - **Vederi înghețate (Frozen Views)**. Negăsit. `[App #338]`
-- **Salvarea pozițiilor vederilor pe planșe** — motorul construit: preseturi de așezare (`sheet.saveLayoutPreset`, `sheet.applyLayoutPreset`, `sheet.listLayoutPresets`; PR #274, DP 4084). **Interfața e făcută** (butonul Layout din bara planșei: salvare și aplicare; DP PLACEHOLDER-UIA). Redenumirea și ștergerea presetărilor nu există în motor. `[Forum #211]`
+- **Salvarea pozițiilor vederilor pe planșe** — motorul construit: preseturi de așezare (`sheet.saveLayoutPreset`, `sheet.applyLayoutPreset`, `sheet.listLayoutPresets`; PR #274, DP 4084). **Interfața e făcută** (butonul Layout din bara planșei: salvare și aplicare; DP 4089). Redenumirea și ștergerea presetărilor nu există în motor. `[Forum #211]`
 - **Scope box pentru grile, capete legate, opțiunea „Z”, mâner offset etichetă, dublu-click pe text etichetă, poziții per etaj** — construit doar mutarea tuturor capetelor unei familii cu Shift-drag (DP 3860) și excluderea adnotărilor din underlay (DP 3859). `LapinScopeBox` nu există în cod. `[Forum #421, #362, #540]` `[Amânate #18, #19]`
 - **Cote** — construit: lanțuri D1–D4 (DP 3565–3568, D5a–c pe `r1207/dimseg`), EQ minimal fără constrângere păstrată (DP 3715), cota de înălțime a golului sub linie (DP 338). **Rămân** cotele temporare pe pereți curbi (lungime arc + rază), restul lanțurilor (A–F după D1–D2) și textul de cotă deasupra liniei (doar parțial, DP 601, 1241). `[Forum #415, #518, #399, #229]` `[App #321]` `[Amânate #44]`
 - **Cote temporare la joncțiuni** — construit: rânduri întrerupte la pereții care se întâlnesc, cu lacăt (DP 3713, 3865, 3876). **Rămân** întreruperea pe fața dinspre cameră în unghi ascuțit și decizia privind cota permanentă strict read-only. `[Forum #509]` `[Amânate #85, #87]`
@@ -199,7 +199,7 @@
 - **Linii de siluetă — S2–S3** — S0 și S1 construite (DP 1770, 1773). **Rămân** comutatorul și grosimea în stilul de vedere (S2) și ghidul (S3). `[Amânate #30]` `[plan-silhouette-lines.md]`
 - **Billboard-uri cu bibliotecă de componente** — construit: atributul `face`, rotația 3D, dialogul, categoria Billboards, grupurile Plants și Animals (DP 3727). **Rămân** biblioteca de imagini (așteaptă decizia ta) și instanțierea prin shader (amânată). `[App #312]`
 - **Punte de randare (Render Bridge)** — R1–R5 construite (DP 1009, 1090). **Rămân** scriitorul FBX într-o extensie de magazin pentru D5 (F1–F3; nu există în `lapin-extensions`) și sincronizarea live fără clic de reîncărcare. `[Amânate #75]` `[plan-render-bridge.md]`
-- **Blender LiveSync** — motorul și add-on-ul construite: `project.blenderSync {folder}` și `scripts/blender-livesync/lapin_livesync.py` (PR #274, DP 4084). **Interfața e făcută**: Fișier → Export → Trimite la Blender…, dosar ținut minte pe proiect, „Keep syncing” după fiecare modificare (DP PLACEHOLDER-UIA). `[Forum #319]` `[Amânate #65]`
+- **Blender LiveSync** — motorul și add-on-ul construite: `project.blenderSync {folder}` și `scripts/blender-livesync/lapin_livesync.py` (PR #274, DP 4084). **Interfața e făcută**: Fișier → Export → Trimite la Blender…, dosar ținut minte pe proiect, „Keep syncing” după fiecare modificare (DP 4089). `[Forum #319]` `[Amânate #65]`
 - **Instanțiere 3D (puncte rămase)** — construit: etapele 1–5 (DP 166), instanțe ascunse fără cost (DP 2160), mobilier ca copii (DP 2406–2408). glTF/USD/COLLADA cu instanțiere reală construite (Export 3D → Forme repetate, PR #274, DP 4084). **Rămân** (din `plan-instancing.md`): planul la 1M elemente (62 s), picking BVH la 1M, sacadări la rotire la 1M; barele de armătură ascunse costă încă actualizări de matrice. `[GH #202]` `[Amânate #42]`
 - **LOD — puncte rămase** — oțelul ca linie în 3D, simbolurile de sit după LOD vs scară. Încă în `docs/todo.md`.
 
@@ -221,7 +221,7 @@
 
 - **Tubulaturi și țevi la dimensiune reală în plan (double-line)** cu fitinguri și simboluri ISO 4067 — „rămân de făcut” (spus în DP 3710). `[App #283]`
 - **Marcaje de porturi deschise** — construit: se afișează doar pentru sistemul editat, cu un comutator global (DP 3692). **Rămâne** comutatorul per vedere (ar cere o proprietate de vedere în motor). `[App #285]`
-- **Dimensiune și offset pentru literele de circuit/întrerupător** — construite în motor (DP 4082, PR #271: `mep.legLetterStyle`, mm pe hârtie). **Câmpurile din Proprietăți sunt făcute** (DP PLACEHOLDER-UIA). `[App #267]`
+- **Dimensiune și offset pentru literele de circuit/întrerupător** — construite în motor (DP 4082, PR #271: `mep.legLetterStyle`, mm pe hârtie). **Câmpurile din Proprietăți sunt făcute** (DP 4089). `[App #267]`
 
 ---
 
