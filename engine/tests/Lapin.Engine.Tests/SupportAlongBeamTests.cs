@@ -1,0 +1,336 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+using Lapin.Platform;
+using Lapin.Platform.Analysis;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// A support placed at any point of a beam (the user's ask: supports "arbitrarily in any place of the beam", as SAP2000, ETABS, Robot
+/// and RFEM allow): the analysis cuts the bar at the support, the beam stays one element for its results, and the zone groups and
+/// the moving point load of the earlier supports and loads work on it. The reference is a 24 m beam with supports 6 m and 18 m from
+/// its left end, so a 6 m cantilever each side and a 12 m span between them, under 10 kN/m: M = −q·a²/2 = −180 kN·m over each support,
+/// q·L²/8 − q·a²/2 = 0 at mid-span (the cantilevers' hogging cancels the span's sagging), each support carrying q·24/2 = 120 kN; with q
+/// on the span alone, M = q·L²/8 = +180 kN·m at mid-span, 12 m from the beam's first end.
+/// </summary>
+public class SupportAlongBeamTests
+{
+    const double Q = 10, Cantilever = 6, Span = 12;
+    static readonly string[] Pin = ["held", "held", "held", "held", "free", "free"];
+
+    static double Z(Fixture f) => (double)NodeSupportTests.NodeOf(f, 0, 0)["at"]![2]!;
+
+    /// <summary>The 24 m beam without self weight, so the loads' alone give the forces the hand calculation does.</summary>
+    static (Fixture F, string Ground, string Beam, double Z) Beam24()
+    {
+        var (f, ground, beam, _) = NodeSupportTests.SingleBeam(24);
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        return (f, ground, beam, Z(f));
+    }
+
+    static string PlaceAt(Fixture f, double x, double z, JsonObject? more = null)
+    {
+        var a = more ?? [];
+        a["at"] = new JsonArray(x, 0, z);
+        a["dofs"] = new JsonArray(Pin.Select(s => (JsonNode)s).ToArray());
+        return (string)f.Run("analysis.placeSupport", a)!["id"]!;
+    }
+
+    static (Fixture F, string Ground, string Beam, double Z) SupportedBeam24()
+    {
+        var t = Beam24();
+        PlaceAt(t.F, Cantilever, t.Z);
+        PlaceAt(t.F, Cantilever + Span, t.Z);
+        return t;
+    }
+
+    static void LineLoad(Fixture f, string storey, double z, double x1, double x2, string caseId, string? zone = null)
+    {
+        var a = new JsonObject { ["storeyId"] = storey, ["a"] = new JsonArray(x1, 0), ["b"] = new JsonArray(x2, 0), ["z"] = z, ["value"] = Q, ["caseId"] = caseId };
+        if (zone != null) a["zone"] = zone;
+        f.Run("analysis.addLineLoad", a);
+    }
+
+    static JsonObject Member(JsonObject results, string sourceId) =>
+        results["members"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["sourceId"] == sourceId);
+
+    static List<JsonObject> Frames(JsonObject results, string sourceId) =>
+        results["frames"]!.AsArray().Select(x => x!.AsObject()).Where(x => (string?)x["sourceId"] == sourceId).OrderBy(x => (int)x["piece"]!).ToList();
+
+    static double Ext(JsonObject member, string quantity, string key) => (double)member["extremes"]![quantity]![key]!;
+
+    [Fact]
+    public void A_support_placed_along_a_beam_cuts_it_there_and_the_beam_stays_one_element()
+    {
+        var (f, _, beam, z) = Beam24();
+        var left = PlaceAt(f, Cantilever, z);
+        var right = PlaceAt(f, Cantilever + Span, z);
+
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).ToList();
+        Assert.Equal(2, placed.Count);
+        Assert.All(placed, s =>
+        {
+            Assert.False((bool)s["detached"]!);
+            Assert.Equal(beam, (string?)s["hostId"]);
+            Assert.NotNull((string?)s["node"]);
+        });
+        Assert.Equal([Cantilever, Cantilever + Span], placed.Select(s => (double)s["nodeAt"]![0]!).OrderBy(x => x));
+        Assert.Contains(left, placed.Select(s => (string?)s["id"]));
+        Assert.Contains(right, placed.Select(s => (string?)s["id"]));
+
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+        // Three pieces of the one beam, end to end: the cantilever, the span, the cantilever.
+        var pieces = Frames(res, beam);
+        Assert.Equal([1, 2, 3], pieces.Select(p => (int)p["piece"]!));
+        Assert.All(pieces, p => Assert.Equal(3, (int)p["pieces"]!));
+        Assert.Equal([Cantilever, Span, Cantilever], pieces.Select(p => (double)p["length"]!));
+        Assert.Equal([0, Cantilever, Cantilever + Span], pieces.Select(p => (double)p["offset"]!));
+        // The element reads whole: one member, the length of the beam.
+        var member = Member(res, beam);
+        Assert.Equal(3, (int)member["pieces"]!);
+        Assert.Equal(24, (double)member["length"]!, 6);
+    }
+
+    [Fact]
+    public void A_support_along_a_beam_is_listed_in_the_storey_the_beam_is_drawn_in_though_its_node_belongs_to_the_level_above()
+    {
+        var (f, ground, _, z) = Beam24();
+        // A storey whose level the beam's axis is next to: the analysis gives its nodes to that level (a beam carries the slab above it).
+        f.Run("storey.create", new JsonObject { ["name"] = "Upper", ["elevation"] = z + 0.05, ["height"] = 3 });
+        var id = PlaceAt(f, Cantilever, z);
+
+        var listed = NodeSupportTests.Supports(f);
+        var node = listed["nodes"]!.AsArray().Select(n => n!.AsObject()).Single(n => Math.Abs((double)n["at"]![0]! - Cantilever) < 1e-6);
+        Assert.NotEqual(ground, (string?)node["storeyId"]);
+        var placed = listed["supports"]!.AsArray().Select(p => p!.AsObject()).Single(p => (string?)p["id"] == id);
+        Assert.Equal(ground, (string?)placed["storeyId"]);
+        // At the beam's end the node's own storey still holds: only a point between the ends is the beam's.
+        var end = PlaceAt(f, 0, z);
+        Assert.NotEqual(ground, (string?)NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(p => p!.AsObject()).Single(p => (string?)p["id"] == end)["storeyId"]);
+    }
+
+    [Fact]
+    public void The_beam_cut_by_its_supports_gives_the_hand_calculation_of_a_beam_with_two_cantilevers()
+    {
+        var (f, ground, beam, z) = SupportedBeam24();
+        LineLoad(f, ground, z, 0, 24, LoadCaseTests.IdOf(f, "Q-A"));
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+
+        var member = Member(res, beam);
+        // Hogging −q·a²/2 over a support (places measured along the whole 24 m beam), and nothing sagging: the span's q·L²/8 less the
+        // cantilevers' q·a²/2 is zero at mid-span.
+        Assert.Equal(-Q * Cantilever * Cantilever / 2, Ext(member, "Mz", "min"), 3);
+        Assert.Contains(Math.Round(Ext(member, "Mz", "xMin")), new[] { Cantilever, Cantilever + Span });
+        Assert.Equal(Q * Span * Span / 8 - Q * Cantilever * Cantilever / 2, Ext(member, "Mz", "max"), 3);
+        // The shear at a support, from the cantilever's q·a to the span's side: q·a − R = 60 − 120 = −60 on the span side.
+        Assert.Equal(Q * Cantilever, Ext(member, "Vy", "max"), 3);
+        Assert.Equal(-Q * Cantilever, Ext(member, "Vy", "min"), 3);
+
+        var reactions = res["reactions"]!.AsArray().Select(r => r!.AsObject()).ToList();
+        Assert.Equal(2, reactions.Count);
+        Assert.All(reactions, r => Assert.Equal(Q * 24 / 2, (double)r["f"]![2]!, 4));
+        Assert.Equal([Cantilever, Cantilever + Span], reactions.Select(r => (double)r["at"]![0]!).OrderBy(x => x));
+    }
+
+    [Fact]
+    public void A_place_on_a_piece_is_told_along_the_whole_beam()
+    {
+        var (f, ground, beam, z) = SupportedBeam24();
+        // q on the span alone: sagging q·L²/8 = 180 kN·m at mid-span, which is the middle piece's 6 m and the beam's 12 m.
+        LineLoad(f, ground, z, 6, 18, LoadCaseTests.IdOf(f, "Q-A"));
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+
+        var middle = Frames(res, beam)[1];
+        Assert.Equal(Q * Span * Span / 8, (double)middle["extremes"]!["Mz"]!["max"]!, 3);
+        Assert.Equal(Span / 2, (double)middle["extremes"]!["Mz"]!["xMax"]!, 2);
+        var member = Member(res, beam);
+        Assert.Equal(Q * Span * Span / 8, Ext(member, "Mz", "max"), 3);
+        Assert.Equal(Cantilever + Span / 2, Ext(member, "Mz", "xMax"), 2);
+    }
+
+    [Fact]
+    public void A_beam_cut_by_its_supports_gives_the_results_of_the_same_beam_drawn_in_pieces()
+    {
+        var (f, ground, beam, z) = SupportedBeam24();
+        LineLoad(f, ground, z, 0, 24, LoadCaseTests.IdOf(f, "Q-A"));
+        var cut = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+
+        // The exercise's workaround until now: three beams meeting at the supports.
+        var (g, gGround, _, _) = NodeSupportTests.SingleBeam(24);
+        g.Run("material.setData", new JsonObject
+        {
+            ["id"] = g.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        g.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(g.Model.OfClass(IfcClass.Beam).Single().Id) });
+        var type = g.Model.OfClass("IfcBeamType").Single().Id;
+        foreach (var (x1, x2) in new[] { (0.0, 6.0), (6.0, 18.0), (18.0, 24.0) })
+            g.Run("structure.addBeam", new JsonObject { ["storeyId"] = gGround, ["x1"] = x1, ["y1"] = 0, ["x2"] = x2, ["y2"] = 0, ["typeId"] = type });
+        PlaceAt(g, 6, z);
+        PlaceAt(g, 18, z);
+        LineLoad(g, gGround, z, 0, 24, LoadCaseTests.IdOf(g, "Q-A"));
+        var run = NodeSupportTests.Run(g);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var pieces = NodeSupportTests.Results(g, new JsonObject { ["case"] = "Q-A" });
+
+        var member = Member(cut, beam);
+        Assert.Equal(pieces["frames"]!.AsArray().Max(x => (double)x!["extremes"]!["Mz"]!["max"]!), Ext(member, "Mz", "max"), 6);
+        Assert.Equal(pieces["frames"]!.AsArray().Min(x => (double)x!["extremes"]!["Mz"]!["min"]!), Ext(member, "Mz", "min"), 6);
+        Assert.Equal(pieces["frames"]!.AsArray().Max(x => (double)x!["deflection"]!["max"]!), cut["frames"]!.AsArray().Max(x => (double)x!["deflection"]!["max"]!), 9);
+    }
+
+    [Fact]
+    public void Zoned_variable_loads_work_on_the_beam_cut_by_its_supports()
+    {
+        var (f, ground, beam, z) = SupportedBeam24();
+        var qa = LoadCaseTests.IdOf(f, "Q-A");
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = qa, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        LineLoad(f, ground, z, 0, 6, qa, "L");
+        LineLoad(f, ground, z, 6, 18, qa, "C");
+        LineLoad(f, ground, z, 18, 24, qa, "R");
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+
+        double Mz(string combination, string key) => Ext(Member(NodeSupportTests.Results(f, new JsonObject { ["combination"] = combination }), beam), "Mz", key);
+        // q on the span alone (the central zone): it is simply supported between the supports, the unloaded cantilevers carry no moment.
+        Assert.Equal(1.5 * Q * Span * Span / 8, Mz($"uls/{qa}:C", "max"), 3);
+        Assert.Equal(0, Mz($"uls/{qa}:C", "min"), 3);
+        // q on both cantilevers (L+R): hogging −q·a²/2 at each support, held over the span between.
+        Assert.Equal(-1.5 * Q * Cantilever * Cantilever / 2, Mz($"uls/{qa}:L+R", "min"), 3);
+    }
+
+    [Fact]
+    public void A_moving_point_load_is_tried_along_the_beam_cut_by_its_supports()
+    {
+        var (f, ground, beam, z) = SupportedBeam24();
+        var qa = LoadCaseTests.IdOf(f, "Q-A");
+        // The exercise's concentrated load, tried at mid-span and at the cantilever's tip.
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = ground, ["at"] = new JsonArray(12, 0), ["z"] = z, ["value"] = 15, ["caseId"] = qa,
+            ["moving"] = true, ["positions"] = new JsonArray(new JsonArray(0, 0), new JsonArray(12, 0)),
+        });
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+
+        double Mz(string combination, string key) => Ext(Member(NodeSupportTests.Results(f, new JsonObject { ["combination"] = combination }), beam), "Mz", key);
+        // 15 kN at mid-span: P·L/4 on the span, none on the cantilevers; at the tip: −P·a over the support.
+        Assert.Equal(1.5 * 15 * Span / 4, Mz($"uls/{qa}:@2", "max"), 3);
+        Assert.Equal(-1.5 * 15 * Cantilever, Mz($"uls/{qa}:@1", "min"), 3);
+    }
+
+    [Fact]
+    public void A_point_that_no_node_or_bar_axis_is_within_a_centimetre_of_is_refused_and_so_is_a_second_support_there()
+    {
+        var (f, _, _, z) = Beam24();
+        var off = Assert.Throws<CommandException>(() => f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(6, 0, z + 0.05) }));
+        Assert.Contains("no analysis node and no bar", off.Message);
+        Assert.Empty(NodeSupportTests.Supports(f)["supports"]!.AsArray());
+
+        PlaceAt(f, 6, z);
+        var twice = Assert.Throws<CommandException>(() => PlaceAt(f, 6.004, z));
+        Assert.Contains("already a support", twice.Message);
+        Assert.Single(NodeSupportTests.Supports(f)["supports"]!.AsArray());
+    }
+
+    [Fact]
+    public void Two_bars_through_one_point_ask_for_the_host_and_the_host_chooses()
+    {
+        var (f, ground, beam, z) = Beam24();
+        var type = f.Model.OfClass("IfcBeamType").Single().Id;
+        // A second beam over the first for its middle third: both axes pass through 12 m, with no node there.
+        var other = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 9, ["y1"] = 0, ["x2"] = 15, ["y2"] = 0, ["typeId"] = type })!["id"]!;
+        var ask = Assert.Throws<CommandException>(() => f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(12, 0, z) }));
+        Assert.Contains("host", ask.Message);
+
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(12, 0, z), ["host"] = other })!["id"]!;
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
+        Assert.Equal(other, (string?)placed["hostId"]);
+        Assert.False((bool)placed["detached"]!);
+        Assert.NotEqual(beam, (string?)placed["hostId"]);
+    }
+
+    [Fact]
+    public void Undo_takes_the_support_and_the_cut_away_together()
+    {
+        var (f, _, beam, z) = Beam24();
+        var id = PlaceAt(f, Cantilever, z);
+        int PiecesOfBeam()
+        {
+            var am = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions());
+            return am.Frames.Count(x => x.Source.SourceId == beam && x.Piece > 0);
+        }
+        Assert.Equal(2, PiecesOfBeam());
+        f.Session.Undo();
+        Assert.Empty(NodeSupportTests.Supports(f)["supports"]!.AsArray());
+        Assert.Equal(1, PiecesOfBeam());
+        f.Session.Redo();
+        Assert.Equal(2, PiecesOfBeam());
+        Assert.Equal(id, (string?)NodeSupportTests.Supports(f)["supports"]!.AsArray().Single()!["id"]);
+    }
+
+    [Fact]
+    public void A_support_along_a_beam_moves_with_it_and_keeps_the_cut()
+    {
+        var (f, _, beam, z) = Beam24();
+        PlaceAt(f, Cantilever, z);
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam), ["op"] = "move", ["by"] = new JsonArray(0, 3) });
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Single()!.AsObject();
+        Assert.False((bool)placed["detached"]!);
+        Assert.Equal([Cantilever, 3, z], placed["nodeAt"]!.AsArray().Select(v => Math.Round((double)v!, 6)));
+    }
+
+    [Fact]
+    public void Shortening_a_beam_past_a_support_along_it_leaves_the_support_detached()
+    {
+        var (f, _, beam, z) = Beam24();
+        PlaceAt(f, 18, z);
+        f.Run("structure.updatePath", new JsonObject { ["id"] = beam, ["x2"] = 12, ["y2"] = 0 });
+        Assert.True((bool)NodeSupportTests.Supports(f)["supports"]!.AsArray().Single()!["detached"]!);
+        var run = NodeSupportTests.Run(f);
+        Assert.False((bool)run["ok"]!);
+        Assert.Contains("detached", run["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_exports_carry_the_cut_and_the_restraint_at_the_support_along_the_beam()
+    {
+        var (f, _, beam, z) = SupportedBeam24();
+        var report = f.Session.Query("jg.export", new JsonObject { ["units"] = "contract" })!.AsObject();
+        var doc = JsonNode.Parse(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String((string)report["data"]!)))!.AsObject();
+        // The exchange file's nodes are in centimetres: the restraint stands at the node 6 m along the beam.
+        var held = doc["nodes"]!.AsArray().Select(n => n!.AsObject()).Where(n => n["restraints"] is JsonArray r && r.Any(x => (bool)x!)).ToList();
+        Assert.Equal([600, 1800], held.Select(n => Math.Round((double)n["coordinates"]![0]!)).OrderBy(x => x));
+        // The beam is three pieces of one element: the same GlobalId, numbered 1 to 3.
+        var pieces = doc["frames"]!.AsArray().Select(x => x!["lapin"]!.AsObject()).Where(l => (string?)l["globalId"] == beam).ToList();
+        Assert.Equal([1, 2, 3], pieces.Select(l => (int)l["piece"]!).OrderBy(x => x));
+        Assert.All(pieces, l => Assert.Equal(3, (int)l["pieces"]!));
+    }
+
+    [Fact]
+    public void A_support_between_the_ends_of_a_column_cuts_it_and_holds_the_node()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        var foot = NodeSupportTests.NodeOf(f, 0, 0, 0);
+        var head = NodeSupportTests.NodeOf(f, 0, 0, 2.75);
+        var mid = ((double)foot["at"]![2]! + (double)head["at"]![2]!) / 2;
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(0, 0, mid), ["preset"] = "pinned" })!["id"]!;
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
+        Assert.Equal(t.Columns[0], (string?)placed["hostId"]);
+        Assert.False((bool)placed["detached"]!);
+        var am = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions());
+        Assert.Equal(2, am.Frames.Count(x => x.Source.SourceId == t.Columns[0] && x.Piece > 0));
+    }
+}

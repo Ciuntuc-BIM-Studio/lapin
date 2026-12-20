@@ -27,7 +27,7 @@ import { SupportSection } from './SupportSection';
 import { NodeSupportSection } from './NodeSupportSection';
 import { SupportOption } from './SupportOption';
 import { Supports3D, SupportNodesDrawing, SupportNodesPlan } from './SupportOverlays';
-import { nearestSupportNode, pickCandidates, SUPPORT_TOOLS_ID, supportToolId, type SupportPreset, type SupportsDto } from './nodeSupports';
+import { supportTarget, SUPPORT_TOOLS_ID, supportToolId, type SupportPreset, type SupportsDto } from './nodeSupports';
 import { query } from '../../engine/session';
 import { SUPPORT_CLASSES } from './stability';
 import { Utilisation3D } from './Utilisation3D';
@@ -69,15 +69,16 @@ const point: ToolDef = {
   gesture: { kind: 'point' },
   complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone, c.also)); },
 };
-/** One choice of the Support tool: a node picked in a view gets a support with this preset (the tool's bar names it). */
+/** One choice of the Support tool: a node, or a point of a beam, picked in a view gets a support with this preset (the tool's bar names it). */
 const supportChoice = (preset: SupportPreset, label: string, icon: ToolDef['icon']): ToolDef => ({
   id: supportToolId(preset), label, icon, options: () => <SupportOption preset={preset} />,
   gesture: { kind: 'point' },
   complete: async (input, ctx) => {
-    const data = await query<SupportsDto>('analysis.supports');
-    const node = data ? nearestSupportNode(pickCandidates(data.nodes, input, ctx.storeyId), input) : null;
-    if (!node) { notify('Pick an analysis node to place the support on.'); return; }
-    await ctx.execute('analysis.placeSupport', { node: node.node, preset });
+    const data = await query<SupportsDto>('analysis.supports', { bars: true });
+    const target = data ? supportTarget(data, input, ctx.storeyId) : null;
+    if (!target) { notify('Pick an analysis node or a point on a beam to place the support on.'); return; }
+    // A node is placed by its id; a point on a beam between its nodes by that point and the beam, which the analysis cuts there.
+    await ctx.execute('analysis.placeSupport', target.kind === 'node' ? { node: target.node, preset } : { at: target.at, host: target.host, preset });
   },
 });
 const supportChoices: ToolDef[] = [

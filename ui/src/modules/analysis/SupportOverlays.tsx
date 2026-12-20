@@ -1,4 +1,4 @@
-/** The support symbols on the views: placed supports solid, derived supports hollow with their source; clicking one selects it (a derived one selects its physical support). The Support tool shows every analysis node as a snap marker. */
+/** The support symbols on the views: placed supports solid, derived supports hollow with their source; clicking one selects it (a derived one selects its physical support). The Support tool shows every analysis node as a snap marker and each beam's axis (a support may stand anywhere along it). */
 
 import * as THREE from 'three';
 import { useUi, select } from '../../app/store';
@@ -7,6 +7,11 @@ import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/modul
 import { useCamera } from '../../viewport/camera';
 import { drawingPointsOf, isSupportTool, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
+
+/** Where the Support tool also snaps: along a beam's axis, between its nodes (the analysis cuts the bar there). */
+const AXIS = { fill: 'none', stroke: '#0b7285', strokeWidth: 1.5, strokeOpacity: 0.55, strokeDasharray: '5 4' } as const;
+/** A column is a point in a plan: nothing to draw along. */
+const isPoint = (b: { points: number[][] }) => b.points.every((p) => Math.hypot(p[0]! - b.points[0]![0]!, p[1]! - b.points[0]![1]!) < 1e-6);
 
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
 
@@ -31,6 +36,10 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
       {show && data.supports.map((s) => {
         const p = project(s.nodeAt ?? s.at);
         return p ? <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} /> : null;
+      })}
+      {tool && (data.bars ?? []).map((b) => {
+        const pts = b.points.map(project);
+        return pts.every(Boolean) ? <polyline key={`axis-${b.id}`} className="support-axis" points={pts.map((p) => `${p!.x.toFixed(1)},${p!.y.toFixed(1)}`).join(' ')} {...AXIS} /> : null;
       })}
       {tool && data.nodes.map((n) => {
         const p = project(n.at);
@@ -57,6 +66,9 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
         const p = toScreen({ x: at[0]!, y: at[1]! });
         return <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
       })}
+      {tool && (data.bars ?? []).filter((b) => here(b.storeyId) && !isPoint(b)).map((b) => (
+        <polyline key={`axis-${b.id}`} className="support-axis" points={b.points.map((q) => { const p = toScreen({ x: q[0]!, y: q[1]! }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
+      ))}
       {tool && data.nodes.filter((n) => here(n.storeyId)).map((n) => {
         const p = toScreen({ x: n.at[0]!, y: n.at[1]! });
         return <circle key={`snap-${n.node}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={4} fill="var(--bg)" stroke="#0b7285" strokeWidth={1.5} />;

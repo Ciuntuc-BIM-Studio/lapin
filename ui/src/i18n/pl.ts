@@ -13626,6 +13626,7 @@ export const PL: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Podstawa słupa wynika z jego połączenia: Utwierdzony lub Przegubowy zmienia tu tylko sprężyny; umieść podporę węzłową, by utwierdzić przegubową podstawę.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Umieszczona podpora przejmuje sześć stopni swobody węzła w osiach globalnych; pochodne sprężyny gruntu (Winkler, pale) pozostają pod nią. Poglądowo: wartości podaje inżynier.",
   "Pick an analysis node to place the support on.": "Wybierz węzeł analizy, na którym umieścić podporę.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Wybierz węzeł analizy lub punkt na belce, na którym umieścić podporę.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Podpora, która by ciągnęła, podnosi się z węzła, swobodna tam: każde zestawienie jest liczone ponownie bez niej",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Ustawienie zapisuje sześć sprężyn: Utwierdzony czyści zastąpienia, Przegubowy uwalnia obroty, Rolka Z trzyma tylko UZ",
 

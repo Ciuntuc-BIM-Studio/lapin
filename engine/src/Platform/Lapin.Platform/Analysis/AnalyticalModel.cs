@@ -104,6 +104,8 @@ public sealed class AnalyticalModel
         public readonly string?[] EndOn = new string?[2];
         /// <summary>Points of the bar's own axis joined to a node off it (an eccentric crossing).</summary>
         public readonly List<(Vec3 At, Vec3 Node, string On)> Attach = [];
+        /// <summary>Points of the bar's own axis where a placed support stands between its nodes: the bar is cut there.</summary>
+        public readonly List<Vec3> Splits = [];
         /// <summary>A known connection fixes it: its joins come from the connections only.</summary>
         public bool Linked;
         public bool Vertical => Pts.Count == 2 && (Pts[1].Xy - Pts[0].Xy).Length < 1e-6 && Math.Abs(Pts[1].Z - Pts[0].Z) > 1e-6;
@@ -831,12 +833,22 @@ public sealed class AnalyticalModel
 
     void Assemble(List<Bar> bars, List<Plate> plates, IReadOnlyList<AnalyticalSupport> supports, IModelView m, AnalyticalOptions options)
     {
-        // Every bar's points (an eccentric end's node instead of its own), every eccentric crossing's node.
+        // A placed support anchored on a bar's axis between its nodes cuts the bar there, as SAP2000, ETABS, Robot and RFEM do: the
+        // bar stays one element (its pieces share its id), so its diagrams, extremes and checks read it whole.
+        foreach (var support in PlacedIn(m, options))
+            foreach (var b in bars)
+            {
+                if (support.HostId != null && b.Src.SourceId != support.HostId) continue;
+                if (AxisPoint(support.At, b.Pts, b.Length) is { } c) b.Splits.Add(c);
+            }
+
+        // Every bar's points (an eccentric end's node instead of its own), every eccentric crossing's node, every cut.
         foreach (var b in bars)
         {
             for (var i = 0; i < b.Pts.Count; i++)
                 Node(i == 0 && b.EndNode[0] is { } e0 ? e0 : i == b.Pts.Count - 1 && b.EndNode[1] is { } e1 ? e1 : b.Pts[i]);
             foreach (var at in b.Attach) Node(at.Node);
+            foreach (var at in b.Splits) Node(at);
         }
 
         // The lines shells are split along: bars' axes, walls' feet and tops, slabs' edges.
@@ -957,6 +969,12 @@ public sealed class AnalyticalModel
                 var ab = q - p;
                 var l2 = Vec3.Dot(ab, ab);
                 var stops = On(p, q).Select(n => (T: Vec3.Dot(n.At - p, ab), N: n, Off: b.Shift, On: (string?)null)).ToList();
+                foreach (var at in b.Splits)
+                {
+                    var t = l2 > 0 ? Vec3.Dot(at - p, ab) / l2 : 0;
+                    if (t <= 1e-9 || t >= 1 - 1e-9 || (p + ab * t - at).Length > Tolerance) continue;
+                    stops.Add((t * l2, Node(at), b.Shift, null));
+                }
                 foreach (var (at, node, on) in b.Attach)
                 {
                     var a = at - b.Shift;
@@ -1132,6 +1150,39 @@ public sealed class AnalyticalModel
         n.RestraintSource = spec.Source;
     }
 
+    /// <summary>The placed supports the options take, in id order.</summary>
+    static List<PlacedSupport> PlacedIn(IModelView m, AnalyticalOptions options) =>
+        options.Takes(AnalyticalKinds.Supports)
+            ? PlacedSupport.All(m).Where(p => options.Keeps(p.Id)).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()
+            : [];
+
+    /// <summary>
+    /// The point of a bar's axis a support's anchor lies on, when the anchor is within <see cref="Tolerance"/> of it and further
+    /// than that from both ends of the bar (an end is a node already); null otherwise.
+    /// </summary>
+    static Vec3? AxisPoint(Vec3 anchor, IReadOnlyList<Vec3> axis, double length)
+    {
+        var (c, d, along) = Closest(anchor, axis);
+        return d <= Tolerance + 1e-9 && along > Tolerance && along < length - Tolerance ? c : null;
+    }
+
+    /// <summary>
+    /// The elements whose bars pass through a point between their nodes, each with the point of its axis nearest it: where a
+    /// placed support may stand though no node is there, the bar being cut at it. <paramref name="host"/> limits it to one element.
+    /// The points are in the model's own coordinates (a beam in a slab's mid-plane is at the slab's height).
+    /// </summary>
+    public List<(string SourceId, string Name, Vec3 At)> BarsAt(Vec3 p, string? host = null)
+    {
+        var found = new List<(string, string, Vec3, double)>();
+        foreach (var bar in _barOf.Values.Distinct().Where(b => host == null || b.Src.SourceId == host))
+            if (AxisPoint(p, bar.Pts, bar.Length) is { } c) found.Add((bar.Src.SourceId, bar.Src.Name, c, (c - p).Length));
+        return [.. found.GroupBy(x => x.Item1).Select(g => g.MinBy(x => x.Item4)).Select(x => (x.Item1, x.Item2, x.Item3))];
+    }
+
+    /// <summary>The bars' axes in the model's coordinates (a polyline each: two points, or the chords of a curved one), with the element, its name and its storey: what a support's pick snaps to between nodes.</summary>
+    public IEnumerable<(string SourceId, string Name, string? StoreyId, IReadOnlyList<Vec3> Axis)> Axes() =>
+        _barOf.Values.Distinct().Select(b => (b.Src.SourceId, b.Src.Name, b.Src.StoreyId, (IReadOnlyList<Vec3>)b.Pts));
+
     /// <summary>
     /// The placed node supports: resolved to a retained node within <see cref="Tolerance"/> of the anchor. A support whose host
     /// is still in scope resolves only to a node of that host, so an export that leaves the host out cannot move its restraint
@@ -1148,9 +1199,7 @@ public sealed class AnalyticalModel
         bool HostOutside(string host) => !options.Keeps(host)
             || (m.Get(host) is { } hostEntity && !options.On(Spatial.StoreyOf(m, hostEntity.Id)?.Id))
             || LeftOut.Any(l => l.SourceId == host && (l.Reason == "left out of the export" || l.Reason.EndsWith(" not chosen")));
-        var placed = options.Takes(AnalyticalKinds.Supports)
-            ? PlacedSupport.All(m).Where(p => options.Keeps(p.Id)).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()
-            : [];
+        var placed = PlacedIn(m, options);
         var used = new HashSet<ANode>();
         foreach (var f in Frames) { used.Add(f.I); used.Add(f.J); }
         foreach (var s in Shells) used.UnionWith(s.Nodes);

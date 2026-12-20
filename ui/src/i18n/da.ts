@@ -13621,6 +13621,7 @@ export const DA: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En søjlefod følger sin samling: Fast eller Leddet ændrer her kun dens fjedre; placer en knudeunderstøtning for at fastholde en leddet fod.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "En placeret understøtning ejer knudens seks frihedsgrader i globale akser; afledte jordfjedre (Winkler, pæle) bliver under den. Vejledende: ingeniørens egne.",
   "Pick an analysis node to place the support on.": "Vælg en analyseuden at placere understøtningen på.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Vælg en analyseknude eller et punkt på en bjælke at placere understøtningen på.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "En understøtning, der ville trække, løfter fra knuden, fri der: hver kombination løses igen uden den",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En forudindstilling skriver de seks fjedre: Fast sletter overskrivningerne, Leddet frigør drejningerne, Rulle Z holder kun UZ",
 

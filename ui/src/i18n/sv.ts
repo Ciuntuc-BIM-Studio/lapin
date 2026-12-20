@@ -19803,6 +19803,7 @@ export const SV: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En pelarfot följer sin anslutning: Fast eller Ledad ändrar här bara dess fjädrar; placera ett knutstöd för att låsa en ledad fot.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ett placerat stöd äger knutens sex frihetsgrader i globala axlar; härledda markfjädrar (Winkler, pålar) finns kvar under det. Vägledande: ingenjörens egna.",
   "Pick an analysis node to place the support on.": "Välj en analysknut att placera stödet på.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Välj en analysknut eller en punkt på en balk att placera stödet på.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ett stöd som skulle dra lyfts från knuten, fritt där: varje kombination löses igen utan det",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En förinställning skriver de sex fjädrarna: Fast rensar ersättningarna, Ledad frigör rotationerna, Rulle Z håller bara UZ",
 

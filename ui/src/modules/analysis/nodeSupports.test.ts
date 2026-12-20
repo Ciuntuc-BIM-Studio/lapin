@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, supportToolId, withDofState,
-  type SupportNodeDto,
+  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, supportTarget, supportToolId, withDofState,
+  type SupportBarDto, type SupportNodeDto, type SupportsDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
 
@@ -167,6 +167,61 @@ describe('picking an analysis node', () => {
     expect(freshSupports(null, before, before)).toBeNull();
   });
 
+});
+
+describe('picking a point along a beam (a support may stand anywhere on it)', () => {
+  // A 24 m beam at 3 m on storey s, a column under its left end; the nodes are the beam's ends and the column's foot.
+  const nodes: SupportNodeDto[] = [
+    { node: 'N1', at: [0, 0, 0], storeyId: 's', placed: null },
+    { node: 'N2', at: [0, 0, 3], storeyId: 's', placed: null },
+    { node: 'N3', at: [24, 0, 3], storeyId: 's', placed: null },
+  ];
+  const bars: SupportBarDto[] = [
+    { id: 'beam', name: 'B1', storeyId: 's', points: [[0, 0, 3], [24, 0, 3]] },
+    { id: 'column', name: 'C1', storeyId: 's', points: [[0, 0, 0], [0, 0, 3]] },
+  ];
+  const data: SupportsDto = { supports: [], derived: [], nodes, bars };
+
+  it('puts a plan pick beside the beam on the point of its axis under the pick, at the beam\'s height', () => {
+    expect(supportTarget(data, { points: [{ x: 6.1, y: 0.2 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [6.1, 0, 3] });
+    expect(nearestBarPoint(bars, { points: [{ x: 18, y: -0.4 }] }, 's')).toEqual({ host: 'beam', at: [18, 0, 3] });
+  });
+
+  it('takes the node when the pick, or the point it falls on, is within 15 cm of one', () => {
+    expect(supportTarget(data, { points: [{ x: 23.9, y: 0.05 }] }, 's')).toEqual({ kind: 'node', node: 'N3' });
+    // 31 cm from the node but its point on the beam is 10 cm from it: the node.
+    expect(supportTarget(data, { points: [{ x: 23.9, y: 0.3 }] }, 's')).toEqual({ kind: 'node', node: 'N3' });
+    // 30 cm along the beam from its end: a point of the beam, not the node.
+    expect(supportTarget(data, { points: [{ x: 23.7, y: 0 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [23.7, 0, 3] });
+  });
+
+  it('puts a pick within 15 cm of a beam\'s end on the end, though its node belongs to another storey than the displayed one', () => {
+    // The beam under the first floor's slab has first-floor nodes: the ground plan lists none of them, the end is still the beam's.
+    const upper: SupportsDto = { ...data, nodes: nodes.map((n) => ({ ...n, storeyId: 'u' })) };
+    expect(supportTarget(upper, { points: [{ x: 23.9, y: 0.05 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [24, 0, 3] });
+    expect(supportTarget(upper, { points: [{ x: 23.7, y: 0.05 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [23.7, 0, 3] });
+  });
+
+  it('finds nothing farther than the reach from a bar or a node', () => {
+    expect(supportTarget(data, { points: [{ x: 12, y: 0.6 }] }, 's')).toBeNull();
+    expect(supportTarget({ ...data, bars: undefined }, { points: [{ x: 12, y: 0.1 }] }, 's')).toBeNull();
+  });
+
+  it('shows a plan the displayed storey\'s beams only, and never a column (its axis is a point there)', () => {
+    expect(supportTarget(data, { points: [{ x: 6, y: 0 }] }, 'other')).toBeNull();
+    expect(nearestBarPoint(bars.slice(1), { points: [{ x: 0, y: 0.2 }] }, 's')).toBeNull();
+    // The column's top is the beam's end node, which is where a plan pick beside it lands.
+    expect(supportTarget(data, { points: [{ x: 0.05, y: 0.2 }] }, 's')).toEqual({ kind: 'node', node: 'N2' });
+  });
+
+  it('in 3D takes the bar at the height clicked, a column between its ends too, and in a section the frame\'s own coordinates', () => {
+    expect(supportTarget(data, { points: [{ x: 0, y: 0 }], heights: [1.5] }, 's')).toEqual({ kind: 'bar', host: 'column', at: [0, 0, 1.5] });
+    expect(supportTarget(data, { points: [{ x: 6, y: 0 }], heights: [3.1] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [6, 0, 3] });
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1] };
+    expect(supportTarget(data, { points: [{ x: 6, y: 3.1 }], frame }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [6, 0, 3] });
+    // Behind the section's visible depth the bar is not shown, so it is not picked.
+    expect(supportTarget(data, { points: [{ x: 6, y: 3 }], frame: { ...frame, dir: [0, 1, 0], clip: { from: 1, to: 2 } } }, 's')).toBeNull();
+  });
 });
 
 describe('the existing physical support editor shares the presets', () => {

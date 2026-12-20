@@ -10,8 +10,8 @@ import { StabilitySection } from './StabilitySection';
 import { ShellMaxima, ShellOptions } from './ShellOptions';
 import { hideDiagrams, runAnalysis, setPick, showDiagrams, useResults } from './useResults';
 import {
-  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, spanRatio,
-  type Extreme, type ResultsDto, type RunDto,
+  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, placeOnElement, spanRatio,
+  type Extreme, type FrameResultDto, type ResultsDto, type RunDto,
 } from './results';
 
 /** Selects the elements a mechanism involves, and closes the dialog so they can be seen. */
@@ -123,7 +123,8 @@ function Mechanism({ run }: { run: RunDto }) {
   );
 }
 
-const at = (e: Extreme | undefined, byId: Map<string, string>) => (e ? `${byId.get(e.frame) ?? e.frame} · ${formatValue(e.x)} m` : '–');
+// A place on a piece is told along its element (a beam cut by its supports reads as one beam, from its first end).
+const at = (e: Extreme | undefined, byId: Map<string, string>, frames: FrameResultDto[]) => (e ? `${byId.get(e.frame) ?? e.frame} · ${formatValue(placeOnElement(frames, e.frame, e.x))} m` : '–');
 
 function Maxima({ results }: { results: ResultsDto }) {
   const byId = new Map(results.frames.map((f) => [f.id, f.name]));
@@ -138,10 +139,10 @@ function Maxima({ results }: { results: ResultsDto }) {
         {FORCE_QUANTITIES.map((q) => {
           const m = mx[q];
           if (!m) return null;
-          return <tr key={q}><td>{q} <span className="muted small" data-no-i18n>{q === 'N' || q[0] === 'V' ? 'kN' : 'kN·m'}</span></td><td data-no-i18n>{formatValue(m.max.value)}</td><td data-no-i18n>{at(m.max, byId)}</td><td data-no-i18n>{formatValue(m.min.value)}</td><td data-no-i18n>{at(m.min, byId)}</td></tr>;
+          return <tr key={q}><td>{q} <span className="muted small" data-no-i18n>{q === 'N' || q[0] === 'V' ? 'kN' : 'kN·m'}</span></td><td data-no-i18n>{formatValue(m.max.value)}</td><td data-no-i18n>{at(m.max, byId, results.frames)}</td><td data-no-i18n>{formatValue(m.min.value)}</td><td data-no-i18n>{at(m.min, byId, results.frames)}</td></tr>;
         })}
         {disp && <tr><td>Largest displacement</td><td data-no-i18n>{formatMm(disp.value)}</td><td colSpan={3} className="muted small" data-no-i18n>{disp.node}</td></tr>}
-        {defl && <tr><td>Largest deflection</td><td data-no-i18n>{formatMm(defl.value)}</td><td colSpan={3} data-no-i18n>{at(defl, byId)}{spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value)) ? ` · ${spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value))}` : ''}</td></tr>}
+        {defl && <tr><td>Largest deflection</td><td data-no-i18n>{formatMm(defl.value)}</td><td colSpan={3} data-no-i18n>{at(defl, byId, results.frames)}{spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value)) ? ` · ${spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value))}` : ''}</td></tr>}
       </tbody>
     </table>
   );

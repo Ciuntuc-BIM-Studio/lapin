@@ -19903,6 +19903,7 @@ export const HE: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "בסיס עמוד הולך לפי החיבור שלו: קבוע או מפרק כאן משנה רק את הקפצים; הנח תמיכת צומת כדי לקבע בסיס מפרק.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "תמיכה מונחת מחזיקה בשש דרגות החופש של הצומת בצירים הגלובליים; קפצי הקרקע הנגזרים (Winkler, כלונסאות) נשארים מתחתיה. אינדיקטיבי: הערכים של המהנדס.",
   "Pick an analysis node to place the support on.": "בחר צומת ניתוח להנחת התמיכה.",
+  "Pick an analysis node or a point on a beam to place the support on.": "בחר צומת ניתוח או נקודה על קורה להנחת התמיכה.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "תמיכה שהייתה נמשכת מתרוממת מהצומת, חופשית שם: כל קומבינציה נפתרת מחדש בלעדיה",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "הגדרה מראש כותבת את ששת הקפצים: קבוע מנקה את ההחלפות, מפרק משחרר את הסיבובים, גלגלת Z נעילה רק UZ",
 

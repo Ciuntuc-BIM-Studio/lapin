@@ -27,12 +27,19 @@ export interface MaximaDto {
 export interface ReactionDto { node: string; at: number[]; f?: number[]; min?: number[]; max?: number[] }
 export interface FrameResultDto {
   id: string; sourceId: string; name: string; length: number;
+  /** Which piece of its element this bar is, how many it has, and how far along the element its first end is (m): an element cut by a support or a column on its span reads whole. */
+  piece?: number; pieces?: number; offset?: number;
   extremes: Record<string, { max: number; xMax: number; min: number; xMin: number }>;
   deflection?: { max: number; x: number };
 }
+/** An element's results whole, however many pieces it has: its extremes with their places along the element from its first end. */
+export interface MemberResultDto {
+  sourceId: string; name: string; length: number; pieces: number; frames: string[];
+  extremes: Record<string, { max: number; xMax: number; min: number; xMin: number }>;
+}
 export interface ResultsDto {
   kind: string; key: string; name: string; units?: Record<string, string>;
-  reactions: ReactionDto[]; frames: FrameResultDto[]; maxima: MaximaDto;
+  reactions: ReactionDto[]; frames: FrameResultDto[]; members?: MemberResultDto[]; maxima: MaximaDto;
   shells?: ShellResultDto[];
 }
 export interface PolylineDto { frame: string; sourceId: string; base: number[][]; points: number[][]; values: number[]; bound?: 'min' | 'max'; combination?: string }
@@ -223,4 +230,9 @@ export function orderNotes(notes: readonly string[]): { notes: { text: string; w
   const warn = unique.filter((n) => WARNING.test(n));
   const rest = unique.filter((n) => !WARNING.test(n));
   return { notes: [...warn.map((text) => ({ text, warning: true })), ...rest.map((text) => ({ text, warning: false }))], warnings: warn.length };
+}
+
+/** Where an extreme lies along its element: the piece's own place (m) and how far along the element the piece starts. */
+export function placeOnElement(frames: readonly FrameResultDto[], frame: string, x: number): number {
+  return x + (frames.find((f) => f.id === frame)?.offset ?? 0);
 }

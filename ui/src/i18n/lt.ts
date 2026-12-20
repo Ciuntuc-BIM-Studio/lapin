@@ -19771,6 +19771,7 @@ export const LT: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Kolona prie pagrindo seka jos sujungimą: Įtvirtinta ar Šarnyrinė čia keičia tik jos spyruokles; įdėkite mazgo atramą, kad užfiksuotumėte šarnyrinį pagrindą.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Įdėta atrama valdo šešis mazgo laisvės laipsnius pasaulinėse ašyse; išvestinės grunto spyruoklės (Winkler, poliai) lieka po ja. Orientacinis: nurodo inžinierius.",
   "Pick an analysis node to place the support on.": "Pasirinkite analizės mazgą atramai įdėti.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Pasirinkite analizės mazgą arba sijos tašką atramai įdėti.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Atrama, kuri temptų, pakyla nuo mazgo, ten laisva: kiekvienas derinys sprendžiamas iš naujo be jos",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Numatytasis įrašo šešias spyruokles: Įtvirtinta išvalo pakeitimus, Šarnyrinė atleidžia posūkius, Ritinėlis Z laiko tik UZ",
 

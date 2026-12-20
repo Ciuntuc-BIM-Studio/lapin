@@ -19,7 +19,7 @@ public class NodeSupportTests
 {
     const string Concrete = AnalysisRunTests.Concrete;
 
-    static (Fixture F, string Ground, string Beam, string BeamType) SingleBeam(double length = 6.0)
+    internal static (Fixture F, string Ground, string Beam, string BeamType) SingleBeam(double length = 6.0)
     {
         var f = LoadCaseTests.F();
         f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
@@ -37,11 +37,11 @@ public class NodeSupportTests
         return (f, f.Storey, beam, beamType);
     }
 
-    static JsonObject Supports(Fixture f) => f.Session.Query("analysis.supports", [])!.AsObject();
-    static JsonObject Run(Fixture f) => f.Session.Query("analysis.run", [])!.AsObject();
-    static JsonObject Results(Fixture f, JsonObject a) => f.Session.Query("analysis.results", a)!.AsObject();
+    internal static JsonObject Supports(Fixture f) => f.Session.Query("analysis.supports", [])!.AsObject();
+    internal static JsonObject Run(Fixture f) => f.Session.Query("analysis.run", [])!.AsObject();
+    internal static JsonObject Results(Fixture f, JsonObject a) => f.Session.Query("analysis.results", a)!.AsObject();
 
-    static JsonObject NodeOf(Fixture f, double x, double y, double? z = null)
+    internal static JsonObject NodeOf(Fixture f, double x, double y, double? z = null)
     {
         var nodes = Supports(f)["nodes"]!.AsArray().Select(n => n!.AsObject()).ToList();
         return nodes.Where(n => Math.Abs((double)n["at"]![0]! - x) < 1e-4 && Math.Abs((double)n["at"]![1]! - y) < 1e-4)

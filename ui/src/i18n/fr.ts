@@ -13588,6 +13588,7 @@ export const FR: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base d'un poteau suit son assemblage : Encastré ou Articulé ici ne change que ses ressorts ; placez un appui de nœud pour fixer une base articulée.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un appui placé possède les six degrés de liberté du nœud dans les axes globaux ; les ressorts de sol dérivés (Winkler, pieux) restent dessous. Indicatif : à donner par l'ingénieur.",
   "Pick an analysis node to place the support on.": "Choisissez un nœud d'analyse pour y placer l'appui.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Choisissez un nœud d'analyse ou un point d'une poutre pour y placer l'appui.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un appui qui tirerait se lève du nœud, libre là : chaque combinaison est résolue de nouveau sans lui",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Un préréglage écrit les six ressorts : Encastré efface les remplacements, Articulé libère les rotations, Rouleau Z ne bloque que UZ",
 

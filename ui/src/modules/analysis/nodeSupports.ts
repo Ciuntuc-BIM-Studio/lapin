@@ -84,7 +84,9 @@ export interface DerivedSupportDto {
   node: string; at: number[]; storeyId: string | null; kind: string; source: string | null; name: string; hostId: string | null;
 }
 export interface SupportNodeDto { node: string; at: number[]; storeyId: string | null; placed: string | null }
-export interface SupportsDto { supports: PlacedSupportDto[]; derived: DerivedSupportDto[]; nodes: SupportNodeDto[] }
+/** A bar's axis (its element's id, a polyline of points in metres): where a support may stand between nodes. Asked for with `analysis.supports {bars: true}`. */
+export interface SupportBarDto { id: string; name: string; storeyId: string | null; points: number[][] }
+export interface SupportsDto { supports: PlacedSupportDto[]; derived: DerivedSupportDto[]; nodes: SupportNodeDto[]; bars?: SupportBarDto[] }
 
 /**
  * The placed support's state read straight from its entity's props, before analysis.supports answers: the entity is an
@@ -121,7 +123,7 @@ export function refreshSupports(at?: unknown): Promise<void> {
   const s = useSupportsCache.getState();
   if (s.at === nodes && s.data) return Promise.resolve();
   if (inflight?.at === nodes) return inflight.promise;
-  const run = query<SupportsDto>('analysis.supports').then((data) => {
+  const run = query<SupportsDto>('analysis.supports', { bars: true }).then((data) => {
     if (useSession.getState().nodes === nodes) useSupportsCache.setState({ data, at: nodes });
   }).catch(() => { /* a failed query leaves the last answer; the next model change asks again */ }).finally(() => {
     if (inflight?.at === nodes) inflight = null;
@@ -238,3 +240,74 @@ export function nearestSupportNode(nodes: readonly SupportNodeDto[], input: Pick
 
 /** Screen position of a support glyph: a resolved node when there is one, else its anchor. */
 export const supportAt = (s: Pick<PlacedSupportDto, 'at' | 'nodeAt'>): number[] => s.nodeAt ?? s.at;
+
+/** How close (m) a pick must be to an analysis node for the support to take that node rather than the beam's point under the pick. */
+export const NODE_SNAP = 0.15;
+
+/** Where a pick puts a support: on an analysis node, or on a bar's axis between its nodes (the analysis cuts the bar there). */
+export type SupportTarget = { kind: 'node'; node: string } | { kind: 'bar'; host: string; at: number[] };
+
+/** Where a point is in the picking view: a plan's (x, y), a section's or elevation's (x, y) on its frame, or 3D's (x, y, z); null when the view does not show it. */
+function viewOf(input: Pick<ToolInput, 'heights' | 'frame'>, at: readonly number[]): number[] | null {
+  if (input.frame) {
+    if (!inFrameDepth(at, input.frame)) return null;
+    const o = input.frame.origin, r = input.frame.right, u = input.frame.up;
+    const d3 = [at[0]! - o[0]!, at[1]! - o[1]!, at[2]! - o[2]!];
+    const px = d3[0]! * r[0]! + d3[1]! * r[1]! + d3[2]! * r[2]!;
+    if ((input.frame.x0 != null && px < input.frame.x0 - 1e-6) || (input.frame.x1 != null && px > input.frame.x1 + 1e-6)) return null;
+    return [px, d3[0]! * u[0]! + d3[1]! * u[1]! + d3[2]! * u[2]!];
+  }
+  return input.heights?.[0] != null ? [at[0]!, at[1]!, at[2]!] : [at[0]!, at[1]!];
+}
+
+/**
+ * The bar axis nearest a picked point and the point of it under the pick, in the way the pick reads it (a plan's x and y, a section's
+ * frame, 3D's x, y and height), within `reach` metres. A plan sees the displayed storey's bars only, and no column (its axis is a point
+ * there). The point lies on the axis itself (or on its end, within the node snap of it), so it is the support's anchor.
+ */
+export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined, reach = 0.5): { host: string; at: number[] } | null {
+  const p = input.points[0];
+  if (!p) return null;
+  const plan = !input.frame && input.heights == null;
+  const target = input.heights?.[0] != null ? [p.x, p.y, input.heights[0]] : [p.x, p.y];
+  let best: { host: string; at: number[]; d: number; ends: number[][] } | null = null;
+  for (const bar of bars) {
+    if (plan && !visibleOnStorey(bar.storeyId, storeyId)) continue;
+    for (let i = 0; i + 1 < bar.points.length; i++) {
+      const a = bar.points[i]!, b = bar.points[i + 1]!;
+      const va = viewOf(input, a), vb = viewOf(input, b);
+      if (!va || !vb) continue;
+      const ab = vb.map((v, k) => v - va[k]!);
+      const l2 = ab.reduce((sum, v) => sum + v * v, 0);
+      if (l2 < 1e-12) continue;
+      const t = Math.min(1, Math.max(0, ab.reduce((sum, v, k) => sum + v * (target[k]! - va[k]!), 0) / l2));
+      const d = Math.hypot(...ab.map((v, k) => va[k]! + v * t - target[k]!));
+      if (d > reach || (best && d >= best.d - 1e-9)) continue;
+      best = { host: bar.id, at: a.map((v, k) => v + (b[k]! - v) * t), d, ends: [bar.points[0]!, bar.points[bar.points.length - 1]!] };
+    }
+  }
+  if (!best) return null;
+  // Near an end of the bar the support goes on the end itself (the engine finds its node there): a plan lists only its own storey's nodes,
+  // and the nodes of a beam under a slab belong to the storey above.
+  const end = best.ends.find((e) => Math.hypot(...e.map((v, k) => v - best!.at[k]!)) <= NODE_SNAP);
+  return { host: best.host, at: end ? [...end] : best.at };
+}
+
+/**
+ * What a pick of the Support tool places a support on: an analysis node within `NODE_SNAP` of it; else the point of a beam's axis under it
+ * (a node within the snap of that point wins: the support stands there); else the nearest node within reach. A beam is cut at its supports,
+ * so a support may stand anywhere along it.
+ */
+export function supportTarget(data: SupportsDto, input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined, reach = 0.5): SupportTarget | null {
+  const nodes = pickCandidates(data.nodes, input, storeyId);
+  const snapped = nearestSupportNode(nodes, input, NODE_SNAP);
+  if (snapped) return { kind: 'node', node: snapped.node };
+  const bar = nearestBarPoint(data.bars ?? [], input, storeyId, reach);
+  if (bar) {
+    const dist = (n: SupportNodeDto) => Math.hypot(n.at[0]! - bar.at[0]!, n.at[1]! - bar.at[1]!, n.at[2]! - bar.at[2]!);
+    const near = nodes.filter((n) => dist(n) <= NODE_SNAP).sort((a, b) => dist(a) - dist(b))[0];
+    return near ? { kind: 'node', node: near.node } : { kind: 'bar', host: bar.host, at: bar.at };
+  }
+  const node = nearestSupportNode(nodes, input, reach);
+  return node ? { kind: 'node', node: node.node } : null;
+}

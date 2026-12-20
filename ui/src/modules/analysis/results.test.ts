@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   balanceText, defaultPick, footOnBase, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
-  reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
-  type RunDto,
+  placeOnElement, reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
+  type FrameResultDto, type RunDto,
 } from './results';
 
 const run = (combos: { key: string; kind: string; name: string }[] = [], loaded = true): RunDto => ({
@@ -137,5 +137,22 @@ describe('placeLabels', () => {
   });
   it('places a reaction (infinite weight) before any value', () => {
     expect(placeLabels([{ x: 0, y: 20, text: '999', weight: 999 }, { x: 2, y: 22, text: 'Fz 10', weight: Infinity }])).toEqual([1]);
+  });
+});
+
+describe('a place on a beam cut by its supports', () => {
+  // The 24 m beam with supports at 6 and 18 m: three pieces end to end, each piece's places counted from its own first end.
+  const piece = (id: string, offset: number, length: number): FrameResultDto => ({ id, sourceId: 'B', name: 'B1', length, offset, extremes: {} });
+  const frames = [piece('B#1', 0, 6), piece('B#2', 6, 12), piece('B#3', 18, 6)];
+
+  it('is told along the whole beam from its first end', () => {
+    expect(placeOnElement(frames, 'B#1', 0)).toBe(0);
+    expect(placeOnElement(frames, 'B#2', 6)).toBe(12);
+    expect(placeOnElement(frames, 'B#3', 6)).toBe(24);
+  });
+
+  it('is the piece\'s own place for a bar that is not cut or not in the results', () => {
+    expect(placeOnElement([{ id: 'X', sourceId: 'X', name: 'X', length: 3, extremes: {} }], 'X', 1.5)).toBe(1.5);
+    expect(placeOnElement(frames, 'other', 2)).toBe(2);
   });
 });

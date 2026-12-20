@@ -565,7 +565,11 @@ public sealed partial class AnalysisRun
         foreach (var k in els)
         {
             var e = ms[k];
-            var fo = new JsonObject { ["id"] = e.Id, ["sourceId"] = e.SourceId, ["name"] = e.Name, ["length"] = R(e.L) };
+            var fo = new JsonObject
+            {
+                ["id"] = e.Id, ["sourceId"] = e.SourceId, ["name"] = e.Name, ["length"] = R(e.L),
+                ["piece"] = Problem.Frames[k].Piece, ["pieces"] = Problem.Frames[k].Pieces, ["offset"] = R(PieceOffsets()[k]),
+            };
             var stations = states.Select(s => MemberAlong(k, s)).ToList();
             var arr = new JsonArray();
             for (var i = 0; i < Stations.Count; i++)
@@ -607,6 +611,7 @@ public sealed partial class AnalysisRun
             frames.Add((JsonNode)fo);
         }
         o["frames"] = frames;
+        o["members"] = MembersOf(frames);
         var mx = new JsonObject();
         if (maxDisp is { } md) mx["displacement"] = new JsonObject { ["node"] = md.Node, ["value"] = R(md.Value, 9) };
         if (maxDefl is { } mdf) mx["deflection"] = new JsonObject { ["frame"] = mdf.Frame, ["x"] = R(mdf.X), ["value"] = R(mdf.Value, 9) };
@@ -625,6 +630,55 @@ public sealed partial class AnalysisRun
         }
         o["maxima"] = mx;
         return o;
+    }
+
+    double[]? _pieceOffsets;
+
+    /// <summary>
+    /// How far along its element each member's i end is: an element cut into pieces (by a column or a support on its span, a
+    /// crossing) has them end to end in the order of their numbers, so a place on one is a place on the element.
+    /// </summary>
+    double[] PieceOffsets()
+    {
+        if (_pieceOffsets != null) return _pieceOffsets;
+        var offsets = new double[Problem.Members.Count];
+        foreach (var g in Enumerable.Range(0, offsets.Length).GroupBy(k => Problem.Frames[k].Source.SourceId))
+        {
+            var run = 0.0;
+            foreach (var k in g.OrderBy(k => Problem.Frames[k].Piece)) { offsets[k] = run; run += Problem.Members[k].L; }
+        }
+        return _pieceOffsets = offsets;
+    }
+
+    /// <summary>
+    /// The elements of the bars in <paramref name="frames"/> (this result's), each whole whatever its pieces: its length, the number
+    /// of pieces, and the extremes of every quantity with their places measured along the element from its first end.
+    /// </summary>
+    JsonArray MembersOf(JsonArray frames)
+    {
+        var members = new JsonArray();
+        foreach (var g in frames.Select(f => f!.AsObject()).GroupBy(f => (string?)f["sourceId"]))
+        {
+            var pieces = g.OrderBy(f => (int)f["piece"]!).ToList();
+            var mo = new JsonObject
+            {
+                ["sourceId"] = g.Key, ["name"] = (string?)pieces[0]["name"], ["length"] = R(pieces.Sum(f => (double)f["length"]!)), ["pieces"] = pieces.Count,
+                ["frames"] = new JsonArray(pieces.Select(f => (JsonNode)(string)f["id"]!).ToArray()),
+            };
+            var ext = new JsonObject();
+            foreach (var q in Section.Names)
+            {
+                var (hi, lo) = (pieces.MaxBy(f => (double)f["extremes"]![q]!["max"]!)!, pieces.MinBy(f => (double)f["extremes"]![q]!["min"]!)!);
+                ext[q] = new JsonObject
+                {
+                    ["max"] = hi["extremes"]![q]!["max"]!.DeepClone(), ["xMax"] = R((double)hi["offset"]! + (double)hi["extremes"]![q]!["xMax"]!),
+                    ["min"] = lo["extremes"]![q]!["min"]!.DeepClone(), ["xMin"] = R((double)lo["offset"]! + (double)lo["extremes"]![q]!["xMin"]!),
+                };
+            }
+            mo["extremes"] = ext;
+            members.Add((JsonNode)mo);
+        }
+        return members;
     }
 
     // ------------------------------------------------------------ analysis.diagram
