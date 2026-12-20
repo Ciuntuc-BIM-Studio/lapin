@@ -290,6 +290,17 @@ function visibleSpan(input: Pick<ToolInput, 'frame'>, a: readonly number[], b: r
 
 const lerp = (a: readonly number[], b: readonly number[], t: number): number[] => a.map((v, k) => v + (b[k]! - v) * t);
 
+/** How far (m) from a beam's axis a node still belongs to the beam: the engine's own tolerance for a support on an axis. */
+const AXIS_TOLERANCE = 0.01;
+
+/** The distance (m) of a point to the segment a to b, in 3D. */
+function distanceToSegment(p: readonly number[], a: readonly number[], b: readonly number[]): number {
+  const ab = b.map((v, k) => v - a[k]!);
+  const l2 = ab.reduce((sum, v) => sum + v * v, 0);
+  const t = l2 < 1e-12 ? 0 : Math.min(1, Math.max(0, ab.reduce((sum, v, k) => sum + v * (p[k]! - a[k]!), 0) / l2));
+  return Math.hypot(...ab.map((v, k) => a[k]! + v * t - p[k]!));
+}
+
 /**
  * The bar axis nearest a picked point and the point of it under the pick, in the way the pick reads it (a plan's x and y, a section's
  * frame, 3D's x, y and height), within `reach` metres. A plan sees the displayed storey's bars only, and no column (its axis is a point
@@ -327,6 +338,17 @@ export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<Tool
 }
 
 /**
+ * The arguments of `analysis.placeSupport` for a target: a node by its id and the point where it was read (node ids are ranks, which a
+ * support cut into a beam by another caller shifts, and the engine refuses an id that is no longer there), a point on a beam by that
+ * point and the beam, which the analysis cuts there.
+ */
+export function placeSupportArgs(data: Pick<SupportsDto, 'nodes'>, target: SupportTarget, preset: string): Record<string, unknown> {
+  if (target.kind === 'bar') return { at: target.at, host: target.host, preset };
+  const node = data.nodes.find((n) => n.node === target.node);
+  return node ? { node: target.node, nodeAt: node.at, preset } : { node: target.node, preset };
+}
+
+/**
  * What a pick of the Support tool places a support on: an analysis node within `NODE_SNAP` of it; else the point of a beam's axis under it
  * (a node within the snap of that point wins: the support stands there); else the nearest node within reach. A beam is cut at its supports,
  * so a support may stand anywhere along it.
@@ -338,9 +360,12 @@ export function supportTarget(data: SupportsDto, input: Pick<ToolInput, 'points'
   const bar = nearestBarPoint(data.bars ?? [], input, storeyId, reach);
   if (bar) {
     const dist = (n: SupportNodeDto) => Math.hypot(n.at[0]! - bar.at[0]!, n.at[1]! - bar.at[1]!, n.at[2]! - bar.at[2]!);
-    // A node close to the point on the beam is that point's, whichever storey it belongs to (a beam under a slab has the storey above's
-    // nodes), so a second support never lands a few centimetres from one; a section or elevation counts only the nodes it shows.
-    const near = data.nodes.filter((n) => viewOf(input, n.at) != null && dist(n) <= NODE_SNAP).sort((a, b) => dist(a) - dist(b))[0];
+    // A node close to the point on the beam is that point's. Of the pick's own candidates (the displayed storey's in a plan, the shown ones
+    // in a section) any within the snap counts; of the other storeys' only those on the beam's own axis (a beam under a slab has the
+    // storey above's nodes, and a second support must never land a few centimetres from one), never an unrelated element's node beside it.
+    const axis = (data.bars ?? []).find((b) => b.id === bar.host)?.points ?? [];
+    const onAxis = (n: SupportNodeDto) => axis.some((p, i) => i + 1 < axis.length && distanceToSegment(n.at, p, axis[i + 1]!) <= AXIS_TOLERANCE);
+    const near = data.nodes.filter((n) => dist(n) <= NODE_SNAP && viewOf(input, n.at) != null && (nodes.includes(n) || onAxis(n))).sort((a, b) => dist(a) - dist(b))[0];
     return near ? { kind: 'node', node: near.node } : { kind: 'bar', host: bar.host, at: bar.at };
   }
   const node = nearestSupportNode(nodes, input, reach);

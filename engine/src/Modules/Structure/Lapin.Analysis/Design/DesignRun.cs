@@ -270,30 +270,36 @@ public sealed class DesignRun
                 if (p.Held[node] is { } h) return h[3] && h[4] && h[5] ? End.Fixed : End.Pinned;
                 return at.GetValueOrDefault(node) <= 1 && !shellNodes.Contains(node) ? End.Free : End.Joined;
             }
-            (double K, string How) Factor(int r)
+            // The span a buckling or a lateral torsional length is taken over: the piece, or more where a support placed on the bar holds
+            // nothing across it (strong-axis buckling bends the bar along its local 2 axis, weak-axis buckling and lateral torsional
+            // buckling along its local 3).
+            var (spanY, spanZ) = (Run.SpanAround(k, e.Ey), Run.SpanAround(k, e.Ez));
+            (double K, string How) Factor(int r, (int First, int Last, double Length, double Offset) span)
             {
-                var (a, b) = (EndOf(e.I, e.ReleaseI[r]), EndOf(e.J, e.ReleaseJ[r]));
+                var (a, b) = (EndOf(members[span.First].I, members[span.First].ReleaseI[r]), EndOf(members[span.Last].J, members[span.Last].ReleaseJ[r]));
                 if (a == End.Free || b == End.Free) return (2.0, "a cantilever (one end free): k = 2.0");
                 if (a == End.Fixed && b == End.Fixed) return (0.7, "fixed at both ends: k = 0.7");
                 if (a == End.Fixed || b == End.Fixed) return (0.85, "fixed at one end: k = 0.85");
                 return (1.0, "k = 1.0 (ends joined or pinned)");
             }
-            var (ky, hy) = Factor(5);
-            var (kz, hz) = Factor(4);
+            var (ky, hy) = Factor(5, spanY);
+            var (kz, hz) = Factor(4, spanZ);
             if (DesignSettings.Num(own, "ky") is { } oky) (ky, hy) = (oky, "k given");
             if (DesignSettings.Num(own, "kz") is { } okz) (kz, hz) = (okz, "k given");
-            var lcrY = DesignSettings.Num(own, "lcrY") ?? ky * l;
-            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? kz * l;
+            var lcrY = DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length;
+            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length;
             var cantilever = EndOf(e.I, false) == End.Free || EndOf(e.J, false) == End.Free;
             var restrained = !vertical && slabNodes.Contains(f.I) && slabNodes.Contains(f.J);
-            var llt = DesignSettings.Num(own, "llt") ?? (restrained ? 0 : l);
+            var llt = DesignSettings.Num(own, "llt") ?? (restrained ? 0 : spanZ.Length);
+            if (Math.Abs(spanY.Length - l) > 1e-9 || Math.Abs(spanZ.Length - l) > 1e-9)
+                notes.Add($"Cut at a support that holds nothing across it: the unbraced lengths run over {Checks.F(spanY.Length, "0.##")} m for the strong axis and {Checks.F(spanZ.Length, "0.##")} m for the weak axis and lateral torsional buckling, not this piece's {Checks.F(l, "0.##")} m (give lcrY, lcrZ or llt with analysis.setDesign to say otherwise).");
             var lengths = $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({hy}), weak axis {Checks.F(lcrZ, "0.##")} m ({hz}); a braced frame assumed (a sway frame's k > 1 is the user's to give).";
             var fromAlpha = DesignSettings.FromAlpha(project, own);
             IReadOnlyDictionary<string, SetLengths>? bySet = null;
             if (fromAlpha && kind is "steel" or "timber" or "concrete")
             {
                 if (!_prepared) { Run.PrepareLengths(); _prepared = true; }
-                bySet = AlphaLengths(k, e, l, _whole.GetValueOrDefault(src.SourceId, l), ky, kz, hy, hz, own, sets);
+                bySet = AlphaLengths(k, e, spanY.Length, spanZ.Length, _whole.GetValueOrDefault(src.SourceId, l), ky, kz, hy, hz, own, sets);
                 alphaMembers++;
             }
             if (restrained && DesignSettings.Num(own, "llt") == null) notes.Add("Laterally restrained by the slab it carries: no lateral torsional buckling.");
@@ -426,7 +432,7 @@ public sealed class DesignRun
     /// combination's αcr lengths (its +X variant's for the imperfections' variants; none for the seismic bounds).
     /// </summary>
     /// <param name="whole">The element's whole length (all its pieces between nodes): what an αcr length is compared with.</param>
-    Dictionary<string, SetLengths> AlphaLengths(int k, FrameElement e, double l, double whole, double ky, double kz, string hy, string hz, JsonObject? own, List<ForceSet> sets)
+    Dictionary<string, SetLengths> AlphaLengths(int k, FrameElement e, double lY, double lZ, double whole, double ky, double kz, string hy, string hz, JsonObject? own, List<ForceSet> sets)
     {
         var givenY = DesignSettings.Num(own, "lcrY");
         var givenZ = DesignSettings.Num(own, "lcrZ");
@@ -438,9 +444,9 @@ public sealed class DesignRun
             var all = f.Seismic ? null : Run.MemberLengths(f.Key);
             var ml = all != null && k < all.Length ? all[k] : null;
             var why = f.Seismic ? "the seismic bounds have no buckling of their own" : ml == null ? "the combination has no buckling of its own" : ml.Why;
-            var y = BucklingLengthRule.Choose(whole, ky * l, givenY, ml?.Y, second, why);
-            var z = BucklingLengthRule.Choose(whole, kz * l, givenZ, ml?.Z, second, why);
-            var text = $"Buckling lengths (from αcr asked, docs/plan-fem.md §14.24): strong axis {Checks.F(y.Lcr, "0.##")} m ({Said(y)}), weak axis {Checks.F(z.Lcr, "0.##")} m ({Said(z)}); k·L {Checks.F(ky * l, "0.##")} m ({hy}) and {Checks.F(kz * l, "0.##")} m ({hz}).";
+            var y = BucklingLengthRule.Choose(whole, ky * lY, givenY, ml?.Y, second, why);
+            var z = BucklingLengthRule.Choose(whole, kz * lZ, givenZ, ml?.Z, second, why);
+            var text = $"Buckling lengths (from αcr asked, docs/plan-fem.md §14.24): strong axis {Checks.F(y.Lcr, "0.##")} m ({Said(y)}), weak axis {Checks.F(z.Lcr, "0.##")} m ({Said(z)}); k·L {Checks.F(ky * lY, "0.##")} m ({hy}) and {Checks.F(kz * lZ, "0.##")} m ({hz}).";
             o[f.Key] = new SetLengths(y, z, text);
         }
         return o;

@@ -19,7 +19,8 @@ export interface RunDto {
   nonlinear?: NonlinearDto; supports?: SupportsRunDto; sheeting?: SheetingRunDto;
 }
 
-export interface Extreme { frame: string; x: number; value: number }
+/** `span` (m) of a deflection: the length between the supports that hold it, which a placed support that leaves a direction free does not end at the piece's. */
+export interface Extreme { frame: string; x: number; value: number; span?: number }
 export interface MaximaDto {
   displacement?: { node: string; value: number }; deflection?: Extreme;
   [q: string]: { max: Extreme; min: Extreme } | { node: string; value: number } | Extreme | undefined;
@@ -28,13 +29,13 @@ export interface ReactionDto { node: string; at: number[]; f?: number[]; min?: n
 export interface FrameResultDto {
   id: string; sourceId: string; name: string; length: number;
   /** Which piece of its element this bar is, how many it has, and how far along the element its first end is (m): an element cut by a support or a column on its span reads whole. */
-  piece?: number; pieces?: number; offset?: number;
+  piece?: number; pieces?: number; offset?: number; member?: number;
   extremes: Record<string, { max: number; xMax: number; min: number; xMin: number }>;
-  deflection?: { max: number; x: number };
+  deflection?: { max: number; x: number; span?: number };
 }
 /** An element's results whole, however many pieces it has: its extremes with their places along the element from its first end. */
 export interface MemberResultDto {
-  sourceId: string; name: string; length: number; pieces: number; frames: string[];
+  sourceId: string; member?: number; name: string; length: number; pieces: number; frames: string[];
   extremes: Record<string, { max: number; xMax: number; min: number; xMin: number }>;
 }
 export interface ResultsDto {
@@ -107,6 +108,9 @@ export function formatMm(m: number): string {
   return `${Math.abs(mm) < 1 ? Math.round(mm * 100) / 100 : Math.round(mm * 10) / 10} mm`;
 }
 /** Span over deflection: L/300. */
+/** The span a deflection is read against: the engine's (the length between the supports that hold it), else the bar's own length. */
+export const deflectionSpan = (span: number | undefined, length: number): number => (span != null && span > 0 ? span : length);
+
 export const spanRatio = (length: number, deflection: number): string | null => (deflection > 1e-9 && length > 0 ? `L/${Math.round(length / deflection)}` : null);
 /** The balance of a case as a short text: "balanced" with its residual, or "does not balance". */
 export const balanceText = (c: RunCaseDto): string => (c.balanced == null ? '–' : c.balanced ? 'balanced' : 'does not balance');

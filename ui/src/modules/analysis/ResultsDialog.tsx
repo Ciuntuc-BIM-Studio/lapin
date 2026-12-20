@@ -10,7 +10,7 @@ import { StabilitySection } from './StabilitySection';
 import { ShellMaxima, ShellOptions } from './ShellOptions';
 import { hideDiagrams, runAnalysis, setPick, showDiagrams, useResults } from './useResults';
 import {
-  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, placeOnElement, spanRatio,
+  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, deflectionSpan, placeOnElement, spanRatio,
   type Extreme, type FrameResultDto, type ResultsDto, type RunDto,
 } from './results';
 
@@ -142,7 +142,7 @@ function Maxima({ results }: { results: ResultsDto }) {
           return <tr key={q}><td>{q} <span className="muted small" data-no-i18n>{q === 'N' || q[0] === 'V' ? 'kN' : 'kN·m'}</span></td><td data-no-i18n>{formatValue(m.max.value)}</td><td data-no-i18n>{at(m.max, byId, results.frames)}</td><td data-no-i18n>{formatValue(m.min.value)}</td><td data-no-i18n>{at(m.min, byId, results.frames)}</td></tr>;
         })}
         {disp && <tr><td>Largest displacement</td><td data-no-i18n>{formatMm(disp.value)}</td><td colSpan={3} className="muted small" data-no-i18n>{disp.node}</td></tr>}
-        {defl && <tr><td>Largest deflection</td><td data-no-i18n>{formatMm(defl.value)}</td><td colSpan={3} data-no-i18n>{at(defl, byId, results.frames)}{spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value)) ? ` · ${spanRatio(lengths.get(defl.frame) ?? 0, Math.abs(defl.value))}` : ''}</td></tr>}
+        {defl && <tr><td>Largest deflection</td><td data-no-i18n>{formatMm(defl.value)}</td><td colSpan={3} data-no-i18n>{at(defl, byId, results.frames)}{spanRatio(deflectionSpan(defl.span, lengths.get(defl.frame) ?? 0), Math.abs(defl.value)) ? ` · ${spanRatio(deflectionSpan(defl.span, lengths.get(defl.frame) ?? 0), Math.abs(defl.value))}` : ''}</td></tr>}
       </tbody>
     </table>
   );

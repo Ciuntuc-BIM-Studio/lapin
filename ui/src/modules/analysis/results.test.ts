@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  balanceText, defaultPick, footOnBase, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
+  balanceText, defaultPick, deflectionSpan, footOnBase, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
   placeOnElement, reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
   type FrameResultDto, type RunDto,
 } from './results';
@@ -55,6 +55,11 @@ describe('numbers', () => {
   it('gives the span ratio of a deflection', () => {
     expect(spanRatio(6, 0.02)).toBe('L/300');
     expect(spanRatio(6, 0)).toBeNull();
+  });
+  it('reads a deflection against the span the engine measured it over, else the bar\'s length (review of the pull request)', () => {
+    // A 6 m piece of a beam whose support at its end holds nothing along the measured direction: the deflection is over the 12 m span.
+    expect(spanRatio(deflectionSpan(12, 6), 0.04)).toBe('L/300');
+    expect(spanRatio(deflectionSpan(undefined, 6), 0.02)).toBe('L/300');
   });
   it('says whether a case balances', () => {
     const r = run();

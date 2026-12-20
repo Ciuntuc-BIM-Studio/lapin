@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, supportTarget, supportToolId, withDofState,
+  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, placeSupportArgs, presetOfKind, presetSprings, presetStates, supportTarget, supportToolId, withDofState,
   type SupportBarDto, type SupportNodeDto, type SupportsDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -210,6 +210,20 @@ describe('picking a point along a beam (a support may stand anywhere on it)', ()
     const far = supportTarget(upper, { points: [{ x: 6.4, y: 0.05 }] }, 's');
     expect(far).toMatchObject({ kind: 'bar', host: 'beam' });
     expect((far as { at: number[] }).at).toEqual([expect.closeTo(6.4, 9), 0, 3]);
+  });
+
+  it('does not hand the support to another storey\'s node merely beside the beam: only its own nodes count there (review of the pull request)', () => {
+    // A node of an unrelated element on storey u, 10 cm off the beam's axis: the ground plan does not list it and it is not on the beam.
+    const beside: SupportsDto = { ...data, nodes: [...nodes, { node: 'Other', at: [12, 0.1, 3], storeyId: 'u', placed: null }] };
+    expect(supportTarget(beside, { points: [{ x: 12, y: 0 }] }, 's')).toEqual({ kind: 'bar', host: 'beam', at: [12, 0, 3] });
+    // The same node on the beam's axis is the beam's own.
+    const on: SupportsDto = { ...data, nodes: [...nodes, { node: 'Own', at: [12, 0.004, 3], storeyId: 'u', placed: null }] };
+    expect(supportTarget(on, { points: [{ x: 12, y: 0 }] }, 's')).toEqual({ kind: 'node', node: 'Own' });
+  });
+
+  it('places a node with the point where it was read, so the engine can refuse an id another placement renumbered, and a beam point with its host', () => {
+    expect(placeSupportArgs(data, { kind: 'node', node: 'N3' }, 'pinned')).toEqual({ node: 'N3', nodeAt: [24, 0, 3], preset: 'pinned' });
+    expect(placeSupportArgs(data, { kind: 'bar', host: 'beam', at: [6, 0, 3] }, 'fixed')).toEqual({ at: [6, 0, 3], host: 'beam', preset: 'fixed' });
   });
 
   it('finds nothing farther than the reach from a bar or a node', () => {

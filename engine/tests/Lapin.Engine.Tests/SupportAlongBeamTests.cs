@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis;
+using Lapin.Analysis.Solver;
 using Lapin.Architecture;
 using Lapin.Model;
 using Lapin.Platform;
@@ -402,6 +403,93 @@ public class SupportAlongBeamTests
         var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
         Assert.Equal(second, (string?)placed["hostId"]);
         Assert.NotEqual(beam, (string?)placed["hostId"]);
+    }
+
+    [Fact]
+    public void A_cut_that_holds_nothing_does_not_change_the_largest_deflection_of_the_beam()
+    {
+        // A support that holds no freedom still cuts the bar for the analysis, and the beam is the same structure: its deflection is
+        // measured from the chord of the span between the supports that hold it, not from each piece's own chord (which would take the
+        // node's sag out of it).
+        (double Value, double Span) Largest(Fixture f, string ground, double z)
+        {
+            LineLoad(f, ground, z, 0, 24, LoadCaseTests.IdOf(f, "Q-A"));
+            var run = NodeSupportTests.Run(f);
+            Assert.True((bool)run["ok"]!, run.ToJsonString());
+            var res = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+            var largest = res["maxima"]!["deflection"]!;
+            var piece = res["frames"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == (string?)largest["frame"]);
+            // The span is told where it is longer than the piece; otherwise the piece is the span.
+            return ((double)largest["value"]!, (double?)largest["span"] ?? (double)piece["length"]!);
+        }
+
+        var (whole, wholeGround, _, wholeZ) = SupportedBeam24();
+        var uncut = Largest(whole, wholeGround, wholeZ);
+        Assert.True(uncut.Value > 1e-4, "the reference deflection is a number to compare with");
+
+        var (cut, cutGround, _, cutZ) = SupportedBeam24();
+        cut.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(12, 0, cutZ), ["dofs"] = new JsonArray(Enumerable.Range(0, 6).Select(_ => (JsonNode)"free").ToArray()) });
+        var split = Largest(cut, cutGround, cutZ);
+        Assert.Equal(uncut.Value, split.Value, 9);
+        // The span the ratio is read against is the 12 m between the supports (or a cantilever's 6 m), whichever of the pieces cut at 12 m carries it.
+        Assert.Equal(uncut.Span, split.Span, 6);
+    }
+
+    [Fact]
+    public void A_support_cut_into_a_steel_beam_shortens_only_the_unbraced_lengths_it_holds()
+    {
+        // An IPE 300 over 6 m with a support cut in at 3 m. One that holds only the vertical translation braces the strong axis (the beam
+        // bends along it) but leaves the weak axis and the compression flange as free as before, so their length is the whole 6 m; one
+        // that also holds the horizontal translations braces both and the length is the piece's 3 m.
+        (JsonObject Lengths, double Ltb)[] Pieces(string[] dofs)
+        {
+            var (f, _, _, beam, _) = BucklingLengthAnalysisTests.Portal();
+            var z = AnalysisRun.Of(f.Session.Reader).Problem.Model.Frames.First(x => x.Source.SourceId == beam).I.At.Z;
+            f.Run("analysis.addLineLoad", new JsonObject { ["storeyId"] = f.Storey, ["a"] = new JsonArray(0.0, 0.0), ["b"] = new JsonArray(6.0, 0.0), ["z"] = z, ["value"] = 10, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A") });
+            f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(3, 0, z), ["dofs"] = new JsonArray(dofs.Select(d => (JsonNode)d).ToArray()) });
+            var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = beam })!["members"]!.AsArray().Select(m => m!.AsObject()).ToList();
+            Assert.Equal(2, members.Count);
+            return members.Select(m =>
+            {
+                var ltb = m["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "steel.ltb");
+                return (m["lengths"]!.AsObject(), (double)ltb["values"]!.AsArray().Single(v => (string?)v!["name"] == "L (unrestrained)")!["value"]!);
+            }).ToArray();
+        }
+
+        foreach (var (lengths, ltb) in Pieces(["free", "free", "held", "free", "free", "free"]))
+        {
+            Assert.Equal(3, (double)lengths["y"]!["used"]!, 6);
+            Assert.Equal(6, (double)lengths["z"]!["used"]!, 6);
+            Assert.Equal(6, ltb, 6);
+        }
+        foreach (var (lengths, ltb) in Pieces(["held", "held", "held", "free", "free", "free"]))
+        {
+            Assert.Equal(3, (double)lengths["y"]!["used"]!, 6);
+            Assert.Equal(3, (double)lengths["z"]!["used"]!, 6);
+            Assert.Equal(3, ltb, 6);
+        }
+    }
+
+    [Fact]
+    public void A_placement_by_node_checks_the_node_is_still_where_the_caller_read_it()
+    {
+        // Node ids are ranks (N1…): a support cut into the beam by another caller renumbers every node above it, so an id read earlier
+        // may now name another point. The caller says where it read the node (nodeAt) and the engine refuses when the id is elsewhere.
+        var (f, _, _, z) = Beam24();
+        PlaceAt(f, 12, z);
+        var end = NodeSupportTests.NodeOf(f, 24, 0);
+        var (endId, endAt) = ((string)end["node"]!, end["at"]!.DeepClone());
+
+        PlaceAt(f, 6, z);
+        Assert.NotEqual(endId, (string)NodeSupportTests.NodeOf(f, 24, 0)["node"]!);
+        var stale = Assert.Throws<CommandException>(() => f.Run("analysis.placeSupport", new JsonObject { ["node"] = endId, ["nodeAt"] = endAt.DeepClone() }));
+        Assert.Contains("no longer", stale.Message);
+        Assert.Equal(2, NodeSupportTests.Supports(f)["supports"]!.AsArray().Count);
+
+        var current = NodeSupportTests.NodeOf(f, 24, 0);
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["node"] = (string)current["node"]!, ["nodeAt"] = current["at"]!.DeepClone() })!["id"]!;
+        var placed = NodeSupportTests.Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        Assert.Equal((string)current["node"]!, (string?)placed["node"]);
     }
 
     [Fact]

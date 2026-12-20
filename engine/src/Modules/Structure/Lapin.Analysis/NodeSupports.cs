@@ -34,7 +34,7 @@ public static class NodeSupports
         r.Geometry(Class, Geometry);
         r.Service<ITransformFollowers>(new Follow());
 
-        // {node? | at?: [x, y, z], host?, preset?: fixed | pinned | roller | rollerZ | rollerAlongX | rollerAlongY | custom, dofs?: 6 states, springs?: 6 numbers/null,
+        // {node? (with nodeAt?: [x, y, z], where the caller read it) | at?: [x, y, z], host?, preset?: fixed | pinned | roller | rollerZ | rollerAlongX | rollerAlongY | custom, dofs?: 6 states, springs?: 6 numbers/null,
         // compressionOnly?: bool, name?}: a support placed on an analysis node, or on a bar's axis between its nodes (host says which
         // element when two pass there): the analysis cuts the bar at it, which stays one element. One undo step.
         r.Command("placeSupport", "Place node support", (ctx, a) =>
@@ -44,7 +44,13 @@ public static class NodeSupports
             var hostArg = (string?)a["host"] is { Length: > 0 } hostGiven ? hostGiven : null;
             ANode? node = null;
             if ((string?)a["node"] is { Length: > 0 } nodeId)
+            {
                 node = am.Nodes.FirstOrDefault(n => n.Id == nodeId) ?? throw new CommandException($"There is no analysis node „{nodeId}”.");
+                // Node ids are ranks by height, y, x: a support cut into a beam renumbers the nodes above it, so the id a caller read earlier
+                // may now name another point. A caller that says where it read the node (nodeAt) gets a refusal rather than that other node.
+                if (Args.TryPoint3(a["nodeAt"]) is { } readAt && (node.At - readAt).Length > Tolerance + 1e-9)
+                    throw new CommandException($"Node {nodeId} is no longer at [{R(readAt.X)}, {R(readAt.Y)}, {R(readAt.Z)}]: the model changed since the nodes were read. Pick the node again.");
+            }
             Vec3 anchor;
             string? barId = null, barName = null;
             if (node != null) anchor = node.At;

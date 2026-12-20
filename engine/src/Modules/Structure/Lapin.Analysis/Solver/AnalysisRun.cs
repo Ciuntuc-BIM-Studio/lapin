@@ -561,7 +561,7 @@ public sealed partial class AnalysisRun
         var frames = new JsonArray();
         var maxima = new (string Frame, double X, double Value)?[6];
         var minima = new (string Frame, double X, double Value)?[6];
-        (string Frame, double X, double Value)? maxDefl = null;
+        (string Frame, double X, double Value, double? Span)? maxDefl = null;
         foreach (var k in els)
         {
             var e = ms[k];
@@ -591,30 +591,48 @@ public sealed partial class AnalysisRun
                 if (minima[q] == null || lo.Min < minima[q]!.Value.Value) minima[q] = (e.Id, lo.XMin, lo.Min);
             }
             fo["extremes"] = ext;
-            // The largest deflection (of 21 points along it): the axis' displacement square to it, from the chord between its displaced ends.
-            var (dx, dv) = (0.0, 0.0);
+            // The largest deflection (of 21 points along it): the axis' displacement square to it, from the chord between the displaced ends of
+            // its span. A span is the piece, or more pieces where a support placed to cut the bar holds nothing along that direction.
+            var (dx, dv, dSpan) = (0.0, 0.0, e.L);
+            var (spanV, spanW) = (SpanAround(k, e.Ey), SpanAround(k, e.Ez));
             foreach (var s in states)
+            {
+                double v0, w0, v1, w1;
+                if (s.Seismic == null)
+                {
+                    (v0, v1) = (MemberEnds(spanV.First, s.Elements)[1], MemberEnds(spanV.Last, s.Elements)[7]);
+                    (w0, w1) = (MemberEnds(spanW.First, s.Elements)[2], MemberEnds(spanW.Last, s.Elements)[8]);
+                }
+                else
+                {
+                    v0 = MemberDeflection(spanV.First, s, 0).V; v1 = MemberDeflection(spanV.Last, s, ms[spanV.Last].L).V;
+                    w0 = MemberDeflection(spanW.First, s, 0).W; w1 = MemberDeflection(spanW.Last, s, ms[spanW.Last].L).W;
+                }
                 for (var i = 0; i <= 20; i++)
                 {
                     var x = e.L * i / 20;
                     var (_, v, w) = MemberDeflection(k, s, x);
-                    double v0, w0, v1, w1;
-                    if (s.Seismic == null) { var ul = MemberEnds(k, s.Elements); (v0, w0, v1, w1) = (ul[1], ul[2], ul[7], ul[8]); }
-                    else { var (_, a0, b0) = MemberDeflection(k, s, 0); var (_, a1, b1) = MemberDeflection(k, s, e.L); (v0, w0, v1, w1) = (a0, b0, a1, b1); }
-                    var t = x / e.L;
-                    var (rv, rw) = (v - (v0 + (v1 - v0) * t), w - (w0 + (w1 - w0) * t));
+                    var (tv, tw) = ((spanV.Offset + x) / spanV.Length, (spanW.Offset + x) / spanW.Length);
+                    var (rv, rw) = (v - (v0 + (v1 - v0) * tv), w - (w0 + (w1 - w0) * tw));
                     var d = Math.Sqrt(rv * rv + rw * rw);
-                    if (d > dv) (dx, dv) = (x, d);
+                    if (d > dv) (dx, dv, dSpan) = (x, d, Math.Abs(rv) >= Math.Abs(rw) ? spanV.Length : spanW.Length);
                 }
+            }
+            // The span is told only where it is longer than the piece (a support that holds nothing across the beam); otherwise the piece is it.
             fo["deflection"] = new JsonObject { ["max"] = R(dv, 9), ["x"] = R(dx) };
-            if (maxDefl == null || dv > maxDefl.Value.Value) maxDefl = (e.Id, dx, dv);
+            if (dSpan > e.L + 1e-9) fo["deflection"]!["span"] = R(dSpan);
+            if (maxDefl == null || dv > maxDefl.Value.Value) maxDefl = (e.Id, dx, dv, dSpan > e.L + 1e-9 ? dSpan : null);
             frames.Add((JsonNode)fo);
         }
         o["frames"] = frames;
         o["members"] = MembersOf(frames);
         var mx = new JsonObject();
         if (maxDisp is { } md) mx["displacement"] = new JsonObject { ["node"] = md.Node, ["value"] = R(md.Value, 9) };
-        if (maxDefl is { } mdf) mx["deflection"] = new JsonObject { ["frame"] = mdf.Frame, ["x"] = R(mdf.X), ["value"] = R(mdf.Value, 9) };
+        if (maxDefl is { } mdf)
+        {
+            mx["deflection"] = new JsonObject { ["frame"] = mdf.Frame, ["x"] = R(mdf.X), ["value"] = R(mdf.Value, 9) };
+            if (mdf.Span is { } mspan) mx["deflection"]!["span"] = R(mspan);
+        }
         for (var q = 0; q < 6; q++)
             if (maxima[q] is { } h && minima[q] is { } l)
                 mx[Section.Names[q]] = new JsonObject
@@ -639,6 +657,39 @@ public sealed partial class AnalysisRun
     /// them end to end in the order of their numbers, so a place on one is a place on the bar. An element with several bars (a framed
     /// roof's rafters and plates share the roof's id) is not one bar: each starts at 0.
     /// </summary>
+    /// <summary>
+    /// The pieces around piece k that a measure along <paramref name="dir"/> (a unit vector) takes as one span, with the span's length
+    /// and how far along it the piece starts. A bar cut by a support placed on it has its pieces in line, and such a support holds
+    /// nothing along a direction it leaves free: a deflection or a buckling length there does not end at it. Any other node ends the span
+    /// (one no placed support stands on, a column, a wall or another bar reaching it, a shell, a held translation along the direction),
+    /// so a bar's own pieces are the span as before.
+    /// </summary>
+    public (int First, int Last, double Length, double Offset) SpanAround(int k, Vec3 dir)
+    {
+        var ms = Problem.Members;
+        _barPieces ??= Enumerable.Range(0, ms.Count).GroupBy(j => Problem.Frames[j].Member).ToDictionary(g => g.Key, g => g.OrderBy(j => Problem.Frames[j].Piece).ToList());
+        var pieces = _barPieces[Problem.Frames[k].Member];
+        if (pieces.Count == 1 || pieces.Any(j => Vec3.Dot(ms[j].Ex, ms[pieces[0]].Ex) < 1 - 1e-9)) return (k, k, ms[k].L, 0);
+        if (_nodeDegree == null)
+        {
+            _nodeDegree = [];
+            foreach (var m in ms) foreach (var n in new[] { m.I, m.J }) _nodeDegree[n] = _nodeDegree.GetValueOrDefault(n) + 1;
+            foreach (var n in Problem.Problem.Shells.SelectMany(sh => sh.Nodes)) _nodeDegree[n] = _nodeDegree.GetValueOrDefault(n) + 2;
+        }
+        _placedNodes ??= Problem.Model.PlacedSupports.Where(ps => ps.Node != null).Select(ps => ps.Node!.Id).ToHashSet();
+        bool Passes(int node) =>
+            _placedNodes.Contains(Problem.Problem.NodeIds[node]) && _nodeDegree[node] == 2
+            && !(Problem.Problem.Held[node] is { } h && (Math.Abs(dir.X) > 1e-3 && h[0] || Math.Abs(dir.Y) > 1e-3 && h[1] || Math.Abs(dir.Z) > 1e-3 && h[2]));
+        var at = pieces.IndexOf(k);
+        var (lo, hi) = (at, at);
+        while (lo > 0 && ms[pieces[lo - 1]].J == ms[pieces[lo]].I && Passes(ms[pieces[lo]].I)) lo--;
+        while (hi + 1 < pieces.Count && ms[pieces[hi]].J == ms[pieces[hi + 1]].I && Passes(ms[pieces[hi]].J)) hi++;
+        return (pieces[lo], pieces[hi], pieces.Skip(lo).Take(hi - lo + 1).Sum(j => ms[j].L), pieces.Skip(lo).Take(at - lo).Sum(j => ms[j].L));
+    }
+    Dictionary<int, List<int>>? _barPieces;
+    Dictionary<int, int>? _nodeDegree;
+    HashSet<string>? _placedNodes;
+
     double[] PieceOffsets()
     {
         if (_pieceOffsets != null) return _pieceOffsets;
