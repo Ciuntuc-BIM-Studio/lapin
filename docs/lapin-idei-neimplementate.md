@@ -16,7 +16,8 @@
 
 | Punct | Cine lucrează | De când | Ramură / PR |
 |---|---|---|---|
-| *(nimic acum)* | | | |
+| Interfață pentru literele circuitelor, regulile proprii ale scării, presetările de planșă, Blender LiveSync (secțiunea B) | Claude Code (sesiunea lapin-pro, agent Sonnet) | 20.12.2026 | `feat/engine-only-ui-a` |
+| Interfață pentru Glaser lunar (clima lunară) și unealta de elevație liberă (secțiunea B) | Claude Code (sesiunea lapin-pro, agent Opus) | 20.12.2026 | `feat/engine-only-ui-b` |
 
 ---
 
