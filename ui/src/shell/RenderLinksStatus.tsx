@@ -8,6 +8,7 @@
  */
 
 import { AlertTriangle, Clapperboard, Loader2 } from 'lucide-react';
+import { sendToBlender, stopSyncing, useBlenderSync } from '../modules/core/blenderSync';
 import { useEffect } from 'react';
 import { engine, execute, query, useSession } from '../engine/session';
 import { isDesktop } from '../engine/files';
@@ -78,6 +79,30 @@ function Chip({ link, available }: { link: RenderLinkDto; available: boolean }) 
   );
 }
 
+/** The chip of Send to Blender's "Keep syncing": its last write's time; a click writes now, opens the dialog or stops. */
+function BlenderChip() {
+  const { keeping, folder, state, at, message } = useBlenderSync();
+  if (!keeping || !folder) return null;
+  const failed = state === 'failed';
+  const time = at ? `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
+  return (
+    <button type="button" className={`status-link render-chip ${failed ? 'render-failed' : state === 'writing' ? 'render-busy' : 'render-idle'}`} data-testid="blender-chip" data-no-i18n
+      title={failed ? message ?? '' : folder}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        openContextMenu(r.left, r.top - 4, [
+          { label: 'Write now', onSelect: () => void sendToBlender(folder) },
+          { label: 'Edit…', onSelect: () => useUi.setState({ dialog: 'sendToBlender' }) },
+          { label: 'Show in folder', disabled: !isDesktop(), onSelect: () => void openPath(folder) },
+          { label: 'Stop', onSelect: () => stopSyncing() },
+        ]);
+      }}>
+      {state === 'writing' ? <Loader2 size={11} className="spin" /> : <Clapperboard size={11} />}
+      {' '}Blender{time ? ` · ${time}` : ''}
+    </button>
+  );
+}
+
 export function RenderLinksStatus() {
   const connected = useSession((s) => s.connected);
   const signature = useSession((s) => linkSignature(nodesOfType(s.nodes, 'LapinRenderLink')));
@@ -89,6 +114,5 @@ export function RenderLinksStatus() {
   useEffect(() => keepRealisticInStep(), []);
   // The links asked again when the project opens and when a link node changes (an undo of a link command too).
   useEffect(() => { if (connected) void loadRenderLinks(); }, [connected, signature]);
-  if (!links.length) return null;
-  return <>{links.map((l) => <Chip key={l.id} link={l} available={available} />)}</>;
+  return <>{links.map((l) => <Chip key={l.id} link={l} available={available} />)}<BlenderChip /></>;
 }

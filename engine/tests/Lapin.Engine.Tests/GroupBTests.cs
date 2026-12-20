@@ -150,6 +150,10 @@ public class GroupBTests
         f.Run("architecture.updateStairType", new JsonObject { ["id"] = type, ["spec"] = lower.ToJson() });
         Assert.Equal(0.16, Rules().RiserMax, 6);
         Assert.Equal(0.14, Rules().RiserMin, 6);
+        var check = (JsonObject)f.Session.Query("architecture.stairCheck", new JsonObject { ["id"] = stair })!;
+        Assert.True((bool)check["rulesSetAside"]!);
+        Assert.Equal(0.16, (double)check["typeRules"]!["riserMax"]!, 6);
+        Assert.Null(check["typeRules"]!["set"]);
         f.Run("architecture.updateStair", new JsonObject { ["id"] = stair, ["rules"] = null });
         Assert.Null(f.Model.Get(stair)!.Attrs["rules"]);
     }

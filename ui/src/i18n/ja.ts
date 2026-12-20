@@ -12,6 +12,27 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "文字のサイズ",
+  "Letter offset": "文字のずれ",
+  "Reset the letter to the default": "文字を既定値に戻す",
+  "Own rules": "独自のルール",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "空のフィールドはタイプのルールに従います。タイプの値はグレーで表示されます。",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "この階段に設定したルールが、そのタイプのルールと合わなくなりました(最小値が最大値を上回っています)。そのためタイプのルールが適用されます。変更するか、クリアしてください。",
+  "Use the type's rules": "タイプのルールを使う",
+  "Most slope": "最大勾配",
+  "Step · min, max": "ステップ · 最小、最大",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "レイアウトのプリセット:このシートの用紙とビューの位置・大きさを名前を付けて保存するか、保存済みのプリセットをこのシートに適用します",
+  "Save layout as preset…": "レイアウトをプリセットとして保存…",
+  "Name of the layout preset": "レイアウトプリセットの名前",
+  "A preset named „{name}” exists. Replace it?": "「{name}」というプリセットは既にあります。置き換えますか?",
+  "Send to Blender…": "Blender へ送る…",
+  "Send to Blender": "Blender へ送る",
+  "Keep syncing (write again after each change)": "同期を続ける(変更のたびに書き直す)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin はモデルを lapin-live.glb と manifest.json としてこのフォルダに書き出します。Blender では Lapin LiveSync アドオンが読み込み直します。ご自身のマテリアル、カメラ、ライトはそのまま残ります。",
+  "How to install the add-on in Blender": "Blender にアドオンをインストールする方法",
+  "The folder could not be written.": "フォルダに書き込めませんでした。",
+  "Stop syncing": "同期を止める",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "編み込み",
   "Carve": "彫刻",

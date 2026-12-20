@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Rozmiar litery",
+  "Letter offset": "Przesunięcie litery",
+  "Reset the letter to the default": "Przywróć literę do wartości domyślnej",
+  "Own rules": "Własne reguły",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Puste pola stosują reguły typu; wartość typu widać na szaro.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Reguły ustawione dla tych schodów nie pasują już do reguł ich typu (wartość minimalna jest większa od maksymalnej), więc obowiązują reguły typu. Zmień je albo wyczyść.",
+  "Use the type's rules": "Użyj reguł typu",
+  "Most slope": "Największe nachylenie",
+  "Step · min, max": "Krok · min., maks.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Ustawienia układu: zapisz pod nazwą papier tego arkusza oraz położenie i rozmiar jego widoków albo zastosuj zapisane ustawienie na tym arkuszu",
+  "Save layout as preset…": "Zapisz układ jako ustawienie…",
+  "Name of the layout preset": "Nazwa ustawienia układu",
+  "A preset named „{name}” exists. Replace it?": "Ustawienie o nazwie „{name}” już istnieje. Zastąpić je?",
+  "Send to Blender…": "Wyślij do Blendera…",
+  "Send to Blender": "Wyślij do Blendera",
+  "Keep syncing (write again after each change)": "Utrzymuj synchronizację (zapisuj ponownie po każdej zmianie)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin zapisuje model jako lapin-live.glb wraz z manifest.json w tym folderze. W Blenderze dodatek Lapin LiveSync wczytuje go ponownie: twoje materiały, kamery i światła zostają.",
+  "How to install the add-on in Blender": "Jak zainstalować dodatek w Blenderze",
+  "The folder could not be written.": "Nie można zapisać w folderze.",
+  "Stop syncing": "Zatrzymaj synchronizację",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Splot",
   "Carve": "Rzeźbienie",

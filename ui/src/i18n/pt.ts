@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Tamanho da letra",
+  "Letter offset": "Deslocamento da letra",
+  "Reset the letter to the default": "Voltar a letra ao padrão",
+  "Own rules": "Regras próprias",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Os campos vazios seguem as regras do tipo; o valor do tipo aparece em cinza.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "As regras definidas para esta escada não combinam mais com as do seu tipo (um valor mínimo está acima de um máximo); por isso valem as regras do tipo. Altere-as ou limpe-as.",
+  "Use the type's rules": "Usar as regras do tipo",
+  "Most slope": "Inclinação máxima",
+  "Step · min, max": "Passo · mín., máx.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Predefinições de layout: salve com um nome o papel desta prancha e a posição e o tamanho das suas vistas, ou aplique uma salva a esta prancha",
+  "Save layout as preset…": "Salvar o layout como predefinição…",
+  "Name of the layout preset": "Nome da predefinição de layout",
+  "A preset named „{name}” exists. Replace it?": "Já existe uma predefinição chamada „{name}”. Substituí-la?",
+  "Send to Blender…": "Enviar para o Blender…",
+  "Send to Blender": "Enviar para o Blender",
+  "Keep syncing (write again after each change)": "Manter a sincronização (gravar de novo após cada alteração)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "O Lapin grava o modelo como lapin-live.glb, com um manifest.json, nesta pasta. No Blender, o complemento Lapin LiveSync o recarrega: seus materiais, câmeras e luzes permanecem.",
+  "How to install the add-on in Blender": "Como instalar o complemento no Blender",
+  "The folder could not be written.": "Não foi possível gravar na pasta.",
+  "Stop syncing": "Parar a sincronização",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Trança",
   "Carve": "Entalhe",

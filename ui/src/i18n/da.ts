@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Bogstavets størrelse",
+  "Letter offset": "Bogstavets forskydning",
+  "Reset the letter to the default": "Sæt bogstavet tilbage til standard",
+  "Own rules": "Egne regler",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Tomme felter følger typens regler; typens værdi vises i gråt.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "De regler, der er sat for denne trappe, passer ikke længere til typens regler (en mindsteværdi ligger over en størsteværdi), så typens regler gælder. Ret dem, eller ryd dem.",
+  "Use the type's rules": "Brug typens regler",
+  "Most slope": "Største hældning",
+  "Step · min, max": "Trin · min., maks.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Layoutforvalg: gem arkets papir og placeringen og størrelsen af dets visninger under et navn, eller anvend et gemt på dette ark",
+  "Save layout as preset…": "Gem layout som forvalg…",
+  "Name of the layout preset": "Navn på layoutforvalget",
+  "A preset named „{name}” exists. Replace it?": "Der findes allerede et forvalg ved navn „{name}”. Skal det erstattes?",
+  "Send to Blender…": "Send til Blender…",
+  "Send to Blender": "Send til Blender",
+  "Keep syncing (write again after each change)": "Hold synkroniseret (skriv igen efter hver ændring)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin skriver modellen som lapin-live.glb med en manifest.json i denne mappe. I Blender genindlæser tilføjelsen Lapin LiveSync den: dine egne materialer, kameraer og lys bliver.",
+  "How to install the add-on in Blender": "Sådan installerer du tilføjelsen i Blender",
+  "The folder could not be written.": "Mappen kunne ikke skrives.",
+  "Stop syncing": "Stop synkroniseringen",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Fletning",
   "Carve": "Udskæring",

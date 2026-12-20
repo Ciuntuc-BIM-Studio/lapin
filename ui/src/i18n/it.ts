@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Dimensione della lettera",
+  "Letter offset": "Spostamento della lettera",
+  "Reset the letter to the default": "Riporta la lettera al valore predefinito",
+  "Own rules": "Regole proprie",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "I campi vuoti seguono le regole del tipo; il valore del tipo appare in grigio.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Le regole impostate per questa scala non sono più compatibili con quelle del suo tipo (un valore minimo supera uno massimo), quindi valgono le regole del tipo. Modificale o cancellale.",
+  "Use the type's rules": "Usa le regole del tipo",
+  "Most slope": "Pendenza massima",
+  "Step · min, max": "Passo · min., max.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Preimpostazioni di impaginazione: salva con un nome la carta di questo foglio e la posizione e la dimensione delle sue viste, oppure applicane una salvata a questo foglio",
+  "Save layout as preset…": "Salva l'impaginazione come preimpostazione…",
+  "Name of the layout preset": "Nome della preimpostazione di impaginazione",
+  "A preset named „{name}” exists. Replace it?": "Esiste già una preimpostazione chiamata „{name}”. Sostituirla?",
+  "Send to Blender…": "Invia a Blender…",
+  "Send to Blender": "Invia a Blender",
+  "Keep syncing (write again after each change)": "Mantieni la sincronizzazione (riscrivi dopo ogni modifica)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin scrive il modello come lapin-live.glb, con un manifest.json, in questa cartella. In Blender il componente aggiuntivo Lapin LiveSync lo ricarica: i tuoi materiali, camere e luci restano.",
+  "How to install the add-on in Blender": "Come installare il componente aggiuntivo in Blender",
+  "The folder could not be written.": "Impossibile scrivere nella cartella.",
+  "Stop syncing": "Interrompi la sincronizzazione",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Treccia",
   "Carve": "Intaglio",

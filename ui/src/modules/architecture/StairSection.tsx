@@ -16,6 +16,8 @@ import { levelText } from './stairPlacement';
 import { UnderStairLinks } from './UnderStairSection';
 import { editStairSketch, sketchStairs } from './stairSketchBoard';
 import { openTypeDialog } from '../../shell/typeToEdit';
+import { StairOwnRules } from './StairOwnRules';
+import type { TypeRules } from './stairRulesOwn';
 
 export interface StairCheck { key: string; label: string; value: number; min: number | null; max: number | null; ok: boolean }
 export interface StairNumbers {
@@ -28,6 +30,9 @@ export interface StairNumbers {
   turn?: string; corners?: number[] | null; between?: number;
   /** Drawn by sketch (its sides and risers; users asked for Revit's, 19.11.2026): its type's shape and the fixed numbers do not apply. */
   sketch?: boolean;
+  /** The type's rules (a stair's own are shown over them) and whether the stair's own were set aside because they no longer read over these. */
+  typeRules?: TypeRules;
+  rulesSetAside?: boolean;
 }
 
 /** A slope as per cent: 0.06 → 6 %. */
@@ -145,6 +150,7 @@ export function StairSection({ node }: { node: NodeDto }) {
         </select></dd>
       </dl>
       {!ramp && <p className="muted small">Click a railing in a plan or in 3D to select it on its own: its height, its kind, or Delete.</p>}
+      {n && !n.sketch && <StairOwnRules node={node} typeRules={n.typeRules} setAside={!!n.rulesSetAside} ramp={ramp} />}
       {n && <><p className="eyebrow">Checks</p><ChecksList checks={n.checks} /></>}
       <label className="row small">
         <input type="checkbox" checked={!node.props.noOpening} disabled={!topStorey} onChange={(e) => set({ noOpening: !e.target.checked })} />

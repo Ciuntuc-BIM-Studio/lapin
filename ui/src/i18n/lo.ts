@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "ຂະໜາດຕົວອັກສອນ",
+  "Letter offset": "ໄລຍະເລື່ອນຂອງຕົວອັກສອນ",
+  "Reset the letter to the default": "ຄືນຕົວອັກສອນເປັນຄ່າເລີ່ມຕົ້ນ",
+  "Own rules": "ກົດຂອງຕົນເອງ",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "ຊ່ອງວ່າງຕາມກົດຂອງປະເພດ; ຄ່າຂອງປະເພດສະແດງເປັນສີເທົາ.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "ກົດທີ່ຕັ້ງໄວ້ສຳລັບຂັ້ນໄດນີ້ບໍ່ເຂົ້າກັບກົດຂອງປະເພດອີກຕໍ່ໄປ (ຄ່າຕ່ຳສຸດສູງກວ່າຄ່າສູງສຸດ), ດັ່ງນັ້ນຈຶ່ງໃຊ້ກົດຂອງປະເພດ. ປ່ຽນ ຫຼື ລ້າງມັນ.",
+  "Use the type's rules": "ໃຊ້ກົດຂອງປະເພດ",
+  "Most slope": "ຄວາມຊັນສູງສຸດ",
+  "Step · min, max": "ຂັ້ນ · ຕ່ຳສຸດ, ສູງສຸດ",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "ຄ່າຕັ້ງໄວ້ຂອງການຈັດວາງ: ບັນທຶກເຈ້ຍຂອງແຜ່ນນີ້ ແລະ ຕຳແໜ່ງ ແລະ ຂະໜາດຂອງມຸມມອງດ້ວຍຊື່, ຫຼື ນຳໃຊ້ອັນທີ່ບັນທຶກໄວ້ກັບແຜ່ນນີ້",
+  "Save layout as preset…": "ບັນທຶກການຈັດວາງເປັນຄ່າຕັ້ງໄວ້…",
+  "Name of the layout preset": "ຊື່ຂອງຄ່າຕັ້ງໄວ້ການຈັດວາງ",
+  "A preset named „{name}” exists. Replace it?": "ມີຄ່າຕັ້ງໄວ້ຊື່ „{name}” ແລ້ວ. ປ່ຽນແທນບໍ?",
+  "Send to Blender…": "ສົ່ງໄປ Blender…",
+  "Send to Blender": "ສົ່ງໄປ Blender",
+  "Keep syncing (write again after each change)": "ຮັກສາການຊິງຄ໌ (ຂຽນໃໝ່ຫຼັງທຸກການປ່ຽນແປງ)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin ຂຽນແບບຈຳລອງເປັນ lapin-live.glb ພ້ອມ manifest.json ລົງໃນໂຟນເດີນີ້. ໃນ Blender, ສ່ວນເສີມ Lapin LiveSync ຈະໂຫຼດໃໝ່: ວັດສະດຸ, ກ້ອງ ແລະ ແສງຂອງທ່ານຍັງຢູ່.",
+  "How to install the add-on in Blender": "ວິທີຕິດຕັ້ງສ່ວນເສີມໃນ Blender",
+  "The folder could not be written.": "ບໍ່ສາມາດຂຽນລົງໃນໂຟນເດີໄດ້.",
+  "Stop syncing": "ຢຸດການຊິງຄ໌",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "ຖັກເປຍ",
   "Carve": "ແກະສະຫຼັກ",

@@ -11,6 +11,27 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Raidės dydis",
+  "Letter offset": "Raidės poslinkis",
+  "Reset the letter to the default": "Grąžinti raidę į numatytąją reikšmę",
+  "Own rules": "Savos taisyklės",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Tušti laukai laikosi tipo taisyklių; tipo reikšmė rodoma pilkai.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Šiems laiptams nustatytos taisyklės nebetinka jų tipo taisyklėms (mažiausia reikšmė viršija didžiausią), todėl galioja tipo taisyklės. Pakeiskite jas arba išvalykite.",
+  "Use the type's rules": "Naudoti tipo taisykles",
+  "Most slope": "Didžiausias nuolydis",
+  "Step · min, max": "Žingsnis · maž., did.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Išdėstymo šablonai: išsaugokite pavadinimu šio lapo popierių ir jo vaizdų vietą bei dydį arba pritaikykite išsaugotą šiam lapui",
+  "Save layout as preset…": "Išsaugoti išdėstymą kaip šabloną…",
+  "Name of the layout preset": "Išdėstymo šablono pavadinimas",
+  "A preset named „{name}” exists. Replace it?": "Šablonas „{name}” jau yra. Pakeisti jį?",
+  "Send to Blender…": "Siųsti į Blender…",
+  "Send to Blender": "Siųsti į Blender",
+  "Keep syncing (write again after each change)": "Palaikyti sinchronizavimą (rašyti iš naujo po kiekvieno pakeitimo)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin įrašo modelį kaip lapin-live.glb su manifest.json į šį aplanką. Blender priedas Lapin LiveSync jį įkelia iš naujo: jūsų medžiagos, kameros ir šviesos lieka.",
+  "How to install the add-on in Blender": "Kaip įdiegti priedą Blender",
+  "The folder could not be written.": "Į aplanką nepavyko įrašyti.",
+  "Stop syncing": "Sustabdyti sinchronizavimą",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Pynė",
   "Carve": "Drožyba",

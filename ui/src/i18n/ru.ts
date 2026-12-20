@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Размер буквы",
+  "Letter offset": "Смещение буквы",
+  "Reset the letter to the default": "Вернуть букву к значению по умолчанию",
+  "Own rules": "Собственные правила",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Пустые поля следуют правилам типа; значение типа показано серым.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Правила, заданные для этой лестницы, больше не согласуются с правилами её типа (минимальное значение выше максимального), поэтому действуют правила типа. Измените их или очистите.",
+  "Use the type's rules": "Использовать правила типа",
+  "Most slope": "Наибольший уклон",
+  "Step · min, max": "Шаг · мин., макс.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Шаблоны компоновки: сохраните под именем бумагу этого листа и положение и размер его видов или примените сохранённый шаблон к этому листу",
+  "Save layout as preset…": "Сохранить компоновку как шаблон…",
+  "Name of the layout preset": "Название шаблона компоновки",
+  "A preset named „{name}” exists. Replace it?": "Шаблон с именем „{name}” уже есть. Заменить его?",
+  "Send to Blender…": "Отправить в Blender…",
+  "Send to Blender": "Отправить в Blender",
+  "Keep syncing (write again after each change)": "Поддерживать синхронизацию (записывать заново после каждого изменения)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin записывает модель как lapin-live.glb вместе с manifest.json в эту папку. В Blender дополнение Lapin LiveSync загружает её заново: ваши материалы, камеры и свет остаются.",
+  "How to install the add-on in Blender": "Как установить дополнение в Blender",
+  "The folder could not be written.": "Не удалось записать в папку.",
+  "Stop syncing": "Остановить синхронизацию",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Плетение",
   "Carve": "Резьба",

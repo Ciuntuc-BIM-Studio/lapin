@@ -3,6 +3,27 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "字母大小",
+  "Letter offset": "字母偏移",
+  "Reset the letter to the default": "将字母恢复为默认值",
+  "Own rules": "自有规则",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "空字段遵循类型的规则;类型的值以灰色显示。",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "为这部楼梯设置的规则与其类型的规则不再相符(某个最小值高于最大值),因此采用类型的规则。请修改或清除它们。",
+  "Use the type's rules": "使用类型的规则",
+  "Most slope": "最大坡度",
+  "Step · min, max": "步距 · 最小、最大",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "布局预设:以名称保存此图纸的纸张及其视图的位置和大小,或将已保存的预设应用于此图纸",
+  "Save layout as preset…": "将布局保存为预设…",
+  "Name of the layout preset": "布局预设的名称",
+  "A preset named „{name}” exists. Replace it?": "已有名为“{name}”的预设。要替换它吗?",
+  "Send to Blender…": "发送到 Blender…",
+  "Send to Blender": "发送到 Blender",
+  "Keep syncing (write again after each change)": "保持同步(每次更改后重新写入)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin 将模型写成 lapin-live.glb,并连同 manifest.json 放入此文件夹。在 Blender 中,Lapin LiveSync 插件会重新载入它:你自己的材质、相机和灯光会保留。",
+  "How to install the add-on in Blender": "如何在 Blender 中安装插件",
+  "The folder could not be written.": "无法写入该文件夹。",
+  "Stop syncing": "停止同步",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "编织",
   "Carve": "雕刻",

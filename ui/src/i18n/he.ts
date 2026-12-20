@@ -17,6 +17,27 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "גודל האות",
+  "Letter offset": "הזזת האות",
+  "Reset the letter to the default": "החזרת האות לברירת המחדל",
+  "Own rules": "כללים משלה",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "שדות ריקים עוקבים אחר כללי הסוג; ערך הסוג מוצג באפור.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "הכללים שנקבעו למדרגות אלה כבר אינם מתאימים לכללי הסוג שלהן (ערך מינימלי גבוה מערך מרבי), ולכן חלים כללי הסוג. שנו אותם או נקו אותם.",
+  "Use the type's rules": "שימוש בכללי הסוג",
+  "Most slope": "שיפוע מרבי",
+  "Step · min, max": "שלב · מינ׳, מקס׳",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "תבניות פריסה: שמרו בשם את הנייר של הגיליון הזה ואת מיקום התצוגות שלו וגודלן, או החילו תבנית שמורה על הגיליון הזה",
+  "Save layout as preset…": "שמירת הפריסה כתבנית…",
+  "Name of the layout preset": "שם תבנית הפריסה",
+  "A preset named „{name}” exists. Replace it?": "כבר קיימת תבנית בשם „{name}”. להחליף אותה?",
+  "Send to Blender…": "שליחה אל Blender…",
+  "Send to Blender": "שליחה אל Blender",
+  "Keep syncing (write again after each change)": "שמירה על סנכרון (כתיבה מחדש אחרי כל שינוי)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin כותב את המודל כ-lapin-live.glb עם manifest.json בתיקייה הזאת. ב-Blender התוסף Lapin LiveSync טוען אותו מחדש: החומרים, המצלמות והאורות שלכם נשארים.",
+  "How to install the add-on in Blender": "איך להתקין את התוסף ב-Blender",
+  "The folder could not be written.": "לא ניתן היה לכתוב בתיקייה.",
+  "Stop syncing": "עצירת הסנכרון",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "קליעה",
   "Carve": "גילוף",

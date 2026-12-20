@@ -1,6 +1,27 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Mărimea literei",
+  "Letter offset": "Decalajul literei",
+  "Reset the letter to the default": "Pune litera înapoi la valoarea implicită",
+  "Own rules": "Reguli proprii",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Câmpurile goale urmează regulile tipului; valoarea tipului apare în gri.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Regulile date acestei scări nu se mai potrivesc cu regulile tipului ei (o valoare minimă e peste una maximă), așa că se aplică regulile tipului. Schimbă-le sau șterge-le.",
+  "Use the type's rules": "Folosește regulile tipului",
+  "Most slope": "Panta maximă",
+  "Step · min, max": "Pas · min, max",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Presetări de aranjare: salvează formatul foii și locul și mărimea vederilor ei sub un nume, sau aplică una salvată pe această planșă",
+  "Save layout as preset…": "Salvează aranjarea ca presetare…",
+  "Name of the layout preset": "Numele presetării de aranjare",
+  "A preset named „{name}” exists. Replace it?": "Există deja o presetare numită „{name}”. O înlocuiești?",
+  "Send to Blender…": "Trimite la Blender…",
+  "Send to Blender": "Trimite la Blender",
+  "Keep syncing (write again after each change)": "Sincronizează continuu (scrie din nou după fiecare modificare)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin scrie modelul ca lapin-live.glb, cu un manifest.json, în acest dosar. În Blender, extensia Lapin LiveSync îl reîncarcă: materialele, camerele și luminile tale rămân.",
+  "How to install the add-on in Blender": "Cum instalezi extensia în Blender",
+  "The folder could not be written.": "Dosarul nu a putut fi scris.",
+  "Stop syncing": "Oprește sincronizarea",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Împletitură",
   "Carve": "Sculptare",

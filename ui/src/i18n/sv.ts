@@ -1,6 +1,27 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Bokstavens storlek",
+  "Letter offset": "Bokstavens förskjutning",
+  "Reset the letter to the default": "Återställ bokstaven till standard",
+  "Own rules": "Egna regler",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Tomma fält följer typens regler; typens värde visas i grått.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "De regler som satts för den här trappan passar inte längre med typens regler (ett lägsta värde ligger över ett högsta), så typens regler gäller. Ändra dem eller rensa dem.",
+  "Use the type's rules": "Använd typens regler",
+  "Most slope": "Största lutning",
+  "Step · min, max": "Steg · min., max.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Layoutförinställningar: spara arkets papper och placeringen och storleken på dess vyer under ett namn, eller tillämpa en sparad på det här arket",
+  "Save layout as preset…": "Spara layouten som förinställning…",
+  "Name of the layout preset": "Namn på layoutförinställningen",
+  "A preset named „{name}” exists. Replace it?": "Det finns redan en förinställning som heter „{name}”. Ersätta den?",
+  "Send to Blender…": "Skicka till Blender…",
+  "Send to Blender": "Skicka till Blender",
+  "Keep syncing (write again after each change)": "Håll synkroniserad (skriv igen efter varje ändring)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin skriver modellen som lapin-live.glb med en manifest.json i den här mappen. I Blender läser tillägget Lapin LiveSync in den på nytt: dina egna material, kameror och ljus finns kvar.",
+  "How to install the add-on in Blender": "Så installerar du tillägget i Blender",
+  "The folder could not be written.": "Mappen kunde inte skrivas.",
+  "Stop syncing": "Stoppa synkroniseringen",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Fläta",
   "Carve": "Snida",

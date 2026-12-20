@@ -1,6 +1,27 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "ขนาดตัวอักษร",
+  "Letter offset": "ระยะเยื้องของตัวอักษร",
+  "Reset the letter to the default": "คืนตัวอักษรเป็นค่าเริ่มต้น",
+  "Own rules": "กฎของตัวเอง",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "ช่องที่ว่างจะใช้ตามกฎของประเภท ค่าของประเภทแสดงเป็นสีเทา.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "กฎที่ตั้งไว้สำหรับบันไดนี้ไม่เข้ากับกฎของประเภทอีกต่อไป (ค่าต่ำสุดสูงกว่าค่าสูงสุด) จึงใช้กฎของประเภทแทน เปลี่ยนกฎหรือล้างออก.",
+  "Use the type's rules": "ใช้กฎของประเภท",
+  "Most slope": "ความลาดชันสูงสุด",
+  "Step · min, max": "ระยะก้าว · ต่ำสุด สูงสุด",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "ค่าที่ตั้งไว้ของเลย์เอาต์: บันทึกกระดาษของแผ่นงานนี้และตำแหน่งกับขนาดของมุมมองด้วยชื่อ หรือนำค่าที่บันทึกไว้มาใช้กับแผ่นงานนี้",
+  "Save layout as preset…": "บันทึกเลย์เอาต์เป็นค่าที่ตั้งไว้…",
+  "Name of the layout preset": "ชื่อของค่าที่ตั้งไว้ของเลย์เอาต์",
+  "A preset named „{name}” exists. Replace it?": "มีค่าที่ตั้งไว้ชื่อ „{name}” อยู่แล้ว ต้องการแทนที่หรือไม่?",
+  "Send to Blender…": "ส่งไปยัง Blender…",
+  "Send to Blender": "ส่งไปยัง Blender",
+  "Keep syncing (write again after each change)": "ซิงก์ต่อเนื่อง (เขียนใหม่หลังการเปลี่ยนแปลงทุกครั้ง)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Lapin เขียนโมเดลเป็น lapin-live.glb พร้อม manifest.json ลงในโฟลเดอร์นี้ ใน Blender ส่วนเสริม Lapin LiveSync จะโหลดใหม่ วัสดุ กล้อง และไฟของคุณยังอยู่ครบ.",
+  "How to install the add-on in Blender": "วิธีติดตั้งส่วนเสริมใน Blender",
+  "The folder could not be written.": "เขียนลงในโฟลเดอร์ไม่ได้.",
+  "Stop syncing": "หยุดการซิงก์",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "ถักเปีย",
   "Carve": "แกะสลัก",

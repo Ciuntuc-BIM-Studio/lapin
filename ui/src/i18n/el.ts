@@ -1,6 +1,27 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
+  "Letter size": "Μέγεθος γράμματος",
+  "Letter offset": "Μετατόπιση γράμματος",
+  "Reset the letter to the default": "Επαναφορά του γράμματος στην προεπιλογή",
+  "Own rules": "Δικοί κανόνες",
+  "Empty fields follow the type's rules; the type's value shows in grey.": "Τα κενά πεδία ακολουθούν τους κανόνες του τύπου· η τιμή του τύπου φαίνεται με γκρι.",
+  "The rules set for this stair no longer fit its type's rules (a least value is above a most), so the type's rules apply. Change them, or clear them.": "Οι κανόνες που ορίστηκαν για αυτή τη σκάλα δεν ταιριάζουν πια με τους κανόνες του τύπου της (μια ελάχιστη τιμή είναι πάνω από μια μέγιστη), οπότε ισχύουν οι κανόνες του τύπου. Αλλάξτε τους ή καθαρίστε τους.",
+  "Use the type's rules": "Χρήση των κανόνων του τύπου",
+  "Most slope": "Μέγιστη κλίση",
+  "Step · min, max": "Βήμα · ελάχ., μέγ.",
+  "Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet": "Προεπιλογές διάταξης: αποθηκεύστε με όνομα το χαρτί αυτού του φύλλου και τη θέση και το μέγεθος των όψεών του, ή εφαρμόστε μια αποθηκευμένη σε αυτό το φύλλο",
+  "Save layout as preset…": "Αποθήκευση της διάταξης ως προεπιλογής…",
+  "Name of the layout preset": "Όνομα της προεπιλογής διάταξης",
+  "A preset named „{name}” exists. Replace it?": "Υπάρχει ήδη προεπιλογή με όνομα „{name}”. Να αντικατασταθεί?",
+  "Send to Blender…": "Αποστολή στο Blender…",
+  "Send to Blender": "Αποστολή στο Blender",
+  "Keep syncing (write again after each change)": "Διατήρηση συγχρονισμού (νέα εγγραφή μετά από κάθε αλλαγή)",
+  "Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.": "Το Lapin γράφει το μοντέλο ως lapin-live.glb, με ένα manifest.json, σε αυτόν τον φάκελο. Στο Blender, το πρόσθετο Lapin LiveSync το φορτώνει ξανά: τα υλικά, οι κάμερες και τα φώτα σας μένουν.",
+  "How to install the add-on in Blender": "Πώς θα εγκαταστήσετε το πρόσθετο στο Blender",
+  "The folder could not be written.": "Δεν ήταν δυνατή η εγγραφή στον φάκελο.",
+  "Stop syncing": "Διακοπή συγχρονισμού",
   // Sculptural parts and CNC output in the Parts editor (docs/plan-parts-sculptural.md S1–S8).
   "Braid": "Πλέξη",
   "Carve": "Σκάλισμα",
