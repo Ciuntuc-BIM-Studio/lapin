@@ -135,6 +135,22 @@ public sealed class DeclaredSdTests
         Assert.Throws<CommandException>(() => Relayer(0));
         Assert.Throws<CommandException>(() => Relayer(-1));
         Assert.Throws<CommandException>(() => Relayer(5000.5));
+        Assert.Throws<CommandException>(() => Relayer(0.0005));    // below 1 mm: the editors' floor, so no value is changed on a save
+        Relayer(LayerSets.MinDeclaredSd);
+        Assert.Equal(0.001, LayerSets.LayersOf(f.Model, type)[4].DeclaredSd);
+        // An object or an array is refused, never dropped; null is none.
+        void RelayerNode(JsonNode? sd)
+        {
+            var layers = new JsonArray(Layer("Mineral render", 0.010), Layer("Hollow clay brick", 0.25, true), Layer("Lime plaster", 0.015), Layer("Mineral wool", 0.08),
+                Layer("Airtight sheet", 0.0002), Layer("Plasterboard", 0.0125));
+            layers[4]!.AsObject()["declaredSd"] = sd;
+            f.Run("architecture.updateWallType", new JsonObject { ["id"] = type, ["layers"] = layers });
+        }
+        Assert.Throws<CommandException>(() => RelayerNode(new JsonObject { ["value"] = 20 }));
+        Assert.Throws<CommandException>(() => RelayerNode(new JsonArray()));
+        Assert.Throws<CommandException>(() => RelayerNode(JsonValue.Create("twenty")));
+        RelayerNode(null);
+        Assert.Null(LayerSets.LayersOf(f.Model, type)[4].DeclaredSd);
         Relayer(5000);
         Relayer(20);
         Assert.Equal(20, LayerSets.LayersOf(f.Model, type)[4].DeclaredSd);
@@ -163,9 +179,23 @@ public sealed class DeclaredSdTests
             File.WriteAllText(ifc, text.Replace("IFCPOSITIVELENGTHMEASURE(20.)", "IFCPOSITIVELENGTHMEASURE(9000.)"));
             var c = new Fixture(new ArchitectureModule());
             var result = IfcImport.Run(c.Session, ifc, null, out _);
-            Assert.Contains(result.Notes, n => n.StartsWith("1 layer(s) declared an sd above 5000 m", StringComparison.Ordinal));
+            Assert.Contains(result.Notes, n => n.StartsWith("1 layer(s) declared an sd outside 0.001–5000 m", StringComparison.Ordinal));
             var back2 = c.Model.OfClass(IfcClass.WallType).Single(x => x.Name == "Insulated inside");
             Assert.All(LayerSets.LayersOf(c.Model, back2.Id), l => Assert.Null(l.DeclaredSd));
+
+            // And one below 1 mm (0.1 nm here): left out the same way, never kept as a zero that would make the type unsaveable.
+            File.WriteAllText(ifc, text.Replace("IFCPOSITIVELENGTHMEASURE(20.)", "IFCPOSITIVELENGTHMEASURE(0.0000000001)"));
+            var d = new Fixture(new ArchitectureModule());
+            result = IfcImport.Run(d.Session, ifc, null, out _);
+            Assert.Contains(result.Notes, n => n.StartsWith("1 layer(s) declared an sd outside 0.001–5000 m", StringComparison.Ordinal));
+            var back3 = d.Model.OfClass(IfcClass.WallType).Single(x => x.Name == "Insulated inside");
+            Assert.All(LayerSets.LayersOf(d.Model, back3.Id), l => Assert.Null(l.DeclaredSd));
+            // And the smallest one a layer takes goes there and back unchanged.
+            File.WriteAllText(ifc, text.Replace("IFCPOSITIVELENGTHMEASURE(20.)", "IFCPOSITIVELENGTHMEASURE(0.001)"));
+            var e = new Fixture(new ArchitectureModule());
+            IfcImport.Run(e.Session, ifc, null, out _);
+            var back4 = e.Model.OfClass(IfcClass.WallType).Single(x => x.Name == "Insulated inside");
+            Assert.Equal(0.001, LayerSets.LayersOf(e.Model, back4.Id)[4].DeclaredSd);
         }
         finally { Directory.Delete(dir, true); }
     }
