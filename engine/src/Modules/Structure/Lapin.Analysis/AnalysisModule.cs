@@ -304,10 +304,12 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // mesh with the quantity smoothed at its nodes (S2, §10.6), world coordinates.
         r.Query("contours", (q, a) => AnalysisRun.Contours(q, a));
         r.Query("options", (q, _) => AnalysisSettings.Of(q.Model).ToJson());
-        // {shells?: both | slabs | walls | none, meshSize?: metres, secondOrder?: bool, imperfections?: bool}: how the analysis takes
-        // slabs and walls, whether its static combinations are solved to second order (P-Δ, §14.3) and whether the ultimate ones take
-        // the global sway imperfections ±X, ±Y (EN 1993-1-1 5.3.2, §14.14; second order switched on brings them unless the project
-        // said otherwise); null back to the default. One undo step.
+        // {shells?: both | slabs | walls | none, meshSize?: metres, secondOrder?: bool, imperfections?: bool, planeMode?: bool,
+        // neglectShear?: bool}: how the analysis takes slabs and walls, whether its static combinations are solved to second order
+        // (P-Δ, §14.3) and whether the ultimate ones take the global sway imperfections ±X, ±Y (EN 1993-1-1 5.3.2, §14.14; second
+        // order switched on brings them unless the project said otherwise); planeMode holds the out-of-plane freedoms at every node
+        // (plane, 2D: a lone beam on a pin and a roller solves); neglectShear takes the shear areas as nought (Euler–Bernoulli); null
+        // back to the default. One undo step.
         r.Command("setOptions", "Analysis options", (ctx, a) => { AnalysisSettings.Write(ctx, a); return null; });
 
         // ── Second order, springs, one way (S5, §14) ──

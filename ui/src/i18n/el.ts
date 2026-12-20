@@ -21,6 +21,11 @@ export const EL: Record<string, string> = {
   "Pick the shape or element to cut": "Επίλεξε το σχήμα ή το στοιχείο που θα κοπεί",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Επίλεξε τα σχήματα ή τα στοιχεία που θα το κόψουν ({0} επιλεγμένα), Enter για αφαίρεση",
   "Select the solids whose operations to apply.": "Επίλεξε τα στερεά των οποίων τις πράξεις θα εφαρμόσεις.",
+
+  "Plane (2D)": "Επίπεδο (2D)",
+  "Neglect shear deformation": "Παραμέληση παραμόρφωσης από διάτμηση",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Επίπεδο (2D): κάθε κόμβος κρατά τους βαθμούς ελευθερίας εκτός του κατακόρυφου επιπέδου x–z, ώστε μια μεμονωμένη δοκός σε άρθρωση και κύλιση να λύνεται· οι ράβδοι παραλαμβάνουν μόνο φορτία του επιπέδου",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Παραμελείται η παραμόρφωση από διάτμηση: κάθε ράβδος είναι Euler–Bernoulli, χωρίς διατμητικές επιφάνειες (η προεπιλογή κρατά τη διάτμηση του Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Μέγεθος γράμματος",
   "Letter offset": "Μετατόπιση γράμματος",

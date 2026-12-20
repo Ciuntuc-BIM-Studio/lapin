@@ -21,6 +21,11 @@ export const SV: Record<string, string> = {
   "Pick the shape or element to cut": "Välj formen eller elementet att skära",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Välj formerna eller elementen att skära den med ({0} valda), Enter för att subtrahera",
   "Select the solids whose operations to apply.": "Välj de solider vars operationer ska tillämpas.",
+
+  "Plane (2D)": "Plan (2D)",
+  "Neglect shear deformation": "Försumma skjuvdeformation",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D): varje nod håller frihetsgraderna utanför det vertikala x–z-planet, så att en ensam balk på led och rulle löses; stavarna bär endast laster i planet",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Skjuvdeformation försummad: varje stav är Euler–Bernoulli, utan skjuvarea (standard behåller Timoshenkos skjuvning)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bokstavens storlek",
   "Letter offset": "Bokstavens förskjutning",

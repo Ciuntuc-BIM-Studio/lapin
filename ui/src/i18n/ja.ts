@@ -32,6 +32,11 @@ export const JA: Record<string, string> = {
   "Pick the shape or element to cut": "切り取る図形または要素を選択",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "切り取りに使う図形または要素を選択（{0}個選択済み）、Enterで差し引き",
   "Select the solids whose operations to apply.": "演算を適用するソリッドを選択してください。",
+
+  "Plane (2D)": "平面（2D）",
+  "Neglect shear deformation": "せん断変形を無視",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：各節点は鉛直な x–z 面の外の自由度を保持するため、ピン・ローラーの単独梁が解けます。部材は面内荷重のみを負担します",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "せん断変形を無視：各部材はせん断面積なしのオイラー・ベルヌーイ梁です（既定はティモシェンコのせん断を保持）",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "文字のサイズ",
   "Letter offset": "文字のずれ",

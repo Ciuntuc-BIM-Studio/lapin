@@ -21,6 +21,11 @@ export const TH: Record<string, string> = {
   "Pick the shape or element to cut": "เลือกรูปร่างหรือองค์ประกอบที่จะตัด",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "เลือกรูปร่างหรือองค์ประกอบที่ใช้ตัด (เลือกแล้ว {0}) กด Enter เพื่อลบออก",
   "Select the solids whose operations to apply.": "เลือกทรงตันที่จะใช้การดำเนินการ.",
+
+  "Plane (2D)": "ระนาบ (2D)",
+  "Neglect shear deformation": "ละเลยการเสียรูปจากแรงเฉือน",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "ระนาบ (2D): ทุกโหนดยึดองศาอิสระนอกระนาบแนวดิ่ง x–z ทำให้คานเดี่ยวบนจุดหมุนและลูกกลิ้งแก้ได้ แท่งรับเฉพาะแรงในระนาบ",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ละเลยการเสียรูปจากแรงเฉือน: แต่ละแท่งเป็นแบบ Euler–Bernoulli ไม่มีพื้นที่รับแรงเฉือน (ค่าเริ่มต้นยังคงแรงเฉือนแบบ Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ขนาดตัวอักษร",
   "Letter offset": "ระยะเยื้องของตัวอักษร",

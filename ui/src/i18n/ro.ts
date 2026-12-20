@@ -21,6 +21,11 @@ export const RO: Record<string, string> = {
   "Pick the shape or element to cut": "Alege forma sau elementul de tăiat",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Selectează formele sau elementele cu care o tai ({0} selectate), Enter pentru a scădea",
   "Select the solids whose operations to apply.": "Selectează solidele ale căror operații le aplici.",
+
+  "Plane (2D)": "Plan (2D)",
+  "Neglect shear deformation": "Neglijează deformația de forfecare",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D): fiecare nod reține gradele de libertate din afara planului vertical x–z, astfel încât o grindă singură pe reazem și rulou se rezolvă; barele preiau doar sarcinile din plan",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformație de forfecare neglijată: fiecare bară este Euler–Bernoulli, fără arii de forfecare (implicit se păstrează forfecarea Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Mărimea literei",
   "Letter offset": "Decalajul literei",

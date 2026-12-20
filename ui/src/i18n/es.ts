@@ -23,6 +23,11 @@ export const ES: Record<string, string> = {
   "Pick the shape or element to cut": "Elige la forma o el elemento que cortar",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Selecciona las formas o elementos con que cortarla ({0} seleccionados), Intro para restar",
   "Select the solids whose operations to apply.": "Selecciona los sólidos cuyas operaciones aplicar.",
+
+  "Plane (2D)": "Plano (2D)",
+  "Neglect shear deformation": "Despreciar la deformación por cortante",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plano (2D): cada nudo retiene los grados de libertad fuera del plano vertical x–z, de modo que una viga sola sobre un apoyo fijo y uno móvil se resuelve; las barras solo reciben cargas del plano",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformación por cortante despreciada: cada barra es de Euler–Bernoulli, sin áreas de cortante (por defecto se conserva el cortante de Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Tamaño de la letra",
   "Letter offset": "Desplazamiento de la letra",

@@ -31,6 +31,11 @@ export const LT: Record<string, string> = {
   "Pick the shape or element to cut": "Pasirinkite pjaunamą figūrą ar elementą",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Pasirinkite figūras ar elementus, kuriais ją pjauti ({0} pasirinkta), Enter – atimti",
   "Select the solids whose operations to apply.": "Pasirinkite kietuosius kūnus, kurių operacijas taikyti.",
+
+  "Plane (2D)": "Plokštuma (2D)",
+  "Neglect shear deformation": "Nepaisyti šlyties deformacijos",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plokštuma (2D): kiekvienas mazgas laiko laisvės laipsnius už vertikalios x–z plokštumos, todėl atskira sija ant atramos ir voliuojamos atramos išsprendžiama; strypai perima tik plokštumos apkrovas",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Šlyties deformacija nepaisoma: kiekvienas strypas – Euler–Bernoulli, be šlyties plotų (pagal numatytuosius nustatymus išlieka Timoshenko šlytis)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Raidės dydis",
   "Letter offset": "Raidės poslinkis",

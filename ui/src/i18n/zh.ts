@@ -23,6 +23,11 @@ export const ZH: Record<string, string> = {
   "Pick the shape or element to cut": "选择要剪切的形状或构件",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "选择用来剪切的形状或构件（已选 {0} 个），按 Enter 相减",
   "Select the solids whose operations to apply.": "请选择要应用其运算的实体。",
+
+  "Plane (2D)": "平面（2D）",
+  "Neglect shear deformation": "忽略剪切变形",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：每个节点保持竖直 x–z 平面之外的自由度，因此单根梁在铰支座与滚动支座上可以求解；杆件只承担平面内荷载",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "忽略剪切变形：每根杆件按欧拉–伯努利梁计算，不计剪切面积（默认保留铁木辛柯剪切）",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "字母大小",
   "Letter offset": "字母偏移",

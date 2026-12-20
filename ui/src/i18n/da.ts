@@ -23,6 +23,11 @@ export const DA: Record<string, string> = {
   "Pick the shape or element to cut": "Vælg formen eller elementet, der skal skæres",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Vælg de former eller elementer, der skal skære den ({0} valgt), Enter for at fratrække",
   "Select the solids whose operations to apply.": "Vælg de solider, hvis operationer skal anvendes.",
+
+  "Plane (2D)": "Plan (2D)",
+  "Neglect shear deformation": "Forsøm forskydningsdeformation",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D): hver knude holder frihedsgraderne uden for den lodrette x–z-plan, så en enkelt bjælke på et led og en rulle kan løses; stængerne bærer kun laster i planen",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Forskydningsdeformation forsømt: hver stang er Euler–Bernoulli, uden forskydningsarealer (standarden beholder Timoshenkos forskydning)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bogstavets størrelse",
   "Letter offset": "Bogstavets forskydning",

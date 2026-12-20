@@ -261,6 +261,16 @@ Select a column, beam or member: its properties have an **Analysis** section wit
 
 A change is one undo step.
 
+## Plane (2D) and shear deformation
+
+Two tick boxes in the analysis options, beside the shell options, serve the textbook models of a course.
+
+**Plane (2D).** Every node holds the freedoms out of the vertical x–z plane (sideways movement, rotation about the horizontal axes and torsion), so the bars work in that plane only. A single beam on a pin and a roller then solves, which it does not without the plane: the analysis reports a mechanism there. Use it for a beam or a frame in one vertical plane; out-of-plane loads are not carried, and the slabs and walls analysed as shells lose their out-of-plane action with it.
+
+**Neglect shear deformation.** Each bar is Euler–Bernoulli: its shear areas are nought, so its deflection leaves out the shear. The default keeps Timoshenko's shear. For a 6 m beam of 300 × 500 mm C30/37 under 10 kN/m, the midspan deflection is 1.6364 mm without shear (5qL⁴/384EI) and 1.6625 mm with it.
+
+Both are off by default, and the results of a project that never ticks them do not move. A change is one undo step.
+
 ## When the model changes
 
 Results are worked out from the model as it is, never saved. When you change the model, the diagrams go off the view and the card says so:

@@ -37,6 +37,11 @@ export const HE: Record<string, string> = {
   "Pick the shape or element to cut": "בחר את הצורה או האלמנט לחיתוך",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "בחר את הצורות או האלמנטים לחיתוך ({0} נבחרו), Enter להחסרה",
   "Select the solids whose operations to apply.": "בחר את הגופים שאת הפעולות שלהם יש להחיל.",
+
+  "Plane (2D)": "מישורי (2D)",
+  "Neglect shear deformation": "הזנחת עיוות גזירה",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "מישורי (2D): כל צומת מחזיק את דרגות החופש מחוץ למישור האנכי x–z, כך שקורה בודדת על מסב ומשענת גלילה נפתרת; המוטות נושאים רק עומסים במישור",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "עיוות גזירה מוזנח: כל מוט הוא Euler–Bernoulli, ללא שטחי גזירה (ברירת המחדל שומרת על הגזירה של Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "גודל האות",
   "Letter offset": "הזזת האות",

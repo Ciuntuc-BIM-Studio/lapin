@@ -23,6 +23,11 @@ export const UK: Record<string, string> = {
   "Pick the shape or element to cut": "Виберіть форму або елемент, який треба вирізати",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Виберіть форми або елементи, якими вирізати ({0} вибрано), Enter — відняти",
   "Select the solids whose operations to apply.": "Виберіть тіла, операції яких треба застосувати.",
+
+  "Plane (2D)": "Площинна (2D)",
+  "Neglect shear deformation": "Знехтувати деформацією зсуву",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Площинна (2D): кожен вузол утримує ступені свободи поза вертикальною площиною x–z, тож окрема балка на шарнірі та каретці розв'язується; стержні сприймають лише навантаження в площині",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Деформацію зсуву знехтувано: кожен стрижень — Ейлера–Бернуллі, без площ зсуву (типово зберігається зсув Тимошенка)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Розмір літери",
   "Letter offset": "Зсув літери",

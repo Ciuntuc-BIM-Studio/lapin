@@ -259,6 +259,16 @@ Selectează un stâlp, o grindă sau un element: în proprietățile lui este o 
 
 O schimbare este un singur pas de anulare.
 
+## Plan (2D) și deformația de forfecare
+
+Două casete în opțiunile analizei, lângă opțiunile plăcilor, servesc modelele de curs.
+
+**Plan (2D).** Fiecare nod ține gradele de libertate din afara planului vertical x–z (deplasarea laterală, rotirile în jurul axelor orizontale și torsiunea), așa că barele lucrează doar în acel plan. O grindă singură pe un reazem articulat și un rulou se rezolvă astfel, ceea ce nu face fără plan: analiza semnalează acolo un mecanism. Folosiți-l pentru o grindă sau un cadru într-un singur plan vertical; sarcinile din afara planului nu se preiau, iar plăcile și pereții analizați ca suprafețe își pierd acțiunea din afara planului.
+
+**Neglijează deformația de forfecare.** Fiecare bară este Euler–Bernoulli: ariile ei de forfecare sunt zero, deci săgeata nu include forfecarea. Implicit se păstrează forfecarea Timoshenko. Pentru o grindă de 6 m din C30/37 de 300 × 500 mm sub 10 kN/m, săgeata la mijloc este 1,6364 mm fără forfecare (5qL⁴/384EI) și 1,6625 mm cu ea.
+
+Amândouă sunt oprite implicit, iar rezultatele unui proiect care nu le bifează nu se mișcă. O schimbare este un singur pas de anulare.
+
 ## Când se schimbă modelul
 
 Rezultatele se calculează din modelul așa cum este și nu se salvează. Când schimbi modelul, diagramele dispar din vedere și cardul spune asta:

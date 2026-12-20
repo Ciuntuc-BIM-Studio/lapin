@@ -1,0 +1,135 @@
+using System.Text.Json.Nodes;
+using Lapin.Platform;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// LAPI-129 slices 1 and 2, the educational switches of the Structure tab: the plane (2D) analysis, which holds the out-of-plane
+/// freedoms of every node so a lone beam with a pin and a roller solves (6 m, 10 kN/m: Mmax = qL²/8 = 45.0 kNm at 3 m, reactions
+/// 30 + 30 kN), and neglecting shear deformation, which gives Euler–Bernoulli's deflection 5qL⁴/384EI = 1.6364 mm where
+/// Timoshenko's with shear gives 1.6625 mm; the options read back and are one undo step each. The textbook values are typed here,
+/// the engine's results are compared with them.
+/// </summary>
+public class EducationalPlaneShearTests
+{
+    const string C30 = "Concrete C30/37";
+    /// <summary>C30/37's E (33 GPa, EN 1992-1-1 Table 3.1), a 300 × 500 section's I = bh³/12 (m⁴), 10 kN/m, 6 m.</summary>
+    const double E33 = 33e6, Q = 10, L = 6;
+    static readonly double I = 0.3 * Math.Pow(0.5, 3) / 12;
+    /// <summary>The textbook deflection at midspan in mm: 5qL⁴/384EI, Euler–Bernoulli (no shear).</summary>
+    const double TextbookMm = 1.6364;
+    /// <summary>What the engine gives with shear on, Timoshenko's: 1.6 % more, the shear's share of a short, stout beam (docs/plan-fem.md §9).</summary>
+    const double ShearMm = 1.6625;
+
+    static Fixture LoneBeam()
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B30x50",
+            ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 },
+            ["material"] = C30,
+        })!["id"]!;
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = L, ["y2"] = 0, ["typeId"] = beamType });
+        f.Run("analysis.defaultCases", []);
+        // A load is mapped to a beam at its level: the beam's own height, read from its analysis node.
+        var z = (double)f.Session.Query("analysis.supports", [])!.AsObject()["nodes"]!.AsArray().First()!.AsObject()["at"]![2]!;
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(L, 0), ["z"] = z, ["value"] = Q,
+            ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
+        });
+        return f;
+    }
+
+    static JsonObject Run(Fixture f) => f.Session.Query("analysis.run", [])!.AsObject();
+    static JsonObject Results(Fixture f) => f.Session.Query("analysis.results", new JsonObject { ["case"] = "Q-A" })!.AsObject();
+
+    /// <summary>A pin at one end and a roller at the other, both on the beam's ends.</summary>
+    static void PinAndRoller(Fixture f)
+    {
+        var nodes = f.Session.Query("analysis.supports", [])!.AsObject()["nodes"]!.AsArray().Select(n => n!.AsObject()).ToList();
+        string At(double x) => (string)nodes.Single(n => Math.Abs((double)n["at"]![0]! - x) < 1e-4)["node"]!;
+        f.Run("analysis.placeSupport", new JsonObject { ["node"] = At(0), ["preset"] = "pinned" });
+        f.Run("analysis.placeSupport", new JsonObject { ["node"] = At(L), ["preset"] = "roller" });
+    }
+
+    static double MidspanDeflectionMm(JsonObject results)
+    {
+        var beam = results["frames"]!.AsArray().Select(x => x!.AsObject()).Single();
+        return Math.Abs((double)beam["deflection"]!["max"]!) * 1000;
+    }
+
+    [Fact]
+    public void Without_plane_mode_a_lone_beam_on_a_pin_and_a_roller_is_a_mechanism()
+    {
+        var f = LoneBeam();
+        PinAndRoller(f);
+        var run = Run(f);
+        Assert.False((bool)run["ok"]!, run.ToJsonString());
+    }
+
+    [Fact]
+    public void Plane_mode_lets_a_lone_beam_on_a_pin_and_a_roller_solve_to_the_textbook_moment_and_reactions()
+    {
+        var f = LoneBeam();
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        PinAndRoller(f);
+        var run = Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+
+        var res = Results(f);
+        // qL²/8 = 10 · 6² / 8 = 45.0 kNm at midspan, 3 m from the pin.
+        var mz = res["frames"]!.AsArray().Single()!["extremes"]!["Mz"]!;
+        Assert.Equal(10 * L * L / 8.0, Math.Abs((double)mz["max"]!), 2);
+        Assert.Equal(L / 2.0, (double)mz["xMax"]!, 6);
+        // Each support takes half the load: qL/2 = 30 kN.
+        var reactions = res["reactions"]!.AsArray().Select(r => r!.AsObject()).ToList();
+        Assert.Equal(2, reactions.Count);
+        foreach (var r in reactions) Assert.Equal(Q * L / 2.0, (double)r["f"]![2]!, 6);
+        Assert.Equal(Q * L, reactions.Sum(r => (double)r["f"]![2]!), 6);
+    }
+
+    [Fact]
+    public void Shear_on_is_the_default_and_neglecting_it_gives_the_textbook_deflection()
+    {
+        var f = LoneBeam();
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        PinAndRoller(f);
+        Assert.True((bool)Run(f)["ok"]!);
+        var shear = MidspanDeflectionMm(Results(f));
+        // Shear on is the default: the solver keeps Timoshenko's shear, as before.
+        Assert.InRange(shear, ShearMm - 0.0005, ShearMm + 0.0005);
+
+        f.Run("analysis.setOptions", new JsonObject { ["neglectShear"] = true });
+        Assert.True((bool)Run(f)["ok"]!);
+        var euler = MidspanDeflectionMm(Results(f));
+        // 5qL⁴/384EI, with E = 33 GPa and I = 300 × 500³ / 12 mm⁴; the textbook value, typed here.
+        var expected = 5 * Q * Math.Pow(L, 4) / (384 * E33 * I) * 1000;
+        Assert.Equal(TextbookMm, euler, 4);
+        Assert.Equal(TextbookMm, expected, 4);
+        Assert.True(shear > euler);
+    }
+
+    [Fact]
+    public void The_educational_options_default_off_read_back_and_refuse_a_value_that_is_not_true_or_false()
+    {
+        var f = LoneBeam();
+        var defaults = f.Session.Query("analysis.options", [])!.AsObject();
+        Assert.False((bool)defaults["planeMode"]!);
+        Assert.False((bool)defaults["neglectShear"]!);
+
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true, ["neglectShear"] = true });
+        var set = f.Session.Query("analysis.options", [])!.AsObject();
+        Assert.True((bool)set["planeMode"]!);
+        Assert.True((bool)set["neglectShear"]!);
+
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = null, ["neglectShear"] = null });
+        var cleared = f.Session.Query("analysis.options", [])!.AsObject();
+        Assert.False((bool)cleared["planeMode"]!);
+        Assert.False((bool)cleared["neglectShear"]!);
+
+        Assert.Throws<CommandException>(() => f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = "yes" }));
+    }
+}

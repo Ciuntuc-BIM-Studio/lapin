@@ -23,6 +23,11 @@ export const FR: Record<string, string> = {
   "Pick the shape or element to cut": "Choisir la forme ou l’élément à couper",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Sélectionner les formes ou éléments qui la coupent ({0} sélectionnés), Entrée pour soustraire",
   "Select the solids whose operations to apply.": "Sélectionnez les solides dont les opérations sont à appliquer.",
+
+  "Plane (2D)": "Plan (2D)",
+  "Neglect shear deformation": "Négliger la déformation de cisaillement",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D) : chaque nœud bloque les degrés de liberté hors du plan vertical x–z, de sorte qu'une poutre seule sur un appui simple et un rouleau se résout ; les barres ne reprennent que les charges du plan",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Déformation de cisaillement négligée : chaque barre est de Euler–Bernoulli, sans aire de cisaillement (par défaut, le cisaillement de Timoshenko est conservé)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Taille de la lettre",
   "Letter offset": "Décalage de la lettre",
