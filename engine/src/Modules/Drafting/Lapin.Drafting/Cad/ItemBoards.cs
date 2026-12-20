@@ -201,7 +201,7 @@ public static class ItemBoards
     }
 
     /// <summary>The drafted thing an item is laid as on the board (not yet added), or null for an item the board cannot show.</summary>
-    static Entity? Laid(IModelView m, string viewId, JsonObject item, Func<string, string> name, Func<string> id)
+    static Entity? Laid(IModelView m, string viewId, JsonObject item, Func<string, string> name, Func<string> id, bool boxes)
     {
         var type = (string?)item["type"];
         var color = (string?)item["color"];
@@ -255,6 +255,24 @@ public static class ItemBoards
                 if (item["bold"] is JsonValue bv && bv.TryGetValue<bool>(out var bold) && bold) attrs["bold"] = true;
                 if (item["italic"] is JsonValue iv && iv.TryGetValue<bool>(out var italic) && italic) attrs["italic"] = true;
                 if (Colour((string?)item["color"])) attrs["color"] = (string?)item["color"];
+                // Its box's border, background and margin (in-app report #358: they were dropped), as the template draws them.
+                if (boxes)
+                    foreach (var k in BoxKeys)
+                        if (item[k] is { } bk && (k != "frame" || bk is JsonValue fv && fv.TryGetValue<bool>(out var framed) && framed)) attrs[k] = bk.DeepClone();
+                // Its anchor (in-app report #358: it came back as none), kept on the item for the board alone: the template draws the text
+                // from its point and alignment, which say the same place. The board's point is that point of the text's box.
+                if (Texts.Anchors.Contains((string?)item["anchor"]))
+                {
+                    var probe = new Entity("probe", IfcClass.Annotation, "Text", attrs, "TEXT");
+                    var style = BoardStyle(m, probe);
+                    var l = Texts.LayOut(style, Mm, probe, text);
+                    attrs["anchor"] = (string?)item["anchor"];
+                    // Without an alignment of its own an anchored text is justified by its anchor's column: say left.
+                    attrs["align"] ??= "left";
+                    var an = Texts.AnchorOf(new Entity("probe", IfcClass.Annotation, "Text", attrs, "TEXT"))!.Value;
+                    var corner = l.Left - l.U * l.Margin - l.N * (l.Margin + l.Below);
+                    attrs["at"] = J(corner + l.U * (an.X * (l.W + 2 * l.Margin)) + l.N * (an.Y * (l.H + l.Below + 2 * l.Margin)));
+                }
                 return new Entity(id(), IfcClass.Annotation, text.Length > 24 ? text[..24] + "…" : text.Length > 0 ? text : "Text", attrs, "TEXT");
             }
             // A drafting table (stage 4 of the drafting tables): a table on the board, at its top-left, its cells as typed.
@@ -276,6 +294,18 @@ public static class ItemBoards
                     type == "image" ? "Image" : "Revision table");
             default: return null;
         }
+    }
+
+    /// <summary>A text's box keys a title block's text item keeps as a drafted text has them (its border, its pen and colour, its background, its margin).</summary>
+    static readonly string[] BoxKeys = ["frame", "frameWeight", "frameColor", "background", "margin"];
+
+    /// <summary>The style a text on the board is drawn in: its text style, bold and italic over it.</summary>
+    static TextStyle BoardStyle(IModelView m, Entity e)
+    {
+        var style = Standards.ResolveText(DraftingResources.Book(m), Dimensions.ParamsOf(e));
+        if (e.Attrs["bold"] is JsonValue bv && bv.TryGetValue<bool>(out var bold)) style = style with { Bold = bold };
+        if (e.Attrs["italic"] is JsonValue iv && iv.TryGetValue<bool>(out var italic)) style = style with { Italic = italic };
+        return style;
     }
 
     /// <summary>How far along a text's width its item's alignment puts its point (start 0, middle ½, end 1).</summary>
@@ -304,14 +334,15 @@ public static class ItemBoards
     }
 
     /// <summary>The items laid on the board, one drafted thing each (one undo step with the command that opens it).</summary>
-    public static void Lay(ICommandContext ctx, Entity view, JsonArray items)
+    /// <param name="boxes">Whether texts keep their box's border, background and margin (a title block's do; a symbol draws none).</param>
+    public static void Lay(ICommandContext ctx, Entity view, JsonArray items, bool boxes = false)
     {
         var kept = new JsonArray();
         var names = new Dictionary<string, int>();
         string Name(string word) { names[word] = names.GetValueOrDefault(word) + 1; return $"{word} {names[word]}"; }
         for (var i = 0; i < items.Count; i++)
         {
-            if (items[i] is not JsonObject item || Laid(ctx.Model, view.Id, item, Name, ctx.NewId) is not { } e) { kept.Add((JsonNode)i); continue; }
+            if (items[i] is not JsonObject item || Laid(ctx.Model, view.Id, item, Name, ctx.NewId, boxes) is not { } e) { kept.Add((JsonNode)i); continue; }
             var attrs = e.CloneAttrs();
             attrs[SumKey] = Sum(e);
             attrs[ItemKey] = i;
@@ -337,7 +368,7 @@ public static class ItemBoards
     /// (a symbol's do, a title block's do not: there a changed one is its points by the one rule). Refused, naming it, for what is
     /// none of a line, a shape, a hatch, a text or a picture (a dimension, a tag, a placed symbol).
     /// </summary>
-    public static Collected Collect(IModelView m, Entity view, JsonArray original, bool curves, string what, bool tables = false)
+    public static Collected Collect(IModelView m, Entity view, JsonArray original, bool curves, string what, bool tables = false, bool boxes = false)
     {
         var byItem = new Dictionary<int, Entity>();
         var fresh = new List<Entity>();
@@ -358,16 +389,51 @@ public static class ItemBoards
         {
             if (kept.Contains(i)) { items.Add(original[i]?.DeepClone()); sources.Add(null); continue; }
             if (!byItem.TryGetValue(i, out var e) || original[i] is not JsonObject item) continue;
-            items.Add((JsonNode)(e.Str(SumKey) == Sum(e) ? (JsonObject)item.DeepClone() : Patch(m, item, e, curves)));
+            items.Add((JsonNode)(e.Str(SumKey) == Sum(e) ? (JsonObject)item.DeepClone() : Patch(m, item, e, curves, boxes)));
             sources.Add(e.Id);
         }
         return new Collected(items, fresh, images, sources);
     }
 
+    /// <summary>
+    /// A text on the board as its item (<paramref name="item"/>: the one it was laid from, or an empty one for a text drawn new): laid out as
+    /// the board draws it (its anchor, width and alignment, GitHub issue #257), then written as the template draws a text: its
+    /// alignment's point on its first baseline, the width it wraps at; its anchor kept for the board, and with <paramref name="boxes"/>
+    /// its box's border, background and margin (in-app report #358).
+    /// </summary>
+    static JsonObject TextItem(IModelView m, JsonObject item, Entity e, bool boxes)
+    {
+        var o = (JsonObject)item.DeepClone();
+        var text = e.Str("text") ?? "";
+        var style = BoardStyle(m, e);
+        var h = e.NumOrNull("textHeight") ?? Json.Number(item["h"]) ?? style.Height;
+        var angle = e.Num("angle");
+        var l = Texts.LayOut(style, Mm, e, text);
+        var align = l.Anchor is "middle" or "end" ? l.Anchor : "start";
+        var at = l.Left + l.U * (ShareOf(align) * (l.MaxW ?? l.W)) + l.N * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
+        o["type"] = "text";
+        o["at"] = Pt(at); o["text"] = text; o["angle"] = Math.Round(angle, 6);
+        if (item.ContainsKey("align") || align != "start") o["align"] = align;
+        if (l.MaxW is { } wrap) o["wrap"] = N(wrap); else o.Remove("wrap");
+        foreach (var k in new[] { "bold", "italic" })
+            if (e.Attrs[k] is JsonValue fv && fv.TryGetValue<bool>(out var on) && (on || item.ContainsKey(k))) o[k] = on;
+        if (e.Str("color") is { } tc && tc != (string?)item["color"]) o["color"] = tc;
+        if (item.ContainsKey("h") || Math.Abs(h - TextHeight) > 1e-9) o["h"] = Math.Round(h, 4);
+        if (Texts.AnchorOf(e) != null) o["anchor"] = e.Str("anchor"); else o.Remove("anchor");
+        if (boxes)
+            foreach (var k in BoxKeys)
+            {
+                var v = e.Attrs[k];
+                var on = v is not null && (k != "frame" || v is JsonValue bv && bv.TryGetValue<bool>(out var framed) && framed) && (v is not JsonValue sv || !sv.TryGetValue<string>(out var str) || str.Length > 0);
+                if (on) o[k] = v!.DeepClone(); else o.Remove(k);
+            }
+        return o;
+    }
+
     static readonly string[] GeometryKeys = ["a", "b", "x", "y", "w", "h", "pts", "closed", "bulges", "c", "r", "start", "end"];
 
     /// <summary>An item changed on the board: its look kept, its place and shape the drafted thing's.</summary>
-    static JsonObject Patch(IModelView m, JsonObject item, Entity e, bool curves)
+    static JsonObject Patch(IModelView m, JsonObject item, Entity e, bool curves, bool boxes)
     {
         var o = (JsonObject)item.DeepClone();
         var type = (string?)item["type"];
@@ -376,28 +442,7 @@ public static class ItemBoards
             o["x"] = N(e.Num("x")); o["y"] = N(e.Num("y")); o["w"] = N(e.Num("width")); o["h"] = N(e.Num("height"));
             return o;
         }
-        if (e.PredefinedType == "TEXT")
-        {
-            var text = e.Str("text") ?? "";
-            var h = e.NumOrNull("textHeight") ?? Json.Number(item["h"]) ?? TextHeight;
-            var angle = e.Num("angle");
-            // Laid out as the board draws it (its anchor, width and alignment, GitHub issue #257), then written as the template draws
-            // a text: its alignment's point on its first baseline, the width it wraps at.
-            var style = Standards.ResolveText(DraftingResources.Book(m), Dimensions.ParamsOf(e));
-            if (e.Attrs["bold"] is JsonValue bv && bv.TryGetValue<bool>(out var bold)) style = style with { Bold = bold };
-            if (e.Attrs["italic"] is JsonValue iv && iv.TryGetValue<bool>(out var italic)) style = style with { Italic = italic };
-            var l = Texts.LayOut(style, Mm, e, text);
-            var align = l.Anchor is "middle" or "end" ? l.Anchor : "start";
-            var at = l.Left + l.U * (ShareOf(align) * (l.MaxW ?? l.W)) + l.N * ((string?)item["valign"] == "middle" ? h * Mm / 2 : 0);
-            o["at"] = Pt(at); o["text"] = text; o["angle"] = Math.Round(angle, 6);
-            if (item.ContainsKey("align") || align != "start") o["align"] = align;
-            if (l.MaxW is { } wrap) o["wrap"] = N(wrap); else o.Remove("wrap");
-            foreach (var k in new[] { "bold", "italic" })
-                if (e.Attrs[k] is JsonValue fv && fv.TryGetValue<bool>(out var on) && (on || item.ContainsKey(k))) o[k] = on;
-            if (e.Str("color") is { } tc && tc != (string?)item["color"]) o["color"] = tc;
-            if (item.ContainsKey("h") || Math.Abs(h - TextHeight) > 1e-9) o["h"] = Math.Round(h, 4);
-            return o;
-        }
+        if (e.PredefinedType == "TEXT") return TextItem(m, item, e, boxes);
         // A table: where it stands and turns, its cells as edited on the board.
         if (e.PredefinedType == DraftingTables.Predefined)
         {
@@ -515,10 +560,25 @@ public static class ItemBoards
     /// </summary>
     public static (JsonArray Items, List<SymbolAttribute> Attributes) Fresh(IModelView m, Entity view, IEnumerable<Entity> fresh, bool curves)
     {
-        var (items, attrs) = SymbolInstances.ItemsOf(m, view, fresh, new Vec2(0, 0), 0, model: false);
-        if (curves) return (items, attrs);
+        if (curves) return SymbolInstances.ItemsOf(m, view, fresh, new Vec2(0, 0), 0, model: false);
+        // A title block's: the texts after the rest, each written as a changed one is (its anchor, width, border and background kept,
+        // in-app report #358: a new text's anchor moved it and its width did not wrap it), the rest as Save as symbol converts them.
+        var list = fresh.ToList();
+        var (items, attrs) = SymbolInstances.ItemsOf(m, view, list.Where(e => e.PredefinedType != "TEXT"), new Vec2(0, 0), 0, model: false);
+        var others = new Queue<JsonObject>(items.OfType<JsonObject>());
+        var ordered = new List<JsonObject>();
+        foreach (var e in list)
+        {
+            if (e.PredefinedType != "TEXT") continue;
+            var t = TextItem(m, new JsonObject(), e, boxes: true);
+            var style = BoardStyle(m, e);
+            t["h"] = Math.Round(e.NumOrNull("textHeight") ?? style.Height, 4);
+            t["font"] = style.Font;
+            if (!t.ContainsKey("color") && style.Color != null) t["color"] = style.Color;
+            ordered.Add(t);
+        }
         var o = new JsonArray();
-        foreach (var it in items.OfType<JsonObject>())
+        foreach (var it in others.Concat(ordered))
         {
             var type = (string?)it["type"];
             // A title block's fill is a colour: a symbol's "the instance's colour" is black there.

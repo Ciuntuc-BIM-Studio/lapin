@@ -56,7 +56,17 @@ public static partial class TitleBlocks
     public static string NameOf(IModelView m, string id) => BuiltinTitleBlocks.NameOf(id) ?? m.Get(id)?.Name ?? id;
 
     /// <summary>Where the frame and the title block sit on a sheet's paper (mm, y down from the top-left).</summary>
-    public sealed record SheetLayout(double W, double H, bool ShowFrame, (double X0, double Y0, double X1, double Y1) Frame, (double X0, double Y0, double X1, double Y1) Block);
+    public sealed record SheetLayout(double W, double H, bool ShowFrame, (double X0, double Y0, double X1, double Y1) Frame, (double X0, double Y0, double X1, double Y1) Block)
+    {
+        /// <summary>
+        /// Whether the block covers the whole frame (forum topic 582: an A3 block drawn for an A3 sheet): it is then the sheet's border, views
+        /// go inside it, and nothing is placed off it or warned as over it.
+        /// </summary>
+        public bool Border => Block.X0 <= Frame.X0 + 0.5 && Block.Y0 <= Frame.Y0 + 0.5 && Block.X1 >= Frame.X1 - 0.5 && Block.Y1 >= Frame.Y1 - 0.5;
+
+        /// <summary>The block's box as views keep off it: none for a border (<see cref="Border"/>).</summary>
+        public (double X0, double Y0, double X1, double Y1) Taken => Border ? (Block.X1, Block.Y1, Block.X1, Block.Y1) : Block;
+    }
 
     public static SheetLayout Layout(IModelView m, Entity sheet) => Layout(Sheets.PaperOf(sheet), TemplateOf(m, sheet));
 
@@ -74,10 +84,19 @@ public static partial class TitleBlocks
         var frame = (X0: f.Left, Y0: f.Top, X1: W - f.Right, Y1: H - f.Bottom);
         var right = t.Anchor is "bottomRight" or "topRight";
         var bottom = t.Anchor is "bottomRight" or "bottomLeft";
-        var x0 = right ? frame.X1 - t.W : frame.X0;
-        var y0 = bottom ? frame.Y1 - t.H : frame.Y0;
+        // Kept on the paper (forum topic 582): a block larger than the frame (an A3 block, 420 × 297, on an A3 sheet) moves in from
+        // the frame's corner only as far as the paper's edge needs; one as large as the paper lies on it. One that fits stays put.
+        var x0 = OnPaper(right ? frame.X1 - t.W : frame.X0, t.W, W, right);
+        var y0 = OnPaper(bottom ? frame.Y1 - t.H : frame.Y0, t.H, H, bottom);
         return new(W, H, f.Show, frame, (x0, y0, x0 + t.W, y0 + t.H));
     }
+
+    /// <summary>A text box's margin round its rows when its item gives none, its border's pen, and its descent under the last baseline (a drafted text's).</summary>
+    const double TextBoxMargin = 1, TextBoxPen = 0.25, TextBoxDescent = 0.25;
+
+    /// <summary>A block's side <paramref name="at"/> moved onto a paper <paramref name="paper"/> across; a block wider than the paper keeps its anchored edge on it.</summary>
+    static double OnPaper(double at, double size, double paper, bool far) =>
+        size > paper ? (far ? paper - size : 0) : Math.Clamp(at, 0, paper - size);
 
     // ------------------------------------------------------------ live text
 
@@ -298,6 +317,9 @@ public static partial class TitleBlocks
         var lines = new Dictionary<string, Pen>();
         var texts = new Dictionary<string, Pen>();
         var images = new Pen("IMAGE", null, 0, null, null);
+        // Texts' backgrounds over the lines (a mask hides what is under it), then their borders, then the texts.
+        var masks = new List<Pen>();
+        var boxes = new List<Pen>();
         Pen LinePen(double w, string? color, double[]? dash)
         {
             var c = color ?? "#000000";
@@ -337,6 +359,36 @@ public static partial class TitleBlocks
             var lp = LinePen(w, (string?)item["color"], Dash(item["dash"]));
             for (var i = 0; i + 1 < loop.Count; i++) lp.Segments.Add((loop[i], loop[i + 1]));
             if (closed && loop.Count > 2) lp.Segments.Add((loop[^1], loop[0]));
+        }
+        // A text's box (in-app report #358), as a drafted text draws its own: its rows' widths (or the width it wraps at) and its margin
+        // across, its first row's cap height over its first baseline and its last row's descent under its last, with the margin round
+        // them; its background a fill under the text, its border a pen round it (its own weight and colour, else 0.25 mm in the text's).
+        void TextBox(JsonObject item, string[] rows, double h, string font, bool bold, bool italic, double? wrap, string anchor, string baseline, int first, string? color)
+        {
+            var framed = item["frame"] is JsonValue fv && fv.TryGetValue<bool>(out var f) && f;
+            var fill = (string?)item["background"] is { Length: > 0 } bg ? bg : null;
+            if (!framed && fill == null) return;
+            var margin = Json.Number(item["margin"]) is >= 0 and var mg ? mg : TextBoxMargin;
+            var w = wrap ?? Math.Max(TextMeasure.Width("x", h, font, bold, italic), TextMeasure.Widest(rows, h, font, bold, italic));
+            var share = anchor switch { "middle" => 0.5, "end" => 1.0, _ => 0.0 };
+            var at = Pt(item["at"]);
+            // Paper y down: the first row's baseline over the point by the rows above it, a middle baseline half a height under it.
+            var step = h * TextMeasure.LinePitch;
+            var top = (baseline == "middle" ? h / 2 : 0) - first * step;
+            double x0 = -share * w - margin, x1 = (1 - share) * w + margin;
+            double y0 = top - h - margin, y1 = top + (rows.Length - 1) * step + TextBoxDescent * h + margin;
+            var r = (Json.Number(item["angle"]) ?? 0) * Math.PI / 180;
+            var (c, sn) = (Math.Cos(r), Math.Sin(r));
+            // Turned with the text (counter-clockwise on paper, y down).
+            Vec2 Q(double x, double y) => new(at.X + x * c + y * sn, at.Y - x * sn + y * c);
+            List<Vec2> loop = [Q(x0, y1), Q(x1, y1), Q(x1, y0), Q(x0, y0)];
+            if (fill != null) { var mask = new Pen("TITLE-FILL", null, 0, fill, null); mask.Loops.Add(loop); masks.Add(mask); }
+            if (framed)
+            {
+                var pen = new Pen("TITLE", (string?)item["frameColor"] is { Length: > 0 } fc ? fc : color ?? "#000000", Json.Number(item["frameWeight"]) is > 0 and var fw ? fw : TextBoxPen, null, null);
+                for (var i = 0; i < 4; i++) pen.Segments.Add((loop[i], loop[(i + 1) % 4]));
+                boxes.Add(pen);
+            }
         }
         foreach (var item in t.Items.OfType<JsonObject>())
         {
@@ -423,6 +475,7 @@ public static partial class TitleBlocks
                     var pen = TextPen((string?)item["color"] ?? style?.Color);
                     // Growing up, the rows above the point: its last row at it (a title over its cell's bottom), else its first.
                     var first = item["grow"] is JsonValue gv && gv.TryGetValue<string>(out var grow) && grow == "up" ? rows.Length - 1 : 0;
+                    TextBox(item, rows, height, font, bold, italic, wrapped ? Json.Number(item["wrap"]) : null, anchor, baseline, first, (string?)item["color"] ?? style?.Color);
                     for (var r = 0; r < rows.Length; r++)
                     {
                         var at = Pt(item["at"]) + new Vec2(0, (r - first) * height * TextMeasure.LinePitch);
@@ -472,6 +525,8 @@ public static partial class TitleBlocks
         if (images.Images.Count > 0) o.Add(images);
         o.AddRange(fills);
         o.AddRange(lines.Values);
+        o.AddRange(masks);
+        o.AddRange(boxes);
         o.AddRange(texts.Values);
         return o;
     }

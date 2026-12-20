@@ -211,7 +211,7 @@ public static class Sheets
     {
         if (TitleBlocks.TemplateOf(m, sheet) == null) return FrameSize(sheet);
         var l = TitleBlocks.Layout(m, sheet);
-        return (l.Frame.X1 - l.Frame.X0 - 4, l.Frame.Y1 - l.Frame.Y0 - (l.Block.Y1 - l.Block.Y0) - 4);
+        return (l.Frame.X1 - l.Frame.X0 - 4, l.Frame.Y1 - l.Frame.Y0 - (l.Taken.Y1 - l.Taken.Y0) - 4);
     }
 
     public static List<Placement> Place(IQueryContext q, Entity sheet)
@@ -509,7 +509,8 @@ public static class Sheets
         var o = new List<string>();
         if (p.X0 < fx0 - 0.5 || p.Y0 < fy0 - 0.5 || p.X1 > fx1 + 0.5 || p.Y1 > fy1 + 0.5) o.Add("outside");
         // A blank sheet's block has no area (decision 993): nothing to sit over.
-        if (bx1 > bx0 && by1 > by0 && p.X1 > bx0 + 0.5 && p.X0 < bx1 - 0.5 && p.Y1 > by0 + 0.5 && p.Y0 < by1 - 0.5) o.Add("titleBlock");
+        // A block over the whole frame is the sheet's border (forum topic 582: an A3 block on an A3 sheet): views go inside it.
+        if (!l.Border && bx1 > bx0 && by1 > by0 && p.X1 > bx0 + 0.5 && p.X0 < bx1 - 0.5 && p.Y1 > by0 + 0.5 && p.Y0 < by1 - 0.5) o.Add("titleBlock");
         return o;
     }
 
@@ -663,7 +664,7 @@ public static class Sheets
             var frame = layout.Frame;
             const double gap = 10;
             // Inside the frame, off the title block and the views already there.
-            var taken = Place(ctx.Query, sheet).Select(p => (p.X0, p.Y0, p.X1, p.Y1)).Append(layout.Block).ToList();
+            var taken = Place(ctx.Query, sheet).Select(p => (p.X0, p.Y0, p.X1, p.Y1)).Append(layout.Taken).ToList();
             bool Fits(double cx, double cy) => cx - w / 2 >= frame.X0 && cx + w / 2 <= frame.X1 && cy - h / 2 >= frame.Y0 && cy + h / 2 <= frame.Y1
                 && !taken.Any(t => cx - w / 2 < t.X1 && cx + w / 2 > t.X0 && cy - h / 2 < t.Y1 && cy + h / 2 > t.Y0);
             double Along(double c, double half, double lo, double hi) => Math.Clamp(c, lo + half, Math.Max(lo + half, hi - half));
@@ -763,7 +764,7 @@ public static class Sheets
         }
         var (W, H) = PaperOf(sheet);
         var vps = Viewports(sheet);
-        var block = TitleBlocks.Layout(ctx.Model, sheet).Block;
+        var block = TitleBlocks.Layout(ctx.Model, sheet).Taken;
         var (x, y) = (Json.Number(a["x"]) ?? (W - (block.X1 - block.X0)) / 2, Json.Number(a["y"]) ?? H / 2);
         // A schedule placed with no point (decision 287): its top-left corner in the frame's, where a table is read from, not
         // its middle in the paper's (a wide table ran past the frame on the left).
