@@ -265,7 +265,7 @@ A change is one undo step.
 
 Two tick boxes in the analysis options, beside the shell options, serve the textbook models of a course.
 
-**Plane (2D).** Every node holds the freedoms out of the vertical x–z plane: sideways movement along y, torsion about x and rotation about z, so the bars work in that plane only. A single beam on a pin and a roller then solves, which it does not without the plane: the analysis reports a mechanism there. Use it for a beam or a frame whose bars all lie in the x–z plane, with both ends of each bar at the same y; a bar along y is refused by name. Out-of-plane loads are not carried, and the slabs and walls analysed as shells lose their out-of-plane action with it.
+**Plane (2D).** Every node holds the freedoms out of the vertical x–z plane: sideways movement along y, torsion about x and rotation about z, so the bars work in that plane only. A single beam on a pin and a roller then solves, which it does not without the plane: the analysis reports a mechanism there. Use it for a beam or a frame whose bars all lie in the x–z plane, with both ends of each bar at the same y; a bar along y is refused by name. Out-of-plane loads are not carried. A wall in the x–z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.
 
 **Neglect shear deformation.** Each bar is Euler–Bernoulli: its shear areas are nought, so its deflection leaves out the shear. The default keeps Timoshenko's shear. For a 6 m beam of 300 × 500 mm C30/37 under 10 kN/m, the midspan deflection is 1.6364 mm without shear (5qL⁴/384EI) and 1.6625 mm with it.
 
