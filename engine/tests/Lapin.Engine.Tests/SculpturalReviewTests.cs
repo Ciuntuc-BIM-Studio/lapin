@@ -26,6 +26,33 @@ public class SculpturalReviewTests
     // ------------------------------------------------------------ geometry
 
     [Fact]
+    public void A_flat_braided_cord_stays_closed_when_it_goes_through_the_booleans_again()
+    {
+        // A capital's cord (Hagia Sophia, stage 5): a two-strand rope of a flat section along a helix on a bell, its strands
+        // united. Arrayed round the capital, or merely united once more, it came back open: the boolean library left
+        // triangles whose corner lay a few nanometres off their long edge, too far for a needle (1e-9) and too thin to have
+        // a plane, so each became a face of its own and was dropped. A needle is now judged at the faces' plane tolerance.
+        double d = 0.95, cord = Math.Max(0.012, d * 0.022), r0 = d / 2 + 0.02, hb = 1.08, big = 1.3 / 2 * Math.Sqrt(2) * 0.98, lim = 0.65 - cord;
+        var path = new List<Vec3>();
+        for (var i = 0; i < 41; i++)
+        {
+            var t = i / 40.0; var z = 0.1 + t * (hb - 0.16); var a = 80 * t * Math.PI / 180; var rr = r0 + (big - r0) * z / hb;
+            var p = new Vec3(rr * Math.Cos(a), rr * Math.Sin(a), z);
+            if (Math.Abs(p.X) <= lim && Math.Abs(p.Y) <= lim) path.Add(p); else if (path.Count >= 4) break;
+        }
+        var booleans = new ManifoldBooleans();
+        var strands = Braids.Build(path, new BraidOptions(Pattern: "rope", Strands: 2, Pitch: d * 0.1, Amplitude: cord * 0.5, Profile: "rect", ProfileWidth: cord, ProfileHeight: cord * 0.6));
+        var merged = booleans.Union(strands)!;
+        Assert.True(Topology.IsManifold(merged));
+        var again = booleans.Union([merged])!;
+        Assert.True(Topology.IsManifold(again), string.Join("; ", Topology.Validate(again).Select(x => x.Message)));
+        var copies = Enumerable.Range(0, 4).Select(k => SolidBuilder.Transform(merged, q => new Vec3(
+            q.X * Math.Cos(k * Math.PI / 2) - q.Y * Math.Sin(k * Math.PI / 2), q.X * Math.Sin(k * Math.PI / 2) + q.Y * Math.Cos(k * Math.PI / 2), q.Z))).ToList();
+        var four = booleans.Union(copies)!;
+        Assert.True(Topology.IsManifold(four), string.Join("; ", Topology.Validate(four).Select(x => x.Message)));
+    }
+
+    [Fact]
     public void Weave_strands_of_opposite_hands_do_not_run_into_each_other()
     {
         var path = new List<Vec3> { Vec3.Zero, new(0, 0, 0.36) };

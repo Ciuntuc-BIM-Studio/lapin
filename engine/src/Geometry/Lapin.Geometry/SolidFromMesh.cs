@@ -75,7 +75,7 @@ public static class SolidFromMesh
     {
         // Plain loops and edges packed in a long, not LINQ and tuple keys: the browser's AOT build interprets those.
         if (triangles.Count < 4) return null;
-        var tris = SplitNeedles(vertices, triangles);
+        var tris = SplitNeedles(vertices, triangles, distTol);
         var normals = new Vec3[tris.Length];
         for (int i = 0; i < tris.Length; i++)
         {
@@ -178,9 +178,10 @@ public static class SolidFromMesh
     /// and its three edges were left open. The corner between the other two is put on the long edge's other triangle instead,
     /// split in two there, and the needle dropped: the same surface, closed, every triangle with a plane.
     /// </summary>
-    static (int A, int B, int C)[] SplitNeedles(IReadOnlyList<Vec3> v, IReadOnlyList<(int A, int B, int C)> triangles)
+    static (int A, int B, int C)[] SplitNeedles(IReadOnlyList<Vec3> v, IReadOnlyList<(int A, int B, int C)> triangles, double tol)
     {
-        const double tol = 1e-9;
+        // A needle is judged at the faces' plane tolerance: a corner closer to its long edge than that gives the triangle no
+        // plane of its own to join a face by (a flat braided cord through a boolean, decision 4182).
         var tris = new List<(int A, int B, int C)>(triangles.Count);
         for (int i = 0; i < triangles.Count; i++) tris.Add(triangles[i]);
         // A needle turned to start on its long edge, (a, b, c), with c inside a–b and off it by less than the tolerance.
