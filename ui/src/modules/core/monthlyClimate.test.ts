@@ -4,7 +4,7 @@ import { elevationAngle, freeElevationArgs } from './freeElevation';
 import { viewShowsField } from './planeFields';
 import type { NodeDto } from '../../engine/protocol';
 
-/** The monthly method's climate table in Thermal settings and its block in the Thermal section (decision PLACEHOLDER-UIB). */
+/** The monthly method's climate table in Thermal settings and its block in the Thermal section (decision 4090). */
 describe('monthly climate', () => {
   it('reads rows pasted from a spreadsheet: tabs, a decimal comma, a header and the month names left out', () => {
     const text = 'Month\tθe\tφe\nJan\t-2,5\t85\nFeb\t-0.4\t82\t21\t45\t28\n';

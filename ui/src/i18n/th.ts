@@ -19927,7 +19927,7 @@ export const TH: Record<string, string> = {
   "ideation|Approved": "อนุมัติแล้ว",
   "ideation|Locked": "ล็อกแล้ว",
   "ideation|Hall": "โถงทางเข้า",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "อุณหภูมิภายนอกเฉลี่ยของเดือน",
   "The month’s mean outside relative humidity": "ความชื้นสัมพัทธ์ภายนอกเฉลี่ยของเดือน",
   "The inside temperature this month; empty: the design condition’s": "อุณหภูมิภายในเดือนนี้; ว่าง: ใช้ของเงื่อนไขการออกแบบ",

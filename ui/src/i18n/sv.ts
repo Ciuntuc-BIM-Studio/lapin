@@ -19927,7 +19927,7 @@ export const SV: Record<string, string> = {
   "ideation|Approved": "Godkänt",
   "ideation|Locked": "Låst",
   "ideation|Hall": "Hall",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "Månadens medeltemperatur ute",
   "The month’s mean outside relative humidity": "Månadens medelvärde för relativ fuktighet ute",
   "The inside temperature this month; empty: the design condition’s": "Innetemperaturen den här månaden; tom: dimensioneringsvillkorets",

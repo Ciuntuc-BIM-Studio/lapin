@@ -13750,7 +13750,7 @@ export const ES: Record<string, string> = {
   "ideation|Approved": "Aprobada",
   "ideation|Locked": "Bloqueada",
   "ideation|Hall": "Vestíbulo",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "Temperatura exterior media del mes",
   "The month’s mean outside relative humidity": "Humedad relativa exterior media del mes",
   "The inside temperature this month; empty: the design condition’s": "La temperatura interior este mes; vacío: la de la condición de cálculo",

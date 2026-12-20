@@ -19870,7 +19870,7 @@ export const EL: Record<string, string> = {
   "ideation|Approved": "Εγκεκριμένος",
   "ideation|Locked": "Κλειδωμένος",
   "ideation|Hall": "Χολ",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "Η μέση εξωτερική θερμοκρασία του μήνα",
   "The month’s mean outside relative humidity": "Η μέση εξωτερική σχετική υγρασία του μήνα",
   "The inside temperature this month; empty: the design condition’s": "Η εσωτερική θερμοκρασία αυτόν τον μήνα· κενό: της συνθήκης σχεδιασμού",

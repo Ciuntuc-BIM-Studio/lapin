@@ -46,7 +46,7 @@ public sealed class FreeElevationTests
     }
 
     /// <summary>
-    /// View → Free elevation (decision PLACEHOLDER-UIB): drawn along (0, −2) → (6, −2) it looks north, its right +X; its marker stands on the
+    /// View → Free elevation (decision 4090): drawn along (0, −2) → (6, −2) it looks north, its right +X; its marker stands on the
     /// line (depth −2 along the look) and reaches from 0 to 6 along its right, in one undo step.
     /// </summary>
     [Fact]
@@ -80,7 +80,7 @@ public sealed class FreeElevationTests
     }
 
     /// <summary>
-    /// Properties → Direction (decision PLACEHOLDER-UIB): a custom angle sets the look; the marker on its line turns about the line's middle (3, −2):
+    /// Properties → Direction (decision 4090): a custom angle sets the look; the marker on its line turns about the line's middle (3, −2):
     /// looking +X (0°) its right is −Y, so it reaches from 2 − 3 = −1 to 2 + 3 = 5 and stands at 3 along the look. North, south, east and west
     /// take it back to the compass; a marker not on a line of its own stands in front of the model again.
     /// </summary>

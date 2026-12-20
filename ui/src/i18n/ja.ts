@@ -20260,7 +20260,7 @@ export const JA: Record<string, string> = {
   "ideation|Approved": "承認済み",
   "ideation|Locked": "ロック済み",
   "ideation|Hall": "ホール",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "月の平均外気温",
   "The month’s mean outside relative humidity": "月の平均外気相対湿度",
   "The inside temperature this month; empty: the design condition’s": "この月の室内温度。空欄：設計条件の値",

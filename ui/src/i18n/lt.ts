@@ -19895,7 +19895,7 @@ export const LT: Record<string, string> = {
   "ideation|Approved": "Patvirtinta",
   "ideation|Locked": "Užrakinta",
   "ideation|Hall": "Holas",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "Vidutinė mėnesio lauko temperatūra",
   "The month’s mean outside relative humidity": "Vidutinis mėnesio lauko santykinis drėgnis",
   "The inside temperature this month; empty: the design condition’s": "Vidaus temperatūra šį mėnesį; tuščia: skaičiuotinės sąlygos",

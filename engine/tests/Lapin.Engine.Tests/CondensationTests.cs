@@ -254,7 +254,7 @@ public sealed class CondensationTests
     }
 
     /// <summary>
-    /// The project's monthly climate (Thermal settings, decision PLACEHOLDER-UIB): kept on the project in one undo step, read back by
+    /// The project's monthly climate (Thermal settings, decision 4090): kept on the project in one undo step, read back by
     /// thermal.settings, and taken by thermal.condensationMonthly when no months are given, with the same hand-computed numbers as above
     /// (November 1968.34 g/m², December 4002.28, January 809.88, dry in February).
     /// </summary>

@@ -12952,7 +12952,7 @@ export const scenes = [
     },
   },
   {
-    // A free elevation (in-app report #319, decision PLACEHOLDER-UIB): View → Free elevation takes three clicks in plan as the Section tool
+    // A free elevation (in-app report #319, decision 4090): View → Free elevation takes three clicks in plan as the Section tool
     // does, its marker line's start and end in front of the house at a slant, then a point inside the house, the side it looks to; the
     // elevation opens, its marker stands on the line drawn; its Direction in its properties reads Custom with the angle it looks at.
     id: 'free-elevation',
@@ -16127,7 +16127,7 @@ export const scenes = [
     },
   },
   {
-    // The monthly method (EN ISO 13788 § 6, decision PLACEHOLDER-UIB): the brick wall insulated inside of the scene above; twelve months of an
+    // The monthly method (EN ISO 13788 § 6, decision 4090): the brick wall insulated inside of the scene above; twelve months of an
     // illustrative climate (made up for the picture, not a station's) pasted into Thermal settings → Monthly climate as a spreadsheet's rows
     // and saved; then the wall's Thermal section shows the monthly block: the condensate month by month, the most and its month, whether
     // it dries out, the mould check and the chart.

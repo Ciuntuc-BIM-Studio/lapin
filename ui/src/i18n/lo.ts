@@ -13804,7 +13804,7 @@ export const LO: Record<string, string> = {
   "ideation|Approved": "ອະນຸມັດ",
   "ideation|Locked": "ລັອກ",
   "ideation|Hall": "ໂຖງ",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "ອຸນຫະພູມພາຍນອກສະເລ່ຍຂອງເດືອນ",
   "The month’s mean outside relative humidity": "ຄວາມຊຸ່ມສຳພັດພາຍນອກສະເລ່ຍຂອງເດືອນ",
   "The inside temperature this month; empty: the design condition’s": "ອຸນຫະພູມພາຍໃນເດືອນນີ້; ຫວ່າງ: ຂອງເງື່ອນໄຂການອອກແບບ",

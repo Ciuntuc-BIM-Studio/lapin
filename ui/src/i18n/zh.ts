@@ -13743,7 +13743,7 @@ export const ZH: Record<string, string> = {
   "ideation|Approved": "已批准",
   "ideation|Locked": "已锁定",
   "ideation|Hall": "门厅",
-  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision PLACEHOLDER-UIB).
+  // The monthly method's climate and block (EN ISO 13788 § 6) and free elevations (decision 4090).
   "The month’s mean outside temperature": "该月的平均室外温度",
   "The month’s mean outside relative humidity": "该月的平均室外相对湿度",
   "The inside temperature this month; empty: the design condition’s": "本月的室内温度；留空：取设计工况的",
