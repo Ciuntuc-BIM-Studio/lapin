@@ -88,6 +88,41 @@ describe('support glyphs', () => {
     }
   });
 
+  it('draws a beam\'s axis in each section or developed piece that shows it while the Support tool is on, and none seen end on', () => {
+    const data = {
+      supports: [], derived: [], nodes: [],
+      bars: [{ id: 'beam', name: 'B1', storeyId: 's', points: [[0, 0.5, 2], [9, 0.5, 2]] }],
+    };
+    const nodes = new Map();
+    const session = useSession.getInitialState() as unknown as Record<string, unknown>;
+    const cache = useSupportsCache.getInitialState() as unknown as Record<string, unknown>;
+    const supportView = useSupportView.getInitialState() as unknown as Record<string, unknown>;
+    const ui = useUi.getInitialState() as unknown as Record<string, unknown>;
+    const saved = [session.nodes, cache.data, cache.at, supportView.show, ui.tool];
+    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = false; ui.tool = supportToolId('fixed');
+    try {
+      const html = renderToStaticMarkup(<SupportNodesDrawing
+        toScreen={(p) => ({ x: p.x * 10, y: p.y * 10 })}
+        toWorld={(x, y) => ({ x, y })}
+        scale={10}
+        view={{ id: 'section' }}
+        drawing={{
+          developed: true,
+          frames: [
+            // Looking along y: the beam runs across it, from x = 0 to 5 of this piece.
+            { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 5, clip: { from: 0, to: 1 } },
+            // Looking along x: the beam is seen end on.
+            { origin: [5, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0], x0: 5, x1: 10, clip: { from: 0, to: 1 } },
+          ],
+        }}
+      />);
+      expect(html.match(/class="support-axis"/g)).toHaveLength(1);
+      expect(html).toContain('points="0.0,20.0 50.0,20.0"');
+    } finally {
+      [session.nodes, cache.data, cache.at, supportView.show, ui.tool] = saved;
+    }
+  });
+
   it('the Support tool bar names the preset of its choice and has the Supports visibility toggle', () => {
     for (const [preset, label] of [['fixed', 'Fixed'], ['pinned', 'Pinned'], ['roller', 'Roller (allows X and Y)'], ['rollerAlongX', 'Roller (allows X only)'], ['rollerAlongY', 'Roller (allows Y only)'], ['custom', 'Custom']] as const) {
       const html = renderToStaticMarkup(<SupportOption preset={preset} />);

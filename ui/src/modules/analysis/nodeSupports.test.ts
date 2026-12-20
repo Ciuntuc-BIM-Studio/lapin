@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { useShownHere } from '../../viewport/cad/shown';
+import { useTemporary } from '../../viewport/temporary';
 import {
-  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, placeSupportArgs, presetOfKind, presetSprings, presetStates, supportTarget, supportToolId, withDofState,
+  DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingAxisRuns, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, placeSupportArgs, presetOfKind, presetSprings, presetStates, shownBars, supportTarget, supportToolId, withDofState,
   type SupportBarDto, type SupportNodeDto, type SupportsDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -277,6 +279,43 @@ describe('picking a point along a beam (a support may stand anywhere on it)', ()
     // The same node, when it is in view, wins.
     const visible: SupportsDto = { ...shown, nodes: [{ node: 'Shown', at: [12, 0.1, 3], storeyId: 's', placed: null }] };
     expect(supportTarget(visible, { points: [{ x: 12, y: 3 }], frame }, 's')).toEqual({ kind: 'node', node: 'Shown' });
+  });
+});
+
+describe('a beam\'s axis drawn on a section, an elevation or a developed piece (review of the pull request)', () => {
+  it('draws the part of a 24 m beam a developed piece shows, in the drawing\'s coordinates, though both its ends lie outside it', () => {
+    // The piece shows x = 5 to 10 of the model, drawn from 0 to 5 (its origin at 5); the beam runs at y = 0.5 from x = 0 to 24, at 3 m.
+    const piece = { frames: [{ origin: [5, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 5, clip: { from: 0, to: 1 } }] };
+    expect(drawingAxisRuns(piece, [[0, 0.5, 3], [24, 0.5, 3]])).toEqual([[{ x: 0, y: 3 }, { x: 5, y: 3 }]]);
+    // A piece that shows none of it draws nothing.
+    expect(drawingAxisRuns({ frames: [{ ...piece.frames[0]!, x0: 30, x1: 40, origin: [30, 0, 0] }] }, [[0, 0.5, 3], [24, 0.5, 3]])).toEqual([]);
+  });
+
+  it('cuts a section\'s axis at its depth clip, and draws a column as the vertical line it is there', () => {
+    const section = { frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: 0, to: 1 } } };
+    // Running from depth -2 to 6 over 8 m of x, the beam shows from depth 0 to 1: x = 2 to 3.
+    const [run] = drawingAxisRuns(section, [[0, -2, 3], [8, 6, 3]]);
+    expect(run).toEqual([{ x: expect.closeTo(2, 6), y: 3 }, { x: expect.closeTo(3, 6), y: 3 }]);
+    expect(drawingAxisRuns(section, [[0, 0.5, 0], [0, 0.5, 3]])).toEqual([[{ x: 0, y: 0 }, { x: 0, y: 3 }]]);
+    // Wholly behind the clip: nothing.
+    expect(drawingAxisRuns(section, [[0, 2, 3], [8, 4, 3]])).toEqual([]);
+    // Seen end on (the section looks along the beam) it is a point: nothing to draw along.
+    expect(drawingAxisRuns({ frame: { ...section.frame, right: [0, 1, 0], dir: [1, 0, 0], clip: { from: 0, to: 24 } } }, [[0, 0.5, 3], [24, 0.5, 3]])).toEqual([]);
+  });
+});
+
+describe('the beams the view in front hides cannot take a support (review of the pull request)', () => {
+  const bars: SupportBarDto[] = ['b1', 'b2', 'b3'].map((id) => ({ id, name: id, storeyId: 's', points: [[0, 0, 3], [24, 0, 3]] }));
+  afterEach(() => { useShownHere.setState({ owner: null, hides: null }); useTemporary.setState({ hidden: new Set(), isolated: null }); });
+
+  it('leaves out what a plan\'s drawing hides, and what Hide or Isolate took out of 3D', () => {
+    expect(shownBars(bars).map((b) => b.id)).toEqual(['b1', 'b2', 'b3']);
+    useShownHere.setState({ owner: 'plan', hides: (id) => id === 'b2' });
+    expect(shownBars(bars).map((b) => b.id)).toEqual(['b1', 'b3']);
+    useShownHere.setState({ owner: null, hides: null });
+    useTemporary.setState({ hidden: new Set(['b3']), isolated: new Set(['b1', 'b3']) });
+    expect(shownBars(bars).map((b) => b.id)).toEqual(['b1']);
+    expect(shownBars(undefined)).toEqual([]);
   });
 });
 

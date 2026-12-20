@@ -6,7 +6,7 @@ import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCamera } from '../../viewport/camera';
 import { clipAxis } from './axisClip';
-import { drawingPointsOf, isSupportTool, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
+import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
 /** Where the Support tool also snaps: along a beam's axis, between its nodes (the analysis cuts the bar there). */
@@ -21,6 +21,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
   const show = useSupportView((s) => s.show);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
+  const bars = useShownBars(data?.bars);
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (!data || (!show && !tool) || !cam || !rect) return null;
   cam.updateMatrixWorld();
@@ -39,7 +40,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
         const p = project(s.nodeAt ?? s.at);
         return p ? <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} /> : null;
       })}
-      {tool && (data.bars ?? []).flatMap((b) => clipAxis(b.points, viewProjection).map((run, i) => (
+      {tool && bars.flatMap((b) => clipAxis(b.points, viewProjection).map((run, i) => (
         <polyline key={`axis-${b.id}-${i}`} className="support-axis" points={run.map(([x, y]) => `${(((x + 1) / 2) * rect.width).toFixed(1)},${(((1 - y) / 2) * rect.height).toFixed(1)}`).join(' ')} {...AXIS} />
       )))}
       {tool && data.nodes.map((n) => {
@@ -54,6 +55,7 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
   const show = useSupportView((s) => s.show);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
+  const bars = useShownBars(data?.bars);
   if (!data || (!show && !tool)) return null;
   const here = (storeyId: string | null | undefined) => visibleOnStorey(storeyId, view.storeyId);
   return (
@@ -67,7 +69,7 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
         const p = toScreen({ x: at[0]!, y: at[1]! });
         return <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
       })}
-      {tool && (data.bars ?? []).filter((b) => here(b.storeyId) && !isPoint(b)).map((b) => (
+      {tool && bars.filter((b) => here(b.storeyId) && !isPoint(b)).map((b) => (
         <polyline key={`axis-${b.id}`} className="support-axis" points={b.points.map((q) => { const p = toScreen({ x: q[0]!, y: q[1]! }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
       ))}
       {tool && data.nodes.filter((n) => here(n.storeyId)).map((n) => {
@@ -82,6 +84,7 @@ export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) 
   const show = useSupportView((s) => s.show);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
+  const bars = useShownBars(data?.bars);
   const view = drawing;
   if (!data || (!show && !tool) || !view || (!view.frame && !view.frames?.length)) return null;
   const placedNodes = show ? data.supports.flatMap((s) => drawingPointsOf(view, s.nodeAt ?? s.at)) : [];
@@ -96,6 +99,9 @@ export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) 
         const p = toScreen(q);
         return <SupportGlyph key={`${s.id}-${i}`} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
       }))}
+      {tool && bars.flatMap((b) => drawingAxisRuns(view, b.points).map((run, i) => (
+        <polyline key={`axis-${b.id}-${i}`} className="support-axis" points={run.map((q) => { const p = toScreen(q); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
+      )))}
       {tool && data.nodes.flatMap((n) => drawingPointsOf(view, n.at).map((q, i) => {
         const p = toScreen(q);
         return <circle key={`snap-${n.node}-${i}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={4} fill="var(--bg)" stroke="#0b7285" strokeWidth={1.5} />;

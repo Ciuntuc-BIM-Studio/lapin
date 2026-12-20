@@ -87,6 +87,22 @@ describe('a pick with each choice', () => {
     });
   }
 
+  it('places nothing on a beam the view in front hides (review of the pull request)', async () => {
+    const { useShownHere } = await import('../../viewport/cad/shown');
+    query.mockResolvedValue({ ...nodes, bars: [{ id: 'B1', name: 'Beam 1', storeyId: 's0', points: [[0, 5, 3], [6, 5, 3]] }] });
+    const execute = vi.fn().mockResolvedValue(undefined);
+    useShownHere.setState({ owner: 'plan', hides: (id) => id === 'B1' });
+    try {
+      await split.items![0]!.complete!({ points: [{ x: 3, y: 5.05 }] }, ctx(execute));
+      expect(execute).not.toHaveBeenCalled();
+      useShownHere.setState({ owner: null, hides: null });
+      await split.items![0]!.complete!({ points: [{ x: 3, y: 5.05 }] }, ctx(execute));
+      expect(execute).toHaveBeenCalledExactlyOnceWith('analysis.placeSupport', { at: [3, 5, 3], host: 'B1', preset: 'fixed' });
+    } finally {
+      useShownHere.setState({ owner: null, hides: null });
+    }
+  });
+
   it('places nothing where no analysis node or beam is near the click', async () => {
     const execute = vi.fn();
     await split.items![2]!.complete!({ points: [{ x: 9, y: 9 }] }, ctx(execute));

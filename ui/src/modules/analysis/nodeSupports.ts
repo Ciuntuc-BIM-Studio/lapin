@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { query, useSession } from '../../engine/session';
 import type { ToolInput } from '../../platform/module';
+import { hiddenHere, useShownHere } from '../../viewport/cad/shown';
+import { useTemporary } from '../../viewport/temporary';
 
 export type DofState = 'held' | 'free' | 'spring';
 /** `roller` holds UZ and slides in X and Y; `rollerAlongX` holds UY and UZ and slides along X only; `rollerAlongY` holds UX and UZ and slides along Y only. */
@@ -211,6 +213,42 @@ export function drawingPointOf(drawing: DrawingFrameData | null | undefined, at:
   return drawingPointsOf(drawing, at)[0] ?? null;
 }
 
+/**
+ * A beam's axis as a section, elevation or developed piece draws it: for each frame, the runs of the axis inside its depth clip and
+ * its span, in the drawing's coordinates. A beam longer than a piece has both ends outside it while its middle shows, so each chord is
+ * cut at the limits before it is drawn (a column is a vertical run there). A frame the axis does not enter draws nothing.
+ */
+export function drawingAxisRuns(drawing: DrawingFrameData | null | undefined, points: readonly (readonly number[])[]): { x: number; y: number }[][] {
+  if (!drawing) return [];
+  const pieces: { f: ViewFrameLike & { dir?: number[] }; clip: FrameClip | null | undefined; depth: number | null | undefined; x0: number; x1: number }[] = [];
+  if (drawing.frames?.length) {
+    for (const f of drawing.frames) pieces.push({ f, clip: f.clip === null ? undefined : f.clip ?? drawing.clip, depth: drawing.depth, x0: f.x0, x1: f.x1 });
+  } else if (drawing.frame?.dir) {
+    const f = drawing.frame;
+    pieces.push({ f, clip: f.clip ?? drawing.clip, depth: f.depth ?? drawing.depth, x0: 0, x1: Infinity });
+  }
+  const runs: { x: number; y: number }[][] = [];
+  for (const { f, clip, depth, x0, x1 } of pieces) {
+    // A developed piece draws from its own x0; a section's frame has no span, so it is unlimited and starts at its origin.
+    const limits = { origin: f.origin, right: f.right, up: f.up, dir: f.dir, clip: clip ?? undefined, depth: depth ?? undefined, x0: Number.isFinite(x1) ? 0 : undefined, x1: Number.isFinite(x1) ? x1 - x0 : undefined };
+    let run: { x: number; y: number }[] = [];
+    // A beam seen end on is a point in a frame, nothing to draw along.
+    const close = () => { if (run.some((q) => Math.hypot(q.x - run[0]!.x, q.y - run[0]!.y) > 1e-6)) runs.push(run); run = []; };
+    for (let i = 0; i + 1 < points.length; i++) {
+      const span = visibleSpan({ frame: limits }, points[i]!, points[i + 1]!);
+      if (!span) { close(); continue; }
+      const [a, b] = [lerp(points[i]!, points[i + 1]!, span[0]), lerp(points[i]!, points[i + 1]!, span[1])];
+      const at = (p: number[]) => ({ x: (Number.isFinite(x1) ? x0 : 0) + along(p, f.origin, f.right), y: along(p, f.origin, f.up) });
+      if (span[0] > 1e-9) close();
+      if (run.length === 0) run.push(at(a));
+      run.push(at(b));
+      if (span[1] < 1 - 1e-9) close();
+    }
+    close();
+  }
+  return runs;
+}
+
 /** The nearest analysis node to a picked point (in a plan: plan distance; in a section or elevation: projected on its plane; in 3D: all three). */
 export function nearestSupportNode(nodes: readonly SupportNodeDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, reach = 0.5): SupportNodeDto | null {
   const p = input.points[0];
@@ -243,6 +281,19 @@ export const supportAt = (s: Pick<PlacedSupportDto, 'at' | 'nodeAt'>): number[] 
 
 /** How close (m) a pick must be to an analysis node for the support to take that node rather than the beam's point under the pick. */
 export const NODE_SNAP = 0.15;
+
+/** The bars the view in front shows: not those its drawing hides (a plan's) or Hide and Isolate took out of 3D. */
+export function shownBars(bars: readonly SupportBarDto[] | undefined): SupportBarDto[] {
+  const { hidden, isolated } = useTemporary.getState();
+  return (bars ?? []).filter((b) => !hiddenHere(b.id) && !hidden.has(b.id) && (!isolated || isolated.has(b.id)));
+}
+
+/** shownBars, drawn again when the view's drawing or the temporary hiding changes. */
+export function useShownBars(bars: readonly SupportBarDto[] | undefined): SupportBarDto[] {
+  useShownHere((s) => s.version);
+  useTemporary((t) => t);
+  return shownBars(bars);
+}
 
 /** Where a pick puts a support: on an analysis node, or on a bar's axis between its nodes (the analysis cuts the bar there). */
 export type SupportTarget = { kind: 'node'; node: string } | { kind: 'bar'; host: string; at: number[] };
