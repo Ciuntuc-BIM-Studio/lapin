@@ -73,11 +73,21 @@ describe('a pick with each choice', () => {
       expect(tool.gesture).toEqual({ kind: 'point' });
       const execute = vi.fn().mockResolvedValue(undefined);
       await tool.complete!({ points: [{ x: 2.1, y: 3.05 }] }, ctx(execute));
-      expect(execute).toHaveBeenCalledExactlyOnceWith('analysis.placeSupport', { node: 'N7', preset: c.preset });
+      // The node is placed by its id and where it was read, so the engine refuses it once a cut elsewhere has renumbered the nodes.
+      expect(execute).toHaveBeenCalledExactlyOnceWith('analysis.placeSupport', { node: 'N7', nodeAt: [2, 3, 0], preset: c.preset });
+    });
+
+    it(`places the support on the beam's axis between its nodes with the ${c.preset} preset (${c.label}), which the analysis cuts there`, async () => {
+      query.mockResolvedValue({ ...nodes, bars: [{ id: 'B1', name: 'Beam 1', storeyId: 's0', points: [[0, 5, 3], [6, 5, 3]] }] });
+      const tool = split.items!.find((t) => t.id === c.id)!;
+      const execute = vi.fn().mockResolvedValue(undefined);
+      await tool.complete!({ points: [{ x: 3, y: 5.05 }] }, ctx(execute));
+      expect(query).toHaveBeenCalledWith('analysis.supports', { bars: true });
+      expect(execute).toHaveBeenCalledExactlyOnceWith('analysis.placeSupport', { at: [3, 5, 3], host: 'B1', preset: c.preset });
     });
   }
 
-  it('places nothing where no analysis node is near the click', async () => {
+  it('places nothing where no analysis node or beam is near the click', async () => {
     const execute = vi.fn();
     await split.items![2]!.complete!({ points: [{ x: 9, y: 9 }] }, ctx(execute));
     expect(execute).not.toHaveBeenCalled();
