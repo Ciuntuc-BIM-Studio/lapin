@@ -296,12 +296,14 @@ public sealed class ItemBoardTests
         // Centred on 63; its baseline under the box's middle by half its box (a line and its descent, 1.25 h) less the descent (0.25 h).
         Assert.Equal(63, (double)text["at"]![0]!, 4);
         Assert.Equal(18 - 0.375 * 4, (double)text["at"]![1]!, 4);
-        // Opened again: 126 mm wide and centred, where it was.
+        // Opened again: 126 mm wide, centred and anchored, where it was.
         view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
         var back = BoardItem(f, view, 1);
         Assert.Equal(0.126, back.NumOrNull("width")!.Value, 9);
         Assert.Equal("center", back.Str("align"));
-        Assert.Equal(0, Json.Number(back.Attrs["at"]![0])!.Value, 9);
+        // Its anchor kept (in-app report #358, decision 4110): its point the box's middle, at 63 mm.
+        Assert.Equal("middle-center", back.Str("anchor"));
+        Assert.Equal(0.063, Json.Number(back.Attrs["at"]![0])!.Value, 9);
         f.Run("drafting.cancelTitleBlock", new JsonObject { ["viewId"] = view });
     }
 }

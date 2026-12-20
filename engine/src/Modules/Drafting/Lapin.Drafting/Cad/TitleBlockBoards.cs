@@ -38,7 +38,7 @@ public static class TitleBlockBoards
         if (ItemBoards.Find(m, Key, o => (string?)o["id"] == id) is { } open) return new JsonObject { ["viewId"] = open.Id };
         var of = new JsonObject { ["id"] = id, ["name"] = e.Name, ["template"] = t.ToJson() };
         var view = ItemBoards.NewView(ctx, $"Title block: {e.Name}", Key, of, Guides(t));
-        ItemBoards.Lay(ctx, view, t.Items);
+        ItemBoards.Lay(ctx, view, t.Items, boxes: true);
         return new JsonObject { ["viewId"] = view.Id };
     }
 
@@ -46,7 +46,7 @@ public static class TitleBlockBoards
     public static (TitleBlockTemplate Template, string Name) Read(IModelView m, Entity view, JsonObject of)
     {
         var was = TitleBlockTemplate.From(of["template"]) ?? new TitleBlockTemplate(180, 50, "bottomRight", new TitleBlockFrame(), "above", []);
-        var c = ItemBoards.Collect(m, view, was.Items, curves: false, "A title block");
+        var c = ItemBoards.Collect(m, view, was.Items, curves: false, "A title block", boxes: true);
         var items = c.Items;
         if (c.Fresh.Count > 0) foreach (var it in ItemBoards.Fresh(m, view, c.Fresh, curves: false).Items) items.Add(it?.DeepClone());
         foreach (var it in ItemBoards.FreshImages(c.Images)) items.Add((JsonNode)it);
