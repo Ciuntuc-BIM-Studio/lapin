@@ -10059,6 +10059,7 @@ export const HE: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "התוכניות מקווקוות את גמר הרצפה של החדר כפי שהסוג שלו קובע (בתוכנית הנראית מלמטה, את התקרה)",
   "Floor finish hatches": "קווקוו גמר רצפה",
   "Floor surface hatches": "קווקוו פני רצפה",
+  "Lintels in plan": "משקופים בתוכנית", "full outline": "קו מתאר מלא", "only inside the opening": "רק בתוך הפתח", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "כיצד תוכניות משרטטות את המשקופים מעל דלתות, חלונות ופתחים, הנמצאים מעל החתך: לא משורטטים (ברירת המחדל), כל קו המתאר שלהם מקווקו לתוך הקיר מעל ההישענויות, או רק הקווים בתוך הפתח",
   "Mask under furniture": "הסתר מתחת לריהוט",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "התוכניות חותכות את קווקוו גמר הרצפה ופני הרצפה מתחת לריהוט ולאביזרי תברואה, ומציירות שם את מילוי התוכנית של הסוג (סוגי ריהוט); פרויקט שנוצר לפני אפשרות זו מצייר אותם כמקודם עד שתסמן אותה",
   "Mask in plan": "הסתר בתוכנית",

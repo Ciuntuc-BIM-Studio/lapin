@@ -17214,6 +17214,7 @@ export const LT: Record<string, string> = {
   // The earth band a terrain's cut is drawn with in sections (decision 3882).
   "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
   // Interface phrases once kept by mistake in S5D_TAILS (issue #156), the furniture mask (decision 942) and door and window styles (decision 943).
+  "Lintels in plan": "Sąramos plane", "full outline": "visas kontūras", "only inside the opening": "tik angoje", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Kaip planai braižo sąramas virš durų, langų ir angų, esančias virš pjūvio: nebraižomos (numatytasis), visas jų kontūras punktyru į sieną virš atramų, arba tik linijos angoje",
   "Mask under furniture": "Maskuoti po baldais",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planuose po baldais ir santechnikos prietaisais išpjaunamos grindų apdailos ir grindų paviršiaus štrichuotės, o ten piešiamas tipo plano užpildas (Baldų tipai); prieš šią parinktį sukurtas projektas piešiamas kaip anksčiau, kol parinktis pažymima",
   "Mask in plan": "Maskuoti plane",

@@ -10033,6 +10033,7 @@ export const UK: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Плани штрихують чистову підлогу приміщення так, як указано в його типі (план, видимий знизу, — стелю)",
   "Floor finish hatches": "Штрихування чистових підлог",
   "Floor surface hatches": "Штрихування поверхонь підлог",
+  "Lintels in plan": "Перемички на плані", "full outline": "повний контур", "only inside the opening": "лише в отворі", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Як плани малюють перемички над дверима, вікнами й отворами, що лежать вище січної площини: не малюються (типово), увесь їхній контур пунктиром у стіну над опорами, або лише лінії в отворі",
   "Mask under furniture": "Маска під меблями",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Плани вирізають штрихування покриттів підлоги та поверхонь перекриттів під меблями й сантехнікою і малюють там заливку типу на плані (Типи меблів); проєкт, створений до цієї опції, малює їх як раніше, доки її не позначено",
   "Mask in plan": "Маска на плані",

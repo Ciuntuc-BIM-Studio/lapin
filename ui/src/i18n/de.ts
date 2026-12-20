@@ -6275,6 +6275,7 @@ export const DE: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Grundrisse schraffieren den Bodenbelag des Raums, wie sein Typ sagt (ein Grundriss von unten den der Decke)",
   "Floor finish hatches": "Schraffuren der Bodenbeläge",
   "Floor surface hatches": "Oberflächenschraffuren der Decken",
+  "Lintels in plan": "Stürze im Grundriss", "full outline": "ganzer Umriss", "only inside the opening": "nur innerhalb der Öffnung", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Wie Grundrisse die Stürze über Türen, Fenstern und Öffnungen zeichnen, die über dem Schnitt liegen: nicht gezeichnet (Standard), ihr ganzer Umriss gestrichelt bis in die Wand über den Auflagern, oder nur die Linien innerhalb der Öffnung",
   "Mask under furniture": "Maske unter Möbeln",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Grundrisse schneiden die Schraffuren der Bodenbeläge und Deckenoberflächen unter Möbeln und Sanitärobjekten weg und zeichnen dort die Grundrissfüllung des Typs (Möbeltypen); ein Projekt, das vor dieser Option erstellt wurde, zeichnet sie wie bisher, bis sie aktiviert wird",
   "Mask in plan": "Maske im Grundriss",

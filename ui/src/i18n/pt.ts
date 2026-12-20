@@ -6275,6 +6275,7 @@ export const PT: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "As plantas tracejam o acabamento do piso do compartimento como diz o seu tipo (uma planta vista de baixo, o do teto)",
   "Floor finish hatches": "Tracejados dos acabamentos de piso",
   "Floor surface hatches": "Tracejados de superfície das lajes",
+  "Lintels in plan": "Vergas em planta", "full outline": "contorno completo", "only inside the opening": "só dentro do vão", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Como as plantas desenham as vergas sobre portas, janelas e vãos, que ficam acima do corte: não desenhadas (padrão), seu contorno completo tracejado para dentro da parede sobre os apoios, ou só as linhas dentro do vão",
   "Mask under furniture": "Máscara sob o mobiliário",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "As plantas recortam os tracejados dos acabamentos de piso e das superfícies das lajes sob o mobiliário e as louças sanitárias, e desenham ali o preenchimento em planta do tipo (Tipos de mobiliário); um projeto criado antes desta opção desenha-os como antes até que seja marcada",
   "Mask in plan": "Máscara em planta",

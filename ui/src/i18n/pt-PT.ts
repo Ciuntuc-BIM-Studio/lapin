@@ -5821,6 +5821,7 @@ export const PT_PT: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Aplicar ao acabamento do pavimento a trama definida pelo tipo de compartimento. Nas plantas reflectidas, aplicar a do tecto",
   "Floor finish hatches": "Tramas dos acabamentos de pavimento",
   "Floor surface hatches": "Tramas de superfície das lajes",
+  "Lintels in plan": "Padieiras em planta", "full outline": "contorno completo", "only inside the opening": "só dentro do vão", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Como as plantas desenham as padieiras sobre portas, janelas e vãos, que ficam acima do corte: não desenhadas (predefinição), o seu contorno completo tracejado para dentro da parede sobre os apoios, ou só as linhas dentro do vão",
   "Mask under furniture": "Máscara sob o mobiliário",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Em planta, ocultar as tramas dos acabamentos de pavimento e das superfícies das lajes sob o mobiliário e as louças sanitárias e aplicar o preenchimento definido em Tipos de mobiliário. Os projectos anteriores mantêm a representação original até activar esta opção",
   "Mask in plan": "Máscara em planta",

@@ -10166,6 +10166,7 @@ export const JA: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "平面図は部屋の床仕上げをそのタイプの指定どおりにハッチングする（下から見た平面図では天井の指定）",
   "Floor finish hatches": "床仕上げのハッチング",
   "Floor surface hatches": "床表面のハッチング",
+  "Lintels in plan": "平面のまぐさ", "full outline": "外形全体", "only inside the opening": "開口内のみ", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "切断面より上にあるドア、窓、開口部の上のまぐさを平面図でどう描くか：描かない（既定）、支持部の上の壁の中まで外形全体を破線で、または開口内の線のみ",
   "Mask under furniture": "家具の下をマスク",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "平面図で家具と衛生器具の下の床仕上げと床表面のハッチングを切り取り、そこにタイプの平面塗りつぶし（家具タイプ）を描く。このオプション導入前に作成したプロジェクトは、オンにするまで従来どおりに描く",
   "Mask in plan": "平面でマスク",

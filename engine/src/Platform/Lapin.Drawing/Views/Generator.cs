@@ -32,6 +32,12 @@ public sealed record DrawPart(Solid Solid, string Element, string Class, string?
     /// (a terrain's body, <c>GeometryPart.CutBand</c>), the band's bottom without a line. Null: its cut whole. Plans ignore it.
     /// </summary>
     public double? CutBand { get; init; }
+    /// <summary>
+    /// How a plan draws the part when it lies wholly above its cut (forum topic 549, a wall's lintel over an opening): null as any
+    /// overhead part (dashed); <c>none</c> not at all; <c>open</c> only outside the plan's cut areas (within the opening, not over
+    /// the walls it bears on). Sections, elevations and the parts a plan cuts or sees below its cut are not touched.
+    /// </summary>
+    public string? OverheadInPlan { get; init; }
 }
 
 /// <summary>One stroke of a silhouette, in its own (across, up) metres from the figure's foot: a closed contour or an open line.</summary>
@@ -287,15 +293,31 @@ public static class Generator
         if (plan && v.Above > 0)
         {
             // Overhead: what lies wholly above the cut, below Top (beams, a slab's edge over a void), seen from below as dashed lines.
-            var over = parts.Where(p => p.CutInPlan || !SymbolicInPlan.Contains(p.Class)).Where(p => { var (z0, _) = Z(p.Solid); return z0 > cutZ + 1e-6 && z0 < cutZ + v.Above - 1e-9; }).ToList();
+            var over = parts.Where(p => p.CutInPlan || !SymbolicInPlan.Contains(p.Class)).Where(p => p.OverheadInPlan != "none").Where(p => { var (z0, _) = Z(p.Solid); return z0 > cutZ + 1e-6 && z0 < cutZ + v.Above - 1e-9; }).ToList();
             if (over.Count > 0)
             {
                 var up = new ViewFrame(new Vec3(0, 0, cutZ), new Vec3(1, 0, 0), new Vec3(0, -1, 0), Vec3.UnitZ);
                 var (oLines, _, _) = HiddenLines.Draw(over.Select((p, i) => (p.Solid, i)).ToList(), up, false, v.Above, keys: over.Select(seamKey).ToList(), smooth: over.Select(p => p.Smooth).ToList(), chords: true, thin: over.Select(Thin).ToList());
+                var inside = new List<(double, double)>();
                 foreach (var s in oLines)
                 {
                     var p = over[s.Owner];
-                    lines.Add(new DLine(new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y), LineRole.Overhead, p.Element, p.Class));
+                    var line = new DLine(new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y), LineRole.Overhead, p.Element, p.Class);
+                    if (p.OverheadInPlan != "open") { lines.Add(line); continue; }
+                    // Only within the opening (forum topic 549): the pieces outside every cut area (the walls' hatch it bears on). A
+                    // lintel's side lies on the wall's face, on the cut's edge: a piece is over the cut when a hair to either side of it is.
+                    inside.Clear();
+                    var d = line.B - line.A;
+                    if (d.Length < 1e-9) continue;
+                    var off = new Vec2(-d.Y, d.X) * (1e-4 / d.Length);
+                    foreach (var c in cuts)
+                    {
+                        Polygon2.InsideIntervals(c.Loops, line.A + off, line.B + off, 0, 1, inside);
+                        Polygon2.InsideIntervals(c.Loops, line.A - off, line.B - off, 0, 1, inside);
+                    }
+                    if (inside.Count == 0) { lines.Add(line); continue; }
+                    foreach (var (t0, t1) in Polygon2.Outside([.. inside]))
+                        if ((t1 - t0) * d.Length > 1e-6) lines.Add(line with { A = line.A + d * t0, B = line.A + d * t1 });
                 }
             }
         }

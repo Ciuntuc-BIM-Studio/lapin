@@ -6274,6 +6274,7 @@ export const PL: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Rzuty kreskują wykończenie podłogi pomieszczenia, jak mówi jego typ (rzut widziany od dołu: wykończenie sufitu)",
   "Floor finish hatches": "Kreskowania wykończeń podłóg",
   "Floor surface hatches": "Kreskowania powierzchni stropów",
+  "Lintels in plan": "Nadproża w rzucie", "full outline": "pełny obrys", "only inside the opening": "tylko w otworze", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Jak rzuty rysują nadproża nad drzwiami, oknami i otworami, leżące nad przekrojem: nierysowane (domyślnie), cały ich obrys przerywaną linią w ścianę nad oparciami, albo tylko linie w otworze",
   "Mask under furniture": "Maska pod meblami",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Rzuty wycinają kreskowania wykończeń podłóg i powierzchni stropów pod meblami i przyborami sanitarnymi oraz rysują tam wypełnienie typu w rzucie (Typy mebli); projekt utworzony przed tą opcją rysuje je jak dotąd, dopóki nie zostanie zaznaczona",
   "Mask in plan": "Maska w rzucie",

@@ -6276,6 +6276,7 @@ export const ZH: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "平面图按类型的设定填充房间的楼面饰面（从下方观看的平面图则为其吊顶）",
   "Floor finish hatches": "楼面饰面填充",
   "Floor surface hatches": "楼板表面填充",
+  "Lintels in plan": "平面图中的过梁", "full outline": "完整轮廓", "only inside the opening": "仅在洞口内", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "平面图如何绘制门、窗和洞口上方位于剖切面以上的过梁：不绘制（默认）、在支承处伸入墙内的完整虚线轮廓，或仅洞口内的线",
   "Mask under furniture": "家具下遮罩",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "平面图在家具和卫生洁具下方裁去地面面层和楼板表面的填充，并在那里绘制该类型的平面填充（家具类型）；在此选项之前创建的项目照旧绘制，直到勾选它",
   "Mask in plan": "平面遮罩",

@@ -6270,6 +6270,7 @@ export const DA: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Planer skraverer rummets gulvbelægning, som dens type siger (en plan set nedefra loftets)",
   "Floor finish hatches": "Skraveringer af gulvbelægninger",
   "Floor surface hatches": "Skraveringer af gulvflader",
+  "Lintels in plan": "Overliggere i plan", "full outline": "hele omridset", "only inside the opening": "kun inden for åbningen", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Hvordan planer tegner overliggerne over døre, vinduer og åbninger, som ligger over snittet: ikke tegnet (standard), hele omridset stiplet ind i væggen over vederlagene, eller kun linjerne inden for åbningen",
   "Mask under furniture": "Maske under møbler",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planer skærer gulvbelægningens og gulvfladernes skraveringer væk under møbler og sanitetsgenstande og tegner typens planfyld der (Møbeltyper); et projekt lavet før denne indstilling tegner dem som før, indtil den er slået til",
   "Mask in plan": "Maske i plan",

@@ -10044,6 +10044,7 @@ export const TH: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "แปลนแฮตช์วัสดุพื้นผิวของห้องตามที่ชนิดกำหนด (แปลนมองจากด้านล่าง คือฝ้าเพดานของห้อง)",
   "Floor finish hatches": "ลายแฮตช์วัสดุพื้นผิวพื้น",
   "Floor surface hatches": "ลายแฮตช์ผิวพื้น",
+  "Lintels in plan": "ทับหลังในแปลน", "full outline": "เส้นขอบทั้งหมด", "only inside the opening": "เฉพาะภายในช่องเปิด", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "แปลนวาดทับหลังเหนือประตู หน้าต่าง และช่องเปิด ซึ่งอยู่เหนือระนาบตัดอย่างไร: ไม่วาด (ค่าเริ่มต้น) เส้นขอบทั้งหมดเป็นเส้นประเข้าไปในผนังเหนือจุดรองรับ หรือเฉพาะเส้นภายในช่องเปิด",
   "Mask under furniture": "มาสก์ใต้เฟอร์นิเจอร์",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "แปลนตัดลายแฮตช์ของวัสดุปูพื้นและผิวพื้นออกใต้เฟอร์นิเจอร์และสุขภัณฑ์ และวาดสีเติมในแปลนของประเภทนั้นที่นั่น (ประเภทเฟอร์นิเจอร์) โครงการที่สร้างก่อนตัวเลือกนี้จะวาดเหมือนเดิมจนกว่าจะติ๊ก",
   "Mask in plan": "มาสก์ในแปลน",

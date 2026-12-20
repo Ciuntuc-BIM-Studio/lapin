@@ -814,7 +814,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is drawn only where the view hides the covering (a roof framing plan, docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key) && !framingSeen) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || fromBelow || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || fromBelow || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300, CutBand = plan ? null : p.CutBand });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || fromBelow || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || fromBelow || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300, CutBand = plan ? null : p.CutBand, OverheadInPlan = plan ? LintelOverhead(p.Key, style.Lintels) : null });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
@@ -881,6 +881,17 @@ public static class Views
                     if (role != null) symbols.Add(new DrawSymbol(item.Points, item.Closed, e.Id, e.Class, role, symbolStyle) { Under = underlying ? heldTop ??= Top(g) : null });
                 }
         }
+        // The floor under a door's gap (forum topic 549, decision 4147): the wall's and the floor's edges at floor level there are no
+        // lines in a plan, as in Revit. A mask over each door's (and floor-level bare opening's) box across its wall hides the seen,
+        // hidden and beyond lines of the bodies there (DrawPart.Covers); cut and overhead lines and the door's symbol stay.
+        if (plan && !site && !lookingUp && planStorey != null)
+            foreach (var o in q.Services.All<IWallOpenings>().SelectMany(w => w.Openings(m)))
+            {
+                if (o.StoreyId != null && o.StoreyId != storey) continue;
+                var door = o.FillId != null && m.Get(o.FillId)?.Class == IfcClass.Door;
+                if (!door && !(o.FillId == null && o.Sill <= 0.01)) continue;
+                if (GapMask(o) is { } mask) parts.Add(new DrawPart(mask, o.FillId ?? o.OpeningId, IfcClass.Door) { Covers = true, BySilhouette = true });
+            }
         return (parts, symbols, fills, texts);
 
         // The highest point of an element's body, for its symbol to hide under what lies over it.
@@ -966,6 +977,31 @@ public static class Views
                     symbols.Add(new DrawSymbol(i.Points, i.Closed, e.Id, e.Class, i.Footprint && crosses ? LineRole.Cut : LineRole.Projection, own));
                     break;
             }
+    }
+
+    /// <summary>How a plan draws a lintel part over its cut by the style's <c>lintels</c> (forum topic 549): off none, inside only within the opening, full as any overhead part.</summary>
+    internal static string? LintelOverhead(string? key, string mode) =>
+        key != null && (key.StartsWith("lintel:", StringComparison.Ordinal) || key.StartsWith("downstand:", StringComparison.Ordinal))
+            ? mode switch { "full" => null, "inside" => "open", _ => "none" }
+            : null;
+
+    /// <summary>
+    /// A thin box over a wall opening's bottom: its width (a millimetre in from each jamb) by its wall's thickness (two millimetres
+    /// out over each face, so the faces' edges lie inside), at its sill. Null when the opening has no box.
+    /// </summary>
+    static Solid? GapMask(WallOpening o)
+    {
+        var w = new Vec2(o.Right.X - o.Left.X, o.Right.Y - o.Left.Y);
+        if (w.Length < 1e-6 || o.Corners.Count == 0) return null;
+        var u = w.Normalized();
+        var n = u.Perp;
+        var pts = o.Corners.Select(c => new Vec2(c.X, c.Y)).ToList();
+        var (t0, t1) = (pts.Min(q => Vec2.Dot(q, u)) + 0.001, pts.Max(q => Vec2.Dot(q, u)) - 0.001);
+        var (n0, n1) = (pts.Min(q => Vec2.Dot(q, n)) - 0.002, pts.Max(q => Vec2.Dot(q, n)) + 0.002);
+        if (t1 - t0 < 1e-4 || n1 - n0 < 0.005) return null;
+        var z = o.Corners.Min(c => c.Z);
+        Vec3 P(double t, double s) { var p = u * t + n * s; return new Vec3(p.X, p.Y, z - 1e-4); }
+        return Prism.Extrude([P(t0, n0), P(t1, n0), P(t1, n1), P(t0, n1)], [], new Vec3(0, 0, 2e-4), "doorGap");
     }
 
     /// <summary>How a view draws (its frame, its depth), without drawing it; null when it cannot.</summary>

@@ -10044,6 +10044,7 @@ export const SV: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Planer skrafferar rummets golvbeläggning som dess typ anger (en plan sedd underifrån, dess innertak)",
   "Floor finish hatches": "Golvbeläggningsskraffering",
   "Floor surface hatches": "Golvytskraffering",
+  "Lintels in plan": "Överliggare i plan", "full outline": "hela konturen", "only inside the opening": "bara inom öppningen", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Hur planer ritar överliggarna över dörrar, fönster och öppningar, som ligger över snittet: inte ritade (standard), hela konturen streckad in i väggen över upplagen, eller bara linjerna inom öppningen",
   "Mask under furniture": "Mask under möbler",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planer skär bort skrafferingarna för golvbeläggningar och bjälklagsytor under möbler och sanitetsporslin och ritar typens planfyllning där (Möbeltyper); ett projekt gjort före detta alternativ ritar dem som förut tills det kryssas i",
   "Mask in plan": "Mask i plan",

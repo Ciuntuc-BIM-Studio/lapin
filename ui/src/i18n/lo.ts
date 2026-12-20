@@ -6330,6 +6330,7 @@ export const LO: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "ແຜນຜັງແຮັດວັດສະດຸປູພື້ນຂອງຫ້ອງຕາມທີ່ປະເພດຂອງມັນບອກ (ແຜນຜັງທີ່ເບິ່ງຈາກລຸ່ມ, ຂອງເພດານ)",
   "Floor finish hatches": "ລາຍແຮັດຂອງວັດສະດຸປູພື້ນ",
   "Floor surface hatches": "ລາຍແຮັດພື້ນຜິວຂອງພື້ນ",
+  "Lintels in plan": "ຄານຫົວໃນແຜນຜັງ", "full outline": "ຂອບເຂດທັງໝົດ", "only inside the opening": "ພາຍໃນຊ່ອງເປີດເທົ່ານັ້ນ", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "ແຜນຜັງແຕ້ມຄານຫົວເທິງປະຕູ, ປ່ອງຢ້ຽມ ແລະ ຊ່ອງເປີດ ທີ່ຢູ່ເໜືອການຕັດແນວໃດ: ບໍ່ແຕ້ມ (ຄ່າເລີ່ມຕົ້ນ), ຂອບເຂດທັງໝົດເປັນເສັ້ນປະເຂົ້າໄປໃນຝາເທິງບ່ອນຮອງຮັບ, ຫຼື ສະເພາະເສັ້ນພາຍໃນຊ່ອງເປີດ",
   "Mask under furniture": "ໜ້າກາກໃຕ້ເຟີນີເຈີ",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "ແຜນຜັງຕັດລາຍແຮັດຂອງວັດສະດຸປູພື້ນ ແລະ ພື້ນຜິວພື້ນອອກໃຕ້ເຟີນີເຈີ ແລະ ອຸປະກອນສຸຂະພັນ, ແລະ ແຕ້ມສີຕື່ມໃນແຜນຜັງຂອງປະເພດຢູ່ບ່ອນນັ້ນ (ປະເພດເຟີນີເຈີ); ໂຄງການທີ່ສ້າງກ່ອນຕົວເລືອກນີ້ແຕ້ມພວກມັນຄືເກົ່າຈົນກວ່າຈະຖືກໝາຍ",
   "Mask in plan": "ໜ້າກາກໃນແຜນຜັງ",

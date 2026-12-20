@@ -10033,6 +10033,7 @@ export const RU: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Планы штрихуют чистовой пол помещения так, как указано в его типе (план, видимый снизу, — потолок)",
   "Floor finish hatches": "Штриховка чистовых полов",
   "Floor surface hatches": "Штриховка поверхностей полов",
+  "Lintels in plan": "Перемычки на плане", "full outline": "полный контур", "only inside the opening": "только в проёме", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Как планы рисуют перемычки над дверями, окнами и проёмами, лежащие выше секущей плоскости: не рисуются (по умолчанию), весь их контур пунктиром в стену над опорами, или только линии в проёме",
   "Mask under furniture": "Маска под мебелью",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Планы вырезают штриховки покрытий пола и поверхностей перекрытий под мебелью и сантехникой и рисуют там заливку типа на плане (Типы мебели); проект, созданный до этой опции, рисует их как раньше, пока она не отмечена",
   "Mask in plan": "Маска на плане",

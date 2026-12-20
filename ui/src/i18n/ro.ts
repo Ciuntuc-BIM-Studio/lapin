@@ -6268,6 +6268,7 @@ export const RO: Record<string, string> = {
   "Plans hatch the room's floor finish as its type says (a plan seen from below, its ceiling's)": "Planurile hașurează finisajul pardoselii camerei cum spune tipul lui (un plan văzut de jos, pe al tavanului)",
   "Floor finish hatches": "Hașurile finisajelor de pardoseală",
   "Floor surface hatches": "Hașurile suprafeței planșeelor",
+  "Lintels in plan": "Buiandrugi în plan", "full outline": "conturul întreg", "only inside the opening": "doar în gol", "How plans draw the lintels over doors, windows and openings, which lie above the cut: not drawn (the default), their whole outline dashed into the wall over the bearings, or only the lines inside the opening": "Cum desenează planurile buiandrugii de peste uși, ferestre și goluri, care stau deasupra secțiunii: nedesenați (implicit), conturul lor întreg punctat în perete peste reazeme, sau doar liniile din gol",
   "Mask under furniture": "Mască sub mobilier",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planurile taie hașurile finisajelor de pardoseală și ale suprafeței planșeelor sub mobilier și obiectele sanitare și desenează acolo umplerea în plan a tipului (Tipuri de mobilier); un proiect făcut înainte de această opțiune le desenează ca înainte până când este bifată",
   "Mask in plan": "Mască în plan",

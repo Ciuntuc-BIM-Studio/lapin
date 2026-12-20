@@ -66,6 +66,10 @@ namespace Lapin.Platform;
 /// <item><c>slopeArrows</c>: whether a plan looking down on a roof draws its generated slope and gutter fall arrows (decision 1100);
 /// on by default and in a style saved before. A view turns them off to place slope tags of its own instead (forum topic 367,
 /// ravk; decision 1188: Tag by Category's slopes turn them off in their view).</item>
+/// <item><c>lintels</c>: how a plan draws the lintels over its openings, which lie above its cut (forum topic 549, decisions
+/// 4144, 4146): <c>off</c> (not drawn, Revit's way; the default, and in a style saved before: the user chose it for new and old
+/// projects alike, so no upgrade keeps the dashed lines), <c>full</c> (their whole outline dashed, into the wall over the bearings,
+/// as every overhead part) or <c>inside</c> (only within the opening: the lines outside the walls' cut).</item>
 /// </list>
 /// A view takes its style (<c>viewStyle</c>, else its discipline's), and may
 /// set any of these itself: what it sets wins over the style.
@@ -76,13 +80,18 @@ public static class ViewStyles
     public static readonly string[] LayerModes = ["all", "noFinishes", "core", "coreLoadBearing"];
     const string LayerModesText = "all, noFinishes, core or coreLoadBearing";
     public static readonly string[] Fields = ["layers", "joins", "overhead", "ifc2d", "voids", "voidSizes", "finishHatch", "floorHatch", "surfaceHatch", "entourage", "entourageFill", "detail",
-        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows"];
+        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows", "lintels"];
 
     /// <summary>What a section or an elevation draws beyond its cut (decision 721): everything, the near part with the rest in the background, or the cut alone.</summary>
     public static readonly string[] BeyondModes = ["full", "near", "cut"];
     /// <summary>How plants' bodies look (decision 818): each species in its colour (the default), or as an architectural model's.</summary>
     public static readonly string[] VegetationModes = ["coloured", "maquette"];
     public const string Maquette = "maquette";
+
+    /// <summary>How a plan draws the lintels over its openings (forum topic 549): not at all, their whole outline, or only inside the opening.</summary>
+    public static readonly string[] LintelModes = ["off", "full", "inside"];
+
+    static string? LintelMode(JsonNode? n) => (string?)n is { } l && LintelModes.Contains(l) ? l : null;
 
     static string VegetationMode(JsonNode? n) =>
         (string?)n is { } v && VegetationModes.Contains(v) ? v : throw new CommandException($"„{n}” is not coloured or maquette.");
@@ -123,7 +132,7 @@ public static class ViewStyles
     public sealed record Style(string Id, string Name, string? Discipline, string Layers, bool Joins, bool Overhead, bool Ifc2d = true, bool Voids = false, bool VoidSizes = true, bool FinishHatch = true, bool SurfaceHatch = true, string Entourage = "outline", string? EntourageFill = null, string? GraphicsSet = null, int Detail = PlanDetail.Lod350,
         bool WallFinishesPlan = true, bool WallFinishesSection = true, bool FloorFinishesPlan = true, bool FloorFinishesSection = true, string? LayersPlan = null, string? LayersSection = null,
         bool FinishElements = true, double MinHatchSpacing = Lapin.Drawing.Hatch.HatchScale.DefaultMinSpacing, SmallScaleCut? SmallScaleCut = null, string? MaterialGraphicsSet = null,
-        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true)
+        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true, string Lintels = "off")
     {
         /// <summary>Whether its views draw the diagram look (decision 885): white or pastel.</summary>
         public bool IsDiagram => Diagram is DiagramLook.White or DiagramLook.Pastel;
@@ -184,6 +193,8 @@ public static class ViewStyles
             if (Vegetation != "coloured") o["vegetation"] = Vegetation;
             // The same (decision 885): a style that is no diagram saves as before.
             if (Diagram != DiagramLook.Off) o["diagram"] = Diagram;
+            // The same (forum topic 549): a style that draws no lintels saves as before.
+            if (Lintels != "off") o["lintels"] = Lintels;
             return o;
         }
 
@@ -231,7 +242,9 @@ public static class ViewStyles
             // A style saved before the furniture's plan mask (forum topic 294) masked nothing: off (FurnitureMaskUpgrade writes it so).
             o["furnitureMask"] is JsonValue fmv && fmv.TryGetValue<bool>(out var fm) && fm,
             // A style saved before a roof plan's arrows could be turned off (decision 1188): drawn, as before.
-            On(o["slopeArrows"]));
+            On(o["slopeArrows"]),
+            // A style saved before the lintels' option (forum topic 549) draws none: the user's choice for old projects too.
+            LintelMode(o["lintels"]) ?? "off");
 
         internal static string? DiagramMode(JsonNode? n) => (string?)n is { } d && DiagramLook.Modes.Contains(d) ? d : null;
 
@@ -343,6 +356,7 @@ public static class ViewStyles
             Vegetation = (string?)o["vegetation"] is { } vm && VegetationModes.Contains(vm) ? vm : s.Vegetation,
             FurnitureMask = Own(o["furnitureMask"]) ?? s.FurnitureMask,
             SlopeArrows = Own(o["slopeArrows"]) ?? s.SlopeArrows,
+            Lintels = LintelMode(o["lintels"]) ?? s.Lintels,
         };
     }
 
@@ -507,6 +521,7 @@ public static class ViewStyles
         if (a["floorHatch"] is JsonValue flv && flv.TryGetValue<bool>(out var flh)) s = s with { FloorHatch = flh };
         if (a.ContainsKey("furnitureMask")) s = s with { FurnitureMask = Own(a["furnitureMask"]) ?? throw new CommandException("furnitureMask is true or false.") };
         if (a.ContainsKey("slopeArrows")) s = s with { SlopeArrows = Own(a["slopeArrows"]) ?? throw new CommandException("slopeArrows is true or false.") };
+        if (a.ContainsKey("lintels")) s = s with { Lintels = LintelMode(a["lintels"]) ?? throw new CommandException("lintels is off, full or inside.") };
         if (a.ContainsKey("entourage")) s = s with { Entourage = EntourageMode(a["entourage"]) };
         if (a.ContainsKey("entourageFill")) s = s with { EntourageFill = CheckedFill(a["entourageFill"]) };
         if (a.ContainsKey("detail")) s = s with { Detail = PlanDetail.LodOf(a["detail"]) ?? throw new CommandException(PlanDetail.LodProblem) };
@@ -755,6 +770,8 @@ public static class ViewStyles
                 else if (f == "vegetation") own[f] = VegetationMode(value);
                 // The diagram look (decision 885): off, white or pastel (off over a style's diagram).
                 else if (f == "diagram") own[f] = DiagramLook.ModeOf(value);
+                // How its plan draws the lintels over the openings (forum topic 549): off, full or inside.
+                else if (f == "lintels") own[f] = LintelMode(value) ?? throw new CommandException("lintels is off, full or inside.");
                 else own[f] = value is JsonValue bv && bv.TryGetValue<bool>(out var b) ? b : throw new CommandException($"{f} is true or false.");
             }
             if (own.Count > 0) attrs["styleOverrides"] = own; else attrs.Remove("styleOverrides");
