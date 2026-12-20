@@ -62,6 +62,19 @@ public sealed partial class AnalysisRun
         throw new ArgumentOutOfRangeException(nameof(i));
     }
 
+    /// <summary>The nodes whose support a result's solve lifted: a nonlinear combination's, none for a case.</summary>
+    IReadOnlyList<int> LiftedAt(int i)
+    {
+        var k = i - Solution!.Cases.Count;
+        if (k < 0) return [];
+        foreach (var s in NonlinearSets)
+        {
+            if (!s.Ok) continue;
+            if (k-- == 0) return s.Result.Lifted;
+        }
+        throw new ArgumentOutOfRangeException(nameof(i));
+    }
+
     /// <summary>A result's loads: a case's, or a nonlinear combination's load vector.</summary>
     public CaseLoads LoadsOf(int i)
     {

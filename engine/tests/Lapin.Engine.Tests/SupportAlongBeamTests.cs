@@ -440,6 +440,104 @@ public class SupportAlongBeamTests
     }
 
     [Fact]
+    public void A_support_on_a_spring_holds_the_direction_of_its_spring_so_a_deflection_span_ends_there()
+    {
+        // A support at 12 m whose vertical translation is a spring (kN/m) holds the beam up there, as a stiff one does, though no
+        // translation is held outright (review of the pull request): the span a deflection is measured over ends at it, as it does at a
+        // held one, and is told only where an all-free support of the same place leaves it running through (the 12 m between the
+        // supports at 6 m and 18 m).
+        (JsonObject Piece, double Span) Middle(bool spring)
+        {
+            var (f, ground, beam, z) = SupportedBeam24();
+            var dofs = new JsonArray(Enumerable.Range(0, 6).Select(d => (JsonNode)(spring && d == 2 ? "spring" : "free")).ToArray());
+            var placed = new JsonObject { ["at"] = new JsonArray(12, 0, z), ["dofs"] = dofs };
+            if (spring) placed["springs"] = new JsonArray(null, null, 5000, null, null, null);
+            f.Run("analysis.placeSupport", placed);
+            LineLoad(f, ground, z, 0, 24, LoadCaseTests.IdOf(f, "Q-A"));
+            var run = NodeSupportTests.Run(f);
+            Assert.True((bool)run["ok"]!, run.ToJsonString());
+            var piece = Frames(NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" }), beam)[1];
+            Assert.Equal(Cantilever, (double)piece["offset"]!, 6);
+            Assert.Equal(Cantilever, (double)piece["length"]!, 6);
+            return (piece, (double?)piece["deflection"]!["span"] ?? (double)piece["length"]!);
+        }
+
+        Assert.Equal(Span, Middle(spring: false).Span, 6);
+        var held = Middle(spring: true);
+        Assert.Equal(Cantilever, held.Span, 6);
+        Assert.Null(held.Piece["deflection"]!["span"]);
+    }
+
+    [Fact]
+    public void A_compression_only_support_that_lifts_in_a_combination_leaves_the_span_running_through_it_there()
+    {
+        // A support at 12 m that works in compression only, under a load whose cantilevers pull the beam off it (q on all 24 m: the
+        // continuous beam over 6, 12 and 18 m has −15 kN there): in that combination it holds nothing, so the beam is the same structure
+        // as one with a free node there and its deflection reads the same (review of the pull request) — over the 12 m between the
+        // supports at 6 m and 18 m, not over the 6 m either side of the lifted one. Where the load seats it (the same q upward) it holds.
+        (JsonObject Row, JsonObject Piece) Under(bool compressionOnly, string direction = "down")
+        {
+            var (f, ground, beam, z) = Beam24();
+            PlaceAt(f, Cantilever, z);
+            PlaceAt(f, Cantilever + Span, z);
+            if (compressionOnly) PlaceAt(f, Cantilever + Span / 2, z, new JsonObject { ["compressionOnly"] = true });
+            else f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(Cantilever + Span / 2, 0, z), ["dofs"] = new JsonArray(Enumerable.Range(0, 6).Select(_ => (JsonNode)"free").ToArray()) });
+            f.Run("analysis.addLineLoad", new JsonObject
+            {
+                ["storeyId"] = ground, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(24, 0), ["z"] = z, ["value"] = Q, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"), ["direction"] = direction,
+            });
+            var run = NodeSupportTests.Run(f);
+            Assert.True((bool)run["ok"]!, run.ToJsonString());
+            // The characteristic combination: where the support lifts, its row says so; the free node has no nonlinear row.
+            var key = (string)run["combinations"]!.AsArray().Select(c => c!.AsObject()).First(c => (string?)c["kind"] == "sls-characteristic")["key"]!;
+            var row = run["nonlinear"]?["combinations"]?.AsArray().Select(c => c!.AsObject()).FirstOrDefault(c => (string?)c["key"] == key) ?? [];
+            var piece = Frames(NodeSupportTests.Results(f, new JsonObject { ["combination"] = key }), beam).Single(p => Math.Abs((double)p["offset"]! - Cantilever) < 1e-6);
+            return (row, piece);
+        }
+        double SpanOf(JsonObject piece) => (double?)piece["deflection"]!["span"] ?? (double)piece["length"]!;
+
+        var lifted = Under(compressionOnly: true);
+        Assert.Single(lifted.Row["lifted"]!.AsArray());
+        var free = Under(compressionOnly: false);
+        Assert.Equal(Span, SpanOf(lifted.Piece), 6);
+        Assert.Equal((double)free.Piece["deflection"]!["max"]!, (double)lifted.Piece["deflection"]!["max"]!, 9);
+        Assert.Equal((double)free.Piece["deflection"]!["x"]!, (double)lifted.Piece["deflection"]!["x"]!, 6);
+
+        var seated = Under(compressionOnly: true, direction: "up");
+        Assert.Empty(seated.Row["lifted"]!.AsArray());
+        Assert.Equal(Cantilever, SpanOf(seated.Piece), 6);
+    }
+
+    [Fact]
+    public void A_results_ask_for_one_piece_of_a_cut_beam_still_describes_the_beam_whole()
+    {
+        // A piece asked for by its own id gives that piece's frame, and the member it belongs to is still the whole beam: its length and
+        // the places of its extremes agree (review of the pull request).
+        var (f, ground, beam, z) = SupportedBeam24();
+        LineLoad(f, ground, z, 0, 24, LoadCaseTests.IdOf(f, "Q-A"));
+        var run = NodeSupportTests.Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var whole = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" });
+        var pieces = Frames(whole, beam);
+        Assert.Equal(3, pieces.Count);
+
+        var asked = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A", ["elementId"] = (string)pieces[2]["id"]! });
+        Assert.Equal([(string)pieces[2]["id"]!], asked["frames"]!.AsArray().Select(x => (string)x!["id"]!));
+        var member = Member(asked, beam);
+        var reference = Member(whole, beam);
+        Assert.Equal(3, (int)member["pieces"]!);
+        Assert.Equal(24, (double)member["length"]!, 6);
+        Assert.Equal(pieces.Select(p => (string)p["id"]!), member["frames"]!.AsArray().Select(x => (string)x!));
+        foreach (var q in new[] { "N", "Vy", "Mz" })
+            foreach (var key in new[] { "max", "xMax", "min", "xMin" })
+                Assert.Equal(Ext(reference, q, key), Ext(member, q, key), 6);
+        Assert.InRange(Ext(member, "Mz", "xMax"), 0, 24);
+        Assert.InRange(Ext(member, "Mz", "xMin"), 0, 24);
+        // The maxima of a piece's ask are the piece's own.
+        Assert.Equal((string)pieces[2]["id"]!, (string)asked["maxima"]!["Mz"]!["max"]!["frame"]!);
+    }
+
+    [Fact]
     public void A_support_cut_into_a_steel_beam_shortens_only_the_unbraced_lengths_it_holds()
     {
         // An IPE 300 over 6 m with a support cut in at 3 m. One that holds only the vertical translation braces the strong axis (the beam
