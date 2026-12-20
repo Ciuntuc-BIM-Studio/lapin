@@ -484,7 +484,7 @@ public static partial class LayoutBuild
             return o;
         }
 
-        /// <summary>Where the lines through a â†’ b and c â†’ d meet; null when they run side by side.</summary>
+        /// <summary>Where the lines through a → b and c → d meet; null when they run side by side.</summary>
         internal static Vec2? Meet(Vec2 a, Vec2 b, Vec2 c, Vec2 d)
         {
             var (r, s) = (b - a, d - c);
