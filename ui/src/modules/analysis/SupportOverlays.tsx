@@ -5,7 +5,7 @@ import { useUi, select } from '../../app/store';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCamera } from '../../viewport/camera';
-import { drawingPointsOf, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
+import { drawingPointsOf, isSupportTool, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
@@ -13,7 +13,7 @@ const pick = (id: string | null | undefined) => { if (id && useSession.getState(
 export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
   useCamera();
   const show = useSupportView((s) => s.show);
-  const tool = useUi((s) => s.tool === 'analysis.support');
+  const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (!data || (!show && !tool) || !cam || !rect) return null;
@@ -42,7 +42,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
 
 export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
   const show = useSupportView((s) => s.show);
-  const tool = useUi((s) => s.tool === 'analysis.support');
+  const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   if (!data || (!show && !tool)) return null;
   const here = (storeyId: string | null | undefined) => visibleOnStorey(storeyId, view.storeyId);
@@ -67,7 +67,7 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
 
 export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) {
   const show = useSupportView((s) => s.show);
-  const tool = useUi((s) => s.tool === 'analysis.support');
+  const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const view = drawing;
   if (!data || (!show && !tool) || !view || (!view.frame && !view.frames?.length)) return null;

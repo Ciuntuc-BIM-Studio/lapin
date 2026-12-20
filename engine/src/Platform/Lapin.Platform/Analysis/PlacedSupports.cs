@@ -14,11 +14,15 @@ namespace Lapin.Platform.Analysis;
 public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool CompressionOnly)
 {
     public static readonly string[] StateNames = ["held", "free", "spring"];
-    public static readonly string[] Presets = ["fixed", "pinned", "roller", "custom"];
+    /// <summary>
+    /// The presets a support starts from. <c>roller</c> holds only UZ (free to slide in X and Y); <c>rollerAlongX</c> holds UY and UZ (free to
+    /// slide along X only); <c>rollerAlongY</c> holds UX and UZ (free to slide along Y only). All three leave the three turns free.
+    /// </summary>
+    public static readonly string[] Presets = ["fixed", "pinned", "roller", "rollerAlongX", "rollerAlongY", "custom"];
 
     public bool[] Restraints => States.Select(s => s == "held").ToArray();
 
-    /// <summary>The shape the six states make: fixed, pinned, roller or custom (the IFC boundary condition's kind).</summary>
+    /// <summary>The shape the six states make: fixed, pinned, roller, rollerAlongX, rollerAlongY or custom (the IFC boundary condition's kind).</summary>
     public string Kind
     {
         get
@@ -27,6 +31,8 @@ public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool 
             if (States.All(s => s == "held")) return "fixed";
             if (States.SequenceEqual(["held", "held", "held", "free", "free", "free"])) return "pinned";
             if (States.SequenceEqual(["free", "free", "held", "free", "free", "free"])) return "roller";
+            if (States.SequenceEqual(["free", "held", "held", "free", "free", "free"])) return "rollerAlongX";
+            if (States.SequenceEqual(["held", "free", "held", "free", "free", "free"])) return "rollerAlongY";
             return "custom";
         }
     }
@@ -42,8 +48,10 @@ public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool 
             "fixed" => new(held, new double?[6], false),
             "pinned" => new(["held", "held", "held", "free", "free", "free"], new double?[6], false),
             "roller" or "rollerZ" => new(["free", "free", "held", "free", "free", "free"], new double?[6], false),
+            "rollerAlongX" => new(["free", "held", "held", "free", "free", "free"], new double?[6], false),
+            "rollerAlongY" => new(["held", "free", "held", "free", "free", "free"], new double?[6], false),
             "custom" => new(free, new double?[6], false),
-            _ => throw new CommandException($"A support's preset is fixed, pinned, roller or custom, not „{preset}”."),
+            _ => throw new CommandException($"A support's preset is fixed, pinned, roller, rollerAlongX, rollerAlongY or custom, not „{preset}”."),
         };
     }
 

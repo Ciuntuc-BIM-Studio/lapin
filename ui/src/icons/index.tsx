@@ -111,3 +111,10 @@ export const MethodArcTangentIcon = icon('methodArcTangent');
 export const MethodArcTwoTangentsIcon = icon('methodArcTwoTangents');
 /** The rotated rectangle (forum topic 353): the start, the direction and first side, then the width; three clicks. */
 export const MethodRotatedRectangleIcon = icon('methodRotatedRectangle');
+/** The Supports group's tool and its choices: each a support's symbol as a structural drawing reads it (hatched ground, pin, roller wheels; an arrow along X, a circled dot for Y, a spring). */
+export const SupportFixedIcon = icon('supportFixed');
+export const SupportPinnedIcon = icon('supportPinned');
+export const SupportRollerIcon = icon('supportRoller');
+export const SupportRollerXIcon = icon('supportRollerX');
+export const SupportRollerYIcon = icon('supportRollerY');
+export const SupportCustomIcon = icon('supportCustom');
