@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis.Solver;
+using Lapin.Geometry;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
@@ -229,5 +230,32 @@ public class EducationalPlaneShearTests
         Assert.True((bool)Run(f)["ok"]!);
         Assert.Equal(2 * h, Lcr("Lcr,y"), 3);
         Assert.Equal(2 * h, Lcr("Lcr,z"), 3);
+    }
+
+    /// <summary>
+    /// With plane mode off, a node no bar uses takes the load put on it and lists its reaction, so the run balances. The layout holds
+    /// all six freedoms of such a node; only a plane hold is kept out of its reaction (LAPI-129), never the layout's own.
+    /// </summary>
+    [Fact]
+    public void Default_mode_lists_the_reaction_at_an_unused_node_that_takes_a_load_and_balances()
+    {
+        var p = new FrameProblem();
+        bool[] fixedEnd = [true, true, true, true, true, true];
+        var a = p.AddNode(new Vec3(0, 0, 0), "A", fixedEnd);
+        var b = p.AddNode(new Vec3(6, 0, 0), "B", fixedEnd);
+        var u = p.AddNode(new Vec3(3, 3, 0), "U", [false, false, true, false, false, false]);
+        p.Elements.Add(new FrameElement
+        {
+            Id = "beam", I = a, J = b, Local2 = new Vec3(0, 1, 0), E = E33, G = E33 / 2.4, A = 0.15,
+            I22 = 0.3 * Math.Pow(0.5, 3) / 12, I33 = I, Jt = 0.0025,
+        });
+        var c = new CaseLoads("P");
+        c.AddNodal(u, new Vec3(5, 0, 0));
+        p.Cases.Add(c);
+        var solution = FrameSolver.Solve(p);
+        Assert.True(solution.Ok, solution.Refused ?? solution.Mechanism?.ToString());
+        var result = solution.Cases[0];
+        Assert.True(result.Reactions.ContainsKey(u), "the unused node's reaction is listed");
+        Assert.True(result.Balance < 1e-9, $"the reactions balance the load, balance {result.Balance}");
     }
 }
