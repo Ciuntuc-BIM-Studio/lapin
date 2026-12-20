@@ -2609,9 +2609,45 @@ public static class Views
                 ["scale"] = Json.Number(a["scale"]) is { } sc && sc > 0 ? sc : 100,
             };
             if (Json.Number(a["depth"]) is { } depth && depth > 0) attrs["depth"] = depth;
+            if ((string?)a["discipline"] is { Length: > 0 } discipline) attrs["discipline"] = discipline;
+            // Drawn in plan (View → Free elevation): its marker stands on the line drawn and reaches as far as it (decision 456's ends, decision
+            // 460's line); drawn into the building, the elevation starts seeing at the line, as a moved marker does.
+            if (a["atLine"] is JsonValue al && al.TryGetValue<bool>(out var atLine) && atLine)
+            {
+                var right = new Vec2(look.Y, -look.X);
+                var (lo, hi) = (Vec2.Dot(p0, right), Vec2.Dot(p1, right));
+                attrs[ElevationMarkers.MinKey] = Math.Round(Math.Min(lo, hi), 6);
+                attrs[ElevationMarkers.MaxKey] = Math.Round(Math.Max(lo, hi), 6);
+                attrs[ElevationMarkers.DepthKey] = Math.Round(Vec2.Dot(p0, look), 6);
+            }
             var entity = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(entity);
             return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["lookAlong"]!.DeepClone() };
+        });
+
+        // An elevation's direction (Properties → Direction): {id, direction: north | south | east | west | custom, angle?: ° the look makes
+        // anticlockwise from +X, for custom}. A marker put on a line of its own (moved, its reach set) turns about the line's middle, keeping
+        // its place and reach; otherwise it stands in front of the model again, seeing the whole building. One undo step; pinned, refused.
+        r.Command("view.setDirection", "Elevation direction", (ctx, a) =>
+        {
+            var v = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x && x.Str("kind") == "elevation" ? x : throw new CommandException("Only an elevation looks in a direction.");
+            Pins.Refuse([v]);
+            var direction = (string?)a["direction"] ?? throw new CommandException("Which direction: north, south, east, west or custom?");
+            if (direction != CustomDirection && !Directions.Contains(direction)) throw new CommandException($"„{direction}” is not north, south, east, west or custom.");
+            var attrs = v.CloneAttrs();
+            if (a["angle"] is { } an)
+            {
+                if (direction != CustomDirection) throw new CommandException("Only a custom direction takes an angle.");
+                var deg = Json.Number(an) is { } n && double.IsFinite(n) ? n : throw new CommandException("An angle is in degrees.");
+                var rad = deg * Math.PI / 180;
+                attrs["lookAlong"] = new JsonArray(Math.Round(Math.Cos(rad), 9), Math.Round(Math.Sin(rad), 9));
+            }
+            else if (direction == CustomDirection && Args.TryPoint(attrs["lookAlong"]) is not { Length: > 1e-9 })
+                throw new CommandException("A custom direction needs its angle.");
+            attrs["direction"] = direction;
+            var after = ElevationMarkers.Turned(v, v.With(attrs: attrs));
+            ctx.Replace(after);
+            return null;
         });
 
         // A view's graphics: a category's line colour, weight, fill, cut hatch, lines by role, or hidden; an element's lines by role.

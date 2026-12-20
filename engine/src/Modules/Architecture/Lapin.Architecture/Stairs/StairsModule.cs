@@ -421,6 +421,12 @@ public static class StairsModule
             var st = Spatial.StoreyOf(q.Model, stair.Id);
             o["topStorey"] = st != null ? StairBuilder.TopStorey(q.Model, stair, st)?.Id : null;
             o["ownRise"] = StairBuilder.OwnRise(q.Model, stair);
+            // The type's rules (what a stair's own rules are shown over) and whether the stair's own were set aside (they no longer read).
+            var (typeRules, setAside) = StairBuilder.RulesOf(q.Model, stair);
+            var tr = (JsonObject)JsonSerializer.SerializeToNode(typeRules, ArchitectureCatalogJson.Default.StairRules)!;
+            tr.Remove("set");
+            o["typeRules"] = tr;
+            o["rulesSetAside"] = setAside;
             o["fromLevel"] = from;
             o["toLevel"] = to;
             return o;

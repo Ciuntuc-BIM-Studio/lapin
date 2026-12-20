@@ -1,6 +1,7 @@
 /** Structural analysis: stage S0 (docs/plan-fem.md §8: load cases, loads on a plan, the combinations, the IFC Structural Analysis View) and S1b (§9.6: Run analysis, the results, the diagrams in 3D, the bars' releases). */
 
-import { Anchor, ArrowDown, ArrowDownToLine, FileUp, ListChecks, Play, Weight } from 'lucide-react';
+import { ArrowDown, ArrowDownToLine, FileUp, ListChecks, Play, Weight } from 'lucide-react';
+import { SupportCustomIcon, SupportFixedIcon, SupportPinnedIcon, SupportRollerIcon, SupportRollerXIcon, SupportRollerYIcon } from '../../icons';
 import type { LapinModule, ToolDef } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
 import { lazyPart } from '../../platform/lazyPart';
@@ -26,7 +27,7 @@ import { SupportSection } from './SupportSection';
 import { NodeSupportSection } from './NodeSupportSection';
 import { SupportOption } from './SupportOption';
 import { Supports3D, SupportNodesDrawing, SupportNodesPlan } from './SupportOverlays';
-import { nearestSupportNode, pickCandidates, useSupportView, type SupportsDto } from './nodeSupports';
+import { nearestSupportNode, pickCandidates, SUPPORT_TOOLS_ID, supportToolId, type SupportPreset, type SupportsDto } from './nodeSupports';
 import { query } from '../../engine/session';
 import { SUPPORT_CLASSES } from './stability';
 import { Utilisation3D } from './Utilisation3D';
@@ -68,16 +69,25 @@ const point: ToolDef = {
   gesture: { kind: 'point' },
   complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone, c.also)); },
 };
-const support: ToolDef = {
-  id: 'analysis.support', label: 'Support', icon: Anchor, options: SupportOption,
+/** One choice of the Support tool: a node picked in a view gets a support with this preset (the tool's bar names it). */
+const supportChoice = (preset: SupportPreset, label: string, icon: ToolDef['icon']): ToolDef => ({
+  id: supportToolId(preset), label, icon, options: () => <SupportOption preset={preset} />,
   gesture: { kind: 'point' },
   complete: async (input, ctx) => {
     const data = await query<SupportsDto>('analysis.supports');
     const node = data ? nearestSupportNode(pickCandidates(data.nodes, input, ctx.storeyId), input) : null;
     if (!node) { notify('Pick an analysis node to place the support on.'); return; }
-    await ctx.execute('analysis.placeSupport', { node: node.node, preset: useSupportView.getState().preset });
+    await ctx.execute('analysis.placeSupport', { node: node.node, preset });
   },
-};
+});
+const supportChoices: ToolDef[] = [
+  supportChoice('fixed', 'Fixed support', SupportFixedIcon),
+  supportChoice('pinned', 'Pinned support', SupportPinnedIcon),
+  supportChoice('roller', 'Roller (allows X and Y)', SupportRollerIcon),
+  supportChoice('rollerAlongX', 'Roller (allows X only)', SupportRollerXIcon),
+  supportChoice('rollerAlongY', 'Roller (allows Y only)', SupportRollerYIcon),
+  supportChoice('custom', 'Custom support', SupportCustomIcon),
+];
 
 /** Create similar on a load: its tool with its value, case and zone (the value as the bar shows it). */
 const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto) => {
@@ -89,6 +99,8 @@ const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto
 
 /** Forum topic 439, tabs step: the three kinds of load under one button, the two imports under another; each keeps its id and letters. */
 const loadTools: ToolDef = splitTool('analysis.loadTools', [area, line, point]);
+/** The Supports group's one button, split as the loads' is: its arrow lists Fixed, Pinned, the three Rollers and Custom. It keeps the Support tool's old id, so a quick slot or a key bound to it still presses the choice shown. */
+const supportTools: ToolDef = splitTool(SUPPORT_TOOLS_ID, supportChoices);
 const importTools: ToolDef = pulldownTool('analysis.importTools', 'Import loads…', importLoads.icon, [importLoads, importCases]);
 
 const analysis: LapinModule = {
@@ -98,7 +110,7 @@ const analysis: LapinModule = {
   tabs: [{
     // The Structure tab's group.
     id: 'structure', label: 'Structure', order: 30, include: ['groups'],
-    groups: [{ label: 'Loads', tools: [cases, loadTools, runTool], small: [importTools] }, { label: 'Supports', tools: [support] }],
+    groups: [{ label: 'Loads', tools: [cases, loadTools, runTool], small: [importTools] }, { label: 'Supports', tools: [supportTools] }],
   }],
   dialogs: { analysisLoads: LoadsDialog, analysisResults: ResultsDialog },
   similar: { IfcStructuralPlanarAction: likeLoad('area', area), IfcStructuralCurveAction: likeLoad('line', line), IfcStructuralPointAction: likeLoad('point', point) },

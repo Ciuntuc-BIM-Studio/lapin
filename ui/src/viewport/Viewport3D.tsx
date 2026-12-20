@@ -140,7 +140,7 @@ import { openCrop, startCalibrate } from '../modules/core/cloudCalibrate';
 import { cloudAt } from './scene3d';
 import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud } from './pointClouds';
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
-import { inWorld, placedPoints, pooled } from '../engine/instances';
+import { drawnAsCopy, inWorld, placedPoints, pooled } from '../engine/instances';
 import { refBox, refSource } from '../engine/partRefs';
 import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
@@ -150,8 +150,7 @@ import { createUsableRenderer, mayRebuild, release, RESTORE_WAIT_MS, type GlStat
 import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, useZoomHost, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
-import { motionOf, resumeSpaceNav, spaceNavBusy, still, useSpaceNav } from './spaceNav';
-import { startSpaceButtons } from './spaceNavButtons';
+import { motionOf, spaceNavBusy, still, useSpaceNav } from './spaceNav';
 import { navigationClaimed, type Box6, type Vec3 as NavVec3, type ViewNavigator } from './navProviders';
 import { useNavigator3d } from './useViewNavigator';
 
@@ -772,6 +771,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const camRef = useRef<THREE.Camera | null>(null);
   /** The view's navigator for the navigation providers (navProviders.ts), made with the scene; offered while the pane is active. */
   const nav3d = useRef<ViewNavigator | null>(null);
+  /** Whether this pane is the active one, for the scene's 3D mouse loop (set below, each render). */
+  const paneActiveRef = useRef(true);
   const [navMade, setNavMade] = useState(0);
   // Frames are drawn on demand: when the camera moves, the view resizes or the scene changes.
   const invalidate = useRef<() => void>(() => undefined);
@@ -1107,6 +1108,21 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const distance = (radius / Math.sin((persp.fov * Math.PI) / 360)) * 1.05;
       flyTo({ ...pose(), target: { x: centre.x, y: centre.y, z: centre.z }, distance }, animate);
     };
+    /** The model's main body (decision 446), what Fit frames: what stands far from it (a stray element, a far survey object) left out; empty when nothing is shown. */
+    const mainBody = (): THREE.Box3 => {
+      const own: THREE.Box3[] = [];
+      for (const { object } of live.values()) if (object.visible) { const b = new THREE.Box3().expandByObject(object); if (!b.isEmpty()) own.push(b); }
+      // The instanced elements (a large model's): one box; a point cloud only where there is no model (an airborne scan is a district), as plans do.
+      const shared = new THREE.Box3();
+      layer.expand(shared, useLooks.getState().looks);
+      if (!shared.isEmpty()) own.push(shared);
+      const cloudBox = cloudLayer.current?.box();
+      if (!own.length && cloudBox && !cloudBox.isEmpty()) own.push(cloudBox.clone());
+      const core = coreBounds(own.map((b) => [b.min.x, b.min.y, b.max.x, b.max.y] as Bounds));
+      const box = new THREE.Box3();
+      if (core) for (const b of own) { const mx = (b.min.x + b.max.x) / 2, my = (b.min.y + b.max.y) / 2; if (mx >= core.bounds[0] && mx <= core.bounds[2] && my >= core.bounds[1] && my <= core.bounds[3]) box.union(b); }
+      return box;
+    };
     /** The view's own pick at a point of the screen, set once picking is set up below (the camera api's probe). */
     let probeAt: CameraApi['probe'] | null = null;
     const api: CameraApi = {
@@ -1116,18 +1132,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       moveTo: (p) => { const cur = pose(); const dx = p.x - cam.position.x, dy = p.y - cam.position.y; flyTo({ ...cur, target: { x: cur.target.x + dx, y: cur.target.y + dy, z: cur.target.z } }, false); },
       setHeight: (z) => { const cur = pose(); flyTo({ ...cur, target: { ...cur.target, z: cur.target.z + (z - cam.position.z) } }, false); },
       fit: (animate = true) => {
-        // The model's main body (decision 446): what stands far from it (a stray element, a far survey object) left out.
-        const own: THREE.Box3[] = [];
-        for (const { object } of live.values()) if (object.visible) { const b = new THREE.Box3().expandByObject(object); if (!b.isEmpty()) own.push(b); }
-        // The instanced elements (a large model's): one box; a point cloud only where there is no model (an airborne scan is a district), as plans do.
-        const shared = new THREE.Box3();
-        layer.expand(shared, useLooks.getState().looks);
-        if (!shared.isEmpty()) own.push(shared);
-        const cloudBox = cloudLayer.current?.box();
-        if (!own.length && cloudBox && !cloudBox.isEmpty()) own.push(cloudBox.clone());
-        const core = coreBounds(own.map((b) => [b.min.x, b.min.y, b.max.x, b.max.y] as Bounds));
-        const box = new THREE.Box3();
-        if (core) for (const b of own) { const mx = (b.min.x + b.max.x) / 2, my = (b.min.y + b.max.y) / 2; if (mx >= core.bounds[0] && mx <= core.bounds[2] && my >= core.bounds[1] && my <= core.bounds[3]) box.union(b); }
+        const box = mainBody();
         if (box.isEmpty()) box.set(new THREE.Vector3(-5, -5, 0), new THREE.Vector3(5, 5, 3));
         frameBox(box, animate, 1);
       },
@@ -1160,6 +1165,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       boxOf: (ids) => {
         const box = new THREE.Box3();
         for (const id of ids) { const o = live.get(id)?.object; if (o?.visible) box.expandByObject(o); }
+        // A selected instance (a large model's, decision 2407) is drawn by the instance layer, not in `live`.
+        layer.expandBy(box, ids, useLooks.getState().looks);
         return box.isEmpty() ? null : { min: { x: box.min.x, y: box.min.y, z: box.min.z }, max: { x: box.max.x, y: box.max.y, z: box.max.z } };
       },
       // The view drawn now, on its own canvas (a video's frames are copied from it right away).
@@ -1455,6 +1462,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       (window as unknown as { __lapinScene?: THREE.Scene }).__lapinScene = s;
       // The render guard (scripts/render-guard.mjs) draws the view again after switching the merge or the levels.
       (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
+      // The renderer, for the probes that count a frame's draws by object (perf-3d-view.mjs PERF_PROBE).
+      (window as unknown as { __lapinRenderer?: THREE.WebGLRenderer }).__lapinRenderer = renderer;
     }
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
@@ -2456,7 +2465,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     // view's target), a zoom to the same point and a pan across the view. The point is taken when the cap leaves the centre.
     const space: { loop: number; last: number; pivot: THREE.Vector3 | null } = { loop: 0, last: 0, pivot: null };
     const spacePivot = (): THREE.Vector3 => {
-      const box = useDisplay.getState().orbitSelection ? api.boxOf?.(useUi.getState().selected) ?? null : null;
+      const box = useDisplay.getState().orbitSelection ? api.boxOf?.([...shownSelection(useUi.getState().selected)]) ?? null : null;
       let hit: THREE.Vector3 | null = null;
       if (!box && pointer) { ray.setFromCamera(ndc({ clientX: pointer.x, clientY: pointer.y }), cam); hit = pickAt()?.point.clone() ?? null; }
       const p = orbitPivot(box, hit);
@@ -2469,7 +2478,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       space.last = now;
       const m = motionOf(st.axes, dt, st.settings);
       // A navigation provider that has the device (navProviders.ts) moves the view itself: nothing here then.
-      if (still(m) || walk || !controls.enabled || navigationClaimed()) { space.pivot = null; space.last = 0; return; }
+      // Two 3D panes side by side: only the active one moves.
+      if (still(m) || walk || !controls.enabled || navigationClaimed() || !paneActiveRef.current) { space.pivot = null; space.last = 0; return; }
       cancelAnimationFrame(flight);
       space.pivot ??= spacePivot();
       let rig = rigNow();
@@ -2497,9 +2507,6 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const unSpace = useSpaceNav.subscribe((st) => {
       if (!space.loop && st.axes.some((v) => v !== 0)) space.loop = requestAnimationFrame(spaceStep);
     });
-    // The buttons (spaceNavButtons.ts) are followed for the whole app, from the first 3D view on.
-    startSpaceButtons();
-    void resumeSpaceNav();
     // Navigation providers (navProviders.ts, SDK 1.6): an extension's device given the camera as plain numbers. A matrix
     // set keeps the orbit's target at the same distance ahead, so the mouse's orbit and the provider's moves agree.
     const v3 = (v: THREE.Vector3): NavVec3 => [v.x, v.y, v.z];
@@ -2547,18 +2554,17 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         if (changed) { controls.dispatchEvent({ type: 'change' }); invalidate.current(); }
       },
       modelBox: () => {
-        const box = new THREE.Box3();
-        for (const { object } of live.values()) if (object.visible) box.expandByObject(object);
-        layer.expand(box, useLooks.getState().looks);
+        const box = mainBody();
         return box.isEmpty() ? null : [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
       },
-      selectionBox: () => box6(api.boxOf?.(useUi.getState().selected) ?? null),
+      // A group or an array selected as one: its members' box (shownSelection, as the highlight).
+      selectionBox: () => box6(api.boxOf?.([...shownSelection(useUi.getState().selected)]) ?? null),
       hit: (origin, direction, selectionOnly = false) => {
         const dir = new THREE.Vector3(...direction);
         if (dir.lengthSq() < 1e-12) return null;
         ray.set(new THREE.Vector3(...origin), dir.normalize());
         ray.camera = cam;
-        const selected = selectionOnly ? new Set(useUi.getState().selected) : null;
+        const selected = selectionOnly ? shownSelection(useUi.getState().selected) : null;
         const h = pickAt(selected ? (x) => selected.has(nodeOfHit(x) ?? '') : undefined);
         return h ? v3(h.point) : null;
       },
@@ -3343,18 +3349,18 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       invalidate.current();
       return;
     }
-    // An element's item as the view draws it: a copy of a shared mesh (decision 2407) as copies3d keeps it, else its own in the
-    // layers mode and level of development.
-    const liveItem = (whole: RenderItem): RenderItem | null => (isCopy(whole) ? copyShown(whole, meshes, layers) : shownIn(fineShown(whole, fineBodies.on), layers));
+    // An element's item as the view draws it: a copy of a shared mesh (decision 2407) as copies3d keeps it (a reference too few
+    // share to be pooled among them: engine/instances.ts POOL_FROM), else its own in the layers mode and level of development.
+    const liveItem = (whole: RenderItem): RenderItem | null => (drawnAsCopy(whole, render) ? copyShown(whole, meshes, layers) : shownIn(fineShown(whole, fineBodies.on), layers));
     for (const [id, entry] of live) {
       const now = render.get(id);
-      if (now && !pooled(now) && liveItem(now) === entry.item) continue;
+      if (now && !pooled(now, render) && liveItem(now) === entry.item) continue;
       s.remove(entry.object);
       dispose(entry.object);
       live.delete(id);
     }
     for (const [id, whole] of render) {
-      if (live.has(id) || pooled(whole)) continue;
+      if (live.has(id) || pooled(whole, render)) continue;
       const item = liveItem(whole);
       if (!item) continue;
       const object = meshOf(item);
@@ -3447,7 +3453,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const sources: JointSource[] = [];
     for (const whole of jointItems) {
       if (!live.has(whole.nodeId) || hidden(whole.nodeId)) continue;
-      const parts = isCopy(whole) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
+      const parts = drawnAsCopy(whole, render) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
       const partLooks = looksNow[whole.nodeId]?.parts;
       sources.push({
         joints: whole.joints!,
@@ -3638,6 +3644,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   // What this 3D view hides (decision 498): hidden by a look (Visibility / Graphics, Hide / Isolate, a phase, a storey or a link
   // put away) or wholly cut away; Properties says so of an element selected from a list. Set again whenever what it shows changes.
   const paneActive = usePaneActive();
+  // Read by the scene's 3D mouse loop (made once): only the active pane's camera follows the device.
+  paneActiveRef.current = paneActive;
   useNavigator3d(paneActive, nav3d, navMade);
   const paneKey = useRef(`3d:${Math.random().toString(36).slice(2)}`).current;
   // The zoom commands and keys in 3D too (report 207): ZE and the Fit button frame the model, ZS and Shift+Z the selection,

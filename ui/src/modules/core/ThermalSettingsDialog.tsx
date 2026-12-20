@@ -1,6 +1,7 @@
 /**
  * Manage → Thermal settings: the surface resistances Rsi and Rse of each case (EN ISO 6946), and whether Lapin's indicative λ
- * by a material's name stands in for a material without its own, and the condensation check's design condition (issue #262). The project's,
+ * by a material's name stands in for a material without its own, the condensation check's design condition (issue #262) and the monthly
+ * climate of its monthly method (twelve months, the user's own). The project's,
  * one undo step each.
  */
 
@@ -9,6 +10,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { backdropClose } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
+import { MonthlyClimateEditor } from './MonthlyClimate';
 import { fmtR, parseResistance, parseSigned, type CondensationConditions, type ThermalCase, type ThermalSettings } from './thermal';
 
 const FLOW = { horizontal: 'Horizontal', upward: 'Upward', downward: 'Downward' } as const;
@@ -107,6 +109,8 @@ export function ThermalSettingsDialog() {
             </table>
           )}
           <p className="muted small">The design condition of the Glaser check (EN ISO 13788) in each wall, floor or roof type’s Thermal section; a type can have its own. Lapin’s is a winter condition, indicative.</p>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Monthly climate</h4>
+          {settings && <MonthlyClimateEditor climate={settings.climate ?? null} />}
           <p className="muted small">Lapin’s values follow EN ISO 6946 and are indicative: they are yours to check against the norm and your project’s requirements.</p>
         </div>
         <footer className="dialog-foot">

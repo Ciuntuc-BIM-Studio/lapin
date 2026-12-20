@@ -83,6 +83,7 @@ public static class TypeExchange
             if (l.ExtendDown == true) o["extendDown"] = true;
             if (l.ExtendUp == true) o["extendUp"] = true;
             if (l.ThermalResistance is { } tr) o["thermalResistance"] = tr;
+            if (l.DeclaredSd is { } dsd) o["declaredSd"] = dsd;
             // Its own graphics over its material's (decision 758): its pens by scale travel with the type.
             if (l.Graphics is { Count: > 0 } lg) o["graphics"] = lg.DeepClone();
             // The studs bridging it (forum topic 412): their material by name, width and spacing, or the fraction.

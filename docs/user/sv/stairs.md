@@ -17,6 +17,11 @@ Markera trappan för att ändra den i egenskapspanelen:
 - **Stigning.** Lämna den tom så stiger trappan till våningen ovanför. Ett värde ger trappan en egen stigning, oavsett våningarna. Använd det för några få steg mellan två nivåer på samma våning.
 - **Låsta.** Antal sättsteg, steghöjd, stegdjup och vilplanslängd, när du vill ha dem låsta. Lämna dem tomma för att låta reglerna bestämma.
 - **Kontroller.** Varje tal mot typens regler, i grönt eller rött.
+- **Egna regler.** Öppna **Egna regler** för att ge trappan egna regler över typens: steghöjd, stegdjup, steg, bredd, sättsteg i ett trapplopp och fri höjd, fälten på typens flik **Regler**. Ett tomt fält följer typen, vars värde visas i grått; ett tal som skrivs där är trappans eget, och **Använd typens regler** tar tillbaka alla. Varje ändring är ett ångra-steg. Kontrollerna nedan mäter trappan mot de regler som gäller. Om typens regler ändras så att trappans egna inte längre passar (ett lägsta värde över ett högsta) gäller typens regler och en notering säger det; ändra trappans regler eller rensa dem.
+
+![En trapps egna regler: typens värden i grått, det minsta stegdjup som den här trappan anger](shots/stair-own-rules.webp)
+
+![Typens regler ändrades under den: noteringen säger att typens regler gäller](shots/stair-own-rules-set-aside.webp)
 
 En trappa ber bjälklaget ovanför om en öppning över sig själv. Bocka ur **Öppning i bjälklaget ovanför** om bjälklaget ska förbli helt.
 

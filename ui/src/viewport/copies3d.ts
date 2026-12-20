@@ -59,14 +59,15 @@ const shownCopies = new WeakMap<RenderItem, Shown>();
 
 /**
  * A copy's item as the view keeps it (the same object while its item, its mesh and the layers mode are the same, so the view
- * builds it again only when one of them changes); null when its mesh has not come.
+ * builds it again only when one of them changes); null when its mesh has not come. A reference too few share to be pooled
+ * (engine/instances.ts `drawnAsCopy`) comes as a copy too: its item is marked one (`instance.element`), so the view treats it as any copy.
  */
 export function copyShown(whole: RenderItem, meshes: ReadonlyMap<string, SharedMesh>, mode: LayerMode): RenderItem | null {
   const mesh = whole.instance ? meshes.get(whole.instance.mesh) : undefined;
   if (!mesh) return null;
   const known = shownCopies.get(whole);
   if (known && known.mesh === mesh && known.mode === mode) return known.item;
-  const item = { ...whole };
+  const item = whole.instance!.element ? { ...whole } : { ...whole, instance: { ...whole.instance!, element: true } };
   const s: Shown = { whole, mesh, mode, item };
   shownCopies.set(whole, s);
   byItem.set(item, s);

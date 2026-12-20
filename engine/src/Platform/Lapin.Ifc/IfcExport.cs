@@ -164,7 +164,7 @@ public static partial class IfcExport
     public const string VoidSetName = "Lapin_OpeningVoid";
     /// <summary>A wall layer's extension into the floors' layers (the forum's topic #30): ExtendToFloorBelow, ExtendToFloorAbove, on its IfcMaterialLayer.</summary>
     public const string LayerJoinsSetName = "Lapin_LayerJoins";
-    /// <summary>A layer's declared thermal resistance (decision 717's follow-up): ThermalResistance (m²K/W) on its IfcMaterialLayer, Lapin's own since IFC has no standard one for layers.</summary>
+    /// <summary>A layer's declared thermal resistance (decision 717's follow-up) and declared sd (issue #262): ThermalResistance (m²K/W) and EquivalentAirLayerThickness (m) on its IfcMaterialLayer, Lapin's own since IFC has no standard one for layers.</summary>
     public const string LayerThermalSetName = "Lapin_LayerThermal";
     /// <summary>The intent set's name until 25.10.2026: files written before still carry it.</summary>
     public const string OldIntentSetName = "Pset_Lapin_Intent";
@@ -2180,8 +2180,12 @@ public static partial class IfcExport
                     f.Add("IFCMATERIALPROPERTIES", S(LayerJoinsSetName), Null,
                         L(new[] { Single("ExtendToFloorBelow", Typed("IFCBOOLEAN", l.ExtendDown == true ? True : False)), Single("ExtendToFloorAbove", Typed("IFCBOOLEAN", l.ExtendUp == true ? True : False)) }), r);
                 // A declared R of the product at this thickness, which the U-value took over d/λ.
-                if (l.ThermalResistance is { } tr)
-                    f.Add("IFCMATERIALPROPERTIES", S(LayerThermalSetName), Null, L(new[] { Single("ThermalResistance", Typed("IFCTHERMALRESISTANCEMEASURE", R(tr))) }), r);
+                // And a declared sd (m), which the Glaser check took over μ·d: both in the layer's one Lapin_LayerThermal.
+                var thermal = new List<string>();
+                if (l.ThermalResistance is { } tr) thermal.Add(Single("ThermalResistance", Typed("IFCTHERMALRESISTANCEMEASURE", R(tr))));
+                if (l.DeclaredSd is { } dsd) thermal.Add(Single("EquivalentAirLayerThickness", Typed("IFCPOSITIVELENGTHMEASURE", R(dsd))));
+                if (thermal.Count > 0)
+                    f.Add("IFCMATERIALPROPERTIES", S(LayerThermalSetName), Null, L(thermal), r);
                 return r;
             }).ToList();
             return layerSets[set.Id] = f.Add("IFCMATERIALLAYERSET", L(layers), S(set.Name), Null);

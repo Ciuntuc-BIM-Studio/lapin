@@ -235,6 +235,7 @@ interface HidDeviceLike {
   productName?: string; vendorId: number; opened: boolean; collections?: HidCollection[];
   open(): Promise<void>; close(): Promise<void>;
   addEventListener(type: 'inputreport', f: (e: { reportId: number; data: DataView }) => void): void;
+  removeEventListener(type: 'inputreport', f: (e: { reportId: number; data: DataView }) => void): void;
 }
 interface HidLike {
   getDevices(): Promise<HidDeviceLike[]>;
@@ -262,15 +263,24 @@ const isMultiAxis = (d: HidDeviceLike) => {
 };
 
 let current: HidDeviceLike | null = null;
+/** The report listener on `current`, taken off whenever the device is let go (one listener, however often it comes back). */
+let listening: { d: HidDeviceLike; f: (e: { reportId: number; data: DataView }) => void } | null = null;
+
+function release(): void {
+  if (listening) listening.d.removeEventListener('inputreport', listening.f);
+  listening = null;
+  current = null;
+}
 
 async function attach(d: HidDeviceLike): Promise<void> {
-  if (current === d && d.opened) return;
+  if (current === d && d.opened && listening?.d === d) return;
   if (!d.opened) await d.open();
+  release();
   current = d;
   const fromDescriptor = layoutOf(d.collections ?? []);
   const hasAxes = [...fromDescriptor.values()].some((fs) => fs.some((f) => AXIS_USAGES.includes(f.usage)));
   const layout = hasAxes ? fromDescriptor : fallbackLayout();
-  d.addEventListener('inputreport', (e) => {
+  const onReport = (e: { reportId: number; data: DataView }) => {
     if (current !== d) return;
     const r = readReport(layout, e.reportId, e.data);
     if (!r) return;
@@ -284,7 +294,9 @@ async function attach(d: HidDeviceLike): Promise<void> {
       lastButton: down.length ? down[down.length - 1] : st.lastButton,
       seenButtons: down.length ? [...new Set([...st.seenButtons, ...down])].sort((a, b) => a - b) : st.seenButtons,
     });
-  });
+  };
+  d.addEventListener('inputreport', onReport);
+  listening = { d, f: onReport };
   useSpaceNav.setState({ status: 'connected', device: d.productName || '3D mouse', error: null });
 }
 
@@ -302,15 +314,22 @@ export async function connectSpaceNav(): Promise<void> {
 }
 
 /** Opens a device the browser was already allowed (no chooser), and follows it being unplugged and plugged in again. */
+let following = false;
+
 export async function resumeSpaceNav(): Promise<void> {
   const h = hid();
   if (!h) return;
-  h.addEventListener('disconnect', ({ device }) => {
-    if (device !== current) return;
-    current = null;
-    useSpaceNav.setState({ status: 'none', device: null, axes: [0, 0, 0, 0, 0, 0], buttons: [] });
-  });
-  h.addEventListener('connect', ({ device }) => { if (!current && isMultiAxis(device)) void attach(device).catch(() => {}); });
+  // The browser's connect and disconnect followed once for the app, however many views ask.
+  if (!following) {
+    following = true;
+    h.addEventListener('disconnect', ({ device }) => {
+      if (device !== current) return;
+      release();
+      useSpaceNav.setState({ status: 'none', device: null, axes: [0, 0, 0, 0, 0, 0], buttons: [] });
+    });
+    h.addEventListener('connect', ({ device }) => { if (!current && isMultiAxis(device)) void attach(device).catch(() => {}); });
+  }
+  if (current) return;
   try {
     const d = (await h.getDevices()).find(isMultiAxis);
     if (d) await attach(d);
@@ -321,7 +340,7 @@ export async function resumeSpaceNav(): Promise<void> {
 
 export async function disconnectSpaceNav(): Promise<void> {
   const d = current;
-  current = null;
+  release();
   useSpaceNav.setState({ status: hid() ? 'none' : 'unsupported', device: null, axes: [0, 0, 0, 0, 0, 0], buttons: [] });
   try { await d?.close(); } catch { /* already gone */ }
 }

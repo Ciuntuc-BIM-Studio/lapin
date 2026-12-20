@@ -210,6 +210,29 @@ public sealed class CondensationTests
         Assert.Equal(70, m[3]!["conditions"]!["rhE"]!.GetValue<double>());
     }
 
+    /// <summary>
+    /// A winter over the new year (cold in November, December and January, the rest at 20 °C 70 %): the cycle starts in November, the first
+    /// month that condenses after one that does not, never in January with the element taken dry. November 1968.34, December 4002.28, January
+    /// + 31 d × 86400 s × 7.59389·10⁻⁷ = 2033.94 → 6036.22 g/m² (the most); February dries 28 d × 86400 × 1.19191·10⁻⁶ = 2883.47 → 3152.75;
+    /// March (31 d could take 3192.41) dries it out.
+    /// </summary>
+    [Fact]
+    public void The_monthly_method_starts_a_winter_over_the_new_year_in_its_autumn()
+    {
+        var (f, type) = Inside();
+        var r = (JsonObject)f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = Year(i => i >= 10 || i == 0 ? (-10, 80) : (20, 70)) })!;
+        Assert.Equal(11, r["startMonth"]!.GetValue<int>());
+        var m = r["months"]!.AsArray();
+        Assert.Equal(1968.34, m[10]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(4002.28, m[11]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(6036.22, m[0]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(3152.75, m[1]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(0, m[2]!["amount"]!.GetValue<double>());
+        Assert.Equal(6036.22, r["maxAmount"]!.GetValue<double>(), 1);
+        Assert.Equal(1, r["maxMonth"]!.GetValue<int>());
+        Assert.True(r["driesOut"]!.GetValue<bool>());
+    }
+
     [Fact]
     public void The_monthly_method_says_when_a_year_never_condenses_or_never_dries()
     {
@@ -228,5 +251,70 @@ public sealed class CondensationTests
         // Twelve months, each with its outside.
         Assert.ThrowsAny<Exception>(() => f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = new JsonArray(new JsonObject { ["thetaE"] = 0, ["rhE"] = 80 }) }));
         Assert.ThrowsAny<Exception>(() => f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = Year(_ => (0, 120)) }));
+    }
+
+    /// <summary>
+    /// The project's monthly climate (Thermal settings, decision 4090): kept on the project in one undo step, read back by
+    /// thermal.settings, and taken by thermal.condensationMonthly when no months are given, with the same hand-computed numbers as above
+    /// (November 1968.34 g/m², December 4002.28, January 809.88, dry in February).
+    /// </summary>
+    [Fact]
+    public void The_projects_monthly_climate_is_kept_read_back_and_used_by_the_monthly_method()
+    {
+        var (f, type) = Inside();
+        // None by default: Lapin ships no climate; the monthly method then asks for one.
+        Assert.Null(((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]);
+        var none = Assert.ThrowsAny<Exception>(() => f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type }));
+        Assert.Contains("monthly climate", none.Message);
+
+        var months = Year(i => i >= 10 ? (-10, 80) : (20, 70));
+        ((JsonObject)months[3]!)["days"] = 30;
+        ((JsonObject)months[5]!)["rhI"] = 55;
+        f.Run("thermal.setSettings", new JsonObject { ["climate"] = new JsonObject { ["name"] = "Test station", ["months"] = months } });
+        var climate = ((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]!;
+        Assert.Equal("Test station", (string?)climate["name"]);
+        Assert.Equal(12, climate["months"]!.AsArray().Count);
+        Assert.Equal(-10, climate["months"]![11]!["thetaE"]!.GetValue<double>());
+        Assert.Equal(30, climate["months"]![3]!["days"]!.GetValue<double>());
+        Assert.Equal(55, climate["months"]![5]!["rhI"]!.GetValue<double>());
+        Assert.Null(climate["months"]![0]!["days"]);
+
+        var r = (JsonObject)f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type })!;
+        Assert.Equal("project", (string?)r["climate"]);
+        Assert.Equal("Test station", (string?)r["climateName"]);
+        Assert.Equal(11, r["startMonth"]!.GetValue<int>());
+        var m = r["months"]!.AsArray();
+        Assert.Equal(1968.34, m[10]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(4002.28, m[11]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(809.88, m[0]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(0, m[1]!["amount"]!.GetValue<double>());
+        Assert.True(r["driesOut"]!.GetValue<bool>());
+        Assert.Equal(55, m[5]!["conditions"]!["rhI"]!.GetValue<double>());
+        Assert.Equal(50, m[4]!["conditions"]!["rhI"]!.GetValue<double>());
+        // Months given still win over the project's.
+        var given = (JsonObject)f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = Year(_ => (20, 70)) })!;
+        Assert.Equal("given", (string?)given["climate"]);
+        Assert.False(given["condenses"]!.GetValue<bool>());
+
+        // A new name alone keeps the months; a wrong month is refused, naming it, and changes nothing.
+        f.Run("thermal.setSettings", new JsonObject { ["climate"] = new JsonObject { ["name"] = "Renamed" } });
+        climate = ((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]!;
+        Assert.Equal("Renamed", (string?)climate["name"]);
+        Assert.Equal(12, climate["months"]!.AsArray().Count);
+        var bad = Year(_ => (0, 80));
+        ((JsonObject)bad[6]!)["rhE"] = 140;
+        var refused = Assert.ThrowsAny<Exception>(() => f.Run("thermal.setSettings", new JsonObject { ["climate"] = new JsonObject { ["months"] = bad } }));
+        Assert.Contains("Month 7", refused.Message);
+        Assert.ThrowsAny<Exception>(() => f.Run("thermal.setSettings", new JsonObject { ["climate"] = new JsonObject { ["months"] = new JsonArray(new JsonObject { ["thetaE"] = 0, ["rhE"] = 80 }) } }));
+        Assert.Equal(-10, ((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]!["months"]![11]!["thetaE"]!.GetValue<double>());
+
+        // Each a step: undone, the old name; undone again, no climate; removed with null.
+        f.Session.Undo();
+        Assert.Equal("Test station", (string?)((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]!["name"]);
+        f.Session.Undo();
+        Assert.Null(((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]);
+        f.Session.Redo();
+        f.Run("thermal.setSettings", new JsonObject { ["climate"] = null });
+        Assert.Null(((JsonObject)f.Session.Query("thermal.settings", new JsonObject())!)["climate"]);
     }
 }
