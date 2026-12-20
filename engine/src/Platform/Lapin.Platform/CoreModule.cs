@@ -134,6 +134,8 @@ public sealed class CoreModule : ILapinModule
         // Whether the IFC exports write an IfcOwnerHistory (forum topic 387, issue 138).
         IfcOwnerHistorySetting.Register(r);
         ColourPalette.Register(r);
+        // The Quad's command sets kept in the project, for everyone who opens it (in-app report #296, decision 4181).
+        QuadSettings.Register(r);
         SkyScene.Register(r);
         // A 3D view's sun and render preset, the project's default day and hour (decisions 2630-2633).
         View3dLook.Register(r);

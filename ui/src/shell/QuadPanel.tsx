@@ -9,8 +9,9 @@ import { useUi } from '../app/store';
 import { usePrefs } from '../app/prefs';
 import { startCommand } from '../viewport/cad/session';
 import { VOCABULARY } from '../viewport/cad/vocabulary';
-import { addedFor, addedId, arrange, countsFor, hiddenByLevel, hoverLevel, type QuadShown } from './quadSets';
-import { noteQuadSeen, noteQuadUse, useQuadUser } from './quadStore';
+import { addedFor, addedId, arrange, countsFor, hiddenByLevel, hoverLevel, quadClass, type QuadShown } from './quadSets';
+import { noteQuadSeen, noteQuadUse, useQuadSettings, useQuadUser } from './quadStore';
+import { sheetEdits } from './quadSheet';
 import { useSession } from '../engine/session';
 import { bindingText } from '../app/commands';
 import { placeMenu, openContextMenu } from './ContextMenu';
@@ -18,12 +19,12 @@ import { FieldRow } from './PropertiesPanel';
 import { commitRename, useRenameReadOnly } from './NameEdit';
 import {
   builtInEdits, classLabel, closeQuad, fromMenuItems, levelName, noteRecent, preferredFields, quadFields, readRecent, recentCommands,
-  selectedNodes, selectionCommands, useQuad, type QuadCommand,
+  selectedNodes, selectionCommands, takesModify, useQuad, type QuadCommand,
 } from './quad';
 
 function Item({ c, onRun }: { c: QuadCommand; onRun: (c: QuadCommand) => void }) {
   return (
-    <button type="button" role="menuitem" className="quad-item" disabled={c.disabled} aria-haspopup={c.submenu ? 'menu' : undefined} onClick={(e) => {
+    <button type="button" role="menuitem" className="quad-item" data-command={c.id} disabled={c.disabled} aria-haspopup={c.submenu ? 'menu' : undefined} onClick={(e) => {
       if (c.submenu) { const r = e.currentTarget.getBoundingClientRect(); closeQuad(); openContextMenu(r.right, r.top, c.submenu); return; }
       onRun(c);
     }}>
@@ -34,7 +35,7 @@ function Item({ c, onRun }: { c: QuadCommand; onRun: (c: QuadCommand) => void })
 }
 
 export function QuadPanel() {
-  const { at, items } = useQuad();
+  const { at, items, place } = useQuad();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   useUi((s) => s.selected);
@@ -43,7 +44,7 @@ export function QuadPanel() {
   const readOnly = useRenameReadOnly();
   const hoverLevels = usePrefs((p) => p.quadHoverLevels);
   const learn = usePrefs((p) => p.quadLearn);
-  const settings = useQuadUser((u) => u.settings);
+  const { settings } = useQuadSettings();
   const counts = useQuadUser((u) => u.counts);
   const [level, setLevel] = useState<QuadShown>(1);
   const insideSince = useRef<number | null>(null);
@@ -89,42 +90,45 @@ export function QuadPanel() {
   const node = selected[selected.length - 1];
   const model = useMemo(() => {
     if (!at || !node) return null;
-    const ctx = { node, selected, nodes };
-    const builtIn = builtInEdits(ctx);
+    const ctx = { node, selected, nodes, place };
+    // A view on a sheet or the sheet itself: their own commands instead of the modify ones (quadSheet.ts).
+    const builtIn = [...builtInEdits(ctx), ...sheetEdits(ctx)];
     const known = new Set(builtIn.map((c) => c.label));
     // The context menu's own entries, those the built-in edits do not already say.
     const menu = fromMenuItems(items).filter((c) => !known.has(c.label));
-    const sel = selectionCommands();
+    const sel = takesModify(ctx) ? selectionCommands() : [];
     const selKnown = new Set(sel.map((c) => c.label));
     const edit = [...builtIn, ...menu.filter((c) => !selKnown.has(c.label))];
     // The vocabulary's commands the user added for this class (the Quad editor).
-    const added = addedFor(settings, node.type).flatMap((a) => {
+    const added = addedFor(settings, quadClass(node, place)).flatMap((a) => {
       const w = VOCABULARY.find((v) => v.command === a.command);
       return w ? [{ tab: a.tab, c: { id: addedId(a.command), label: w.label, disabled: false, run: () => void startCommand(a.command) } as QuadCommand }] : [];
     });
     for (const a of added) (a.tab === 'edit' ? edit : sel).push(a.c);
     const cls = info?.nodeTypes.find((t) => t.type === node.type);
-    const fields = selected.every((n) => n.type === node.type) && node.editable ? quadFields(cls?.fields ?? [], node, preferredFields(ctx)) : [];
+    const fields = !place && selected.every((n) => n.type === node.type) && node.editable ? quadFields(cls?.fields ?? [], node, preferredFields(ctx)) : [];
     return { edit, sel, fields, recent: recentCommands(readRecent(), [...edit, ...sel]) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at, items, node, selected.length, nodes, info, settings]);
+  }, [at, items, place, node, selected.length, nodes, info, settings]);
 
-  const type = node?.type ?? '';
+  // The class the sets are told by: an annotation by its kind, a view on a sheet as such (quadSets.ts `quadClass`).
+  const type = node ? quadClass(node, place) : '';
   useEffect(() => {
     if (model && type) noteQuadSeen(type, [...model.edit.map((c) => ({ id: c.id, label: c.label, tab: 'edit' as const })), ...model.sel.map((c) => ({ id: c.id, label: c.label, tab: 'selection' as const }))]);
   }, [model, type]);
 
   if (!at || !node || !model) return null;
-  const run = (c: QuadCommand) => { noteRecent(c.id); if (learn) noteQuadUse(node.type, c.id); closeQuad(); c.run(); };
+  const run = (c: QuadCommand) => { noteRecent(c.id); if (learn) noteQuadUse(type, c.id); closeQuad(); c.run(); };
   // Without the levels every command not hidden shows, as the Quad always did.
   const upTo: QuadShown | 'all' = hoverLevels ? level : 'all';
-  const own = learn ? countsFor(counts, node.type) : null;
-  const edit = arrange(model.edit, 'edit', node.type, settings, upTo, own);
-  const sel = arrange(model.sel, 'selection', node.type, settings, upTo, own);
-  const more = hoverLevels && level < 3 && (hiddenByLevel(model.edit, 'edit', node.type, settings, level) + hiddenByLevel(model.sel, 'selection', node.type, settings, level) > 0 || level < 2);
+  const own = learn ? countsFor(counts, type) : null;
+  const edit = arrange(model.edit, 'edit', type, settings, upTo, own);
+  const sel = arrange(model.sel, 'selection', type, settings, upTo, own);
+  const more = hoverLevels && level < 3 && (hiddenByLevel(model.edit, 'edit', type, settings, level) + hiddenByLevel(model.sel, 'selection', type, settings, level) > 0 || level < 2);
   const showRecent = !hoverLevels || level >= 2;
   const showSel = !hoverLevels || sel.length > 0 || level >= 3;
-  const many = selected.length > 1;
+  const many = !place && selected.length > 1;
+  const placed = place ? nodes.get(place.viewId) : undefined;
   const storey = levelName(node, nodes);
   const openKeys = bindingText('app.quad').split(', ')[0];
 
@@ -133,8 +137,15 @@ export function QuadPanel() {
       onContextMenu={(e) => e.preventDefault()} data-level={hoverLevels ? level : undefined}
       onPointerMove={() => { if (insideSince.current == null) insideSince.current = Date.now(); }} onPointerLeave={() => { insideSince.current = null; }}>
       <section className="quad-q quad-props" aria-label="Properties">
-        <h5>{many ? <>Several elements <span data-no-i18n="">({selected.length})</span></> : classLabel(node.type, info?.nodeTypes)}</h5>
-        {!many && (
+        <h5>{many ? <>Several elements <span data-no-i18n="">({selected.length})</span></> : classLabel(type, info?.nodeTypes)}</h5>
+        {place && (
+          <dl className="quad-fields" data-testid="quad-place">
+            <dt>View</dt><dd data-no-i18n="">{placed?.name ?? (place.viewId.startsWith('plan:') ? nodes.get(place.viewId.slice(5))?.name ?? '' : '')}</dd>
+            {!place.content && <><dt>Scale</dt><dd data-no-i18n="">1:{place.scale}</dd></>}
+            <dt>Sheet</dt><dd data-no-i18n="">{[node.props.number, node.name].filter(Boolean).join(' · ')}</dd>
+          </dl>
+        )}
+        {!many && !place && (
           <dl className="quad-fields">
             <dt>Name</dt>
             <dd>{node.editable && !readOnly

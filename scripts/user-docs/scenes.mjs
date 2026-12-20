@@ -14636,6 +14636,56 @@ export const scenes = [
     },
   },
   {
+    // In-app report #296 (decisions 4180-4181): the Quad on a sheet, for a placed view (its own commands: open it, pin it, take
+    // it off) and for the sheet with its title block, and the Quad editor's sets kept in the project instead of on this computer.
+    id: 'quad-sheets',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const sheet = await t.cmd('sheet.create', { paper: 'A3', name: 'Plans' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: `plan:${storey}`, x: 210, y: 148 });
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ quadOnRightClick: true }));
+      await t.ui({ view: 'sheet', sheetId: sheet.id, selected: [], selection: null });
+      await t.page.waitForSelector('[data-testid=sheet] .sheet-vp-tools', { timeout: 15_000 });
+      await t.wait(800);
+      const svg = await t.page.locator('[data-testid=sheet]').boundingBox();
+      const quad = t.page.locator('[data-testid=quad]');
+      const has = async (id) => (await quad.locator(`[data-command="${id}"]`).count()) === 1;
+      // A right click on the placed plan: the view's own Quad, never Move or Delete (they would act on the sheet).
+      await t.page.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2, { steps: 3 });
+      await t.page.mouse.click(svg.x + svg.width / 2, svg.y + svg.height / 2, { button: 'right' });
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad-place]').count() === 1, 'the Quad is open on the view placed on the sheet');
+      t.expect(await has('quad.vp.open') && await has('quad.vp.pin') && await has('quad.vp.remove'), 'it offers the view\'s own commands');
+      t.expect(!(await has('quad.move')) && !(await has('quad.delete')), 'not the modify commands');
+      await t.shot('quad-sheet-view', { of: '[data-testid=quad]', pad: 12 });
+      await t.page.keyboard.press('Escape');
+      await t.wait(200);
+      // On the bare paper: the sheet and its title block.
+      await t.page.mouse.move(svg.x + svg.width * 0.1, svg.y + svg.height * 0.12, { steps: 3 });
+      await t.page.mouse.click(svg.x + svg.width * 0.1, svg.y + svg.height * 0.12, { button: 'right' });
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await has('quad.sheet.annotate') && await has('quad.sheet.titleBlock') && await has('quad.sheet.pdf'), 'on the paper, the sheet\'s own commands');
+      t.expect(await t.page.locator('[data-testid=quad-place]').count() === 0, 'for the sheet, not a view');
+      await t.page.keyboard.press('Escape');
+      // The editor: the sets kept in the project, the view on a sheet's Pin or unpin put on the first level.
+      const kept = async () => (await t.nodes()).find((n) => n.type === 'IfcProject')?.props.quadSettings ?? null;
+      t.expect(await kept() === null, 'a project keeps no Quad sets until it is told to');
+      await t.ui({ dialog: 'quadEditor' });
+      await t.page.waitForSelector('[data-testid=quad-editor]', { timeout: 10_000 });
+      await t.page.locator('[data-field=quad-where-project]').click();
+      await t.until(async () => (await kept()) !== null, 'In the project keeps the sets in the project');
+      await t.page.locator('[data-field=quad-class]').selectOption('LapinViewport');
+      await t.page.locator('[data-testid=quad-editor] .quad-editor-table select').nth(1).selectOption('1');
+      await t.until(async () => (await kept())?.classes?.LapinViewport?.levels?.['quad.vp.pin'] === 1, 'a change goes into the project');
+      t.expect(await t.page.locator('[data-testid=quad-in-project]').count() === 1, 'the editor says the sets are the project\'s');
+      await t.shot('quad-editor-project', { of: '[data-testid=quad-editor]', pad: 8 });
+      await t.ui({ dialog: null });
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ quadOnRightClick: false }));
+    },
+  },
+  {
     id: 'drafting',
     async run(t) {
       await t.fresh();
