@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addedFor, addedId, ALL_CLASSES, arrange, bumped, countsFor, defaultLevel, EMPTY_SETTINGS, hiddenByLevel, hoverLevel, isDefaultSettings, levelOf, parseCounts,
-  parseSettings, serializeSettings, withAdded, withLevel, withoutAdded, withoutClass,
+  addedFor, addedId, ALL_CLASSES, arrange, bumped, builtInRows, CLASS_LABELS, COMMON_CLASSES, countsFor, DEFAULT_TABLE, defaultLevel, EMPTY_SETTINGS, hiddenByLevel,
+  hoverLevel, isDefaultSettings, levelOf, parentClass, parseCounts, parseSettings, quadClass, serializeSettings, SHEET_CLASS, SHEET_CLASSES, VIEWPORT_CLASS, withAdded,
+  withLevel, withoutAdded, withoutClass,
 } from './quadSets';
 
 const edit = ['quad.move', 'quad.copy', 'quad.rotate', 'quad.mirror', 'quad.scale', 'quad.delete', 'menu.Edit sketch'].map((id) => ({ id }));
-const ids = (l: { id: string }[]) => l.map((c) => c.id);
+const ids = (l: readonly { id: string }[]) => l.map((c) => c.id);
 
 describe('the default table', () => {
   it('shows every command when the Quad does not open in levels: today\'s output, in order', () => {
@@ -79,5 +80,54 @@ describe('the hover levels', () => {
     expect(hoverLevel(1300, 0)).toBe(3);
     expect(hoverLevel(200, 120)).toBe(2);
     expect(hoverLevel(200, 700)).toBe(3);
+  });
+});
+
+describe('the Quad on sheets and drawings (decision 4180)', () => {
+  const node = (type: string, props: Record<string, unknown> = {}) => ({ type, props });
+  it('tells an annotation by its kind, a view on a sheet as such, and anything else by its type', () => {
+    expect(quadClass(node('IfcAnnotation', { predefinedType: 'TEXT' }))).toBe('IfcAnnotation.TEXT');
+    expect(quadClass(node('IfcAnnotation', { predefinedType: 'DIMENSION' }))).toBe('IfcAnnotation.DIMENSION');
+    expect(quadClass(node('IfcAnnotation'))).toBe('IfcAnnotation');
+    expect(quadClass(node('LapinSheet'))).toBe(SHEET_CLASS);
+    expect(quadClass(node('LapinSheet'), { kind: 'viewport' })).toBe(VIEWPORT_CLASS);
+    expect(quadClass(node('IfcWall', { predefinedType: 'STANDARD' }))).toBe('IfcWall');
+    expect(parentClass('IfcAnnotation.TEXT')).toBe('IfcAnnotation');
+    expect(parentClass('IfcWall')).toBeNull();
+  });
+  it('gives a view on a sheet and the sheet their own commands, at their levels; every one shown without the levels', () => {
+    expect(builtInRows(VIEWPORT_CLASS).map((r) => r.id)).toEqual(['quad.vp.open', 'quad.vp.pin', 'quad.vp.remove']);
+    expect(builtInRows(SHEET_CLASS).map((r) => r.id)).toEqual(['quad.sheet.annotate', 'quad.sheet.titleBlock', 'quad.sheet.pdf']);
+    expect(builtInRows('IfcWall').map((r) => r.id)).toContain('quad.move');
+    const vp = builtInRows(VIEWPORT_CLASS);
+    expect(ids(arrange(vp, 'edit', VIEWPORT_CLASS, EMPTY_SETTINGS, 1))).toEqual(['quad.vp.open', 'quad.vp.remove']);
+    expect(ids(arrange(vp, 'edit', VIEWPORT_CLASS, EMPTY_SETTINGS, 'all'))).toEqual(ids(vp));
+    expect(ids(arrange(builtInRows(SHEET_CLASS), 'edit', SHEET_CLASS, EMPTY_SETTINGS, 1))).toEqual(['quad.sheet.annotate', 'quad.sheet.titleBlock']);
+  });
+  it('orders a text\'s and a dimension\'s commands by level but hides none of them by default: the Quad as it was without the levels', () => {
+    expect(ids(arrange(edit, 'edit', 'IfcAnnotation.TEXT', EMPTY_SETTINGS, 'all'))).toEqual(ids(edit));
+    expect(ids(arrange(edit, 'edit', 'IfcAnnotation.DIMENSION', EMPTY_SETTINGS, 'all'))).toEqual(ids(edit));
+    expect(ids(arrange(edit, 'edit', 'IfcAnnotation.DIMENSION', EMPTY_SETTINGS, 1))).toEqual(['quad.move', 'quad.delete']);
+    expect(ids(arrange(edit, 'edit', 'IfcAnnotation.DRAFT', EMPTY_SETTINGS, 1))).toEqual(['quad.move', 'quad.copy', 'quad.delete']);
+    for (const t of SHEET_CLASSES) for (const id of Object.keys(DEFAULT_TABLE[t] ?? {})) expect(defaultLevel(t, id, 'edit')).toBeGreaterThan(0);
+  });
+  it('falls back from a kind to its class, then to every class, for the user\'s levels and added commands', () => {
+    let s = withLevel(EMPTY_SETTINGS, 'IfcAnnotation', 'quad.rotate', 'edit', 0);
+    expect(levelOf(s, 'IfcAnnotation.TEXT', 'quad.rotate', 'edit')).toBe(0);
+    s = withLevel(s, 'IfcAnnotation.TEXT', 'quad.rotate', 'edit', 1);
+    expect(levelOf(s, 'IfcAnnotation.TEXT', 'quad.rotate', 'edit')).toBe(1);
+    expect(levelOf(s, 'IfcAnnotation.DIMENSION', 'quad.rotate', 'edit')).toBe(0);
+    // A level equal to what the kind inherits is not kept.
+    const t = withLevel(withLevel(EMPTY_SETTINGS, 'IfcAnnotation', 'quad.copy', 'edit', 3), 'IfcAnnotation.TEXT', 'quad.copy', 'edit', 3);
+    expect(Object.keys(t.classes)).toEqual(['IfcAnnotation']);
+    // The kind's default table entry is what a setting equal to it drops.
+    expect(isDefaultSettings(withLevel(EMPTY_SETTINGS, 'IfcAnnotation.TEXT', 'quad.mirror', 'edit', 3))).toBe(true);
+    let a = withAdded(EMPTY_SETTINGS, 'IfcAnnotation', { command: 'ALIGN', tab: 'edit', level: 2 });
+    a = withAdded(a, ALL_CLASSES, { command: 'TRIM', tab: 'edit', level: 3 });
+    expect(addedFor(a, 'IfcAnnotation.TEXT').map((x) => x.command)).toEqual(['ALIGN', 'TRIM']);
+  });
+  it('names the classes that are not an element\'s type', () => {
+    expect(CLASS_LABELS[VIEWPORT_CLASS]).toBe('View on a sheet');
+    expect(COMMON_CLASSES).toEqual(expect.arrayContaining([...SHEET_CLASSES]));
   });
 });

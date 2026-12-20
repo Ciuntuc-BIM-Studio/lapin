@@ -19,33 +19,105 @@ export interface QuadSettings { version: 1; classes: Record<string, QuadClassSet
 export const ALL_CLASSES = '*';
 export const EMPTY_SETTINGS: QuadSettings = { version: 1, classes: {} };
 
+/**
+ * The Quad's classes beyond an element's IFC type (in-app report #296, decision 4180): what is selected on a sheet and in drawings.
+ * A placed view on a sheet (`LapinViewport`, not an element of its own), the sheet with its title block (`LapinSheet`), and an
+ * annotation by its kind (`IfcAnnotation.TEXT`, `.DIMENSION`, `.DRAFT`…), which falls back to `IfcAnnotation` and then to every class.
+ */
+export const VIEWPORT_CLASS = 'LapinViewport';
+export const SHEET_CLASS = 'LapinSheet';
+export const SHEET_CLASSES: readonly string[] = [SHEET_CLASS, VIEWPORT_CLASS, 'IfcAnnotation.TEXT', 'IfcAnnotation.DIMENSION', 'IfcAnnotation.DRAFT'];
+
+/** The class a Quad's set is told by: an annotation by its predefined type, a view placed on a sheet by its own name, else the type. */
+export function quadClass(node: { type: string; props?: Record<string, unknown> }, place?: { kind: string } | null): string {
+  if (place?.kind === 'viewport') return VIEWPORT_CLASS;
+  const pt = node.props?.predefinedType;
+  if (node.type === 'IfcAnnotation' && typeof pt === 'string' && /^[A-Z_]+$/.test(pt)) return `IfcAnnotation.${pt}`;
+  return node.type;
+}
+
+/** The class a class falls back to before every class: `IfcAnnotation.TEXT` → `IfcAnnotation`; null for a plain class. */
+export function parentClass(type: string): string | null {
+  const i = type.indexOf('.');
+  return i > 0 ? type.slice(0, i) : null;
+}
+
+/** A class, its parent, then every class: the order a level is looked up in. */
+const chain = (type: string): string[] => (type === ALL_CLASSES ? [ALL_CLASSES] : [type, ...(parentClass(type) ? [parentClass(type)!] : []), ALL_CLASSES]);
+
 /** The default table: the level of a command per class, `*` for the rest. A command not in it is level 2 (Edit) or 3 (Selection). */
 export const DEFAULT_TABLE: Readonly<Record<string, Readonly<Record<string, QuadLevel>>>> = {
   [ALL_CLASSES]: { 'quad.move': 1, 'quad.copy': 1, 'quad.delete': 1, 'quad.rotate': 2, 'quad.mirror': 2, 'quad.scale': 2 },
+  // A view on a sheet: open it, and take it off; pinning, its title and placing again at another scale come next.
+  [VIEWPORT_CLASS]: { 'quad.vp.open': 1, 'quad.vp.remove': 1, 'quad.vp.pin': 2 },
+  // The sheet and its title block: draw on it and its title block first, then its PDF.
+  [SHEET_CLASS]: { 'quad.sheet.annotate': 1, 'quad.sheet.titleBlock': 1, 'quad.sheet.pdf': 2 },
+  // A text: moved, copied, deleted, then turned; mirroring and scaling a text come last.
+  'IfcAnnotation.TEXT': { 'quad.rotate': 2, 'quad.mirror': 3, 'quad.scale': 3 },
+  // A dimension measures what it is on: moving its line and deleting it first; turning, mirroring and scaling it last.
+  'IfcAnnotation.DIMENSION': { 'quad.copy': 2, 'quad.rotate': 3, 'quad.mirror': 3, 'quad.scale': 3 },
 };
 const TAB_LEVEL: Record<QuadTab, QuadShown> = { edit: 2, selection: 3 };
 
 /** The classes the editor lists when the project has not told its own. */
-export const COMMON_CLASSES: readonly string[] = ['IfcWall', 'IfcDoor', 'IfcWindow', 'IfcSlab', 'IfcColumn', 'IfcBeam', 'IfcSpace', 'IfcRoof', 'IfcStair', 'IfcCovering', 'IfcFurnishingElement'];
+export const COMMON_CLASSES: readonly string[] = ['IfcWall', 'IfcDoor', 'IfcWindow', 'IfcSlab', 'IfcColumn', 'IfcBeam', 'IfcSpace', 'IfcRoof', 'IfcStair', 'IfcCovering', 'IfcFurnishingElement', ...SHEET_CLASSES];
+
+/** The names the editor gives the classes that are not an element's type. */
+export const CLASS_LABELS: Readonly<Record<string, string>> = {
+  [VIEWPORT_CLASS]: 'View on a sheet', [SHEET_CLASS]: 'Sheet and title block',
+  'IfcAnnotation.TEXT': 'Text', 'IfcAnnotation.DIMENSION': 'Dimension', 'IfcAnnotation.DRAFT': 'Drafted shape',
+};
+
+export interface BuiltInRow { id: string; label: string; tab: QuadTab }
+/** The CAD modify commands and Delete: what every element's Quad starts with. */
+export const MODIFY_ROWS: readonly BuiltInRow[] = [
+  { id: 'quad.move', label: 'Move', tab: 'edit' }, { id: 'quad.copy', label: 'Copy', tab: 'edit' }, { id: 'quad.rotate', label: 'Rotate', tab: 'edit' },
+  { id: 'quad.mirror', label: 'Mirror', tab: 'edit' }, { id: 'quad.scale', label: 'Scale', tab: 'edit' }, { id: 'quad.delete', label: 'Delete', tab: 'edit' },
+];
+/** A placed view's own commands (shell/quadSheet.ts runs them). */
+export const VIEWPORT_ROWS: readonly BuiltInRow[] = [
+  { id: 'quad.vp.open', label: 'Open the view', tab: 'edit' }, { id: 'quad.vp.pin', label: 'Pin or unpin', tab: 'edit' },
+  { id: 'quad.vp.remove', label: 'Take off the sheet', tab: 'edit' },
+];
+/** The sheet's own commands (shell/quadSheet.ts runs them). */
+export const SHEET_ROWS: readonly BuiltInRow[] = [
+  { id: 'quad.sheet.annotate', label: 'Draw on the sheet', tab: 'edit' }, { id: 'quad.sheet.titleBlock', label: 'Title blocks…', tab: 'edit' },
+  { id: 'quad.sheet.pdf', label: 'Export PDF', tab: 'edit' },
+];
+
+/** The commands a class's Quad has without opening it once: a view's or a sheet's own, else the modify commands. */
+export function builtInRows(type: string): readonly BuiltInRow[] {
+  if (type === VIEWPORT_CLASS) return VIEWPORT_ROWS;
+  if (type === SHEET_CLASS) return SHEET_ROWS;
+  return MODIFY_ROWS;
+}
 
 /** The id a vocabulary command gets in the Quad. */
 export const addedId = (command: string): string => `cad.${command}`;
 
 /** The default level of a command for a class. */
 export function defaultLevel(type: string, id: string, tab: QuadTab): QuadLevel {
-  return DEFAULT_TABLE[type]?.[id] ?? DEFAULT_TABLE[ALL_CLASSES]?.[id] ?? TAB_LEVEL[tab];
+  for (const c of chain(type)) { const l = DEFAULT_TABLE[c]?.[id]; if (l !== undefined) return l; }
+  return TAB_LEVEL[tab];
 }
 
-/** The level a command has for a class: the user's setting for the class, the user's for every class, then the default table. */
+/** The level a command has for a class: the user's setting for the class, for its parent and for every class, then the default table. */
 export function levelOf(settings: QuadSettings, type: string, id: string, tab: QuadTab): QuadLevel {
-  return settings.classes[type]?.levels?.[id] ?? settings.classes[ALL_CLASSES]?.levels?.[id] ?? defaultLevel(type, id, tab);
+  for (const c of chain(type)) { const l = settings.classes[c]?.levels?.[id]; if (l !== undefined) return l; }
+  return defaultLevel(type, id, tab);
 }
 
-/** The vocabulary commands the user added for a class, then for every class. */
+/** The level a class would have without its own setting: what a setting equal to it is not kept for. */
+function inheritedLevel(settings: QuadSettings, type: string, id: string, tab: QuadTab): QuadLevel {
+  if (type === ALL_CLASSES) return defaultLevel(type, id, tab);
+  return levelOf(withoutClass(settings, type), type, id, tab);
+}
+
+/** The vocabulary commands the user added for a class, then for its parent and for every class. */
 export function addedFor(settings: QuadSettings, type: string): QuadAdded[] {
-  const own = settings.classes[type]?.added ?? [];
-  const all = type === ALL_CLASSES ? [] : settings.classes[ALL_CLASSES]?.added ?? [];
-  return [...own, ...all.filter((a) => !own.some((o) => o.command === a.command))];
+  const out: QuadAdded[] = [];
+  for (const c of chain(type)) for (const a of settings.classes[c]?.added ?? []) if (!out.some((o) => o.command === a.command)) out.push(a);
+  return out;
 }
 
 export interface Listed { id: string }
@@ -142,9 +214,7 @@ export const serializeSettings = (s: QuadSettings): string => JSON.stringify(s, 
 export function withLevel(s: QuadSettings, type: string, id: string, tab: QuadTab, level: QuadLevel): QuadSettings {
   const cls = s.classes[type] ?? {};
   const levels = { ...(cls.levels ?? {}) };
-  const base = type === ALL_CLASSES ? defaultLevel(type, id, tab) : (s.classes[ALL_CLASSES]?.levels?.[id] ?? defaultLevel(type, id, tab));
-  if (level === base && type !== ALL_CLASSES) delete levels[id];
-  else if (level === defaultLevel(type, id, tab) && type === ALL_CLASSES) delete levels[id];
+  if (level === inheritedLevel(s, type, id, tab)) delete levels[id];
   else levels[id] = level;
   return put(s, type, { ...cls, levels });
 }

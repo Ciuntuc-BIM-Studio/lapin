@@ -490,6 +490,31 @@ By default the Quad shows everything at once, as above. Three settings in **Pref
 
 Without the levels, hidden commands stay hidden and added commands appear in their part, so the editor works either way.
 
+### On sheets and in drawings
+
+![The Quad on a view placed on a sheet](shots/quad-sheet-view.webp)
+
+The Quad works on sheets and in sections, elevations and drafting views too. With **A right click on a selection opens the Quad** ticked:
+
+- a right click on a **view placed on a sheet** opens the view's own Quad: the view, its scale and its sheet, and **Open the view**, **Pin to the sheet** (or **Unpin**) and **Take off the sheet**, with the right click's own entries (hide or show its title, crop to a shape, place it again at another scale). Move and Delete are not offered there: a view is moved by dragging it on the sheet;
+- a right click on the **bare paper** opens the Quad of the **sheet and its title block**: **Draw on the sheet**, **Title blocks…** and **Export PDF**;
+- on a sheet's paper (**Annotate**) and in drawings, a **text**, a **dimension** or a **drafted shape** has its own class in the Quad, so each can be given its own commands and levels.
+
+<kbd>Shift</kbd> <kbd>F12</kbd> on a sheet opens the Quad for the view you last clicked on it.
+
+The editor lists these classes too (**View on a sheet**, **Sheet and title block**, **Text**, **Dimension**, **Drafted shape**), with their commands already there. A text, a dimension or a drafted shape takes what you set for all annotations unless you set it for its own class.
+
+### Keeping the sets in the project
+
+![The Quad editor with its sets kept in the project](shots/quad-editor-project.webp)
+
+At the top of the editor, **Keep these sets** chooses where they are saved:
+
+- **For me, on this computer** (the default): your own sets, as above;
+- **In the project, for everyone who opens it**: your sets are copied into the project and saved with it; from then on everyone who opens the project has the same Quad, and each change in the editor is one undo step. Choosing **For me, on this computer** again takes them out of the project, and everyone has their own again (yours as you left them).
+
+What the Quad learned (the order by use) always stays on each computer.
+
 ## Double-click to edit
 
 A double click on an element opens what it is edited in, in a plan, a section, an elevation or the 3D view alike:

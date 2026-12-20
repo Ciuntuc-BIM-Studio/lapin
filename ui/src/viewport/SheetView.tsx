@@ -17,6 +17,8 @@
  * where the Draft and Annotate tools work in paper millimetres (decision 620).
  * An active view's title has two grips: the square one moves it, the round one turns it (15° steps, Shift free); a
  * right-click hides or shows it, or puts it back in its place (in-app report 244, decision 1571).
+ * With the Quad on the right click (in-app report #296, decision 4180), a right click on a view opens the Quad for that view, on a
+ * placed symbol for it, and on the paper for the sheet and its title block; its key (Shift+F12) opens it for the active view.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -35,6 +37,8 @@ import { printSheet } from './printSheet';
 import { droppedViews, VIEW_DRAG, VIEWS_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
+import { openContextOrQuad, openQuad, setQuadPlace, type QuadPlace } from '../shell/quad';
+import { usePrefs } from '../app/prefs';
 import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { useStandards } from '../engine/unitsStore';
 import { otherScales, partOf, placeAgainLabel, sheetOfWholeView } from './placeAtScale';
@@ -83,6 +87,9 @@ type Drag =
   /** A view's title moved by its square grip, or turned by its round one (decision 1571). */
   | { kind: 'title'; x: number; y: number; vp: Vp }
   | { kind: 'titleTurn'; x: number; y: number; vp: Vp };
+
+/** What the Quad is open on for a view placed on a sheet (decision 4180). */
+const placeOfVp = (sheetId: string, vp: Vp): QuadPlace => ({ kind: 'viewport', sheetId, viewportId: vp.id, viewId: vp.viewId, pinned: !!vp.pinned, scale: vp.scale, content: vp.content });
 
 /** The crop handles: the corners and the edges' middles. */
 const CROP: [-1 | 0 | 1, -1 | 0 | 1][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
@@ -219,6 +226,16 @@ export function SheetView() {
     });
     return () => setSheetDelete(null);
   }, [paneActive, sheet, active, also]);
+
+  // The Quad's key opens it for the active view (decision 4180): the sheet is the selection, the view what it is open on.
+  useEffect(() => {
+    if (!paneActive || !sheet) return;
+    setQuadPlace(() => {
+      const vp = active ? d?.viewports.find((b) => b.id === active) : undefined;
+      return vp ? placeOfVp(sheet.id, vp) : null;
+    });
+    return () => setQuadPlace(null);
+  }, [paneActive, sheet, active, d]);
 
   // The arrows nudge the active view: 1 mm, 10 mm with Shift; only in the active pane, and never under a dialog or a menu.
   useEffect(() => {
@@ -419,9 +436,25 @@ export function SheetView() {
           if (e.key === 'Escape' && placing) { setPlacing(null); setPart(null); notify(null); e.stopPropagation(); }
         }}
         onContextMenu={(e) => {
-          const vp = pick(paperAt(e));
+          const p = paperAt(e);
+          // The Quad (decision 4180): a placed symbol's, a schedule's, or the sheet's with its title block on the bare paper.
+          if (usePrefs.getState().quadOnRightClick) {
+            const sym = pickSymbol(symbolBoxes, p);
+            if (sym) { e.preventDefault(); setActive(null); setAlso([]); select(sym.id); openQuad(e.clientX, e.clientY, [], null); return; }
+            const under = pick(p);
+            if (!under || under.content) {
+              e.preventDefault();
+              if (under) setActive(under.id); else { setActive(null); setAlso([]); }
+              select(sheet.id);
+              openQuad(e.clientX, e.clientY, [], under ? placeOfVp(sheet.id, under) : null);
+              return;
+            }
+          }
+          const vp = pick(p);
           if (!vp || vp.content) return;
           e.preventDefault();
+          setActive(vp.id);
+          if (usePrefs.getState().quadOnRightClick && !useUi.getState().selected.includes(sheet.id)) select(sheet.id);
           // Its crop as a polygon of nodes, or back to its box (GitHub issue 90, decision 1311).
           const shape = shapeOf(vp.shape);
           const shapeItems = vp.pinned || vp.boundary ? [] : [shape
@@ -436,7 +469,7 @@ export function SheetView() {
             { label: vp.title.shown ? 'Hide the title' : 'Show the title', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, shown: !vp.title!.shown }) },
             ...(vp.title.moved && vp.title.shown ? [{ label: 'Title back in its place', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, reset: true }) }] : []),
           ] : [];
-          openContextMenu(e.clientX, e.clientY, [...titleItems, ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
+          openContextOrQuad(e.clientX, e.clientY, [...titleItems, ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);
@@ -444,7 +477,7 @@ export function SheetView() {
               ref.current?.focus();
               notify('Drag a rectangle round the part to show, or click to keep the whole view (Esc cancels).');
             },
-          }))]);
+          }))], placeOfVp(sheet.id, vp));
         }}
         onWheel={(e) => {
           const r = ref.current!.getBoundingClientRect();

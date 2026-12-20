@@ -18,11 +18,18 @@ import { select } from '../app/store';
 import { usePrefs } from '../app/prefs';
 import { closeContextMenu, openContextMenu, type MenuItem } from './ContextMenu';
 import { groupItems, similarItems, temporaryItems } from './selectionMenu';
+import { CLASS_LABELS } from './quadSets';
 
 /** One command the Quad offers: `id` is stable (the recent list keeps it), `label` is translated by the panel. */
 export interface QuadCommand { id: string; label: string; run: () => void; /** The keys that do the same (shown at the end). */ shortcut?: string; disabled?: boolean; /** An entry that opens more entries (a context menu's submenu). */ submenu?: MenuItem[] }
 
-export interface QuadContext { node: NodeDto; selected: NodeDto[]; nodes: ReadonlyMap<string, NodeDto> }
+/**
+ * What the Quad is open on when it is not an element (decision 4180): a view placed on a sheet, which is a part of the sheet and not
+ * an element of its own. The sheet (its node) is then the selection.
+ */
+export interface QuadPlace { kind: 'viewport'; sheetId: string; viewportId: string; viewId: string; pinned: boolean; scale: number; content: boolean }
+
+export interface QuadContext { node: NodeDto; selected: NodeDto[]; nodes: ReadonlyMap<string, NodeDto>; place?: QuadPlace | null }
 
 /** What a module adds for a selected element: commands beside the built-in edits, and the field keys it wants first. */
 export interface QuadContribution { edit?: QuadCommand[]; fields?: string[] }
@@ -42,7 +49,7 @@ const EDITABLE: ReadonlySet<FieldDescriptor['kind']> = new Set(['length', 'numbe
 
 /** The class as people read it: "IfcWall" → "Wall", "LapinCeiling" → "Ceiling", "IfcBuildingElementProxy" → "Building element proxy". */
 export function classLabel(type: string, info?: { type: string; label: string }[] | null): string {
-  const given = info?.find((c) => c.type === type)?.label;
+  const given = CLASS_LABELS[type] ?? info?.find((c) => c.type === type)?.label;
   if (given) return given;
   const bare = type.replace(/^(Ifc|Lapin)/, '');
   const words = bare.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
@@ -69,14 +76,20 @@ const MODIFY: { id: string; label: string; command: string }[] = [
   { id: 'quad.scale', label: 'Scale', command: 'SCALE' },
 ];
 
+/** Whether the Quad edits the selection with the CAD modify commands: not a view on a sheet, nor the sheet itself (those have their own). */
+export const takesModify = (ctx: Pick<QuadContext, 'node' | 'place'>): boolean => !ctx.place && ctx.node.type !== 'LapinSheet';
+
 /** The commands that edit the selection, whatever it is (the CAD modify commands and Delete), then the modules' own for it. */
 export function builtInEdits(ctx: QuadContext): QuadCommand[] {
   const editable = ctx.selected.length > 0 && ctx.selected.every((n) => n.editable);
-  const out: QuadCommand[] = MODIFY.map((m) => ({ id: m.id, label: m.label, disabled: !editable, run: () => void startCommand(m.command) }));
-  out.push({ id: 'quad.delete', label: 'Delete', disabled: !editable, run: () => {
-    const ids = ctx.selected.filter((n) => n.type !== 'LapinView').map((n) => n.id);
-    if (ids.length) { void deleteElements(ids); select(null); }
-  } });
+  const out: QuadCommand[] = [];
+  if (takesModify(ctx)) {
+    out.push(...MODIFY.map((m) => ({ id: m.id, label: m.label, disabled: !editable, run: () => void startCommand(m.command) })));
+    out.push({ id: 'quad.delete', label: 'Delete', disabled: !editable, run: () => {
+      const ids = ctx.selected.filter((n) => n.type !== 'LapinView').map((n) => n.id);
+      if (ids.length) { void deleteElements(ids); select(null); }
+    } });
+  }
   for (const p of providers) {
     let c: QuadContribution | null | undefined;
     try { c = p(ctx); } catch { c = null; }
@@ -136,10 +149,15 @@ export function recentCommands(ids: readonly string[], from: readonly QuadComman
 
 // ─── Opening ────────────────────────────────────────────────────────────────
 
-interface QuadState { at: { x: number; y: number } | null; /** The context menu's entries the click would have opened. */ items: MenuItem[] }
-export const useQuad = create<QuadState>(() => ({ at: null, items: [] }));
+interface QuadState { at: { x: number; y: number } | null; /** The context menu's entries the click would have opened. */ items: MenuItem[]; place: QuadPlace | null }
+export const useQuad = create<QuadState>(() => ({ at: null, items: [], place: null }));
 
-export const closeQuad = (): void => useQuad.setState({ at: null, items: [] });
+export const closeQuad = (): void => useQuad.setState({ at: null, items: [], place: null });
+
+// The active pane's place (a sheet's active view), for the Quad's command: the sheet view sets it while it is the active pane.
+let placeOf: (() => QuadPlace | null) | null = null;
+/** The active sheet tells what its Quad is open on when its key opens it; null when the pane goes. */
+export function setQuadPlace(fn: (() => QuadPlace | null) | null): void { placeOf = fn; }
 
 /** Whether a right click on the selection opens the Quad: the preference is on and something is selected. */
 export function quadWanted(): boolean {
@@ -147,16 +165,16 @@ export function quadWanted(): boolean {
 }
 
 /** Open the Quad for the selection at a point of the window (client px); false when nothing is selected. */
-export function openQuad(x: number, y: number, items: MenuItem[] = []): boolean {
+export function openQuad(x: number, y: number, items: MenuItem[] = [], place: QuadPlace | null = placeOf?.() ?? null): boolean {
   if (!useUi.getState().selected.length) return false;
   closeContextMenu();
-  useQuad.setState({ at: { x, y }, items });
+  useQuad.setState({ at: { x, y }, items, place });
   return true;
 }
 
 /** The right click's menu: the Quad when the user chose it and there is a selection, else the context menu as it always was. */
-export function openContextOrQuad(x: number, y: number, items: MenuItem[]): void {
-  if (quadWanted() && openQuad(x, y, items)) return;
+export function openContextOrQuad(x: number, y: number, items: MenuItem[], place: QuadPlace | null = null): void {
+  if (quadWanted() && openQuad(x, y, items, place)) return;
   openContextMenu(x, y, items);
 }
 

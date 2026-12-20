@@ -30,6 +30,7 @@ import { referenceViews, storeysByHeight } from './traceReference';
 import { doubleClickEdit } from './doubleClickEdit';
 import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
+import { openContextOrQuad } from '../shell/quad';
 import { useHighlight } from '../app/highlight';
 import { createSimilarItems, groupItems } from '../shell/selectionMenu';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
@@ -684,7 +685,8 @@ export function DrawingView() {
             const target = under ? pickTarget(under) : null;
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
-            openContextMenu(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
+            // The Quad when it is chosen for the right click (in-app report #296, decision 4180): drafting views, sections and a sheet's paper.
+            openContextOrQuad(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
             return;
           }
           if (!d || d.moved || e.button !== 0) return;

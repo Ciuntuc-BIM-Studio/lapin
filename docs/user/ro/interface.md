@@ -488,6 +488,31 @@ Implicit, Quad arată totul deodată, ca mai sus. Trei setări din **Preferințe
 
 Fără niveluri, comenzile ascunse rămân ascunse și cele adăugate apar în partea lor, deci editorul merge în ambele cazuri.
 
+### Pe planșe și în desene
+
+![Quad pe o vedere așezată pe o planșă](shots/quad-sheet-view.webp)
+
+Quad merge și pe planșe, în secțiuni, fațade și vederi de desen. Cu **Un clic dreapta pe o selecție deschide Quad** bifat:
+
+- un clic dreapta pe o **vedere așezată pe o planșă** deschide Quad-ul vederii: vederea, scara și planșa ei, și **Deschide vederea**, **Fixează pe planșă** (sau **Eliberează**) și **Scoate de pe planșă**, cu intrările proprii ale clicului dreapta (ascunde sau arată titlul, decupează după o formă, așază-o din nou la altă scară). Mută și Șterge nu apar aici: o vedere se mută trăgând-o pe planșă;
+- un clic dreapta pe **hârtia goală** deschide Quad-ul **planșei și cartușului ei**: **Desenează pe planșă**, **Cartușe…** și **Exportă PDF**;
+- pe hârtia unei planșe (**Adnotează**) și în desene, un **text**, o **cotă** sau o **formă desenată** au fiecare clasa lor în Quad, deci fiecăruia îi poți da comenzile și nivelurile lui.
+
+<kbd>Shift</kbd> <kbd>F12</kbd> pe o planșă deschide Quad pentru vederea pe care ai dat clic ultima dată.
+
+Editorul listează și aceste clase (**Vedere pe o planșă**, **Planșă și cartuș**, **Text**, **Cotă**, **Formă desenată**), cu comenzile lor deja acolo. Un text, o cotă sau o formă desenată iau ce ai setat pentru toate adnotările, dacă nu setezi ceva pentru clasa lor.
+
+### Seturile păstrate în proiect
+
+![Editorul Quad cu seturile păstrate în proiect](shots/quad-editor-project.webp)
+
+Sus în editor, **Păstrează aceste seturi** alege unde se salvează:
+
+- **Pentru mine, pe acest calculator** (implicit): seturile tale, ca mai sus;
+- **În proiect, pentru toți cei care îl deschid**: seturile tale se copiază în proiect și se salvează cu el; de atunci, toți cei care deschid proiectul au același Quad, iar fiecare schimbare din editor e un pas de anulare. Dacă alegi din nou **Pentru mine, pe acest calculator**, seturile ies din proiect și fiecare are din nou propriile seturi (ale tale cum le-ai lăsat).
+
+Ce a învățat Quad (ordinea după folosire) rămâne mereu pe fiecare calculator.
+
 ## Dublu clic pentru editare
 
 Un dublu clic pe un element deschide locul în care se editează, la fel într-un plan, o secțiune, o fațadă sau vederea 3D:
