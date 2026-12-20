@@ -71,6 +71,8 @@ Ajustează țintește și **cerințele** pe care mutarea liniilor le poate înde
 
 ![Casa construită: pereți, planșee, încăperi, uși, ferestre, scara și terasa](shots/space-layout-built.webp)
 
+Fiecare etaj al compartimentării se construiește pe un nivel al proiectului. Unul numit ca un nivel al proiectului (`U1`, `Etaj 2`) se construiește pe acela; celelalte urmează în ordinea compartimentării, în sus de la cel dinainte și în jos de la cel de după. Fără un asemenea nume, primul etaj se construiește la ±0.00. O linie `ground: P1` spune care etaj stă la ±0.00: cele scrise înaintea lui coboară în subsoluri (făcute sub el când proiectul nu le are), cele de după urcă. Nivelurile care lipsesc deasupra se fac în vârf.
+
 Schimbi compartimentarea și **Construiești** din nou: casa se reface, iar elementele își păstrează ID-urile, așa că extrasele, etichetele și legăturile spre ele rămân. O ușă mutată sau întoarsă de mână rămâne unde ai pus-o.
 
 ![Aceeași casă în 3D, sub acoperișul în patru ape](shots/space-layout-3d.webp)

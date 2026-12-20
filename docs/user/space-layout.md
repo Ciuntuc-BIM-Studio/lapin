@@ -71,6 +71,8 @@ Adjust also aims at the **requirements** that moving lines can meet: a door's 0.
 
 ![The house built: walls, floors, rooms, doors, windows, the stair and the terrace](shots/space-layout-built.webp)
 
+Each storey of the layout is built on a storey of the project. One named like a project storey (`U1`, `Plan 2`) is built on it; the others follow in the layout's order, up from the one before and down from the one after. Without such a name, the first storey is built at ±0.00. A `ground: P1` line says which storey stands at ±0.00: the ones written before it go down into the basements (made under it when the project has none), the ones after it go up. Storeys the project lacks above are made on top.
+
 Change the layout and **Build** again: the house is rebuilt and its elements keep their IDs, so schedules, tags and links to them stay. A door you moved or flipped by hand stays where you put it.
 
 ![The same house in 3D, under its hipped roof](shots/space-layout-3d.webp)

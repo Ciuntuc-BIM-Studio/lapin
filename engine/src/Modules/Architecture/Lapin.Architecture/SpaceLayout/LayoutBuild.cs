@@ -586,29 +586,56 @@ public static partial class LayoutBuild
         {
             var o = new Dictionary<string, string>();
             var map = rules["storeys"] as JsonObject;
-            // Placed by order from the ground floor up: the storeys at or above ±0.00 (never the foundations), else all.
-            List<Entity> Above() => Spatial.Storeys(ctx.Model).Where(x => x.Num("elevation") >= -1e-6).ToList() is { Count: > 0 } up ? up : Spatial.Storeys(ctx.Model).ToList();
-            var model = Above();
             Entity? Named(string n) => ctx.Model.Get(n) is { Class: IfcClass.BuildingStorey } s ? s : Spatial.Storeys(ctx.Model).FirstOrDefault(x => string.Equals(x.Name, n, StringComparison.OrdinalIgnoreCase));
+            // The project's storeys from the lowest up.
+            List<Entity> All() => [.. Spatial.Storeys(ctx.Model).OrderBy(x => x.Num("elevation"))];
+            // Anchors: a storey given in rules.storeys, else one named as a project storey.
             foreach (var s in plan.Storeys)
             {
                 if ((string?)map?[s.Name] is { } given)
                     o[s.Name] = (Named(given) ?? throw new CommandException($"There is no storey „{given}” for {s.Name}.")).Id;
                 else if (Named(s.Name) is { } same) o[s.Name] = same.Id;
             }
-            for (var i = 0; i < plan.Storeys.Count; i++)
+            // The ground storey (ground: P1, else the first one when nothing is anchored) at the project's ±0.00: the lowest at or above it.
+            var groundName = plan.Layout.Ground ?? (o.Count == 0 && plan.Storeys.Count > 0 ? plan.Storeys[0].Name : null);
+            if (groundName != null && plan.Storeys.FirstOrDefault(x => string.Equals(x.Name, groundName, StringComparison.OrdinalIgnoreCase)) is { } g && !o.ContainsKey(g.Name))
+                o[g.Name] = All().FirstOrDefault(x => x.Num("elevation") >= -1e-6 && !o.ContainsValue(x.Id)) is { } zero ? zero.Id : Make(g.Name, null);
+            // The others by order from those placed: a storey written after one takes the next project storey above it, one written
+            // before it the next one below (a basement under the ground floor), made when there is none.
+            for (var changed = true; changed;)
             {
-                var s = plan.Storeys[i];
-                if (o.ContainsKey(s.Name)) continue;
-                if (i < model.Count && !o.ContainsValue(model[i].Id) && plan.Storeys.All(x => !string.Equals(x.Name, model[i].Name, StringComparison.OrdinalIgnoreCase)))
+                changed = false;
+                for (var i = 0; i < plan.Storeys.Count; i++)
                 {
-                    o[s.Name] = model[i].Id;
-                    continue;
+                    var s = plan.Storeys[i];
+                    if (o.ContainsKey(s.Name)) continue;
+                    var all = All();
+                    if (i > 0 && o.TryGetValue(plan.Storeys[i - 1].Name, out var under))
+                    {
+                        var at = all.FindIndex(x => x.Id == under);
+                        o[s.Name] = all.Skip(at + 1).FirstOrDefault(x => !o.ContainsValue(x.Id)) is { } up ? up.Id : Make(s.Name, null);
+                        changed = true;
+                    }
+                    else if (i + 1 < plan.Storeys.Count && o.TryGetValue(plan.Storeys[i + 1].Name, out var over))
+                    {
+                        var at = all.FindIndex(x => x.Id == over);
+                        if (all.Take(Math.Max(at, 0)).LastOrDefault(x => !o.ContainsValue(x.Id)) is { } down) o[s.Name] = down.Id;
+                        else
+                        {
+                            var h = Height(s.Name) ?? 3.0;
+                            o[s.Name] = Make(s.Name, (ctx.Model.Get(over)?.Num("elevation") ?? 0) - h);
+                        }
+                        changed = true;
+                    }
                 }
-                var h = Json.Number((rules["heights"] as JsonObject)?[s.Name]) ?? Json.Number(rules["height"]) ?? 3.0;
-                o[s.Name] = (string)Cmd("storey.create", new JsonObject { ["name"] = s.Name, ["height"] = h })!["id"]!;
-                model = Above();
+            }
+            double? Height(string name) => Json.Number((rules["heights"] as JsonObject)?[name]) ?? Json.Number(rules["height"]);
+            string Make(string name, double? elevation)
+            {
+                var a = new JsonObject { ["name"] = name, ["height"] = Height(name) ?? 3.0 };
+                if (elevation is { } e) a["elevation"] = e;
                 Count("storeys");
+                return (string)Cmd("storey.create", a)!["id"]!;
             }
             // A height asked for a storey the layout uses is set on it.
             foreach (var s in plan.Storeys)

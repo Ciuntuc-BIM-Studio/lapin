@@ -35,6 +35,8 @@ public sealed record Layout(
     public IReadOnlyList<LayoutAssign> Assigns { get; init; } = [];
     /// <summary>Where the layout's grid lies in the project (<c>frame: 60, 0, 23.5</c> or <c>frame: ucs</c>); null: on the project's own x and y.</summary>
     public LayoutFrame? Frame { get; init; }
+    /// <summary>The layout's storey at the project's ±0.00 (<c>ground: P1</c>): the storeys written before it are built down from it, into the basements; null: the first storey, or one named as a project storey.</summary>
+    public string? Ground { get; init; }
     /// <summary>The layout's own words for functions (<c>function soverom = Bedroom</c>): each read as the word it means, anywhere a function or an id is.</summary>
     public IReadOnlyDictionary<string, string> Words { get; init; } = new Dictionary<string, string>();
 }
