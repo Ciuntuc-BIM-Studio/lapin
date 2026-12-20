@@ -13675,6 +13675,9 @@ export const DA: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Retningen i plan, som søjlen hælder mod, i grader fra x-aksen (0 øst, 90 nord), uanset dens rotation.",
   "Plumb pieces within (°, section, elevation)": "Lodrette stykker inden for (°, snit, facade)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "En søjle hvor hver cirkel, omrids eller markering står; i et snit eller en facade hvert stejlt stykke en søjle, der står på sin nederste ende og hælder med det.",
+  "Top by click": "Top med klik",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Placér søjlen med to klik: dens fodpunkt, derefter hvor dens top står i plan. Hældningen og dens retning følger af højden.",
+  "base point, then where its top stands": "fodpunkt, derefter hvor toppen står",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Designmuligheder",
   "Design option": "Designmulighed",

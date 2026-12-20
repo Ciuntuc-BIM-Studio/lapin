@@ -19835,6 +19835,9 @@ export const UK: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Напрямок у плані, у який нахилена колона, у градусах від осі x (0 схід, 90 північ), незалежно від її повороту.",
   "Plumb pieces within (°, section, elevation)": "Вертикальні відрізки в межах (°, розріз, фасад)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Колона там, де стоїть кожне коло, контур чи позначка; у розрізі чи на фасаді кожен крутий відрізок — колона, що стоїть на своєму нижньому кінці й нахилена разом із ним.",
+  "Top by click": "Верх клацанням",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Поставте колону двома клацаннями: точка основи, потім де в плані стоїть її верх. Нахил і його напрямок випливають з її висоти.",
+  "base point, then where its top stands": "точка основи, потім де стоїть верх",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Варіанти проєкту",
   "Design option": "Варіант проєкту",

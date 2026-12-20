@@ -13638,6 +13638,9 @@ export const DE: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Die Richtung im Grundriss, in die sich die Stütze neigt, in Grad von der x-Achse (0 Osten, 90 Norden), unabhängig von ihrer Drehung.",
   "Plumb pieces within (°, section, elevation)": "Lotrechte Stücke innerhalb (°, Schnitt, Ansicht)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Eine Stütze, wo jeder Kreis, Umriss oder jede Markierung steht; in einem Schnitt oder einer Ansicht jedes steile Stück eine Stütze auf seinem unteren Ende, mit ihm geneigt.",
+  "Top by click": "Kopf per Klick",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Die Stütze mit zwei Klicks setzen: ihr Fußpunkt, dann wo ihr Kopf im Grundriss steht. Neigung und Richtung ergeben sich aus ihrer Höhe.",
+  "base point, then where its top stands": "Fußpunkt, dann wo der Kopf steht",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Entwurfsvarianten",
   "Design option": "Entwurfsvariante",

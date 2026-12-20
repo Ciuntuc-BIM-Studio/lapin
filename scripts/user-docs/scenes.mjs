@@ -10089,8 +10089,75 @@ export const scenes = [
       await t.wait(600);
       t.expect(await t.page.locator('[data-field=column-lean]').count() >= 1, 'the Column tool offers a Lean');
       t.expect(await t.page.locator('[data-field=column-lean-toward]').count() >= 1, 'and Towards');
+      t.expect(await t.page.locator('[data-testid=column-top-click]').count() >= 1, 'and Top by click (S4)');
       await t.shot('structure-leaning-column-tool', { of: '[data-testid=command-line]', pad: 0 });
       await t.page.keyboard.press('Escape');
+    },
+  },
+  {
+    // Slanted members S4 (decisions 3781, 4160–4162): a sloped beam's type stirrups square to its axis along its true length, a leaning
+    // column's stirrups square to its tilted axis and its bars along it, hooked under its top; seen in a longitudinal section.
+    id: 'rebar-sloped-beam',
+    touches: ['structure', 'rebar'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const tan = Math.tan((8 * Math.PI) / 180);
+      const col = (await t.cmd('structure.createColumnType', { name: 'C40x40', section: { kind: 'rectangle', width: 0.4, depth: 0.4 } })).id;
+      await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, typeId: col, lean: 8, leanToward: 0 });
+      const beam = (await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 6, y2: 0, topOffsetEnd: 1.2 })).id;
+      const beamType = (await t.nodes()).find((n) => n.type === 'IfcBeamType').id;
+      await t.cmd('rebar.setTypeStirrups', { id: beamType, enabled: true, step: 0.15 });
+      await t.cmd('rebar.setTypeStirrups', { id: col, enabled: true, step: 0.15 });
+      await t.cmd('rebar.setColumnBars', { id: col, enabled: true, perFace: 3, diameter: 0.016, top: 'hooks' });
+      const host = (await t.cmd('view.create', { kind: 'section', start: [-1.5, -1.5], end: [7, -1.5], scale: 50, name: 'Frame' })).id;
+      const d = await t.call('doc.query', { name: 'view.drawing', args: { id: host } });
+      const lines = (layer) => d.pens.filter((p) => p.layer === layer).reduce((n, p) => n + (p.segments?.length ?? 0) / 4, 0);
+      t.expect(lines('Etrieri') >= 50, `the stirrups drawn edge on, one line each (${lines('Etrieri')})`);
+      t.expect(lines('Bare_Longitudinale') >= 3, `the column's bars drawn along it (${lines('Bare_Longitudinale')})`);
+      t.expect(!!beam, 'the beam is placed');
+      await t.ui({ view: 'drawing', drawingViewId: host, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('rebar-sloped-beam', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // Slanted members S5 (decisions 3781, 4163–4165): euch's portal analysed, two columns leaning 10° in on pads and a beam sloping
+    // from the left top (3 m) to the right (4 m), a point load on it; the bending moment over the 3D view.
+    id: 'analysis-portal-frame',
+    touches: ['structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const tan = Math.tan((10 * Math.PI) / 180);
+      const col = (await t.cmd('structure.createColumnType', { name: 'C40x40', section: { kind: 'rectangle', width: 0.4, depth: 0.4 }, material: 'Concrete C25/30' })).id;
+      const bt = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: 'Concrete C25/30' })).id;
+      for (const [x, toward, height] of [[0, 0, 3], [6, 180, 4]]) {
+        await t.cmd('structure.addPadFooting', { storeyId: s, x, y: 0 });
+        await t.cmd('structure.addColumn', { storeyId: s, x, y: 0, typeId: col, lean: 10, leanToward: toward, height });
+      }
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 6 - 4 * tan, y2: 0, topOffset: 0, topOffsetEnd: 1, typeId: bt });
+      await t.cmd('analysis.defaultCases', {});
+      const qa = (await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases.find((c) => c.code === 'Q-A');
+      await t.cmd('analysis.addLineLoad', { storeyId: s, a: [3 * tan, 0], b: [6 - 4 * tan, 0], z: 4, value: 10, caseId: qa.id });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values', 120000);
+      const run = await t.call('doc.query', { name: 'analysis.run', args: {} });
+      t.expect(run.ok === true, `the analysis ran (${JSON.stringify(run.mechanism ?? run.refused ?? '')})`);
+      t.expect(run.cases.every((c) => c.balanced !== false), 'every case balances');
+      const am = await t.call('doc.query', { name: 'analysis.results', args: { case: 'Q-A' } });
+      t.expect(am.frames.length === 3 && am.reactions.length === 2, `three bars on two pads (${am.frames.length}, ${am.reactions.length})`);
+      await dialog.locator('[data-testid=results-show]').click();
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.6, pitch: -0.15, distance: 16, target: { x: 3, y: 0, z: 0.2 } }, false));
+      await t.wait(1500);
+      await t.until(async () => (await t.page.locator('[data-testid=analysis-overlay]').count()) > 0, 'the diagram is drawn over the 3D view');
+      await t.shot('analysis-portal-frame', { of: '[data-testid=view3d]', pad: 0 });
     },
   },
   {

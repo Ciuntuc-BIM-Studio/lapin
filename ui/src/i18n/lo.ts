@@ -13734,6 +13734,9 @@ export const LO: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "ທິດທາງໃນແຜນຜັງທີ່ເສົາອຽງໄປ ເປັນອົງສາຈາກແກນ x (0 ຕາເວັນອອກ, 90 ເໜືອ) ບໍ່ວ່າຈະໝູນແນວໃດ.",
   "Plumb pieces within (°, section, elevation)": "ຊິ້ນທີ່ຖືວ່າຕັ້ງຊື່ພາຍໃນ (°, ຮູບຕັດ, ຮູບດ້ານ)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "ເສົາຢູ່ບ່ອນຂອງແຕ່ລະວົງມົນ, ເສັ້ນຂອບ ຫຼື ເຄື່ອງໝາຍ; ໃນຮູບຕັດ ຫຼື ຮູບດ້ານ ແຕ່ລະຊິ້ນທີ່ຊັນເປັນເສົາທີ່ຕັ້ງຢູ່ປາຍລຸ່ມ ແລະ ອຽງຕາມຊິ້ນນັ້ນ.",
+  "Top by click": "ຫົວເສົາດ້ວຍການຄລິກ",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "ວາງເສົາດ້ວຍສອງຄລິກ: ຈຸດຖານຂອງມັນ, ຈາກນັ້ນບ່ອນທີ່ຫົວເສົາຢູ່ໃນແຜນຜັງ. ຄວາມອຽງ ແລະ ທິດທາງຂອງມັນມາຈາກຄວາມສູງ.",
+  "base point, then where its top stands": "ຈຸດຖານ, ຈາກນັ້ນບ່ອນທີ່ຫົວເສົາຢູ່",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "ທາງເລືອກການອອກແບບ",
   "Design option": "ທາງເລືອກການອອກແບບ",

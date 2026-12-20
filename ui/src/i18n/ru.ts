@@ -19835,6 +19835,9 @@ export const RU: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Направление в плане, в которое наклонена колонна, в градусах от оси x (0 восток, 90 север), независимо от её поворота.",
   "Plumb pieces within (°, section, elevation)": "Вертикальные отрезки в пределах (°, разрез, фасад)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Колонна там, где стоит каждый круг, контур или метка; в разрезе или на фасаде каждый крутой отрезок — колонна, стоящая на своём нижнем конце и наклонённая вместе с ним.",
+  "Top by click": "Верх щелчком",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Поставьте колонну двумя щелчками: точка основания, затем где в плане стоит её верх. Наклон и его направление следуют из её высоты.",
+  "base point, then where its top stands": "точка основания, затем где стоит верх",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Варианты проекта",
   "Design option": "Вариант проекта",

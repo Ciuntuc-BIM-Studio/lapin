@@ -20190,6 +20190,9 @@ export const JA: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "柱が傾く平面上の方向、x軸からの角度（0 東、90 北）、回転にかかわらず。",
   "Plumb pieces within (°, section, elevation)": "鉛直とみなす範囲（°、断面図、立面図）",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "円・輪郭・印のある位置に柱を置く。断面図や立面図では、急な線分ごとに下端に立ち、その線分に沿って傾く柱を置く。",
+  "Top by click": "クリックで柱頭",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "2回のクリックで柱を配置します:柱脚の点、次に平面上の柱頭の位置。傾きとその方向は高さから求められます。",
+  "base point, then where its top stands": "柱脚の点、次に柱頭の位置",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "デザインオプション",
   "Design option": "デザインオプション",
