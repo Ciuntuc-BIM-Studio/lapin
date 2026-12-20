@@ -592,9 +592,13 @@ public sealed partial class AnalysisRun
             }
             fo["extremes"] = ext;
             // The largest deflection (of 21 points along it): the axis' displacement square to it, from the chord between the displaced ends of
-            // its span. A span is the piece, or more pieces where a support placed to cut the bar holds nothing along that direction.
+            // its span. A span is the piece, or more pieces where a support placed to cut the bar holds nothing along that direction. Where the
+            // two directions have spans of their own, the largest is against them: each component over its own, the span told the one at which
+            // the deflection meets the ratio of the two together, √((v/Lv)² + (w/Lw)²).
             var (dx, dv, dSpan) = (0.0, 0.0, e.L);
+            var dKey = 0.0;
             var (spanV, spanW) = (SpanAround(k, e.Ey), SpanAround(k, e.Ez));
+            var sameSpan = Math.Abs(spanV.Length - spanW.Length) < 1e-9;
             foreach (var s in states)
             {
                 double v0, w0, v1, w1;
@@ -615,7 +619,9 @@ public sealed partial class AnalysisRun
                     var (tv, tw) = ((spanV.Offset + x) / spanV.Length, (spanW.Offset + x) / spanW.Length);
                     var (rv, rw) = (v - (v0 + (v1 - v0) * tv), w - (w0 + (w1 - w0) * tw));
                     var d = Math.Sqrt(rv * rv + rw * rw);
-                    if (d > dv) (dx, dv, dSpan) = (x, d, Math.Abs(rv) >= Math.Abs(rw) ? spanV.Length : spanW.Length);
+                    var span = sameSpan ? spanV.Length : d < 1e-15 ? Math.Max(spanV.Length, spanW.Length) : d / Math.Sqrt(Math.Pow(rv / spanV.Length, 2) + Math.Pow(rw / spanW.Length, 2));
+                    var key = sameSpan ? d : d / span;
+                    if (key > dKey) (dx, dv, dSpan, dKey) = (x, d, span, key);
                 }
             }
             // The span is told only where it is longer than the piece (a support that holds nothing across the beam); otherwise the piece is it.
@@ -653,11 +659,6 @@ public sealed partial class AnalysisRun
     double[]? _pieceOffsets;
 
     /// <summary>
-    /// How far along its member each piece's i end is: a bar cut into pieces (by a column or a support on its span, a crossing) has
-    /// them end to end in the order of their numbers, so a place on one is a place on the bar. An element with several bars (a framed
-    /// roof's rafters and plates share the roof's id) is not one bar: each starts at 0.
-    /// </summary>
-    /// <summary>
     /// The pieces around piece k that a measure along <paramref name="dir"/> (a unit vector) takes as one span, with the span's length
     /// and how far along it the piece starts. A bar cut by a support placed on it has its pieces in line, and such a support holds
     /// nothing along a direction it leaves free: a deflection or a buckling length there does not end at it. Any other node ends the span
@@ -669,7 +670,7 @@ public sealed partial class AnalysisRun
         var ms = Problem.Members;
         _barPieces ??= Enumerable.Range(0, ms.Count).GroupBy(j => Problem.Frames[j].Member).ToDictionary(g => g.Key, g => g.OrderBy(j => Problem.Frames[j].Piece).ToList());
         var pieces = _barPieces[Problem.Frames[k].Member];
-        if (pieces.Count == 1 || pieces.Any(j => Vec3.Dot(ms[j].Ex, ms[pieces[0]].Ex) < 1 - 1e-9)) return (k, k, ms[k].L, 0);
+        if (pieces.Count == 1) return (k, k, ms[k].L, 0);
         if (_nodeDegree == null)
         {
             _nodeDegree = [];
@@ -680,16 +681,24 @@ public sealed partial class AnalysisRun
         bool Passes(int node) =>
             _placedNodes.Contains(Problem.Problem.NodeIds[node]) && _nodeDegree[node] == 2
             && !(Problem.Problem.Held[node] is { } h && (Math.Abs(dir.X) > 1e-3 && h[0] || Math.Abs(dir.Y) > 1e-3 && h[1] || Math.Abs(dir.Z) > 1e-3 && h[2]));
+        // Two pieces are one span only where they continue in line: a curved bar's chords meet at an angle, so only the pieces a support cut
+        // into one chord make that chord again.
+        bool InLine(int a, int b) => ms[a].J == ms[b].I && Vec3.Dot(ms[a].Ex, ms[b].Ex) >= 1 - 1e-9;
         var at = pieces.IndexOf(k);
         var (lo, hi) = (at, at);
-        while (lo > 0 && ms[pieces[lo - 1]].J == ms[pieces[lo]].I && Passes(ms[pieces[lo]].I)) lo--;
-        while (hi + 1 < pieces.Count && ms[pieces[hi]].J == ms[pieces[hi + 1]].I && Passes(ms[pieces[hi]].J)) hi++;
+        while (lo > 0 && InLine(pieces[lo - 1], pieces[lo]) && Passes(ms[pieces[lo]].I)) lo--;
+        while (hi + 1 < pieces.Count && InLine(pieces[hi], pieces[hi + 1]) && Passes(ms[pieces[hi]].J)) hi++;
         return (pieces[lo], pieces[hi], pieces.Skip(lo).Take(hi - lo + 1).Sum(j => ms[j].L), pieces.Skip(lo).Take(at - lo).Sum(j => ms[j].L));
     }
     Dictionary<int, List<int>>? _barPieces;
     Dictionary<int, int>? _nodeDegree;
     HashSet<string>? _placedNodes;
 
+    /// <summary>
+    /// How far along its member each piece's i end is: a bar cut into pieces (by a column or a support on its span, a crossing) has
+    /// them end to end in the order of their numbers, so a place on one is a place on the bar. An element with several bars (a framed
+    /// roof's rafters and plates share the roof's id) is not one bar: each starts at 0.
+    /// </summary>
     double[] PieceOffsets()
     {
         if (_pieceOffsets != null) return _pieceOffsets;

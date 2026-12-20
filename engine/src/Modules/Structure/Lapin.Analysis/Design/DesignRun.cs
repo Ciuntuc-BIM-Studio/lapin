@@ -730,15 +730,18 @@ public sealed class DesignRun
     }
 
     /// <summary>
-    /// Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2), with the
-    /// span each is limited over: that of the component (the strong axis' <paramref name="spanV"/> or the weak axis' <paramref name="spanW"/>)
-    /// that dominates the worst point, a cantilever's twice its length.
+    /// Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2), with, at
+    /// each of the 21 points, the span the deflection there is limited over. Each component is judged against its own span (the strong
+    /// axis' <paramref name="spanV"/>, the weak axis' <paramref name="spanW"/>, a cantilever's twice its length): the span returned is the
+    /// one at which the deflection's magnitude meets the same ratio as the two components' together, √((v/Lv)² + (w/Lw)²), so a deflection
+    /// across a support that holds only one direction is never limited over the other's longer span.
     /// </summary>
-    List<(string Key, string Name, double[] Inst, double[] Fin, double? InstSpan, double? FinSpan)> TimberDeflections(int member, double kdef, (double Length, bool Tip) spanV, (double Length, bool Tip) spanW)
+    List<(string Key, string Name, double[] Inst, double[] Fin, double[] InstSpans, double[] FinSpans)> TimberDeflections(int member, double kdef, (double Length, bool Tip) spanV, (double Length, bool Tip) spanW)
     {
         var w = Run.MemberCaseDeflections(member);
-        var o = new List<(string, string, double[], double[], double?, double?)>();
+        var o = new List<(string, string, double[], double[], double[], double[])>();
         var cases = Run.Solution!.Cases;
+        var (lv, lw) = (spanV.Tip ? 2 * spanV.Length : spanV.Length, spanW.Tip ? 2 * spanW.Length : spanW.Length);
         foreach (var (key, name, terms) in Run.CharacteristicTerms())
         {
             // The local components (v, w) summed over the combination's cases and sub-cases, the magnitude taken once at the end.
@@ -758,13 +761,13 @@ public sealed class DesignRun
             }
             static double Signed(double v, double w) => Math.Sqrt(v * v + w * w) * (Math.Abs(w) >= Math.Abs(v) ? Math.Sign(w) : Math.Sign(v));
             var (inst, fin) = (Enumerable.Range(0, 21).Select(i => Signed(iv[i], iw[i])).ToArray(), Enumerable.Range(0, 21).Select(i => Signed(fv[i], fw[i])).ToArray());
-            double SpanAtWorst(double[] mag, double[] v, double[] w2)
+            // With one span for both there is nothing to combine, and it is that span exactly.
+            double[] Spans(double[] v, double[] w2) => Math.Abs(lv - lw) < 1e-9 ? Enumerable.Repeat(lv, 21).ToArray() : Enumerable.Range(0, 21).Select(i =>
             {
-                var worst = Array.IndexOf(mag, mag.MaxBy(Math.Abs));
-                var s = Math.Abs(v[worst]) >= Math.Abs(w2[worst]) ? spanV : spanW;
-                return s.Tip ? 2 * s.Length : s.Length;
-            }
-            o.Add((key, name, inst, fin, SpanAtWorst(inst, iv, iw), SpanAtWorst(fin, fv, fw)));
+                var mag = Math.Sqrt(v[i] * v[i] + w2[i] * w2[i]);
+                return mag < 1e-15 ? Math.Max(lv, lw) : mag / Math.Sqrt(Math.Pow(v[i] / lv, 2) + Math.Pow(w2[i] / lw, 2));
+            }).ToArray();
+            o.Add((key, name, inst, fin, Spans(iv, iw), Spans(fv, fw)));
         }
         return o;
     }

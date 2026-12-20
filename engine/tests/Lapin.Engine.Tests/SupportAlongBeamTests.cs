@@ -263,6 +263,10 @@ public class SupportAlongBeamTests
         Assert.Equal(other, (string?)placed["hostId"]);
         Assert.False((bool)placed["detached"]!);
         Assert.NotEqual(beam, (string?)placed["hostId"]);
+        // The host says whom the support belongs to; the node is the point's, as any node is, so the other bar through it meets it too.
+        var frames = AnalysisRun.Of(f.Session.Reader).Problem.Frames;
+        Assert.Contains(frames, x => x.Source.SourceId == other && Math.Abs(x.J.At.X - 12) < 1e-6);
+        Assert.Contains(frames, x => x.Source.SourceId == beam && Math.Abs(x.J.At.X - 12) < 1e-6);
     }
 
     [Fact]
@@ -521,6 +525,103 @@ public class SupportAlongBeamTests
         var both = Piece(["free", "held", "held", "free", "free", "free"]);
         Assert.True(both.Lef <= 3 + 1e-9, $"lef {both.Lef}");
         Assert.Equal(3.0 / 300 * 1000, both.LimitInst, 6);
+    }
+
+    [Fact]
+    public void A_timber_beam_cut_by_a_support_that_holds_one_direction_is_judged_in_each_direction_against_its_own_span()
+    {
+        // A C24 beam 100 × 300 over 6 m with a support at 3 m that holds only the horizontal translation: the weak axis' span is the 3 m
+        // piece, the strong axis' the whole 6 m. The horizontal deflection is checked on 3 m and the vertical on 6 m, so a vertical one
+        // larger in millimetres must not take the horizontal one's shorter span with it: the beam under both loads is never judged
+        // less than under either alone (review of the pull request).
+        (double Inst, double Limit, double Ratio, double Span, double Shown) Under(double? vertical, double? horizontal)
+        {
+            var f = LoadCaseTests.F();
+            f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+            var type = (string)f.Run("structure.createBeamType", new JsonObject
+            {
+                ["name"] = "T10x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.1, ["depth"] = 0.3 }, ["material"] = "Timber C24",
+            })!["id"]!;
+            var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = type })!["id"]!;
+            f.Run("analysis.defaultCases", []);
+            var z = Z(f);
+            PlaceAt(f, 0, z);
+            PlaceAt(f, 6, z);
+            f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(3, 0, z), ["dofs"] = new JsonArray("free", "held", "free", "free", "free", "free") });
+            foreach (var (value, direction) in new[] { (vertical, "down"), (horizontal, "+y") })
+                if (value is { } v)
+                    f.Run("analysis.addLineLoad", new JsonObject
+                    {
+                        ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(6, 0), ["z"] = z, ["value"] = v,
+                        ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"), ["direction"] = direction,
+                    });
+            var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = beam })!["members"]!.AsArray().Select(m => m!.AsObject()).ToList();
+            var checks = members.Select(m => m["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "timber.deflection")).ToList();
+            double Val(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(x => (string?)x!["name"] == name)!["value"]!;
+            var worst = checks.MaxBy(c => Val(c, "winst") / Val(c, "limit inst"))!;
+            // What the results tell: the largest deflection over the span it is judged on (the piece's own length where no span is told).
+            var run = NodeSupportTests.Run(f);
+            Assert.True((bool)run["ok"]!, run.ToJsonString());
+            var shown = NodeSupportTests.Results(f, new JsonObject { ["case"] = "Q-A" })["frames"]!.AsArray().Select(x => x!.AsObject()).Where(x => (string?)x["sourceId"] == beam)
+                .Max(x => (double)x["deflection"]!["max"]! / ((double?)x["deflection"]!["span"] ?? (double)x["length"]!));
+            return (Val(worst, "winst"), Val(worst, "limit inst"), Val(worst, "winst") / Val(worst, "limit inst"), Val(worst, "limit inst") * 300 / 1000, shown);
+        }
+
+        var vertical = Under(10, null);
+        var horizontal = Under(null, 25);
+        var both = Under(10, 25);
+        Assert.Equal(6, vertical.Span, 3);
+        Assert.Equal(3, horizontal.Span, 3);
+        Assert.True(horizontal.Ratio > vertical.Ratio, $"the load is chosen so that the horizontal deflection, on its short span, is the one that governs ({horizontal.Ratio} against {vertical.Ratio})");
+        // The vertical deflection in millimetres is the larger one under both loads, which the dominant component's span took as the span.
+        Assert.True(vertical.Inst > horizontal.Inst, $"the vertical deflection ({vertical.Inst}) is the larger in millimetres than the horizontal ({horizontal.Inst})");
+        Assert.True(both.Ratio >= horizontal.Ratio - 1e-9, $"under both {both.Ratio}, horizontal alone {horizontal.Ratio}");
+        Assert.True(both.Ratio >= vertical.Ratio - 1e-9, $"under both {both.Ratio}, vertical alone {vertical.Ratio}");
+        Assert.True(both.Ratio <= vertical.Ratio + horizontal.Ratio + 1e-9, $"the two directions add as a vector, never more than their sum: {both.Ratio}");
+        // The results' largest deflection over its span reads the same way.
+        Assert.True(horizontal.Shown > vertical.Shown, $"{horizontal.Shown} against {vertical.Shown}");
+        Assert.True(both.Shown >= horizontal.Shown - 1e-12, $"results: under both {both.Shown}, horizontal alone {horizontal.Shown}");
+        Assert.True(both.Shown >= vertical.Shown - 1e-12, $"results: under both {both.Shown}, vertical alone {vertical.Shown}");
+        Assert.True(both.Shown <= vertical.Shown + horizontal.Shown + 1e-12, $"results: the two directions add as a vector, never more than their sum: {both.Shown}");
+    }
+
+    [Fact]
+    public void A_support_cut_into_a_chord_of_a_curved_steel_beam_that_holds_nothing_sideways_leaves_the_chords_unbraced_length_whole()
+    {
+        // An IPE 300 arc of 6 m with a 1.5 m rise is several chords of one bar, each with the unbraced length of its own. A support that
+        // holds only the vertical translation, cut into the middle of one, braces nothing sideways: the two pieces are that chord as before,
+        // not two half chords (review of the pull request).
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var type = (string)f.Run("structure.createBeamType", new JsonObject { ["section"] = "IPE 300", ["material"] = "S235" })!["id"]!;
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = type, [PathCurve.Key] = 1.5 })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        var z = Z(f);
+        PlaceAt(f, 0, z);
+        PlaceAt(f, 6, z);
+        var problem = AnalysisRun.Of(f.Session.Reader).Problem;
+        var chords = Enumerable.Range(0, problem.Members.Count).Where(k => problem.Frames[k].Source.SourceId == beam).ToList();
+        Assert.True(chords.Count >= 6, $"the arc is {chords.Count} chords");
+        var chord = (Length: problem.Members[chords[chords.Count / 2]].L, From: problem.Frames[chords[chords.Count / 2]].I.At, To: problem.Frames[chords[chords.Count / 2]].J.At);
+        var middle = (chord.From + chord.To) * 0.5;
+
+        double[] Unbraced()
+        {
+            var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = beam })!["members"]!.AsArray().Select(m => m!.AsObject()).ToList();
+            return members.Select(m => (double)m["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "steel.ltb")["values"]!.AsArray().Single(v => (string?)v!["name"] == "L (unrestrained)")!["value"]!).ToArray();
+        }
+        var before = Unbraced();
+        Assert.Equal(chords.Count, before.Length);
+        Assert.Equal(chord.Length, before[chords.Count / 2], 3);
+
+        f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(middle.X, middle.Y, middle.Z), ["dofs"] = new JsonArray("free", "free", "held", "free", "free", "free") });
+        var after = Unbraced();
+        Assert.Equal(chords.Count + 1, after.Length);
+        Assert.Equal(chord.Length, after[chords.Count / 2], 3);
+        Assert.Equal(chord.Length, after[chords.Count / 2 + 1], 3);
+        // The other chords are the ones they were.
+        Assert.Equal(before.Take(chords.Count / 2), after.Take(chords.Count / 2));
+        Assert.Equal(before.Skip(chords.Count / 2 + 1), after.Skip(chords.Count / 2 + 2));
     }
 
     [Fact]

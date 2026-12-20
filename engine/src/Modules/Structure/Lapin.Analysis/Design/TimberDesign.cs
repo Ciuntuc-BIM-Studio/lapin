@@ -216,19 +216,29 @@ public static class TimberDesign
     /// The final deflection (2.3.2.2, eq. 2.2–2.3 with ψ2): wfin = Σ winst,G (1 + kdef) + winst,Q1 (1 + ψ2,1 kdef) + Σ winst,Qi (ψ0,i + ψ2,i kdef),
     /// the worst over the characteristic combinations, against L/250 (a cantilever's 2L/250); and winst against L/300 (the member's limits).
     /// </summary>
-    public static Check Deflection(TimberMember m, IReadOnlyList<(string Key, string Name, double[] Inst, double[] Fin, double? InstSpan, double? FinSpan)> combos)
+    public static Check Deflection(TimberMember m, IReadOnlyList<(string Key, string Name, double[] Inst, double[] Fin, double[] InstSpans, double[] FinSpans)> combos)
     {
         Check? worst = null;
         var own = m.Cantilever ? 2 * m.L : m.L;
         var (li, lf) = (m.InstLimit, m.FinLimit);
-        foreach (var (key, name, inst, fin, instSpan, finSpan) in combos)
+        // The sample where a deflection is greatest against the span it is limited over: that of the member, or, where a support that holds
+        // nothing across the member cuts it, the longer one the sample's two components were measured on (a cantilever's already doubled).
+        static (double W, double Span, double U) Governing(double[] w, double[] spans, double own, double limit)
         {
-            var wi = inst.Max(Math.Abs);
-            var wf = fin.Max(Math.Abs);
-            // The span a deflection is limited over: the member's, or where a support that holds nothing across the member cuts it, the
-            // longer one the deflection was measured on (a cantilever's already doubled).
-            var (si, sf) = (instSpan ?? own, finSpan ?? own);
-            var u = Math.Max(wi / (si / li), wf / (sf / lf));
+            var best = (W: 0.0, Span: own, U: 0.0);
+            for (var i = 0; i < w.Length; i++)
+            {
+                var span = spans[i];
+                var u = Math.Abs(w[i]) / (span / limit);
+                if (u > best.U) best = (Math.Abs(w[i]), span, u);
+            }
+            return best;
+        }
+        foreach (var (key, name, inst, fin, instSpans, finSpans) in combos)
+        {
+            var (wi, si, ui) = Governing(inst, instSpans, own, li);
+            var (wf, sf, uf) = Governing(fin, finSpans, own, lf);
+            var u = Math.Max(ui, uf);
             if (worst == null || u > worst.Utilisation)
                 worst = new Check("timber.deflection", "Deflection (SLS)", $"{Norm} 2.3.2.2, 7.2", u,
                     [new("winst", wi * 1000, "mm"), new("limit inst", si / li * 1000, "mm"), new("wfin", wf * 1000, "mm"), new("limit fin", sf / lf * 1000, "mm"), new("kdef", Kdef(m.ServiceClass), "")],
