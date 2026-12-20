@@ -15,7 +15,7 @@ import type { Vec2 } from '../../platform/module';
 import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import {
-  constraintState, dimensionDraw, dimensionText, freePoints, glyphAnchor, GLYPHS, isDimension, parseDimensionInput, parseNamedDimension, placeAt, pointOf, shapeStates, spreadGlyphs,
+  constraintState, dimensionDraw, dimensionText, freePoints, glyphAnchor, GLYPHS, isDimension, parseDimensionInput, parseNamedDimension, placeAt, pointOf, shapesShown, shapeStates, spreadGlyphs,
   type ConstraintDto, type DimensionPlace, type SketchStatus,
 } from '../../viewport/cad/constraints';
 import { useCad } from '../../viewport/cad/session';
@@ -173,6 +173,7 @@ export function ConstraintOverlay({ local, toScreen, toWorld, scale, view }: Pro
   const constraints = sketch?.constraints ?? [];
   const status = sketch?.status ?? null;
   const states = useMemo(() => shapeStates(drafts.map((d) => d.id), constraints, status), [drafts, constraints, status]);
+  const coloured = useMemo(() => shapesShown(drafts.map((d) => d.id), constraints, toolOn), [drafts, constraints, toolOn]);
   const anchors = useMemo(() => {
     const geo = constraints.filter((c) => !isDimension(c.kind));
     const at = geo.map((c) => glyphAnchor(c));
@@ -222,11 +223,11 @@ export function ConstraintOverlay({ local, toScreen, toWorld, scale, view }: Pro
 
   return (
     <g className="sketch-overlay" data-testid="sketch-overlay" data-view={viewId}>
-      {showAll && status && drafts.map((d) => polylines(d.shape).map((line, i) => (
+      {showAll && status && drafts.filter((d) => coloured.has(d.id)).map((d) => polylines(d.shape).map((line, i) => (
         <polyline key={`${d.id}:${i}`} className={`sk-shape ${states.get(d.id) ?? 'free'}`} points={pts(line, toScreen)} />
       )))}
       {showAll && freePoints(status).map((f) => {
-        const at = drafts.find((d) => d.id === f.shape);
+        const at = coloured.has(f.shape) ? drafts.find((d) => d.id === f.shape) : undefined;
         const q = at ? pointOf(at.shape, f.part) : null;
         if (!q) return null;
         const s = toScreen(q);

@@ -6,7 +6,7 @@ import { selectionWith } from '../../shell/params';
 import { useResults } from './useResults';
 import { ACTS_IN, actsIn, onlyArg, type ActsIn } from './stability';
 import {
-  BAR_CLASSES, DOFS, DOF_TITLE, formatMm, formatValue, FORCE_QUANTITIES, ownReleases, releasePreset, releaseValue, spanRatio, toggleRelease,
+  BAR_CLASSES, DOFS, DOF_TITLE, formatMm, governingDeflection, formatValue, FORCE_QUANTITIES, ownReleases, releasePreset, releaseValue, spanRatio, toggleRelease,
   type Release, type ReleasePreset,
 } from './results';
 
@@ -77,18 +77,19 @@ export function ReleasesSection({ node }: { node: NodeDto }) {
   );
 }
 
-function Extremes({ frames, name }: { frames: { id: string; length: number; extremes: Record<string, { max: number; min: number }>; deflection?: { max: number } }[]; name: string }) {
+function Extremes({ frames, name }: { frames: { id: string; length: number; extremes: Record<string, { max: number; min: number }>; deflection?: { max: number; span?: number } }[]; name: string }) {
   const hi = (q: string) => Math.max(...frames.map((f) => f.extremes[q]?.max ?? -Infinity));
   const lo = (q: string) => Math.min(...frames.map((f) => f.extremes[q]?.min ?? Infinity));
-  const length = frames.reduce((a, f) => a + f.length, 0);
-  const defl = Math.max(...frames.map((f) => Math.abs(f.deflection?.max ?? 0)));
+  const largest = governingDeflection(frames);
+  const defl = largest?.value ?? 0;
+  const span = largest?.span ?? 0;
   return (
     <table className="standards-table" data-testid="bar-extremes">
       <caption className="muted small" data-no-i18n>{name}</caption>
       <thead><tr><th /><th>Largest</th><th>Smallest</th></tr></thead>
       <tbody>
         {FORCE_QUANTITIES.filter((q) => Number.isFinite(hi(q))).map((q) => <tr key={q}><td>{q}</td><td data-no-i18n>{formatValue(hi(q))}</td><td data-no-i18n>{formatValue(lo(q))}</td></tr>)}
-        {defl > 0 && <tr><td>Deflection</td><td colSpan={2} data-no-i18n>{formatMm(defl)}{spanRatio(length, defl) ? ` · ${spanRatio(length, defl)}` : ''}</td></tr>}
+        {defl > 0 && <tr><td>Deflection</td><td colSpan={2} data-no-i18n>{formatMm(defl)}{spanRatio(span, defl) ? ` · ${spanRatio(span, defl)}` : ''}</td></tr>}
       </tbody>
     </table>
   );

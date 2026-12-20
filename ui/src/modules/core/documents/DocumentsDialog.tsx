@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Eye, FileDown, FilePlus2, FileText, Pencil, RefreshCw, RotateCcw, SquarePen, Trash2, X } from 'lucide-react';
 import { useUi } from '../../../app/store';
 import { useSession } from '../../../engine/session';
-import { t } from '../../../i18n';
+import { t, useLang } from '../../../i18n';
 import { PendingDialog } from '../PendingDialog';
 import { DocumentPreview } from './DocumentPreview';
 import { BlockSettings } from './editor/BlockSettings';
@@ -26,7 +26,7 @@ import { DocumentStyleForm } from './DocumentStyleForm';
 import {
   createDocument, deleteDocument, documentPreview, documentTemplates, duplicateDocument, exportDocument, listDocuments, refreshDocument, updateDocument, useDocumentsDialog,
 } from './documents';
-import { groupInputs, isChanged, toComplete, type DocInput, type DocPreview, type DocSummary, type DocTemplate } from './docModel';
+import { groupInputs, isChanged, templatesByLanguage, toComplete, type DocInput, type DocPreview, type DocSummary, type DocTemplate } from './docModel';
 
 /** How long the typing rests before an input is saved. */
 const SAVE_MS = 600;
@@ -111,6 +111,8 @@ export function DocumentsDialog() {
   const chosen = useDocumentsDialog((s) => s.id);
   const [docs, setDocs] = useState<DocSummary[] | null>(null);
   const [templates, setTemplates] = useState<DocTemplate[]>([]);
+  const uiLang = useLang((s) => s.lang);
+  const byLang = useMemo(() => templatesByLanguage(templates, uiLang), [templates, uiLang]);
   const [preview, setPreview] = useState<DocPreview | null>(null);
   const [tab, setTab] = useState<'inputs' | 'info' | 'style'>('inputs');
   const [editing, setEditing] = useState(false);
@@ -192,6 +194,17 @@ export function DocumentsDialog() {
   };
 
   if (!docs) return <PendingDialog title="Documents" />;
+  const templateItem = (tp: DocTemplate, other: boolean) => (
+    <li key={tp.id}>
+      <button type="button" data-field={`doc-template-${tp.id}`} title="A new document from this template, filled from the project" onClick={() => void make(tp.id)}>
+        <span className="doc-docs-name" data-no-i18n="">{tp.title}</span>
+        <span className="muted small" data-no-i18n="">{tp.description}</span>
+        {other && <span className="tag small" data-no-i18n="" title={t('The language the template is written in')}>{(tp.lang || 'ro').toUpperCase()}</span>}
+        {tp.indicative && <span className="tag small" title="A starting point: check its content against the authority's current requirements">Indicative</span>}
+        {tp.origin === 'project' ? <span className="tag small">This project</span> : tp.origin === 'library' ? <span className="tag small">This computer</span> : null}
+      </button>
+    </li>
+  );
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog documents" role="dialog" aria-label="Documents" data-dialog="documents" onClick={(e) => e.stopPropagation()}>
@@ -215,17 +228,16 @@ export function DocumentsDialog() {
             </ul>
             <h4><FilePlus2 size={13} /> New from template</h4>
             <ul className="doc-templates">
-              {templates.map((tp) => (
-                <li key={tp.id}>
-                  <button type="button" data-field={`doc-template-${tp.id}`} title="A new document from this template, filled from the project" onClick={() => void make(tp.id)}>
-                    <span className="doc-docs-name" data-no-i18n="">{tp.title}</span>
-                    <span className="muted small" data-no-i18n="">{tp.description}</span>
-                    {tp.indicative && <span className="tag small" title="A starting point: check its content against the authority's current requirements">Indicative</span>}
-                    {tp.origin === 'project' ? <span className="tag small">This project</span> : tp.origin === 'library' ? <span className="tag small">This computer</span> : null}
-                  </button>
-                </li>
-              ))}
+              {byLang.mine.map((tp) => templateItem(tp, false))}
             </ul>
+            {byLang.others.length > 0 && (
+              <details className="doc-templates-other" data-field="doc-templates-other">
+                <summary className="muted small" data-no-i18n="">{t('In other languages')} ({byLang.others.length})</summary>
+                <ul className="doc-templates">
+                  {byLang.others.map((tp) => templateItem(tp, true))}
+                </ul>
+              </details>
+            )}
           </aside>
           <div className="doc-centre" ref={setCentre} data-field="doc-preview">
             {!current && <p className="muted doc-empty">Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.</p>}

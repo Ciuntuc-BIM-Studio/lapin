@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   autoPlace, candidatesAt, canExtend, choose, chipOf, classify, constraintState, dimensionDraw, dimensionFor, placeAt, dimensionText, glyphAnchor, isComplete, isFinal,
-  measure, parseDimensionInput, sketchPartOf, pointOf, segmentOf, shapeStates, spreadGlyphs, wanted, freePoints, type ConstraintDto, type SketchStatus,
+  measure, parseDimensionInput, sketchPartOf, pointOf, segmentOf, shapeStates, shapesShown, spreadGlyphs, wanted, freePoints, type ConstraintDto, type SketchStatus,
 } from './constraints';
 import type { Shape } from './shapes';
 
@@ -170,6 +170,11 @@ describe('the solved state as colours and a chip', () => {
     expect([...m]).toEqual([['a', 'free'], ['b', 'conflict'], ['c', 'conflict'], ['d', 'free']]);
     expect(shapeStates(['a'], cs, status({ dof: 0 })).get('a')).toBe('fixed');
     expect(freePoints(status({ freeShapes: [{ shape: 'a', part: 'end' }, { shape: 'a', part: 'whole' }, { shape: 'a', part: 'vertex:2' }] })).map((p) => p.part)).toEqual(['end', 'vertex:2']);
+  });
+  it('colours only the shapes a constraint names, all of them with a constraint tool in hand (report #363)', () => {
+    expect([...shapesShown(['a', 'b', 'c', 'd'], cs, false)]).toEqual(['a', 'b', 'c']);
+    expect([...shapesShown(['a', 'b', 'c', 'd'], cs, true)]).toEqual(['a', 'b', 'c', 'd']);
+    expect(shapesShown(['d'], [], false).size).toBe(0);
   });
   it('marks a glyph red when its constraint conflicts', () => {
     expect(constraintState(cs[1], status({ conflicting: ['c2'] }))).toBe('conflict');

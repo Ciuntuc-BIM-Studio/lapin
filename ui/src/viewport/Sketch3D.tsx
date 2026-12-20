@@ -34,7 +34,7 @@ import { claimValue, valueOwner } from '../app/valueOwner';
 import { valueKey } from '../app/keys';
 import { activate, findTool } from '../platform/modules';
 import { arcThrough, toJson, type Shape } from './cad/shapes';
-import { arcPts, click, insideDistance, planeKey, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, useDirect, type DirectPlane, type Outcome } from './sketch/direct';
+import { arcPts, click, escapeAction, insideDistance, planeKey, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, useDirect, type DirectPlane, type Outcome } from './sketch/direct';
 import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
 import { gridAxes3d } from './scene3d';
 import { arrowLock, axesInPlane, holdLock, infer, segsOf, type Seg2 } from './sketch/inference';
@@ -320,9 +320,10 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); enter(); }
       else if (e.key === 'Escape') {
         e.preventDefault(); e.stopPropagation();
-        if (!s0.pts.length && !s0.loop) { endDirect(); return; }
-        if (s0.loop) { resetDirect(); return; }
-        apply(finishOpen(s0.tool, s0.pts));
+        const esc = escapeAction(s0.tool, s0.pts, s0.loop);
+        if (esc.kind === 'end') endDirect();
+        else if (esc.kind === 'reset') resetDirect();
+        else apply(esc.outcome);
       } else if (e.key === 'Backspace' && !s0.text) {
         e.preventDefault(); e.stopPropagation();
         if (s0.pts.length <= 1) resetDirect(); else useDirect.setState({ pts: s0.pts.slice(0, -1) });

@@ -10947,6 +10947,22 @@ export const scenes = [
       await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=node-support-section]').count() === 1, 'a placed node support has its properties');
       await tallShot(t, 'analysis-node-support', '[data-testid=node-support-section]', { height: 1200, pad: 8 });
+      // A support at any point along a beam: the Support tool snaps to the beam's axis between its nodes, the analysis cuts the bar there, and the beam stays one element.
+      await t.tool('analysis.support');
+      await t.wait(800);
+      const [ax, ay] = await t.planPoint(3, 0.12);
+      await t.page.mouse.move(ax, ay, { steps: 3 });
+      await t.page.mouse.click(ax, ay);
+      await t.wait(800);
+      const along = (await t.call('doc.query', { name: 'analysis.supports', args: {} })).supports.find((s) => s.hostId === beams[0] && Math.abs(s.nodeAt[0] - 3) < 0.01);
+      t.expect(along != null && along.detached === false, 'a click beside a beam, between its nodes, places a support on its axis');
+      // The pointer leaves the beam so the picture shows the support placed on it, with the beams' axes the tool snaps to.
+      const [qx, qy] = await t.planPoint(3, 2);
+      await t.page.mouse.move(qx, qy, { steps: 3 });
+      await t.wait(1000);
+      await t.shot('analysis-support-along-beam', { of: '[data-testid=plan]', pad: 0 });
+      await t.keys('Escape', 'Escape');
+      await t.wait(300);
       // A bar's direction.
       await select(t, beams[0]);
       await t.wait(600);
@@ -21016,6 +21032,8 @@ export const scenes = [
       });
       await t.tool('manage.documents');
       await t.page.waitForSelector('[data-dialog=documents]', { timeout: 10_000 });
+      // Templates written in another language than the interface's wait under "In other languages" (forum topic 586): opened here.
+      await t.page.locator('[data-field=doc-templates-other]').evaluateAll((els) => els.forEach((e) => { e.open = true; }));
       await t.page.locator('[data-field="doc-template-memoriu-arhitectura"]').click();
       await t.page.waitForSelector('[data-dialog=documents] .doc-sheet:not(.doc-measure)', { timeout: 90_000 });
       await t.wait(800);

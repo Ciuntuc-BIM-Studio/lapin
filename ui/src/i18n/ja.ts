@@ -10788,6 +10788,7 @@ export const JA: Record<string, string> = {
   "Project information…": "プロジェクト情報…",
   "The project's documents": "プロジェクトのドキュメント",
   "No document yet: start one from a template below.": "ドキュメントはまだありません。下のテンプレートから作成してください。",
+  "In other languages": "他の言語", "The language the template is written in": "テンプレートが書かれている言語",
   "New from template": "テンプレートから新規作成",
   "A new document from this template, filled from the project": "このテンプレートからの新規ドキュメント。プロジェクトから入力されます",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "左でテンプレートを選択してください。ドキュメントはプロジェクトから入力され、入力できない箇所には印が付きます。",
@@ -20137,6 +20138,7 @@ export const JA: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚は接合に従います。ここで固定またはピンを選んでもばねだけが変わります。ピン柱脚を固定するには節点支点を配置してください。",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "配置した支点はグローバル軸で節点の 6 自由度を持ちます。派生した地盤ばね（Winkler、杭）はその下に残ります。目安: 値は技術者が与えます。",
   "Pick an analysis node to place the support on.": "支点を配置する解析節点を選択してください。",
+  "Pick an analysis node or a point on a beam to place the support on.": "支点を配置する解析節点または梁上の点を選択してください。",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "引張になる支点は節点から浮き上がり、そこで自由になります。各組み合わせはそれを除いて再解析されます",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "プリセットは 6 つのばねを書き込みます。固定は置き換えを消去し、ピンは回転を解放し、ローラー Z は UZ のみ拘束します",
 

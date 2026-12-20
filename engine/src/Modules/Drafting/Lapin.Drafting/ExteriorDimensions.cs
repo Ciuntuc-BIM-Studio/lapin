@@ -38,6 +38,8 @@ public static class ExteriorDimensions
     /// <summary>One facade: its line (points <c>O + U·s</c>, outside towards <c>N</c>), from <c>S0</c> to <c>S1</c>, its walls and how deep they are.</summary>
     public sealed record Facade(Vec2 O, Vec2 U, Vec2 N, double S0, double S1, HashSet<string> Walls, double Depth)
     {
+        /// <summary>The facade's walls that run across it, an end of theirs one of its faces (forum topic 584): met from inside as any wall is.</summary>
+        public HashSet<string> Across { get; init; } = [];
         public Vec2 At(double s) => O + U * s;
         public double C => Vec2.Dot(O, N);
     }
@@ -148,9 +150,15 @@ public static class ExteriorDimensions
             foreach (var (lo, hi, walls) in runs)
             {
                 if (hi - lo < MinRun) continue;
-                // How deep the facade's walls are: the farthest face of theirs along it, inside.
+                // How deep the facade's walls are: the farthest face of theirs along it, inside. A wall running across the facade
+                // (its end one of the facade's faces: a garage's front wall through to the side wall's outer face, forum topic 584)
+                // is as deep as it is long, so it is left out: the facade is as deep as its walls along it, and the walls across
+                // are read behind it as walls meeting it (Crossers).
+                var across = walls.Where(w => Across(m, w, u)).ToHashSet();
+                var deep = across.Count < walls.Count ? walls.Where(w => !across.Contains(w)).ToHashSet() : walls;
+                if (deep == walls) across.Clear();
                 var depth = 0.0;
-                foreach (var poly in d.Cuts.Where(p => walls.Contains(p.Element) && Measured(p)))
+                foreach (var poly in d.Cuts.Where(p => deep.Contains(p.Element) && Measured(p)))
                     foreach (var l in poly.Loops)
                         for (var i = 0; i < l.Length; i++)
                         {
@@ -158,11 +166,15 @@ public static class ExteriorDimensions
                             if ((b - a).Length < 0.1 || Math.Abs(Vec2.Cross((b - a).Normalized(), u)) > 0.01) continue;
                             depth = Math.Max(depth, c - Vec2.Dot(a, n));
                         }
-                o2.Add(new Facade(n * c, u, n, lo, hi, walls, depth));
+                o2.Add(new Facade(n * c, u, n, lo, hi, walls, depth) { Across = across });
             }
         }
         return o2;
     }
+
+    /// <summary>Whether a wall's axis runs across a facade along <paramref name="u"/> (more than 45° off it); a wall with no axis does not.</summary>
+    static bool Across(IModelView m, string wall, Vec2 u) =>
+        m.Get(wall) is { } e && e.Attrs["end"] is JsonArray && Dimensions.Frame(e) is { } fr && Math.Abs(Vec2.Cross(fr.U, u)) > Math.Sqrt(0.5);
 
     static Vec2 Turn(Vec2 v, double deg)
     {
@@ -204,7 +216,7 @@ public static class ExteriorDimensions
         var probe = f.C - f.Depth - 0.02;
         var hits = new Dictionary<string, List<(double S, Vec2 Dir)>>();
         var cores = new Dictionary<string, string?>();
-        foreach (var poly in d.Cuts.Where(p => Blocks(p.Class) && !f.Walls.Contains(p.Element)))
+        foreach (var poly in d.Cuts.Where(p => Blocks(p.Class) && (!f.Walls.Contains(p.Element) || f.Across.Contains(p.Element))))
         {
             if (!Measures(m, d, poly, measureTo, cores)) continue;
             foreach (var l in poly.Loops)

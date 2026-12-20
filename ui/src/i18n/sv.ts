@@ -10666,6 +10666,7 @@ export const SV: Record<string, string> = {
   "Project information…": "Projektinformation…",
   "The project's documents": "Projektets dokument",
   "No document yet: start one from a template below.": "Inget dokument ännu: starta ett från en mall nedan.",
+  "In other languages": "På andra språk", "The language the template is written in": "Språket mallen är skriven på",
   "New from template": "Nytt från mall",
   "A new document from this template, filled from the project": "Ett nytt dokument från den här mallen, ifyllt från projektet",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "Välj en mall till vänster: dokumentet fylls i från projektet, och det som inte kan fyllas i markeras.",
@@ -19804,6 +19805,7 @@ export const SV: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En pelarfot följer sin anslutning: Fast eller Ledad ändrar här bara dess fjädrar; placera ett knutstöd för att låsa en ledad fot.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ett placerat stöd äger knutens sex frihetsgrader i globala axlar; härledda markfjädrar (Winkler, pålar) finns kvar under det. Vägledande: ingenjörens egna.",
   "Pick an analysis node to place the support on.": "Välj en analysknut att placera stödet på.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Välj en analysknut eller en punkt på en balk att placera stödet på.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ett stöd som skulle dra lyfts från knuten, fritt där: varje kombination löses igen utan det",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En förinställning skriver de sex fjädrarna: Fast rensar ersättningarna, Ledad frigör rotationerna, Rulle Z håller bara UZ",
 

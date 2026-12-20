@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyClickOut, clickOutAction, type PressTarget } from './clickOut';
+import { applyClickOut, blurTakes, clickOutAction, type PressTarget } from './clickOut';
 import { DEFAULT_PREFS, readPrefs, setPrefs } from './prefs';
 import { liveBegin, liveEnd, useLive } from '../viewport/liveInput';
 import { useCad } from '../viewport/cad/session';
@@ -68,5 +68,17 @@ describe('click outside an input box accepts it (forum 155)', () => {
     expect(useCad.getState().command).toBe('LINE');
     expect(useLive.getState().owner).toBe('tool');
     useCad.setState({ command: null });
+  });
+});
+
+describe('a temporary dimension\'s value box on a click outside (forum topic 585)', () => {
+  it('takes what was typed with the preference on, lets it go with it off', () => {
+    expect(blurTakes({ enabled: true, text: '30', shown: '21.5', dropped: false })).toBe(true);
+    expect(blurTakes({ enabled: false, text: '30', shown: '21.5', dropped: false })).toBe(false);
+  });
+  it('takes nothing when the text is what the box showed, empty, or settled by Esc or Enter', () => {
+    expect(blurTakes({ enabled: true, text: '21.5', shown: '21.5', dropped: false })).toBe(false);
+    expect(blurTakes({ enabled: true, text: '  ', shown: '21.5', dropped: false })).toBe(false);
+    expect(blurTakes({ enabled: true, text: '30', shown: '21.5', dropped: true })).toBe(false);
   });
 });

@@ -11,6 +11,7 @@ import { useSession } from '../engine/session';
 import { formatLength, parseLength } from '../engine/unitsStore';
 import { t } from '../i18n';
 import { usePrefs } from '../app/prefs';
+import { blurTakes } from '../app/clickOut';
 import { readableScreenDeg } from './orientation';
 import { useGripDrag } from './gripDrag';
 
@@ -85,7 +86,10 @@ function local(el: Element, x: number, y: number): Vec2 {
 
 /** The dimensions, their ends and values, an input for the one being typed. */
 export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
-  const [editing, setEditing] = useState<{ key: string; text: string } | null>(null);
+  const [editing, setEditing] = useState<{ key: string; text: string; shown?: string } | null>(null);
+  /** Esc or Enter has already settled the box: its blur takes nothing (forum topic 585). */
+  const settled = useRef(false);
+  const clickOut = usePrefs((p) => p.clickOutAccepts);
   // A reference dot being dragged: where it is and the line it would measure to.
   const [dragging, setDragging] = useState<{ key: string; at: Vec2; line: { a: Vec2; b: Vec2 } | null } | null>(null);
   const dragged = useRef(false);
@@ -178,7 +182,7 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
               </g>
             )}
             {!editingThis && (
-              <g {...hit} data-value-hit onClick={live && !d.readOnly ? () => setEditing({ key: d.key, text: value }) : undefined}>
+              <g {...hit} data-value-hit onClick={live && !d.readOnly ? () => { settled.current = false; setEditing({ key: d.key, text: value, shown: value }); } : undefined}>
                 <rect x={mid.x - half} y={mid.y - 8} width={half * 2} height={16} className="temp-dim-hit" transform={`rotate(${angle} ${mid.x} ${mid.y})`} />
                 <text x={mid.x} y={mid.y} className="temp-dim-text" transform={`rotate(${angle} ${mid.x} ${mid.y})`}>{value}</text>
                 {live && <title>{d.valueTitle ?? t('Click to type the distance: the opening moves to match')}</title>}
@@ -195,12 +199,16 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
               <foreignObject x={mid.x - 45} y={mid.y - 12} width={90} height={24} data-overlay-hit style={{ pointerEvents: 'all', overflow: 'visible' }}>
                 <input className="temp-dim-input" data-field="temp-dim" autoFocus value={editing.text}
                   onFocus={(e) => e.currentTarget.select()}
-                  onChange={(e) => setEditing({ key: d.key, text: e.target.value })}
-                  onBlur={() => setEditing(null)}
+                  onChange={(e) => { settled.current = false; setEditing({ key: d.key, text: e.target.value, shown: editing.shown }); }}
+                  onBlur={(e) => {
+                    // A click outside takes the value with "A click outside an input box accepts it" on (forum topic 585), else lets it go.
+                    if (blurTakes({ enabled: clickOut, text: e.currentTarget.value, shown: editing.shown ?? value, dropped: settled.current })) { settled.current = true; void commit(d, e.currentTarget.value).finally(() => setEditing(null)); }
+                    else setEditing(null);
+                  }}
                   onKeyDown={(e) => {
                     e.stopPropagation();
-                    if (e.key === 'Enter') { e.preventDefault(); void commit(d, editing.text); }
-                    else if (e.key === 'Escape') { e.preventDefault(); setEditing(null); }
+                    if (e.key === 'Enter') { e.preventDefault(); settled.current = true; void commit(d, editing.text); }
+                    else if (e.key === 'Escape') { e.preventDefault(); settled.current = true; setEditing(null); }
                   }} />
               </foreignObject>
             )}

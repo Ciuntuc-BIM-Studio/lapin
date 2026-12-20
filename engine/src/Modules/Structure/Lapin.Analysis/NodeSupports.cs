@@ -34,30 +34,57 @@ public static class NodeSupports
         r.Geometry(Class, Geometry);
         r.Service<ITransformFollowers>(new Follow());
 
-        // {node? | at?: [x, y, z], preset?: fixed | pinned | roller | rollerZ | rollerAlongX | rollerAlongY | custom, dofs?: 6 states, springs?: 6 numbers/null,
-        // compressionOnly?: bool, name?}: a support placed on a resolved analysis node; one undo step.
+        // {node? (with nodeAt?: [x, y, z], where the caller read it) | at?: [x, y, z], host?, preset?: fixed | pinned | roller | rollerZ | rollerAlongX | rollerAlongY | custom, dofs?: 6 states, springs?: 6 numbers/null,
+        // compressionOnly?: bool, name?}: a support placed on an analysis node, or on a bar's axis between its nodes (host says which
+        // element when two pass there): the analysis cuts the bar at it, which stays one element. One undo step.
         r.Command("placeSupport", "Place node support", (ctx, a) =>
         {
             if (!a.ContainsKey("node") && !a.ContainsKey("at")) throw new CommandException("Say the analysis node (node) or the anchor (at: [x, y, z]) to place the support on.");
             var am = AnalyticalModel.Build(ctx.Model, ctx.Services, new AnalyticalOptions());
+            var hostArg = (string?)a["host"] is { Length: > 0 } hostGiven ? hostGiven : null;
             ANode? node = null;
             if ((string?)a["node"] is { Length: > 0 } nodeId)
+            {
                 node = am.Nodes.FirstOrDefault(n => n.Id == nodeId) ?? throw new CommandException($"There is no analysis node „{nodeId}”.");
+                // Node ids are ranks by height, y, x: a support cut into a beam renumbers the nodes above it, so the id a caller read earlier
+                // may now name another point. A caller that says where it read the node (nodeAt) gets a refusal rather than that other node.
+                if (Args.TryPoint3(a["nodeAt"]) is { } readAt && (node.At - readAt).Length > Tolerance + 1e-9)
+                    throw new CommandException($"Node {nodeId} is no longer at [{R(readAt.X)}, {R(readAt.Y)}, {R(readAt.Z)}]: the model changed since the nodes were read. Pick the node again.");
+            }
             Vec3 anchor;
+            string? barId = null, barName = null;
             if (node != null) anchor = node.At;
             else
             {
                 anchor = Args.TryPoint3(a["at"]) ?? throw new CommandException("The support's anchor is [x, y, z] (metres).");
-                node = am.Nodes.Where(n => (n.At - anchor).Length <= Tolerance + 1e-9).OrderBy(n => (n.At - anchor).Length).FirstOrDefault()
-                    ?? throw new CommandException("There is no analysis node within 1 cm of there: pick an analysis node.");
+                node = am.Nodes.Where(n => (n.At - anchor).Length <= Tolerance + 1e-9).OrderBy(n => (n.At - anchor).Length).FirstOrDefault();
+                if (node == null)
+                {
+                    // No node there: a bar's axis may pass through it, and the analysis will cut the bar at the support.
+                    var bars = am.BarsAt(anchor, hostArg);
+                    if (bars.Count == 0 && am.EndNodeNear(anchor, hostArg) is { } end)
+                        (node, anchor) = (end, end.At); // beside the axis near its end: the end's node, with no piece shorter than the tolerance
+                    else if (bars.Count == 0)
+                        throw new CommandException(hostArg != null ? "The host element has no bar passing within 1 cm of there, between its nodes: pick a point on its axis or an analysis node."
+                            : "There is no analysis node and no bar's axis within 1 cm of there: pick an analysis node or a point on a beam.");
+                    else if (bars.Count > 1) throw new CommandException($"More than one bar passes through there ({string.Join(", ", bars.Select(b => b.Name).Distinct().Take(4))}): say which with host.");
+                    else (barId, barName, anchor) = bars[0];
+                }
+            }
+            // The host asked for stays the host when the node is one several elements share, if it has a bar or a shell on that node.
+            if (node != null && hostArg != null)
+            {
+                if (!am.Frames.Any(f => f.Source.SourceId == hostArg && (f.I == node || f.J == node)) && !am.Shells.Any(s => s.Source.SourceId == hostArg && s.Nodes.Contains(node)))
+                    throw new CommandException($"The host „{ctx.Model.Get(hostArg)?.Name ?? hostArg}” has no bar or shell at node {node.Id}: pick a node it reaches or leave the host out.");
+                barId = hostArg;
             }
             var existing = PlacedSupport.All(ctx.Model).ToList();
-            if (existing.Any(p => (p.At - anchor).Length <= Tolerance + 1e-9) || am.PlacedSupports.Any(p => p.Node == node))
-                throw new CommandException($"There is already a support at node {node.Id}.");
+            if (existing.Any(p => (p.At - anchor).Length <= Tolerance + 1e-9) || (node != null && am.PlacedSupports.Any(p => p.Node == node)))
+                throw new CommandException(node != null ? $"There is already a support at node {node.Id}." : $"There is already a support at that point of „{barName}”.");
             if (a.ContainsKey("preset") && a.ContainsKey("dofs")) throw new CommandException("Say a preset or its six degrees of freedom, not both.");
             var preset = a.ContainsKey("dofs") ? null : (string?)a["preset"] ?? "pinned";
             var spec = ParseSpec(a, preset, null);
-            var host = HostOf(am, node);
+            var host = barId ?? HostOf(am, node!);
             var name = (string?)a["name"] is { Length: > 0 } given ? given.Trim() : NextName(ctx.Model);
             var attrs = new JsonObject
             {
@@ -67,6 +94,13 @@ public static class NodeSupports
             WriteSpec(attrs, spec);
             var e = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(e);
+            // A point between nodes is checked against the analysis that will cut the bar there, so a support never lands detached.
+            if (node == null)
+            {
+                var cut = AnalyticalModel.Build(ctx.Model, ctx.Services, new AnalyticalOptions());
+                node = cut.PlacedSupports.FirstOrDefault(p => p.Id == e.Id) is { Node: { } n, Conflict: false } ? n
+                    : throw new CommandException($"The bar „{barName}” cannot be cut at that point (its axis there is not one the analysis keeps): pick an analysis node.");
+            }
             return new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["node"] = node.Id };
         });
 
@@ -95,8 +129,9 @@ public static class NodeSupports
             return new JsonObject { ["id"] = e.Id, ["kind"] = spec.Kind };
         });
 
-        // The placed supports with what they resolved to, the derived supports (with their source) and all analysis nodes for picking.
-        r.Query("supports", (q, _) => SupportsJson(q));
+        // {bars?: bool}: the placed supports with what they resolved to, the derived supports (with their source) and all analysis nodes
+        // for picking; with bars, also each bar's axis, where a support may stand between nodes.
+        r.Query("supports", (q, a) => SupportsJson(q, a["bars"] is JsonValue bv && bv.TryGetValue<bool>(out var withBars) && withBars));
     }
 
     /// <summary>
@@ -191,15 +226,19 @@ public static class NodeSupports
         if (spec.CompressionOnly) attrs["compressionOnly"] = true; else attrs.Remove("compressionOnly");
     }
 
-    static JsonObject SupportsJson(IQueryContext q)
+    static JsonObject SupportsJson(IQueryContext q, bool withBars)
     {
         var am = AnalyticalModel.Build(q.Model, q.Services, new AnalyticalOptions());
         var placed = new JsonArray();
+        // A beam's nodes belong to the level it carries (a beam under the first floor's slab has first-floor nodes), but it is drawn in
+        // the plan of its own storey: a support along its span, between its ends, shows where the beam is, as the tool's axis snap does.
+        var axisStorey = am.Axes().GroupBy(a => a.SourceId).ToDictionary(g => g.Key, g => g.First().StoreyId);
+        string? StoreyOf(PlacedSupport p) => p.HostId != null && axisStorey.TryGetValue(p.HostId, out var own) && own != null && am.BarsAt(p.At, p.HostId).Count > 0 ? own : p.Node?.StoreyId;
         foreach (var p in am.PlacedSupports.OrderBy(x => x.Name, StringComparer.Ordinal))
             placed.Add((JsonNode)new JsonObject
             {
                 ["id"] = p.Id, ["name"] = p.Name, ["at"] = V3(p.At), ["hostId"] = p.HostId, ["hostName"] = p.HostId != null ? q.Model.Get(p.HostId)?.Name : null,
-                ["node"] = p.Node?.Id, ["nodeAt"] = p.Node != null ? V3(p.Node.At) : null, ["storeyId"] = p.Node?.StoreyId, ["detached"] = p.Detached, ["conflict"] = p.Conflict, ["overrides"] = p.Overrides,
+                ["node"] = p.Node?.Id, ["nodeAt"] = p.Node != null ? V3(p.Node.At) : null, ["storeyId"] = StoreyOf(p), ["detached"] = p.Detached, ["conflict"] = p.Conflict, ["overrides"] = p.Overrides,
                 ["kind"] = p.Spec.Kind, ["held"] = p.Spec.Held, ["dofs"] = new JsonArray(p.Spec.States.Select(s => (JsonNode)s).ToArray()),
                 ["springs"] = new JsonArray(p.Spec.Springs.Select(x => (JsonNode?)(x is { } v ? JsonValue.Create(v) : null)).ToArray()),
                 ["compressionOnly"] = p.Spec.CompressionOnly,
@@ -214,7 +253,15 @@ public static class NodeSupports
         var nodes = new JsonArray();
         foreach (var n in am.Nodes)
             nodes.Add((JsonNode)new JsonObject { ["node"] = n.Id, ["at"] = V3(n.At), ["storeyId"] = n.StoreyId, ["placed"] = n.Placed?.Id });
-        return new JsonObject { ["supports"] = placed, ["derived"] = derived, ["nodes"] = nodes };
+        var result = new JsonObject { ["supports"] = placed, ["derived"] = derived, ["nodes"] = nodes };
+        if (withBars)
+        {
+            var bars = new JsonArray();
+            foreach (var (id, name, storey, axis) in am.Axes())
+                bars.Add((JsonNode)new JsonObject { ["id"] = id, ["name"] = name, ["storeyId"] = storey, ["points"] = new JsonArray(axis.Select(p => (JsonNode)V3(p)).ToArray()) });
+            result["bars"] = bars;
+        }
+        return result;
     }
 
     /// <summary>The placed support's geometry: its anchor snapped; the glyphs themselves are drawn by the interface's overlays (visible or hidden as the Supports toggle says).</summary>

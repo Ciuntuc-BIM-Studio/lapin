@@ -10666,6 +10666,7 @@ export const TH: Record<string, string> = {
   "Project information…": "ข้อมูลโครงการ…",
   "The project's documents": "เอกสารของโครงการ",
   "No document yet: start one from a template below.": "ยังไม่มีเอกสาร: เริ่มจากแม่แบบด้านล่าง.",
+  "In other languages": "ในภาษาอื่น", "The language the template is written in": "ภาษาที่ใช้เขียนแม่แบบ",
   "New from template": "ใหม่จากแม่แบบ",
   "A new document from this template, filled from the project": "เอกสารใหม่จากแม่แบบนี้ กรอกจากโครงการ",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "เลือกแม่แบบทางซ้าย: เอกสารจะถูกกรอกจากโครงการ และส่วนที่กรอกไม่ได้จะมีเครื่องหมาย.",
@@ -19804,6 +19805,7 @@ export const TH: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ฐานเสาเป็นไปตามการเชื่อมต่อ: ยึดแน่นหรือบานพับที่นี่เปลี่ยนเพียงสปริง; วางที่รองรับโหนดเพื่อยึดฐานบานพับ.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ที่รองรับที่วางไว้เป็นเจ้าขององศาอิสระทั้งหกของโหนดในแกนโลก; สปริงพื้นดินที่ได้มา (Winkler, เสาเข็ม) ยังคงอยู่ใต้มัน ใช้เป็นแนวทาง: ค่าของวิศวกร.",
   "Pick an analysis node to place the support on.": "เลือกโหนดวิเคราะห์เพื่อวางที่รองรับ.",
+  "Pick an analysis node or a point on a beam to place the support on.": "เลือกโหนดวิเคราะห์หรือจุดบนคานเพื่อวางที่รองรับ.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "ที่รองรับที่จะดึงจะยกออกจากโหนด อิสระตรงนั้น: แต่ละชุดค่าผสมถูกแก้ใหม่โดยไม่มีมัน",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ค่าที่ตั้งไว้เขียนสปริงทั้งหก: ยึดแน่นล้างการแทนที่ บานพับปล่อยการหมุน ลูกกลิ้ง Z ยึดเพียง UZ",
 
