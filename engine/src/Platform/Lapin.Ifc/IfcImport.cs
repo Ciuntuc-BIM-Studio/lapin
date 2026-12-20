@@ -228,7 +228,9 @@ public static partial class IfcImport
         static readonly Dictionary<string, string> ProperNames = BuildNames();
 
         public IfcImportResult Result() => new(elements, updated, references, storeys,
-            resistancesLeft > 0 ? [.. notes, $"{resistancesLeft} layer(s) declared a thermal resistance above {LayerSets.MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W: left out, their R comes from thickness ÷ λ."] : notes, recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity, SkippedWhy: recognition?.SkippedWhy);
+            [.. notes,
+                .. resistancesLeft > 0 ? [$"{resistancesLeft} layer(s) declared a thermal resistance above {LayerSets.MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W: left out, their R comes from thickness ÷ λ."] : Array.Empty<string>(),
+                .. sdsLeft > 0 ? [$"{sdsLeft} layer(s) declared an sd above {LayerSets.MaxDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} m: left out, their sd comes from μ × thickness."] : Array.Empty<string>()], recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity, SkippedWhy: recognition?.SkippedWhy);
 
         public void Apply(IEdit edit)
         {
@@ -1010,6 +1012,30 @@ public static partial class IfcImport
         /// <summary>The layers whose declared R was above the limit, left out (<see cref="LayerResistance"/>).</summary>
         int resistancesLeft;
 
+        /// <summary>
+        /// A layer's declared sd (m, issue #262), from its Lapin_LayerThermal.EquivalentAirLayerThickness: read in SI (by the property's own
+        /// unit, else the project's LENGTHUNIT); null without one. One above <see cref="Lapin.Platform.LayerSets.MaxDeclaredSd"/> is left out,
+        /// never clamped (the layer keeps μ·d and the type stays saveable), and counted for the import's note.
+        /// </summary>
+        double? LayerSd(int layer)
+        {
+            foreach (var props in Rels.PropertiesOf[layer])
+            {
+                if (Str(props[0]) != IfcExport.LayerThermalSetName) continue;
+                foreach (var p in Items(props[2]))
+                    if (p.Type == "IFCPROPERTYSINGLEVALUE" && Str(p[0]) == "EquivalentAirLayerThickness" && p[2] is StepTyped t && Num(t.Value) * model.UnitOf(p[3], "LENGTHUNIT") is var v && v > 0 && double.IsFinite(v))
+                    {
+                        if (LayerSets.DeclaredSdOk(v)) return Math.Round(v, 9);
+                        sdsLeft++;
+                        return null;
+                    }
+            }
+            return null;
+        }
+
+        /// <summary>The layers whose declared sd was above the limit, left out (<see cref="LayerSd"/>).</summary>
+        int sdsLeft;
+
         /// <summary>A layer set as the model's entity, its id derived from its owner's (a type) so a second import finds it.</summary>
         string LayerSet(IEdit edit, int fileSet, string ownerId)
         {
@@ -1023,7 +1049,7 @@ public static partial class IfcImport
                 // Its Category when it is one of the materials' (Finish, Insulation…; the forum's topic #30); Core (LoadBearing) marks the core.
                 Category: Str(l[5]) is { } cat ? Lapin.Platform.Materials.Categories.FirstOrDefault(c => string.Equals(c, cat, StringComparison.OrdinalIgnoreCase)) : null,
                 ExtendDown: LayerJoin(l.Id, "ExtendToFloorBelow"), ExtendUp: LayerJoin(l.Id, "ExtendToFloorAbove"),
-                ThermalResistance: LayerResistance(l.Id))).ToList();
+                ThermalResistance: LayerResistance(l.Id), DeclaredSd: LayerSd(l.Id))).ToList();
             id = Step.Guid(ownerId, "layerset");
             Put(edit, id, IfcClass.MaterialLayerSet, Str(set[1]) ?? "Layers", Layers.Write(layers), null, counts: false);
             return layerSets[fileSet] = id;
