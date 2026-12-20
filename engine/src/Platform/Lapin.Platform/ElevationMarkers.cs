@@ -73,6 +73,34 @@ public static class ElevationMarkers
         return Placed(view, now + Vec2.Dot(by, d), along + Vec2.Dot(by, right));
     }
 
+    /// <summary>
+    /// An elevation given another look (<paramref name="after"/>, from <paramref name="before"/>): a marker on a line of its own (its place
+    /// and reach both set) turns about that line's middle, keeping where it stands, how far it reaches and its symbol along it; one only partly placed stands in
+    /// front of the model again (its place along the old look means nothing along the new one), seeing the whole building.
+    /// </summary>
+    public static Entity Turned(Entity before, Entity after)
+    {
+        var (d0, r0) = Axes(before);
+        var (d1, r1) = Axes(after);
+        if ((d1 - d0).Length < 1e-9) return after;
+        var attrs = after.CloneAttrs();
+        var (along, depth, _) = Placed(before);
+        var extent = Extent(before);
+        foreach (var k in new[] { ShiftKey, DepthKey, AlongKey, MinKey, MaxKey }) attrs.Remove(k);
+        if (depth is { } dp && extent is var (lo, hi))
+        {
+            var mid = r0 * ((lo + hi) / 2) + d0 * dp;
+            var half = (hi - lo) / 2;
+            var c = Vec2.Dot(mid, r1);
+            attrs[MinKey] = Math.Round(c - half, 6);
+            attrs[MaxKey] = Math.Round(c + half, 6);
+            attrs[DepthKey] = Math.Round(Vec2.Dot(mid, d1), 6);
+            // The symbol keeps its place along the line.
+            if (Math.Abs(along) > 1e-9) attrs[AlongKey] = Math.Round(along, 6);
+        }
+        return after.With(attrs: attrs);
+    }
+
     /// <summary>The plan direction an elevation looks along, and its right (looking along it).</summary>
     static (Vec2 Look, Vec2 Right) Axes(Entity view)
     {

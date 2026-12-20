@@ -443,6 +443,8 @@ public static class Thermal
             {
                 ["conditions"] = cond.ToJson(), ["defaults"] = Condensation.Default.ToJson(), ["own"] = condOwn,
             } : null,
+            // The project's monthly climate for the monthly method (EN ISO 13788 § 6): the user's own, null without one.
+            ["climate"] = Condensation.ProjectClimate(q.Model)?.DeepClone(),
             ["cases"] = new JsonArray([.. Cases.Select(c =>
             {
                 var (rsi, rse, own) = Resistances(q.Model, c.Id);
@@ -450,8 +452,9 @@ public static class Thermal
             })]),
         });
 
-        // {cases?: {id: {rsi, rse} | null}, indicative?, condensation?: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null}: the project's surface
-        // resistances (null: back to Lapin's), whether indicative λ fill in, and the condensation check's design condition (its fields merged; null: Lapin's).
+        // {cases?: {id: {rsi, rse} | null}, indicative?, condensation?: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null, climate?: {name?, months?} | null}:
+        // the project's surface resistances (null: back to Lapin's), whether indicative λ fill in, the condensation check's design condition (its
+        // fields merged; null: Lapin's), and the monthly climate for the monthly method (null: none). One undo step.
         r.Command("thermal.setSettings", "Thermal settings", (ctx, a) =>
         {
             var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
@@ -481,6 +484,20 @@ public static class Thermal
                 if (merged.Count > 0) s[Condensation.Key] = merged.DeepClone();
             }
             else if (a.ContainsKey("condensation")) s.Remove(Condensation.Key);
+            // The monthly climate: {name?, months?: 12 × {thetaE, rhE, thetaI?, rhI?, days?}} from January, the user's own (null: none).
+            // Months left out keep the ones kept (a new name only); a name left out keeps the one kept.
+            if (a["climate"] is JsonObject climate)
+            {
+                var kept = s[Condensation.ClimateKey] as JsonObject;
+                var months = climate.ContainsKey("months") ? Condensation.ValidateMonths(climate["months"])
+                    : kept?["months"] is JsonArray old ? (JsonArray)old.DeepClone() : throw new CommandException("A monthly climate needs its 12 months from January.");
+                var name = climate.ContainsKey("name") ? ((string?)climate["name"])?.Trim() : (string?)kept?["name"];
+                var o = new JsonObject();
+                if (name is { Length: > 0 }) o["name"] = name;
+                o["months"] = months;
+                s[Condensation.ClimateKey] = o;
+            }
+            else if (a.ContainsKey(Condensation.ClimateKey)) s.Remove(Condensation.ClimateKey);
             if (a["indicative"] is JsonValue iv)
             {
                 if (!iv.TryGetValue<bool>(out var b)) throw new CommandException("Indicative is yes or no.");
