@@ -998,11 +998,15 @@
       "perSide": 4,
       "secondOrder": true,
       "imperfections": true,
+      "planeMode": false,
+      "neglectShear": false,
       "default": {
         "shells": "both",
         "meshSize": 0.5,
         "secondOrder": false,
-        "imperfections": false
+        "imperfections": false,
+        "planeMode": false,
+        "neglectShear": false
       }
     },
     "profile": 52164,

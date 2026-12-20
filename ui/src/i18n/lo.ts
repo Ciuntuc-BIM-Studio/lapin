@@ -25,9 +25,9 @@ export const LO: Record<string, string> = {
   "Select the solids whose operations to apply.": "ເລືອກຮູບທຶບທີ່ຈະນຳໃຊ້ຄຳສັ່ງດຳເນີນການ.",
 
   "Plane (2D)": "ລະນາບ (2D)",
-  "Neglect shear deformation": "ລະເລີຍການບິດເບືອນຈາກແຮງເຊືອນ",
+  "Neglect shear deformation": "ລະເລີຍການບິດເບືອນຈາກແຮງເຄືອນ",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "ລະນາບ (2D): ແຕ່ລະຈຸດຕໍ່ຮັກສາອົງສະລະນອກລະນາບຕັ້ງ x–z ເພື່ອໃຫ້ຄານດຽວທີ່ຢູ່ເທິງໝຸດແລະລໍ້ຄຳນວນໄດ້; ແທ່ງຮັບແຕ່ແຮງໃນລະນາບ",
-  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ລະເລີຍການບິດເບືອນຈາກແຮງເຊືອນ: ແຕ່ລະແທ່ງເປັນ Euler–Bernoulli ບໍ່ມີພື້ນທີ່ເຊືອນ (ຄ່າເລີ່ມຕົ້ນຍັງຄົງແຮງເຊືອນແບບ Timoshenko)",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ລະເລີຍການບິດເບືອນຈາກແຮງເຄືອນ: ແຕ່ລະແທ່ງເປັນ Euler–Bernoulli ບໍ່ມີພື້ນທີ່ເຄືອນ (ຄ່າເລີ່ມຕົ້ນຍັງຄົງແຮງເຄືອນແບບ Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ຂະໜາດຕົວອັກສອນ",
   "Letter offset": "ໄລຍະເລື່ອນຂອງຕົວອັກສອນ",

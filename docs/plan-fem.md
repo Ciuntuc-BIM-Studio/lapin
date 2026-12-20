@@ -467,7 +467,7 @@ Amândouă converg spre teorie, DKMQ de deasupra (mai moale), MITC4 de dedesubt 
 
 ### 10.13 S2b: ce s-a hotărât la implementare (12.11.2026, decizia 514)
 
-- **Opțiunile** pe IfcProject (`analysisOptions: {shells, meshSize}`), scrise de `analysis.setOptions {shells?: both|slabs|walls|none, meshSize?}` (un pas de undo; null înapoi la implicit), citite cu `analysis.options`; în dialogul de rezultate (Shells, Mesh). Plasa implicită 0,5 m, pe fiecare bucată cel mult lățimea ei cea mai mică / 4 (§10.12; nu mai puțin de 5 cm); o latură comună a două bucăți se taie la cea mai mică dintre ele (`MeshPiece.Size`).
+- **Opțiunile** pe IfcProject (`analysisOptions: {shells, meshSize, planeMode, neglectShear}`), scrise de `analysis.setOptions {shells?: both|slabs|walls|none, meshSize?, planeMode?: bool, neglectShear?: bool}` (un pas de undo; null înapoi la implicit), citite cu `analysis.options`; în dialogul de rezultate (Shells, Mesh). `planeMode` (Plane (2D), LAPI-129) ține uy, rx și rz în fiecare nod, ca `FrameProblem.PlaneMode` (nu în `Held`, care rămâne numai reazemele) și refuză barele ale căror capete diferă în y; `neglectShear` pune ariile de forfecare la zero (Euler–Bernoulli). Amândouă implicit oprite. Plasa implicită 0,5 m, pe fiecare bucată cel mult lățimea ei cea mai mică / 4 (§10.12; nu mai puțin de 5 cm); o latură comună a două bucăți se taie la cea mai mică dintre ele (`MeshPiece.Size`).
 - **Ce devine placă**: plăcile și pereții de **beton** cu E (`StructuralMaterials`, Kind „concrete”). O placă de alt material (lemn) rămâne la regula de 45°, un perete de zidărie sau de alt material reazem liniar (§10.12.3); spus în note. O bucată fără arie, neplană sau neconvexă e lăsată afară cu o notă; dacă mesherul eșuează, totul se face ca la S1, spus.
 - **Normalele**: placa în sus, peretele la dreapta direcției lui (x de-a lungul peretelui, y în sus). Suprafața (`ShellElement.Group`) e elementul (GlobalId) la plăci, elementul și segmentul liniei lui la pereți.
 - **Reazemele**: nodurile plasei de pe un perete care e reazem liniar sunt ținute ca nodurile lui; talpa unui perete-placă ia condiția fundației pe toată lungimea; fără nimic dedesubt (nici fundație, nici placă, nici bară) e reazem liniar (translațiile), spus.
@@ -942,7 +942,7 @@ fără termenul de torsiune (N·Ip/A): modelul nu are rigiditatea de deplanare, 
 
 ### 14.5 Interogările și comenzile
 
-- `analysis.setOptions {secondOrder?: bool}` (pe lângă `shells`, `meshSize`; `null` înapoi la implicit; un pas de undo; permisă invitaților, ca înainte).
+- `analysis.setOptions {secondOrder?: bool, planeMode?: bool, neglectShear?: bool}` (pe lângă `shells`, `meshSize`; `null` înapoi la implicit; un pas de undo; permisă invitaților, ca înainte).
 - `analysis.setSupport {ids, springs?, winkler?, compressionOnly?}`, `analysis.setOnly {ids, only}`: un pas de undo fiecare; permise invitaților, ca `analysis.setReleases`.
 - `analysis.run` primește `nonlinear: {secondOrder, combinations: [{key, name, ok, iterations, converged, amplification, slack: [{id, sourceId, name}], lifted: [{node, at, name}], message?}]}` când bucla rulează, și în `supports` resorturile puse (`springs`: câte noduri, `winkler`: câte, `compressionOnly`).
 - `analysis.buckling {combination?, modes?}` → `{ok, combinations: [{key, name, alpha: [..], class: "first-order" | "amplify" | "second-order" | "unstable" | "none", amplifier, compressed}], lowest: {key, alpha}, notes}`; fără `combination`, toate cele SLU statice.

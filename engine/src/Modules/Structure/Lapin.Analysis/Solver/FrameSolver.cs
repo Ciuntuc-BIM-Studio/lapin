@@ -37,6 +37,13 @@ public sealed class FrameProblem
     public List<Link> Links { get; } = [];
     /// <summary>The nodes whose support works in compression only (§14.4): held or on springs while it pushes, lifted (free) when it would pull.</summary>
     public HashSet<int> Uplift { get; } = [];
+    /// <summary>
+    /// Plane (2D), LAPI-129: every node holds uy, rx and rz (the out-of-plane freedoms of the vertical x–z plane). Kept apart from
+    /// <see cref="Held"/>, which is the supports alone: the design checks and the reactions read the supports there.
+    /// </summary>
+    public bool PlaneMode { get; set; }
+    /// <summary>Whether a node's degree of freedom is held: by its support, or by <see cref="PlaneMode"/>.</summary>
+    public bool IsHeld(int node, int dof) => (Held[node] is { } h && h[dof]) || (PlaneMode && dof is 1 or 3 or 5);
 
     FrameLayouts? _layouts;
     /// <summary>

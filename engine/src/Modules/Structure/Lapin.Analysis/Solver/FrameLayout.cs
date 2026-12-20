@@ -90,7 +90,7 @@ public sealed class FrameLayout
         for (var n = 0; n < nn; n++)
         {
             if (!used[n]) { for (var d = 0; d < 6; d++) held[n * 6 + d] = true; continue; }
-            if (p.Held[n] is { } h) for (var d = 0; d < 6; d++) held[n * 6 + d] = h[d];
+            for (var d = 0; d < 6; d++) held[n * 6 + d] = p.IsHeld(n, d);
         }
         Held = held;
         var order = Rcm.Order(nn, adjacent.Select(a => (IReadOnlyList<int>)a.Distinct().ToList()).ToArray());
@@ -165,8 +165,7 @@ public sealed class FrameLayout
         for (var n = 0; n < Nodes; n++)
         {
             if (!Used[n]) continue;
-            var h = p.Held[n];
-            for (var d = 0; d < 6; d++) if ((h != null && h[d]) != Held[n * 6 + d]) return false;
+            for (var d = 0; d < 6; d++) if (p.IsHeld(n, d) != Held[n * 6 + d]) return false;
         }
         return true;
     }

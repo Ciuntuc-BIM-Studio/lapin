@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Analysis.Solver;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
@@ -68,6 +69,8 @@ public class EducationalPlaneShearTests
         PinAndRoller(f);
         var run = Run(f);
         Assert.False((bool)run["ok"]!, run.ToJsonString());
+        // The mechanism is named: a refusal for any other reason would not say where.
+        Assert.NotNull(run["mechanism"]);
     }
 
     [Fact]
@@ -124,6 +127,13 @@ public class EducationalPlaneShearTests
         var set = f.Session.Query("analysis.options", [])!.AsObject();
         Assert.True((bool)set["planeMode"]!);
         Assert.True((bool)set["neglectShear"]!);
+        // One undo step takes both back, and the redo puts them again.
+        f.Session.Undo();
+        var undone = f.Session.Query("analysis.options", [])!.AsObject();
+        Assert.False((bool)undone["planeMode"]!);
+        Assert.False((bool)undone["neglectShear"]!);
+        f.Session.Redo();
+        Assert.True((bool)f.Session.Query("analysis.options", [])!.AsObject()["planeMode"]!);
 
         f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = null, ["neglectShear"] = null });
         var cleared = f.Session.Query("analysis.options", [])!.AsObject();
@@ -131,5 +141,56 @@ public class EducationalPlaneShearTests
         Assert.False((bool)cleared["neglectShear"]!);
 
         Assert.Throws<CommandException>(() => f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = "yes" }));
+    }
+
+    /// <summary>A bar along y is outside the x–z plane: plane mode refuses it by name, rather than analysing it as fixed at both ends.</summary>
+    [Fact]
+    public void Plane_mode_refuses_a_bar_whose_ends_differ_in_y()
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B30x50",
+            ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 },
+            ["material"] = C30,
+        })!["id"]!;
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 0, ["y2"] = L, ["typeId"] = beamType });
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        var run = Run(f);
+        Assert.False((bool)run["ok"]!, run.ToJsonString());
+        var refused = run["refused"]!.AsArray().Select(r => r!.AsObject()).Single();
+        Assert.Contains("x–z plane", (string?)refused["reason"]);
+    }
+
+    /// <summary>
+    /// The design checks read a support from the supports alone: a cantilever column (fixed foot, free head) keeps its k = 2.0 with
+    /// plane mode on, so its buckling lengths are 2h about both axes as without it (DesignRunTests' IPE 300 column).
+    /// </summary>
+    [Fact]
+    public void Plane_mode_keeps_a_cantilever_columns_end_factors_in_the_design_checks()
+    {
+        var f = LoadCaseTests.F();
+        var type = (string)f.Run("structure.createColumnType", new JsonObject { ["section"] = "IPE 300", ["material"] = "S355" })!["id"]!;
+        var col = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0, ["typeId"] = type })!["id"]!;
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0 });
+        f.Run("analysis.defaultCases", []);
+        var frame = Assert.Single(AnalysisRun.Of(f.Session.Reader).Problem.Model.Frames);
+        var h = frame.J.At.Z - frame.I.At.Z;
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0, 0), ["z"] = h, ["value"] = 50, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0, 0), ["z"] = h, ["value"] = 5, ["direction"] = "+x", ["caseId"] = LoadCaseTests.IdOf(f, "W") });
+        double Lcr(string axis)
+        {
+            var member = f.Session.Query("analysis.check", new JsonObject { ["id"] = col })!.AsObject()["members"]!.AsArray()[0]!.AsObject();
+            var buckling = member["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "steel.buckling");
+            return (double)buckling["values"]!.AsArray().Single(v => (string?)v!["name"] == axis)!["value"]!;
+        }
+        Assert.Equal(2 * h, Lcr("Lcr,y"), 3);
+        Assert.Equal(2 * h, Lcr("Lcr,z"), 3);
+        f.Run("analysis.setOptions", new JsonObject { ["planeMode"] = true });
+        Assert.True((bool)Run(f)["ok"]!);
+        Assert.Equal(2 * h, Lcr("Lcr,y"), 3);
+        Assert.Equal(2 * h, Lcr("Lcr,z"), 3);
     }
 }

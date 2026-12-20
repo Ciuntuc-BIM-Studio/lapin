@@ -146,7 +146,7 @@ public sealed partial class StructuralProblem
         // What the analytical model says of the walls it took or left (§11.10: those that say nothing of their load).
         var notes = new List<string>(am.Notes);
         var settings = AnalysisSettings.Of(m);
-        var p = new FrameProblem();
+        var p = new FrameProblem { PlaneMode = settings.PlaneMode };
         var nodeIndex = new Dictionary<ANode, int>();
         var materials = new Dictionary<string, StructuralMaterial?>();
         StructuralMaterial? MaterialOf(string? id)
@@ -196,6 +196,12 @@ public sealed partial class StructuralProblem
             {
                 p.Links.Add(new Link([nodeIndex[f.I], nodeIndex[f.J]], RigidLink(f.OffI, f.OffJ, e.Value / 1000, g / 1000, props), $"{LinkPrefix}{f.Id}"));
                 linked++;
+                continue;
+            }
+            // Plane (2D) holds uy, rx and rz: a bar whose ends differ in y is outside the x–z plane and would be analysed wrongly.
+            if (settings.PlaneMode && Math.Abs(pj.Y - pi.Y) > ZeroLength)
+            {
+                refused.Add(new(f, "plane (2D) takes bars in the vertical x–z plane only, so its two ends must be at the same y"));
                 continue;
             }
             var u = (pj - pi).Normalized();
@@ -262,10 +268,6 @@ public sealed partial class StructuralProblem
         sp.SplitBars();
         sp.SupportSprings(m);
         sp.Sheet(m);
-        // Plane (2D), LAPI-129: every node holds uy, rx and rz (the out-of-plane freedoms of the vertical x–z plane). Last, since the
-        // placed supports and the sheeting write their own held freedoms over a node's.
-        if (settings.PlaneMode)
-            for (var n = 0; n < sp.Problem.Nodes.Count; n++) { sp.Problem.Held[n] ??= new bool[6]; sp.Problem.Held[n]![1] = sp.Problem.Held[n]![3] = sp.Problem.Held[n]![5] = true; }
         return sp;
     }
 
