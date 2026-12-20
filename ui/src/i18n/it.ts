@@ -27,6 +27,9 @@ export const IT: Record<string, string> = {
   "Plane (2D)": "Piano (2D)",
   "Neglect shear deformation": "Trascurare la deformazione a taglio",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Piano (2D): ogni nodo blocca i gradi di libertà fuori dal piano verticale x–z, così una trave singola su cerniera e carrello si risolve; le aste portano solo carichi nel piano",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Analisi piana (2D): ogni nodo blocca uy, rx e rz, quindi le aste lavorano solo nel piano verticale x–z; i carichi fuori piano non sono portati.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Analisi piana (2D): ogni nodo blocca uy, rx e rz, quindi le aste lavorano solo nel piano verticale x–z; i carichi fuori piano non sono portati. Le solette e i muri analizzati come gusci perdono così la loro azione fuori piano.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Il piano (2D) accetta solo aste nel piano verticale x–z, quindi le due estremità devono avere la stessa y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformazione a taglio trascurata: ogni asta è di Euler–Bernoulli, senza aree di taglio (il predefinito mantiene il taglio di Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Dimensione della lettera",

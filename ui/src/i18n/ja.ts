@@ -35,7 +35,10 @@ export const JA: Record<string, string> = {
 
   "Plane (2D)": "平面（2D）",
   "Neglect shear deformation": "せん断変形を無視",
-  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：各節点は鉛直な x–z 面の外の自由度を保持するため、ピン・ローラーの単独梁が解けます。部材は面内荷重のみを負担します",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：各節点は鉛直な x–z 面の外の自由度を拘束するため、ピン・ローラーの単独梁が解けます。部材は面内荷重のみを負担します",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "平面（2D）解析：各節点が uy、rx、rz を拘束するため、部材は鉛直な x–z 面内でのみ働き、面外荷重は伝えられません。",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "平面（2D）解析：各節点が uy、rx、rz を拘束するため、部材は鉛直な x–z 面内でのみ働き、面外荷重は伝えられません。シェルとして解析したスラブと壁は、これにより面外の作用を失います。",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "平面（2D）は鉛直な x–z 面内の部材のみを扱うため、両端の y が同じでなければなりません",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "せん断変形を無視：各部材はせん断面積なしのオイラー・ベルヌーイ梁です（既定はティモシェンコのせん断を保持）",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "文字のサイズ",

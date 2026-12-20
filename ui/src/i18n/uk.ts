@@ -27,6 +27,9 @@ export const UK: Record<string, string> = {
   "Plane (2D)": "Площинна (2D)",
   "Neglect shear deformation": "Знехтувати деформацією зсуву",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Площинна (2D): кожен вузол утримує ступені свободи поза вертикальною площиною x–z, тож окрема балка на шарнірі та каретці розв'язується; стержні сприймають лише навантаження в площині",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Плоский аналіз (2D): кожен вузол утримує uy, rx і rz, тож стержні працюють лише у вертикальній площині x–z; навантаження поза площиною не передаються.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Плоский аналіз (2D): кожен вузол утримує uy, rx і rz, тож стержні працюють лише у вертикальній площині x–z; навантаження поза площиною не передаються. Плити та стіни, розраховані як оболонки, втрачають через це дію поза площиною.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Площина (2D) приймає лише стержні у вертикальній площині x–z, тож їхні два кінці мають мати однакову координату y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Деформацію зсуву знехтувано: кожен стрижень — Ейлера–Бернуллі, без площ зсуву (типово зберігається зсув Тимошенка)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Розмір літери",

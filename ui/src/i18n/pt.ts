@@ -27,6 +27,9 @@ export const PT: Record<string, string> = {
   "Plane (2D)": "Plano (2D)",
   "Neglect shear deformation": "Desprezar a deformação por cisalhamento",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plano (2D): cada nó retém os graus de liberdade fora do plano vertical x–z, para que uma viga isolada num apoio fixo e num apoio móvel se resolva; as barras recebem apenas cargas do plano",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Análise plana (2D): cada nó retém uy, rx e rz, então as barras trabalham apenas no plano vertical x–z; cargas fora do plano não são transmitidas.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Análise plana (2D): cada nó retém uy, rx e rz, então as barras trabalham apenas no plano vertical x–z; cargas fora do plano não são transmitidas. As lajes e paredes analisadas como cascas perdem com isso a ação fora do plano.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "O plano (2D) aceita apenas barras no plano vertical x–z, então suas duas extremidades devem ter o mesmo y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformação por cisalhamento desprezada: cada barra é de Euler–Bernoulli, sem áreas de cisalhamento (por omissão mantém-se o cisalhamento de Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Tamanho da letra",

@@ -25,6 +25,9 @@ export const TH: Record<string, string> = {
   "Plane (2D)": "ระนาบ (2D)",
   "Neglect shear deformation": "ละเลยการเสียรูปจากแรงเฉือน",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "ระนาบ (2D): ทุกโหนดยึดองศาอิสระนอกระนาบแนวดิ่ง x–z ทำให้คานเดี่ยวบนจุดหมุนและลูกกลิ้งแก้ได้ แท่งรับเฉพาะแรงในระนาบ",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "การวิเคราะห์ระนาบ (2D): ทุกโหนดยึด uy, rx และ rz ทำให้แท่งทำงานเฉพาะในระนาบแนวดิ่ง x–z; แรงนอกระนาบไม่ถูกส่งผ่าน.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "การวิเคราะห์ระนาบ (2D): ทุกโหนดยึด uy, rx และ rz ทำให้แท่งทำงานเฉพาะในระนาบแนวดิ่ง x–z; แรงนอกระนาบไม่ถูกส่งผ่าน แผ่นพื้นและผนังที่วิเคราะห์เป็นเปลือกจะสูญเสียการทำงานนอกระนาบไปด้วย.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "ระนาบ (2D) รองรับเฉพาะแท่งในระนาบแนวดิ่ง x–z จึงต้องให้ปลายทั้งสองมีค่า y เท่ากัน",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ละเลยการเสียรูปจากแรงเฉือน: แต่ละแท่งเป็นแบบ Euler–Bernoulli ไม่มีพื้นที่รับแรงเฉือน (ค่าเริ่มต้นยังคงแรงเฉือนแบบ Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ขนาดตัวอักษร",

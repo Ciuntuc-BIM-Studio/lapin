@@ -27,6 +27,9 @@ export const LO: Record<string, string> = {
   "Plane (2D)": "ລະນາບ (2D)",
   "Neglect shear deformation": "ລະເລີຍການບິດເບືອນຈາກແຮງເຄືອນ",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "ລະນາບ (2D): ແຕ່ລະຈຸດຕໍ່ຮັກສາອົງສະລະນອກລະນາບຕັ້ງ x–z ເພື່ອໃຫ້ຄານດຽວທີ່ຢູ່ເທິງໝຸດແລະລໍ້ຄຳນວນໄດ້; ແທ່ງຮັບແຕ່ແຮງໃນລະນາບ",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "ການວິເຄາະລະນາບ (2D): ທຸກຈຸດຮັກສາ uy, rx ແລະ rz ດັ່ງນັ້ນແທ່ງເຮັດວຽກພຽງໃນລະນາບຕັ້ງ x–z; ແຮງນອກລະນາບບໍ່ຖືກຮັບ.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "ການວິເຄາະລະນາບ (2D): ທຸກຈຸດຮັກສາ uy, rx ແລະ rz ດັ່ງນັ້ນແທ່ງເຮັດວຽກພຽງໃນລະນາບຕັ້ງ x–z; ແຮງນອກລະນາບບໍ່ຖືກຮັບ. ແຜ່ນພື້ນແລະຝາທີ່ວິເຄາະເປັນເປືອກຈະສູນເສຍການເຮັດວຽກນອກລະນາບໄປພ້ອມ.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "ລະນາບ (2D) ຮັບພຽງແທ່ງໃນລະນາບຕັ້ງ x–z ສະນັ້ນປາຍທັງສອງຕ້ອງມີ y ດຽວກັນ",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ລະເລີຍການບິດເບືອນຈາກແຮງເຄືອນ: ແຕ່ລະແທ່ງເປັນ Euler–Bernoulli ບໍ່ມີພື້ນທີ່ເຄືອນ (ຄ່າເລີ່ມຕົ້ນຍັງຄົງແຮງເຄືອນແບບ Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ຂະໜາດຕົວອັກສອນ",

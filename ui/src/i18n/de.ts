@@ -27,6 +27,9 @@ export const DE: Record<string, string> = {
   "Plane (2D)": "Ebene (2D)",
   "Neglect shear deformation": "Schubverformung vernachlässigen",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Ebene (2D): jeder Knoten hält die Freiheitsgrade außerhalb der vertikalen x–z-Ebene, damit ein einzelner Träger auf Gelenk und Rolle lösbar ist; die Stäbe tragen nur Lasten in der Ebene",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Ebenenanalyse (2D): jeder Knoten hält uy, rx und rz, sodass die Stäbe nur in der vertikalen x–z-Ebene wirken; Lasten außerhalb der Ebene werden nicht übertragen.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Ebenenanalyse (2D): jeder Knoten hält uy, rx und rz, sodass die Stäbe nur in der vertikalen x–z-Ebene wirken; Lasten außerhalb der Ebene werden nicht übertragen. Die als Schalen analysierten Platten und Wände verlieren damit ihre Wirkung außerhalb der Ebene.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Ebene (2D) nimmt nur Stäbe in der vertikalen x–z-Ebene auf, daher müssen ihre beiden Enden dasselbe y haben",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Schubverformung vernachlässigt: jeder Stab ist Euler–Bernoulli, ohne Schubflächen (die Vorgabe behält Timoshenkos Schub)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Buchstabengröße",

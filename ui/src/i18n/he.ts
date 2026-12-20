@@ -41,6 +41,9 @@ export const HE: Record<string, string> = {
   "Plane (2D)": "מישורי (2D)",
   "Neglect shear deformation": "הזנחת עיוות גזירה",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "מישורי (2D): כל צומת מחזיק את דרגות החופש מחוץ למישור האנכי x–z, כך שקורה בודדת על מסב ומשענת גלילה נפתרת; המוטות נושאים רק עומסים במישור",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "ניתוח מישורי (2D): כל צומת מחזיק את uy, rx ו-rz, כך שהמוטות פועלים רק במישור האנכי x–z; עומסים מחוץ למישור אינם נישאים.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "ניתוח מישורי (2D): כל צומת מחזיק את uy, rx ו-rz, כך שהמוטות פועלים רק במישור האנכי x–z; עומסים מחוץ למישור אינם נישאים. לוחות וקירות שנותחו כקליפות מאבדים בכך את פעולתם מחוץ למישור.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "המישור (2D) מקבל רק מוטות במישור האנכי x–z, ולכן שני קצותיהם חייבים להיות באותו y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "עיוות גזירה מוזנח: כל מוט הוא Euler–Bernoulli, ללא שטחי גזירה (ברירת המחדל שומרת על הגזירה של Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "גודל האות",

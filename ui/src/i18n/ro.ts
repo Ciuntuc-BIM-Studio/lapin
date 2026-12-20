@@ -25,6 +25,9 @@ export const RO: Record<string, string> = {
   "Plane (2D)": "Plan (2D)",
   "Neglect shear deformation": "Neglijează deformația de forfecare",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D): fiecare nod reține gradele de libertate din afara planului vertical x–z, astfel încât o grindă singură pe reazem și rulou se rezolvă; barele preiau doar sarcinile din plan",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Analiză plană (2D): fiecare nod reține uy, rx și rz, astfel încât barele lucrează doar în planul vertical x–z; sarcinile din afara planului nu sunt preluate.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Analiză plană (2D): fiecare nod reține uy, rx și rz, astfel încât barele lucrează doar în planul vertical x–z; sarcinile din afara planului nu sunt preluate. Plăcile și pereții analizați ca anvelope își pierd acțiunea din afara planului.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Planul (2D) preia doar bare în planul vertical x–z, deci cele două capete trebuie să aibă aceeași y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformație de forfecare neglijată: fiecare bară este Euler–Bernoulli, fără arii de forfecare (implicit se păstrează forfecarea Timoshenko)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Mărimea literei",

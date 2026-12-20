@@ -27,6 +27,9 @@ export const DA: Record<string, string> = {
   "Plane (2D)": "Plan (2D)",
   "Neglect shear deformation": "Forsøm forskydningsdeformation",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plan (2D): hver knude holder frihedsgraderne uden for den lodrette x–z-plan, så en enkelt bjælke på et led og en rulle kan løses; stængerne bærer kun laster i planen",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Plananalyse (2D): hver knude holder uy, rx og rz, så stængerne kun arbejder i det lodrette x–z-plan; laster uden for planet bæres ikke.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Plananalyse (2D): hver knude holder uy, rx og rz, så stængerne kun arbejder i det lodrette x–z-plan; laster uden for planet bæres ikke. Plader og vægge analyseret som skaller mister dermed deres virkning uden for planet.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Planet (2D) tager kun stænger i det lodrette x–z-plan, så deres to ender skal have samme y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Forskydningsdeformation forsømt: hver stang er Euler–Bernoulli, uden forskydningsarealer (standarden beholder Timoshenkos forskydning)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bogstavets størrelse",

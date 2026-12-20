@@ -587,10 +587,11 @@ public sealed class FrameSystem
         {
             var sprung = onSpring != null && Enumerable.Range(0, 6).Any(d => onSpring[n * 6 + d]);
             // A node no bar uses holds what is put on it (a wall's head under a slab's edge) when something holds it.
-            if (!sprung && (used[n] ? !Enumerable.Range(0, 6).Any(d => held[n * 6 + d]) : p.Held[n] == null)) continue;
+            // Plane (2D) restraints are not supports: only the nodes' own holds take a reaction (LAPI-129).
+            if (!sprung && (used[n] ? !Enumerable.Range(0, 6).Any(d => p.Held[n] is { } sh && sh[d]) : p.Held[n] == null)) continue;
             var r = new double[6];
             for (var d = 0; d < 6; d++)
-                if (held[n * 6 + d]) r[d] = nodeForce[n * 6 + d] - (ground != null ? ground[n * 6 + d] : 0) - v.Applied[n * 6 + d];
+                if (p.Held[n] is { } own && own[d]) r[d] = nodeForce[n * 6 + d] - (ground != null ? ground[n * 6 + d] : 0) - v.Applied[n * 6 + d];
                 else if (onSpring != null && onSpring[n * 6 + d]) r[d] = -ground![n * 6 + d];
             if (!used[n] && r.All(x => x == 0)) continue;
             reactions[n] = r;

@@ -35,6 +35,9 @@ export const LT: Record<string, string> = {
   "Plane (2D)": "Plokštuma (2D)",
   "Neglect shear deformation": "Nepaisyti šlyties deformacijos",
   "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "Plokštuma (2D): kiekvienas mazgas laiko laisvės laipsnius už vertikalios x–z plokštumos, todėl atskira sija ant atramos ir voliuojamos atramos išsprendžiama; strypai perima tik plokštumos apkrovas",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "Plokštumos analizė (2D): kiekvienas mazgas laiko uy, rx ir rz, todėl strypai dirba tik vertikalioje x–z plokštumoje; apkrovos už plokštumos nepriimamos.",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. The slabs and walls analysed as shells lose their out-of-plane action with it.": "Plokštumos analizė (2D): kiekvienas mazgas laiko uy, rx ir rz, todėl strypai dirba tik vertikalioje x–z plokštumoje; apkrovos už plokštumos nepriimamos. Plokštės ir sienos, analizuojamos kaip lukštai, dėl to netenka veikimo už plokštumos.",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Plokštuma (2D) priima tik strypus vertikalioje x–z plokštumoje, todėl jų abu galai turi turėti tą pačią y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Šlyties deformacija nepaisoma: kiekvienas strypas – Euler–Bernoulli, be šlyties plotų (pagal numatytuosius nustatymus išlieka Timoshenko šlytis)",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Raidės dydis",
