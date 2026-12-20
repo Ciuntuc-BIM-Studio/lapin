@@ -237,6 +237,10 @@ export const ZH: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "该层的声明热阻 R（m²K/W），适用于按其厚度标有热阻的产品（板材、膜材）：在 U 值中优先于 d/λ；留空：d/λ",
   "Declared R": "声明 R",
   "declared R": "声明 R",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "该层的声明 sd（m），即按该值出售的产品（隔汽层、薄膜）的水蒸气扩散等效空气层厚度：在冷凝验算中优先于 μ·d；留空：μ·d",
+  "Declared sd": "声明 sd",
+  "declared sd": "声明 sd",
   "Specific heat capacity (J/(kg·K))": "比热容（J/(kg·K)）",
   "Water vapour resistance factor": "水蒸气扩散阻力系数",
   "Equivalent air layer thickness sd = μ·d (m)": "等效空气层厚度 sd = μ·d（m）",

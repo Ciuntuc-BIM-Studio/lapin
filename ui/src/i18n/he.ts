@@ -251,6 +251,10 @@ export const HE: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "התנגדות תרמית R מוצהרת של שכבה זו (m²K/W), למוצר הנמכר עם ערך כזה בעובי שלו (לוח, ממברנה): היא גוברת על d/λ בערך U; ריק: d/λ",
   "Declared R": "R מוצהר",
   "declared R": "R מוצהר",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "sd מוצהר של שכבה זו (מ'), עובי שכבת האוויר השקולה לדיפוזיית אדי מים של מוצר הנמכר עם ערך כזה (מחסום אדים, ממברנה): גובר על μ·d בבדיקת העיבוי; ריק: μ·d",
+  "Declared sd": "sd מוצהר",
+  "declared sd": "sd מוצהר",
   "Specific heat capacity (J/(kg·K))": "קיבול חום סגולי (J/(kg·K))",
   "Water vapour resistance factor": "מקדם התנגדות לדיפוזיית אדי מים",
   "Equivalent air layer thickness sd = μ·d (m)": "עובי שכבת אוויר שקולה sd = μ·d (m)",
