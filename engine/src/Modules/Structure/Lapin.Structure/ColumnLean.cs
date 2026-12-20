@@ -34,6 +34,18 @@ public sealed record ColumnTilt(double Degrees, double Toward, Vec2 At, double Z
     /// <summary>The axis's point at height <paramref name="z"/>.</summary>
     public Vec3 AxisAt(double z) => (At + Shift(z)).At(z);
 
+    /// <summary>
+    /// A vector of the plumb column turned with the axis, rigidly (about <see cref="K"/> by the lean): up goes to <see cref="Axis"/>,
+    /// a level vector across the plumb section to one square to the tilted axis. What the reinforcement is laid by (S4): its loops
+    /// and bars keep their true sizes, where <see cref="ToWorld"/> stretches the plan to give the level cut.
+    /// </summary>
+    public Vec3 Turn(Vec3 v)
+    {
+        var k = new Vec3(K.X, K.Y, 0);
+        var (c, s) = (Cos, Math.Sin(Rad));
+        return v * c + Vec3.Cross(k, v) * s + k * (Vec3.Dot(k, v) * (1 - c));
+    }
+
     /// <summary>A point of the plumb column carried into the world.</summary>
     public Vec3 ToWorld(Vec3 y)
     {
