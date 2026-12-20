@@ -235,6 +235,10 @@ export const TH: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "ค่าความต้านทานความร้อน R ที่ระบุไว้ของชั้นนี้ (m²K/W) สำหรับผลิตภัณฑ์ที่จำหน่ายพร้อมค่านี้ตามความหนา (แผ่น, เมมเบรน): ใช้แทน d/λ ในค่า U; ว่าง: d/λ",
   "Declared R": "R ที่ระบุ",
   "declared R": "R ที่ระบุ",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "ค่า sd ที่ระบุของชั้นนี้ (ม.) คือความหนาชั้นอากาศเทียบเท่าการแพร่ของไอน้ำของผลิตภัณฑ์ที่จำหน่ายพร้อมค่านี้ (แผ่นกันไอน้ำ เมมเบรน): ใช้แทน μ·d ในการตรวจสอบการควบแน่น; ว่างไว้: μ·d",
+  "Declared sd": "sd ที่ระบุ",
+  "declared sd": "sd ที่ระบุ",
   "Specific heat capacity (J/(kg·K))": "ความจุความร้อนจำเพาะ (J/(kg·K))",
   "Water vapour resistance factor": "สัมประสิทธิ์ความต้านทานการแพร่ของไอน้ำ",
   "Equivalent air layer thickness sd = μ·d (m)": "ความหนาชั้นอากาศเทียบเท่า sd = μ·d (m)",

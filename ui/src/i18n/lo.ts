@@ -237,6 +237,10 @@ export const LO: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "ຄ່າຕ້ານທານຄວາມຮ້ອນ R ທີ່ປະກາດໄວ້ຂອງຊັ້ນນີ້ (m²K/W), ສຳລັບຜະລິດຕະພັນທີ່ຂາຍພ້ອມຄ່ານີ້ຕາມຄວາມໜາຂອງມັນ (ແຜ່ນ, ເຍື່ອ): ໃຊ້ແທນ d/λ ໃນຄ່າ U; ວ່າງ: d/λ",
   "Declared R": "R ທີ່ປະກາດ",
   "declared R": "R ທີ່ປະກາດ",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "sd ທີ່ປະກາດຂອງຊັ້ນນີ້ (m), ຄວາມໜາຊັ້ນອາກາດທຽບເທົ່າການແຜ່ກະຈາຍຂອງໄອນ້ຳ ຂອງຜະລິດຕະພັນທີ່ຂາຍພ້ອມຄ່ານີ້ (ແຜ່ນກັນໄອນ້ຳ, ເຍື່ອ): ໃຊ້ແທນ μ·d ໃນການກວດສອບການກັ່ນຕົວ; ຫວ່າງ: μ·d",
+  "Declared sd": "sd ທີ່ປະກາດ",
+  "declared sd": "sd ທີ່ປະກາດ",
   "Specific heat capacity (J/(kg·K))": "ຄວາມຈຸຄວາມຮ້ອນຈຳເພາະ (J/(kg·K))",
   "Water vapour resistance factor": "ຕົວປະກອບຕ້ານທານການແຜ່ຂອງໄອນ້ຳ",
   "Equivalent air layer thickness sd = μ·d (m)": "ຄວາມໜາຊັ້ນອາກາດທຽບເທົ່າ sd = μ·d (m)",

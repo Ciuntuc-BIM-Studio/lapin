@@ -456,6 +456,18 @@ export class InstanceLayer {
     return box;
   }
 
+  /** The box of the named instances shown (an id that is not an instance, or is hidden, left out), added to `box`. */
+  expandBy(box: THREE.Box3, ids: Iterable<string>, looks: Record<string, Look | undefined>): THREE.Box3 {
+    const v = new THREE.Vector3();
+    for (const id of ids) {
+      const b = this.known.get(id)?.batch, i = b?.index.get(id);
+      if (!b || i === undefined || looks[id]?.hidden) continue;
+      const q = placedBox(b.mesh.box, b.raw[i]);
+      box.expandByPoint(v.set(q[0], q[1], q[2])).expandByPoint(v.set(q[3], q[4], q[5]));
+    }
+    return box;
+  }
+
   /** The instances' items with where each stands: what the walker takes near it. */
   *placed(): Iterable<{ item: RenderItem; at: [number, number, number] }> {
     for (const { item } of this.known.values()) {

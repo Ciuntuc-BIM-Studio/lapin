@@ -237,6 +237,10 @@ export const FR: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Une résistance thermique R déclarée de cette couche (m²K/W), pour un produit vendu avec une valeur à son épaisseur (un panneau, une membrane) : elle prime sur d/λ dans le coefficient U ; vide : d/λ",
   "Declared R": "R déclarée",
   "declared R": "R déclarée",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "Un sd déclaré de cette couche (m), l’épaisseur d’air équivalente pour la diffusion de vapeur d’eau d’un produit vendu avec une telle valeur (un pare-vapeur, une membrane) : il l’emporte sur μ·d dans la vérification de condensation ; vide : μ·d",
+  "Declared sd": "sd déclaré",
+  "declared sd": "sd déclaré",
   "Specific heat capacity (J/(kg·K))": "Capacité thermique massique (J/(kg·K))",
   "Water vapour resistance factor": "Facteur de résistance à la diffusion de vapeur d’eau",
   "Equivalent air layer thickness sd = μ·d (m)": "Épaisseur d’air équivalente sd = μ·d (m)",

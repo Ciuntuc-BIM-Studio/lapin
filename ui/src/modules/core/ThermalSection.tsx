@@ -85,7 +85,7 @@ export function ThermalSection({ node }: { node: NodeDto }) {
               <td className="num" data-col="density">{fmtWhole(l.density ?? null)}</td>
               <td className="num" data-col="specificHeat">{fmtWhole(l.specificHeat ?? null)}</td>
               <td className="num" data-col="mu">{fmtMu(l.mu ?? [])}</td>
-              <td className="num" data-col="sd">{fmtSd(l.sd ?? [])}</td>
+              <td className="num" data-col="sd">{fmtSd(l.sd ?? [])}{l.sdDeclared && <span className="muted small" data-testid="thermal-sd-declared" title="declared sd">*</span>}</td>
             </tr>
           ))}
           <tr data-row="rse"><td>Outer surface</td><td /><td /><td className="num">{fmtR(t.rse)}</td><td colSpan={4} /></tr>

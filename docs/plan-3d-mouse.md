@@ -2,7 +2,7 @@
 
 Asked on 25.11.2026 in forum topic 261 (Slawomir: has any work been done on integrating 3Dconnexion devices such as the SpaceMouse). Follows decision 219 (31.10.2026, a tester's report), which analysed the wheel emulation.
 
-**Order: 6 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). Only S0 now; S1 waits for a confirmed tester.
+**Order: 6 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). S0 and S1 done; S2 and S3 wait.
 **Status: S0 done (26.11.2026); S1 built and tried with a SpaceMouse Enterprise in Chrome on Windows (17.12.2026, decision 3990); navigation hooks for extensions in SDK 1.6 (decision 3991); S2 and S3 proposed.**
 
 ## What exists today
@@ -81,7 +81,7 @@ A contributor with a SpaceMouse Enterprise built and tried it in Chrome on Windo
 
 Option C stays out of the repo, as the user answered (5). What the repo gains is a vendor-neutral hook, so that an extension outside it, under its own licence, can drive the views from a device through its maker's driver (a 3D mouse's SDK, a game pad, a tracker). Nothing in Lapin names a maker or a library.
 
-- `ui/src/viewport/navProviders.ts`: `addNavigationProvider({ id, attach })`. The view in the active pane offers its navigator (`useViewNavigator.ts`): the 3D view's camera as plain numbers (matrix, perspective, field of view, the model's and the selection's extents, a ray hit test, the pointer) that the provider can set back; a plan, section, elevation, drafting view or sheet its centre, scale and extents, to pan and zoom. `attach` is called when a view is offered, and what it returns when another pane becomes active.
+- `ui/src/viewport/navProviders.ts`: `addNavigationProvider({ id, attach })`. The view in the active pane offers its navigator (`useViewNavigator.ts`): the 3D view's camera as plain numbers (matrix, perspective or orthographic, field of view, the model's main body as Fit frames it and the selection's extents, a ray hit test, the pointer), of which the provider sets back the matrix, the field of view (perspective) and the extents (orthographic); a plan, section, elevation, drafting view or sheet its centre, scale and extents, to pan and zoom. `attach` is called when a view is offered, and what it returns when another pane becomes active.
 - `claimNavigation(id, on)`: while a provider has the device, Lapin's own WebHID reading leaves the motion and the buttons to it, so nothing moves twice.
 - `navigationActions()` / `runNavigationAction(id)`: the view actions above and every command, with their labels in the interface's language, groups and ribbon icons, for the device's buttons.
 - Tests: `navProviders.test.ts`.
@@ -91,7 +91,9 @@ Option C stays out of the repo, as the user answered (5). What the repo gains is
 
 The guide has a section, "A 3D mouse (3Dconnexion SpaceMouse)", in `docs/user/views.md` and `docs/user/ro/views.md`, under 3D views. It says only what the repo shows: push and pull arrive as wheel turns (tamed by `clampWheel`); the keys Lapin has for the view are <kbd>+</kbd>, <kbd>-</kbd>, <kbd>Shift</kbd> <kbd>Z</kbd> and the typed letters ZE (Fit); Top, Front and the isometrics have no key yet (the PLAN button and the key plan's compass stops); Walk starts from a room's right-click menu; orbit, pan and the device's own settings are not supported. No scene needs changing (text only).
 
-## The forum question (to post by the user; not posted)
+## The forum question (historical, 26.11.2026)
+
+Drafted before S1 existed, not to be posted now: S1 has since been built and tried (forum topic 520, decisions 3990–3992). Kept for the record.
 
 > Thanks for asking, Slawomir. Lapin does not read 3Dconnexion devices yet: today the 3DxWare driver only sends the push/pull as mouse-wheel zoom, so there is no orbit or pan from the device. I added a short note to the user guide (3D views, "A 3D mouse") on what you can map in the driver meanwhile.
 >

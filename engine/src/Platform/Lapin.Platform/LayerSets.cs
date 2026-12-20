@@ -7,7 +7,7 @@ namespace Lapin.Platform;
 /// its category (null: its material's), whether a wall's layer extends down and up into the floors' layers ranked under it, its own graphics over its material's (decision 758),
 /// its declared thermal resistance in m²K/W (null: d/λ; <see cref="MaterialLayer"/>).</summary>
 public sealed record LayerSpec(string Material, double Thickness, bool Core = false, string? Color = null, string? Name = null, double? From = null, double? To = null, IReadOnlyList<LayerPartSpec>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null, double? ThermalResistance = null);
+    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null);
 
 /// <summary>The studs bridging a layer as a command gives them (forum topic 412): their material by name, width and spacing (m), or the fraction (0–1) as a fallback.</summary>
 public sealed record LayerBridgeSpec(string Material, double? Width = null, double? Spacing = null, double? Fraction = null, string? Color = null);
@@ -40,6 +40,22 @@ public static class LayerSets
 
     /// <summary>Whether a declared layer R is one a layer takes: above 0, finite, at most <see cref="MaxDeclaredResistance"/>.</summary>
     public static bool DeclaredResistanceOk(double r) => r > 0 && r <= MaxDeclaredResistance && double.IsFinite(r);
+
+    /// <summary>
+    /// The largest declared sd a layer takes (m; issue #262): a vapour barrier's foil is "sd ≥ 1500 m" on its sheet, so 5000 m holds every
+    /// product and more is a slip (a unit, a μ typed as sd). One limit for the commands, the type editors, a type file and IFC import;
+    /// an import leaves a larger one out (the layer keeps μ·d) and says so, never clamping it.
+    /// </summary>
+    public const double MaxDeclaredSd = 5000;
+
+    /// <summary>
+    /// The smallest declared sd a layer takes (m): 1 mm, below any product's sheet (a breathable membrane is sd ≈ 0.02 m) and the type
+    /// editors' own step, so a value a layer took survives the editors, a type file and IFC (written to 9 decimals) unchanged.
+    /// </summary>
+    public const double MinDeclaredSd = 0.001;
+
+    /// <summary>Whether a declared layer sd is one a layer takes: finite, from <see cref="MinDeclaredSd"/> to <see cref="MaxDeclaredSd"/>.</summary>
+    public static bool DeclaredSdOk(double sd) => sd >= MinDeclaredSd && sd <= MaxDeclaredSd && double.IsFinite(sd);
 
     public static Entity? Of(IModelView m, string typeId) =>
         m.RelatingOf(typeId, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
@@ -94,8 +110,17 @@ public static class LayerSets
                     throw new CommandException($"A layer's declared thermal resistance is above 0 and at most {MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W.");
                 declared = rn;
             }
+            // A declared sd of the product at this thickness (m), over μ·d in the Glaser check; none (or null): μ·d.
+            double? declaredSd = null;
+            // Omitted or null: none; anything else must be a number in range (an object or an array is refused, never dropped).
+            if (l["declaredSd"] is { } sdNode)
+            {
+                if (sdNode is not JsonValue sv || Json.Number(sv) is not { } sn || !DeclaredSdOk(sn))
+                    throw new CommandException($"A layer's declared sd is a number from {MinDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} to {MaxDeclaredSd.ToString(System.Globalization.CultureInfo.InvariantCulture)} m.");
+                declaredSd = sn;
+            }
             o.Add(new LayerSpec(material, thickness.Value, l["core"] is JsonValue c && c.TryGetValue<bool>(out var core) && core, (string?)l["color"], (string?)l["name"], from, to, ParseParts(l["parts"]), priority, note,
-                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"]), declared));
+                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"]), declared, declaredSd));
         }
         Validate(o, what);
         return o;
@@ -159,14 +184,14 @@ public static class LayerSets
         layers.Select((l, i) => new MaterialLayer(Materials.Ensure(edit, l.Material, l.Color).Id, l.Thickness, l.Core, l.Name, l.From, l.To,
             l.Parts is { Count: > 0 } ps ? ps.Select(p => new LayerPart(Materials.Ensure(edit, p.Material, p.Color).Id, p.Height, p.Name)).ToList() : null, l.Priority, l.Note,
             l.Category, l.ExtendDown ? true : null, l.ExtendUp ? true : null, DraftingResources.CheckLayerGraphics(edit.Model, l.Graphics, $"Layer {i + 1}'s graphics"),
-            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null, l.ThermalResistance)).ToList();
+            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null, l.ThermalResistance, l.DeclaredSd)).ToList();
 
     /// <summary>A stored layer as a command would give it again (materials by name), its pieces in height with it.</summary>
     public static LayerSpec SpecOf(IModelView m, MaterialLayer l) =>
         new(m.Get(l.Material)?.Name ?? "Material", l.Thickness, l.Core, Name: l.Name, From: l.From, To: l.To,
             Parts: l.Parts?.Select(p => new LayerPartSpec(m.Get(p.Material)?.Name ?? "Material", p.Height, p.Name)).ToList(), Priority: l.Priority, Note: l.Note,
             Category: l.Category, ExtendDown: l.ExtendDown == true, ExtendUp: l.ExtendUp == true, Graphics: l.Graphics?.DeepClone() as JsonObject,
-            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null, ThermalResistance: l.ThermalResistance);
+            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null, ThermalResistance: l.ThermalResistance, DeclaredSd: l.DeclaredSd);
 
     /// <summary>A new layer set, associated with the type.</summary>
     public static Entity Attach(IEdit edit, Entity type, IReadOnlyList<LayerSpec> layers)

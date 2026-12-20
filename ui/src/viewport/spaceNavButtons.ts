@@ -1,7 +1,7 @@
 /**
  * A 3D mouse's buttons (docs/plan-3d-mouse.md S1): each one does what Preferences → Mouse → 3D mouse gives it, a view
  * action listed here (the standard views, framing, orthographic) or any command of Lapin's (the same ids the keyboard
- * shortcuts bind). Followed for the whole app once started, so a button works in plans and sheets too (framing,
+ * shortcuts bind). Followed for the whole app from the first view shown, so a button works in plans and sheets too (framing,
  * commands); the view actions that turn the camera act on the 3D view when it is shown.
  */
 
@@ -9,7 +9,7 @@ import { commands, runCommand } from '../app/commands';
 import { findTool } from '../platform/modules';
 import { Redo2, Save, Undo2 } from 'lucide-react';
 import { STANDARD, useCamera } from './camera';
-import { pressed, setSpaceNavSettings, useSpaceNav } from './spaceNav';
+import { pressed, resumeSpaceNav, setSpaceNavSettings, useSpaceNav } from './spaceNav';
 import { zoomHost } from './zoom';
 import { navigationClaimed, setNavigationActions, type NavigationAction } from './navProviders';
 import { t } from '../i18n';
@@ -22,7 +22,8 @@ const turnBy = (dAzimuth: number) => { const c = useCamera.getState(); cameraApi
 
 /** The view actions a button can have, beside the commands. */
 export const SPACE_ACTIONS: SpaceAction[] = [
-  { id: 'space.fit', label: 'Fit: the whole model', run: () => { const a = cameraApi(); if (a) a.fit(true); else zoomHost()?.fitAll(); } },
+  // The active pane's fit (zoom.ts): a plan's beside a 3D view fits the plan; the 3D view's frames the model's main body.
+  { id: 'space.fit', label: 'Fit: the whole model', run: () => { const h = zoomHost(); if (h) h.fitAll(); else cameraApi()?.fit(true); } },
   { id: 'space.fitSelection', label: 'Fit: the selection', run: () => runCommand('app.zoomSelection') },
   { id: 'space.planIso', label: 'Plan or isometric (turns between them)', run: () => turnTo(useCamera.getState().pitch < -1.4 ? STANDARD.SW : STANDARD.plan) },
   { id: 'space.top', label: 'View: top', run: () => turnTo(STANDARD.plan) },
@@ -87,4 +88,10 @@ export function startSpaceButtons(): void {
     if (document.querySelector('[data-space-learning]') || navigationClaimed()) return;
     for (const b of down) runSpaceAction(st.settings.buttons[b] ?? '');
   });
+}
+
+/** The 3D mouse for the whole app, from the first view shown (a plan, a drawing, a sheet or the 3D): its buttons, and a device the browser already allowed opened. */
+export function startSpaceNav(): void {
+  startSpaceButtons();
+  void resumeSpaceNav();
 }

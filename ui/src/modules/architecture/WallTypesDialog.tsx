@@ -59,12 +59,13 @@ import { FrameLayerStack, type LayerToolColumn } from '../../shell/FrameLayerSta
 import { addLayer, removeLayer, setCore } from '../../shell/layerStackOps';
 import { MaterialPick } from './MaterialPick';
 import { DECLARED_R_TIP, LayerDeclaredR } from './LayerDeclaredR';
+import { DECLARED_SD_TIP, LayerDeclaredSd } from './LayerDeclaredSd';
 import { WALL_TABS, wallSummaries } from './typeFrameTabs';
 
 
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
-interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null; bridge: BridgeRow | null; thermalResistance: number | null }
+interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null; bridge: BridgeRow | null; thermalResistance: number | null; declaredSd: number | null }
 
 /** A piece of a layer in its height, from the layer's bottom up (decision 264); above the last, the layer's own material. */
 interface Part { material: string; height: number }
@@ -95,10 +96,10 @@ const fromRow = (r: ZoneRow) => ({
 });
 
 // A new type's core goes down onto the floor's structure (topic #30); a type saved before keeps what it says.
-const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, thermalResistance: null, ...newWallFlags(core) });
+const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, thermalResistance: null, declaredSd: null, ...newWallFlags(core) });
 /** What the Into floors column says (topic #30). */
 /** The layers table's columns (forum topic 571; its number is drawn in the material's cell): material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
-export const WALL_LAYER_COLUMNS = 17;
+export const WALL_LAYER_COLUMNS = 18;
 
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
@@ -170,7 +171,8 @@ export function WallTypesDialog() {
     setName(t.name);
     setRows(typeLayers(model, t.id).map((l) => ({ material: materialName(model, l.material), thickness: l.thickness, core: l.core === true, from: l.from || null, to: l.to || null,
       parts: (l.parts ?? []).map((p) => ({ material: materialName(model, p.material), height: p.height })), priority: typeof l.priority === 'number' ? l.priority : null, note: l.note ?? '', graphics: graphicsOf(l.graphics), bridge: bridgeRow(l.bridge, (id) => materialName(model, id)),
-      thermalResistance: typeof l.thermalResistance === 'number' ? l.thermalResistance : null, ...flagsOf(l) })));
+      thermalResistance: typeof l.thermalResistance === 'number' ? l.thermalResistance : null,
+      declaredSd: typeof l.declaredSd === 'number' ? l.declaredSd : null, ...flagsOf(l) })));
     const stored = Array.isArray(t.props.zones) ? (t.props.zones as unknown as ZoneJson[]) : [];
     setZones(stored.map((z) => toRow(z, (id) => materialName(model, id))));
   }, [editing]);
@@ -195,6 +197,7 @@ export function WallTypesDialog() {
     ...(r.priority != null ? { priority: r.priority } : {}),
     ...(r.note.trim() ? { note: r.note.trim() } : {}),
     ...(r.thermalResistance != null ? { thermalResistance: r.thermalResistance } : {}),
+    ...(r.declaredSd != null ? { declaredSd: r.declaredSd } : {}),
     ...flagsJson(r, true),
     ...(layerGraphicsJson(r.graphics) ? { graphics: layerGraphicsJson(r.graphics) } : {}),
     // The studs through it (forum topic 412): width and spacing, or the fraction as the fallback.
@@ -270,6 +273,7 @@ export function WallTypesDialog() {
           <label title="Up: through the lower layers of the floor over the wall ranked under this one"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label></span></div>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
+        <label className="field-line"><span className="eyebrow" title={DECLARED_SD_TIP}>Declared sd</span><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></label>
         {pensOpen.has(i) && (
           <div className="layer-parts"><span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
             <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} /></div>
@@ -426,7 +430,7 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th colSpan={6} /></tr></thead>
+              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th colSpan={6} /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
@@ -445,6 +449,7 @@ export function WallTypesDialog() {
                     </td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
                     <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
+                    <td><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></td>
                     {/* Each tool in a column of its own (forum topic 571): one that does not apply to the layer leaves its cell empty, so the core's row lines up. */}
                     <td className="row-tool"><button type="button" className="icon mini" title="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
                     <td className="row-tool"><button type="button" className="icon mini" title="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>

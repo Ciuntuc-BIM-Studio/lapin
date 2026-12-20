@@ -124,6 +124,10 @@ describe('InstanceLayer', () => {
     expect(box.min.toArray()).toEqual([-0.5, -0.5, 0]);
     expect(box.max.toArray()).toEqual([0.5, 0.5, 1]);
     expect(layer.expand(new THREE.Box3(), {}).max.x).toBe(10.5);
+    // The named instances' box alone (a selection's): an id that is no instance or is hidden left out.
+    const some = layer.expandBy(new THREE.Box3(), ['b', 'nothing'], {});
+    expect(some.min.toArray()).toEqual([9.5, -0.5, 0]);
+    expect(layer.expandBy(new THREE.Box3(), ['b'], { b: { hidden: true } }).isEmpty()).toBe(true);
     layer.sync(r, new Map([['m', mesh('m', 2)]]));
     layer.restyle({}, [], 'shaded', 'all');
     expect(layer.batches.get('m')!.parts.length).toBe(2);
