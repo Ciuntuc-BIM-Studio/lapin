@@ -1,9 +1,52 @@
 /**
  * A beam's axis in the 3D view, cut to what the camera sees. A point behind the camera projects to the wrong side of the screen, so an axis
  * with one end there cannot be drawn by projecting its points: each chord is clipped against the near and far planes in clip space first.
+ * The view's own clipping planes (a section box, a section, the cut above the storeys) cut it before that (`clipToPlanes`).
  */
 
 type Clip = [number, number, number, number];
+
+/** A clipping plane as the 3D view publishes it (three.js': a point is kept where normal·p + constant ≥ 0). */
+export interface KeepPlane { normal: readonly number[]; constant: number }
+
+const EPS = 1e-9;
+
+/**
+ * Where along the segment a to b the planes keep it, as the parameters (0 at a, 1 at b) of where it enters and leaves: the part a section
+ * box or a cut above the storeys leaves of it. Each plane is linear along a segment. Null when none of it is kept.
+ */
+export function planeSpan(a: readonly number[], b: readonly number[], planes: readonly KeepPlane[]): [number, number] | null {
+  let [t0, t1] = [0, 1];
+  for (const { normal: n, constant: c } of planes) {
+    const ga = n[0]! * a[0]! + n[1]! * a[1]! + n[2]! * a[2]! + c;
+    const gb = n[0]! * b[0]! + n[1]! * b[1]! + n[2]! * b[2]! + c;
+    if (ga < -EPS && gb < -EPS) return null;
+    if (ga < -EPS) t0 = Math.max(t0, ga / (ga - gb));
+    else if (gb < -EPS) t1 = Math.min(t1, ga / (ga - gb));
+    if (t1 < t0) return null;
+  }
+  return [t0, t1];
+}
+
+/** The runs of a polyline that the planes keep: a chord cut at a plane ends its run, and a chord taken away wholly starts a new one after it. */
+export function clipToPlanes(points: number[][], planes: readonly KeepPlane[]): number[][][] {
+  if (planes.length === 0) return points.length > 1 ? [points] : [];
+  const lerp = (a: number[], b: number[], t: number) => a.map((v, k) => v + (b[k]! - v) * t);
+  const runs: number[][][] = [];
+  let run: number[][] = [];
+  const close = () => { if (run.length > 1) runs.push(run); run = []; };
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [a, b] = [points[i]!, points[i + 1]!];
+    const span = planeSpan(a, b, planes);
+    if (!span) { close(); continue; }
+    if (span[0] > 0) close();
+    if (run.length === 0) run.push(span[0] > 0 ? lerp(a, b, span[0]) : a);
+    run.push(span[1] < 1 ? lerp(a, b, span[1]) : b);
+    if (span[1] < 1) close();
+  }
+  close();
+  return runs;
+}
 
 /** `viewProjection` is a camera's projection × inverse world matrix, column-major (three.js' `Matrix4.elements`). Returns the visible runs as normalised device coordinates. */
 export function clipAxis(points: number[][], viewProjection: ArrayLike<number>): [number, number][][] {

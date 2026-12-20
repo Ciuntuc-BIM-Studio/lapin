@@ -5,7 +5,9 @@ import { create } from 'zustand';
 import { query, useSession } from '../../engine/session';
 import type { ToolInput } from '../../platform/module';
 import { hiddenHere, useShownHere } from '../../viewport/cad/shown';
+import { useClip3d } from '../../viewport/section3d';
 import { useTemporary } from '../../viewport/temporary';
+import { planeSpan } from './axisClip';
 
 export type DofState = 'held' | 'free' | 'spring';
 /** `roller` holds UZ and slides in X and Y; `rollerAlongX` holds UY and UZ and slides along X only; `rollerAlongY` holds UX and UZ and slides along Y only. */
@@ -312,13 +314,14 @@ function viewOf(input: Pick<ToolInput, 'heights' | 'frame'>, at: readonly number
 }
 
 /**
- * The part of the segment a to b that a section, elevation or developed piece shows, as the parameters (0 at a, 1 at b) of where it
- * enters and leaves: its depth along the frame's direction within the visible clip, and its place along the piece within its span. A plan
- * and 3D show every segment whole. Null when none of it shows. Both ends of a long beam may lie outside the piece while its middle is in.
+ * The part of the segment a to b that the view shows, as the parameters (0 at a, 1 at b) of where it enters and leaves. A section,
+ * elevation or developed piece shows its depth along the frame's direction within the visible clip, and its place along the piece within
+ * its span; the 3D view what its clipping planes keep (a section box, a section, the cut above the storeys); a plan shows every segment
+ * whole. Null when none of it shows. Both ends of a long beam may lie outside the piece while its middle is in.
  */
-function visibleSpan(input: Pick<ToolInput, 'frame'>, a: readonly number[], b: readonly number[]): [number, number] | null {
+function visibleSpan(input: Pick<ToolInput, 'frame' | 'heights'>, a: readonly number[], b: readonly number[]): [number, number] | null {
   const f = input.frame;
-  if (!f) return [0, 1];
+  if (!f) return input.heights?.[0] != null ? planeSpan(a, b, useClip3d.getState().planes) : [0, 1];
   let [t0, t1] = [0, 1];
   // Each limit is linear along the segment: g(t) = ga + (gb - ga)·t must stay within [lo, hi].
   const limit = (ga: number, gb: number, lo: number, hi: number): boolean => {
@@ -355,14 +358,21 @@ function distanceToSegment(p: readonly number[], a: readonly number[], b: readon
 /**
  * The bar axis nearest a picked point and the point of it under the pick, in the way the pick reads it (a plan's x and y, a section's
  * frame, 3D's x, y and height), within `reach` metres. A plan sees the displayed storey's bars only, and no column (its axis is a point
- * there). The point lies on the axis itself (or on its end, within the node snap of it), so it is the support's anchor.
+ * there); a section, elevation or developed piece the part of a bar within its clip and span, and 3D the part its clipping planes keep.
+ * The point lies on the axis itself (or on its end, within the node snap of it), so it is the support's anchor.
  */
 export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined, reach = 0.5): { host: string; at: number[] } | null {
+  const bar = nearestBar(bars, input, storeyId, reach);
+  return bar ? { host: bar.host, at: bar.at } : null;
+}
+
+/** nearestBarPoint with the axis of the bar it found: bars of one element (a framed roof's) share the element's id, so the id does not tell which. */
+function nearestBar(bars: readonly SupportBarDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined, reach: number): { host: string; at: number[]; axis: number[][] } | null {
   const p = input.points[0];
   if (!p) return null;
   const plan = !input.frame && input.heights == null;
   const target = input.heights?.[0] != null ? [p.x, p.y, input.heights[0]] : [p.x, p.y];
-  let best: { host: string; at: number[]; d: number; ends: number[][] } | null = null;
+  let best: { host: string; at: number[]; d: number; ends: number[][]; axis: number[][] } | null = null;
   for (const bar of bars) {
     if (plan && !visibleOnStorey(bar.storeyId, storeyId)) continue;
     for (let i = 0; i + 1 < bar.points.length; i++) {
@@ -378,14 +388,14 @@ export function nearestBarPoint(bars: readonly SupportBarDto[], input: Pick<Tool
       const t = Math.min(1, Math.max(0, ab.reduce((sum, v, k) => sum + v * (target[k]! - va[k]!), 0) / l2));
       const d = Math.hypot(...ab.map((v, k) => va[k]! + v * t - target[k]!));
       if (d > reach || (best && d >= best.d - 1e-9)) continue;
-      best = { host: bar.id, at: a.map((v, k) => v + (b[k]! - v) * t), d, ends: [bar.points[0]!, bar.points[bar.points.length - 1]!] };
+      best = { host: bar.id, at: a.map((v, k) => v + (b[k]! - v) * t), d, ends: [bar.points[0]!, bar.points[bar.points.length - 1]!], axis: bar.points };
     }
   }
   if (!best) return null;
   // Near an end of the bar the support goes on the end itself (the engine finds its node there): a plan lists only its own storey's nodes,
   // and the nodes of a beam under a slab belong to the storey above.
   const end = best.ends.find((e) => viewOf(input, e) != null && Math.hypot(...e.map((v, k) => v - best!.at[k]!)) <= NODE_SNAP);
-  return { host: best.host, at: end ? [...end] : best.at };
+  return { host: best.host, at: end ? [...end] : best.at, axis: best.axis };
 }
 
 /**
@@ -408,13 +418,13 @@ export function supportTarget(data: SupportsDto, input: Pick<ToolInput, 'points'
   const nodes = pickCandidates(data.nodes, input, storeyId);
   const snapped = nearestSupportNode(nodes, input, NODE_SNAP);
   if (snapped) return { kind: 'node', node: snapped.node };
-  const bar = nearestBarPoint(data.bars ?? [], input, storeyId, reach);
+  const bar = nearestBar(data.bars ?? [], input, storeyId, reach);
   if (bar) {
     const dist = (n: SupportNodeDto) => Math.hypot(n.at[0]! - bar.at[0]!, n.at[1]! - bar.at[1]!, n.at[2]! - bar.at[2]!);
     // A node close to the point on the beam is that point's. Of the pick's own candidates (the displayed storey's in a plan, the shown ones
     // in a section) any within the snap counts; of the other storeys' only those on the beam's own axis (a beam under a slab has the
     // storey above's nodes, and a second support must never land a few centimetres from one), never an unrelated element's node beside it.
-    const axis = (data.bars ?? []).find((b) => b.id === bar.host)?.points ?? [];
+    const axis = bar.axis;
     const onAxis = (n: SupportNodeDto) => axis.some((p, i) => i + 1 < axis.length && distanceToSegment(n.at, p, axis[i + 1]!) <= AXIS_TOLERANCE);
     const near = data.nodes.filter((n) => dist(n) <= NODE_SNAP && viewOf(input, n.at) != null && (nodes.includes(n) || onAxis(n))).sort((a, b) => dist(a) - dist(b))[0];
     return near ? { kind: 'node', node: near.node } : { kind: 'bar', host: bar.host, at: bar.at };

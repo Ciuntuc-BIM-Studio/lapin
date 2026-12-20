@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { SupportGlyph, supportKindTitle } from './SupportGlyphs';
 import { SupportOption } from './SupportOption';
-import { SupportNodesDrawing } from './SupportOverlays';
+import { useClip3d } from '../../viewport/section3d';
+import { SupportNodesDrawing, Supports3D } from './SupportOverlays';
 import { presetStates, supportToolId, useSupportsCache, useSupportView } from './nodeSupports';
 
 /** The support symbols and the tool bar: a placed support draws solid with its kind, a derived one dashed, and both carry the click target. */
@@ -120,6 +122,40 @@ describe('support glyphs', () => {
       expect(html).toContain('points="0.0,20.0 50.0,20.0"');
     } finally {
       [session.nodes, cache.data, cache.at, supportView.show, ui.tool] = saved;
+    }
+  });
+
+  it('draws a long beam\'s axis in 3D only as far as the view\'s clipping planes keep it (review of the pull request)', () => {
+    const data = { supports: [], derived: [], nodes: [], bars: [{ id: 'beam', name: 'B1', storeyId: 's', points: [[0, 0, 3], [24, 0, 3]] }] };
+    const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 100);
+    cam.position.set(12, -20, 3);
+    cam.up.set(0, 0, 1);
+    cam.lookAt(12, 0, 3);
+    cam.updateMatrixWorld();
+    const [width, height] = [800, 500];
+    const screen = (p: number[]) => { const v = new THREE.Vector3(p[0]!, p[1]!, p[2]!).project(cam); return `${(((v.x + 1) / 2) * width).toFixed(1)},${(((1 - v.y) / 2) * height).toFixed(1)}`; };
+    const nodes = new Map();
+    const session = useSession.getInitialState() as unknown as Record<string, unknown>;
+    const cache = useSupportsCache.getInitialState() as unknown as Record<string, unknown>;
+    const supportView = useSupportView.getInitialState() as unknown as Record<string, unknown>;
+    const ui = useUi.getInitialState() as unknown as Record<string, unknown>;
+    const clip = useClip3d.getInitialState() as unknown as Record<string, unknown>;
+    const saved = [session.nodes, cache.data, cache.at, supportView.show, ui.tool, clip.planes];
+    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = false; ui.tool = supportToolId('fixed');
+    const draw = () => renderToStaticMarkup(<Supports3D camera={{ current: cam }} canvas={{ current: { getBoundingClientRect: () => ({ width, height }) } as HTMLElement }} />);
+    try {
+      clip.planes = [];
+      expect(draw()).toContain(`points="${screen([0, 0, 3])} ${screen([24, 0, 3])}"`);
+      // A section box that keeps x ≤ 10 (three.js: a point is kept where normal·p + constant ≥ 0).
+      clip.planes = [{ normal: [-1, 0, 0], constant: 10 }];
+      const cut = draw();
+      expect(cut).toContain(`points="${screen([0, 0, 3])} ${screen([10, 0, 3])}"`);
+      expect(cut).not.toContain(screen([24, 0, 3]));
+      // Nothing of the beam kept: no axis.
+      clip.planes = [{ normal: [-1, 0, 0], constant: -30 }];
+      expect(draw()).not.toContain('class="support-axis"');
+    } finally {
+      [session.nodes, cache.data, cache.at, supportView.show, ui.tool, clip.planes] = saved;
     }
   });
 

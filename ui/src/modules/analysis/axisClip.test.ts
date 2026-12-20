@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { clipAxis } from './axisClip';
+import { clipAxis, clipToPlanes, planeSpan } from './axisClip';
 
 /**
  * The Support tool's beam axes in the 3D view (review of the pull request): an axis with one end behind the camera or beyond its far
@@ -53,5 +53,39 @@ describe('a beam axis seen from inside the view volume', () => {
     // The axis leaves the view beyond the far plane and comes back: two runs.
     const out = [[0, 0, 3], [8, 0, 3], [8, 60, 3], [16, 60, 3], [16, 0, 3], [24, 0, 3]];
     expect(clipAxis(out, viewProjection(cam))).toHaveLength(2);
+  });
+});
+
+describe('a beam axis cut by the 3D view\'s clipping planes (a section box, a section, the cut above the storeys)', () => {
+  // three.js' planes: a point is kept where normal·p + constant ≥ 0. This one keeps x ≤ 10, and the next x ≥ 4.
+  const upTo10 = { normal: [-1, 0, 0] as [number, number, number], constant: 10 };
+  const from4 = { normal: [1, 0, 0] as [number, number, number], constant: -4 };
+  // A cut lands on a plane to rounding: compared to nine places.
+  const rounded = (runs: number[][][]) => runs.map((run) => run.map((p) => p.map((v) => Math.round(v * 1e9) / 1e9 + 0)));
+
+  it('keeps the part of a long axis the planes keep, not the whole of it nor none of it', () => {
+    expect(rounded(clipToPlanes([[0, 0, 3], [24, 0, 3]], [upTo10]))).toEqual([[[0, 0, 3], [10, 0, 3]]]);
+    expect(rounded(clipToPlanes([[0, 0, 3], [24, 0, 3]], [upTo10, from4]))).toEqual([[[4, 0, 3], [10, 0, 3]]]);
+    expect(clipToPlanes([[0, 0, 3], [24, 0, 3]], [])).toEqual([[[0, 0, 3], [24, 0, 3]]]);
+  });
+
+  it('drops an axis the planes take away wholly, and an end lying on a plane stays', () => {
+    expect(clipToPlanes([[12, 0, 3], [24, 0, 3]], [upTo10])).toEqual([]);
+    expect(clipToPlanes([[0, 0, 3], [10, 0, 3]], [upTo10])).toEqual([[[0, 0, 3], [10, 0, 3]]]);
+  });
+
+  it('joins the chords of a curved axis the planes keep, and starts a new run where one is cut away', () => {
+    const curve = [[0, 0, 3], [8, 0, 3], [16, 0, 3], [24, 0, 3]];
+    expect(rounded(clipToPlanes(curve, [upTo10]))).toEqual([[[0, 0, 3], [8, 0, 3], [10, 0, 3]]]);
+    // A plane that keeps the band y ≤ 1 and the axis rises out of it and back.
+    const band = { normal: [0, -1, 0] as [number, number, number], constant: 1 };
+    const out = [[0, 0, 3], [8, 0, 3], [8, 5, 3], [16, 5, 3], [16, 0, 3], [24, 0, 3]];
+    expect(clipToPlanes(out, [band])).toHaveLength(2);
+  });
+
+  it('tells where along a segment the planes keep it, for a pick on the same part', () => {
+    expect(planeSpan([0, 0, 3], [24, 0, 3], [upTo10, from4])).toEqual([expect.closeTo(4 / 24, 9), expect.closeTo(10 / 24, 9)]);
+    expect(planeSpan([12, 0, 3], [24, 0, 3], [upTo10])).toBeNull();
+    expect(planeSpan([0, 0, 3], [24, 0, 3], [])).toEqual([0, 1]);
   });
 });

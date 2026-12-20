@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { useShownHere } from '../../viewport/cad/shown';
+import { useClip3d } from '../../viewport/section3d';
 import { useTemporary } from '../../viewport/temporary';
 import {
   DOF_NAMES, DOF_UNITS, SUPPORT_PRESETS, drawingAxisRuns, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, isSupportTool, kindOf, nearestBarPoint, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, placeSupportArgs, presetOfKind, presetSprings, presetStates, shownBars, supportTarget, supportToolId, withDofState,
@@ -301,6 +302,41 @@ describe('a beam\'s axis drawn on a section, an elevation or a developed piece (
     expect(drawingAxisRuns(section, [[0, 2, 3], [8, 4, 3]])).toEqual([]);
     // Seen end on (the section looks along the beam) it is a point: nothing to draw along.
     expect(drawingAxisRuns({ frame: { ...section.frame, right: [0, 1, 0], dir: [1, 0, 0], clip: { from: 0, to: 24 } } }, [[0, 0.5, 3], [24, 0.5, 3]])).toEqual([]);
+  });
+});
+
+describe('bars that share one element id (a framed roof\'s rafters and plates; review of the pull request)', () => {
+  const bars: SupportBarDto[] = [
+    { id: 'roof', name: 'Roof: rafter 1', storeyId: 's', points: [[0, 0, 3], [12, 0, 3]] },
+    { id: 'roof', name: 'Roof: rafter 2', storeyId: 's', points: [[0, 8, 3], [12, 8, 3]] },
+  ];
+  // An intermediate node of the second bar, which belongs to the storey above the displayed one.
+  const data: SupportsDto = { supports: [], derived: [], nodes: [{ node: 'R', at: [6, 8, 3], storeyId: 'u', placed: null }], bars };
+
+  it('takes a node on the axis of the bar the pick fell on, not on the first bar of the element', () => {
+    expect(supportTarget(data, { points: [{ x: 6.1, y: 8.05 }] }, 's')).toEqual({ kind: 'node', node: 'R' });
+    // The first bar is 8 m from that node: its pick is a point of that bar.
+    expect(supportTarget(data, { points: [{ x: 6.1, y: 0.05 }] }, 's')).toEqual({ kind: 'bar', host: 'roof', at: [6.1, 0, 3] });
+  });
+});
+
+describe('the 3D view\'s clipping planes cut what the Support tool picks (review of the pull request)', () => {
+  const bars: SupportBarDto[] = [{ id: 'beam', name: 'B1', storeyId: 's', points: [[0, 0, 3], [24, 0, 3]] }];
+  afterEach(() => useClip3d.setState({ planes: [] }));
+
+  it('picks only the part of a long beam the view keeps, in 3D', () => {
+    // A section box that keeps x ≤ 10 (three.js: a point is kept where normal·p + constant ≥ 0).
+    useClip3d.setState({ planes: [{ normal: [-1, 0, 0], constant: 10 }] });
+    expect(nearestBarPoint(bars, { points: [{ x: 9, y: 0.1 }], heights: [3] }, 's')).toEqual({ host: 'beam', at: [9, 0, 3] });
+    expect(nearestBarPoint(bars, { points: [{ x: 12, y: 0.1 }], heights: [3] }, 's')).toBeNull();
+    // Just past the cut the nearest kept point is the cut itself.
+    const edge = nearestBarPoint(bars, { points: [{ x: 10.3, y: 0.1 }], heights: [3] }, 's');
+    expect(edge?.at).toEqual([expect.closeTo(10, 9), 0, 3]);
+  });
+
+  it('cuts nothing in a plan or a section, which the 3D view\'s planes are not for', () => {
+    useClip3d.setState({ planes: [{ normal: [-1, 0, 0], constant: 10 }] });
+    expect(nearestBarPoint(bars, { points: [{ x: 12, y: 0.1 }] }, 's')).toEqual({ host: 'beam', at: [12, 0, 3] });
   });
 });
 

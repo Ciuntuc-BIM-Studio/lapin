@@ -5,7 +5,8 @@ import { useUi, select } from '../../app/store';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCamera } from '../../viewport/camera';
-import { clipAxis } from './axisClip';
+import { useClip3d } from '../../viewport/section3d';
+import { clipAxis, clipToPlanes } from './axisClip';
 import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
@@ -22,6 +23,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const bars = useShownBars(data?.bars);
+  const planes = useClip3d((s) => s.planes);
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (!data || (!show && !tool) || !cam || !rect) return null;
   cam.updateMatrixWorld();
@@ -40,8 +42,8 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
         const p = project(s.nodeAt ?? s.at);
         return p ? <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} /> : null;
       })}
-      {tool && bars.flatMap((b) => clipAxis(b.points, viewProjection).map((run, i) => (
-        <polyline key={`axis-${b.id}-${i}`} className="support-axis" points={run.map(([x, y]) => `${(((x + 1) / 2) * rect.width).toFixed(1)},${(((1 - y) / 2) * rect.height).toFixed(1)}`).join(' ')} {...AXIS} />
+      {tool && bars.flatMap((b, n) => clipToPlanes(b.points, planes).flatMap((part) => clipAxis(part, viewProjection)).map((run, i) => (
+        <polyline key={`axis-${n}-${i}`} className="support-axis" points={run.map(([x, y]) => `${(((x + 1) / 2) * rect.width).toFixed(1)},${(((1 - y) / 2) * rect.height).toFixed(1)}`).join(' ')} {...AXIS} />
       )))}
       {tool && data.nodes.map((n) => {
         const p = project(n.at);
@@ -69,8 +71,8 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
         const p = toScreen({ x: at[0]!, y: at[1]! });
         return <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
       })}
-      {tool && bars.filter((b) => here(b.storeyId) && !isPoint(b)).map((b) => (
-        <polyline key={`axis-${b.id}`} className="support-axis" points={b.points.map((q) => { const p = toScreen({ x: q[0]!, y: q[1]! }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
+      {tool && bars.filter((b) => here(b.storeyId) && !isPoint(b)).map((b, n) => (
+        <polyline key={`axis-${n}`} className="support-axis" points={b.points.map((q) => { const p = toScreen({ x: q[0]!, y: q[1]! }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
       ))}
       {tool && data.nodes.filter((n) => here(n.storeyId)).map((n) => {
         const p = toScreen({ x: n.at[0]!, y: n.at[1]! });
@@ -99,8 +101,8 @@ export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) 
         const p = toScreen(q);
         return <SupportGlyph key={`${s.id}-${i}`} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
       }))}
-      {tool && bars.flatMap((b) => drawingAxisRuns(view, b.points).map((run, i) => (
-        <polyline key={`axis-${b.id}-${i}`} className="support-axis" points={run.map((q) => { const p = toScreen(q); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
+      {tool && bars.flatMap((b, n) => drawingAxisRuns(view, b.points).map((run, i) => (
+        <polyline key={`axis-${n}-${i}`} className="support-axis" points={run.map((q) => { const p = toScreen(q); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ')} {...AXIS} />
       )))}
       {tool && data.nodes.flatMap((n) => drawingPointsOf(view, n.at).map((q, i) => {
         const p = toScreen(q);
