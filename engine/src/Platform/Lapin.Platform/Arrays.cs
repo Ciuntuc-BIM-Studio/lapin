@@ -829,7 +829,7 @@ public static partial class Arrays
     // ------------------------------------------------------------ the original's changes reaching the copies
 
     /// <summary>What an element's attributes say of where it is (carried by a move, a turn or a mirror), or of it alone: never carried to the copies.</summary>
-    static readonly HashSet<string> Never = [Pins.Key, Pins.LockedToKey, StoredBodies.Key, StoredBodies.BodyOf, StoredBodies.XfKey, StoredBodies.SolidBodyKey,
+    static readonly HashSet<string> Never = [Pins.Key, Pins.LockedToKey, FaceLocks.ByKey, StoredBodies.Key, StoredBodies.BodyOf, StoredBodies.XfKey, StoredBodies.SolidBodyKey,
         StoredBodies.UncutKey, StoredBodies.OpeningsKey, StoredBodies.CutsKey, Joins.AutoKey, Joins.CaptureKey, "imported", Components.Key, Components.MemberKey, MemberKey, "viewId"];
 
     /// <summary>

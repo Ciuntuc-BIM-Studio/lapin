@@ -114,18 +114,21 @@ function LinkedToRow({ node, name, d }: PropRowProps) {
       key: `plane:${v.id}`, label: `Ref plane · ${v.name}`, target: { kind: 'plane', id: v.id },
     })),
   ];
-  if (targets.length === 0) return null;
-  const lt = node.props.lockedTo as { kind?: string; gridId?: string; tag?: string; id?: string } | undefined;
-  const lockKey = lt?.kind === 'axis' && lt.gridId && lt.tag ? `axis:${lt.gridId}:${lt.tag}` : lt?.kind === 'plane' && lt.id ? `plane:${lt.id}` : '';
+  const lt = node.props.lockedTo as { kind?: string; gridId?: string; tag?: string; id?: string; face?: string; label?: string } | undefined;
+  // Locked to a named face (Align in 3D with Lock, decision 4150): shown as it is, None lets go of it.
+  const faceTarget = lt?.kind === 'face' && lt.id && lt.face ? { key: `face:${lt.id}:${lt.face}`, label: `${nodes.get(lt.id)?.name ?? lt.id} · ${lt.label ?? lt.face}`, target: { kind: 'face', id: lt.id, face: lt.face } } : null;
+  const all: { key: string; label: string; target: Record<string, unknown> }[] = faceTarget ? [...targets, faceTarget] : targets;
+  if (all.length === 0) return null;
+  const lockKey = lt?.kind === 'axis' && lt.gridId && lt.tag ? `axis:${lt.gridId}:${lt.tag}` : lt?.kind === 'plane' && lt.id ? `plane:${lt.id}` : faceTarget?.key ?? '';
   return (
     <PropRow d={d} name={name} differs={isOwn(lockKey)} onReset={() => void execute('element.lockTo', { ids: targetsOf(node), target: null })}
       title="Link this locked element to a grid axis or reference plane so it moves or stretches when that axis or plane moves">
       <select className="cell" data-field="locked-to" value={lockKey} onChange={(e) => {
-        const hit = targets.find((x) => x.key === e.target.value);
+        const hit = all.find((x) => x.key === e.target.value);
         void execute('element.lockTo', { ids: targetsOf(node), target: hit?.target ?? null });
       }}>
         <option value="">None</option>
-        {targets.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+        {all.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
       </select>
     </PropRow>
   );

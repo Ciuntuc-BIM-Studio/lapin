@@ -205,6 +205,7 @@ public sealed class CoreModule : ILapinModule
         ViewStyles.Register(r);
         Coordination.VoidDrawings.Register(r);
         ElementFaces.Register(r);
+        FaceLocks.Register(r);
         // Elements' parts named by what they mean, for references in scripts (decision 3504).
         ElementParts.Register(r);
         // Elements' bodies as exact planar faces, for programs working on solids (topologicpy; docs/python.md).
@@ -559,7 +560,8 @@ public sealed class CoreModule : ILapinModule
             return new JsonObject { ["changed"] = Pins.Set(ctx, ids, pinned) };
         });
 
-        // Link a locked element to a grid axis or reference plane (issue #37): {ids, target: {kind: "axis", gridId, tag} | {kind: "plane", id} | null}.
+        // Link a locked element to a grid axis or reference plane (issue #37): {ids, target: {kind: "axis", gridId, tag} | {kind: "plane", id} | null};
+        // or to an element's named face (forum topic 421, item 4, A3): {kind: "face", id, face: role} (FaceLocks).
         r.Command("element.lockTo", "Lock to axis or reference plane", (ctx, a) =>
         {
             var ids = Args.Ids(a).ToList();
@@ -578,7 +580,9 @@ public sealed class CoreModule : ILapinModule
                     if ((string?)target["id"] is not { Length: > 0 } pid || ctx.Model.Get(pid) is not { Class: Views.Class } pv || pv.Str("kind") != "plane")
                         throw new CommandException("There is no such reference plane.");
                 }
-                else throw new CommandException("Target kind must be axis or plane.");
+                else if (kind == FaceLocks.Kind)
+                    return new JsonObject { ["changed"] = FaceLocks.Lock(ctx, ids, FaceLocks.Resolve(ctx, target)) };
+                else throw new CommandException("Target kind must be axis, plane or face.");
             }
             return new JsonObject { ["changed"] = Pins.LockTo(ctx, ids, target) };
         });

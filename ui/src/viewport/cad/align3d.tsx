@@ -4,7 +4,9 @@
  * hardscape's edge), then a face of the element to move: element.align takes the two as planes (decision 4040) and the element
  * comes square onto the reference, in plan for two upright faces (turned first when they are not parallel), up or down for a top
  * or a soffit; one undo step. The reference stays drawn until the next one; with Multiple, one element after another takes it.
- * The plan's options: Multiple alignment and Lock (to a grid axis or a reference plane).
+ * The plan's options: Multiple alignment (or Ctrl/Shift held on the pick) and Lock: to a grid axis or a reference plane, or to
+ * the named face picked (stage A3, decision 4150: the element follows the wall's side, the slab's top, when it moves). A mesh's
+ * face, which the engine does not name, is lit from the triangle's coplanar neighbours.
  */
 
 import { create } from 'zustand';
@@ -15,7 +17,7 @@ import { execute, query } from '../../engine/session';
 import { useCamera } from '../camera';
 import { projector } from '../scene3d';
 import { lockable, useAlign } from './align';
-import { ALIGN3D_TOOL, alignFacesArgs, planeOfPick, type FacePick, type NamedFace } from './align3dModel';
+import { ALIGN3D_TOOL, alignFacesArgs, faceLockable, keepsReference, planeOfPick, type FacePick, type NamedFace } from './align3dModel';
 
 export { ALIGN3D_TOOL };
 
@@ -33,12 +35,13 @@ async function faceOf(input: ToolInput): Promise<FacePick | null> {
   const plane = planeOfPick(face, named);
   if (plane === 'curved') { notify('Pick a flat face: Align takes its plane.'); return null; }
   if (!plane) { notify('Pick a face in the 3D view.'); return null; }
-  return { id: entity.id, ...plane, ...(named?.outline?.length ? { outline: named.outline } : {}) };
+  const outline = named?.outline?.length ? named.outline : face.outline;
+  return { id: entity.id, ...plane, ...(outline?.length ? { outline } : {}), ...(named?.role ? { role: named.role } : {}) };
 }
 
 export const align3dTool: ToolDef = {
   id: ALIGN3D_TOOL, label: 'Align', icon: AlignStartVertical,
-  gesture: { kind: 'face', types: ['*'], hint: 'click the reference face, then a face of the element to move · Esc cancels' },
+  gesture: { kind: 'face', types: ['*'], hint: 'click the reference face, then a face of the element to move · Ctrl/Shift: several · Esc cancels' },
   options: Align3DOptions,
   complete: async (input) => {
     const ref = useAlign3d.getState().reference;
@@ -50,12 +53,12 @@ export const align3dTool: ToolDef = {
       return;
     }
     const { multiple, lock: wantLock } = useAlign.getState();
-    const lock = wantLock && lockable(ref.id);
-    if (wantLock && !lock) notify('Lock keeps an alignment to a grid axis or a reference plane only: aligned without it.');
+    const lock = wantLock && faceLockable(ref, lockable);
+    if (wantLock && !lock) notify('Lock keeps an alignment to a grid axis, a reference plane or a named face (a wall\'s side, a slab\'s top): aligned without it.');
     const r = alignFacesArgs(ref, picked.id, picked, { lock });
     if ('error' in r) { notify(r.error); return; }
     await execute('element.align', r.args);
-    if (!multiple) useAlign3d.setState({ reference: null });
+    if (!keepsReference(multiple, input.mods)) useAlign3d.setState({ reference: null });
   },
 };
 
@@ -65,9 +68,9 @@ export function Align3DOptions() {
   return (
     <span className="align-bar" data-testid="align-bar">
       <button type="button" className={`cad-toggle${multiple ? ' on' : ''}`} data-action="align-multiple" aria-pressed={multiple}
-        title="Align one element after another to the same reference face, until Esc" onClick={() => useAlign.setState({ multiple: !multiple })}>Multiple alignment</button>
+        title="Align one element after another to the same reference face, until Esc (or hold Ctrl or Shift on the pick)" onClick={() => useAlign.setState({ multiple: !multiple })}>Multiple alignment</button>
       <button type="button" className={`cad-toggle${lock ? ' on' : ''}`} data-action="align-lock" aria-pressed={lock}
-        title="Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)" onClick={() => useAlign.setState({ lock: !lock })}>Lock</button>
+        title="Keep what is aligned linked to the reference: to a grid axis, a reference plane or a named face (a wall's side, a slab's top), which it follows when it moves (and is pinned)" onClick={() => useAlign.setState({ lock: !lock })}>Lock</button>
     </span>
   );
 }

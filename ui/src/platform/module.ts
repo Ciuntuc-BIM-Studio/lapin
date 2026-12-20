@@ -87,10 +87,13 @@ export type Gesture =
     hint?: string };
 
 /** Where a face pick landed: the point (model x, y, z; in plan x, y only) and, in 3D, the normal of the triangle hit. */
-export interface FaceHit { point: number[]; normal?: number[] }
+/** Where a ray hit a face: the point, the triangle's normal, and (for a face tool, on a mesh) the flat face's outline from its coplanar neighbours. */
+export interface FaceHit { point: number[]; normal?: number[]; outline?: number[][] }
 
 export interface ToolInput {
   points: Vec2[]; entity?: NodeDto; face?: FaceHit;
+  /** In 3D, the keys held on a face or pick tool's click (Ctrl/Shift on Align's pick: one element after another, decision 4151). */
+  mods?: { shift: boolean; ctrl: boolean; alt: boolean };
   /** In 3D, the click's ray in the world (a face tool's, decision 3182): where it starts and the unit direction it runs. */
   ray?: { origin: number[]; dir: number[] };
   /** The length typed in the live input (m) when the last point came from it, so a tool may measure along its own path rather than the screen. */
