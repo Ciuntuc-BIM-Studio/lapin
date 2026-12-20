@@ -18,6 +18,8 @@ const at = (x: number, y = 0) => new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, x,
 const inst = (id: string, m: string, x: number): RenderItem => ({ nodeId: id, type: 'IfcBuildingElementProxy', parts: [], instance: { mesh: m, matrix: at(x) } } as unknown as RenderItem);
 const render = (...items: RenderItem[]) => new Map(items.map((i) => [i.nodeId, i]));
 const edges = new THREE.LineBasicMaterial();
+/** A layer that pools every reference, however few share its mesh: these tests are about the layer's own work. */
+const layerOf = () => { const l = new InstanceLayer(edges); l.poolFrom = 1; return l; };
 
 /** The instance's matrix as drawn by the batch's first part (solid or faded), as x and the scale's sign. */
 function drawn(layer: InstanceLayer, meshId: string, id: string, which: 'solid' | 'faded' = 'solid') {
@@ -29,7 +31,7 @@ function drawn(layer: InstanceLayer, meshId: string, id: string, which: 'solid' 
 
 describe('InstanceLayer', () => {
   it('one batch per shared mesh, an instance per element, placed and pickable by its id', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const meshes = new Map([['m', mesh('m')], ['n', mesh('n')]]);
     const r = render(inst('a', 'm', 0), inst('b', 'm', 2), inst('c', 'n', 4), { nodeId: 'w', parts: [] } as unknown as RenderItem);
     expect(layer.sync(r, meshes)).toBe(true);
@@ -46,7 +48,7 @@ describe('InstanceLayer', () => {
   });
 
   it('grows past its first capacity, keeping what it holds; an instance taken out leaves the last one in its place', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const meshes = new Map([['m', mesh('m')]]);
     const many = Array.from({ length: 200 }, (_, i) => inst(`e${i}`, 'm', i));
     layer.sync(render(...many), meshes);
@@ -64,7 +66,7 @@ describe('InstanceLayer', () => {
   });
 
   it('a moved instance is placed again; one now drawn on its own leaves the batch; the last one gone takes the batch', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const meshes = new Map([['m', mesh('m')]]);
     layer.sync(render(inst('a', 'm', 0), inst('b', 'm', 2)), meshes);
     layer.restyle({}, [], 'shaded', 'all');
@@ -78,7 +80,7 @@ describe('InstanceLayer', () => {
   });
 
   it('looks: hidden instances drawn as nothing, faded ones by the see-through mesh, a tint and the selection as colours', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const meshes = new Map([['m', mesh('m')]]);
     layer.sync(render(inst('a', 'm', 0), inst('b', 'm', 2), inst('c', 'm', 4)), meshes);
     layer.restyle({ a: { hidden: true }, b: { opacity: 0.18 }, c: { color: '#00ff00' } }, ['c'], 'shaded', 'all');
@@ -101,7 +103,7 @@ describe('InstanceLayer', () => {
   });
 
   it('the visual style and the layers mode show or hide whole parts', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     layer.sync(render(inst('a', 'm', 0)), new Map([['m', mesh('m', 2)]]));
     layer.restyle({}, [], 'wireframe', 'core');
     const [body, finish] = layer.batches.get('m')!.parts;
@@ -115,7 +117,7 @@ describe('InstanceLayer', () => {
   });
 
   it('bounds of what is shown; a mesh sent again rebuilds its batch, keeping the instances', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const r = render(inst('a', 'm', 0), inst('b', 'm', 10));
     layer.sync(r, new Map([['m', mesh('m')]]));
     const box = layer.expand(new THREE.Box3(), { b: { hidden: true } });
@@ -133,7 +135,7 @@ describe('InstanceLayer', () => {
   });
 
   it("draws each instance with the copy its distance chooses, nothing in the others, and picks through the copies too", () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const m = mesh('m');
     m.parts[0].lods = [{ error: 0.01, positions: new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0, 0.5, 1]), normals: new Float32Array(9), indices: new Int32Array([0, 1, 2]), edges: new Float32Array(0) }];
     // One instance by the eye, one 2 km off along x.
@@ -163,7 +165,7 @@ describe('InstanceLayer', () => {
   });
 
   it('a batch whose instances are all hidden draws nothing and is not picked; the see-through mesh only while one is faded (GitHub #202)', () => {
-    const layer = new InstanceLayer(edges);
+    const layer = layerOf();
     const meshes = new Map([['bar', mesh('bar', 2)], ['beam', mesh('beam')]]);
     layer.sync(render(inst('r1', 'bar', 0), inst('r2', 'bar', 1), inst('b1', 'beam', 5)), meshes);
     // Rebar with its category off (or a hidden link's elements): every instance hidden.

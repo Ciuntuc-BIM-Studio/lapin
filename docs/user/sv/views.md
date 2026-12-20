@@ -114,11 +114,23 @@ Varje plan markerar varje fasad framför byggnaden, fri från sektionernas huvud
 
 **Hur långt en fasad sträcker sig.** Markera fasaden i en plan: dess linje har ett grepp i varje ände. Dra i ett längs linjen för att sträcka ut eller korta ner fasaden på den sidan; fasaden ritar då bara det som ligger mellan de två ändarna, och dess ritningsblad och PDF följer med. Varje dragning är ett ångrasteg. Tills du drar i dem spänner linjen över hela byggnaden och växer med den.
 
-**Flytta en fasads markering.** Dra i cirkelns grepp, eller markera fasaden och använd **Flytta**: markeringen flyttas dit du sätter den, längre ut från byggnaden eller längs sin linje, i ett ångrasteg. Precis som i Revit är markeringens linje där fasaden börjar se. Lämnad utanför byggnaden, där en ny fasads markering står, ser den hela byggnaden. Flyttad in i byggnaden visar den bara det som ligger bortom dess linje, och det som linjen skär ritas skuret, med materialens snittskrafferingar, som i en sektion: en interiörfasad (vägguppställning). Dess utsträckning längs linjen behåller sina egna grepp. En fasad tittar mot norr, söder, öster eller väster, så den vrids eller speglas inte. En fastlåst fasad eller sektion (**Ändra → Lås fast**) flyttas inte förrän den låses upp.
+**Flytta en fasads markering.** Dra i cirkelns grepp, eller markera fasaden och använd **Flytta**: markeringen flyttas dit du sätter den, längre ut från byggnaden eller längs sin linje, i ett ångrasteg. Precis som i Revit är markeringens linje där fasaden börjar se. Lämnad utanför byggnaden, där en ny fasads markering står, ser den hela byggnaden. Flyttad in i byggnaden visar den bara det som ligger bortom dess linje, och det som linjen skär ritas skuret, med materialens snittskrafferingar, som i en sektion: en interiörfasad (vägguppställning). Dess utsträckning längs linjen behåller sina egna grepp. Flytta vrider eller speglar inte en fasad: den tittar mot norr, söder, öster eller väster, eller i en egen vinkel (nedan). En fastlåst fasad eller sektion (**Ändra → Lås fast**) flyttas inte förrän den låses upp.
 
 ![Sydfasadens markering flyttad in i huset: fasaden därifrån, innerväggen skuren](shots/elevation-clipped.webp)
 
 ![En fasads markering i plan, utflyttad från huset, dess linje förkortad, en sektions huvud flyttat från sin ände](shots/elevation-marker.webp)
+
+### Fria fasader
+
+**Vy → Fri fasad** (<kbd>E</kbd> <kbd>F</kbd>) gör en fasad som tittar i valfri vinkel, för en flygel snett eller en fasad som inte vetter mot något väderstreck. Den ritas i en plan som en sektion: klicka på markeringslinjens början, dess slut och sedan en punkt på den sida den tittar mot; pilar visar den sidan medan pekaren rör sig. Fasaden öppnas, och i planen står dess markering på linjen du ritade och räcker lika långt, med samma grepp som alla fasaders: ändarna förlänger eller förkortar den, cirkeln flyttar den. Ritad framför byggnaden ser den hela byggnaden; ritad tvärs över byggnaden börjar den se vid sin linje, som en markering som flyttats in. Ett ångrasteg.
+
+![En fri fasad ritad snett framför huset: markeringen på linjen, ett grepp i varje ände](shots/free-elevation-plan.webp)
+
+![Den fria fasaden: södra fasaden sedd lite från öster, östra väggens fönster i kanten](shots/free-elevation.webp)
+
+**Riktning.** Markera en fasad: dess **Riktning** (fliken 2D / Vy) är **Norr**, **Söder**, **Öster**, **Väster** eller **Anpassad**. Anpassad lägger till **Ser mot (°)**, riktningen fasaden tittar i, i grader moturs från +X (öster): 90 tittar mot norr, som en södra fasad. En fri fasad visar Anpassad med vinkeln den ritades i. Att ändra riktningen är ett ångrasteg; en markering på en egen linje (flyttad, med sin räckvidd satt eller ritad med verktyget) vrids kring linjens mitt och behåller sin räckvidd, alla andra står framför byggnaden igen. Nyckelplanens pil visar vart den tittar.
+
+![En fasads Riktning: Anpassad, ser mot 96,52°](shots/elevation-direction.webp)
 
 ### Solskuggor
 

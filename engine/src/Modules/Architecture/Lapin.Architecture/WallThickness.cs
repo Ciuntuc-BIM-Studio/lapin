@@ -62,12 +62,12 @@ public static partial class WallThickness
 
     /// <summary>
     /// A build-up as a text two equal ones share: each layer's material, thickness to a hundredth of a mm, core, height band, pieces,
-    /// priority and declared thermal resistance (PR #247: two build-ups differing only in a layer's R are two types).
+    /// priority, declared thermal resistance and declared sd (PR #247: two build-ups differing only in a layer's R or sd are two types).
     /// </summary>
     public static string Key(IReadOnlyList<MaterialLayer> layers) => string.Join(";", layers.Select(l => string.Join("|",
         l.Material, Math.Round(l.Thickness * 1e5).ToString(CultureInfo.InvariantCulture), l.Core, l.From?.ToString("R", CultureInfo.InvariantCulture), l.To?.ToString("R", CultureInfo.InvariantCulture),
         l.Parts == null ? "" : string.Join(",", l.Parts.Select(p => $"{p.Material}:{p.Height.ToString("R", CultureInfo.InvariantCulture)}")), l.Priority,
-        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture))));
+        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture), l.DeclaredSd?.ToString("R", CultureInfo.InvariantCulture))));
 
     static bool Same(IReadOnlyList<MaterialLayer> a, IReadOnlyList<MaterialLayer> b) => Key(a) == Key(b);
 

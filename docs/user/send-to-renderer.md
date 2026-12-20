@@ -67,3 +67,17 @@ Click it for its menu:
 - **Stop** removes the link. The file stays where it is; the renderer keeps its scene.
 
 A link is part of the project: it is saved with it, comes back when the project opens, and is undone like any change.
+
+## Send to Blender
+
+**File → Export → Send to Blender…** keeps a Blender scene in step with the model. Lapin writes the model into a folder you choose as `lapin-live.glb` (the repeated shapes written once) with a `manifest.json` beside it, and the **Lapin LiveSync** add-on in Blender reloads it, keeping what you made in Blender: your own materials of the same name, cameras, lights and the world. It is in the desktop app; the browser has no folder to write.
+
+![Send to Blender: the folder and Keep syncing](shots/send-to-blender.webp)
+
+- **Folder.** Where the two files go; **Choose…** picks it. Lapin remembers the folder for each project on this computer, and offers a `blender-sync` folder beside a saved project the first time.
+- **Keep syncing.** Writes the model again after each change, a moment after you stop editing. Without it, **Send** writes once. While it runs, a **Blender** chip with the time of the last write sits in the status bar: click it for **Write now**, **Edit…**, **Show in folder** and **Stop**. Opening another project ends it.
+- **How to install the add-on in Blender** opens this guide. The add-on is the file `scripts/blender-livesync/lapin_livesync.py` of Lapin's source (github.com/Ciuntuc-BIM-Studio/lapin-pro): in Blender choose **Edit → Preferences → Add-ons → Install…** and pick that file, then tick it. Its panel is in the 3D view's sidebar (<kbd>N</kbd>), under the **Lapin** tab: choose the same folder, then **Sync Now**, or **Auto Sync** to reload whenever Lapin writes.
+
+![The Blender chip and its menu](shots/send-to-blender-status.webp)
+
+Nothing of the Blender scene goes back to Lapin: the link is one way, from the model to Blender.

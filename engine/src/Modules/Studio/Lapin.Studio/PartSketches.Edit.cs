@@ -122,7 +122,7 @@ public static partial class PartSketches
     {
         var (type, def, sketch) = Target(ctx, a);
         var sid = (string?)sketch["id"];
-        var users = Bodies(def).Where(b => (string?)b.Body["sketch"] == sid || b.Body["path"] is JsonObject p && PartPaths.Sketches(p).Contains(sid) || (b.Body["profiles"] as JsonArray ?? []).Any(x => (string?)x == sid)).Select(b => b.Name).ToList();
+        var users = Bodies(def).Where(b => (string?)b.Body["sketch"] == sid || b.Body["path"] is JsonObject p && PartPaths.Sketches(p).Contains(sid) || (b.Body["profiles"] as JsonArray ?? []).Any(x => x is JsonValue v && v.TryGetValue<string>(out var pid) && pid == sid)).Select(b => b.Name).ToList();
         if (users.Count > 0)
             throw new CommandException($"„{(string?)sketch["name"]}” is the outline of {string.Join(", ", users.Select(u => $"„{u}”"))}: remove those bodies or draw them from another sketch first.");
         var list = (JsonArray)def["sketches"]!;
@@ -245,6 +245,13 @@ public static partial class PartSketches
                 if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
                 PartAnchors.Rename(f["anchors"], name, newName);
             }
+            // A body's own steps may pick corners of any body (PR 279).
+            foreach (var (_, b) in Bodies(def))
+                foreach (var f in (b["steps"] as JsonArray ?? []).OfType<JsonObject>())
+                {
+                    if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
+                    PartAnchors.Rename(f["anchors"], name, newName);
+                }
             body["name"] = name = newName;
         }
         if (a["depth"] != null) body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");

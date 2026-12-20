@@ -67,3 +67,17 @@ Klicka på den för dess meny:
 - **Stoppa** tar bort länken. Filen stannar där den är; renderingsprogrammet behåller sin scen.
 
 En länk är en del av projektet: den sparas med det, kommer tillbaka när projektet öppnas och ångras som vilken ändring som helst.
+
+## Skicka till Blender
+
+**Arkiv → Exportera → Skicka till Blender…** håller en Blender-scen i takt med modellen. Lapin skriver modellen i en mapp du väljer som `lapin-live.glb` (de upprepade formerna skrivs en gång) med en `manifest.json` bredvid, och tillägget **Lapin LiveSync** i Blender läser in den igen och behåller det du gjort i Blender: dina egna material med samma namn, kameror, ljus och världen. Det finns i skrivbordsappen; webbläsaren har ingen mapp att skriva i.
+
+![Skicka till Blender: mappen och Håll synkroniserad](shots/send-to-blender.webp)
+
+- **Mapp.** Dit de två filerna går; **Välj…** väljer den. Lapin minns mappen för varje projekt på den här datorn och föreslår första gången en mapp `blender-sync` bredvid ett sparat projekt.
+- **Håll synkroniserad.** Skriver modellen igen efter varje ändring, en stund efter att du slutat redigera. Utan den skriver **Skicka** en gång. Medan den går finns en **Blender**-markör med tidpunkten för den senaste skrivningen i statusfältet: klicka på den för **Skriv nu**, **Redigera…**, **Visa i mapp** och **Stoppa**. Att öppna ett annat projekt avslutar den.
+- **Så installerar du tillägget i Blender** öppnar den här guiden. Tillägget är filen `scripts/blender-livesync/lapin_livesync.py` i Lapins källkod (github.com/Ciuntuc-BIM-Studio/lapin-pro): välj i Blender **Edit → Preferences → Add-ons → Install…**, peka ut filen och kryssa i det. Dess panel finns i 3D-vyns sidopanel (<kbd>N</kbd>) under fliken **Lapin**: välj samma mapp och sedan **Sync Now**, eller **Auto Sync** för att läsa in på nytt varje gång Lapin skriver.
+
+![Blender-markören och dess meny](shots/send-to-blender-status.webp)
+
+Inget av Blender-scenen går tillbaka till Lapin: länken går åt ett håll, från modellen till Blender.

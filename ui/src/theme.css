@@ -4856,3 +4856,6 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .support-glyph text { font: 600 11px/1 system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .support-glyph.selected line, .support-glyph.selected polyline, .support-glyph.selected circle { stroke-width: 2.6; }
 .plan-overlays .support-glyph, .drawing-overlays .support-glyph { pointer-events: all; }
+
+.own-rules { margin: 6px 0; }
+.own-rules > summary { cursor: pointer; }

@@ -236,6 +236,9 @@ public static class Parts
         var def = new JsonObject { ["ifcClass"] = cls, ["params"] = ps };
         if (sketches != null) def["sketches"] = sketches;
         def["bodies"] = bodies;
+        // A body's own steps (rotate, scale and steps on one body, PR 279): checked as the part's are.
+        foreach (var bo in bodies.OfType<JsonObject>())
+            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults); else bo.Remove("steps"); }
         if (o["features"] is JsonArray { Count: > 0 } steps) def["features"] = PartBodies.CheckSteps(steps, bodies, defaults);
         if (o["sizes"] is JsonArray { Count: > 0 } sizes) def["sizes"] = CheckSizes(sizes, checkedParams);
         if (members != null)
@@ -965,7 +968,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "path", "profiles", "shape", "material", "when", "smooth", "offset", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "path", "profiles", "shape", "material", "when", "smooth", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }
@@ -1130,7 +1133,8 @@ public static class Parts
             var bodies = _built.Value.Bodies ?? [];
             Entity? Id(string? id) => id != null && m.Get(id) is { Class: IfcClass.Material } x ? x : null;
             var (overMat, fallbackMat) = (Id(over), Id(fallback));
-            var mats = bodies.Select(b => overMat ?? (b.Material != null ? Materials.Find(m, b.Material) : null) ?? fallbackMat).ToList();
+            // A body's material: an id of the project's, or its name (PR 279).
+            var mats = bodies.Select(b => overMat ?? (b.Material != null ? Id(b.Material) ?? Materials.Find(m, b.Material) : null) ?? fallbackMat).ToList();
             var signature = string.Join("|", mats.Select(x => x == null ? "" : x.Id + "=" + x.Str("color")));
             lock (this)
             {

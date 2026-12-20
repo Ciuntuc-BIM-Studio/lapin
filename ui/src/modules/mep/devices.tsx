@@ -5,14 +5,15 @@
  */
 
 import { create } from 'zustand';
-import { ArrowLeftRight, Cable, Link, Lightbulb, Unlink } from 'lucide-react';
+import { ArrowLeftRight, Cable, Link, Lightbulb, RotateCcw, Unlink } from 'lucide-react';
 import type { Grip3D, ToolDef } from '../../platform/module';
 import { relatingOf } from '../../engine/model';
 import { ScanFace } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
-import { LengthField } from '../../shell/cells';
+import { LengthField, NumberField } from '../../shell/cells';
+import { LETTER_OFFSET_DEFAULT, LETTER_SIZE_DEFAULT, hasOwnLetterStyle, letterStyleArgs, ownLetterOffset, ownLetterSize } from './legLetter';
 import { Shapes, Repeat, LayoutGrid, AlignHorizontalSpaceAround } from 'lucide-react';
 import { promptText } from '../../shell/prompts';
 import { TYPE_CLASS, deviceKinds, useDeviceTypesDialog } from './DeviceTypesDialog';
@@ -181,6 +182,20 @@ export function DeviceRows({ node }: { node: NodeDto }) {
               <span data-no-i18n>{String(node.props.legLetter ?? '')}</span>
               <span className="muted small" data-no-i18n>× {lights.length}</span>
               <button type="button" className="icon" title="Unswitch" disabled={!node.editable} onClick={() => void execute('mep.unswitch', { switchId: node.id })}><Unlink size={13} /></button>
+            </span>
+          </dd>
+          <dt>Letter size</dt>
+          <dd><NumberField testId="leg-letter-size" value={ownLetterSize(node)} placeholder={String(LETTER_SIZE_DEFAULT)} suffix="mm" blank min={0.5} max={20} readOnly={!node.editable}
+            onCommit={(v) => void execute('mep.legLetterStyle', letterStyleArgs(node, { size: v }))} /></dd>
+          <dt>Letter offset</dt>
+          <dd>
+            <span className="row" data-mep-letter-offset>
+              <NumberField testId="leg-letter-dx" value={ownLetterOffset(node)?.[0]} placeholder={String(LETTER_OFFSET_DEFAULT[0])} suffix="mm" blank min={-50} max={50} readOnly={!node.editable}
+                onCommit={(v) => void execute('mep.legLetterStyle', letterStyleArgs(node, { axis: 0, value: v }))} />
+              <NumberField testId="leg-letter-dy" value={ownLetterOffset(node)?.[1]} placeholder={String(LETTER_OFFSET_DEFAULT[1])} suffix="mm" blank min={-50} max={50} readOnly={!node.editable}
+                onCommit={(v) => void execute('mep.legLetterStyle', letterStyleArgs(node, { axis: 1, value: v }))} />
+              {hasOwnLetterStyle(node) && <button type="button" className="icon" data-action="leg-letter-reset" title="Reset the letter to the default" disabled={!node.editable}
+                onClick={() => void execute('mep.legLetterStyle', letterStyleArgs(node, { reset: true }))}><RotateCcw size={13} /></button>}
             </span>
           </dd>
         </>

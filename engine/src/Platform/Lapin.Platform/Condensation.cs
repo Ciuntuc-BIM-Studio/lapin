@@ -13,7 +13,7 @@ public sealed record CondensationConditions(double ThetaI, double RhI, double Th
     public JsonObject ToJson() => new() { ["thetaI"] = ThetaI, ["rhI"] = RhI, ["thetaE"] = ThetaE, ["rhE"] = RhE, ["rsiSurface"] = RsiSurface };
 }
 
-/// <summary>One layer as the Glaser check reads it, from inside to outside: its thermal layer's index, its R (m²K/W), its μ and where μ came from (material, indicative, air, none), its sd = μ·d (m).</summary>
+/// <summary>One layer as the Glaser check reads it, from inside to outside: its thermal layer's index, its R (m²K/W), its μ and where μ came from (declared, material, indicative, air, none), its sd = μ·d (m), or the sd declared for the layer (μ then sd/d, none for a membrane of no thickness).</summary>
 public sealed record GlaserLayer(int Index, string Name, double Thickness, double R, double? Mu, string MuSource, string? MuAs, double? Sd);
 
 /// <summary>
@@ -96,7 +96,7 @@ public sealed record MonthlyResult(string Id, int? StartMonth, IReadOnlyList<Mon
 /// the layers from <see cref="Thermal.Of"/>'s resistances, each interface's p_sat (Annex E), and the vapour pressure as the tightest line
 /// from p_i to p_e under the p_sat of every interface (the lower convex hull over s′ = Σ sd); where that line bends, vapour condenses at the
 /// rate g_c = δ0 (slope out − slope in). The inner surface's f_Rsi against f_Rsi,min for mould (φsi = 0.8) follows § 5. Worked out on every
-/// ask, never stored. μ is the material's own (the larger of IFC's two when they differ), else Lapin's indicative μ by name.
+/// ask, never stored. A layer's declared sd wins; else μ is the material's own (the larger of IFC's two when they differ), else Lapin's indicative μ by name.
 /// </summary>
 public static class Condensation
 {
@@ -229,6 +229,12 @@ public static class Condensation
         {
             if (l.R == null) missing.Add($"{l.Name} (λ)");
             double? mu = null; string source = "none"; string? muAs = null;
+            // A declared sd (the product's at this thickness, a membrane of none too) wins over μ·d; μ shown as sd/d where there is a thickness.
+            if (l.DeclaredSd is { } dsd)
+            {
+                layers.Add(new GlaserLayer(l.Index, l.Name, l.Thickness, l.R ?? 0, l.Thickness > 1e-9 ? dsd / l.Thickness : null, "declared", null, dsd));
+                continue;
+            }
             if (l.Mu is { Count: > 0 } ownMu) { mu = ownMu.Max(); source = "material"; }
             else if (l.Source == "air") { mu = 1; source = "air"; muAs = "air"; }
             else if (useIndicative && (IndicativeMu(l.Material) ?? IndicativeMu(l.Name)) is { } ind) { mu = ind.Mu; source = "indicative"; muAs = ind.As; indicative = true; }
@@ -341,33 +347,66 @@ public static class Condensation
     /// <summary>The days of each month from January (a common year), the monthly method's default.</summary>
     public static readonly int[] MonthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-    /// <summary>Twelve months' conditions as JSON, from January: <c>{thetaE, rhE, thetaI?, rhI?, days?}</c>, the inside's left out the element's design condition's.</summary>
-    public static IReadOnlyList<(CondensationConditions Conditions, double Days)> MonthsOf(IModelView m, Entity e, JsonNode? node)
+    /// <summary>The key of the project's monthly climate in its thermal settings: <c>{name?, months: 12 × {thetaE, rhE, thetaI?, rhI?, days?}}</c>, the user's own values.</summary>
+    public const string ClimateKey = "climate";
+
+    /// <summary>The project's monthly climate (Manage → Thermal settings), as kept: its name and its twelve months from January; null when it has none (Lapin ships none).</summary>
+    public static JsonObject? ProjectClimate(IModelView m) =>
+        (Spatial.Project(m)?.Attrs[Thermal.SettingsKey] as JsonObject)?[ClimateKey] is JsonObject { } c && c["months"] is JsonArray { Count: 12 } ? c : null;
+
+    /// <summary>
+    /// Twelve months typed as JSON, from January, checked and cleaned: each <c>{thetaE, rhE, thetaI?, rhI?, days?}</c> with θ from −60 to 60 °C,
+    /// φ from 1 to 100 % and days from 1 to 31; the fields left out stay out. Throws on a wrong one, naming the month.
+    /// </summary>
+    public static JsonArray ValidateMonths(JsonNode? node)
     {
         if (node is not JsonArray { Count: 12 } arr)
             throw new CommandException("The monthly method needs 12 months from January: [{thetaE, rhE, thetaI?, rhI?, days?}, …].");
+        var clean = new JsonArray();
+        for (var i = 0; i < 12; i++)
+        {
+            if (arr[i] is not JsonObject o) throw new CommandException($"Month {i + 1} is not an object.");
+            var fields = new JsonObject();
+            foreach (var k in new[] { "thetaE", "rhE", "thetaI", "rhI" }) if (o[k] is { } v) fields[k] = v.DeepClone();
+            JsonObject c;
+            try { c = Validate(fields); }
+            catch (CommandException x) { throw new CommandException($"Month {i + 1}: {x.Message}"); }
+            if (c["thetaE"] == null || c["rhE"] == null) throw new CommandException($"Month {i + 1} needs thetaE and rhE.");
+            if (o["days"] is { } dn)
+            {
+                if (Json.Number(dn) is not { } days || !(days >= 1 && days <= 31)) throw new CommandException($"Month {i + 1}: days are from 1 to 31.");
+                c["days"] = days;
+            }
+            clean.Add((JsonNode)c);
+        }
+        return clean;
+    }
+
+    /// <summary>
+    /// Twelve months' conditions as JSON, from January: <c>{thetaE, rhE, thetaI?, rhI?, days?}</c>, the inside's left out the element's design
+    /// condition's, the days a common year's. Without <paramref name="node"/>, the project's monthly climate; throws when it has none.
+    /// </summary>
+    public static IReadOnlyList<(CondensationConditions Conditions, double Days)> MonthsOf(IModelView m, Entity e, JsonNode? node)
+    {
+        node ??= ProjectClimate(m)?["months"] ?? throw new CommandException("The project has no monthly climate: type it in Manage → Thermal settings → Monthly climate, or give the months.");
+        var arr = ValidateMonths(node);
         var (design, _, _) = ConditionsOf(m, e);
         var months = new List<(CondensationConditions, double)>(12);
         for (var i = 0; i < 12; i++)
         {
-            if (arr[i] is not JsonObject o) throw new CommandException($"Month {i + 1} is not an object.");
-            var days = Json.Number(o["days"]) ?? MonthDays[i];
-            if (!(days > 0 && days <= 31)) throw new CommandException($"Month {i + 1}: days are from 1 to 31.");
-            var fields = new JsonObject();
-            foreach (var k in new[] { "thetaE", "rhE", "thetaI", "rhI" }) if (o[k] is { } v) fields[k] = v.DeepClone();
-            var c = Validate(fields);
-            if (c["thetaE"] == null || c["rhE"] == null) throw new CommandException($"Month {i + 1} needs thetaE and rhE.");
+            var c = (JsonObject)arr[i]!;
             months.Add((design with
             {
                 ThetaE = Json.Number(c["thetaE"])!.Value, RhE = Json.Number(c["rhE"])!.Value,
                 ThetaI = Json.Number(c["thetaI"]) ?? design.ThetaI, RhI = Json.Number(c["rhI"]) ?? design.RhI,
-            }, days));
+            }, Json.Number(c["days"]) ?? MonthDays[i]));
         }
         return months;
     }
 
     /// <summary>
-    /// The monthly method (EN ISO 13788 § 6.3–6.5): from the first month in which vapour condenses with the element dry, each month in turn
+    /// The monthly method (EN ISO 13788 § 6.3–6.5): from the first month in which vapour condenses with the element dry (the first that
+    /// condenses after a month that does not; January when every month does), each month in turn
     /// with its own condition; at an interface where condensate lies the pressure is its p_sat, so it may evaporate there (a negative rate);
     /// the amount at each interface is the last month's plus the rate × the month's seconds, never below 0. Null when the element has no layers,
     /// or its check is not complete (a layer without λ or μ).
@@ -380,7 +419,10 @@ public static class Condensation
         if (!first.Complete || first.Interfaces[^1].S <= 0)
             return new MonthlyResult(e.Id, null, [], 0, null, true, false, first.Missing, first.Indicative);
         var n = first.Interfaces.Count - 1;
-        var start = checks.FindIndex(c => c!.Condenses);
+        // The cycle starts with the element dry: in the first month (from January) that condenses after one that does not, so a winter
+        // running over the new year starts in its autumn; when every month condenses, in January.
+        var start = Enumerable.Range(0, 12).FirstOrDefault(i => checks[i]!.Condenses && !checks[(i + 11) % 12]!.Condenses, -1);
+        if (start < 0 && checks.All(c => c!.Condenses)) start = 0;
         var rows = new MonthRow[12];
         var amount = new double[n + 1];
         var max = 0.0;
@@ -417,12 +459,20 @@ public static class Condensation
             return Of(q.Model, e)?.ToJson();
         });
 
-        // The monthly method (EN ISO 13788 § 6, issue #262 stage 2): {id, months: 12 × {thetaE, rhE, thetaI?, rhI?, days?}} from January,
+        // The monthly method (EN ISO 13788 § 6, issue #262 stage 2): {id, months?: 12 × {thetaE, rhE, thetaI?, rhI?, days?}} from January,
         // the inside's left out taken from the element's design condition; the condensate accumulated and dried month by month (amounts in g/m²).
+        // Without months, the project's monthly climate (Thermal settings); `climate` says which was used ("given" or "project") and its name.
         r.Query("thermal.condensationMonthly", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which element?");
-            return Monthly(q.Model, e, MonthsOf(q.Model, e, a["months"]))?.ToJson();
+            var given = a["months"] is not null;
+            var result = Monthly(q.Model, e, MonthsOf(q.Model, e, a["months"]))?.ToJson();
+            if (result != null)
+            {
+                result["climate"] = given ? "given" : "project";
+                if (!given && (string?)ProjectClimate(q.Model)?["name"] is { Length: > 0 } name) result["climateName"] = name;
+            }
+            return result;
         });
 
         // {ids, conditions: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null}: an element's or a type's own design condition (null: the project's).

@@ -1173,6 +1173,12 @@ export const scenes = [
       await t.shot('wall-top', { of: 'aside.props section[data-group="model.basic.Location"]', pad: 6 });
       await t.tool('architecture.wallTypes');
       t.expect(await t.page.locator('.dialog [data-testid=wall-legend]').count() === 1, 'the wall types show their legend');
+      // A layer's declared sd (issue #262): a field on every layer row (one per layer's priority field), each empty (μ·d) until typed.
+      const sdFields = t.page.locator('.dialog [data-field=layer-declared-sd]');
+      const layerRows = await t.page.locator('.dialog [data-field=layer-priority]').count();
+      const sdCount = await sdFields.count();
+      t.expect(layerRows > 0 && sdCount === layerRows, `the wall types show a declared sd on every layer row (${sdCount} of ${layerRows})`);
+      t.expect((await sdFields.evaluateAll((els) => els.map((e) => e.value))).every((v) => v === ''), 'each layer\'s declared sd starts empty (μ·d)');
       await t.shot('wall-types', { of: '.dialog', pad: 0 });
       // The preview (decision 529): the type in a sample wall with a T, drawn by the engine in plan, section and 3D; a hovered
       // row's layer lit in all three; made apart from the project, which gets nothing from it.
@@ -7110,6 +7116,50 @@ export const scenes = [
     },
   },
   {
+    // A stair's own calculation rules (in-app report #281, forum App #281): the type's rules editor's fields in the stair's Properties,
+    // empty ones showing the type's values; a rule typed here is this stair's own, and when the type's rules change under it so it no
+    // longer reads, a note says the type's rules apply.
+    id: 'stair-own-rules',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.cmd('architecture.addSlab', { storeyId: storey, points: [[1.8, -1.6], [4.2, -1.6], [4.2, 0], [1.8, 0]] });
+      await t.ui({ keyPlan: false });
+      await t.wait(800);
+      await t.tool('architecture.entranceSteps');
+      for (const [x, y] of [[3, -1.6], [3, -3]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(500); }
+      await t.keys('Escape');
+      const stair = (await t.nodes()).find((n) => n.type === 'IfcStair');
+      t.expect(stair, 'entrance steps placed in front of the porch');
+      await select(t, stair.id);
+      await t.wait(800);
+      const panel = t.page.locator('aside.props');
+      const own = panel.locator('[data-stair-own-rules]');
+      await own.waitFor({ timeout: 10_000 });
+      await own.locator('summary').click();
+      await t.wait(300);
+      // The type's value is the placeholder of each empty field.
+      const treadMin = own.locator('[data-field="stair-rule-treadMin"]');
+      t.expect((await treadMin.getAttribute('placeholder')) !== '' && (await treadMin.inputValue()) === '', 'an empty field shows the type\'s value as its placeholder');
+      await treadMin.fill('280');
+      await treadMin.press('Enter');
+      await t.until(async () => (await t.nodes()).find((n) => n.id === stair.id)?.props?.rules?.treadMin != null, 'the stair keeps its own least tread');
+      await t.wait(600);
+      t.expect(await own.locator('[data-action="stair-rules-clear"]').count() === 1, 'a way back to the type\'s rules appears');
+      await t.shot('stair-own-rules', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      // The type's rules change so that the stair's own no longer read: a least tread above the type's new most.
+      const typeNode = (await t.nodes()).find((n) => n.type === 'IfcStairType');
+      const spec = structuredClone(typeNode.props.spec);
+      spec.rules = { ...spec.rules, treadMin: 0.1, treadTarget: 0.15, treadMax: 0.2 };
+      await t.cmd('architecture.updateStairType', { id: typeNode.id, spec });
+      await t.until(async () => (await panel.locator('[data-stair-rules-set-aside]').count()) === 1, 'a note says the stair\'s own rules were set aside');
+      await t.shot('stair-own-rules-set-aside', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      await own.locator('[data-action="stair-rules-clear"]').click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === stair.id)?.props?.rules == null, 'the stair follows its type again');
+    },
+  },
+  {
     // A stair by sketch, as Revit's (users asked, 19.11.2026): Stair by sketch opens a board of its own over the storey; two
     // boundary lines (the stair's sides) drawn with Draft's tools, no risers (the rules' are spread along it), Finish sketch
     // makes the stair, seen in plan and in 3D; Edit sketch (right-click) opens the sketch again.
@@ -12908,6 +12958,59 @@ export const scenes = [
     },
   },
   {
+    // A free elevation (in-app report #319, decision 4090): View → Free elevation takes three clicks in plan as the Section tool
+    // does, its marker line's start and end in front of the house at a slant, then a point inside the house, the side it looks to; the
+    // elevation opens, its marker stands on the line drawn; its Direction in its properties reads Custom with the angle it looks at.
+    id: 'free-elevation',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: 'plan' });
+      // Fitted, then a little further out, so the line drawn in front of the house is on the screen.
+      const zoomOut = async () => {
+        await t.fit();
+        const [cx, cy] = await t.planPoint(6, 3);
+        await t.page.mouse.move(cx, cy);
+        await t.page.mouse.wheel(0, 240);
+        await t.wait(600);
+      };
+      await zoomOut();
+      const elevations = async () => (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.kind === 'elevation');
+      const before = (await elevations()).length;
+      await t.tool('view.freeElevation');
+      // From west of the house to east of it, at a slant, so the elevation reaches past both its ends.
+      for (const [x, y] of [[-1, -2], [13, -0.4]]) {
+        const [px, py] = await t.planPoint(x, y);
+        await t.page.mouse.move(px, py, { steps: 4 });
+        await t.page.mouse.click(px, py);
+        await t.wait(250);
+      }
+      const [sx, sy] = await t.planPoint(6, 3);
+      await t.page.mouse.move(sx, sy, { steps: 6 });
+      await t.wait(300);
+      await t.page.mouse.click(sx, sy);
+      await t.until(async () => (await elevations()).length === before + 1, 'the third click makes the elevation');
+      const made = (await elevations()).at(-1);
+      t.expect(made.props.direction === 'custom' && Array.isArray(made.props.lookAlong), 'it looks in a direction of its own');
+      t.expect(made.props.lookAlong[1] > 0.9 && made.props.lookAlong[0] < 0, `it looks into the house, a little west of north (${JSON.stringify(made.props.lookAlong)})`);
+      t.expect(typeof made.props.extentMin === 'number' && typeof made.props.markerDepth === 'number', 'its marker stands on the line drawn, as far as it reaches');
+      await t.until(async () => (await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().view)) === 'drawing', 'the new elevation opens');
+      await t.wait(2000);
+      await t.shot('free-elevation', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ view: 'plan', selected: [made.id], selection: made.id });
+      await t.wait(800);
+      await zoomOut();
+      await t.shot('free-elevation-plan', { of: '[data-testid=plan]', pad: 0 });
+      const dir = t.page.locator('aside.props [data-testid=elevation-direction]');
+      await t.until(async () => (await dir.count()) === 1, 'its properties have its Direction');
+      t.expect(await dir.locator('[data-field=elevation-direction]').inputValue() === 'custom', 'Direction reads Custom');
+      const angle = Number(await dir.locator('[data-field=elevation-angle]').inputValue());
+      t.expect(Math.abs(angle - 96.52) < 0.5, `with the angle it looks at (${angle}°)`);
+      await propsGroupShot(t, 'elevation-direction', 'elevationView');
+    },
+  },
+  {
     id: 'views',
     async run(t) {
       await t.fresh();
@@ -16030,6 +16133,69 @@ export const scenes = [
     },
   },
   {
+    // The monthly method (EN ISO 13788 § 6, decision 4090): the brick wall insulated inside of the scene above; twelve months of an
+    // illustrative climate (made up for the picture, not a station's) pasted into Thermal settings → Monthly climate as a spreadsheet's rows
+    // and saved; then the wall's Thermal section shows the monthly block: the condensate month by month, the most and its month, whether
+    // it dries out, the mould check and the chart.
+    id: 'thermal-condensation-monthly',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = await t.cmd('architecture.createWallType', { name: 'Brick, insulated inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.24, core: true },
+        { material: 'Mineral wool', thickness: 0.08 }, { material: 'Gypsum board', thickness: 0.0125 }] });
+      const id = async (name) => (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === name)?.id;
+      const data = (lambda, mu) => [{ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', value: lambda },
+        { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', value: mu }];
+      for (const [name, lambda, mu] of [['Render', 0.87, 15], ['Brick', 0.8, 10], ['Mineral wool', 0.04, 1], ['Gypsum board', 0.25, 10]])
+        await t.cmd('material.setData', { id: await id(name), params: data(lambda, mu) });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 8, y2: 0, typeId: type.id })).id;
+      await t.fit();
+      // Before a climate, the Thermal section says where to type one.
+      await select(t, wall);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=monthly-none]').count() === 1, 'without a monthly climate the Thermal section says where to type one');
+      await t.ui({ selected: [], selection: null });
+      await t.tool('manage.thermalSettings');
+      await t.wait(600);
+      const table = t.page.locator('[data-testid=climate-table]');
+      t.expect(await table.count() === 1, 'Thermal settings hold a monthly climate table');
+      // Twelve rows copied from a spreadsheet: the month's name, θe and φe (a decimal comma in two of them).
+      const rows = [['Jan', '-3', '86'], ['Feb', '-1,5', '83'], ['Mar', '3', '78'], ['Apr', '9', '72'], ['May', '14', '70'], ['Jun', '18', '68'],
+        ['Jul', '20', '66'], ['Aug', '20', '67'], ['Sep', '15', '72'], ['Oct', '9', '79'], ['Nov', '3,5', '85'], ['Dec', '-1', '87']];
+      const text = rows.map((r) => r.join('\t')).join('\n');
+      await t.page.locator('[data-field="climate-1-0"]').evaluate((el, text) => {
+        const dt = new DataTransfer();
+        dt.setData('text', text);
+        dt.setData('text/plain', text);
+        el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      }, text);
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-field="climate-12-1"]').inputValue() === '87', 'the pasted rows fill the table from January to December');
+      t.expect(await t.page.locator('[data-field="climate-2-0"]').inputValue() === '-1.5', 'a decimal comma is read');
+      await t.page.locator('[data-field=climate-name]').fill('Illustrative climate');
+      await t.page.locator('[data-field=climate-save]').click();
+      await t.until(async () => (await t.call('doc.query', { name: 'thermal.settings', args: {} }))?.climate?.months?.length === 12, 'Save climate keeps the twelve months on the project');
+      await t.wait(400);
+      await t.page.locator('[data-testid=monthly-climate]').scrollIntoViewIfNeeded();
+      await t.shot('thermal-climate', { of: '[data-testid=monthly-climate]', pad: 8 });
+      await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
+      await t.wait(300);
+      await select(t, wall);
+      await t.wait(1000);
+      await propsTab(t, 'data');
+      const block = t.page.locator('[data-testid=condensation-monthly]');
+      await t.until(async () => (await block.count()) === 1, 'the Thermal section has the monthly block');
+      t.expect(await block.locator('[data-testid=monthly-max]').count() === 1, 'the most condensate and its month are given');
+      t.expect((await block.locator('[data-testid=monthly-dries]').getAttribute('data-dries')) === 'yes', 'the winter that runs over the new year starts in its autumn and dries out by summer');
+      t.expect(await block.locator('[data-testid=monthly-chart]').count() === 1, 'the chart shows the amount month by month');
+      t.expect(await block.locator('[data-testid=monthly-table] tbody tr').count() === 12, 'the table has the twelve months');
+      await tallShot(t, 'thermal-condensation-monthly', '[data-testid=condensation-monthly]', { pad: 8 });
+    },
+  },
+  {
     // The build-up tag (docs/plan-buildup-tags.md, stage 2): a facade wall drawn east to west (its exterior, its first layer's
     // side, to the north), its materials described with their λ; the default build-up tag placed by TAG above it, a second
     // tag type with a leader per layer beside its end; then the tag type's editor in Drafting standards → Tags with its preview.
@@ -18950,6 +19116,46 @@ export const scenes = [
       const x = Math.max(0, Math.min(a.x, b.x) - 12), y = Math.max(0, Math.min(a.y, b.y) - 12);
       await t.shot('send-to-renderer-status', { clip: { x, y, width: Math.min(vp.width - x, Math.max(a.x + a.width, b.x + b.width) - x + 140), height: Math.min(vp.height - y, Math.max(a.y + a.height, b.y + b.height) - y + 12) } });
       await t.page.keyboard.press('Escape');
+    },
+  },
+  {
+    // Send to Blender (forum topic 319): File → Export → Send to Blender…; a folder, Keep syncing, the file written; the status chip.
+    id: 'send-to-blender',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t);
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      const folder = process.platform === 'win32' ? join(tmpdir(), 'Lapin blender-sync') : '/tmp/Lapin blender-sync';
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.locator('[data-menu="send-to-blender"]').click();
+      const dialog = t.page.locator('[aria-label="Send to Blender"]');
+      await dialog.waitFor({ timeout: 20_000 });
+      await t.wait(500);
+      await dialog.locator('input[data-field="blender-folder"]').fill(folder);
+      await dialog.locator('input[data-field="blender-keep"]').check();
+      await t.shot('send-to-blender', { of: '[aria-label="Send to Blender"]', pad: 0 });
+      await dialog.locator('[data-action="blender-send"]').click();
+      await t.until(async () => (await dialog.locator('[data-blender-state="written"]').count()) === 1, 'the model is written into the folder');
+      const { existsSync } = await import('node:fs');
+      t.expect(existsSync(join(folder, 'lapin-live.glb')) && existsSync(join(folder, 'manifest.json')), 'lapin-live.glb and manifest.json are in the folder');
+      await dialog.locator('.dialog-foot').getByRole('button', { name: 'Close' }).click();
+      await t.until(async () => (await t.page.locator('[data-testid="blender-chip"]').count()) === 1, 'Keep syncing leaves a chip in the bottom bar');
+      await t.until(async () => /\d\d:\d\d/.test(await t.page.locator('[data-testid="blender-chip"]').innerText()), 'the chip says when the file was written');
+      const chip = t.page.locator('[data-testid="blender-chip"]');
+      await chip.click();
+      const menu = t.page.locator('.context-menu');
+      await menu.waitFor({ timeout: 5_000 });
+      await t.wait(300);
+      const a = await chip.boundingBox();
+      const b = await menu.boundingBox();
+      const vp = t.page.viewportSize();
+      const x = Math.max(0, Math.min(a.x, b.x) - 12), y = Math.max(0, Math.min(a.y, b.y) - 12);
+      await t.shot('send-to-blender-status', { clip: { x, y, width: Math.min(vp.width - x, Math.max(a.x + a.width, b.x + b.width) - x + 140), height: Math.min(vp.height - y, Math.max(a.y + a.height, b.y + b.height) - y + 12) } });
+      await menu.getByText('Stop', { exact: true }).click();
+      await t.until(async () => (await t.page.locator('[data-testid="blender-chip"]').count()) === 0, 'Stop ends the syncing');
     },
   },
   {

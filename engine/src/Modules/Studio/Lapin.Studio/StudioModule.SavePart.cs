@@ -630,7 +630,7 @@ public sealed partial class StudioModule
             var ids = new List<string>();
             var op = (string?)b["op"] ?? "extrude";
             var parametric = b["sketch"] != null && op is "extrude" or "revolve" && pieces.Count == 1 && !mirror
-                && !new[] { "stretch", "side", "levels", "twist" }.Any(k => b[k] != null);
+                && !new[] { "stretch", "side", "levels", "twist", "rotate", "scale", "steps", "axisAt", "axisDir" }.Any(k => b[k] != null) && b["axis"] is not JsonObject;
             if (parametric)
             {
                 try

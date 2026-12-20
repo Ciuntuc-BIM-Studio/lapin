@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import type { RenderItem, RenderPart, SharedMesh } from '../engine/protocol';
 import type { Look } from '../platform/looks';
-import { elements, placedBox } from '../engine/instances';
+import { elements, placedBox, POOL_FROM, pooled } from '../engine/instances';
 import { selectionColour } from '../app/highlight';
 import { copyArrays, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 import { useSession } from '../engine/session';
@@ -346,6 +346,8 @@ export class InstanceLayer {
   readonly batches = new Map<string, Batch>();
   /** Each instance's item as last placed, and its batch. */
   readonly known = new Map<string, { item: RenderItem; batch: Batch }>();
+  /** How many references must share a mesh for this layer to draw them (engine/instances.ts POOL_FROM; the tests' own may be 1). */
+  poolFrom = POOL_FROM;
 
   constructor(readonly edgeMaterial: THREE.Material) {
     this.group.name = 'instances';
@@ -365,8 +367,10 @@ export class InstanceLayer {
     let changed = false;
     for (const [id, k] of this.known) {
       const now = render.get(id);
-      if (now === k.item) continue;
-      if (!now?.instance || now.instance.element || now.instance.mesh !== k.batch.mesh.id) { k.batch.remove(id); this.known.delete(id); changed = true; }
+      // Still this layer's: a reference POOL_FROM others share (fewer, and it is drawn as a copy: engine/instances.ts).
+      const mine = !!now && pooled(now, render, this.poolFrom);
+      if (now === k.item && mine) continue;
+      if (!mine || now!.instance!.mesh !== k.batch.mesh.id) { k.batch.remove(id); this.known.delete(id); changed = true; }
     }
     // A mesh sent again: its batch made from it, its instances kept.
     for (const [mid, b] of this.batches) {
@@ -375,8 +379,9 @@ export class InstanceLayer {
     }
     for (const [id, item] of render) {
       const inst = item.instance;
-      // A copy drawn as an element of its own (decision 2407, copies3d.ts) is the view's, not this layer's.
-      if (!inst || inst.element) continue;
+      // A copy drawn as an element of its own (decision 2407, copies3d.ts) is the view's, not this layer's; so is a reference
+      // too few share (POOL_FROM: drawn as a copy, merged).
+      if (!inst || !pooled(item, render, this.poolFrom)) continue;
       const k = this.known.get(id);
       if (k?.item === item) continue;
       const mesh = meshes.get(inst.mesh);
