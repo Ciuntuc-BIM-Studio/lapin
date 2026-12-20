@@ -29,9 +29,12 @@ namespace Lapin.Model;
 /// Its <see cref="ThermalResistance"/> (m²K/W): a declared R of the product the layer is at its thickness (a board, a membrane), which
 /// wins over d/λ in the thermal resistance and U-value (decision 717's follow-up); the type's, not the material's, since it holds
 /// for that thickness only. Written in IFC as Lapin_LayerThermal.ThermalResistance on the IfcMaterialLayer. Null: d/λ (as before).
+/// Its <see cref="DeclaredSd"/> (m): a declared water vapour diffusion-equivalent air layer thickness sd of the product at its thickness
+/// (a vapour control layer, a membrane), which wins over μ·d in the Glaser check (issue #262's remaining point); a membrane of no
+/// thickness can carry it. Written in IFC as Lapin_LayerThermal.EquivalentAirLayerThickness. Null: μ·d (as before).
 /// </summary>
 public sealed record MaterialLayer(string Material, double Thickness, bool Core = false, string? Name = null, double? From = null, double? To = null, List<LayerPart>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null, double? ThermalResistance = null);
+    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null);
 
 /// <summary>
 /// The studs bridging a layer (forum topic 412): their material (an IfcMaterial id), their width and centre-to-centre spacing (m), from

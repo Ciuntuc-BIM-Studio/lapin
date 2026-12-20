@@ -5,6 +5,8 @@ export interface ThermalLayer {
   lambda: number | null; source: 'declared' | 'material' | 'indicative' | 'air' | 'none' | 'skipped'; as: string | null; r: number | null;
   /** The material's own ρ (kg/m³), c (J/(kg·K)) and μ (one value, or IFC's upper and lower when they differ); sd = μ·d (m), one per μ. Never indicative. */
   density: number | null; specificHeat: number | null; mu: number[]; sd: number[];
+  /** Whether sd is the one declared for the layer in its build-up (issue #262), over μ·d. */
+  sdDeclared?: boolean;
   /** The studs bridging it (forum topic 412): their width, spacing and fraction (derived, or typed as the fallback), their λ and R, from the layer or a timber frame; metal ones flagged. */
   bridge?: ThermalBridge | null;
 }
@@ -34,7 +36,7 @@ export interface ThermalSettings {
 }
 
 /** The Glaser check (EN ISO 13788 § 6) the engine's `thermal.condensation` returns: layers and interfaces from inside to outside. */
-export interface GlaserLayer { index: number; name: string; thickness: number; r: number; mu: number | null; muSource: 'material' | 'indicative' | 'air' | 'none' | 'skipped'; muAs: string | null; sd: number | null }
+export interface GlaserLayer { index: number; name: string; thickness: number; r: number; mu: number | null; muSource: 'declared' | 'material' | 'indicative' | 'air' | 'none' | 'skipped'; muAs: string | null; sd: number | null }
 export interface GlaserInterface { position: number; inside: number; outside: number; s: number; theta: number; pSat: number; p: number | null; condenses: boolean; rate: number | null }
 export interface CondensationCheck {
   id: string; case: string; conditions: CondensationConditions; conditionsOwn: boolean; conditionsFrom: 'element' | 'type' | 'project' | 'lapin';

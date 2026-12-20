@@ -237,6 +237,10 @@ export const UK: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Заявлений термічний опір R цього шару (m²K/W) для виробу, що продається з таким значенням при своїй товщині (плита, мембрана): у значенні U він має перевагу над d/λ; порожньо: d/λ",
   "Declared R": "Заявлений R",
   "declared R": "заявлений R",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "Заявлений sd цього шару (м) — еквівалентна за дифузією водяної пари товщина шару повітря для виробу, що продається з таким значенням (пароізоляція, мембрана): має пріоритет над μ·d під час перевірки конденсації; порожньо: μ·d",
+  "Declared sd": "Заявлений sd",
+  "declared sd": "заявлений sd",
   "Specific heat capacity (J/(kg·K))": "Питома теплоємність (J/(kg·K))",
   "Water vapour resistance factor": "Коефіцієнт опору дифузії водяної пари",
   "Equivalent air layer thickness sd = μ·d (m)": "Еквівалентна товщина шару повітря sd = μ·d (m)",

@@ -35,12 +35,13 @@ import { addLayer, removeLayer, setCore, totalThickness } from '../../shell/laye
 import { formatLength } from '../../engine/unitsStore';
 import { MaterialPick } from './MaterialPick';
 import { DECLARED_R_TIP, LayerDeclaredR } from './LayerDeclaredR';
+import { DECLARED_SD_TIP, LayerDeclaredSd } from './LayerDeclaredSd';
 import { SLAB_TABS, layersSummary } from './typeFrameTabs';
 
 
 /** A layer as the editor holds it: the thickness in metres; its priority (null: its material's, else 50 for the core and 0 for the rest) and category (null: its material's). */
 /** `graphics`: the layer's own graphics (decision 758), kept as they are when the type is saved again. */
-interface Row { material: string; thickness: number; core: boolean; note?: string; priority?: number | null; category?: string | null; graphics?: Record<string, unknown> | null; thermalResistance?: number | null }
+interface Row { material: string; thickness: number; core: boolean; note?: string; priority?: number | null; category?: string | null; graphics?: Record<string, unknown> | null; thermalResistance?: number | null; declaredSd?: number | null }
 const blank = (): Row[] => [{ material: 'Floor finish', thickness: 0.02, core: false }, { material: 'Screed', thickness: 0.05, core: false }, { material: 'Reinforced concrete', thickness: 0.15, core: true }];
 /** What a floor layer's priority says where a wall's layer goes on into it (topic #30). */
 const PRIORITY_TIP = 'Where a wall\'s layer goes on into this floor, it passes the floor\'s layers ranked under it and stops at the first as high or higher; empty: its material\'s priority in the cut order, else 50 for the core and 0 for the rest';
@@ -83,7 +84,8 @@ export function SlabTypesDialog() {
     setBeamBlock(beamBlockOf(t.props.beamBlock));
     setRows(typeLayers(model, t.id).map((l) => ({ material: materialName(model, l.material), thickness: l.thickness, core: l.core === true, note: l.note ?? '',
       priority: typeof l.priority === 'number' ? l.priority : null, category: flagsOf(l).category, graphics: graphicsOf(l.graphics),
-      thermalResistance: typeof l.thermalResistance === 'number' ? l.thermalResistance : null })));
+      thermalResistance: typeof l.thermalResistance === 'number' ? l.thermalResistance : null,
+      declaredSd: typeof l.declaredSd === 'number' ? l.declaredSd : null })));
   }, [editing]);
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : patch.core ? { ...r, core: false } : r)));
   const move = (i: number, d: number) => setRows(moveLayer(rows, i, d));
@@ -94,7 +96,8 @@ export function SlabTypesDialog() {
   const shown = beamBlock ? withCoreDepth(rows, beamBlockDepth(beamBlock)) : rows;
   const layers = shown.map((r) => ({ material: r.material.trim(), thickness: r.thickness, core: r.core, ...(r.note?.trim() ? { note: r.note.trim() } : {}),
     ...(r.priority != null ? { priority: r.priority } : {}), ...flagsJson({ category: r.category ?? null, down: false, up: false }, false), ...(r.graphics ? { graphics: r.graphics } : {}),
-    ...(r.thermalResistance != null ? { thermalResistance: r.thermalResistance } : {}) }));
+    ...(r.thermalResistance != null ? { thermalResistance: r.thermalResistance } : {}),
+    ...(r.declaredSd != null ? { declaredSd: r.declaredSd } : {}) }));
   const save = async () => {
     if (editing) await execute('architecture.updateSlabType', { id: editing, name, layers, beamBlock, predefinedType: kind });
     else {
@@ -130,6 +133,7 @@ export function SlabTypesDialog() {
         <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></label>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance ?? null} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
+        <label className="field-line"><span className="eyebrow" title={DECLARED_SD_TIP}>Declared sd</span><LayerDeclaredSd value={r.declaredSd ?? null} onCommit={(n) => set(i, { declaredSd: n })} /></label>
       </>
     );
     const group = (tab: string, id: string, content: React.ReactNode, summary?: string[]) => {
@@ -218,7 +222,7 @@ export function SlabTypesDialog() {
             <p className="muted small">Layers from the top down.</p>
             {beamBlock && <p className="muted small">The core is the beam-and-block structure: it is as deep as the block and the topping.</p>}
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Thickness</th><th>Core</th><th title={PRIORITY_TIP}>Priority</th><th title={CATEGORY_TIP}>Category</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th /></tr></thead>
+              <thead><tr><th>Material</th><th>Thickness</th><th>Core</th><th title={PRIORITY_TIP}>Priority</th><th title={CATEGORY_TIP}>Category</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th /></tr></thead>
               <tbody>
                 {shown.map((r, i) => (
                   <tr key={i}>
@@ -230,6 +234,7 @@ export function SlabTypesDialog() {
                     <td><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
                     <td><LayerDeclaredR value={r.thermalResistance ?? null} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
+                    <td><LayerDeclaredSd value={r.declaredSd ?? null} onCommit={(n) => set(i, { declaredSd: n })} /></td>
                     <td className="row-tools">
                       <button type="button" className="icon mini" data-testid="layer-up" title="Move layer up" aria-label="Move layer up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" data-testid="layer-down" title="Move layer down" aria-label="Move layer down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>

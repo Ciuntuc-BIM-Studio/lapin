@@ -245,6 +245,10 @@ export const LT: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Deklaruota šio sluoksnio šiluminė varža R (m²K/W) gaminiui, parduodamam su tokia verte esant jo storiui (plokštei, membranai): U vertėje ji turi pirmenybę prieš d/λ; tuščia: d/λ",
   "Declared R": "Deklaruota R",
   "declared R": "deklaruota R",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "Deklaruotas šio sluoksnio sd (m) – vandens garų difuziją atitinkantis oro sluoksnio storis gaminio, parduodamo su tokia verte (garų izoliacija, membrana): kondensacijos patikroje jis taikomas vietoj μ·d; tuščia: μ·d",
+  "Declared sd": "Deklaruotas sd",
+  "declared sd": "deklaruotas sd",
   "Specific heat capacity (J/(kg·K))": "Savitoji šiluminė talpa (J/(kg·K))",
   "Water vapour resistance factor": "Vandens garų difuzinės varžos faktorius",
   "Equivalent air layer thickness sd = μ·d (m)": "Ekvivalentinis oro sluoksnio storis sd = μ·d (m)",

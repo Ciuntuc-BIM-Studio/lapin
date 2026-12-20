@@ -236,6 +236,10 @@ export const EL: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Δηλωμένη θερμική αντίσταση R αυτής της στρώσης (m²K/W), για προϊόν που πωλείται με τέτοια τιμή στο πάχος του (πλάκα, μεμβράνη): υπερισχύει του d/λ στον συντελεστή U· κενό: d/λ",
   "Declared R": "Δηλωμένη R",
   "declared R": "δηλωμένη R",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "Δηλωμένο sd αυτής της στρώσης (m), το ισοδύναμο πάχος στρώματος αέρα για τη διάχυση υδρατμών ενός προϊόντος που πωλείται με τέτοια τιμή (φράγμα υδρατμών, μεμβράνη): υπερισχύει του μ·d στον έλεγχο συμπύκνωσης· κενό: μ·d",
+  "Declared sd": "Δηλωμένο sd",
+  "declared sd": "δηλωμένο sd",
   "Specific heat capacity (J/(kg·K))": "Ειδική θερμοχωρητικότητα (J/(kg·K))",
   "Water vapour resistance factor": "Συντελεστής αντίστασης στη διάχυση υδρατμών",
   "Equivalent air layer thickness sd = μ·d (m)": "Ισοδύναμο πάχος στρώματος αέρα sd = μ·d (m)",

@@ -246,6 +246,10 @@ export const JA: Record<string, string> = {
   "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "この層の公称熱抵抗 R（m²K/W）。その厚さでの値が表示された製品（ボード、メンブレン）用：U 値では d/λ より優先されます。空欄：d/λ",
   "Declared R": "公称 R",
   "declared R": "公称 R",
+  // A layer's declared sd (issue #262).
+  "A declared sd of this layer (m), the water vapour diffusion-equivalent air layer thickness of a product sold with one (a vapour control layer, a membrane): it wins over μ·d in the condensation check; empty: μ·d": "この層の公称 sd (m)。その値付きで販売される製品 (防湿層、メンブレン) の水蒸気拡散相当空気層厚さ。結露検討で μ·d より優先されます。空欄: μ·d",
+  "Declared sd": "公称 sd",
+  "declared sd": "公称 sd",
   "Specific heat capacity (J/(kg·K))": "比熱容量（J/(kg·K)）",
   "Water vapour resistance factor": "水蒸気拡散抵抗係数",
   "Equivalent air layer thickness sd = μ·d (m)": "等価空気層厚さ sd = μ·d（m）",
