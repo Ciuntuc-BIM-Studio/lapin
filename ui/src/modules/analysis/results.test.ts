@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  balanceText, defaultPick, footOnBase, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
-  reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
-  type RunDto,
+  balanceText, defaultPick, deflectionSpan, footOnBase, governingDeflection, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
+  placeOnElement, reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
+  type FrameResultDto, type RunDto,
 } from './results';
 
 const run = (combos: { key: string; kind: string; name: string }[] = [], loaded = true): RunDto => ({
@@ -55,6 +55,22 @@ describe('numbers', () => {
   it('gives the span ratio of a deflection', () => {
     expect(spanRatio(6, 0.02)).toBe('L/300');
     expect(spanRatio(6, 0)).toBeNull();
+  });
+  it('reads a deflection against the span the engine measured it over, else the bar\'s length (review of the pull request)', () => {
+    // A 6 m piece of a beam whose support at its end holds nothing along the measured direction: the deflection is over the 12 m span.
+    expect(spanRatio(deflectionSpan(12, 6), 0.04)).toBe('L/300');
+    expect(spanRatio(deflectionSpan(undefined, 6), 0.02)).toBe('L/300');
+  });
+  it('reads the largest deflection of a beam\'s pieces against its own piece\'s span, not the pieces\' sum (review of the pull request)', () => {
+    // Three 2 m pieces, the middle one's deflection 10 mm: L/200 on its 2 m, where the 6 m of the three would say L/600.
+    const pieces = [{ length: 2, deflection: { max: 0.004 } }, { length: 2, deflection: { max: -0.01 } }, { length: 2, deflection: { max: 0.002 } }];
+    const g = governingDeflection(pieces)!;
+    expect(g.value).toBe(0.01);
+    expect(spanRatio(g.span, g.value)).toBe('L/200');
+    // The engine's span, told where a support holds nothing across the piece, is kept.
+    const across = governingDeflection([{ length: 2, deflection: { max: 0.004 } }, { length: 2, deflection: { max: 0.01, span: 4 } }])!;
+    expect(spanRatio(across.span, across.value)).toBe('L/400');
+    expect(governingDeflection([{ length: 2 }, { length: 2, deflection: { max: 0 } }])).toBeNull();
   });
   it('says whether a case balances', () => {
     const r = run();
@@ -137,5 +153,22 @@ describe('placeLabels', () => {
   });
   it('places a reaction (infinite weight) before any value', () => {
     expect(placeLabels([{ x: 0, y: 20, text: '999', weight: 999 }, { x: 2, y: 22, text: 'Fz 10', weight: Infinity }])).toEqual([1]);
+  });
+});
+
+describe('a place on a beam cut by its supports', () => {
+  // The 24 m beam with supports at 6 and 18 m: three pieces end to end, each piece's places counted from its own first end.
+  const piece = (id: string, offset: number, length: number): FrameResultDto => ({ id, sourceId: 'B', name: 'B1', length, offset, extremes: {} });
+  const frames = [piece('B#1', 0, 6), piece('B#2', 6, 12), piece('B#3', 18, 6)];
+
+  it('is told along the whole beam from its first end', () => {
+    expect(placeOnElement(frames, 'B#1', 0)).toBe(0);
+    expect(placeOnElement(frames, 'B#2', 6)).toBe(12);
+    expect(placeOnElement(frames, 'B#3', 6)).toBe(24);
+  });
+
+  it('is the piece\'s own place for a bar that is not cut or not in the results', () => {
+    expect(placeOnElement([{ id: 'X', sourceId: 'X', name: 'X', length: 3, extremes: {} }], 'X', 1.5)).toBe(1.5);
+    expect(placeOnElement(frames, 'other', 2)).toBe(2);
   });
 });

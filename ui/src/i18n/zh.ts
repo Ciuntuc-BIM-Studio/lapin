@@ -13619,6 +13619,7 @@ export const ZH: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚随其连接方式：此处的固定或铰接只改变其弹簧；要固定铰接柱脚请放置节点支座。",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "已放置的支座拥有节点在全局坐标下的六个自由度；派生的地基弹簧（Winkler、桩）保留在其下方。仅供参考：由工程师确定。",
   "Pick an analysis node to place the support on.": "选择一个分析节点来放置支座。",
+  "Pick an analysis node or a point on a beam to place the support on.": "选择一个分析节点或梁上的一个点来放置支座。",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "会受拉的支座将从节点抬起并在此自由：每个组合都会在不含它的情况下重新求解",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "预设会写入六个弹簧：固定清除替代，铰接释放转动，滚动 Z 仅约束 UZ",
 

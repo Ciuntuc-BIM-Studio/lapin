@@ -15,7 +15,7 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class FramedRoofLoadTests
 {
-    static Fixture House((double X, double Y)[] o, string style)
+    internal static Fixture House((double X, double Y)[] o, string style)
     {
         var f = LoadCaseTests.F();
         var walls = Enumerable.Range(0, o.Length).Select(i => f.Wall(o[i].X, o[i].Y, o[(i + 1) % o.Length].X, o[(i + 1) % o.Length].Y)).ToList();

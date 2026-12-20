@@ -13587,6 +13587,7 @@ export const IT: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base del pilastro segue il suo collegamento: Incastrato o Cerniera qui cambia solo le molle; posiziona un vincolo di nodo per bloccare una base a cerniera.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un vincolo posizionato possiede i sei gradi di libertà del nodo negli assi globali; le molle del terreno derivate (Winkler, pali) restano sotto. Indicativo: da dare all'ingegnere.",
   "Pick an analysis node to place the support on.": "Scegli un nodo di analisi su cui posizionare il vincolo.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Scegli un nodo di analisi o un punto di una trave su cui posizionare il vincolo.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un vincolo che tirerebbe si solleva dal nodo, libero lì: ogni combinazione è risolta di nuovo senza di esso",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Una preimpostazione scrive le sei molle: Incastrato cancella le sostituzioni, Cerniera libera le rotazioni, Rullo Z tiene solo UZ",
 

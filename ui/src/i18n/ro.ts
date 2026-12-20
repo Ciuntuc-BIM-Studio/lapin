@@ -13580,6 +13580,7 @@ export const RO: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Baza stâlpului urmează legătura lui: Încastrat sau Articulat aici schimbă doar arcurile; plasează un reazem de nod ca să fixezi o bază articulată.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un reazem plasat deține cele șase grade de libertate ale nodului în axele globale; arcurile de la teren derivate (Winkler, piloți) rămân sub el. Indicativ: ale inginerului de dat.",
   "Pick an analysis node to place the support on.": "Alege un nod de analiză pe care să plasezi reazemul.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Alege un nod de analiză sau un punct de pe o grindă pe care să plasezi reazemul.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un reazem care ar trage se ridică de pe nod, liber acolo: fiecare combinație se rezolvă din nou fără el",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "O presetare scrie cele șase arcuri: Încastrat șterge suprascrierile, Articulat eliberează turele, Rolă Z lasă ținut doar UZ",
 

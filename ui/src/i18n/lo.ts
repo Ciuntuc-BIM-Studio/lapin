@@ -13680,6 +13680,7 @@ export const LO: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ຖານເສົາປະຕິບັດຕາມການເຊື່ອມຂອງມັນ: ຍຶດແນ່ນ ຫຼື ບານພັບ ຢູ່ນີ້ປ່ຽນພຽງສະປຣິງ; ວາງທີ່ຮັບຈຸດຕໍ່ເພື່ອຍຶດຖານບານພັບ.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ທີ່ຮັບທີ່ວາງໄວ້ເປັນເຈົ້າຂອງຫົກອົງສາອິດສະຫຼະຂອງຈຸດຕໍ່ໃນແກນຮ່ວມ; ສະປຣິງດິນທີ່ມາຈາກແບບ (Winkler, ເສົາເຂັມ) ຍັງຢູ່ຂ້າງລຸ່ມ. ບົ່ງບອກ: ວິສະວະກອນເປັນຜູ້ໃຫ້.",
   "Pick an analysis node to place the support on.": "ເລືອກຈຸດຕໍ່ການວິເຄາະເພື່ອວາງທີ່ຮັບ.",
+  "Pick an analysis node or a point on a beam to place the support on.": "ເລືອກຈຸດຕໍ່ການວິເຄາະ ຫຼື ຈຸດໃດໜຶ່ງເທິງຄານເພື່ອວາງທີ່ຮັບ.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "ທີ່ຮັບທີ່ຈະດຶງຈະຍົກຂຶ້ນຈາກຈຸດຕໍ່, ອິດຢູ່ນັ້ນ: ແຕ່ລະການປະສົມຖືກແກ້ໃໝ່ໂດຍບໍ່ມີມັນ",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ຄ່າກຳນົດຂຽນສະປຣິງຫົກອັນ: ຍຶດແນ່ນລຶບການທົດແທນ, ບານພັບປົດການໝູນ, ລູກກິ້ງ Z ຍຶດພຽງ UZ",
 

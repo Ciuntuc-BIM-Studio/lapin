@@ -19781,6 +19781,7 @@ export const RU: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колонны следует своему примыканию: Жёсткая или Шарнирная здесь меняет только её пружины; разместите узловую опору, чтобы зафиксировать шарнирную базу.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Размещённая опора владеет шестью степенями свободы узла в глобальных осях; производные грунтовые пружины (Винклер, сваи) остаются под ней. Ориентировочно: задаёт инженер.",
   "Pick an analysis node to place the support on.": "Выберите узел расчёта для размещения опоры.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Выберите узел расчёта или точку на балке для размещения опоры.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, которая бы растягивалась, отрывается от узла и свободна там: каждое сочетание решается заново без неё",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Предустановка записывает шесть пружин: Жёсткая очищает замены, Шарнирная освобождает повороты, Каток Z удерживает только UZ",
 

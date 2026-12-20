@@ -13584,6 +13584,7 @@ export const DE: Record<string, string> = {
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Ein Stützenfuß folgt seinem Anschluss: Fest oder Gelenkig ändert hier nur seine Federn; ein Knotenlager setzen, um einen gelenkigen Fuß festzuhalten.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ein platziertes Lager besitzt die sechs Freiheitsgrade des Knotens in globalen Achsen; abgeleitete Bodenfedern (Winkler, Pfähle) bleiben darunter. Richtwert: Angaben des Ingenieurs.",
   "Pick an analysis node to place the support on.": "Einen Analyseknoten wählen, auf dem das Lager sitzt.",
+  "Pick an analysis node or a point on a beam to place the support on.": "Einen Analyseknoten oder einen Punkt auf einem Balken wählen, auf dem das Lager sitzt.",
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ein Lager, das ziehen würde, hebt vom Knoten ab, dort frei: jede Kombination wird ohne es neu gelöst",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Eine Voreinstellung schreibt die sechs Federn: Fest löscht die Überschreibungen, Gelenkig gibt die Drehungen frei, Rolle Z hält nur UZ",
 
