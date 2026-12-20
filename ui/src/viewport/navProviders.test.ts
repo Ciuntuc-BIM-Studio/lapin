@@ -36,6 +36,16 @@ describe('navigation providers (SDK 1.6)', () => {
     expect(late).toHaveBeenCalledTimes(1);
   });
 
+  it('undoes at once what a provider set up when it took itself out while attaching', () => {
+    const detach = vi.fn();
+    let remove = () => {};
+    remove = addNavigationProvider({ id: 'self', attach: () => { remove(); return detach; } });
+    setViewNavigator(view());
+    expect(detach).toHaveBeenCalledTimes(1);
+    setViewNavigator(null);
+    expect(detach).toHaveBeenCalledTimes(1);
+  });
+
   it('takes a provider out with its claim, and refuses a second of the same id', () => {
     const detach = vi.fn();
     const remove = addNavigationProvider({ id: 'a', attach: () => detach });
