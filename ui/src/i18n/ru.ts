@@ -19877,6 +19877,22 @@ export const RU: Record<string, string> = {
   "Duplicate design option": "Дублировать вариант проекта",
   "Edit design option": "Редактировать вариант проекта",
   "View design option": "Просмотреть вариант проекта",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Все варианты",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Принять «{option}» из «{set}»? Он станет основной моделью; {count} элементов других вариантов будут удалены. Сначала сохраняется версия.",
+  "Compare options": "Сравнить варианты",
+  "Accept this option: it becomes the main model": "Принять этот вариант: он станет основной моделью",
+  "Working out the options…": "Варианты вычисляются…",
+  "Rooms (m²)": "Помещения (м²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Собственные элементы каждого варианта; основная модель во всех вариантах одна и та же. Вычислено по модели в её текущем виде.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Варианты каждого набора: только основные, проект как он есть (по умолчанию), или все, каждый — IfcGroup с именем набора и варианта, содержащая его элементы. Просмотрщики рисуют все варианты друг поверх друга; Lapin читает наборы обратно",
+  "primary options only": "только основные варианты",
+  "every option, each an IfcGroup": "все варианты, каждый — IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Удалить набор: его основной вариант принимается, элементы остальных вариантов удаляются",
+  "Not a view or a schedule.": "Это не вид и не спецификация.",
+  "A view shows one option of a set; a schedule may list them all.": "Вид показывает один вариант набора; спецификация может перечислить все.",
+  "Accept design option": "Принять вариант проекта",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Записаны все варианты проекта, каждый — IfcGroup своих элементов: просмотрщики рисуют варианты друг поверх друга.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Доска идей",
   "Ideation boards": "Доски идей",
@@ -20019,6 +20035,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const RU_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `Наборов вариантов проекта из групп файла: ${m[1]}; каждый элемент снова в своём варианте.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `«${m[1]}» и «${m[2]}» находятся в двух вариантах одного набора: они никогда не встречаются.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `«${m[1]}» находится в «${m[2]}», который входит в вариант проекта: он остаётся в этом варианте вместе со своей стеной.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `У «${m[1]}» есть элементы в вариантах, кроме главного: сначала удалите эти варианты.`],

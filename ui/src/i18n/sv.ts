@@ -19899,6 +19899,22 @@ export const SV: Record<string, string> = {
   "Duplicate design option": "Duplicera designalternativ",
   "Edit design option": "Redigera designalternativ",
   "View design option": "Visa designalternativ",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Alla alternativ",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Acceptera „{option}” i „{set}”? Det blir huvudmodellen; de {count} elementen i de andra alternativen tas bort. En version sparas först.",
+  "Compare options": "Jämför alternativ",
+  "Accept this option: it becomes the main model": "Acceptera detta alternativ: det blir huvudmodellen",
+  "Working out the options…": "Beräknar alternativen…",
+  "Rooms (m²)": "Rum (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Varje alternativs egna element; huvudmodellen är densamma i alla alternativ. Beräknat från modellen som den är nu.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Varje uppsättnings alternativ: bara de primära, projektet som det är (standard), eller alla, vart och ett en IfcGroup uppkallad efter sin uppsättning och sitt alternativ som håller dess element. Visare ritar alla alternativ ovanpå varandra; Lapin läser tillbaka uppsättningarna",
+  "primary options only": "bara primära alternativ",
+  "every option, each an IfcGroup": "alla alternativ, vart och ett en IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Ta bort uppsättning: dess primära alternativ accepteras, de andra alternativens element tas bort",
+  "Not a view or a schedule.": "Varken en vy eller en förteckning.",
+  "A view shows one option of a set; a schedule may list them all.": "En vy visar ett alternativ av en uppsättning; en förteckning kan lista alla.",
+  "Accept design option": "Acceptera designalternativ",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Alla designalternativ skrivna, vart och ett en IfcGroup av sina element: visare ritar alternativen ovanpå varandra.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Idétavla",
   "Ideation boards": "Idétavlor",
@@ -20034,6 +20050,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} uppsättning(ar) av designalternativ från filens grupper, varje element åter i sitt alternativ.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `”${m[1]}” och ”${m[2]}” finns i två alternativ i samma uppsättning: de möts aldrig.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `”${m[1]}” finns i ”${m[2]}”, som ingår i ett designalternativ: det stannar i det alternativet med sin vägg.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `”${m[1]}” har element i andra alternativ än det primära: ta först bort de alternativen.`],

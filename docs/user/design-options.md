@@ -1,7 +1,7 @@
 ---
 title: Design options
 order: 112.5
-summary: Keep alternatives of a part of the design in one project (two kitchen layouts, two massings), each view showing the one it chooses, only the primary written to IFC.
+summary: Keep alternatives of a part of the design in one project (two kitchen layouts, two massings), each view and schedule showing the one it chooses, compare them, accept one; the primary written to IFC, or every option as groups.
 ---
 
 # Design options
@@ -44,6 +44,28 @@ A view shows, for each set, its **primary** option (*Automatic*, the default) or
 
 Making another option primary changes every view on *Automatic*, the rooms of the main model, and the IFC export at once.
 
+## Schedules and comparing options
+
+A schedule counts the design as it stands: of each set, the primary option, with the main model. A field schedule or a quantity takeoff can list another option instead, or every option of a set: select the schedule and choose in the **Design options** section of its Properties, for each set, *Automatic (primary)*, one option, or **Every option**. Group the rows by the field `option` (the option's name; `optionSet` is its set's) and one schedule lists the options side by side. The same two are facets of the filters and of Quick select (**Design option**, **Design option set**), and tags can write `{option}`.
+
+![A schedule's Design options section, set to Every option](shots/design-options-schedule-choice.webp)
+
+![The walls grouped by their option](shots/design-options-schedule.webp)
+
+**Compare options** (the chart button on a set's row in **Manage → Design options…**) puts a set's options side by side: for each option, its own elements by kind (how many, their length, area and volume), its rooms and their area, and, when the edition has cost estimates and the project an estimate, what its elements cost by that estimate's prices. The main model is the same in every option, so it is left out. Nothing is stored: the table is worked out from the model each time it opens.
+
+![Compare options: Island and Galley side by side](shots/design-options-compare.webp)
+
+The cost estimate prices the primary options only, as the schedules count them.
+
+## Accepting an option
+
+When the choice is made, **Accept** (the tick on an option's row) makes that option the main model: its elements leave the set and keep their identity (their GlobalIds), the other options' elements are deleted, the set goes, and the views that chose one of its options show everything again. Lapin asks first, then saves a version of the project, *Before accepting Kitchen layout*, so the other options stay one **Restore** away (**File → Save version…**, see Versions). Accepting is one undo step.
+
+**Delete set** (the bin beside the set's name) is the same as accepting its primary option.
+
 ## IFC and other exports
 
 The IFC export writes the main model and each set's primary option only, so other programs receive the design as it stands. The 3D exports of the whole model (GLB, OBJ) do the same; an export made from a view follows what the view shows.
+
+While the project has design options, the IFC export's options offer **Design options: every option, each an IfcGroup**. Every element is then written, each option an IfcGroup named after its set and option ("Kitchen layout: Galley") holding its elements, and each element's Lapin_Intent set names its option (`designOptionSet`, `designOption`, `designOptionPrimary`). Other programs draw every option over one another, which is why it is not the default; Lapin reading the file back makes the sets again, with the same options, primary and elements.

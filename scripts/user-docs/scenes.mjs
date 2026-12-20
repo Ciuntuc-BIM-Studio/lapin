@@ -27892,6 +27892,66 @@ export const scenes = [
       t.expect(items.includes('Move to option…') && items.includes('Move to main model'), `the right-click menu offers Move to option… (${items.join(', ')})`);
     },
   },
+  {
+    // Design options O4–O6 (docs/plan-design-options.md; decisions 4114–4119): a schedule listing every option grouped by its
+    // option, chosen in the schedule's Properties (Design options); Compare options from Manage → Design options…; the IFC export's
+    // choice of options; Accept on an option's row (the set gone, the primary's walls kept, the other's deleted).
+    id: 'design-options-compare',
+    touches: ['core', 'architecture', 'options'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const set = await t.cmd('options.createSet', { name: 'Kitchen layout', options: ['Island', 'Galley'] });
+      const [island, galley] = set.options;
+      await t.cmd('options.setActive', { optionId: island });
+      const wallA = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4, y1: 4, x2: 7, y2: 4 })).id;
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 5.5, y: 6, name: 'Kitchen' });
+      await t.cmd('options.setActive', { optionId: galley });
+      const wallB = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4.5, y1: 0, x2: 4.5, y2: 8 })).id;
+      await t.cmd('architecture.addWall', { storeyId: storey, x1: 6.5, y1: 0, x2: 6.5, y2: 3 });
+      await t.cmd('options.setActive', { optionId: null });
+      // A field schedule of the walls grouped by their option, set to list every option of the set in its Properties.
+      const made = await t.cmd('architecture.createSchedule', { kind: 'fields', name: 'Walls by option' });
+      await t.cmd('architecture.updateSchedule', { id: made.id, fields: {
+        filter: { classes: ['IfcWall'] },
+        groupBy: ['option'],
+        columns: [{ field: 'Length', heading: 'Length', aggregate: 'sum', unit: 'm', decimals: 2 }],
+        totals: true,
+      } });
+      await t.ui({ view: 'schedule', scheduleId: made.id, keyPlan: false, selection: made.id, selected: [made.id] });
+      await t.wait(1500);
+      const choice = t.page.locator('aside.props [data-testid=schedule-design-options] select').first();
+      t.expect(await choice.count() === 1, 'the schedule\'s Properties show its Design options choice');
+      await choice.selectOption('all');
+      await t.wait(1200);
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      t.expect((await node(made.id)).props.designOptions?.[set.id] === 'all', 'the schedule lists every option');
+      t.expect(await t.page.locator('[data-testid=schedule] text', { hasText: 'Galley' }).count() >= 1, 'a row for the Galley option');
+      await propsGroupShot(t, 'design-options-schedule-choice', 'scheduleDesignOptions');
+      await t.shot('design-options-schedule', { of: '.schedule-pane', pad: 0 });
+      // Compare options, from the set's row in Manage → Design options….
+      await t.ui({ dialog: 'designOptions', selection: null, selected: [] });
+      await t.wait(800);
+      await t.page.locator('[data-testid=options-compare-open]').first().click();
+      await t.wait(1500);
+      const compare = t.page.locator('[data-testid=options-compare]');
+      t.expect(await compare.count() === 1, 'Compare options opens');
+      t.expect(await compare.locator('tr[data-class=IfcWall]').count() === 1, 'the walls of both options side by side');
+      await t.shot('design-options-compare', { of: '[data-testid=options-compare]' });
+      await t.ui({ dialog: 'designOptions' });
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=options-accept]').count() === 2, 'each option\'s row has Accept');
+      await t.ui({ dialog: null });
+      // The IFC export offers the choice of options while the project has a set.
+      t.expect(await t.page.evaluate(async () => (await import('/src/modules/core/IfcExportOptions.tsx')).hasOptionSets()), 'the IFC export knows the project has design options');
+      // Accepting the primary: Island becomes the main model, Galley's walls go, the set too.
+      const r = await t.cmd('options.accept', { setId: set.id });
+      t.expect(r.accepted === island && r.deleted >= 2, `accepted Island, Galley's elements deleted (${JSON.stringify(r)})`);
+      await t.wait(800);
+      t.expect((await node(wallA)) && !(await node(wallA)).props.optionId && !(await node(wallB)), 'Island\'s wall is the main model\'s now, Galley\'s is gone');
+      await t.ui({ keyPlan: true });
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */

@@ -303,9 +303,13 @@ public static class Costing
     /// The estimate worked out. <paramref name="times"/>: the work schedule when the caller has it (cost over time, the
     /// Gantt), else asked of the Planning module only when an article is priced by a duration.
     /// </summary>
-    public static EstimateResult Compute(IQueryContext q, Entity estimate, ScheduleTimes? times = null)
+    public static EstimateResult Compute(IQueryContext q, Entity estimate, ScheduleTimes? times = null, Func<Entity, bool>? takes = null)
     {
         var m = q.Model;
+        // The elements it prices: those asked for (one design option's, its own lines left out), else the design as it stands, the
+        // primary option of each set (docs/plan-design-options.md).
+        var options = DesignOptions.Any(m);
+        bool Takes(Entity e) => takes != null ? takes(e) : !options || DesignOptions.InPrimary(m, e);
         // The schedule, read once and only when an article needs it: whether the Planning module is there, and its times.
         var planning = times != null || q.Services.Get<IWorkSchedules>() != null;
         var timesRead = times != null;
@@ -458,6 +462,7 @@ public static class Costing
         if (s.Derive)
             foreach (var (e, sets) in Measured(q))
             {
+                if (!Takes(e)) continue;
                 var type = TypeOf(m, e);
                 var all = ArticleRef.Of(type);
                 // The phases: what was there and stays is not priced; a demolition is priced by the type's demolition article, if it has one.
@@ -517,7 +522,7 @@ public static class Costing
             }
 
         // The user's own lines, as typed; a line naming a code and no price takes the list's.
-        if (estimate.Attrs["lines"] is JsonArray own)
+        if (takes == null && estimate.Attrs["lines"] is JsonArray own)
             foreach (var o in own.OfType<JsonObject>())
             {
                 var id = (string?)o["id"] ?? "";

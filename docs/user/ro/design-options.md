@@ -1,7 +1,7 @@
 ---
 title: Variante de proiectare
 order: 112.5
-summary: Ține în același proiect alternative ale unei părți din proiect (două configurații de bucătărie, două volume), fiecare vedere arătând varianta aleasă, doar cea principală scrisă în IFC.
+summary: Ține în același proiect alternative ale unei părți din proiect (două configurații de bucătărie, două volume), fiecare vedere și extras arătând varianta aleasă, compară-le, acceptă una; în IFC cea principală, sau toate variantele ca grupuri.
 ---
 
 # Variante de proiectare
@@ -44,6 +44,28 @@ O vedere arată, pentru fiecare set, varianta **principală** (*Automat*, implic
 
 Când faci principală altă variantă, se schimbă deodată toate vederile pe *Automat*, încăperile modelului principal și exportul IFC.
 
+## Extrase și compararea variantelor
+
+Un extras numără proiectul așa cum este acum: din fiecare set, varianta principală, cu modelul principal. Un extras pe câmpuri sau o antemăsurătoare poate lista în schimb o altă variantă, sau toate variantele unui set: selectează extrasul și alege în secțiunea **Variante de proiectare** din proprietățile lui, pentru fiecare set, *Automat (principala)*, o variantă, sau **Toate variantele**. Grupează rândurile după câmpul `option` (numele variantei; `optionSet` este al setului ei) și un singur extras arată variantele una lângă alta. Aceleași două sunt și fațete ale filtrelor și ale selecției rapide (**Variantă de proiectare**, **Set de variante de proiectare**), iar etichetele pot scrie `{option}`.
+
+![Secțiunea Variante de proiectare a unui extras, pe Toate variantele](shots/design-options-schedule-choice.webp)
+
+![Pereții grupați după varianta lor](shots/design-options-schedule.webp)
+
+**Compară variantele** (butonul cu grafic de pe rândul unui set, în **Gestionare → Variante de proiectare…**) pune variantele unui set una lângă alta: pentru fiecare variantă, elementele ei pe tipuri (câte sunt, lungimea, aria și volumul lor), încăperile ei și aria lor, și, când ediția are devize și proiectul un deviz, cât costă elementele ei după prețurile acelui deviz. Modelul principal este același în toate variantele, așa că nu apare. Nimic nu se stochează: tabelul se calculează din model de fiecare dată când se deschide.
+
+![Compară variantele: Island și Galley una lângă alta](shots/design-options-compare.webp)
+
+Devizul pune preț doar pe variantele principale, cum le numără și extrasele.
+
+## Acceptarea unei variante
+
+Când alegerea e făcută, **Acceptă** (bifa de pe rândul unei variante) face din acea variantă model principal: elementele ei ies din set și își păstrează identitatea (GlobalId-urile), elementele celorlalte variante se șterg, setul dispare, iar vederile care alegeau una dintre variantele lui arată din nou totul. Lapin întreabă întâi, apoi salvează o versiune a proiectului, *Before accepting Kitchen layout*, ca celelalte variante să rămână la un **Restaurează** distanță (**Fișier → Salvează o versiune…**, vezi Versiuni). Acceptarea este un singur pas de anulare.
+
+**Șterge setul** (coșul de lângă numele setului) este același lucru cu acceptarea variantei lui principale.
+
 ## IFC și alte exporturi
 
 Exportul IFC scrie modelul principal și doar varianta principală a fiecărui set, așa că celelalte programe primesc proiectul așa cum este acum. Exporturile 3D ale întregului model (GLB, OBJ) fac la fel; un export făcut dintr-o vedere urmează ce arată vederea.
+
+Cât timp proiectul are variante de proiectare, opțiunile exportului IFC oferă **Variante de proiectare: toate variantele, fiecare un IfcGroup**. Se scriu atunci toate elementele, fiecare variantă un IfcGroup numit după set și variantă („Kitchen layout: Galley”) care îi ține elementele, iar setul Lapin_Intent al fiecărui element își numește varianta (`designOptionSet`, `designOption`, `designOptionPrimary`). Celelalte programe desenează toate variantele una peste alta, de aceea nu este implicit; Lapin, citind fișierul înapoi, refăce seturile, cu aceleași variante, aceeași principală și aceleași elemente.

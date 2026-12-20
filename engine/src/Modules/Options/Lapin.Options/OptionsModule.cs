@@ -139,6 +139,36 @@ public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExport
         return t.Copies;
     }
 
+    /// <summary>A schedule's entity class (the architecture module's), which may list every option of a set.</summary>
+    const string ScheduleClass = "LapinSchedule";
+
+    /// <summary>
+    /// An element's length, area and volume as the takeoff reads them (QuantityNames): its whole set's, else its parts' added up;
+    /// the net area and volume, else the gross; a room's floor area.
+    /// </summary>
+    static (double Length, double Area, double Volume) Measures(IQueryContext q, Entity e)
+    {
+        var sets = q.Quantities(e.Id);
+        if (sets.Count == 0) return (0, 0, 0);
+        static double Pick(IReadOnlyList<Quantity> qs, params string[][] names)
+        {
+            foreach (var list in names) foreach (var n in list) if (qs.FirstOrDefault(x => x.Name == n) is { } hit) return hit.Value;
+            return 0;
+        }
+        var whole = sets.FirstOrDefault(s => s.Part == null);
+        IEnumerable<QuantitySet> taken = whole != null ? [whole] : sets;
+        double length = 0, area = 0, volume = 0;
+        foreach (var s in taken)
+        {
+            length += Pick(s.Quantities, QuantityNames.Length);
+            area += Pick(s.Quantities, QuantityNames.NetArea, QuantityNames.GrossArea);
+            volume += Pick(s.Quantities, QuantityNames.NetVolume, QuantityNames.GrossVolume);
+        }
+        // Parts measured apart (a layered wall's layers) share one length: the element's, not their sum.
+        if (whole == null && sets.Count > 1) length = sets.Max(s => Pick(s.Quantities, QuantityNames.Length));
+        return (length, area, volume);
+    }
+
     /// <summary>The elements that name an option as their own.</summary>
     static List<Entity> In(IModelView m, string optionId) => m.Entities.Where(e => DesignOptions.Own(e) == optionId).ToList();
 
@@ -171,19 +201,12 @@ public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExport
             return null;
         });
 
-        // A set goes when it holds nothing of its own but its primary's elements: those become the main model's (O6's accept does the rest).
-        r.Command("deleteSet", "Delete option set", (ctx, a) =>
-        {
-            var set = SetEntity(ctx.Model, (string?)a["setId"]);
-            var read = DesignOptions.Read(set);
-            if (read.Options.Any(o => o.Id != read.Primary && In(ctx.Model, o.Id).Count > 0))
-                throw new CommandException($"„{set.Name}” has elements in options other than its primary: delete those options first.");
-            if (read.Primary != null)
-                foreach (var e in In(ctx.Model, read.Primary)) { var attrs = e.CloneAttrs(); attrs.Remove(DesignOptions.Key); ctx.Replace(e.With(attrs: attrs)); }
-            ForgetOptions(ctx, read.Options.Select(o => o.Id).ToHashSet(), set.Id);
-            ctx.Remove(set.Id);
-            return null;
-        });
+        // A set goes as it is accepted (O6): its primary's elements become the main model's, the other options' go with it (the dialog asks first).
+        r.Command("deleteSet", "Delete option set", (ctx, a) => Accept(ctx, SetEntity(ctx.Model, (string?)a["setId"]), null));
+
+        // Accept (O6): one option of a set (by default its primary) becomes the main model, keeping its GlobalIds; the other options'
+        // elements are deleted, the set goes, and the views that named it show everything again. The interface saves a version first.
+        r.Command("accept", "Accept design option", (ctx, a) => Accept(ctx, SetEntity(ctx.Model, (string?)a["setId"]), (string?)a["optionId"]));
 
         r.Command("addOption", "New design option", (ctx, a) =>
         {
@@ -278,13 +301,14 @@ public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExport
             return null;
         });
 
-        // What a view shows of a set: {id, setId, optionId} (null: Automatic, the primary).
+        // What a view or a schedule shows of a set: {id, setId, optionId} (null: Automatic, the primary; a schedule also "all": every option).
         r.Command("viewOption", "View design option", (ctx, a) =>
         {
-            var v = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Views.Class } x ? x : throw new CommandException("Not a view.");
+            var v = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Views.Class or ScheduleClass } x ? x : throw new CommandException("Not a view or a schedule.");
             var set = DesignOptions.Read(SetEntity(ctx.Model, (string?)a["setId"]));
             var option = (string?)a["optionId"];
-            if (option != null && !set.Has(option)) throw new CommandException("That option is not in the set.");
+            if (option == DesignOptions.AllOptions && v.Class != ScheduleClass) throw new CommandException("A view shows one option of a set; a schedule may list them all.");
+            if (option != null && option != DesignOptions.AllOptions && !set.Has(option)) throw new CommandException("That option is not in the set.");
             var attrs = v.CloneAttrs();
             var chosen = attrs[DesignOptions.ViewKey] as JsonObject ?? [];
             if (option != null) chosen[set.Id] = option; else chosen.Remove(set.Id);
@@ -311,6 +335,50 @@ public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExport
             return o;
         });
 
+        // Compare options (O4), derived on every ask: per option of a set {setId}, its own elements by class (count, length, area,
+        // volume), its rooms and their areas, and the estimate of its elements when the product has the cost module and the project an estimate.
+        r.Query("compare", (q, a) =>
+        {
+            var m = q.Model;
+            var set = DesignOptions.Read(SetEntity(m, (string?)a["setId"]));
+            var estimates = q.Services.Get<IElementsEstimate>();
+            var byOption = set.Options.ToDictionary(o => o.Id, _ => new List<Entity>());
+            foreach (var e in m.Entities)
+                if (DesignOptions.OptionOf(m, e) is { } opt && byOption.TryGetValue(opt, out var list) && ElementFilter.IsListed(q, e)) list.Add(e);
+            var options = new JsonArray();
+            foreach (var o in set.Options)
+            {
+                var classes = new Dictionary<string, (int Count, double Length, double Area, double Volume)>();
+                var rooms = new JsonArray();
+                double roomArea = 0;
+                foreach (var e in byOption[o.Id])
+                {
+                    var (length, area, volume) = Measures(q, e);
+                    if (e.Class == IfcClass.Space)
+                    {
+                        rooms.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["area"] = Math.Round(area, 3) });
+                        roomArea += area;
+                        continue;
+                    }
+                    var c = classes.GetValueOrDefault(e.Class);
+                    classes[e.Class] = (c.Count + 1, c.Length + length, c.Area + area, c.Volume + volume);
+                }
+                var row = new JsonObject
+                {
+                    ["id"] = o.Id, ["name"] = o.Name, ["primary"] = set.Primary == o.Id, ["elements"] = byOption[o.Id].Count,
+                    ["classes"] = new JsonArray([.. classes.OrderBy(kv => q.Describe(kv.Key)?.Label ?? kv.Key, StringComparer.CurrentCultureIgnoreCase).Select(kv => (JsonNode)new JsonObject
+                    {
+                        ["class"] = kv.Key, ["label"] = q.Describe(kv.Key)?.Label ?? kv.Key, ["count"] = kv.Value.Count,
+                        ["length"] = Math.Round(kv.Value.Length, 3), ["area"] = Math.Round(kv.Value.Area, 3), ["volume"] = Math.Round(kv.Value.Volume, 4),
+                    })]),
+                    ["rooms"] = rooms, ["roomArea"] = Math.Round(roomArea, 3),
+                };
+                if (estimates?.Estimate(q, e => DesignOptions.OptionOf(m, e) == o.Id) is { } est) row["estimate"] = est;
+                options.Add((JsonNode)row);
+            }
+            return new JsonObject { ["setId"] = set.Id, ["name"] = set.Name, ["options"] = options };
+        });
+
         // What the 3D leaves out: the elements of the options it does not show (each set's primary, or the option being edited), by id.
         r.Query("look", (q, _) =>
         {
@@ -324,6 +392,30 @@ public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExport
                     o[e.Id] = new JsonObject { ["hidden"] = true, ["optionId"] = option };
             return o;
         });
+    }
+
+    /// <summary>
+    /// A set accepted: <paramref name="optionId"/> (null: its primary) made the main model's, its elements keeping their GlobalIds;
+    /// every other option's elements deleted (element.delete, which takes what is hosted in them along); the set gone and nothing
+    /// naming it. What it did: <c>{accepted, kept, deleted}</c>.
+    /// </summary>
+    static JsonObject Accept(ICommandContext ctx, Entity set, string? optionId)
+    {
+        var read = DesignOptions.Read(set);
+        var chosen = optionId ?? read.Primary;
+        if (optionId != null && !read.Has(optionId)) throw new CommandException("That option is not in the set.");
+        var others = read.Options.Where(o => o.Id != chosen).SelectMany(o => In(ctx.Model, o.Id)).Select(e => e.Id).ToList();
+        if (others.Count > 0)
+        {
+            var catalog = ctx.Services as ModuleCatalog ?? throw new CommandException("Nothing can delete here.");
+            catalog.Command("element.delete")!.Handler(ctx, new JsonObject { ["ids"] = new JsonArray([.. others.Select(x => (JsonNode)x)]) });
+        }
+        var kept = 0;
+        if (chosen != null)
+            foreach (var e in In(ctx.Model, chosen)) { var attrs = e.CloneAttrs(); attrs.Remove(DesignOptions.Key); ctx.Replace(e.With(attrs: attrs)); kept++; }
+        ForgetOptions(ctx, read.Options.Select(o => o.Id).ToHashSet(), set.Id);
+        ctx.Remove(set.Id);
+        return new JsonObject { ["accepted"] = chosen, ["kept"] = kept, ["deleted"] = others.Count };
     }
 
     /// <summary>Views and the project stop naming options that go (the views on them back to Automatic, the main model edited again).</summary>

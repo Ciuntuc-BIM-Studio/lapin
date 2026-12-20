@@ -1,14 +1,16 @@
 /**
  * Manage → Design options… (docs/plan-design-options.md, O3): the project's option sets, each with its options in order, the
- * primary, the option being edited, rename, add, duplicate and delete. Each change is one engine command, one undo step.
+ * primary, the option being edited, rename, add, duplicate and delete; Compare options (O4) and Accept (O6: a version saved
+ * first, then the chosen option becomes the main model). Each change is one engine command, one undo step.
  */
 
 import { useState } from 'react';
-import { Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { useUi } from '../../app/store';
+import { BarChart3, Check, Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
+import { writeVersions } from '../../engine/files';
 import { confirmAction } from '../../shell/prompts';
-import { deletable, useOptionSets } from './model';
+import { acceptQuestion, deletable, useCompareSet, useOptionSets, versionBeforeAccepting, type OptionSetDto } from './model';
 
 export function OptionsDialog() {
   const s = useOptionSets();
@@ -23,6 +25,19 @@ export function OptionsDialog() {
     if (d.ask && !(await confirmAction(d.ask, d.vars))) return;
     void execute('options.deleteOption', { optionId });
   };
+  // Accept (and Delete set, which accepts the primary): asked first, a version saved so the other options stay one Restore away.
+  const accept = async (set: OptionSetDto, optionId: string | null, command: 'options.accept' | 'options.deleteSet') => {
+    const q = acceptQuestion(set, optionId);
+    if (!(await confirmAction(q.ask, q.vars))) return;
+    try {
+      if (!(await writeVersions('project.saveVersion', { name: versionBeforeAccepting(set), note: '' }))) return;
+    } catch (e) {
+      notify(e instanceof Error ? e.message : String(e));
+      return;
+    }
+    void execute(command, command === 'options.accept' ? { setId: set.id, ...(optionId ? { optionId } : {}) } : { setId: set.id });
+  };
+  const compare = (setId: string) => { useCompareSet.setState({ setId }); useUi.setState({ dialog: 'compareOptions' }); };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Design options">
       <div className="dialog" data-testid="options-dialog">
@@ -47,7 +62,8 @@ export function OptionsDialog() {
               <div className="row">
                 <input className="options-set-name" key={set.id + set.name} defaultValue={set.name} aria-label="Set name"
                   onBlur={(e) => e.target.value.trim() && e.target.value !== set.name && void execute('options.renameSet', { setId: set.id, name: e.target.value.trim() })} />
-                <button type="button" className="icon mini" title="Delete set (its primary's elements become the main model's)" onClick={() => void execute('options.deleteSet', { setId: set.id })}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" data-testid="options-compare-open" title="Compare options" onClick={() => compare(set.id)}><BarChart3 size={12} /></button>
+                <button type="button" className="icon mini" title="Delete set: its primary is accepted, the other options' elements are deleted" onClick={() => void accept(set, null, 'options.deleteSet')}><Trash2 size={12} /></button>
               </div>
               <table className="standards-table">
                 <thead><tr><th>Primary</th><th>Option</th><th>Elements</th><th /></tr></thead>
@@ -60,6 +76,7 @@ export function OptionsDialog() {
                       <td data-no-i18n>{o.count}</td>
                       <td className="row-tools">
                         <button type="button" className="icon mini" title="Edit this option" onClick={() => void execute('options.setActive', { optionId: o.id })}><Pencil size={12} /></button>
+                        <button type="button" className="icon mini" data-testid="options-accept" title="Accept this option: it becomes the main model" onClick={() => void accept(set, o.id, 'options.accept')}><Check size={12} /></button>
                         <button type="button" className="icon mini" title="Duplicate option" onClick={() => void execute('options.duplicate', { optionId: o.id })}><Copy size={12} /></button>
                         <button type="button" className="icon mini" title="Delete option" disabled={!deletable(set, o).ok} onClick={() => void remove(set.id, o.id)}><Trash2 size={12} /></button>
                       </td>

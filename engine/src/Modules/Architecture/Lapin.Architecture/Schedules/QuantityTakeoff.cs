@@ -64,10 +64,13 @@ public sealed class QuantityTakeoff : IScheduleSource
     public static List<(string Class, string Label, int Count)> Classes(IQueryContext q) =>
         [.. Measured(q, null).GroupBy(x => x.Element.Class).Select(g => (g.Key, KindLabel(q, g.Key), g.Count())).OrderBy(x => x.Item2, StringComparer.CurrentCultureIgnoreCase)];
 
-    static IEnumerable<(Entity Element, IReadOnlyList<QuantitySet> Sets)> Measured(IQueryContext q, IReadOnlyList<string>? classes)
+    static IEnumerable<(Entity Element, IReadOnlyList<QuantitySet> Sets)> Measured(IQueryContext q, IReadOnlyList<string>? classes, Entity? schedule = null)
     {
+        var options = DesignOptions.Any(q.Model);
         foreach (var e in q.Model.Entities)
         {
+            // Of each design option set, the option the schedule shows (the primary on Automatic; docs/plan-design-options.md, O4).
+            if (options && !DesignOptions.ListedIn(q.Model, schedule, e)) continue;
             // A room is the air between the elements, not something built: its own schedule lists it (its volume would swell the totals).
             if (e.Class == IfcClass.Space || classes != null && !classes.Contains(e.Class)) continue;
             var sets = q.Quantities(e.Id);
@@ -141,14 +144,14 @@ public sealed class QuantityTakeoff : IScheduleSource
     /// price, decision 3912): each part with its material (a layer, a zone, a finish, a lintel), as its material is measured;
     /// else the element's own parts' material, a volume shared out by the parts' own volumes when there are several.
     /// </summary>
-    public static IEnumerable<MaterialShare> MaterialShares(IQueryContext q, IReadOnlyList<string>? classes = null)
+    public static IEnumerable<MaterialShare> MaterialShares(IQueryContext q, IReadOnlyList<string>? classes = null, Entity? schedule = null)
     {
         var m = q.Model;
         IEnumerable<MaterialShare> AsMeasured(Entity e, string? part, string? material, IReadOnlyList<Quantity> qs, bool layered) =>
             ByMeasure(material == null ? null : m.Get(material), qs, layered) is { } shares
                 ? shares.Select(x => new MaterialShare(e, part, material, x.Thickness, x.Quantities, x.Note))
                 : [new MaterialShare(e, part, material, null, qs, null)];
-        foreach (var (e, sets) in Measured(q, classes))
+        foreach (var (e, sets) in Measured(q, classes, schedule))
         {
             var main = sets.FirstOrDefault(s => s.Part == null);
             var parts = sets.Where(s => s.Part != null && s.Material != null && HasMeasure(s.Quantities)).ToList();
@@ -226,9 +229,9 @@ public sealed class QuantityTakeoff : IScheduleSource
         }
 
         if (byMaterial)
-            foreach (var x in MaterialShares(q, ClassesOf(schedule))) Add(x.Element, x.Material, x.Quantities, 1, x.Thickness, x.Note);
+            foreach (var x in MaterialShares(q, ClassesOf(schedule), schedule)) Add(x.Element, x.Material, x.Quantities, 1, x.Thickness, x.Note);
         else
-            foreach (var (e, sets) in Measured(q, ClassesOf(schedule)))
+            foreach (var (e, sets) in Measured(q, ClassesOf(schedule), schedule))
             {
                 var main = sets.FirstOrDefault(s => s.Part == null);
                 if (main != null) Add(e, null, main.Quantities); else foreach (var s in sets) Add(e, s.Material, s.Quantities);

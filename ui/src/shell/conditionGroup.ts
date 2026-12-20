@@ -25,6 +25,8 @@ export const FACETS: [string, string][] = [
   ['@structural', 'Structural'],
   // Its GlobalId (issue #160): a checker's report pasted into "is one of", one id a line.
   ['@globalId', 'GlobalId'],
+  // Its design option and set, by name (docs/plan-design-options.md, O4); none for the main model.
+  ['@option', 'Design option'], ['@optionSet', 'Design option set'],
 ];
 export const TEXT_FACET = '@text:';
 export const isTextFacet = (field: string) => field.startsWith(TEXT_FACET);

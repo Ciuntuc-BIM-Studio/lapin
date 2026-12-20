@@ -38,6 +38,8 @@ export interface IfcOptions {
   mirroredSameType: boolean;
   /** Lintels IfcBeam LINTEL of their own with a type and their quantities (issue #150). */
   lintelBeams: boolean;
+  /** Every design option written, each an IfcGroup of its elements (docs/plan-design-options.md, O5); off: the primary options only. */
+  allOptions: boolean;
   /** An IfcOwnerHistory every rooted entity refers to (forum topic 387, issue 138): the project's setting, kept on it when the export runs. */
   ownerHistory: boolean;
 }
@@ -45,7 +47,7 @@ export interface IfcOptions {
 export const DEFAULT_IFC_OPTIONS: Omit<IfcOptions, 'ownerHistory'> = {
   schema: 'IFC4', detail: 'group', geometry: 'brep', simplify: false, tolerance: '2', bonsai: false, structural: false, typeProps: false,
   spaceBrep: false, roofSlopes: false, floorBody: false, floorEdgeBeams: false, derivedLoadBearing: false, advancedBrep: false,
-  mirroredSameType: false, lintelBeams: false,
+  mirroredSameType: false, lintelBeams: false, allOptions: false,
 };
 
 /** The options last used in this session (either dialog), owner history aside. */
@@ -78,7 +80,14 @@ export function ifcOptionArgs(o: IfcOptions, selection = false): Record<string, 
     ...(o.lintelBeams ? { lintelBeams: true } : {}),
     ...(o.derivedLoadBearing ? { derivedLoadBearing: true } : {}),
     ...(o.advancedBrep ? { advancedBrep: true } : {}),
+    ...(o.allOptions && hasOptionSets() ? { allOptions: true } : {}),
   };
+}
+
+/** Whether the project has design option sets (the `options` module's entities): only then is the choice of which options offered. */
+export function hasOptionSets(): boolean {
+  for (const n of useSession.getState().nodes.values()) if (n.type === 'LapinOptionSet') return true;
+  return false;
 }
 
 /** Before an export runs: the options kept for the session, and owner history kept on the project when it changed (one undo step). */
@@ -145,6 +154,15 @@ export function IfcOptionFields({ value: o, onChange, selection = false }: { val
       )}
       <dt title="One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project">Owner history</dt>
       <dd><label><input type="checkbox" data-testid="export-owner-history" style={check} checked={o.ownerHistory} onChange={(e) => set({ ownerHistory: e.target.checked })} /> write IfcOwnerHistory (Lapin and its version)</label></dd>
+      {hasOptionSets() && (
+        <>
+          <dt title="Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back">Design options</dt>
+          <dd><select data-testid="export-design-options" value={o.allOptions ? 'all' : 'primary'} onChange={(e) => set({ allOptions: e.target.value === 'all' })}>
+            <option value="primary">primary options only</option>
+            <option value="all">every option, each an IfcGroup</option>
+          </select></dd>
+        </>
+      )}
       <dt title="Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before">Exact surfaces</dt>
       <dd><label><input type="checkbox" data-testid="export-advanced-brep" style={check} checked={o.advancedBrep} onChange={(e) => set({ advancedBrep: e.target.checked })} /> Studio solids as advanced B-rep on their exact surfaces</label></dd>
       <dt>Simplify</dt>

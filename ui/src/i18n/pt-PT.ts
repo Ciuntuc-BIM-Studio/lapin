@@ -13844,6 +13844,22 @@ export const PT_PT: Record<string, string> = {
   "Duplicate design option": "Duplicar opção de projeto",
   "Edit design option": "Editar opção de projeto",
   "View design option": "Ver opção de projeto",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Todas as opções",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Aceitar „{option}” de „{set}”? Passa a ser o modelo principal; os {count} elementos das outras opções são eliminados. Antes é guardada uma versão.",
+  "Compare options": "Comparar opções",
+  "Accept this option: it becomes the main model": "Aceitar esta opção: passa a ser o modelo principal",
+  "Working out the options…": "A calcular as opções…",
+  "Rooms (m²)": "Compartimentos (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Os elementos próprios de cada opção; o modelo principal é o mesmo em todas. Calculado a partir do modelo tal como está agora.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "As opções de cada conjunto: só as principais, o projeto tal como está (predefinição), ou todas, cada uma um IfcGroup com o nome do conjunto e da opção que contém os seus elementos. Os visualizadores desenham todas as opções sobrepostas; o Lapin volta a ler os conjuntos",
+  "primary options only": "só as opções principais",
+  "every option, each an IfcGroup": "todas as opções, cada uma um IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Eliminar conjunto: a sua opção principal é aceite, os elementos das outras opções são eliminados",
+  "Not a view or a schedule.": "Não é uma vista nem um mapa.",
+  "A view shows one option of a set; a schedule may list them all.": "Uma vista mostra uma opção de um conjunto; um mapa pode listá-las todas.",
+  "Accept design option": "Aceitar opção de projeto",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Todas as opções de projeto escritas, cada uma um IfcGroup dos seus elementos: os visualizadores desenham as opções sobrepostas.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Quadro de ideias",
   "Ideation boards": "Quadros de ideias",
@@ -13980,6 +13996,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const PT_PT_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} conjunto(s) de opções de projeto a partir dos grupos do ficheiro, cada elemento de novo na sua opção.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `“${m[1]}” e “${m[2]}” estão em duas opções de um mesmo conjunto: nunca se encontram.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `“${m[1]}” está em “${m[2]}”, que está numa opção de projeto: permanece nessa opção com a sua parede.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `“${m[1]}” tem elementos em opções diferentes da principal: elimine primeiro essas opções.`],

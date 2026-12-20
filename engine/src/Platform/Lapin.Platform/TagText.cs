@@ -145,6 +145,9 @@ public static partial class TagText
             // A group given a class (decision 1203): its type's name and its class.
             case "type": return type?.Name ?? (ClassedGroups.Is(m, e) ? ClassedGroups.TypeNameOf(m, e) : e.Name);
             case "class": return ClassedGroups.ElementClass(m, e) is var c && c.StartsWith("Ifc", StringComparison.Ordinal) ? c[3..] : c;
+            // Its design option and its set, by name (docs/plan-design-options.md, O4): empty for the main model.
+            case "option" when e.Attrs["option"] is null: return DesignOptions.Names(m, e).Option;
+            case "optionset" when e.Attrs["optionSet"] is null: return DesignOptions.Names(m, e).Set;
         }
         if (e.Class == IfcClass.Project && ParamScopes.ProjectValue(m, key) is { } info) return info;
         // Its classification's code or title, or one system's code (docs/plan-user-extensibility.md §7.3: a keynote is a tag of it).

@@ -13680,6 +13680,22 @@ export const DE: Record<string, string> = {
   "Duplicate design option": "Entwurfsvariante duplizieren",
   "Edit design option": "Entwurfsvariante bearbeiten",
   "View design option": "Entwurfsvariante anzeigen",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Alle Varianten",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "„{option}” aus „{set}” übernehmen? Sie wird zum Hauptmodell; die {count} Elemente der anderen Varianten werden gelöscht. Vorher wird eine Version gespeichert.",
+  "Compare options": "Varianten vergleichen",
+  "Accept this option: it becomes the main model": "Diese Variante übernehmen: sie wird zum Hauptmodell",
+  "Working out the options…": "Varianten werden berechnet…",
+  "Rooms (m²)": "Räume (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Die eigenen Elemente jeder Variante; das Hauptmodell ist in allen Varianten gleich. Aus dem Modell im jetzigen Stand berechnet.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Die Varianten jedes Satzes: nur die Hauptvarianten, der Entwurf im jetzigen Stand (Standard), oder alle Varianten, jede eine IfcGroup mit dem Namen ihres Satzes und ihrer Variante, die ihre Elemente enthält. Viewer zeichnen alle Varianten übereinander; Lapin liest die Sätze zurück",
+  "primary options only": "nur Hauptvarianten",
+  "every option, each an IfcGroup": "alle Varianten, jede eine IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Satz löschen: seine Hauptvariante wird übernommen, die Elemente der anderen Varianten werden gelöscht",
+  "Not a view or a schedule.": "Keine Ansicht und keine Liste.",
+  "A view shows one option of a set; a schedule may list them all.": "Eine Ansicht zeigt eine Variante eines Satzes; eine Liste kann alle aufführen.",
+  "Accept design option": "Entwurfsvariante übernehmen",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Alle Entwurfsvarianten geschrieben, jede eine IfcGroup ihrer Elemente: Viewer zeichnen die Varianten übereinander.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Ideenboard",
   "Ideation boards": "Ideenboards",
@@ -13817,6 +13833,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const DE_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} Variantensatz/-sätze aus den Gruppen der Datei, jedes Element wieder in seiner Variante.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}“ und „${m[2]}“ liegen in zwei Varianten eines Satzes: sie treffen nie aufeinander.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}“ liegt in „${m[2]}“, das in einer Entwurfsvariante liegt: es bleibt mit seiner Wand in dieser Variante.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}“ hat Elemente in anderen Varianten als der Hauptvariante: löschen Sie diese Varianten zuerst.`],
