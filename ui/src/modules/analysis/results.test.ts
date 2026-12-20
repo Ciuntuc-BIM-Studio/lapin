@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  balanceText, defaultPick, deflectionSpan, footOnBase, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
+  balanceText, defaultPick, deflectionSpan, footOnBase, governingDeflection, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
   placeOnElement, reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
   type FrameResultDto, type RunDto,
 } from './results';
@@ -60,6 +60,17 @@ describe('numbers', () => {
     // A 6 m piece of a beam whose support at its end holds nothing along the measured direction: the deflection is over the 12 m span.
     expect(spanRatio(deflectionSpan(12, 6), 0.04)).toBe('L/300');
     expect(spanRatio(deflectionSpan(undefined, 6), 0.02)).toBe('L/300');
+  });
+  it('reads the largest deflection of a beam\'s pieces against its own piece\'s span, not the pieces\' sum (review of the pull request)', () => {
+    // Three 2 m pieces, the middle one's deflection 10 mm: L/200 on its 2 m, where the 6 m of the three would say L/600.
+    const pieces = [{ length: 2, deflection: { max: 0.004 } }, { length: 2, deflection: { max: -0.01 } }, { length: 2, deflection: { max: 0.002 } }];
+    const g = governingDeflection(pieces)!;
+    expect(g.value).toBe(0.01);
+    expect(spanRatio(g.span, g.value)).toBe('L/200');
+    // The engine's span, told where a support holds nothing across the piece, is kept.
+    const across = governingDeflection([{ length: 2, deflection: { max: 0.004 } }, { length: 2, deflection: { max: 0.01, span: 4 } }])!;
+    expect(spanRatio(across.span, across.value)).toBe('L/400');
+    expect(governingDeflection([{ length: 2 }, { length: 2, deflection: { max: 0 } }])).toBeNull();
   });
   it('says whether a case balances', () => {
     const r = run();

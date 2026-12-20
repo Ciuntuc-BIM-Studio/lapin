@@ -254,25 +254,29 @@ public sealed partial class AnalysisRun
     }
 
     /// <summary>
-    /// A member's deflection (m, square to its axis from the chord between its ends) at 21 points in each case, by the case's
-    /// id, as its two local components (v, w): what timber's final deflection combines with kdef (§12.4), summed as vectors
-    /// over a combination's cases before the magnitude is taken.
+    /// A member's deflection (m, square to its axis from the chord between the ends of its span) at 21 points in each case, by the
+    /// case's id, as its two local components (v, w): what timber's final deflection combines with kdef (§12.4), summed as vectors
+    /// over a combination's cases before the magnitude is taken. A span is the member's own length, or more pieces of its bar where a
+    /// support placed to cut it holds nothing along that component (<see cref="SpanAround"/>).
     /// </summary>
     public Dictionary<string, (double[] V, double[] W)> MemberCaseDeflections(int member)
     {
-        var l = Problem.Members[member].L;
+        var m = Problem.Members[member];
+        var l = m.L;
+        var (spanV, spanW) = (SpanAround(member, m.Ey), SpanAround(member, m.Ez));
         var o = new Dictionary<string, (double[] V, double[] W)>();
         for (var ci = 0; ci < Solution!.Cases.Count; ci++)
         {
             var els = Solution.Cases[ci].Elements;
-            var ends = MemberEnds(member, els);
+            var (v0, v1) = (MemberEnds(spanV.First, els)[1], MemberEnds(spanV.Last, els)[7]);
+            var (w0, w1) = (MemberEnds(spanW.First, els)[2], MemberEnds(spanW.Last, els)[8]);
             var (sv, sw) = (new double[21], new double[21]);
             for (var i = 0; i <= 20; i++)
             {
                 var x = l * i / 20;
                 var (_, v, ww) = MemberDeflection(member, els, x);
-                var t = x / l;
-                (sv[i], sw[i]) = (v - (ends[1] + (ends[7] - ends[1]) * t), ww - (ends[2] + (ends[8] - ends[2]) * t));
+                var (tv, tw) = ((spanV.Offset + x) / spanV.Length, (spanW.Offset + x) / spanW.Length);
+                (sv[i], sw[i]) = (v - (v0 + (v1 - v0) * tv), ww - (w0 + (w1 - w0) * tw));
             }
             o[Solution.Cases[ci].Id] = (sv, sw);
         }

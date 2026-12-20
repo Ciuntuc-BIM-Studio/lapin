@@ -386,7 +386,10 @@ public sealed class DesignRun
                     if (!TimberDesign.Classes.Contains(tc)) notes.Add($"Strength class {tc.Name}: the project's own values ({tc.Source}), indicative: fm,k {Checks.F(tc.Fmk, "0.##")}, fc,0,k {Checks.F(tc.Fc0k, "0.##")}, fv,k {Checks.F(tc.Fvk, "0.##")}, E0,05 {Checks.F(tc.E005, "0")} MPa.");
                     var sc = (int)(DesignSettings.Num(own, "serviceClass") ?? serviceDefault);
                     var lef = DesignSettings.Num(own, "llt");
-                    var tm = new TimberMember(shape.Width, shape.Depth, l, tc, sc, lcrY, lcrZ, restrained && lef == null ? 0 : lef)
+                    // Cut at a support that holds nothing sideways, the beam is as unbraced as before: Table 6.1's lef (a fraction of the span,
+                    // by the shape of the moment over it) is for one span, so across the pieces the span itself is taken.
+                    var acrossCut = lef == null && !restrained && spanZ.Length > l + 1e-9;
+                    var tm = new TimberMember(shape.Width, shape.Depth, l, tc, sc, lcrY, lcrZ, restrained && lef == null ? 0 : acrossCut ? spanZ.Length : lef)
                     {
                         LengthsSource = lengths, Cantilever = cantilever, BySet = bySet,
                         InstLimit = DesignSettings.Num(own, "timberInst") ?? DesignSettings.Num(project, "timberInst") ?? _timberNdp.InstLimit,
@@ -397,7 +400,10 @@ public sealed class DesignRun
                     var snow = Run.SnowDuration;
                     checks = checks.Select(c => c.Note != null && c.Note.Contains("kmod") ? c with { Note = c.Note + $" Snow taken as a {snow}-term action (EN 1995-1-1 Table 2.2; the project's choice, analysis.setDesign snowDuration)." } : c).ToList();
                     if (restrained && lef == null) checks.RemoveAll(x => x.Key == "timber.ltb");
-                    checks.Add(TimberDesign.Deflection(tm, TimberDeflections(k, TimberDesign.Kdef(sc))));
+                    if (acrossCut)
+                        checks = checks.Select(c => c.Key == "timber.ltb" ? c with { Note = c.Note + $" lef is the {Checks.F(spanZ.Length, "0.##")} m the support holds nothing sideways across, not Table 6.1's fraction of it." } : c).ToList();
+                    bool Tip((int First, int Last, double Length, double Offset) span) => EndOf(members[span.First].I, false) == End.Free || EndOf(members[span.Last].J, false) == End.Free;
+                    checks.Add(TimberDesign.Deflection(tm, TimberDeflections(k, TimberDesign.Kdef(sc), (spanY.Length, Tip(spanY)), (spanZ.Length, Tip(spanZ)))));
                     break;
                 }
             }
@@ -723,11 +729,15 @@ public sealed class DesignRun
         return _setsByHost.GetValueOrDefault(sourceId) ?? [];
     }
 
-    /// <summary>Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2).</summary>
-    List<(string Key, string Name, double[] Inst, double[] Fin)> TimberDeflections(int member, double kdef)
+    /// <summary>
+    /// Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2), with the
+    /// span each is limited over: that of the component (the strong axis' <paramref name="spanV"/> or the weak axis' <paramref name="spanW"/>)
+    /// that dominates the worst point, a cantilever's twice its length.
+    /// </summary>
+    List<(string Key, string Name, double[] Inst, double[] Fin, double? InstSpan, double? FinSpan)> TimberDeflections(int member, double kdef, (double Length, bool Tip) spanV, (double Length, bool Tip) spanW)
     {
         var w = Run.MemberCaseDeflections(member);
-        var o = new List<(string, string, double[], double[])>();
+        var o = new List<(string, string, double[], double[], double?, double?)>();
         var cases = Run.Solution!.Cases;
         foreach (var (key, name, terms) in Run.CharacteristicTerms())
         {
@@ -747,7 +757,14 @@ public sealed class DesignRun
                 }
             }
             static double Signed(double v, double w) => Math.Sqrt(v * v + w * w) * (Math.Abs(w) >= Math.Abs(v) ? Math.Sign(w) : Math.Sign(v));
-            o.Add((key, name, Enumerable.Range(0, 21).Select(i => Signed(iv[i], iw[i])).ToArray(), Enumerable.Range(0, 21).Select(i => Signed(fv[i], fw[i])).ToArray()));
+            var (inst, fin) = (Enumerable.Range(0, 21).Select(i => Signed(iv[i], iw[i])).ToArray(), Enumerable.Range(0, 21).Select(i => Signed(fv[i], fw[i])).ToArray());
+            double SpanAtWorst(double[] mag, double[] v, double[] w2)
+            {
+                var worst = Array.IndexOf(mag, mag.MaxBy(Math.Abs));
+                var s = Math.Abs(v[worst]) >= Math.Abs(w2[worst]) ? spanV : spanW;
+                return s.Tip ? 2 * s.Length : s.Length;
+            }
+            o.Add((key, name, inst, fin, SpanAtWorst(inst, iv, iw), SpanAtWorst(fin, fv, fw)));
         }
         return o;
     }

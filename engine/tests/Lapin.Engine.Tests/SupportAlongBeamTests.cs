@@ -471,6 +471,59 @@ public class SupportAlongBeamTests
     }
 
     [Fact]
+    public void A_support_cut_into_a_timber_beam_shortens_only_the_lateral_torsional_length_and_deflection_span_it_holds()
+    {
+        // A C24 beam 100 × 300 over 6 m under 10 kN/m, a support cut in at 3 m. One that holds nothing leaves the beam as it was: the
+        // lateral torsional length is the whole 6 m (the unreduced span, Table 6.1's reductions being for one span) and the deflection
+        // limits L/300 and L/250 read on 6 m. One that holds the vertical translation ends the deflection's span there (the beam bends
+        // along it), but not the lateral torsional length, which lateral bracing alone shortens; one that holds both ends both.
+        (double Lef, double LimitInst, double Winst) Piece(string[]? dofs)
+        {
+            var f = LoadCaseTests.F();
+            f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+            var type = (string)f.Run("structure.createBeamType", new JsonObject
+            {
+                ["name"] = "T10x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.1, ["depth"] = 0.3 }, ["material"] = "Timber C24",
+            })!["id"]!;
+            var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = type })!["id"]!;
+            f.Run("analysis.defaultCases", []);
+            var z = Z(f);
+            PlaceAt(f, 0, z);
+            PlaceAt(f, 6, z);
+            LineLoad(f, f.Storey, z, 0, 6, LoadCaseTests.IdOf(f, "Q-A"));
+            if (dofs != null) f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(3, 0, z), ["dofs"] = new JsonArray(dofs.Select(d => (JsonNode)d).ToArray()) });
+            var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = beam })!["members"]!.AsArray().Select(m => m!.AsObject()).ToList();
+            Assert.Equal(dofs == null ? 1 : 2, members.Count);
+            double Value(JsonObject m, string key, string name) =>
+                (double)m["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == key)["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+            if (members.Count == 2)
+            {
+                Assert.Equal(Value(members[0], "timber.ltb", "lef"), Value(members[1], "timber.ltb", "lef"), 6);
+                Assert.Equal(Value(members[0], "timber.deflection", "limit inst"), Value(members[1], "timber.deflection", "limit inst"), 6);
+            }
+            return (Value(members[0], "timber.ltb", "lef"), Value(members[0], "timber.deflection", "limit inst"), Value(members[0], "timber.deflection", "winst"));
+        }
+
+        var uncut = Piece(null);
+        Assert.Equal(6.0 / 300 * 1000, uncut.LimitInst, 6);
+        Assert.True(uncut.Winst > 1, "the reference deflection is a number to compare with");
+
+        var nothing = Piece(["free", "free", "free", "free", "free", "free"]);
+        Assert.Equal(6, nothing.Lef, 6);
+        Assert.Equal(uncut.LimitInst, nothing.LimitInst, 6);
+        // The beam is the same structure: the cut did not take the node's sag out of its deflection.
+        Assert.Equal(uncut.Winst, nothing.Winst, 5);
+
+        var vertical = Piece(["free", "free", "held", "free", "free", "free"]);
+        Assert.Equal(6, vertical.Lef, 6);
+        Assert.Equal(3.0 / 300 * 1000, vertical.LimitInst, 6);
+
+        var both = Piece(["free", "held", "held", "free", "free", "free"]);
+        Assert.True(both.Lef <= 3 + 1e-9, $"lef {both.Lef}");
+        Assert.Equal(3.0 / 300 * 1000, both.LimitInst, 6);
+    }
+
+    [Fact]
     public void A_placement_by_node_checks_the_node_is_still_where_the_caller_read_it()
     {
         // Node ids are ranks (N1…): a support cut into the beam by another caller renumbers every node above it, so an id read earlier

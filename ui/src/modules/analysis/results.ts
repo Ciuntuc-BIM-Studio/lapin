@@ -110,6 +110,12 @@ export function formatMm(m: number): string {
 /** Span over deflection: L/300. */
 /** The span a deflection is read against: the engine's (the length between the supports that hold it), else the bar's own length. */
 export const deflectionSpan = (span: number | undefined, length: number): number => (span != null && span > 0 ? span : length);
+/** The largest deflection among a bar's pieces and the span it is read against: the engine's, else the length of the piece that has it (the pieces' sum is no span of it). Null where none deflects. */
+export function governingDeflection(frames: { length: number; deflection?: { max: number; span?: number } }[]): { value: number; span: number } | null {
+  let worst: (typeof frames)[number] | undefined;
+  for (const f of frames) if (Math.abs(f.deflection?.max ?? 0) > Math.abs(worst?.deflection?.max ?? 0)) worst = f;
+  return worst?.deflection ? { value: Math.abs(worst.deflection.max), span: deflectionSpan(worst.deflection.span, worst.length) } : null;
+}
 
 export const spanRatio = (length: number, deflection: number): string | null => (deflection > 1e-9 && length > 0 ? `L/${Math.round(length / deflection)}` : null);
 /** The balance of a case as a short text: "balanced" with its residual, or "does not balance". */
