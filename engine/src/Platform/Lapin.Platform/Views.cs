@@ -979,7 +979,9 @@ public static class Views
     }
 
     /// <summary>As <see cref="Generate"/>, with the parts it drew and, laid in pieces (a developed section), each piece's spec, station and own drawing (before it was laid).</summary>
-    static (ViewDrawing? Drawing, ViewSpec? Spec, string? Problem, List<DrawPart> Parts, List<(ViewSpec Spec, double Station, ViewDrawing Drawing)>? Pieces) GenerateWith(IQueryContext q, Entity view, List<Vec2[]>? masks = null)
+    /// <param name="regions">Filled with the plan's regions as drawn (<see cref="RegionsDrawn"/>), for the surfaces, shadows and
+    /// furniture masks each region draws by its own range.</param>
+    static (ViewDrawing? Drawing, ViewSpec? Spec, string? Problem, List<DrawPart> Parts, List<(ViewSpec Spec, double Station, ViewDrawing Drawing)>? Pieces) GenerateWith(IQueryContext q, Entity view, List<Vec2[]>? masks = null, RegionsDrawn? regions = null)
     {
         // A sheet's paper draws nothing of the model: only what is drawn on it (PaperViews).
         if (PaperViews.Is(view)) return (new ViewDrawing([], []), PaperSpec, null, [], null);
@@ -1018,9 +1020,27 @@ public static class Views
         if (spec.Kind == "plan" && (fills.Count > 0 || texts.Count > 0)) drawing = drawing with { Fills = fills, Texts = texts };
         if (spec.Kind == "plan" && outlines.Count > 0) drawing = drawing with { Outlines = outlines };
         // A plan's regions (decision 1661): each part of it drawn with its own range, merged into the one drawing.
-        if (spec.Kind == "plan" && laid == null && SitePlans.Of(view) == null && PlanRegions.Of(q.Model, view.Id) is { Count: > 0 } regions)
-            drawing = WithRegions(q, view, drawing, regions, Key);
+        if (spec.Kind == "plan" && laid == null && SitePlans.Of(view) == null && PlanRegions.Of(q.Model, view.Id) is { Count: > 0 } planRegions)
+            drawing = WithRegions(q, view, drawing, planRegions, Key, regions, masks);
         return (drawing, spec, null, drawn, laid);
+    }
+
+    /// <summary>
+    /// A plan region as its plan drew it (decision 4124): its outline, the plan as the region sees it, its spec, the parts it drew
+    /// (those over its box, its silhouettes' left out) and its drawing before it was cut to the outline; its surface hatches, its
+    /// shadows and its furniture masks are made from these, then cut to the outline. <see cref="Masks"/>: the furniture masks the
+    /// region draws, cut to its outline (each piece's rings: outer, then holes).
+    /// </summary>
+    public sealed record RegionPiece(Entity Region, Vec2[] Loop, Entity View, ViewSpec Spec, List<DrawPart> Parts, ViewDrawing Drawing)
+    {
+        public List<Vec2[][]> Masks { get; init; } = [];
+    }
+
+    /// <summary>A plan's regions as drawn: each region's piece, and the plan's own furniture masks cut away inside the regions (rings: outer, then holes).</summary>
+    sealed class RegionsDrawn
+    {
+        public List<RegionPiece> Pieces { get; } = [];
+        public List<Vec2[][]> OutsideMasks { get; set; } = [];
     }
 
     /// <summary>
@@ -1028,16 +1048,20 @@ public static class Views
     /// plan with its range, of what lies within the region's box, cut to its outline; one drawing, which the annotations, picking
     /// and snaps read as any plan's. A region whose range cannot be drawn leaves its part of the plan empty.
     /// </summary>
-    static ViewDrawing WithRegions(IQueryContext q, Entity view, ViewDrawing drawing, List<Entity> regions, Func<DrawPart, string?> key)
+    static ViewDrawing WithRegions(IQueryContext q, Entity view, ViewDrawing drawing, List<Entity> regions, Func<DrawPart, string?> key, RegionsDrawn? into = null, List<Vec2[]>? masks = null)
     {
         var loops = regions.Select(r => (Region: r, Loop: PlanRegions.Loop(r))).Where(x => x.Loop.Length >= 3).ToList();
         if (loops.Count == 0) return drawing;
-        var pieces = new List<ViewDrawing>(loops.Count + 1) { PlanRegions.Clip(drawing, [.. loops.Select(x => x.Loop)], inside: false) };
+        var allLoops = loops.Select(x => x.Loop).ToList();
+        var pieces = new List<ViewDrawing>(loops.Count + 1) { PlanRegions.Clip(drawing, allLoops, inside: false) };
+        // The plan's own furniture masks kept outside the regions: inside one, the region's own range says what masks.
+        if (into != null && masks is { Count: > 0 }) into.OutsideMasks = [.. masks.SelectMany(l => PlanRegions.ClipAreas(l, allLoops, inside: false))];
         foreach (var (region, loop) in loops)
         {
             var seen = PlanRegions.AsView(view, region);
             var outlines = new List<DLine>();
-            var (parts, symbols, fills, texts) = Gather(q, seen, null, outlines);
+            var ownMasks = into != null && masks != null ? new List<Vec2[]>() : null;
+            var (parts, symbols, fills, texts) = Gather(q, seen, null, outlines, ownMasks);
             if (Spec(q.Model, seen, parts, q.Services).Spec is not { } spec) continue;
             // Only what lies over the region's box: a plan sees straight down (or up), so nothing beside it hides anything in it.
             var box = PlanRegions.Box(loop);
@@ -1050,8 +1074,105 @@ public static class Views
             if (fills.Count > 0 || texts.Count > 0) d = d with { Fills = fills, Texts = texts };
             if (outlines.Count > 0) d = d with { Outlines = outlines };
             pieces.Add(PlanRegions.Clip(d, [loop], inside: true));
+            into?.Pieces.Add(new RegionPiece(region, loop, seen, spec, parts.Any(p => p.BySilhouette) ? [.. parts.Where(p => !p.BySilhouette)] : parts, d)
+            {
+                Masks = ownMasks == null ? [] : [.. ownMasks.Where(l => Near(l)).SelectMany(l => PlanRegions.ClipAreas(l, [loop], inside: true))],
+            });
         }
         return PlanRegions.Join(pieces);
+    }
+
+    /// <summary>
+    /// A plan's floor hatches and shadows with its regions (decision 4124): the plan's own (<paramref name="surfaces"/>,
+    /// <paramref name="shadows"/>) cut away inside the regions, and each region's made from its own parts and drawing, seen by
+    /// its own range, kept inside its outline; the shadows one pen as before.
+    /// </summary>
+    static Pen? RegionSurfaces(IModelView m, Entity view, List<RegionPiece> regions, List<Pen> surfaces, Pen? shadows, Pens.Options options)
+    {
+        var loops = regions.Select(r => r.Loop).ToList();
+        foreach (var p in surfaces) PlanRegions.Clip(p, loops, inside: false);
+        surfaces.RemoveAll(p => p.Segments.Count == 0 && p.Loops.Count == 0 && p.Texts.Count == 0);
+        if (shadows != null) PlanRegions.Clip(shadows, loops, inside: false);
+        foreach (var r in regions)
+        {
+            foreach (var p in SurfaceHatches.PlanPensOf(m, r.View, r.Spec, r.Drawing, r.Parts, options, view.Id + "#region:" + r.Region.Id))
+            {
+                PlanRegions.Clip(p, [r.Loop], inside: true);
+                if (p.Segments.Count > 0 || p.Loops.Count > 0) surfaces.Add(p);
+            }
+            ViewFaces? scene = null;
+            // Its faces cut to its box (a little wider, for what casts across the outline): a floor under the whole plan is not
+            // shaded again for each region, only where the region keeps it.
+            var (lo, hi) = PlanRegions.Box(r.Loop);
+            (lo, hi) = (lo - new Vec2(RegionShadowMargin, RegionShadowMargin), hi + new Vec2(RegionShadowMargin, RegionShadowMargin));
+            ViewFaces Scene()
+            {
+                var faces = ClipFaces(ViewFaces.FacesOf(r.Parts.Select((p, k) => (p.Solid, k)).ToList()), lo, hi);
+                var cut = r.Spec.Cut;
+                return new ViewFaces(faces, r.Spec.Frame, cut, cut ? r.Spec.Below : double.PositiveInfinity, cut ? r.Drawing.Cuts.Select(c => c.Loops) : null);
+            }
+            // A piece index of its own, so its shadows' cache is its own: by the region, its box and its range (the cache knows
+            // its solids, frame and sun, not how deep it sees nor where its faces were cut).
+            var key = RegionPieceIndex + (HashCode.Combine(r.Region.Id, Math.Round(r.Spec.Below, 6), Math.Round(r.Spec.Frame.Origin.Z, 6), Math.Round(lo.X, 4), Math.Round(lo.Y, 4), Math.Round(hi.X, 4), Math.Round(hi.Y, 4)) & 0x7FFF);
+            var piece = new SurfaceHatches.Piece(r.Spec, 0, () => scene ??= Scene(), key);
+            if (ViewShadows.PenOf(m, r.View, [piece]) is not { } own) continue;
+            PlanRegions.Clip(own, [r.Loop], inside: true);
+            if (shadows == null) shadows = own;
+            else shadows.Loops.AddRange(own.Loops);
+        }
+        return shadows is { Loops.Count: > 0 } ? shadows : null;
+    }
+
+    /// <summary>The first piece index a plan's regions take for their shadows' caches, clear of a developed section's pieces.</summary>
+    const int RegionPieceIndex = 1 << 16;
+
+    /// <summary>How far past a region's box its shadows' faces reach (m): what stands just outside casts across the outline.</summary>
+    const double RegionShadowMargin = 1.0;
+
+    /// <summary>Faces cut to a box in plan (x and y; their heights kept along each edge), each loop by itself; a face left with nothing goes.</summary>
+    static List<ViewFaces.Face> ClipFaces(List<ViewFaces.Face> faces, Vec2 lo, Vec2 hi)
+    {
+        var o = new List<ViewFaces.Face>(faces.Count);
+        foreach (var f in faces)
+        {
+            double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+            foreach (var p in f.Loops[0]) { x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); }
+            if (x1 < lo.X || x0 > hi.X || y1 < lo.Y || y0 > hi.Y) continue;
+            if (x0 >= lo.X && x1 <= hi.X && y0 >= lo.Y && y1 <= hi.Y) { o.Add(f); continue; }
+            // Its outer loop first: nothing left of it, nothing of the face.
+            var outer = ClipLoop(f.Loops[0], lo, hi);
+            if (outer.Length < 3) continue;
+            var loops = new List<Vec3[]>(f.Loops.Count) { outer };
+            for (var i = 1; i < f.Loops.Count; i++) if (ClipLoop(f.Loops[i], lo, hi) is { Length: >= 3 } hole) loops.Add(hole);
+            o.Add(f with { Loops = loops });
+        }
+        return o;
+    }
+
+    /// <summary>A loop cut to a box in plan by its four sides in turn (Sutherland–Hodgman), its heights along each cut edge.</summary>
+    static Vec3[] ClipLoop(Vec3[] loop, Vec2 lo, Vec2 hi)
+    {
+        IEnumerable<Vec3> pts = loop;
+        foreach (var (axis, bound, keepAbove) in new[] { (0, lo.X, true), (0, hi.X, false), (1, lo.Y, true), (1, hi.Y, false) })
+        {
+            var input = pts as IList<Vec3> ?? pts.ToList();
+            var output = new List<Vec3>(input.Count + 2);
+            double V(Vec3 p) => axis == 0 ? p.X : p.Y;
+            bool In(Vec3 p) => keepAbove ? V(p) >= bound : V(p) <= bound;
+            for (var i = 0; i < input.Count; i++)
+            {
+                var (a, b) = (input[i], input[(i + 1) % input.Count]);
+                if (In(a)) output.Add(a);
+                if (In(a) != In(b))
+                {
+                    var t = (bound - V(a)) / (V(b) - V(a));
+                    output.Add(a + (b - a) * t);
+                }
+            }
+            if (output.Count < 3) return [];
+            pts = output;
+        }
+        return [.. pts];
     }
 
     /// <summary>A sheet's paper: a plan's frame at 0, y up, cutting nothing.</summary>
@@ -1158,7 +1279,8 @@ public static class Views
             return PaperViews.With(paperSheet, Sheets.Place(q, paperSheet), () => Render(q, view, print, insets, withMarks));
         var scale = view.NumOrNull("scale") ?? 100;
         var maskLoops = new List<Vec2[]>();
-        var (generated, spec, problem, drawnParts, laid) = GenerateWith(q, view, maskLoops);
+        var regionsDrawn = new RegionsDrawn();
+        var (generated, spec, problem, drawnParts, laid) = GenerateWith(q, view, maskLoops, regionsDrawn);
         if (generated == null || spec == null) return new Rendered([], [], null, scale, view.Str("kind") ?? "plan", problem, []);
         // The view's line edits (Linework) over its generated lines.
         var (drawing, lineworkOrphans) = Linework.Apply(generated, ViewLinework.Edits(view));
@@ -1298,6 +1420,10 @@ public static class Views
         if (faced && spec.Kind == "plan" && laid == null) surfaces.AddRange(SurfaceHatches.PlanPensOf(m, view, spec, drawing, drawnParts, penOptions));
         // The sun's shadows on what the view sees (ViewShadows), filled under everything it draws: over the surfaces' fills, under their hatches.
         var shadows = faced ? ViewShadows.PenOf(m, view, scenes) : null;
+        // A plan's regions (decision 4124): the plan's floor hatches and shadows kept outside them, each region's own made from
+        // what it draws by its range and kept inside its outline.
+        if (faced && regionsDrawn.Pieces.Count > 0)
+            shadows = RegionSurfaces(m, view, regionsDrawn.Pieces, surfaces, shadows, penOptions);
         pens.InsertRange(0, [.. surfaces.Where(p => p.Layer == SurfaceHatches.FillLayer), .. shadows != null ? [shadows] : Array.Empty<Pen>(), .. surfaces.Where(p => p.Layer != SurfaceHatches.FillLayer)]);
         // A 3D view in colour (in-app question #236, decision 1197): the faces it sees filled with their materials' colours under its
         // lines (a part with no material its body's colour, an element's override colour over both), flat or shaded; and each
@@ -1319,7 +1445,12 @@ public static class Views
             areas3d = visible;
         }
         // The furniture's masks (forum topic 294): in the view's coordinates, for the floors' surface hatch here and the marks drawn under the model below.
-        var masks = spec.Kind == "plan" && laid == null ? maskLoops.Select(l => PlanMasks.Mask.Of([.. l.Select(p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)))])).ToList() : [];
+        PlanMasks.Mask MaskOf(IEnumerable<Vec2> l) => PlanMasks.Mask.Of([.. l.Select(p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)))]);
+        var masks = spec.Kind != "plan" || laid != null ? []
+            // With regions, each side's masks: the plan's outside them, each region's inside its outline (decision 4124).
+            : regionsDrawn.Pieces.Count > 0 ? [.. regionsDrawn.OutsideMasks.Concat(regionsDrawn.Pieces.SelectMany(r => r.Masks))
+                .Select(rings => MaskOf(rings[0]) with { Holes = rings.Length > 1 ? [.. rings.Skip(1).Select(h => h.Select(p => spec.Frame.Map(new Vec3(p.X, p.Y, 0))).ToArray())] : null })]
+            : maskLoops.Select(MaskOf).ToList();
         if (masks.Count > 0) foreach (var floorPen in surfaces) if (floorPen.Layer == SurfaceHatches.FloorLayer) PlanMasks.Clip(floorPen, masks);
         // The view's crop region (forum topic 68): the model's lines and fills cut at its edge.
         var crop = ViewCrops.ActiveOf(m, view, scale);

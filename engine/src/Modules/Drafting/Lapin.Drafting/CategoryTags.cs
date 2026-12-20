@@ -71,7 +71,8 @@ public sealed class CategoryTags : ICategoryTags
     static int Slopes(ICommandContext ctx, Entity view)
     {
         var m = ctx.Model;
-        var cut = Views.Range(m, view).Cut;
+        // Each point read at the cut of the plan there: a plan region's own inside one (decision 4123).
+        double CutAt(Vec2 p) => DimensionKinds.CutAt(m, view, p);
         var minArea = Math.Pow(12 * Mm(view), 2);
         var tagged = Existing(m, view, "slope").Where(d => d.Str(DimensionKinds.HostKey) != null).ToList();
         var made = 0;
@@ -85,12 +86,12 @@ public sealed class CategoryTags : ICategoryTags
                 .Where(g => g.Area >= minArea && (g.Key.Item1 != 0 || g.Key.Item2 != 0)).OrderByDescending(g => g.Area).ToList();
             // The planes its slope tags in the view stand on already.
             var done = tagged.Where(d => d.Str(DimensionKinds.HostKey) == e.Id)
-                .Select(d => DimensionKinds.SeenFace(tris, Args.PointOf(d.Attrs["a"]), cut, false) is { } f ? PlaneKey(f.Face) : default((long, long, long)?)).OfType<(long, long, long)>().ToHashSet();
+                .Select(d => DimensionKinds.SeenFace(tris, Args.PointOf(d.Attrs["a"]), CutAt(Args.PointOf(d.Attrs["a"])), false) is { } f ? PlaneKey(f.Face) : default((long, long, long)?)).OfType<(long, long, long)>().ToHashSet();
             foreach (var plane in planes)
             {
                 // Its middle, where the plan sees this plane of the element on top; else the middle of its largest face.
                 var at = plane.Tris.Aggregate(new Vec2(0, 0), (s, t) => s + Centroid(t) * PlanArea(t)) * (1 / plane.Area);
-                bool Here(Vec2 p) => DimensionKinds.SeenFace(tris, p, cut, false) is { } f && PlaneKey(f.Face) == plane.Key && f.Z > lowest + 1e-6 && SeenThere(ctx, view, e, p);
+                bool Here(Vec2 p) => DimensionKinds.SeenFace(tris, p, CutAt(p), false) is { } f && PlaneKey(f.Face) == plane.Key && f.Z > lowest + 1e-6 && SeenThere(ctx, view, e, p);
                 if (!Here(at))
                 {
                     at = Centroid(plane.Tris.MaxBy(PlanArea)!);
@@ -149,7 +150,7 @@ public sealed class CategoryTags : ICategoryTags
                 var mid = face.Tris.Aggregate(new Vec2(0, 0), (s, t) => s + Centroid(t) * PlanArea(t)) * (1 / face.Area);
                 at = SeenThere(ctx, view, e, mid) ? mid : Centroid(face.Tris.MaxBy(PlanArea)!);
             }
-            if (at is not { } a || DimensionKinds.SeenFace(tris, a, cut, false) is not { } seen || seen.Z <= lowest + 1e-6 || !SeenThere(ctx, view, e, a)) continue;
+            if (at is not { } a || DimensionKinds.SeenFace(tris, a, DimensionKinds.CutAt(m, view, a), false) is not { } seen || seen.Z <= lowest + 1e-6 || !SeenThere(ctx, view, e, a)) continue;
             Dim(ctx, view, "Level", new JsonObject { ["dimKind"] = "level", ["a"] = J(a), ["at"] = J(a), [DimensionKinds.HostKey] = e.Id });
             made++;
         }

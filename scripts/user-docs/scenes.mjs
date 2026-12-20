@@ -13876,6 +13876,48 @@ export const scenes = [
     },
   },
   {
+    // Plan regions R3 (decisions 4123–4126): Plan region from room with two rooms taken by Shift-click into one region, its cut
+    // at 2 m; a dimension across the mezzanine's wall, cut only in the region, held on its faces.
+    id: 'views-plan-region-rooms',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0], [5, 0, 5, 6]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      for (const [x, y] of [[2.5, 3], [7.5, 3]]) await t.cmd('architecture.addRoom', { storeyId: s, x, y });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 6.2, y1: 4, x2: 9.4, y2: 4, baseOffset: 1.5, height: 1.0, join: false })).id;
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.tool('view.planRegionFromRoom');
+      const [ax, ay] = await t.planPoint(2.5, 2);
+      await t.page.keyboard.down('Shift');
+      await t.page.mouse.click(ax, ay, { modifiers: ['Shift'] });
+      await t.page.keyboard.up('Shift');
+      await t.until(async () => (await t.page.locator('[data-testid=plan-region-rooms]').count()) > 0, 'the bar counts the room Shift-clicked');
+      t.expect(!(await t.nodes()).some((n) => n.props.predefinedType === 'PLANREGION'), 'a Shift-click makes no region yet');
+      const [bx, by] = await t.planPoint(7.5, 2);
+      await t.page.mouse.click(bx, by);
+      await t.until(async () => (await t.nodes()).some((n) => n.props.predefinedType === 'PLANREGION'), 'one region round both rooms is made');
+      const regions = (await t.nodes()).filter((n) => n.props.predefinedType === 'PLANREGION');
+      t.expect(regions.length === 1, 'one region, not two');
+      const region = regions[0];
+      const info = await t.call('doc.query', { name: 'view.planRegion', args: { id: region.id } });
+      t.expect(info.area > 60, `the region reaches round both rooms to the walls' outer faces (${info.area} m²)`);
+      await t.keys('Escape');
+      await t.cmd('view.updatePlanRegion', { id: region.id, cutHeight: 2 });
+      // A dimension across the mezzanine's wall, cut only in the region: both ends held on its faces.
+      const lines = await t.call('doc.query', { name: 'view.dimLines', args: { id: wall } });
+      const own = lines.lines.find((l) => l.id === wall);
+      const dim = (await t.cmd('drafting.addDimension', { viewId: `plan:${s}`, pts: [[8.6, 4 + own.faces[0]], [8.6, 4 + own.faces[1]]], at: [9.1, 4.8] })).id;
+      const held = await t.call('doc.query', { name: 'drafting.dimension', args: { id: dim } });
+      t.expect(held.holds.every((h) => h != null), 'the dimension holds on the faces the region cuts');
+      await t.ui({ tool: null, selection: null, selected: [] });
+      await t.wait(1000);
+      await t.shot('plan-region-rooms', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Forum topic 73: Quick select by type in the whole project, the count found shown before selecting.
     id: 'interface-quick-select',
     touches: ['core', 'architecture'],

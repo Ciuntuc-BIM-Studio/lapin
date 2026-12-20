@@ -1222,7 +1222,7 @@ public static class StairMarks
         var style = Standards.TextOf(c.Book, Standards.DefaultRoomTag.TextStyle);
         // A site plan draws the stairs by their bodies, seen from above: no symbol, no cut.
         var site = SitePlans.Of(c.View) != null;
-        double? cut = site ? null : Views.Range(m, c.View).Cut;
+        double? cutAll = site ? null : Views.Range(m, c.View).Cut;
         var filters = c.Services?.All<IViewElementFilter>() ?? [];
         var storeyZ = (storeyId != null ? m.Get(storeyId) : null)?.Num("elevation");
         var stairs = m.OfClass(IfcClass.Stair).Where(s => !hidden.Contains(s.Id) && !graphics.Hides(s) && (
@@ -1240,6 +1240,8 @@ public static class StairMarks
             var symbols = spec.Symbols ?? new StairPlanSymbols();
             var mark = new ViewMark(stair.Id);
             Vec2 V(Vec2 local) => c.Map(place.World(local), place.Z0);
+            // Within a plan region, broken at the region's own cut (decision 4123), taken where the stair starts.
+            double? cut = cutAll != null ? Views.Range(m, PlanRegions.At(m, c.View, V(new Vec2(0, 0)))).Cut : null;
             var hc = cut - place.Z0;
             // A plan of a storey above (forum topic 501): the stair broken where its own storey's plan cuts it (as high over
             // its storey as this plan's cut is over this one), the flight from below that break dashed or in halftone as the

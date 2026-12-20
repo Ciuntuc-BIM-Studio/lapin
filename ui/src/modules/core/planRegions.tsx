@@ -30,8 +30,27 @@ export const isPlanRegion = (n: NodeDto | undefined | null): boolean => n?.type 
 /** Where a region from a room reaches: the walls' outer faces (the default), their centres, or the room's own inside. */
 export type RegionFace = 'outside' | 'centre' | 'inside';
 
-/** What the From shape and From room tools do: the shape removed once its outline is taken, how far a room's reaches. */
-export const usePlanRegionTool = create<{ removeShape: boolean; face: RegionFace }>(() => ({ removeShape: false, face: 'outside' }));
+/**
+ * What the From shape and From room tools do: the shape removed once its outline is taken, how far a room's reaches, and the
+ * rooms Shift-clicked so far (decision 4126): one region round all of them once a click without Shift ends the choice.
+ */
+export const usePlanRegionTool = create<{ removeShape: boolean; face: RegionFace; rooms: Vec2[] }>(() => ({ removeShape: false, face: 'outside', rooms: [] }));
+
+/** Whether Shift is held now: a click with it adds a room to the From room tool's choice. */
+let shiftHeld = false;
+if (typeof window !== 'undefined') {
+  const track = (e: KeyboardEvent) => { shiftHeld = e.shiftKey; };
+  window.addEventListener('keydown', track);
+  window.addEventListener('keyup', track);
+  window.addEventListener('blur', () => { shiftHeld = false; });
+  window.addEventListener('pointerdown', (e) => { shiftHeld = e.shiftKey; }, true);
+}
+
+/** A small cross at each room picked so far, so the choice shows on the plan. */
+function pickedMarks(): Vec2[][] {
+  const r = 0.25;
+  return usePlanRegionTool.getState().rooms.flatMap((p) => [[{ x: p.x - r, y: p.y - r }, { x: p.x + r, y: p.y + r }], [{ x: p.x - r, y: p.y + r }, { x: p.x + r, y: p.y - r }]]);
+}
 
 /** Whether the tool works in a plan: a region is a plan's (a floor plan or a reflected ceiling plan). */
 function inPlan(): boolean {
@@ -73,16 +92,28 @@ export const planRegionFromShapeTool: ToolDef = {
   },
 };
 
-/** From room: a click inside a room gives the region its outline, pushed out to the walls round it. */
+/**
+ * From room: a click inside a room gives the region its outline, pushed out to the walls round it; Shift-clicks add rooms first
+ * (decision 4126), and the click without Shift that ends the choice makes one region round all of them, in one step.
+ */
 export const planRegionFromRoomTool: ToolDef = {
-  id: 'view.planRegionFromRoom', label: 'Plan region from room', icon: RoomIcon, tooltip: `${tooltip}: a room's outline, to the walls round it`,
-  gesture: { kind: 'point' },
+  id: 'view.planRegionFromRoom', label: 'Plan region from room', icon: RoomIcon, tooltip: `${tooltip}: a room's outline, to the walls round it; Shift-click to take several rooms`,
+  gesture: { kind: 'point', ghost: () => pickedMarks() },
   options: FromRoomBar,
   complete: async ({ points: [p] }, ctx) => {
     if (!p || !inPlan()) return;
-    made(await ctx.execute('architecture.planRegionFromRooms', { viewId: ctx.viewId, at: [[p.x, p.y]], face: usePlanRegionTool.getState().face }));
+    if (shiftHeld) {
+      usePlanRegionTool.setState((s) => ({ rooms: [...s.rooms, p] }));
+      return;
+    }
+    const at = [...usePlanRegionTool.getState().rooms, p].map((q) => [q.x, q.y]);
+    usePlanRegionTool.setState({ rooms: [] });
+    made(await ctx.execute('architecture.planRegionFromRooms', { viewId: ctx.viewId, at, face: usePlanRegionTool.getState().face }));
   },
 };
+
+/** For tests: Shift held or not. */
+export function setShiftHeldForTest(held: boolean) { shiftHeld = held; }
 
 function FromShapeBar() {
   const removeShape = usePlanRegionTool((s) => s.removeShape);
@@ -95,13 +126,24 @@ function FromShapeBar() {
 
 function FromRoomBar() {
   const face = usePlanRegionTool((s) => s.face);
+  const rooms = usePlanRegionTool((s) => s.rooms.length);
+  // The choice is the tool's while it is on: put away, it starts again.
+  useEffect(() => () => usePlanRegionTool.setState({ rooms: [] }), []);
   return (
+    <>
+    {rooms > 0 && (
+      <span className="cad-toggle" data-testid="plan-region-rooms" title="Click a last room without Shift to make one region round all of them">
+        <span>Rooms picked:</span> <b>{rooms}</b>
+        <button type="button" className="btn small" onClick={() => usePlanRegionTool.setState({ rooms: [] })}>Clear</button>
+      </span>
+    )}
     <select className="cad-layer on" data-testid="plan-region-face" value={face} title="How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room"
       onChange={(e) => usePlanRegionTool.setState({ face: e.target.value as RegionFace })}>
       <option value="outside">to the walls' outer faces</option>
       <option value="centre">to the walls' centres</option>
       <option value="inside">the room's inside</option>
     </select>
+    </>
   );
 }
 

@@ -66,6 +66,8 @@ namespace Lapin.Platform;
 /// <item><c>slopeArrows</c>: whether a plan looking down on a roof draws its generated slope and gutter fall arrows (decision 1100);
 /// on by default and in a style saved before. A view turns them off to place slope tags of its own instead (forum topic 367,
 /// ravk; decision 1188: Tag by Category's slopes turn them off in their view).</item>
+/// <item><c>printPlanRegions</c>: whether a plan's regions' outlines print on its sheets, PDF and DXF (decision 4125, the view
+/// template's tick); off by default and in a style saved before: the outlines show on the screen only.</item>
 /// </list>
 /// A view takes its style (<c>viewStyle</c>, else its discipline's), and may
 /// set any of these itself: what it sets wins over the style.
@@ -76,7 +78,7 @@ public static class ViewStyles
     public static readonly string[] LayerModes = ["all", "noFinishes", "core", "coreLoadBearing"];
     const string LayerModesText = "all, noFinishes, core or coreLoadBearing";
     public static readonly string[] Fields = ["layers", "joins", "overhead", "ifc2d", "voids", "voidSizes", "finishHatch", "floorHatch", "surfaceHatch", "entourage", "entourageFill", "detail",
-        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows"];
+        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows", "printPlanRegions"];
 
     /// <summary>What a section or an elevation draws beyond its cut (decision 721): everything, the near part with the rest in the background, or the cut alone.</summary>
     public static readonly string[] BeyondModes = ["full", "near", "cut"];
@@ -123,7 +125,7 @@ public static class ViewStyles
     public sealed record Style(string Id, string Name, string? Discipline, string Layers, bool Joins, bool Overhead, bool Ifc2d = true, bool Voids = false, bool VoidSizes = true, bool FinishHatch = true, bool SurfaceHatch = true, string Entourage = "outline", string? EntourageFill = null, string? GraphicsSet = null, int Detail = PlanDetail.Lod350,
         bool WallFinishesPlan = true, bool WallFinishesSection = true, bool FloorFinishesPlan = true, bool FloorFinishesSection = true, string? LayersPlan = null, string? LayersSection = null,
         bool FinishElements = true, double MinHatchSpacing = Lapin.Drawing.Hatch.HatchScale.DefaultMinSpacing, SmallScaleCut? SmallScaleCut = null, string? MaterialGraphicsSet = null,
-        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true)
+        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true, bool PrintPlanRegions = false)
     {
         /// <summary>Whether its views draw the diagram look (decision 885): white or pastel.</summary>
         public bool IsDiagram => Diagram is DiagramLook.White or DiagramLook.Pastel;
@@ -145,7 +147,7 @@ public static class ViewStyles
         public JsonObject ToJson() => WithSet(new()
         {
             ["id"] = Id, ["name"] = Name, ["discipline"] = Discipline, ["layers"] = Layers, ["joins"] = Joins, ["overhead"] = Overhead, ["ifc2d"] = Ifc2d,
-            ["voids"] = Voids, ["voidSizes"] = VoidSizes, ["finishHatch"] = FinishHatch, ["floorHatch"] = FloorHatch, ["surfaceHatch"] = SurfaceHatch, ["furnitureMask"] = FurnitureMask, ["slopeArrows"] = SlopeArrows,
+            ["voids"] = Voids, ["voidSizes"] = VoidSizes, ["finishHatch"] = FinishHatch, ["floorHatch"] = FloorHatch, ["surfaceHatch"] = SurfaceHatch, ["furnitureMask"] = FurnitureMask, ["slopeArrows"] = SlopeArrows, ["printPlanRegions"] = PrintPlanRegions,
             ["entourage"] = Entourage, ["entourageFill"] = EntourageFill, ["detail"] = Detail,
             ["wallFinishesPlan"] = WallFinishesPlan, ["wallFinishesSection"] = WallFinishesSection, ["floorFinishesPlan"] = FloorFinishesPlan, ["floorFinishesSection"] = FloorFinishesSection,
             ["minHatchSpacing"] = MinHatchSpacing,
@@ -231,7 +233,9 @@ public static class ViewStyles
             // A style saved before the furniture's plan mask (forum topic 294) masked nothing: off (FurnitureMaskUpgrade writes it so).
             o["furnitureMask"] is JsonValue fmv && fmv.TryGetValue<bool>(out var fm) && fm,
             // A style saved before a roof plan's arrows could be turned off (decision 1188): drawn, as before.
-            On(o["slopeArrows"]));
+            On(o["slopeArrows"]),
+            // A style saved before its plans' regions could be printed (decision 4125): on the screen only, as before.
+            o["printPlanRegions"] is JsonValue ppv && ppv.TryGetValue<bool>(out var ppr) && ppr);
 
         internal static string? DiagramMode(JsonNode? n) => (string?)n is { } d && DiagramLook.Modes.Contains(d) ? d : null;
 
@@ -343,6 +347,7 @@ public static class ViewStyles
             Vegetation = (string?)o["vegetation"] is { } vm && VegetationModes.Contains(vm) ? vm : s.Vegetation,
             FurnitureMask = Own(o["furnitureMask"]) ?? s.FurnitureMask,
             SlopeArrows = Own(o["slopeArrows"]) ?? s.SlopeArrows,
+            PrintPlanRegions = Own(o["printPlanRegions"]) ?? s.PrintPlanRegions,
         };
     }
 
@@ -507,6 +512,7 @@ public static class ViewStyles
         if (a["floorHatch"] is JsonValue flv && flv.TryGetValue<bool>(out var flh)) s = s with { FloorHatch = flh };
         if (a.ContainsKey("furnitureMask")) s = s with { FurnitureMask = Own(a["furnitureMask"]) ?? throw new CommandException("furnitureMask is true or false.") };
         if (a.ContainsKey("slopeArrows")) s = s with { SlopeArrows = Own(a["slopeArrows"]) ?? throw new CommandException("slopeArrows is true or false.") };
+        if (a.ContainsKey("printPlanRegions")) s = s with { PrintPlanRegions = Own(a["printPlanRegions"]) ?? throw new CommandException("printPlanRegions is true or false.") };
         if (a.ContainsKey("entourage")) s = s with { Entourage = EntourageMode(a["entourage"]) };
         if (a.ContainsKey("entourageFill")) s = s with { EntourageFill = CheckedFill(a["entourageFill"]) };
         if (a.ContainsKey("detail")) s = s with { Detail = PlanDetail.LodOf(a["detail"]) ?? throw new CommandException(PlanDetail.LodProblem) };
@@ -758,6 +764,8 @@ public static class ViewStyles
                 else own[f] = value is JsonValue bv && bv.TryGetValue<bool>(out var b) ? b : throw new CommandException($"{f} is true or false.");
             }
             if (own.Count > 0) attrs["styleOverrides"] = own; else attrs.Remove("styleOverrides");
+            // The plan's own print tick an R1 plan kept on itself gives way to the one set here (decision 4125).
+            if (a.ContainsKey(PlanRegions.PrintKey)) attrs.Remove(PlanRegions.PrintKey);
             write(attrs);
             return null;
         });

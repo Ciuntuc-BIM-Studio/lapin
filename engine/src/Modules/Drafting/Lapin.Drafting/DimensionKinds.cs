@@ -241,7 +241,10 @@ public static class DimensionKinds
 
     /// <summary>The top of <paramref name="e"/> a plan view shows at the point (<see cref="SeenFace"/>, at the view's cut); null when it shows none of it there.</summary>
     public static double? SeenTop(IModelView m, IServices services, Entity view, Entity e, Vec2 p) =>
-        SeenFace(BodySampler.TrianglesOf(e, m, services), p, Views.Range(m, view).Cut, RisingThrough.Contains(e.Class))?.Z;
+        SeenFace(BodySampler.TrianglesOf(e, m, services), p, CutAt(m, view, p), RisingThrough.Contains(e.Class))?.Z;
+
+    /// <summary>A plan's cut at a point: a plan region's there (decision 4123), else the plan's.</summary>
+    public static double CutAt(IModelView m, Entity view, Vec2 p) => Views.Range(m, PlanRegions.At(m, view, p)).Cut;
 
     /// <summary>
     /// The slope of the face of <paramref name="e"/> a plan shows at the point (forum topic 367, decision 1187): its rise over run
@@ -249,7 +252,7 @@ public static class DimensionKinds
     /// </summary>
     public static (double Ratio, Vec2 Down)? SlopeAt(IModelView m, IServices services, Entity view, Entity e, Vec2 p)
     {
-        if (SeenFace(BodySampler.TrianglesOf(e, m, services), p, Views.Range(m, view).Cut, RisingThrough.Contains(e.Class)) is not { } f) return null;
+        if (SeenFace(BodySampler.TrianglesOf(e, m, services), p, CutAt(m, view, p), RisingThrough.Contains(e.Class)) is not { } f) return null;
         return Gradient(f.Face);
     }
 
@@ -313,6 +316,8 @@ public static class DimensionKinds
     public static Entity? SurfaceUnder(IModelView m, IServices services, Entity view, Vec2 p)
     {
         if (view.Str("storeyId") is not { } sid || m.Get(sid) is null) return null;
+        // Within a plan region, what the region shows there by its own range (decision 4123).
+        view = PlanRegions.At(m, view, p);
         var cut = Views.Range(m, view).Cut;
         Entity? best = null;
         var bestZ = double.NegativeInfinity;

@@ -146,6 +146,93 @@ public static class PlanRegions
         return o;
     }
 
+    /// <summary>
+    /// The plan as it is seen at a point (R3, decision 4123): the region's view (<see cref="AsView"/>) when the point lies in one
+    /// of the plan's regions, else the plan itself. What asks a plan "what is at the cut" there (a spot level, a slope tag, a
+    /// stair's break line) asks it of the plan as seen there.
+    /// </summary>
+    public static Entity At(IModelView m, Entity view, Vec2 p)
+    {
+        if (view.Str("kind") != "plan" || SitePlans.Of(view) != null) return view;
+        foreach (var r in Of(m, view.Id))
+        {
+            var loop = Loop(r);
+            if (loop.Length >= 3 && Polygon2.Inside([loop], p)) return AsView(view, r);
+        }
+        return view;
+    }
+
+    /// <summary>
+    /// Areas cut to inside (or outside) the loops, as rings (each piece's outer ring first, then its holes): a furniture mask kept
+    /// on the side of the outline whose range drew it.
+    /// </summary>
+    public static List<Vec2[][]> ClipAreas(Vec2[] area, IReadOnlyList<Vec2[]> loops, bool inside)
+    {
+        var segs = new List<RegionBooleans.Seg>();
+        for (var i = 0; i < area.Length; i++) segs.Add(new(area[i], area[(i + 1) % area.Length], 0, 0));
+        foreach (var l in loops) for (var i = 0; i < l.Length; i++) segs.Add(new(l[i], l[(i + 1) % l.Length], 0, 1));
+        return [.. RegionBooleans.Apply(segs, 2, inside ? RegionBooleans.Op.Intersect : RegionBooleans.Op.Subtract)
+            .Select(r => (Vec2[][])[[.. r.Outer.Pts], .. r.Holes.Select(h => h.Pts.ToArray())])];
+    }
+
+    /// <summary>
+    /// A pen cut in place to inside (or outside) the loops (decision 4124): its lines split at them, its filled loops (even-odd, as
+    /// the screen and the PDF fill them) cut at them, its texts kept by their point. What only DXF reads of it (a native hatch, a
+    /// curve, a path) is dropped once anything is cut, so a DXF writes the lines that are left.
+    /// </summary>
+    public static void Clip(Pen pen, IReadOnlyList<Vec2[]> loops, bool inside)
+    {
+        if (loops.Count == 0) return;
+        var boxes = loops.Select(l => Box(l)).ToList();
+        bool Near((Vec2, Vec2) b) => boxes.Any(x => Overlaps(b, x));
+        var changed = false;
+        if (pen.Segments.Count > 0)
+        {
+            var kept = new List<(Vec2 A, Vec2 B)>(pen.Segments.Count);
+            var spans = new List<(double, double)>();
+            foreach (var (a, b) in pen.Segments)
+            {
+                if (!Near(Box([a, b]))) { if (!inside) kept.Add((a, b)); else changed = true; continue; }
+                spans.Clear();
+                Polygon2.InsideIntervals(loops, a, b, 0, 1, spans);
+                var keep = inside ? spans : Polygon2.Outside(spans);
+                if (keep.Count == 1 && keep[0].Item1 <= 1e-12 && keep[0].Item2 >= 1 - 1e-12) { kept.Add((a, b)); continue; }
+                changed = true;
+                var d = b - a;
+                foreach (var (t0, t1) in keep)
+                    if ((t1 - t0) * d.Length > 1e-9) kept.Add((a + d * t0, a + d * t1));
+            }
+            if (changed) { pen.Segments.Clear(); pen.Segments.AddRange(kept); }
+        }
+        if (pen.Loops.Count > 0)
+        {
+            // Loop by loop, against the outlines near it only: cutting distributes over the even-odd fill ((A xor B) − R =
+            // (A − R) xor (B − R)), so a pen of thousands of loops (a plan's shadows) is cut where the outlines are, not all at once.
+            var kept = new List<IReadOnlyList<Vec2>>(pen.Loops.Count);
+            var near = new List<Vec2[]>();
+            foreach (var l in pen.Loops)
+            {
+                if (l.Count < 3) continue;
+                var box = Box(l);
+                near.Clear();
+                for (var i = 0; i < loops.Count; i++) if (Overlaps(box, boxes[i])) near.Add(loops[i]);
+                if (near.Count == 0) { if (inside) changed = true; else kept.Add(l); continue; }
+                Vec2[] arr = l as Vec2[] ?? [.. l];
+                var cut = Areas([arr], near, inside, _ => true);
+                if (cut.Count == 1 && ReferenceEquals(cut[0], arr)) { kept.Add(l); continue; }
+                changed = true;
+                kept.AddRange(cut);
+            }
+            if (changed) { pen.Loops.Clear(); pen.Loops.AddRange(kept); }
+        }
+        if (pen.Texts.Count > 0)
+        {
+            var texts = pen.Texts.Where(t => Polygon2.Inside(loops, t.At) == inside).ToList();
+            if (texts.Count != pen.Texts.Count) { changed = true; pen.Texts.Clear(); pen.Texts.AddRange(texts); }
+        }
+        if (changed) { pen.Hatches.Clear(); pen.Curves.Clear(); pen.Paths.Clear(); }
+    }
+
     /// <summary>The plan's piece and its regions' as one drawing.</summary>
     public static ViewDrawing Join(IReadOnlyList<ViewDrawing> pieces)
     {
@@ -158,11 +245,19 @@ public static class PlanRegions
     // ---------------------------------------------------------------------------------------------------------------------
     // The outline's mark.
 
+    /// <summary>
+    /// Whether a plan prints its regions' outlines: its own tick (its style overrides, or the plan's own attribute an R1 plan
+    /// kept), else its view style's, as a view template's (decision 4125).
+    /// </summary>
+    public static bool Printed(IModelView m, Entity view) =>
+        view.Attrs["styleOverrides"]?[PrintKey] is not JsonValue && view.Attrs[PrintKey] is JsonValue pv && pv.TryGetValue<bool>(out var own)
+            ? own : ViewStyles.Of(m, view).PrintPlanRegions;
+
     /// <summary>The plan's regions' outlines: dashed, picked as the region; on paper only when the plan prints them.</summary>
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
         if (c.Kind != "plan") yield break;
-        var printed = c.View.Attrs[PrintKey] is JsonValue pv && pv.TryGetValue<bool>(out var p) && p;
+        var printed = Printed(c.Model, c.View);
         if (c.Print && !printed) yield break;
         var k = c.Scale / 100;
         var text = Standards.ResolveText(c.Book, []);
