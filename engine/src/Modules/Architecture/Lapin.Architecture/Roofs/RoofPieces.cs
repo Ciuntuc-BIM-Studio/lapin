@@ -24,7 +24,8 @@ sealed class RoofPieces : IOutlinePieces
 
     static JsonObject RuleJson(EdgeRule r, JsonObject? old)
     {
-        var o = new JsonObject { ["kind"] = r.Kind == EdgeKind.Gable ? "gable" : "eave", ["pitch"] = r.Pitch, ["overhang"] = r.Overhang };
+        var o = new JsonObject { ["kind"] = r.Kind == EdgeKind.Eave ? "eave" : r.Hip != null ? Roof.HalfHipShape : "gable", ["pitch"] = r.Pitch, ["overhang"] = r.Overhang };
+        if (r.Hip is { } hip) { o[Roof.HipPitchKey] = hip.Pitch; if (hip.Height is { } hh) o[Roof.HipHeightKey] = hh; }
         if (old?["gutter"] is JsonValue g) o["gutter"] = g.DeepClone();
         if (old?["eaveCut"] is JsonValue c) o["eaveCut"] = c.DeepClone();
         return o;

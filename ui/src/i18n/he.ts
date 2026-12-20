@@ -8162,6 +8162,7 @@ export const HE: Record<string, string> = {
   "Shed": "גג חד־שיפועי",
   "Mansard": "גג מנסרד",
   "Barrel": "גג קמרון",
+  "halfhip": "גמלון קטום", "Half-hip": "גג גמלון קטום", "Half-hip: hip pitch": "גמלון קטום: שיפוע הקטימה", "Half-hip: hip height": "גמלון קטום: גובה הקטימה",
   "Flat": "גג שטוח",
   "hip": "גג ארבע שיפועים",
   "gable": "גג דו־שיפועי",

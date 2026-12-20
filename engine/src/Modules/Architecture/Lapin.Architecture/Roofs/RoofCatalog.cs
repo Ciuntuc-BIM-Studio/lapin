@@ -29,8 +29,8 @@ public static class RoofCatalog
 
     public static Covering CoveringOf(string? id) => Coverings.FirstOrDefault(c => c.Id == id) ?? Coverings[0];
 
-    public static readonly string[] Shapes = ["hip", "gable", "shed", "mansard", "barrel", "flat"];
-    public static readonly string[] ShapeLabels = ["Hip", "Gable", "Shed", "Mansard", "Barrel", "Flat"];
+    public static readonly string[] Shapes = ["hip", "gable", "halfhip", "shed", "mansard", "barrel", "flat"];
+    public static readonly string[] ShapeLabels = ["Hip", "Gable", "Half-hip", "Shed", "Mansard", "Barrel", "Flat"];
 
     public static readonly string[] GutterProfiles = ["half_round", "box", "none"];
     public static readonly string[] GutterProfileLabels = ["Half-round", "Box", "No gutters"];

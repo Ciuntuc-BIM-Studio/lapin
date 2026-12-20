@@ -1960,7 +1960,7 @@ public static partial class IfcExport
             if (allowed == null) return new(cls, "", null);
             var pre = own != null ? own.Predefined.ToUpperInvariant() : chosen?.Predefined ?? e.PredefinedType?.ToUpperInvariant();
             if (pre == null && cls == IfcClass.Roof)
-                pre = e.Str("shape") switch { "flat" => "FLAT_ROOF", "gable" => "GABLE_ROOF", "hip" => "HIP_ROOF", "mansard" => "MANSARD_ROOF", "shed" => "SHED_ROOF", "barrel" => "BARREL_ROOF", _ => null };
+                pre = e.Str("shape") switch { "flat" => "FLAT_ROOF", "gable" => "GABLE_ROOF", "hip" => "HIP_ROOF", "halfhip" => "HIPPED_GABLE_ROOF", "mansard" => "MANSARD_ROOF", "shed" => "SHED_ROOF", "barrel" => "BARREL_ROOF", _ => null };
             if (pre == null && cls == IfcClass.GeographicElement) pre = "TERRAIN";
             // A script's element names itself by its object type too (element.createBody's objectType), with no predefined type.
             if (pre == null) return new(cls, "NOTDEFINED", ExternalBodies.IsOwned(e) ? objectType : null);
