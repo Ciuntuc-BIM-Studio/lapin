@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Design options (docs/plan-design-options.md): sets of mutually exclusive
+    alternatives, each element in one option at most, what each view shows of
+    each set, the primary options written to IFC. It needs only the platform.
+  -->
+  <PropertyGroup>
+    <LapinModuleId>options</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+  </ItemGroup>
+</Project>

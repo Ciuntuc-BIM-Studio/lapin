@@ -394,9 +394,13 @@ public static class Slabs
         if (types.Count == 0) return o;
         var contour = Contour(slab);
         var (x0, y0, x1, y1) = (contour.Min(p => p.X) - 1, contour.Min(p => p.Y) - 1, contour.Max(p => p.X) + 1, contour.Max(p => p.Y) + 1);
+        // A wall of a design option reaches only into a floor of its own option (docs/plan-design-options.md).
+        var options = DesignOptions.Any(m);
+        var slabOption = options ? DesignOptions.OptionOf(m, slab) : null;
         foreach (var type in types)
             foreach (var wall in m.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(w => w.Class == IfcClass.Wall))
             {
+                if (options && DesignOptions.OptionOf(m, wall) is { } theirs && theirs != slabOption) continue;
                 var (a, b) = (Walls.Start(wall), Walls.End(wall));
                 if (Math.Max(a.X, b.X) < x0 || Math.Min(a.X, b.X) > x1 || Math.Max(a.Y, b.Y) < y0 || Math.Min(a.Y, b.Y) > y1) continue;
                 o.AddRange(Walls.Extensions(wall, m, services).Where(x => x.Slab == slab.Id).Select(x => x.Solid));

@@ -25,6 +25,8 @@ import { bindingText } from '../app/commands';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
+import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
+import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -224,6 +226,36 @@ export function explodeRoofItems(): MenuItem[] {
   }];
 }
 
+/**
+ * Save as part… (Rhino's Block; decision 3805, stage U7) for a selection holding Studio solids, closed drafts or elements, and
+ * Explode part for one holding placed parts: each when the product has Studio's tool.
+ */
+export function savePartItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  const items: MenuItem[] = [];
+  const tool = (id: string) => allTools().find((t) => t.id === id);
+  const save = tool('studio.savePart');
+  if (save?.run && savePartOffered(selected, nodes)) items.push({ label: 'Save as part…', onSelect: () => save.run!() });
+  const explode = tool('studio.explodePart');
+  if (explode?.run && explodeOffered(selected, nodes)) items.push({ label: 'Explode part', onSelect: () => explode.run!() });
+  return items;
+}
+
+/**
+ * Move to option… and Move to main model (docs/plan-design-options.md, O3): offered while the project has design option sets and
+ * the selection holds what can be in an option (what stands on a storey).
+ */
+export function designOptionItems(): MenuItem[] {
+  if (!hasModule('options') || !useOptionSets.getState().sets.length) return [];
+  const nodes = useSession.getState().nodes;
+  const ids = optionable(nodes, useUi.getState().selected);
+  if (!ids.length) return [];
+  const items: MenuItem[] = [{ label: 'Move to option…', onSelect: () => useUi.setState({ dialog: 'moveToOption' }) }];
+  if (ownOptions(nodes, ids).length) items.push({ label: 'Move to main model', onSelect: () => void execute('options.assign', { ids, optionId: null }) });
+  return items;
+}
+
 export function selectionItems(): MenuItem[] {
   const { selected } = useUi.getState();
   const storeys: MenuItem[] = copyable(selected, useSession.getState().nodes).length ? [
@@ -231,7 +263,7 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /**

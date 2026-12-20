@@ -199,4 +199,84 @@ public class DisplayPrecisionTests
         Assert.NotNull(lods);
         Assert.True(lods![^1].Positions.Length / 9 < 3200 / 4);
     }
+
+    /// <summary>
+    /// The measure of how far a coarser copy strays looks at the few triangles near each point (decision 3956): a
+    /// pipe run's insulation, long and thin with crowded bends, put hundreds of triangles into each of the few cells of the measure's
+    /// grid it crossed (cells sized by the box alone), every one of them measured for every point, and a detour's run took a second to
+    /// build. The distance found is the nearest one, as when every triangle is measured.
+    /// </summary>
+    [Fact]
+    public void The_stray_measure_looks_at_the_triangles_near_each_point_of_a_long_thin_part()
+    {
+        var m = Tube(3);
+        var p = Array.ConvertAll(m.Positions, v => (double)v);
+        var grid = new MeshSimplify.Grid(m.Indices, p);
+        var tris = m.Indices.Length / 3;
+        // Every corner of the tube: on it.
+        for (var i = 0; i < p.Length; i += 3) Assert.Equal(0, grid.Distance(p[i], p[i + 1], p[i + 2], 0), 9);
+        var perCorner = (double)grid.Measured / (p.Length / 3);
+        // Points round it, near and far: the nearest triangle's distance, as every triangle measured gives it.
+        var random = new Random(7);
+        var before = grid.Measured;
+        for (var k = 0; k < 400; k++)
+        {
+            var (x, y, z) = (random.NextDouble() * 9 - 0.5, random.NextDouble() * 8.5 - 0.5, random.NextDouble() * 0.4 - 0.2);
+            if (k % 2 == 0) { var c = 3 * random.Next(p.Length / 3); (x, y, z) = (p[c] + (random.NextDouble() - 0.5) * 0.1, p[c + 1] + (random.NextDouble() - 0.5) * 0.1, p[c + 2] + (random.NextDouble() - 0.5) * 0.1); }
+            var all = double.MaxValue;
+            for (var t = 0; t < tris; t++) all = Math.Min(all, MeshSimplify.TriangleDistance(x, y, z, t, m.Indices, p));
+            Assert.Equal(all, grid.Distance(x, y, z, 0));
+        }
+        var perPoint = (double)(grid.Measured - before) / 400;
+        // Cells sized by the box alone held up to 3264 of its triangles, and a corner measured 2736 of them (9600 triangles; now 455 and 41).
+        Assert.True(grid.Fullest < 1000 && perCorner < 100 && perPoint < 400, $"{tris} triangles, the fullest cell {grid.Fullest}, {perCorner:F1} measured a corner, {perPoint:F1} a point round it");
+    }
+
+    /// <summary>
+    /// A pipe's tube along a path in plan: legs of <paramref name="leg"/> m (each a little longer than the last) and three bends of
+    /// 6 cm radius in 32 steps, 48 sides round (9,600 triangles, as a heating run's insulation has): the bends crowded, the legs long.
+    /// </summary>
+    static TriMesh Tube(double leg)
+    {
+        const int sides = 48, steps = 32;
+        const double r = 0.035, bend = 0.06;
+        var rings = new List<(Vec3 C, Vec3 D)>();
+        Vec3 c = new(0, 0, 0), d = new(1, 0, 0);
+        rings.Add((c, d));
+        for (var l = 0; l < 4; l++)
+        {
+            c += d * (leg * (1 + 0.25 * l));
+            rings.Add((c, d));
+            if (l == 3) break;
+            // A left turn of 90°, about the centre to the left.
+            var o = c + new Vec3(-d.Y, d.X, 0) * bend;
+            for (var k = 1; k <= steps; k++)
+            {
+                var a = Math.PI / 2 * k / steps;
+                var rel = c - o;
+                var p = o + new Vec3(rel.X * Math.Cos(a) - rel.Y * Math.Sin(a), rel.X * Math.Sin(a) + rel.Y * Math.Cos(a), 0);
+                rings.Add((p, new Vec3(d.X * Math.Cos(a) - d.Y * Math.Sin(a), d.X * Math.Sin(a) + d.Y * Math.Cos(a), 0)));
+            }
+            (c, d) = rings[^1];
+        }
+        var pos = new List<float>();
+        foreach (var (ring, dir) in rings)
+        {
+            var side = new Vec3(-dir.Y, dir.X, 0);
+            for (var j = 0; j < sides; j++)
+            {
+                var t = 2 * Math.PI * j / sides;
+                var p = ring + side * (r * Math.Cos(t)) + new Vec3(0, 0, r * Math.Sin(t));
+                pos.Add((float)p.X); pos.Add((float)p.Y); pos.Add((float)p.Z);
+            }
+        }
+        var idx = new List<int>();
+        for (var i = 0; i + 1 < rings.Count; i++)
+            for (var j = 0; j < sides; j++)
+            {
+                int a = i * sides + j, b = i * sides + (j + 1) % sides, e = a + sides, f = b + sides;
+                idx.AddRange([a, b, f, a, f, e]);
+            }
+        return new TriMesh([.. pos], [], [.. idx], []);
+    }
 }

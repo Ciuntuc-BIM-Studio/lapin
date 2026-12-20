@@ -49,7 +49,11 @@ public static class Columns
         var (section, _, height) = Spec(m, column);
         var z = Place.Elevation(m, column) + column.Num("baseOffset");
         var outline = withLayers && Layers(m, column) is { Count: > 0 } layers ? ColumnWraps.Shapes(section, layers).Outline : section.Outline();
-        return Prism.ExtrudeFootprint(Place.Placed(outline, Place.Point(column), column.Num("rotation")), z, height, "column");
+        var placed = Place.Placed(outline, Place.Point(column), column.Num("rotation"));
+        // A leaning column (S3) cuts with its tilted body as drawn: its own ends (level or square), never as attached.
+        if (ColumnLean.Of(m, column) is { } tilt)
+            return ColumnEnds.Body(ColumnEnds.Of(m, column, null), Polygon2.EnsureCcw(placed.ToList()), [], null, []) is { } own ? tilt.World(own) : null;
+        return Prism.ExtrudeFootprint(placed, z, height, "column");
     }
 
     /// <summary>The finish layers its type lays round it (decision 719); none for a column placed by an IFC or without a type.</summary>
@@ -60,6 +64,8 @@ public static class Columns
     {
         var (section, material, _) = Spec(m, column);
         var built = Built(m, column, services);
+        // A leaning column (docs/plan-slanted-members.md S3): built plumb, its ends as they are, and carried onto its tilted axis.
+        if (ColumnLean.Of(m, column) is { } tilt) return Leaning(column, m, services, built, tilt);
         // Its capital and drop panel (decision 1019): the shaft stops under them, the column's top where it was.
         var head = ColumnHeads.Of(m, column);
         if (built.Shaped) return Attached(column, m, services, built, head);
@@ -91,8 +97,33 @@ public static class Columns
         return Finish(column, m, services, section, material, solid, problems, head, top);
     }
 
+    /// <summary>
+    /// A leaning column (decision 3779, S3): the plumb column's body between its ends as built (level, square, or attached, all
+    /// worked out in its plumb space) carried by its tilt; cut by the cut order as any column. In plan its level cut at its
+    /// base and the lean arrow from its base point towards its top's.
+    /// </summary>
+    static ElementGeometry Leaning(Entity column, IModelView m, IServices? services, BuiltColumn built, ColumnTilt tilt)
+    {
+        var problems = new List<string>(built.Problems);
+        var fine = services?.Get<GeometryOptions>()?.Fine == true;
+        var (outer, holes) = ColumnEnds.Rings(column, built.Section, fine);
+        if (ColumnEnds.Body(built, outer, holes, services, problems) is not { } plumb)
+            return new ElementGeometry([], Diagnostics: [.. problems, "The column has no height."]);
+        var solid = tilt.World(plumb);
+        var own = new List<GeometryPart> { new(column.Name, Materials.ColorOf(m, built.Material), solid, built.Material, "body") };
+        var parts = CutPriorities.Apply(column, m, services, own, problems);
+        parts = LayerExtentCuts.Apply(column, m, services, parts, problems);
+        var footprint = tilt.CutAt(Place.Placed(built.Section.Outline(), Place.Point(column), column.Num("rotation")), built.Base);
+        var plan = new List<PlanItem> { new("cut", true, footprint) };
+        plan.AddRange(ColumnLean.Arrow(tilt, built.Base + built.Height - tilt.Z0));
+        var top = tilt.AxisAt(built.Base + built.Height).Xy;
+        return new ElementGeometry(parts, plan, [Place.Point(column), top], problems.Count > 0 ? problems : null) { FineShape = built.Section.HasRealShape };
+    }
+
     static ElementGeometry Finish(Entity column, IModelView m, IServices? services, Section section, string? material, Solid solid, List<string> problems, ColumnHead? head = null, double? top = null)
     {
+        // A lean stage 3 does not build (a capital, finish layers, steel ends): said, the column standing plumb.
+        if (ColumnLean.Refused(m, column) is { } refused) problems.Add(refused);
         var own = new List<GeometryPart> { new(column.Name, Materials.ColorOf(m, material), solid, material, "body") };
         var plan = new List<PlanItem>();
         if (head != null && top is { } t)
@@ -168,6 +199,8 @@ public static class Columns
         // Measured from the column as built (its attached ends), the one its geometry was just built from.
         var built = ColumnEnds.LastOf(m, column);
         var (section, height) = (built.Section, built.Height);
+        // A leaning column (decision 3781): its true length along the axis; its body holds area × that length, its ends level or square.
+        if (ColumnLean.Of(m, column) is { } tilt) height /= tilt.Cos;
         // The body the views draw has sharp corners: the real section holds RealRatio more (decision 418).
         var net = g.Parts.Where(p => !IsLayer(p.Key)).Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
         // A head (decision 1019): the shaft under it, the head's own volume worked out from its sizes.
@@ -312,7 +345,8 @@ public static class Beams
             // A project of many columns: only those near the axis are read (report #148: a beam read every column, so thousands of
             // beams built in a time growing with the square of the frame). Sorted by the place in their own attributes first, a
             // footprint reaching at most ColumnReach from its point. A few hundred are read whole, as before (NearReads.WholeUpTo).
-            foreach (var column in NearReads.Many(m, IfcClass.Column) ? NearReads.Candidates(m, IfcClass.Column, AxisBox(c, ColumnReach)).Where(x => c.Distance(Place.Point(x)) <= ColumnReach) : m.OfClass(IfcClass.Column))
+            // A leaning column (S3) reaches farther from its point by its lean's run, worked out from its attributes for it alone.
+            foreach (var column in NearReads.Many(m, IfcClass.Column) ? NearReads.Candidates(m, IfcClass.Column, AxisBox(c, ColumnReach)).Where(x => c.Distance(Place.Point(x)) <= ColumnReach + ColumnLean.Reach(m, x)) : m.OfClass(IfcClass.Column))
             {
                 // A reference (a stored body) has no place or section of a column's own: read as one, a default column at the origin.
                 if (StoredBodies.Has(column)) continue;
@@ -324,10 +358,20 @@ public static class Beams
                 var outline = section.Outline();
                 if (outline.Count < 3) continue;
                 var reach = outline.Max(p => p.Length);
+                var footprint = Place.Placed(outline, at, column.Num("rotation"));
+                // A leaning column (decision 3780, S3): its level cut at the beam's centre line where the beam meets it.
+                if (ColumnLean.Of(m, column) is { } tilt)
+                {
+                    var mid = slope == null ? (top + bottom) / 2 : slope.TopAt(at) - slope.VerticalDepth / 2;
+                    if (slope != null) mid = slope.TopAt(tilt.AxisAt(mid).Xy) - slope.VerticalDepth / 2;
+                    footprint = tilt.CutAt(footprint, mid);
+                    at = tilt.AxisAt(mid).Xy;
+                    reach /= tilt.Cos;
+                }
                 if (c.Distance(at) > reach + 1e-6) continue;
-                if (slope == null) { Inside(c, Place.Placed(outline, at, column.Num("rotation")), hits); continue; }
+                if (slope == null) { Inside(c, footprint, hits); continue; }
                 var mine = new List<(double In, double Out)>();
-                Inside(c, Place.Placed(outline, at, column.Num("rotation")), mine);
+                Inside(c, footprint, mine);
                 foreach (var (i0, i1) in mine)
                 {
                     var (t0, t1) = (slope.TopAt(c.PointAt(i0)), slope.TopAt(c.PointAt(i1)));
@@ -488,6 +532,116 @@ public static class Beams
         };
     }
 
+    // ---------------------------------------------------------------- a sloped beam's end cuts (docs/plan-slanted-members.md S2)
+
+    /// <summary>How a sloped beam's free end is cut (decision 3780): plumb (absent, a vertical plane, what a plan join gives), square to its axis, or level.</summary>
+    public const string StartCutKey = "startCut", EndCutKey = "endCut";
+    public static readonly string[] EndCuts = ["plumb", "square", "level"];
+
+    /// <summary>The cut asked for at an end (0 the start, 1 the end): its own, plumb when none or not one of <see cref="EndCuts"/>.</summary>
+    public static string CutAt(Entity beam, int end) => beam.Str(end == 0 ? StartCutKey : EndCutKey) is { } c && c is "square" or "level" ? c : "plumb";
+
+    /// <summary>
+    /// A sloped beam's own end plane at a free end: the plane through the end's point on its reference line (its top unless
+    /// <see cref="InsertionKey"/> says otherwise, so the heights given are where it is cut), <see cref="Keep"/> pointing into the
+    /// beam; <see cref="Reach"/> how far in plan its body runs past the plumb end before the plane takes it off.
+    /// </summary>
+    public sealed record EndPlane(string Cut, Vec3 Point, Vec3 Keep, double Reach);
+
+    /// <summary>
+    /// The planes a sloped beam's ends are cut by (decision 3780, S2): null at a plumb end, at one a join or a column takes (a
+    /// join's cut wins, a column's face stops it), and at a level end on a slope so shallow its body would run past half its run
+    /// (said in <paramref name="problems"/>, built plumb).
+    /// </summary>
+    public static (EndPlane? Start, EndPlane? End) EndPlanes(IModelView m, Entity beam, BeamSlope slope, BeamSpan span, bool[]? joined = null, List<string>? problems = null)
+    {
+        joined ??= Joins.JoinedEnds(m, beam);
+        var raise = Raise(beam, slope.VerticalDepth);
+        var axis = new Vec3(slope.U.X, slope.U.Y, slope.Rise).Normalized();
+        EndPlane? One(int end)
+        {
+            var cut = CutAt(beam, end);
+            if (cut == "plumb" || joined[end] || (end == 0 ? span.TrimmedStart : span.TrimmedEnd)) return null;
+            var p = end == 0 ? span.Start : span.End;
+            var at = p.At(slope.TopAt(p) - raise);
+            if (cut == "square")
+                return new EndPlane(cut, at, end == 0 ? axis : -axis, slope.VerticalDepth * Math.Abs(slope.Rise) + 0.05);
+            var reach = slope.VerticalDepth / Math.Abs(slope.Rise);
+            if (reach > slope.PlanLength / 2)
+            {
+                problems?.Add($"A level {(end == 0 ? "start" : "end")} on a slope this shallow ({Math.Round(Math.Abs(slope.Degrees), 2)}°) would run {Math.Round(reach, 2)} m past it: it is cut plumb.");
+                return null;
+            }
+            var up = new Vec3(0, 0, Math.Sign(slope.Rise));
+            return new EndPlane(cut, at, end == 0 ? up : -up, reach + 0.05);
+        }
+        return (One(0), One(1));
+    }
+
+    /// <summary>
+    /// How far a sloped beam's centre line runs past each plumb end before its end plane meets it (plan metres, positive
+    /// outward): what its clear length gains, so a prism of its section between the two planes holds area × the true length.
+    /// </summary>
+    public static (double Start, double End) CutShifts(BeamSlope slope, BeamSpan span, (EndPlane? Start, EndPlane? End) planes)
+    {
+        var dir = new Vec3(slope.U.X, slope.U.Y, slope.Rise);
+        double Shift(EndPlane? pl, Vec2 p, double outward)
+        {
+            if (pl == null) return 0;
+            var o = p.At(slope.TopAt(p) - slope.VerticalDepth / 2);
+            var den = Vec3.Dot(dir, pl.Keep);
+            return Math.Abs(den) < 1e-12 ? 0 : outward * Vec3.Dot(pl.Point - o, pl.Keep) / den;
+        }
+        return (Shift(planes.Start, span.Start, -1), Shift(planes.End, span.End, 1));
+    }
+
+    /// <summary>
+    /// A sloped beam's body over a footprint whose free ends were run on past the plumb ends, cut by its end planes (the sides
+    /// plumb: their faces convex, clipped exactly); caps tagged bottom and top, the end planes' faces "cut".
+    /// </summary>
+    static Solid? SlopedClipped(IReadOnlyList<Vec2> fp, BeamSlope s, (EndPlane? Start, EndPlane? End) planes)
+    {
+        if (planes.Start == null && planes.End == null) return SlopedPrism(fp, s);
+        if (fp.Count < 3) return null;
+        var keep = new List<(Vec3, Vec3)>();
+        if (planes.Start is { } a) keep.Add((a.Point, a.Keep));
+        if (planes.End is { } b) keep.Add((b.Point, b.Keep));
+        var solid = Prism.ExtrudeClipped(fp.Select(p => p.At(s.TopAt(p) - s.VerticalDepth)).ToList(), new Vec3(0, 0, s.VerticalDepth), keep, "beam");
+        return solid == null ? null : solid with
+        {
+            Faces = solid.Faces.Select(f => f.Tag switch { "start" => f with { Tag = "bottom" }, "end" => f with { Tag = "top" }, _ => f }).ToArray(),
+        };
+    }
+
+    /// <summary>A frame run on past its free ends by the planes' reach, so the planes find the body to cut.</summary>
+    static JoinWall Lengthened(JoinWall f, (EndPlane? Start, EndPlane? End) planes)
+    {
+        var u = (f.End - f.Start).Normalized();
+        return f with { Start = f.Start - u * (planes.Start?.Reach ?? 0), End = f.End + u * (planes.End?.Reach ?? 0) };
+    }
+
+    /// <summary>A solid less the side of each plane its keep normal points away from, by the boolean library (a steel profile's ends, not convex).</summary>
+    static Solid? CutByPlanes(Solid solid, (EndPlane? Start, EndPlane? End) planes, IServices? services, List<string> problems)
+    {
+        if (planes.Start == null && planes.End == null) return solid;
+        if (services?.Get<ISolidBooleans>() is not { } booleans || Measure.Bounds(solid) is not { } box)
+        {
+            problems.Add("A sloped steel beam's square or level ends need the boolean library (manifold), missing here: its ends are plumb.");
+            return solid;
+        }
+        var size = (box.Max - box.Min).Length + 1;
+        var mid = (box.Min + box.Max) * 0.5;
+        var cutters = new List<Solid>();
+        foreach (var pl in new[] { planes.Start, planes.End })
+        {
+            if (pl == null) continue;
+            IReadOnlyList<Vec3> ring = [mid + new Vec3(-size, -size, -size), mid + new Vec3(size, -size, -size), mid + new Vec3(size, size, -size), mid + new Vec3(-size, size, -size)];
+            if (Prism.ExtrudeClipped(ring, new Vec3(0, 0, 2 * size), [(pl.Point, -pl.Keep)], "cut") is { } c) cutters.Add(c);
+        }
+        try { return booleans.Difference(solid, cutters, solid.Tag) ?? solid; }
+        catch (InvalidOperationException ex) { problems.Add($"A sloped steel beam's ends could not be cut ({ex.Message}): they are plumb."); return solid; }
+    }
+
     public static JoinWall? Frame(Entity beam, IModelView m)
     {
         var (s, e) = (Joins.Start(beam), Joins.End(beam));
@@ -508,9 +662,16 @@ public static class Beams
         var depth = Spec(m, beam).Section.Depth;
         var c = span.Curve;
         var (a, b) = (span.Start, span.End);
+        // Sloped (decision 3780): the same footprint under the beam's sloped top, so a wall's head under it is cut along the slope;
+        // its free ends cut square or level as its body is (S2).
+        if (SlopeOf(m, beam) is { } slope)
+        {
+            var planes = EndPlanes(m, beam, slope, span);
+            var u = (b - a).Normalized();
+            var (a2, b2) = (a - u * (planes.Start?.Reach ?? 0), b + u * (planes.End?.Reach ?? 0));
+            return SlopedClipped([a2 + left * f.YMin, b2 + left * f.YMin, b2 + left * f.YMax, a2 + left * f.YMax], slope, planes);
+        }
         IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => span.S0, _ => span.S1, f.YMin, f.YMax) : [a + left * f.YMin, b + left * f.YMin, b + left * f.YMax, a + left * f.YMax];
-        // Sloped (decision 3780): the same footprint under the beam's sloped top, so a wall's head under it is cut along the slope.
-        if (SlopeOf(m, beam) is { } slope) return SlopedPrism(fp, slope);
         return Prism.ExtrudeFootprint(fp, Top(m, beam) - depth, depth, "beam");
     }
 
@@ -537,25 +698,30 @@ public static class Beams
         var (ownOutline, ownHoles) = fine ? section.Real() : (section.Outline(), section.Holes());
         // Flipped, the section is mirrored across the axis (an angle or a channel faces the other way).
         var outline = ownOutline.Select(p => beam.Bool("flipped") ? p with { X = -p.X } : p).ToList();
-        // Sloped (decision 3778): an arc stands level with a problem; steel ends, a taper and holes wait for the steel module's 3D ends (S2).
+        // Sloped (decision 3778): an arc stands level with a problem; a taper waits for a later stage (S8). Steel ends and holes are
+        // the steel module's, read on the sloped axis (S2).
         if (Refused(beam) is { } refused) problems.Add(refused);
         var slope = SlopeOf(m, beam);
-        if (slope != null && (beam.Attrs["steelEnds"] is JsonObject || beam.Attrs[Taper.Key] is JsonObject || beam.Attrs["holes"] is JsonArray { Count: > 0 }))
-            problems.Add("A sloped beam's steel ends, taper and holes are not built yet: the beam is built without them.");
+        if (slope != null && beam.Attrs[Taper.Key] is JsonObject)
+            problems.Add("A sloped beam's taper is not built yet: the beam is built without it.");
+        // Its free ends cut square or level (decision 3780, S2): a join's cut and a column's face win, so only free ends are cut.
+        var planes = slope != null ? EndPlanes(m, beam, slope, span, [ends[0] != null || Joins.JoinedEnds(m, beam)[0], ends[1] != null || Joins.JoinedEnds(m, beam)[1]], problems) : default;
         Solid? solid;
         if (slope != null && section.IsProfile)
         {
             // A steel profile along the slope (no roll): its section square to the axis is the plumb section stretched by 1 / cos α,
-            // swept along the 3D axis between plumb ends, its web upright, its top on the sloped top.
-            var u = (f.End - f.Start).Normalized();
+            // swept along the 3D axis between plumb ends, its web upright, its top on the sloped top; its own end cuts taken off after.
+            var g = Lengthened(f, planes);
+            var u = (g.End - g.Start).Normalized();
             var side = new Vec3(-u.Y, u.X, 0);
-            var run = (f.End - f.Start).Length;
-            var origin = f.Start.At(slope.TopAt(f.Start) - slope.VerticalDepth / 2);
+            var run = (g.End - g.Start).Length;
+            var origin = g.Start.At(slope.TopAt(g.Start) - slope.VerticalDepth / 2);
             Vec3 At(Vec2 p) => origin + side * (beam.Bool("flipped") ? -p.X : p.X) + new Vec3(0, 0, p.Y / slope.Cos);
             var holes = ownHoles.Select(h => (IReadOnlyList<Vec3>)h.Select(At).ToList()).ToList();
             solid = Prism.Extrude(ownOutline.Select(At).ToList(), holes, new Vec3(u.X * run, u.Y * run, slope.Rise * run), "beam");
+            if (solid != null) solid = CutByPlanes(solid, planes, services, problems);
         }
-        else if (slope != null) solid = SlopedPrism(fp, slope);
+        else if (slope != null) solid = planes is (null, null) ? SlopedPrism(fp, slope) : SlopedClipped(Strips.Footprint(Lengthened(f, planes), ends, f.YMin, f.YMax), slope, planes);
         else if (section.IsProfile && c.IsArc)
         {
             // A steel profile swept along the arc, its web upright.
@@ -587,7 +753,21 @@ public static class Beams
         parts = LayerExtentCuts.Apply(beam, m, services, parts, problems);
         // Snaps on the axis's ends (the column centres) and, trimmed, on the faces it stops at.
         IReadOnlyList<Vec2> snaps = trimmed ? [c.Start, c.End, span.Start, span.End] : [c.Start, c.End];
-        return new ElementGeometry(parts, [new PlanItem("outline", true, fp)], snaps, problems.Count > 0 ? problems : null) { FineShape = section.HasRealShape };
+        // Cut square or level, its outline in plan is the body's (a level end runs on past its point).
+        IReadOnlyList<Vec2> outlineInPlan = planes is (null, null) ? fp : Polygon2.ConvexHull(solid.Vertices.Select(v => v.Xy));
+        return new ElementGeometry(parts, [new PlanItem("outline", true, outlineInPlan)], snaps, problems.Count > 0 ? problems : null) { FineShape = section.HasRealShape };
+    }
+
+    /// <summary>
+    /// A sloped beam's body as built with no join, column or cut order (decision 3782, S2): its section's box over its span cut by its
+    /// own end planes, what its IFC sweep is checked against (its volume and its box).
+    /// </summary>
+    public static Solid? IdealSloped(IModelView m, Entity beam, BeamSlope slope, BeamSpan span, (EndPlane? Start, EndPlane? End) planes)
+    {
+        if (Frame(beam, m) is not { } f) return null;
+        var g = Lengthened(f with { Start = span.Start, End = span.End }, planes);
+        var left = (g.End - g.Start).Normalized().Perp;
+        return SlopedClipped([g.Start + left * f.YMin, g.End + left * f.YMin, g.End + left * f.YMax, g.Start + left * f.YMax], slope, planes);
     }
 
     /// <summary>The beam's quantities over its clear length: the span between the column faces less the columns it passes through.</summary>
@@ -596,8 +776,14 @@ public static class Beams
         if (g == null || g.Parts.Count == 0) yield break;
         var section = Spec(m, beam).Section;
         var length = SpanOf(m, beam).ClearLength;
-        // Sloped (decision 3781): the true clear length along the axis; with plumb ends the body holds exactly area × that length.
-        if (SlopeOf(m, beam) is { } slope) length = slope.True(length);
+        // Sloped (decision 3781): the true clear length along the axis; with plumb ends the body holds exactly area × that length,
+        // and with square or level ends (S2) the centre line's length between the end planes does.
+        if (SlopeOf(m, beam) is { } slope)
+        {
+            var span = SpanOf(m, beam);
+            var (s0, s1) = CutShifts(slope, span, EndPlanes(m, beam, slope, span));
+            length = slope.True(length + s0 + s1);
+        }
         var net = g.Parts.Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
         yield return new QuantitySet("Qto_BeamBaseQuantities",
         [
@@ -625,6 +811,8 @@ sealed class FrameIfcBodies : IIfcSweptBodies
     /// </summary>
     public IfcSweptBody? BodyOf(IModelView m, IServices? services, Entity e)
     {
+        // A leaning column (decision 3782, S3): its section swept along the tilted axis, clipped by its ends' planes.
+        if (e.Class == IfcClass.Column && ColumnLean.Of(m, e) is { } tilt) return services != null ? Leaning(m, services, e, tilt) : null;
         if (services != null && e.Class == IfcClass.Column && e.Attrs["at"] is not null && !StoredBodies.Has(e) && e.Attrs["steelEnds"] is not JsonObject && Columns.Layers(m, e).Count == 0 && ColumnHeads.Of(m, e) == null
             && Columns.Built(m, e, services) is { Shaped: true } built)
             return Clipped(m, services, e, built);
@@ -653,7 +841,7 @@ sealed class FrameIfcBodies : IIfcSweptBodies
 
     /// <summary>
     /// A sloped beam (decision 3782): its type's section, square to the 3D axis, swept along it from a little before its
-    /// start to a little past its end, clipped by the two plumb planes its body ends on. Only when that is its body (not
+    /// start to a little past its end, clipped by the two planes its body ends on (plumb, or its own square or level cut, S2). Only when that is its body (not
     /// mitred at a join, nor cut by the cut order): the volume of what the views draw is the sweep's; else its B-rep.
     /// </summary>
     static IfcSweptBody? Sloped(IModelView m, IServices services, Entity e, BeamSpan span, Section section, BeamSlope slope)
@@ -663,24 +851,63 @@ sealed class FrameIfcBodies : IIfcSweptBodies
         var run = (b - a).Length;
         var u = (b - a) * (1 / run);
         var axis = new Vec3(u.X * slope.Cos, u.Y * slope.Cos, slope.Rise * slope.Cos);
-        var length = slope.True(run);
+        // Its own end planes (S2): square or level at a free end, else the plumb plane it ends on.
+        var planes = Beams.EndPlanes(m, e, slope, span);
+        var (s0, s1) = Beams.CutShifts(slope, span, planes);
+        var length = slope.True(run + s0 + s1);
         var area = Math.Abs(Polygon2.SignedArea(section.Outline())) - section.Holes().Sum(h => Math.Abs(Polygon2.SignedArea(h)));
         if (Math.Abs(length * area - Measure.Volume(g.Parts[0].Solid)) > Math.Max(1e-9, length * area * 1e-6)) return null;
         // And its box: a mitre keeps the volume of the beam to its axis's end, not its box.
-        var w = section.Width / 2;
-        var left = new Vec2(-u.Y, u.X);
-        var corners = new[] { a + left * w, a - left * w, b + left * w, b - left * w }.SelectMany(p => new[] { p.At(slope.TopAt(p)), p.At(slope.TopAt(p) - slope.VerticalDepth) }).ToList();
-        if (Measure.Bounds(g.Parts[0].Solid) is not { } box) return null;
+        if (Beams.IdealSloped(m, e, slope, span, planes) is not { } ideal || Measure.Bounds(ideal) is not { } want || Measure.Bounds(g.Parts[0].Solid) is not { } box) return null;
         const double Tol = 1e-6;
-        if (Math.Abs(corners.Min(p => p.X) - box.Min.X) > Tol || Math.Abs(corners.Max(p => p.X) - box.Max.X) > Tol || Math.Abs(corners.Min(p => p.Y) - box.Min.Y) > Tol
-            || Math.Abs(corners.Max(p => p.Y) - box.Max.Y) > Tol || Math.Abs(corners.Min(p => p.Z) - box.Min.Z) > Tol || Math.Abs(corners.Max(p => p.Z) - box.Max.Z) > Tol) return null;
-        // The section square to the axis reaches depth/2 · sin α past a plumb end either way: swept that much longer at both ends.
-        var over = section.Depth * Math.Abs(slope.Rise) * slope.Cos;
+        if ((want.Min - box.Min).Length > Tol * 2 || (want.Max - box.Max).Length > Tol * 2) return null;
+        // The sweep runs from before the farthest point of the body behind its start to past the farthest beyond its end.
         var mid = a.At(slope.TopAt(a) - slope.VerticalDepth / 2);
-        var origin = mid - axis * over;
+        var along = ideal.Vertices.Select(v => Vec3.Dot(v - mid, axis)).ToList();
+        var back = Math.Max(0, -along.Min()) + 1e-3;
+        var total = along.Max() + back + 1e-3;
         var plan = new Vec3(u.X, u.Y, 0);
-        IfcClip[] clips = [new(a.At(slope.TopAt(a)), plan * -1), new(b.At(slope.TopAt(b)), plan)];
-        return new IfcSweptBody(section.Sweep(m, origin, new Vec3(-u.Y, u.X, 0), axis, length + 2 * over, e.Bool("flipped")), clips, []);
+        IfcClip Clip(Beams.EndPlane? pl, Vec2 p, Vec3 outward) => pl is { } x ? new IfcClip(x.Point, x.Keep * -1) : new IfcClip(p.At(slope.TopAt(p)), outward);
+        IfcClip[] clips = [Clip(planes.Start, a, plan * -1), Clip(planes.End, b, plan)];
+        return new IfcSweptBody(section.Sweep(m, mid - axis * back, new Vec3(-u.Y, u.X, 0), axis, total, e.Bool("flipped")), clips, []);
+    }
+
+    /// <summary>
+    /// A leaning column (decision 3782, S3): its type's section, square to the tilted axis, swept along it from a little under its
+    /// lowest point to a little over its highest, clipped by its two ends' planes (level, square or attached under one plane each).
+    /// Only when that is its body (nothing else cut it, no boolean end): the volume of what the views draw is the clipped sweep's.
+    /// </summary>
+    static IfcSweptBody? Leaning(IModelView m, IServices services, Entity e, ColumnTilt tilt)
+    {
+        var b = Columns.Built(m, e, services);
+        if (b.Top.Boolean || b.Bottom.Boolean || b.Top.Planes.Count > 1 || b.Bottom.Planes.Count > 1) return null;
+        var (outer, holes) = ColumnEnds.Rings(e, b.Section);
+        var problems = new List<string>();
+        if (ColumnEnds.Body(b, outer, holes, services, problems) is not { } plumb || Columns.Geometry(e, m, services) is not { Parts.Count: 1 } g) return null;
+        var own = tilt.World(plumb);
+        if (Math.Abs(Measure.Volume(own) - Measure.Volume(g.Parts[0].Solid)) > Math.Max(1e-9, Measure.Volume(own) * 1e-6)) return null;
+        var axis = tilt.Axis;
+        var origin = tilt.AxisAt(tilt.Z0);
+        var along = own.Vertices.Select(v => Vec3.Dot(v - origin, axis)).ToList();
+        var back = Math.Max(0, -along.Min()) + 1e-3;
+        var total = along.Max() + back + 1e-3;
+        IfcClip Clip(ColumnEnd x, bool top)
+        {
+            if (x.Planes.Count == 1) { var (p, n) = tilt.WorldPlane(x.Planes[0], top); return new IfcClip(p, n); }
+            return new IfcClip(tilt.AxisAt(x.Axis), top ? Vec3.UnitZ : -Vec3.UnitZ);
+        }
+        // The section's x at rotation 0 is the plumb column's world x tilted with the axis (its turn about K, the axis it leans about).
+        var r = e.Num("rotation") * Math.PI / 180;
+        var xDir = Tilted(tilt, new Vec3(Math.Cos(r), Math.Sin(r), 0));
+        return new IfcSweptBody(b.Section.Sweep(m, origin - axis * back, xDir, axis, total, false), [Clip(b.Top, true), Clip(b.Bottom, false)], []);
+    }
+
+    /// <summary>A vector of the plumb column turned with the axis (about the plan line square to the lean, by the lean): z goes to the axis.</summary>
+    public static Vec3 Tilted(ColumnTilt t, Vec3 v)
+    {
+        var k = new Vec3(t.K.X, t.K.Y, 0);
+        var (c, s) = (t.Cos, Math.Sin(t.Rad));
+        return v * c + Vec3.Cross(k, v) * s + k * (Vec3.Dot(k, v) * (1 - c));
     }
 
     static IfcSweptBody? Clipped(IModelView m, IServices services, Entity e, BuiltColumn b)
@@ -714,5 +941,7 @@ sealed class FrameIfcBodies : IIfcSweptBodies
 /// <summary>A sloped beam's axis in IFC (decision 3782): a Curve3D through its two ends on its reference line.</summary>
 sealed class BeamIfcAxes : IIfcAxes
 {
-    public IReadOnlyList<Vec3>? AxisOf(IModelView m, Entity e) => e.Class == IfcClass.Beam && Beams.AxisInSpace(m, e) is var (a, b) ? [a, b] : null;
+    public IReadOnlyList<Vec3>? AxisOf(IModelView m, Entity e) => e.Class == IfcClass.Beam && Beams.AxisInSpace(m, e) is var (a, b) ? [a, b]
+        // A leaning column's axis (decision 3782, S3): from its base point to its top's on the tilted axis, as drawn.
+        : e.Class == IfcClass.Column && ColumnLean.Of(m, e) is { } t ? [t.AxisAt(t.Z0), t.AxisAt(t.Z0 + Columns.Spec(m, e).Height)] : null;
 }

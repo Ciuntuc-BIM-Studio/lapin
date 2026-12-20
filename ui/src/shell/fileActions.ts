@@ -67,6 +67,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.exportMesh', label: 'Export 3D (glTF, USD, DAE)…', run: dialog('exportMesh') },
     // Send to renderer (docs/plan-render-bridge.md R3): a live file Twinmotion or D5 reloads; desktop only (the browser has no file to keep).
     { id: 'file.sendToRenderer', label: 'Send to renderer…', menu: 'send-to-renderer', shown: () => !engineInBrowser, run: dialog('sendToRenderer') },
+    // Send to Blender (forum topic 319): the model written into a folder the Lapin LiveSync add-on reloads; desktop only (the browser has no folder to write).
+    { id: 'file.sendToBlender', label: 'Send to Blender…', menu: 'send-to-blender', shown: () => !engineInBrowser, run: dialog('sendToBlender') },
     // The project as one .html that any browser opens, and that Lapin opens again (decision 482, docs/html-export.md).
     { id: 'file.exportHtml', label: 'Lapin for the browser (.html)…', menu: 'export-html', run: dialog('exportHtml') },
     // Speckle (docs/plan-speckle.md, S1): the model sent to a Speckle server; desktop only, where the product has the module.
@@ -112,7 +114,7 @@ export const HOST_SECTIONS: FileSection[] = [
   {
     ids: [
       { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.linkDxf', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
-      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
+      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.sendToBlender', 'file.exportHtml', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],
   },

@@ -79,11 +79,25 @@ export const remember = (key: string, v: unknown): void => { kept.set(key, v); }
 
 // ─── Lock view between plans (forum topic 561, decision 3869) ──
 
-/** The last plan view seen that takes part in the lock: where the next plan opens when the switch is on. */
+/** The last plan view seen that takes part in the lock: where the next plan opens (and where live Split View plans follow) when the switch is on. */
 let lockSource: { key: string; view: { cx: number; cy: number; scale: number } } | null = null;
+const lockListeners = new Set<(src: { key: string; view: { cx: number; cy: number; scale: number } }) => void>();
+
+/** Subscribe to live plan-lock updates (used by Split View panes so panning/zooming one plan moves the other). */
+export function subscribeLockSource(fn: (src: { key: string; view: { cx: number; cy: number; scale: number } }) => void): () => void {
+  lockListeners.add(fn);
+  return () => { lockListeners.delete(fn); };
+}
+
 /** A plan view's centre and zoom noted as the lock's source, unless this plan is opted out (it keeps its own). */
 export function noteLockSource(key: string, view: { cx: number; cy: number; scale: number }, optOut: readonly string[]): void {
-  if (!optOut.includes(key)) lockSource = { key, view };
+  if (optOut.includes(key)) return;
+  if (lockSource && lockSource.key === key &&
+      Math.abs(lockSource.view.cx - view.cx) < 1e-6 &&
+      Math.abs(lockSource.view.cy - view.cy) < 1e-6 &&
+      Math.abs(lockSource.view.scale - view.scale) < 1e-6) return;
+  lockSource = { key, view: { ...view } };
+  for (const fn of lockListeners) fn(lockSource);
 }
 /** Where a plan opens under the lock: the last plan's centre and screen scale, null when the switch is off, this plan is opted out, or there is no other plan yet. */
 export function lockedView(on: boolean, key: string, optOut: readonly string[]): { cx: number; cy: number; scale: number } | null {

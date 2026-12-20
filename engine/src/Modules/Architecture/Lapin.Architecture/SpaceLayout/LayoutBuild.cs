@@ -58,6 +58,7 @@ public static partial class LayoutBuild
         string? _reserved;
         public void Reserve(string? id) => _reserved = id;
         public IModelView Model => inner.Model;
+        public string Author => inner.Author;
         public IReadOnlyList<Change<Entity>> EntityChanges => inner.EntityChanges;
         public IReadOnlyList<Change<Relation>> RelationChanges => inner.RelationChanges;
         public string NewId()

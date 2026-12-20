@@ -16,6 +16,8 @@ namespace Lapin.Mep;
 public static class SwitchLegs
 {
     public const string LightsKey = "lights", LetterKey = "legLetter";
+    /// <summary>Optional paper size (mm, default 2.5) and offset ([dx, dy] paper mm, default [2, 2]) for the leg letter on plans (in-app idea #267).</summary>
+    public const string LetterSizeKey = "legLetterSize", LetterOffsetKey = "legLetterOffset";
     /// <summary>Two-way switching (decision 1533): each of the two switches names the other; the leg's lights stay on the first.</summary>
     public const string PartnerKey = "twoWayWith";
 
@@ -101,12 +103,21 @@ public static class SwitchLegs
         var letter = sw.Str(LetterKey) ?? "";
         if (letter.Length > 0)
         {
-            const double h = 0.125; // 2.5 mm at 1:50
+            // Paper mm at 1:50 (Nodes.SymbolScale = 50 -> 1 mm paper = 0.05 m model).
+            var sizeMm = sw.NumOrNull(LetterSizeKey) is { } s && s >= 0.5 && s <= 20 ? s : 2.5;
+            var h = sizeMm * (Nodes.SymbolScale / 1000.0);
+            double offXmm = 2.0, offYmm = 2.0;
+            if (sw.Attrs[LetterOffsetKey] is JsonArray { Count: >= 2 } offArr)
+            {
+                if (Json.Number(offArr[0]) is { } ox && double.IsFinite(ox)) offXmm = Math.Clamp(ox, -50, 50);
+                if (Json.Number(offArr[1]) is { } oy && double.IsFinite(oy)) offYmm = Math.Clamp(oy, -50, 50);
+            }
+            var off = new Vec2(offXmm * (Nodes.SymbolScale / 1000.0), offYmm * (Nodes.SymbolScale / 1000.0));
             var at = new List<Vec2> { Nodes.Position(sw) };
             if (partner != null) at.Add(Nodes.Position(partner));
             at.AddRange(arcs.Select(a => a.B));
             foreach (var p in at)
-                o.Add(new PlanItem("text", false, [p + new Vec2(0.1, 0.1)], Style: style, Sub: Sub)
+                o.Add(new PlanItem("text", false, [p + off], Style: style, Sub: Sub)
                 { Text = letter, TextHeight = h, Paper = new PaperAnchor(p, Nodes.SymbolScale) });
         }
         return o;
@@ -152,6 +163,27 @@ public static class SwitchLegs
             attrs[LetterKey] = (string?)a["letter"] is { Length: > 0 } given ? given : sw.Str(LetterKey) ?? NextLetter(ctx.Model, Spatial.StoreyOf(ctx.Model, sw.Id)?.Id);
             ctx.Replace(sw.With(attrs: attrs));
             return new JsonObject { ["letter"] = (string?)attrs[LetterKey], ["count"] = lights.Count };
+        });
+        // How a leg's letter is written on plans (in-app report #267): {switchId, size?, offset?}, the size in paper mm (0.5–20; null:
+        // 2.5), the offset from each point the letter stands by [dx, dy] in paper mm (−50–50 each; null: [2, 2]). On the leg's own switch.
+        r.Command("legLetterStyle", "Leg letter", (ctx, a) =>
+        {
+            var sw = ctx.Model.Get((string?)a["switchId"] ?? "") is { } s && IsSwitch(s) ? LegOwner(ctx.Model, s) : throw new CommandException("Pick a switch first.");
+            var attrs = sw.CloneAttrs();
+            if (a.ContainsKey("size"))
+            {
+                if (a["size"] is null) attrs.Remove(LetterSizeKey);
+                else attrs[LetterSizeKey] = Json.Number(a["size"]) is { } mm && mm >= 0.5 && mm <= 20 ? mm : throw new CommandException("The letter's size is 0.5 to 20 mm on paper.");
+            }
+            if (a.ContainsKey("offset"))
+            {
+                if (a["offset"] is null) attrs.Remove(LetterOffsetKey);
+                else if (a["offset"] is JsonArray { Count: 2 } off && Json.Number(off[0]) is { } dx && Json.Number(off[1]) is { } dy && Math.Abs(dx) <= 50 && Math.Abs(dy) <= 50)
+                    attrs[LetterOffsetKey] = new JsonArray(dx, dy);
+                else throw new CommandException("The letter's offset is [dx, dy], each −50 to 50 mm on paper.");
+            }
+            ctx.Replace(sw.With(attrs: attrs));
+            return new JsonObject { ["id"] = sw.Id };
         });
         // A second switch for a leg (two-way switching, decision 1533): {switchId, otherId}; the other's own lights join the leg.
         r.Command("twoWay", "Two-way switch", (ctx, a) =>

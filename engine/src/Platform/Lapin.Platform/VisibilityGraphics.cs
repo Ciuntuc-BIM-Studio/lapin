@@ -36,7 +36,7 @@ public sealed class VisibilityGraphics
     public static readonly string[] LinkDisplays = ["host", "custom"];
 
     /// <summary>The annotation categories, by what owns a mark (stage B).</summary>
-    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", "legends", "symbols", "keys", SiteLevels];
+    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", PlanRegions.Category, "legends", "symbols", "keys", SiteLevels];
 
     /// <summary>
     /// The site's level labels (forum topic 546): a platform's name and level, a hardscape's level, its fall and its corners'
@@ -317,7 +317,7 @@ public sealed class VisibilityGraphics
     public static string? AnnotationOf(Entity e, ViewMark? mk = null) => mk?.Owner is { } ow && ow.Contains(":partdim:", StringComparison.Ordinal) ? "dimensions"
         : mk?.Data?[AnnotationKey] is JsonValue av && av.TryGetValue<string>(out var said) && said == SiteLevels ? SiteLevels : e.Class switch
     {
-        IfcClass.Annotation => e.PredefinedType switch { "DIMENSION" => "dimensions", "TEXT" or "TABLE" or "TABLEPART" => "texts", "TAG" => "tags", "LEGEND" => "legends", "SYMBOL" => "symbols", DrawingKeys.NorthArrow or DrawingKeys.ScaleBar => "keys", _ => null },
+        IfcClass.Annotation => e.PredefinedType switch { "DIMENSION" => "dimensions", "TEXT" or "TABLE" or "TABLEPART" => "texts", "TAG" => "tags", "LEGEND" => "legends", "SYMBOL" => "symbols", PlanRegions.Predefined => PlanRegions.Category, DrawingKeys.NorthArrow or DrawingKeys.ScaleBar => "keys", _ => null },
         IfcClass.Grid => "grids",
         IfcClass.BuildingStorey => "levels",
         IfcClass.Space => mk is { Under: false, Pick: false } ? "roomTags" : null,

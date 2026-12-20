@@ -23,7 +23,10 @@
 //! The main window opens maximised the first time, and after that as it was
 //! closed: size, position, maximised (tauri-plugin-window-state; forum topic 257).
 
+mod native_menu;
+
 use std::io::{BufRead, BufReader};
+use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -959,15 +962,29 @@ fn spawn_hint(code: Option<i32>) -> Option<&'static str> {
     }
 }
 
+/// The engine's garbage collector on the desktop (decision 3983): the workstation collector with a 64 MiB
+/// first generation, instead of the server collector the engine's own runtimeconfig names (Lapin.Host.csproj). Measured on
+/// an M1 Max, a fresh engine per run, interleaved: Bloc-P-4.ifc imported in 4.0 s instead of 4.2 s, the 28-storey stress tower
+/// opened in 14.9 s instead of 13.8 s (+8 %), with 4–9 % less CPU, and the engine's footprint 388 MB instead of 753 MB after the
+/// import, 776 MB instead of 1,278 MB after the open. The size of the first generation can only be given as a variable (the
+/// runtimeconfig has no knob for it), and the plain workstation collector is slower (the open about 2.7× in wall time): so both are
+/// set here, together, and an engine started without them (a CDE's headless jobs, tests) keeps the server collector. The
+/// value is hexadecimal, as .NET reads every GC variable. scripts/engine-env.mjs sets the same for `pnpm dev` and the scale guard.
+const ENGINE_GC_ENV: [(&str, &str); 2] = [("DOTNET_gcServer", "0"), ("DOTNET_GCgen0size", "4000000")];
+
 /// The variables the engine is started with. On Windows the .NET runtime unpacks the engine's native libraries (a
 /// single-file bundle) into a folder of the user's own, the app's local data folder, instead of the temporary folder,
-/// which cleaners and antiviruses empty under a running program; a value the user set is kept.
-fn engine_env(windows: bool, local_data: Option<&std::path::Path>, set: impl Fn(&str) -> bool) -> Vec<(&'static str, PathBuf)> {
+/// which cleaners and antiviruses empty under a running program; everywhere, its garbage collector (ENGINE_GC_ENV),
+/// unless the user chose one (either variable set: then neither is). A value the user set is kept.
+fn engine_env(windows: bool, local_data: Option<&std::path::Path>, set: impl Fn(&str) -> bool) -> Vec<(&'static str, OsString)> {
     let mut v = Vec::new();
     if windows && !set("DOTNET_BUNDLE_EXTRACT_BASE_DIR") {
         if let Some(dir) = local_data {
-            v.push(("DOTNET_BUNDLE_EXTRACT_BASE_DIR", dir.join("runtime")));
+            v.push(("DOTNET_BUNDLE_EXTRACT_BASE_DIR", dir.join("runtime").into_os_string()));
         }
+    }
+    if !ENGINE_GC_ENV.iter().any(|(k, _)| set(k)) {
+        v.extend(ENGINE_GC_ENV.iter().map(|(k, val)| (*k, OsString::from(val))));
     }
     v
 }
@@ -1302,11 +1319,15 @@ pub fn run() {
                 .with_filter(|label| label == KEPT_WINDOW)
                 .build(),
         )
+        // The macOS menu bar's clicks go to the interface (native_menu.rs); only the macOS build ever has a menu of its own.
+        .on_menu_event(|app, event| {
+            let _ = app.emit_to(KEPT_WINDOW, "native-menu", event.id().as_ref().to_string());
+        })
         .manage(engine.clone())
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
+        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set, native_menu::set_native_menu])
         .setup({
             let engine = engine.clone();
             move |app| {
@@ -1358,6 +1379,7 @@ mod tests {
         os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
         desktop_log_dirs, engine_env, first_writable, spawn_hint, display_cards_in, pci_ids_names, DisplayCard,
     };
+    use std::ffi::OsString;
 
     /// In-app report #325: WebKitGTK named an AMD Radeon RX 9060 XT "Apple GPU"; the kernel's list of display cards is read
     /// instead, named from pci.ids, the card that started the screen told apart.
@@ -1625,11 +1647,22 @@ mod tests {
     #[test]
     fn unpacks_the_engines_runtime_in_the_users_folder_on_windows_only() {
         let local = std::path::Path::new("/data/ro.ciuntucbimstudio.lapin");
-        assert_eq!(engine_env(true, Some(local), |_| false), vec![("DOTNET_BUNDLE_EXTRACT_BASE_DIR", local.join("runtime"))]);
-        // The user's own value is kept; elsewhere, and without the folder, nothing is set.
-        assert!(engine_env(true, Some(local), |k| k == "DOTNET_BUNDLE_EXTRACT_BASE_DIR").is_empty());
-        assert!(engine_env(false, Some(local), |_| false).is_empty());
-        assert!(engine_env(true, None, |_| false).is_empty());
+        let gc = [("DOTNET_gcServer", OsString::from("0")), ("DOTNET_GCgen0size", OsString::from("4000000"))];
+        let names = |v: Vec<(&'static str, OsString)>| v.into_iter().map(|(k, _)| k).collect::<Vec<_>>();
+        let mut windows = vec![("DOTNET_BUNDLE_EXTRACT_BASE_DIR", local.join("runtime").into_os_string())];
+        windows.extend(gc.clone());
+        assert_eq!(engine_env(true, Some(local), |_| false), windows);
+        // The user's own value is kept; elsewhere, and without the folder, only the collector is set.
+        assert_eq!(names(engine_env(true, Some(local), |k| k == "DOTNET_BUNDLE_EXTRACT_BASE_DIR")), vec!["DOTNET_gcServer", "DOTNET_GCgen0size"]);
+        assert_eq!(engine_env(false, Some(local), |_| false), gc.to_vec());
+        assert_eq!(engine_env(true, None, |_| false), gc.to_vec());
+    }
+
+    #[test]
+    fn the_engines_collector_is_the_users_when_they_chose_one() {
+        // Either variable set by the user: neither is set by the app (the user's collector, whole).
+        assert!(engine_env(false, None, |k| k == "DOTNET_gcServer").is_empty());
+        assert!(engine_env(false, None, |k| k == "DOTNET_GCgen0size").is_empty());
     }
 
     #[test]

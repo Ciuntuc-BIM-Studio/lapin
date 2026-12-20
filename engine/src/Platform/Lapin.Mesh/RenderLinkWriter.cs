@@ -302,6 +302,9 @@ public sealed class RenderLinkWriter(Session session) : IRenderLinkWriter
         next.Quick = quick;
         try
         {
+            // A link admitted before a format id became built in (stl, 3mf) is refused, not written with the new built-in
+            // writer in place of the extension's the link was made for.
+            if (FormatProblem(link.Target, link.Format) is { } refused) throw new CommandException(refused);
             var (bytes, result) = MeshExport.Write(session, options, scene => Shape(scene, link, before, next));
             return new Prepared(link, bytes, before.Copy(), next, result.Notes);
         }

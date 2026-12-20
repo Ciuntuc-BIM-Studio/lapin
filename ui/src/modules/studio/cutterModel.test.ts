@@ -53,7 +53,8 @@ describe('inserts and cutter bodies', () => {
   });
 
   it('offers Cutter among a body\'s operations, naming no body to work on', () => {
-    expect(BODY_MODES.map((m) => m.mode)).toEqual(['new', 'join', 'cut', 'cutter', 'driving']);
+    expect(BODY_MODES.map((m) => m.mode)).toEqual(['new', 'join', 'cut', 'intersect', 'cutter', 'driving']);
+    expect(modeTakesBody('intersect')).toBe(true);
     expect(modeTakesBody('cutter')).toBe(false);
     expect(modeTakesBody('cut')).toBe(true);
     expect(modeTakesBody('new')).toBe(false);

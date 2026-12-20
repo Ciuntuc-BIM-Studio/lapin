@@ -8,7 +8,7 @@ Decisions 3778–3784 (17.12.2026). Forum topic 544 "Slanted columns, beams":
   and slanted and horizontal concrete beams underneath. Modern attics have concrete slanted frames and timber rafters for
   increased rigidity and fire protection."
 
-The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2–S8 proposed.**
+The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3980–3981, 19.12.2026, §10); S3 built (decisions 4080–4081, 19.12.2026, §11); S4–S8 proposed.**
 
 ## 1. The capability
 
@@ -324,3 +324,61 @@ Models (CLAUDE.md): every engine stage on Opus; UI, guide, scenes and translatio
 9. **Victor1's attic**: a tool that makes the concrete frame under a roof (raking beams under chosen rafters, ring and ridge
    beams), or are the beam tool and the roof snap enough?
 10. **Roll** about the axis (hip beams square to the roof): needed soon, or later (S8)?
+
+## 10. S2 as built (decisions 3980–3981, 19.12.2026)
+
+- **End cuts** (`startCut`, `endCut`: `plumb` absent, `square`, `level`; Properties' **Start cut** and **End cut**, `structure.addBeam`'s
+  arguments). Each plane passes through the end's point on the beam's **reference line** (decision 3981: the plan's "a horizontal plane at
+  the end's top" for the default top line, and wherever the heights were given for a centre or bottom line), so a level start is a
+  bearing at the height given. Only a free end is cut: a joined end keeps the join's cut, an end stopping at a column's face stops
+  there. A level end on a slope so shallow it would run more than half the run past its point is cut plumb with a Problem. A level
+  beam ignores its cuts (byte-identical body). The concrete body is the footprint run on past the cut ends, clipped exactly
+  (`Prism.ExtrudeClipped`, convex plumb sides); a steel profile's ends are taken off by the boolean library (its section is not
+  convex). `Length` is the centre line between the two end planes (`Beams.CutShifts`), so `GrossVolume` = area × length equals the
+  body for any planar cuts. The envelope that cuts walls is cut the same way. IFC: the sweep runs from the farthest point behind its
+  start to the farthest beyond its end (measured on the ideal body, `Beams.IdealSloped`), clipped by the two end planes; checked
+  against the body by volume and box as in S1; `Lapin_Intent` carries the cuts and Lapin reads them back.
+- **Placing in views.** `structure.addBeam` takes `viewId` with `a`, `b` (the view's drawing points): through `Views.PlaneNow` they are
+  the reference line's ends in the model (`z1`, `z2`); the storey is the asked one when it holds both heights (over its level, up to
+  its top), else the one holding the lower end (`BeamPlacing.StoreyFor`). A plan view's points stay plan points; two points one over
+  the other are refused. The Beam tool sends that on a section, an elevation or a reference plane; in 3D an end snapped off the level
+  sends its height (`z1`/`z2`), an end on the level keeps the bar's offsets. The bar has **Reference line** (Top, Centre, Bottom).
+  Snaps are the views' own (a section's drawn column tops and beam ends, a roof's underside lines; 3D corners, edges and faces).
+- **Under a roof** (`structure.beamToPlanes {ids, targetId?, offset?}`, one step; `structure.addBeam`'s `under: "roof" | id` and
+  `underOffset`, the same step as the beam; the bar's **Under the roof** with its offset). At each drawn end the body's top goes to
+  the lowest face looking down over the axis point and the two corners of its width (so no edge pokes through), above the beam's
+  level, less the offset; the reference line set under it by the insertion's raise of the vertical depth the new slope gives. Any
+  target: a roof (its rafters and sheathing as built, uncut), a slab, another beam; without one, the lowest roof over both ends.
+  Once (§9 q7): the live attachment is S7.
+- **Grips**: a straight beam's two ends dragged up or down in 3D (`grips3d`) and in a section or an elevation that sees it along
+  (not end-on, within 80°), each a `structure.setBeamEnds` step.
+- **Convert to… → Beams** on sections, elevations and reference planes: each straight piece a beam between its ends (`z1`, `z2`) on
+  the storey holding its lower end; options **Line drawn** (top, centre, bottom) and **Steepest piece made a beam** (60°); a curve
+  or a steeper piece is left as drawn, said why.
+- **Steel ends and holes** on a sloped structure beam: the steel module builds them along the sloped axis; a taper alone stays
+  refused (S8).
+- Not done in S2 (left for later): the engine's sloped ghost while drawing; a dedicated snap of the beam tool's ends to column
+  centres in 3D (corners of the top face are snapped); the beam tool's own cut choices (set in Properties); Python's easy `beam()`
+  takes no cuts.
+- Tests: `SlopedBeamPlacingTests` (10), `SlopedBeamTests` (one changed: steel ends now built on a slope), `beamPlace.test.ts` (6).
+
+## 11. S3 as built (decisions 4080–4081, 19.12.2026)
+
+- **Data**: `lean` (degrees, 0–60; absent or 0 plumb, the column exactly as before), `leanToward` (degrees from +x, absolute), `baseCut`, `topCut`
+  (`level` absent, `square`). `structure.addColumn` takes them, or `topX`/`topY` converted from the column's height, and now `height` (its
+  own). §9 q4 and q5 as proposed: an angle and a direction, pivoting at the base.
+- **Body** (`ColumnLean.cs`, `ColumnTilt`): the plumb column (today's prism over its placed section, its ends level, square or attached)
+  carried by one affine map, a stretch of 1 / cos θ along the lean about the base point and a shear of tan θ per metre of height. Level
+  planes stay level and planes stay planes, so every end is exact; a square end is one plane in plumb space; attached targets' triangles are
+  read in plumb space (`ColumnEnds`, the attachment preview's outline mapped back). Volume = area × true length.
+- **Readers**: the envelope it cuts with; a beam's span meets its level cut at the beam's centre line (the near-reads filter widened for that
+  column by its own run, `ColumnLean.Reach`); faces; quantities by true length; the analytical frame's two ends on the tilted axis; IFC
+  Curve3D axis (`IIfcAxes` now asked for non-path classes too) and the profile swept along the axis, clipped by its end planes; rotate and
+  mirror turn `leanToward`. Plan: its level cut at its base and a lean arrow (plan items; drawings cut the body as it is).
+- **Interface**: the Column tool's bar and Tool Properties, **Lean** and **Towards**; Properties shows **Lean**, **Lean towards**, **Base cut**,
+  **Top cut** (the class's fields); Convert to… → Columns on sections, elevations and reference planes (each piece steeper than 45° a column
+  on its lower end, as tall as its rise; **Plumb pieces within**, 1°).
+- **Refused** (plumb, with a Problem): a capital or drop panel, finish layers, steel ends (S8).
+- Not done in S3: the tool's second click or shift-click for the top point (the command takes `topX`/`topY`); a tilted ghost while placing;
+  rebar along the axis (S4); the analysis checked on a portal frame (S5); import (S6).
+- Tests: `LeaningColumnTests` (11).

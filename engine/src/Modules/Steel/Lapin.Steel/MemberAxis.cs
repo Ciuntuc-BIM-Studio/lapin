@@ -144,7 +144,7 @@ public static class MemberAxes
                 if (span.Curve.IsArc || span.Empty) return null;
                 var top = Beams.Top(m, e);
                 var section = Beams.Spec(m, e).Section;
-                // A sloped beam (decision 3778): its top line in space, the section square to it; no taper on it yet.
+                // A sloped beam (decision 3778): its top line in space, the section square to it, its steel ends and holes read on it (S2); no taper on it yet.
                 if (Beams.SlopeOf(m, e) is { } slope)
                     return new MemberAxis(span.Start.At(slope.TopAt(span.Start)), span.End.At(slope.TopAt(span.End)), section, 0, "top", e.Bool("flipped"));
                 return new MemberAxis(span.Start.At(top), span.End.At(top), section, 0, "top", e.Bool("flipped")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
@@ -154,6 +154,8 @@ public static class MemberAxes
                 var (section, _, height) = Columns.Spec(m, e);
                 if (!(height > 0) || Args.TryPoint(e.Attrs["at"]) is not { } at) return null;
                 var z = Level(m, e) + e.Num("baseOffset");
+                // A leaning column (slanted members S3): its tilted axis, from its base point (no taper on it yet).
+                if (ColumnLean.Of(m, e) is { } tilt) return new MemberAxis(tilt.AxisAt(z), tilt.AxisAt(z + height), section, e.Num("rotation"));
                 return new MemberAxis(at.At(z), at.At(z + height), section, e.Num("rotation")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
             }
         }

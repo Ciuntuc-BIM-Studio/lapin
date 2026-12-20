@@ -45,6 +45,15 @@ public sealed partial class EngineDispatcher
     [MethodImpl(MethodImplOptions.NoInlining)]
     static IRenderLinkWriter NewRenderWriter(Session session) => new Lapin.Mesh.RenderLinkWriter(session);
 
+    /// <summary>Blender LiveSync (forum topic 319): writes instanced lapin-live.glb + manifest.json atomically into a target sync folder.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    (object? Result, Diff? Diff) BlenderSyncExport(JsonObject p)
+    {
+        var folder = (string?)p["folder"] ?? throw new CommandException("project.blenderSync needs a 'folder' path.");
+        var options = Lapin.Mesh.MeshExportOptions.From(p, session.Catalog);
+        return (Lapin.Mesh.BlenderSync.Write(session, folder, options), null);
+    }
+
     /// <summary>The 3D formats (docs/plan-render-bridge.md R4): Lapin's own in their order, then those the product's modules registered.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     (object? Result, Diff? Diff) MeshFormats() => (Lapin.Mesh.MeshFormats.ToJson(session.Catalog), null);

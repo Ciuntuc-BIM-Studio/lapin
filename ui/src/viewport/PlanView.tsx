@@ -100,7 +100,8 @@ import { takeCompound } from './cad/snapCompound';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
-import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, lockedView, noteLockSource, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, lockedView, noteLockSource, subscribeLockSource, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { ViewZoom } from './ViewZoom';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
@@ -275,6 +276,16 @@ export function PlanView() {
   // opened from one zoomed in, 318 %) is never remembered as this one's (decision 399).
   const viewKey = useRef<string | null>(recall<View>(key) ? key : null);
   useEffect(() => { if (viewKey.current === key) { remember(key, view); noteLockSource(key, view, usePrefs.getState().lockPlanOptOut); } }, [key, view]);
+  // Live sync in Split View (forum topic 561): when Lock view between plans is on and another plan pans/zooms, follow it.
+  useEffect(() => subscribeLockSource((src) => {
+    const prefs = usePrefs.getState();
+    if (!prefs.lockPlanViews || prefs.lockPlanOptOut.includes(key) || src.key === key) return;
+    setView((cur) => (
+      Math.abs(cur.cx - src.view.cx) < 1e-6 &&
+      Math.abs(cur.cy - src.view.cy) < 1e-6 &&
+      Math.abs(cur.scale - src.view.scale) < 1e-6
+    ) ? cur : { ...src.view });
+  }), [key]);
   /** A zoom the user can come back from (ZP). */
   const go = useLeanCallback((v: View) => { setView((old) => { pushHistory(key, old); return v; }); }, [key]);
 
@@ -475,6 +486,27 @@ export function PlanView() {
     previous: () => { const p = popHistory<View>(key); if (!p) return false; setView(p); return true; },
   };
   useZoomHost(active, host);
+  // A navigation provider's device (useViewNavigator.ts, SDK 1.6) pans and zooms the plan as the screen shows it (turned to
+  // true north or its orientation), not as steps of the zoom history.
+  useFlatNavigator(active, svgRef, {
+    get: () => {
+      if (!(size.w > 0 && size.h > 0)) return null;
+      const c = turn({ x: view.cx, y: view.cy }, rot);
+      return { cx: c.x, cy: c.y, scale: view.scale, w: size.w, h: size.h };
+    },
+    set: (v) => {
+      const scale = clampScale(v.scale);
+      const c = turn({ x: v.cx, y: v.cy }, -rot);
+      setView((old) => ({ ...old, cx: c.x, cy: c.y, scale }));
+      return { cx: v.cx, cy: v.cy, scale };
+    },
+    bounds: () => {
+      const b = extent();
+      if (!b) return null;
+      const q = corners(b).map((p) => turn(p, rot));
+      return [Math.min(...q.map((p) => p.x)), Math.min(...q.map((p) => p.y)), Math.max(...q.map((p) => p.x)), Math.max(...q.map((p) => p.y))];
+    },
+  });
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
   const wheelMode = useRef(wheelGesture());

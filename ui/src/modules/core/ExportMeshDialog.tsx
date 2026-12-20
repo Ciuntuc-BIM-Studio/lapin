@@ -39,6 +39,8 @@ import { ORIGINS, usePhaseList } from './format';
 import { honours, useMeshFormats } from './meshFormats';
 
 const callEngine = (method: string) => engine.call<unknown>(method);
+/** The formats whose nodes can share one mesh (the engine's MeshInstancing). */
+const INSTANCING = new Set(['glb', 'gltf', 'usda', 'usdz', 'dae']);
 
 export function ExportMeshDialog() {
   const path = useSession((s) => s.doc?.path ?? null);
@@ -68,6 +70,9 @@ export function ExportMeshDialog() {
   const [edges, setEdges] = useState(false);
   const [origin, setOrigin] = useState('base');
   const [voids, setVoids] = useState(false);
+  // Elements of the same shape as one mesh, a node each (docs/plan-instancing.md): only where the format has nodes that share a mesh.
+  const sharesShapes = INSTANCING.has(format);
+  const [instances, setInstances] = useState(false);
   // The point clouds linked go out only when ticked, and only in GLB and glTF (decision 396).
   const hasClouds = useSession((s) => nodesOfType(s.nodes, 'LapinLink').some(isCloudLink));
   const [clouds, setClouds] = useState(false);
@@ -77,7 +82,7 @@ export function ExportMeshDialog() {
     setBusy(true);
     const view = what === 'view' ? { viewId: view3dId ?? '3d', hidden, ...(cuts && planes.length ? { planes } : {}) }
       : what === 'box' && box ? { planes: boxPlanes(box) } : {};
-    await exportFile('project.exportMesh', { format, edges: edges && hasEdges, origin, ...view, ...(phase ? { phase } : {}), ...(voids ? { voids: true } : {}), ...(clouds && hasClouds && takesClouds ? { pointClouds: true } : {}) }, `${projectTitle(path)}.${ext}`, ext);
+    await exportFile('project.exportMesh', { format, edges: edges && hasEdges, origin, ...view, ...(phase ? { phase } : {}), ...(voids ? { voids: true } : {}), ...(instances && sharesShapes ? { instances: true } : {}), ...(clouds && hasClouds && takesClouds ? { pointClouds: true } : {}) }, `${projectTitle(path)}.${ext}`, ext);
     setBusy(false);
     close();
   };
@@ -114,6 +119,8 @@ export function ExportMeshDialog() {
             <dd><input type="checkbox" data-testid="export-mesh-edges" checked={edges && hasEdges} disabled={!hasEdges} title={hasEdges ? undefined : 'This format does not carry edges'} onChange={(e) => setEdges(e.target.checked)} /></dd>
             <dt title="Each opening in a wall, floor or roof also as a solid of its own, in a group named Opening voids, for clash tools; the kinds and offset of Manage → Openings vs MEP">Opening voids</dt>
             <dd><input type="checkbox" data-testid="export-mesh-voids" checked={voids} onChange={(e) => setVoids(e.target.checked)} /></dd>
+            <dt title="Elements of the same shape as one mesh, each a node moved to its place: a smaller file, the same model">Repeated shapes</dt>
+            <dd><input type="checkbox" data-testid="export-mesh-instances" checked={instances && sharesShapes} disabled={!sharesShapes} title={sharesShapes ? undefined : 'GLB, glTF, USD and COLLADA only'} onChange={(e) => setInstances(e.target.checked)} /></dd>
             {hasClouds && <>
               <dt title="A sample of each point cloud shown (at most 5 million points in all), as points with their colours; GLB and glTF only">Point clouds</dt>
               <dd><label><input type="checkbox" data-testid="export-mesh-clouds" style={{ width: 'auto', marginRight: 6 }} checked={clouds} disabled={!takesClouds} onChange={(e) => setClouds(e.target.checked)} />{takesClouds ? 'a sample, as points' : builtIn ? 'GLB and glTF only' : 'not in this format'}</label></dd>

@@ -71,9 +71,22 @@ public sealed class ArchitectureAnalytical : IAnalyticalElements
             into.Shells.Add(new AnalyticalShell(s.Id, s.Name, s.Class, "slab", type?.Id ?? $"slab-{Math.Round(thickness * 1000)}", type?.Name ?? $"Floor {Math.Round(thickness * 1000)} mm",
                 thickness, material, Spatial.StoreyOf(m, s.Id)?.Id, true,
                 Outline: contour, Z: Slabs.Top(m, s) + (from + to) / 2)
-            { Holes = Slabs.Holes(m, s.Id).Select(h => h.Contour).ToList() });
+            { Holes = Slabs.Holes(m, s.Id).Select(h => h.Contour).ToList(), Ribs = BeamBlockRibs(s, type, contour) });
         }
         foreach (var roof in m.OfClass(IfcClass.Roof)) RoofOf(m, roof, into);
+    }
+
+    /// <summary>
+    /// The ribs of a beam-and-block floor as the analysis reads them (a one-way ribbed slab's checks, issue #120): a rib every joist
+    /// spacing, as wide as the joists' feet, under the topping, the joists' way in degrees from +x (0 to 180) with the blocks that
+    /// stay in the slab between them. Null for a slab of any other type.
+    /// </summary>
+    static AnalyticalRibs? BeamBlockRibs(Entity slab, Entity? type, IReadOnlyList<Vec2> contour)
+    {
+        if (BeamBlockSpec.Of(type) is not { } spec) return null;
+        var along = BeamBlock.Direction(spec, contour, slab.NumOrNull(BeamBlock.SpanKey));
+        var degrees = Math.Atan2(along.Y, along.X) * 180 / Math.PI;
+        return new AnalyticalRibs(spec.Spacing, spec.RibWidth, spec.Topping, ((degrees % 180) + 180) % 180, true);
     }
 
     /// <summary>A roof as the analytical model reads it: its deck (flat, or a sloping plane each), or its timber framing's members.</summary>

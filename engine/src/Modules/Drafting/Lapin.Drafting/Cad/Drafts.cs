@@ -13,7 +13,7 @@ namespace Lapin.Drafting.Cad;
 /// group it is in (<see cref="Group"/>), which shows and locks its layers together (<see cref="Shows"/>, <see cref="Held"/>).
 /// One list, the project's <c>draftLayers</c> (<see cref="DraftLayers"/>, decision 714), whichever way it was made.
 /// </summary>
-public sealed record CadLayer(string Name, string Color = "#18181b", double Weight = 0.25, string LineType = "continuous", bool Visible = true, bool Locked = false, string? Group = null)
+public sealed record CadLayer(string Name, string Color = "#18181b", double Weight = 0.25, string LineType = "continuous", bool Visible = true, bool Locked = false, string? Group = null, bool Greyed = false)
 {
     /// <summary>Its group hidden (read from the standards; never written with the layer).</summary>
     public bool GroupHidden { get; init; }
@@ -36,6 +36,7 @@ public sealed record CadLayer(string Name, string Color = "#18181b", double Weig
     {
         var o = new JsonObject { ["name"] = Name, ["color"] = Color, ["weight"] = Weight, ["lineType"] = LineType, ["visible"] = Visible, ["locked"] = Locked };
         if (Group != null) o["group"] = Group;
+        if (Greyed) o["greyed"] = true;
         return o;
     }
 
@@ -46,7 +47,7 @@ public sealed record CadLayer(string Name, string Color = "#18181b", double Weig
         // Lapin's line types, or one of the project's own by its name (an unknown one draws continuous).
         var lt = (string?)o["lineType"] is { Length: > 0 and <= 64 } l ? l : "continuous";
         var group = o["group"] is JsonValue gv && gv.TryGetValue<string>(out var g) && g.Length > 0 ? g : null;
-        return new CadLayer(name, (string?)o["color"] ?? "#18181b", Math.Clamp(Json.Number(o["weight"]) ?? 0.25, 0.05, 2), lt, B(o["visible"], true), B(o["locked"], false), group);
+        return new CadLayer(name, (string?)o["color"] ?? "#18181b", Math.Clamp(Json.Number(o["weight"]) ?? 0.25, 0.05, 2), lt, B(o["visible"], true), B(o["locked"], false), group, B(o["greyed"], false));
     }
 }
 
@@ -362,10 +363,12 @@ public static class Drafts
     /// <paramref name="mk"/>: its background and solid fills, its batts or its pattern's strokes, and what DXF writes it as (a HATCH on
     /// <paramref name="boundary"/>). Its pattern; null when the library has none of that name (drawn solid).
     /// </summary>
-    static HatchPattern? Lay(ViewContext c, ViewMark mk, JsonObject h, IReadOnlyList<IReadOnlyList<Vec2>> loops, List<PenPath> boundary, string layer, string color, IReadOnlyList<HatchPattern> patterns)
+    static HatchPattern? Lay(ViewContext c, ViewMark mk, JsonObject h, IReadOnlyList<IReadOnlyList<Vec2>> loops, List<PenPath> boundary, string layer, string color, IReadOnlyList<HatchPattern> patterns, bool greyed = false)
     {
         var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
         var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
+        // On a Greyed layer the fill's own colour goes grey too (its stored colour kept).
+        if (greyed && bg != null) bg = color;
         if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, FillInk(h, bg))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
         // A solid fill in its own colour when it has one (decision 1124: a fill chosen before drawing), else the outline's.
         if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, FillInk(h, bg ?? color))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
@@ -442,6 +445,8 @@ public static class Drafts
             if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
             var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color;
             var toned = false;
+            // A Greyed layer (LAYERVIS, in-app report #326): its shapes in the view's halftone, their fills and measurements too.
+            if (layer.Greyed) { color = vg.HalftoneColor; toned = true; }
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)
             {
@@ -456,7 +461,7 @@ public static class Drafts
             {
                 var loops = HatchLoops(c.Model, e);
                 if (loops.Count == 0) continue;
-                var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns);
+                var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns, layer.Greyed);
                 var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
                 foreach (var l in loops) mk.Shapes.Add(new Polyline(l, true).ToJson().Also(j => j["hatch"] = true));
                 // A hatch is taken by its outline and by a click inside it: a solid one has no lines to click (report #122, decision 429).
@@ -483,7 +488,7 @@ public static class Drafts
             }
             else if (!construction && e.Attrs[InfillKey] is JsonObject infill && InfillLoops(shape) is { } inside)
             {
-                var pattern = Lay(c, mk, infill, inside, InfillBoundary(shape), layer.Name, color, patterns);
+                var pattern = Lay(c, mk, infill, inside, InfillBoundary(shape), layer.Name, color, patterns, layer.Greyed);
                 var bg = HexColor.IsColour((string?)infill["background"]) ? ((string)infill["background"]!).Trim() : null;
                 mk.Hit = (inside, pattern == null || pattern.Solid || bg != null);
             }

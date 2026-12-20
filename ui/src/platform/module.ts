@@ -82,7 +82,9 @@ export type Gesture =
    */
   | { kind: 'face'; /** IFC classes it can be used on; '*': any element. */ types: string[]; query?: string;
     /** In 3D, completes with the click's ray (`ToolInput.ray`) even where no element is hit: a tool that finds what it picks itself (a part's driving body, drawn as a ghost: decision 3182). */
-    ray?: boolean };
+    ray?: boolean;
+    /** What the HUD says the tool asks for, after its label (Align in 3D: the reference face, then the face to move). */
+    hint?: string };
 
 /** Where a face pick landed: the point (model x, y, z; in plan x, y only) and, in 3D, the normal of the triangle hit. */
 export interface FaceHit { point: number[]; normal?: number[] }
@@ -101,6 +103,8 @@ export interface ToolInput {
   heights?: number[];
   /** Screen rotation of the active 2D view (degrees, counter-clockwise): text tools align to the screen X-axis (forum #110). */
   rotation?: number;
+  /** In a section or an elevation, the view's frame: (x, y) is origin + right·x + up·y in the model (metres); clip is its visible interval along dir from origin (from the cut to a finite far limit, or to null when open; absent: no clip). */
+  frame?: { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: { from: number; to: number | null }; x0?: number; x1?: number };
   /** True when a centre-start-end arc gesture completed as a full circle (e.g. double-click on start point: forum topic 293). */
   fullCircle?: boolean;
 }
@@ -651,7 +655,12 @@ export interface DrawingOverlayProps {
   /** Pixels per metre. */
   scale: number;
   view: { id: string | null };
-  drawing: { kind?: string; frame?: { origin: number[]; right: number[]; up: number[]; dir: number[] }; developed: boolean; marks?: MarkDto[] } | null;
+  drawing: {
+    kind?: string; frame?: { origin: number[]; right: number[]; up: number[]; dir: number[] }; depth?: number;
+    clip?: { from: number; to: number | null };
+    frames?: { origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number; clip?: { from: number; to: number | null } | null }[];
+    developed: boolean; marks?: MarkDto[];
+  } | null;
 }
 
 export interface LapinModule {
@@ -725,6 +734,8 @@ export interface LapinModule {
   expandSelection?: (id: string, node: NodeDto | undefined) => readonly string[] | null;
   /** Shown over the active pane's model view (not over a module's own view): a card the selection is dragged from. */
   overlays?: ComponentType[];
+  /** Groups of the project browser's Project tab the module adds (the ideation boards), after the documents, in the Other segment. */
+  browserSections?: ComponentType[];
   /**
    * Drawn over every 3D view's canvas, projected by the camera it is given (the structural analysis' diagrams), or put in its
    * scene (the shells' contours: objects that take no ray, the view asked to draw again after). Nothing in it takes the pointer.

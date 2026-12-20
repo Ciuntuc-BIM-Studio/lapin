@@ -9,6 +9,7 @@
 
 import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
+import { browserSections } from '../platform/modules';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Box, Camera, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
@@ -530,6 +531,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           ))}
         </div>
       )}
+      {/* The modules' own groups (the ideation boards), with the documents in Other. */}
+      {tab === 'project' && !levelsOnly && inSeg('documents') && browserSections().map((Section, i) => <Section key={i} />)}
       {tab === 'project' && !levelsOnly && inSeg('publish') && (
         <div className="tree-group browser-publish" data-testid="browser-publish">
           <div className="tree-label"><Printer size={13} />Publish</div>

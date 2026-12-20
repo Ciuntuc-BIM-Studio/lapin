@@ -55,6 +55,12 @@ export interface RenderPart {
    * the 3D view draws it from the mesh's geometry placed, one geometry for every copy.
    */
   of?: PartRef | null;
+  /**
+   * Its texture coordinates in metres (u v a vertex), when its mapping is not the box: a material's flat, cylinder or sphere
+   * projection, an element's or a wall layer's own origin or rotation (GitHub #265, #266, decision 3935). Worked out by the
+   * engine as the mesh exports work them out; a texture's size divides them (textures.ts boxUvSized). None: the box, laid here.
+   */
+  uv?: Float32Array | null;
 }
 
 /** A part drawn as a part of a shared mesh (`SharedMesh`) placed by 12 numbers, as `RenderInstance.matrix`'s (decision 3472). */
@@ -91,13 +97,22 @@ export interface RenderItem {
   ghostReference?: boolean | null;
   /** Drawn as an instance of a shared mesh (docs/plan-instancing.md): its parts are the mesh's, placed by the matrix. */
   instance?: RenderInstance | null;
+  /** The edges the seams took away, with the neighbours that took them (GitHub #263): drawn again while those are hidden (joints3d.ts). */
+  joints?: RenderJoint[] | null;
 }
+
+/**
+ * Edges of a part (its index in the item's parts, a copy's in its mesh's) that the seams took away: its surface goes on there into
+ * the neighbours `by` (element ids). Six numbers a segment, in world coordinates. The 3D view draws them while every one of `by` is hidden.
+ */
+export interface RenderJoint { part: number; by: string[]; edges: Float32Array }
 
 /**
  * A shared mesh's placement: 12 numbers, the images of X, Y and Z and of the origin (p ↦ O + X·x + Y·y + Z·z). `element`: drawn
  * as an element of its own (picked, lit, carried, given looks as any other; its objects the mesh's, shared by every copy), the
  * merged drawing instancing the copies (decision 2407: furniture of one type); otherwise the instance layer draws it
- * (instancing.ts: an IFC file's shared shapes, a placed Studio part).
+ * (instancing.ts: an IFC file's shared shapes, a placed Studio part) once POOL_FROM references share its mesh, and the view draws
+ * fewer as copies too (engine/instances.ts `drawnAsCopy`, forum topic 391).
  */
 export interface RenderInstance {
   mesh: string; matrix: Float32Array; element?: boolean | null;

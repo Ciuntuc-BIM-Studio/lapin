@@ -9,6 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { engineEnv } from './engine-env.mjs';
 import { resolveProduct } from './product.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,6 +61,7 @@ process.on('SIGTERM', shutdown);
 const hostDll = join(engine, `src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`);
 console.log(`▸ ${product.name}: ${product.modules.join(' + ')} on ws://127.0.0.1:${PORT}/ws`);
 // The dev engine keeps its user data (recovery journals) in the repository, apart from an installed Lapin's.
-run('engine', 'dotnet', [hostDll, '--product', manifest, '--modules-dir', join(engine, 'artifacts/modules'), '--user-dir', join(root, '.artifacts/user'), '--port', String(PORT), '--parent-pid', String(process.pid)]);
+// Its garbage collector as the desktop app sets it (engine-env.mjs).
+run('engine', 'dotnet', [hostDll, '--product', manifest, '--modules-dir', join(engine, 'artifacts/modules'), '--user-dir', join(root, '.artifacts/user'), '--port', String(PORT), '--parent-pid', String(process.pid)], { env: engineEnv() });
 run('ui', 'pnpm', ['--filter', 'ui', 'dev'], { env: { VITE_ENGINE_URL: `ws://127.0.0.1:${PORT}/ws`, LAPIN_PRODUCT_FILE: manifest } });
 if (desktop) run('desktop', 'pnpm', ['tauri', 'dev'], { cwd: join(root, 'desktop'), env: { LAPIN_ENGINE_URL: `ws://127.0.0.1:${PORT}/ws` } });

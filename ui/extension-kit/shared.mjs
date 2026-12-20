@@ -7,7 +7,7 @@
 /** The imports the app shares, by the name a plug-in imports. */
 export const SHARED = ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'zustand', 'lucide-react', 'three', '@lapin/sdk'];
 
-/** What `@lapin/sdk` v1 exports (1.1 added the second group, 1.2 the third, 1.3 the fourth, 1.4 the fifth) (ui/src/platform/sdk.ts, `sdk`; kept equal by sdk.test.ts). */
+/** What `@lapin/sdk` v1 exports (1.1 added the second group, 1.2 the third, 1.3 the fourth, 1.4 the fifth, and so on by the comments) (ui/src/platform/sdk.ts, `sdk`; kept equal by sdk.test.ts). */
 export const SDK_EXPORTS = [
   'version', 'versionParts',
   'execute', 'query', 'useSession',
@@ -31,6 +31,10 @@ export const SDK_EXPORTS = [
   // 1.5
   'addPlantProvider', 'plantProfile', 'setPlantProfile',
   'plantWorker', 'clearPlantCache', 'plantProviderStats', 'addPlantCatalogue',
+  // 1.6 (navigation hooks)
+  'addNavigationProvider', 'claimNavigation', 'navigationActions', 'runNavigationAction',
+  // 1.6 (sculptural parts AI hooks)
+  'addDepthProvider', 'depthProviders', 'addImageTo3DProvider', 'imageTo3DProviders',
 ];
 
 const PREFIX = '\0lapin-shared:';

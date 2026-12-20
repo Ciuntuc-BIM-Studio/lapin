@@ -31,6 +31,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { engineEnv } from './engine-env.mjs';
 import { resolveProduct } from './product.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,13 +65,14 @@ if (!existsSync(project) || args.includes('--again')) {
   if (g.status !== 0 || !existsSync(project)) { console.error('✗ the stress tower could not be built'); process.exit(1); }
 }
 
-// 3. The engine alone: the project opened without a window, its time and what it holds (session.memory).
+// 3. The engine alone: the project opened without a window, its time and what it holds (session.memory); its garbage collector
+//    as the desktop app sets it (engine-env.mjs), as in perf-3d-view.mjs's engine.
 const manifest = join(dir, 'product.json');
 writeFileSync(manifest, JSON.stringify(resolveProduct(root, 'lapin'), null, 2));
 const job = join(dir, 'open-job.json');
 writeFileSync(job, JSON.stringify({ open: project, steps: [{ method: 'session.memory' }] }));
 const answer = join(dir, 'open-answer.json');
-const h = spawnSync('dotnet', [join(root, 'engine/src/Host/Lapin.Host/bin/Release/net10.0/Lapin.Host.dll'), '--product', manifest, '--modules-dir', join(root, 'engine/artifacts/modules'), '--run', job, '--out', answer], { stdio: ['ignore', 'ignore', 'inherit'] });
+const h = spawnSync('dotnet', [join(root, 'engine/src/Host/Lapin.Host/bin/Release/net10.0/Lapin.Host.dll'), '--product', manifest, '--modules-dir', join(root, 'engine/artifacts/modules'), '--run', job, '--out', answer], { stdio: ['ignore', 'ignore', 'inherit'], env: engineEnv() });
 const opened = h.status === 0 && existsSync(answer) ? JSON.parse(readFileSync(answer, 'utf8')) : null;
 const memory = opened?.steps?.[0]?.result ?? null;
 

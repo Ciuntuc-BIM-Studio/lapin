@@ -472,6 +472,42 @@
    ]
   },
   {
+   "command": "SAVEPART",
+   "label": "Save as part",
+   "autocad": [
+    "SAVEPART"
+   ],
+   "rhino": [
+    "Block"
+   ],
+   "where": "the 3D view and plans: Studio solids, closed drafts and elements made one placed part",
+   "prompts": [
+    "Select the solids, closed drafts or elements first",
+    "Specify the part's origin <lowest corner>: click a point, or Enter for the lowest corner",
+    "The dialog asks the name, the IFC class and whether to keep the originals"
+   ],
+   "engine": [
+    "studio.partFromSelection"
+   ]
+  },
+  {
+   "command": "EXPLODEPART",
+   "label": "Explode part",
+   "autocad": [
+    "EXPLODEPART"
+   ],
+   "rhino": [
+    "ExplodeBlock"
+   ],
+   "where": "the 3D view and plans: a placed part back into plain Studio solids and elements (EXPLODE does the same when only placed parts are selected)",
+   "prompts": [
+    "Select the placed parts to explode first"
+   ],
+   "engine": [
+    "studio.explodePart"
+   ]
+  },
+  {
    "command": "EXTRUDE",
    "label": "Extrude",
    "autocad": [
@@ -482,9 +518,9 @@
    "rhino": [
     "ExtrudeCrv"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the closed profile",
+    "Pick the closed profile [New/Join/Cut/Intersect in the Parts editor]",
     "Specify the height"
    ],
    "engine": [
@@ -501,10 +537,10 @@
    "rhino": [
     "Revolve"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the closed profile",
-    "Pick the axis line",
+    "Pick the closed profile [New/Join/Cut/Intersect in the Parts editor]",
+    "Pick the axis line [U/V in the Parts editor]",
     "Specify the angle"
    ],
    "engine": [
@@ -522,10 +558,11 @@
     "Sweep1",
     "Sweep2"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, along edges of another element, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the profile",
-    "Pick the path"
+    "Pick the path [Edges: of another element, in 3D]",
+    "Click the edges, then Enter",
+    "Pick the profile [Copy: a 3D path of its own]"
    ],
    "engine": [
     "studio.sweep"
@@ -541,10 +578,11 @@
    "rhino": [
     "Loft"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
     "Select the profiles in order",
-    "Enter, or Smooth"
+    "Enter, or Smooth",
+    "In the Parts editor: the first profile, then the part's other sketches in order"
    ],
    "engine": [
     "studio.loft"
@@ -578,7 +616,7 @@
    "rhino": [
     "BooleanUnion"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to join (3D)"
    ],
@@ -596,7 +634,7 @@
    "rhino": [
     "BooleanDifference"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to cut (3D)"
    ],
@@ -614,12 +652,78 @@
    "rhino": [
     "BooleanIntersection"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to intersect (3D)"
    ],
    "engine": [
     "studio.boolean"
+   ]
+  },
+  {
+   "command": "CDIM",
+   "label": "Constraint dimension",
+   "autocad": [
+    "CDIM",
+    "SKDIM"
+   ],
+   "rhino": [],
+   "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards",
+   "prompts": [
+    "Pick a point, an edge or a curve",
+    "Type a value, =formula, or Enter to keep it [Driven/X/Y/D/R]"
+   ],
+   "engine": [
+    "studio.addConstraint"
+   ]
+  },
+  {
+   "command": "DRIVING",
+   "label": "Make driving",
+   "autocad": [
+    "DRIVING"
+   ],
+   "rhino": [],
+   "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards (a Draft dimension on drafted points)",
+   "prompts": [
+    "Pick a dimension on drafted points",
+    "Value, or Enter to keep what it measures"
+   ],
+   "engine": [
+    "studio.makeDriving"
+   ]
+  },
+  {
+   "command": "DRIVEN",
+   "label": "Make driven",
+   "autocad": [
+    "DRIVEN"
+   ],
+   "rhino": [],
+   "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards",
+   "prompts": [
+    "Select a sketch dimension, then Make driven"
+   ],
+   "engine": [
+    "studio.makeDriven"
+   ]
+  },
+  {
+   "command": "EQ",
+   "label": "EQ",
+   "autocad": [
+    "EQ"
+   ],
+   "rhino": [],
+   "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards; a dimension string on elements spaces them once",
+   "prompts": [
+    "A dimension string selected: spaced equally, on or off",
+    "Else: pick two lines or two circles (Equal)"
+   ],
+   "engine": [
+    "studio.dimensionEq",
+    "drafting.setDimensionEq",
+    "studio.addConstraint"
    ]
   }
  ]

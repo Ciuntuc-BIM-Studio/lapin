@@ -437,9 +437,37 @@ const TOOLS = [
   },
   {
     name: 'lapin_execute',
-    description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
-    inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' }, dryRun: { type: 'boolean', description: 'Only say what it would create, change or remove; nothing changes' } }, required: ['command'] },
-    run: ({ command, args, dryRun }) => runCommand(command, dryRun === true ? { ...(args ?? {}), dryRun: true } : args),
+    description: 'Run one engine command — or several in `steps` as one undo step (`edit.batch`) — e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres), or steps [{"command":"architecture.addWall","args":{...}}, ...] with optional label. Commands and their classes come from lapin_info. Returns what the command returns (or an array of results for steps).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        command: { type: 'string', description: 'Single command name (omit when using steps)' },
+        args: { type: 'object', description: 'Arguments for a single command' },
+        steps: {
+          type: 'array',
+          description: 'Multiple commands to run together as one undo step (edit.batch)',
+          items: {
+            type: 'object',
+            properties: {
+              command: { type: 'string' },
+              args: { type: 'object' },
+            },
+            required: ['command'],
+          },
+        },
+        label: { type: 'string', description: 'Optional undo step label when using steps' },
+        dryRun: { type: 'boolean', description: 'Only say what it would create, change or remove; nothing changes' },
+      },
+    },
+    run: ({ command, args, steps, label, dryRun }) => {
+      if (Array.isArray(steps) && steps.length > 0) {
+        const cleaned = steps.map((s) => ({ command: s.command, args: withoutEmpty(s.args) }));
+        const batchArgs = { steps: cleaned, ...(label ? { label } : {}), ...(dryRun === true ? { dryRun: true } : {}) };
+        return runCommand('edit.batch', batchArgs);
+      }
+      if (!command) throw new Error('lapin_execute needs either "command" or a non-empty "steps" array.');
+      return runCommand(command, dryRun === true ? { ...(args ?? {}), dryRun: true } : args);
+    },
   },
   {
     name: 'lapin_query',

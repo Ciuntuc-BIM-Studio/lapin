@@ -34,11 +34,10 @@ import { lassoTest, type RegionTest } from '../selectBox';
 import { clearMarquee, hasArea, idsInMarquee, rectPoly, setMarquee, useMarquee, type Marquee } from '../marquee';
 import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
-import { usePrefs } from '../../app/prefs';
 import type { Aimed } from './aim';
 import type { Outcome } from './commandPreview';
-import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
-import { viewHasConstraints } from './sketchStore';
+import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
+import { recordsConstraints } from './recordSwitch';
 import { TOOL_ALIASES, entryOfWord, helpLines, helpOverview } from './vocabulary';
 import type { ViewFrame } from '../viewFrame';
 
@@ -387,8 +386,8 @@ function draftsOf(viewId: string): Map<string, Shape> {
  * engine adds and solves them with the drawing; a batch the solver refuses is tried one by one there, so what holds stays.
  */
 function recordWhileDrawing(viewId: string, role: string, shapes: Shape[], hints?: DrawHints): ConstraintSpec[] {
-  if (!usePrefs.getState().constrainWhileDrawing) { prevDrawn = null; return []; }
-  if (!(viewHasConstraints(viewId) || role || sketchViews(useSession.getState().nodes.values()).has(viewId))) { prevDrawn = null; return []; }
+  // Record constraints (decision 3804): a sketch as before; plain Draft only with its own switch on (off by default).
+  if (!recordsConstraints(viewId, role)) { prevDrawn = null; return []; }
   const world = draftsOf(viewId);
   if (prevDrawn) world.set(prevDrawn.id, prevDrawn.shape);
   return shapes.flatMap((shape, i) => {
@@ -1116,15 +1115,24 @@ function offset(): Step {
  * first. Boundary (forum topic 235) is that: a boundary of any kind first, then lines and elements brought to its line.
  */
 function trimOrExtend(kind: 'trim' | 'extend'): Step {
+  let eraseUncrossed = kind === 'trim';
   const step = (): Step => ({
-    prompt: kind === 'trim' ? 'Pick the piece to cut away [Boundary] (Enter to finish)' : 'Pick the end to extend [Boundary] (Enter to finish)', want: 'pick',
-    keywords: { B: () => trimExtendElements(), BOUNDARY: () => trimExtendElements() },
-    pick: async (hit, at) => { await execute(`drafting.${kind}`, { id: hit.id, at: xy(at) }); return step(); },
+    prompt: kind === 'trim'
+      ? `Pick the piece to cut away [Boundary / Erase uncrossed: ${eraseUncrossed ? 'On' : 'Off'}] (Enter to finish)`
+      : 'Pick the end to extend [Boundary] (Enter to finish)',
+    want: 'pick',
+    keywords: kind === 'trim'
+      ? { B: () => trimExtendElements(), BOUNDARY: () => trimExtendElements(), E: () => { eraseUncrossed = !eraseUncrossed; return step(); }, ERASE: () => { eraseUncrossed = !eraseUncrossed; return step(); } }
+      : { B: () => trimExtendElements(), BOUNDARY: () => trimExtendElements() },
+    pick: async (hit, at) => {
+      await execute(`drafting.${kind}`, kind === 'trim' ? { id: hit.id, at: xy(at), deleteIfNoCrossing: eraseUncrossed } : { id: hit.id, at: xy(at) });
+      return step();
+    },
     // The piece cut away, or the end carried on, in halftone before the click (forum topic 421, decision 1792).
     outcome: (at) => {
       const u = pickedAt(at);
       if (!u) return null;
-      if ('hit' in u) return { command: `drafting.${kind}`, args: { id: u.hit.id, at: xy(at) } };
+      if ('hit' in u) return { command: `drafting.${kind}`, args: kind === 'trim' ? { id: u.hit.id, at: xy(at), deleteIfNoCrossing: eraseUncrossed } : { id: u.hit.id, at: xy(at) } };
       return nodeOf(u.element)?.type === 'IfcWall' ? { command: `architecture.${kind}Wall`, args: { id: u.element, at: xy(at) } } : null;
     },
     pickElement: async (id, at) => {

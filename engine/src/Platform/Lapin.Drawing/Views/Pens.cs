@@ -485,6 +485,11 @@ public static class Pens
         public bool NativeHatches { get; init; }
         /// <summary>Each element's insertion frame in the view's coordinates (decision 1515), for DXF blocks; kept on its pens' source when pens are kept apart by element.</summary>
         public Func<string, PenFrame?>? Frames { get; init; }
+        /// <summary>
+        /// The IFC class an element's pens are kept apart by and carry, when the user chose one for it or its type (an MEP box
+        /// written as an outlet: IfcReclass.ChosenClass, as the IFC export writes it); null, or none chosen: the class the view drew.
+        /// </summary>
+        public Func<string, string?>? ClassOf { get; init; }
     }
 
     /// <summary>How far pens are kept apart by what they draw (<see cref="Options.Sources"/>).</summary>
@@ -528,6 +533,7 @@ public static class Pens
         Pen Of(string key, string? element, string? cls, Func<Pen> make, string? component = null, string? material = null)
         {
             if (o.Sources == SourceLevel.None || cls == null) return Get(key, make);
+            if (element != null && o.ClassOf?.Invoke(element) is { } chosen) cls = chosen;
             var el = o.Sources == SourceLevel.Element ? element : null;
             var pen = Get($"{key}|src:{cls}|{el}|{component}|{material}", make);
             pen.Source ??= new PenSource(el, cls) { Frame = el != null ? o.Frames?.Invoke(el) : null, Component = component, Material = material };

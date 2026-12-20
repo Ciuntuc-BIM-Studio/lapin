@@ -25,7 +25,7 @@ export const ROOF_TEMPLATE_FIELDS = [
   'shedFlip',
   'upperPitch',
   'mansardInset',
-  // A half-hip's hips (decision 3911); a template saved before takes the roof's pitch and a third of the gable.
+  // A half-hip's hips (decision 4107); a template saved before takes the roof's pitch and a third of the gable.
   'hipPitch',
   'hipHeight',
   'covering',

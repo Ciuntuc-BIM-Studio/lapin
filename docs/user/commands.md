@@ -77,3 +77,11 @@ Properties shows it in one row, for a drafted shape, a solid, a plane and an ele
 Each is one undo step, and the shapes and solids keep their identity (their GlobalIds). Projects saved before this version keep their planes as they were: a face's plane made then stays free until you host it.
 
 ![Hosted or free: the sketch on the wall's face, Properties showing Hosted on with Let go and Host on…](shots/commands-hosted.webp)
+
+## 3D commands in every place
+
+**EXTRUDE**, **REVOLVE**, **SWEEP** and **LOFT** (and Rhino's **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) ask the same wherever you run them. Where you are decides what they make: in the model a Studio solid, in the Parts editor a body of the part, with **NEW**, **J** (Join), **CUT** and **INT** (Intersect) as keywords ([The Parts editor](studio-parts.md#the-parts-editor)). The Booleans do the same: Studio solids in the model, the part's bodies in the Parts editor. **SWEEP** also runs along edges of another element clicked in 3D, following it when it changes ([Making a solid](studio.md#making-a-solid)).
+
+## Save as part and back
+
+**SAVEPART** (Rhino's **Block**) makes the selection, made in place, one placed part; **EXPLODEPART** (**ExplodeBlock**) gives it back as plain solids and elements. **EXPLODE** with only placed parts selected does the same. Both are described in [Save as part and Explode part](studio-parts.md#save-as-part-and-explode-part).

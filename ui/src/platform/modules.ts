@@ -96,6 +96,8 @@ export const propertyLayoutOf = (ifcClass: string): PropertyLayoutDef | null => 
 export const propertySections = (ifcClass: string) => modules.flatMap((m) => m.propertySections ?? []).filter((s) => s.classes.includes(ifcClass) || s.classes.includes('*'));
 /** The modules' status bar items, in the modules' order. */
 export const statusItems = (): ComponentType[] => modules.flatMap((m) => m.statusItems ?? []);
+/** The project browser's groups the modules add. */
+export const browserSections = (): ComponentType[] => modules.flatMap((m) => m.browserSections ?? []);
 /** The tools the modules give the model assistant now (module.ts `assistant`): those with something to work on. */
 export const assistantToolSets = (): AssistantToolSet[] => modules.flatMap((m) => { const set = m.assistant?.(); return set ? [set] : []; });
 export const backgrounds = (): ComponentType[] => modules.map((m) => m.background).filter((b): b is ComponentType => Boolean(b));

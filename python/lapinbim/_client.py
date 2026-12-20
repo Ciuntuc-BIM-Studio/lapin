@@ -562,10 +562,13 @@ class Lapin:
         is another's render placed (a bar set's copies): the part ``of["part"]`` of the mesh ``of["mesh"]`` in ``meshes``,
         moved by ``of["matrix"]`` (12 numbers: the images of X, Y, Z and the origin).
         """
+        return self._snapshot("doc.snapshot")
+
+    def _snapshot(self, method: str) -> Obj:
         with self._call_lock:
             self._collecting = []
             try:
-                last = self.call("doc.snapshot")
+                last = self.call(method)
             finally:
                 parts, self._collecting = self._collecting, None
         start = max((i for i, d in enumerate(parts) if isinstance(d, dict) and d.get("reset")), default=None)
@@ -729,9 +732,20 @@ class Lapin:
         if self._elements_cache is None or self._dirty:
             # Cleared before asking: a diff while the snapshot is on its way marks it stale again.
             self._dirty = False
-            nodes = self.snapshot().get("nodes") or []
+            nodes = self._nodes()
             self._elements_cache = {n["id"]: Element(self, n) for n in nodes}
         return self._elements_cache
+
+    def _nodes(self) -> list:
+        """The model's entities without its render (``doc.nodes``: nothing is built); an engine from before it, a snapshot's."""
+        if not getattr(self, "_no_nodes", False):
+            try:
+                return self._snapshot("doc.nodes").get("nodes") or []
+            except LapinError as e:
+                if "doc.nodes" not in str(e) and "nknown" not in str(e):
+                    raise
+                self._no_nodes = True
+        return self.snapshot().get("nodes") or []
 
     def __getattr__(self, name: str) -> Namespace:
         if name.startswith("_"):

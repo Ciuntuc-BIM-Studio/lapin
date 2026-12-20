@@ -58,6 +58,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         r.Service<IDraftedGeometry>(new ShapeDraftedGeometry());
         r.Service<IDraftingImport>(new Cad.DraftingImport());
         Cad.DraftCommands.Register(r);
+        // A plan region from a drafted closed shape (docs/plan-plan-regions.md R2, decision 1661).
+        Cad.PlanRegionShapes.Register(r);
         // Texts edited in place on the drawing, their box dragged by its sides (forum topic 409).
         Texts.Register(r);
         Cad.DxfImport.Register(r);

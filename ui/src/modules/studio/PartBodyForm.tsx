@@ -97,7 +97,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
       </label>
       {form.mode === 'cutter' && <p className="muted small" data-field="body-cutter-note">A cutter is not part of the part's body: the other parts of its assembly (its group) lose its volume where it reaches them, as a door cuts its wall.</p>}
       {modeTakesBody(form.mode) && (
-        <label><span className="muted small">{form.mode === 'cut' ? 'Cut from' : 'Join to'}</span>
+        <label><span className="muted small">{form.mode === 'cut' ? 'Cut from' : form.mode === 'intersect' ? 'Intersect with' : 'Join to'}</span>
           <select value={form.of} data-field="body-of" aria-label={tr('Target body')} onChange={(e) => set({ of: e.target.value })}>
             <option value="">{tr('The body before')}</option>
             {names.map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
@@ -119,6 +119,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
           </label>
           <label><span className="muted small">Axis</span>
             <select value={form.axis} data-field="body-axis" aria-label={tr('Axis')} onChange={(e) => set({ axis: e.target.value })}>
+              {form.keptAxis && <option value="">As set in the part's definition</option>}
               {axisChoices(sketch).map((a) => <option key={a.value} value={a.value} {...(a.plain ? { 'data-no-i18n': true } : {})}>{a.label}</option>)}
             </select>
           </label>
@@ -163,7 +164,8 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
       {form.op === 'loft' && (
         <fieldset className="part-profiles" data-field="body-profiles">
           <legend className="muted small">Through, after the first sketch</legend>
-          {!others.length && <p className="muted small">Draw another sketch to loft through.</p>}
+          {!others.length && !form.keptProfiles && <p className="muted small">Draw another sketch to loft through.</p>}
+          {form.keptProfiles?.some((p) => typeof p !== 'string') && <p className="muted small" data-field="body-kept-profiles">Profiles drawn in the definition are kept as they are.</p>}
           {others.map((s) => (
             <label key={s.id} className="row part-check"><input type="checkbox" checked={form.profiles.includes(s.id)}
               onChange={(e) => set({ profiles: e.target.checked ? [...form.profiles, s.id] : form.profiles.filter((p) => p !== s.id) })} /><span data-no-i18n>{sketchName(s)}</span></label>

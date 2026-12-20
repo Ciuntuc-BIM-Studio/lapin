@@ -34,6 +34,14 @@
  * viewport/plantData.ts, cached in IndexedDB) with `plantWorker` (the worker's requests and answers), `clearPlantCache` and
  * `plantProviderStats`; and (S5) `addPlantCatalogue` (viewport/plantCatalogues.ts): an extension's species in the planting library's
  * picker, a species chosen copied into the project with the catalogue's tag.
+ *
+ * 1.6 (docs/plan-3d-mouse.md, option C as a hook) adds navigation providers (viewport/navProviders.ts): `addNavigationProvider`
+ * (a device Lapin does not read itself, through a library the extension brings, given the active pane's view: the 3D view's
+ * camera as plain numbers to read and set, the model's and the selection's boxes, a hit test, the pointer and the pivot; a
+ * plan's, section's, drafting view's or sheet's frame to pan and zoom), `claimNavigation` (while a
+ * provider has the device, Lapin's own 3D mouse reading leaves it the motion and the buttons), `navigationActions` and
+ * `runNavigationAction` (what the device's buttons can do: the 3D mouse's view actions and every command). Nothing in it knows
+ * a device's maker.
  */
 
 import { builtInModules } from './builtInModules';
@@ -57,7 +65,9 @@ import { addPlantProvider, plantProfile, plantProviderStats, setPlantProfile } f
 import { plantWorker } from '../viewport/plantWorker';
 import { clearPlantCache } from '../viewport/plantCache';
 import { addPlantCatalogue } from '../viewport/plantCatalogues';
+import { addDepthProvider, depthProviders, addImageTo3DProvider, imageTo3DProviders } from './sculpturalProviders';
 import { TypePreview } from '../modules/core/TypePreview';
+import { addNavigationProvider, claimNavigation, navigationActions, runNavigationAction } from '../viewport/navProviders';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
 export interface ModuleExports { id: string; api: number; exports: Readonly<Record<string, unknown>> }
@@ -164,6 +174,10 @@ export const sdk = {
   // 1.5
   addPlantProvider, plantProfile, setPlantProfile,
   plantWorker, clearPlantCache, plantProviderStats, addPlantCatalogue,
+  // 1.6 (navigation hooks)
+  addNavigationProvider, claimNavigation, navigationActions, runNavigationAction,
+  // 1.6 (sculptural parts AI hooks)
+  addDepthProvider, depthProviders, addImageTo3DProvider, imageTo3DProviders,
 };
 
 export type LapinSdk = typeof sdk;

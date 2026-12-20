@@ -24,6 +24,8 @@ import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
 // ALIGN (Modify → Align, Revit's; forum topics 109, 170, 171).
 import '../../viewport/cad/align';
+// ALIGN in the 3D view: two faces (forum topic 421, decision 4041).
+import { Align3DReference, align3dTool } from '../../viewport/cad/align3d';
 import '../../viewport/cad/arrange';
 // LAYERVIS (Draft → Layers, in-app idea #326).
 import '../../viewport/cad/layerVisibility';
@@ -86,6 +88,7 @@ import { THERMAL_CLASSES } from './thermal';
 import { cropGrips } from './ViewCrop';
 import { InsetSection, insetGrips, insetTool } from './insets';
 import { CalloutSection, calloutCircleTool, calloutGrips, calloutPolygonTool, calloutTool } from './callouts';
+import { PlanRegionSection, isPlanRegion, planRegionFromRoomTool, planRegionFromShapeTool, planRegionGrips, planRegionTool } from './planRegions';
 import { NEW_DRAFTING_VIEW_HINT, newDraftingView } from '../../shell/draftingViews';
 import { Storeys3DLooks } from './Storeys3D';
 import { setStoreys3d, showAllStoreys3d } from '../../viewport/storeys3dActions';
@@ -93,6 +96,7 @@ import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './Vie
 import { cutAtPlan, fitSectionBoxToSelection, toggleSectionBox } from '../../viewport/sectionBoxTools';
 import { frontDiscipline } from './disciplines';
 import { sectionByThreeClicks, sectionGrips, sectionPreview, sectionRefs, sectionTools } from './sections';
+import { ElevationDirectionSection, freeElevationTool, isDirectedElevation } from './freeElevation';
 import { elevationFarGrips, sectionFarGrips, sectionFarLine } from './ViewDepth';
 import { lazyPart } from '../../platform/lazyPart';
 // Lapin Extensions: the content packs this module's libraries take (docs/plan-extensions.md).
@@ -143,6 +147,7 @@ const SaveToServerDialog = lazyPart(() => import('./RemoteDialog').then((m) => m
 const OpenFromServerDialog = lazyPart(() => import('./RemoteDialog').then((m) => m.OpenFromServerDialog), { title: 'Open from server' });
 const CdeAdminDialog = lazyPart(() => import('./CdeAdmin').then((m) => m.CdeAdminDialog), { title: 'Administration' });
 const ExportMeshDialog = lazyPart(() => import('./ExportMeshDialog').then((m) => m.ExportMeshDialog), { title: 'Export 3D' });
+const SendToBlenderDialog = lazyPart(() => import('./SendToBlenderDialog').then((m) => m.SendToBlenderDialog), { title: 'Send to Blender' });
 const SendToRendererDialog = lazyPart(() => import('./SendToRendererDialog').then((m) => m.SendToRendererDialog), { title: 'Send to renderer' });
 // Lapin for the browser (decision 482): the project as one .html, a viewer and the package.
 const ExportHtmlDialog = lazyPart(() => import('./ExportHtmlDialog').then((m) => m.ExportHtmlDialog), { title: 'Lapin for the browser' });
@@ -352,7 +357,7 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [manageTempDimensionsAlias, manageDisplayPrecision, manageSunDefaults, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [align3dTool, manageTempDimensionsAlias, manageDisplayPrecision, manageSunDefaults, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
@@ -461,10 +466,14 @@ const core: LapinModule = {
           const discipline = frontDiscipline();
           await runSteps(['south', 'east', 'north', 'west'].map((direction) => ({ command: 'view.create', args: { kind: 'elevation', direction, discipline } })));
         })() },
+        // An elevation in any direction (in-app report #319): drawn in plan as a section is, its marker on the line drawn.
+        freeElevationTool,
         // Another view drawn in this one, live, at its own scale (decision 576): for details, as rebar's sections across.
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
         splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
+        // A part of a plan with a view range of its own (forum topics 414 and 253, decision 1661): drawn, from a drafted shape, from a room.
+        splitTool('view.planRegionTools', [planRegionTool, planRegionFromShapeTool, planRegionFromRoomTool]),
         // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision 3874).
         { id: 'view.drafting', label: 'Drafting view', icon: PencilRuler, tooltip: NEW_DRAFTING_VIEW_HINT, run: () => void newDraftingView(frontDiscipline()) },
       ] },
@@ -592,7 +601,7 @@ const core: LapinModule = {
   }],
   // An opening void's label is held by its opening (a roof window's by its roof) where a view draws the voids (decision 292).
   grips: {
-    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips,
+    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips, IfcAnnotation: planRegionGrips,
     // Where an element's hatch starts, dragged in a plan, an elevation or a section (stage 3 of the material graphics).
     ...Object.fromEntries([...HATCH_ORIGIN_TYPES].filter((c) => c !== 'IfcRoof').map((c) => [c, (n: NodeDto, v?: GripView) => hatchOriginGrips(n, v)])),
     IfcRoof: (n, v) => [...voidLabelGrips(n, v), ...hatchOriginGrips(n, v)],
@@ -602,12 +611,12 @@ const core: LapinModule = {
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,
-  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, levels: LevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, purgePlanes: PurgePlanesDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
+  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, levels: LevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, sendToBlender: SendToBlenderDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, purgePlanes: PurgePlanesDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
   // A level move under review (forum topic 404): where the reshaped elements would stand.
-  overlays3d: [ImpactReview3D],
+  overlays3d: [ImpactReview3D, Align3DReference],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
@@ -626,9 +635,12 @@ const core: LapinModule = {
     { id: 'titleBlock', label: 'Title block', classes: ['LapinSheet'], component: SheetSection, fieldKeys: butDiscipline('LapinSheet') },
     { id: 'scheduleDiscipline', label: 'Discipline', classes: ['LapinSchedule'], component: ScheduleDisciplineSection, fieldKeys: butDiscipline('LapinSchedule') },
     { id: 'storeyLevels', label: 'Levels', classes: ['IfcBuildingStorey'], component: StoreySection, replacesFields: () => true },
+    // An elevation's direction (in-app report #319): north, south, east, west or custom with its angle (view.setDirection, its marker turned with it).
+    { id: 'elevationView', label: 'Direction', classes: ['LapinView'], shows: isDirectedElevation, component: ElevationDirectionSection },
     { id: 'viewSettings', label: 'View settings', classes: ['LapinView'], component: ViewSettingsSection, fieldKeys: viewFields },
     { id: 'inset', label: 'Inset view', classes: ['LapinInset'], component: InsetSection, replacesFields: () => true },
     { id: 'callout', label: 'Detail callout', classes: ['LapinCallout'], component: CalloutSection, replacesFields: () => true },
+    { id: 'planRegion', label: 'Plan region', classes: ['IfcAnnotation'], shows: isPlanRegion, component: PlanRegionSection, replacesFields: () => true },
     // The symbol a section, an elevation, a grid axis, a level, a callout or a view is marked with (docs/plan-user-extensibility.md §3.3).
     { id: 'markerSymbol', label: 'Marker symbol', classes: ['LapinView', 'IfcGrid', 'IfcBuildingStorey', 'LapinInset', 'LapinCallout', 'IfcAnnotation'], shows: (n) => slotsFor(n).length > 0, component: MarkerSymbolSection },
   ],

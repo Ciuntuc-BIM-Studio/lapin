@@ -44,6 +44,7 @@ import { formatLength, formatLevel, lengthText, parseLength } from '../../engine
 import { JoinOptions, currentJoinTolerance, setJoinTolerance, useJoinTolerance } from './joinTolerance';
 import { withBendsAndCorners } from './polylineGrips';
 import { tp } from '../../viewport/cad/prompts';
+import { explodePlacedParts } from '../../viewport/cad/vocabulary';
 import { t } from '../../i18n';
 import { SCALE_IMAGE_TOOL, scaleTarget, trueDistance } from './scaleImage';
 import { ScaleImageSection, scaleImageShows } from './ScaleImageSection';
@@ -751,6 +752,8 @@ registerCommand({ names: ['JOIN', 'J'], label: 'Join', options: JoinOptions, sta
 
 /** EXPLODE: polylines and rectangles split into lines (an arc side into its arc), the way back from JOIN; circles, arcs, hatches and dimensions stay (report #121). */
 registerCommand({ names: ['EXPLODE', 'X'], label: 'Explode', start: () => withSelection(async (ids) => {
+  // Placed parts selected alone: EXPLODEPART's work (Studio), the drafts' explode is unchanged.
+  if (explodePlacedParts.run?.(ids)) return null;
   const r = await execute('drafting.explode', { ids }) as { exploded?: number; pieces?: number; kept?: number } | null;
   if (r) cadLog(`${r.exploded} shape${r.exploded === 1 ? '' : 's'} into ${r.pieces} lines and arcs${r.kept ? ` (${r.kept} left as they are)` : ''}.`);
   return null;
@@ -983,8 +986,8 @@ function draftGrips(node: NodeDto): Grip[] {
 
 /**
  * A point grip of a shape in a constrained sketch: dragging it asks the sketch's solver (`studio.dragSketch`, previewed live),
- * so what the constraints tie to the point follows, or the drag is refused with its reason. The constraints are read when the
- * drag drops, not when the grips are made.
+ * so what the constraints tie to the point follows, or the drag is refused with its reason; with Alt held it is Drag free (the
+ * constraints in its way dropped and named, decision 3804). The constraints are read when the drag drops, not when the grips are made.
  */
 function withSketch(g: Grip, id: string, view: string | undefined, s: Shape): Grip {
   const part = sketchPartOf(s, g.key);
@@ -992,7 +995,8 @@ function withSketch(g: Grip, id: string, view: string | undefined, s: Shape): Gr
   const plain = g.step;
   return {
     ...g, view, sketch: { viewId: view, shape: id, part },
-    step: (to) => (viewHasConstraints(view) ? { command: 'studio.dragSketch', args: { viewId: view, shape: id, part, to: [to.x, to.y] } } : plain(to)),
+    // Alt held: Drag free (decision 3804), the constraints in the way dropped and named.
+    step: (to, mods) => (viewHasConstraints(view) ? { command: 'studio.dragSketch', args: { viewId: view, shape: id, part, to: [to.x, to.y], ...(mods?.alt ? { free: true } : {}) } } : plain(to, mods)),
   };
 }
 

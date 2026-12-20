@@ -31,7 +31,7 @@ export function LayersDialog() {
         <div className="dialog-body">
         <LayerCombosPart />
         <table className="layer-table">
-          <thead><tr><th>Current</th><th>Name</th><th>Colour</th><th>Pen (mm)</th><th>Line</th><th>Shown</th><th>Locked</th><th /></tr></thead>
+          <thead><tr><th>Current</th><th>Name</th><th>Colour</th><th>Pen (mm)</th><th>Line</th><th>Shown</th><th>Locked</th><th>Greyed</th><th /></tr></thead>
           <tbody>
             {layers.map((l) => (
               <tr key={l.name}>
@@ -42,6 +42,7 @@ export function LayersDialog() {
                 <td><select value={l.lineType} onChange={(e) => set(l.name, { lineType: e.target.value })}>{withCurrent(lineTypeNames(own, TYPES), l.lineType).map((t) => <option key={t} value={t}>{t}</option>)}</select></td>
                 <td><input type="checkbox" checked={l.visible} onChange={(e) => set(l.name, { visible: e.target.checked })} /></td>
                 <td><input type="checkbox" checked={l.locked} onChange={(e) => set(l.name, { locked: e.target.checked })} /></td>
+                <td><input type="checkbox" data-field="layer-greyed" checked={l.greyed === true} title="Drawn in halftone (LAYERVIS Greyed)" onChange={(e) => set(l.name, { greyed: e.target.checked })} /></td>
                 <td>{l.name !== '0' && <button type="button" className="icon" title="Remove (its shapes go to layer 0)" onClick={() => void execute('drafting.removeLayer', { name: l.name })}><X size={13} /></button>}</td>
               </tr>
             ))}

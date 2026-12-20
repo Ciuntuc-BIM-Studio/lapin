@@ -162,6 +162,8 @@ public sealed partial class StudioModule
     /// </summary>
     internal static (List<Vec3>? Line, string? Problem) FollowedLine(IModelView m, IServices? services, Entity solid)
     {
+        // Edges of other elements (decision 3803): the ends it keeps, found again after each change of those elements.
+        if (solid.Attrs[PathRefKey] is JsonArray) return RefLine(solid);
         if (m.Get(solid.Str("guide") ?? "") is not { } g) return (null, "The path is missing: draw it again to rebuild.");
         if (IsPath3D(g)) return Path3DLine(g) is { Count: >= 2 } l ? (l, null) : (null, "The 3D path needs two points.");
         if (Drafts.ShapeOf(g) is not { } gs) return (null, "The path is missing: draw it again to rebuild.");

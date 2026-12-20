@@ -26,8 +26,39 @@ public sealed record StairPlacement(Vec2 At, Vec2 Dir, bool TurnLeft, double Z0)
 /// </summary>
 public static class StairBuilder
 {
-    public static StairSpec SpecOf(IModelView m, Entity stair) =>
-        (m.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } type ? StairSpec.From(type.Attrs["spec"]) : null) ?? StairSpec.Default();
+    public static StairSpec SpecOf(IModelView m, Entity stair)
+    {
+        var spec = (m.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } type ? StairSpec.From(type.Attrs["spec"]) : null) ?? StairSpec.Default();
+        // A stair's own rules over its type's (in-app report #281).
+        return OwnRules(spec.Rules, stair.Attrs["rules"]) is { } own ? spec with { Rules = own } : spec;
+    }
+
+    /// <summary>
+    /// A stair's own rules (in-app report #281, its <c>rules</c>): the fields it gives over its type's <paramref name="type"/>, the
+    /// others, the inner tread's among them, the type's. Null when it has none, or when they no longer read over the type's (the
+    /// type's rules changed since, a least value now above its most): the stair then keeps the type's, and can still be changed.
+    /// </summary>
+    public static StairRules? OwnRules(StairRules type, JsonNode? own)
+    {
+        if (own is not JsonObject o || o.Count == 0) return null;
+        try { return ReadOwnRules(type, o); }
+        catch (CommandException) { return null; }
+    }
+
+    /// <summary>
+    /// What the inspector shows of a stair's own rules: its type's rules (the placeholders), and whether the stair has an override
+    /// that was set aside because it no longer reads over them (see <see cref="OwnRules"/>).
+    /// </summary>
+    public static (StairRules Type, bool SetAside) RulesOf(IModelView m, Entity stair)
+    {
+        var type = (m.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } t ? StairSpec.From(t.Attrs["spec"]) : null) ?? StairSpec.Default();
+        var given = stair.Attrs["rules"] is JsonObject { Count: > 0 };
+        return (type.Rules, given && OwnRules(type.Rules, stair.Attrs["rules"]) is null);
+    }
+
+    /// <summary>A stair's own rules read over its type's, checked (<see cref="StairRuleSection.Read"/>); the inner tread's stay the type's.</summary>
+    public static StairRules ReadOwnRules(StairRules type, JsonObject own) =>
+        StairRuleSection.Read(type.Set, own, type) with { InnerTreadMin = type.InnerTreadMin, InnerTreadAt = type.InnerTreadAt };
 
     public static StairInputs InputsOf(Entity e)
     {

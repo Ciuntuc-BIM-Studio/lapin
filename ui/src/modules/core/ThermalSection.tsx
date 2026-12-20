@@ -9,6 +9,7 @@ import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { sameKind } from '../../shell/params';
+import { CondensationCheck } from './CondensationCheck';
 import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, type Thermal, type ThermalSettings } from './thermal';
 
 const INDICATIVE_TITLE = 'An indicative value of Lapin’s: check it.';
@@ -84,7 +85,7 @@ export function ThermalSection({ node }: { node: NodeDto }) {
               <td className="num" data-col="density">{fmtWhole(l.density ?? null)}</td>
               <td className="num" data-col="specificHeat">{fmtWhole(l.specificHeat ?? null)}</td>
               <td className="num" data-col="mu">{fmtMu(l.mu ?? [])}</td>
-              <td className="num" data-col="sd">{fmtSd(l.sd ?? [])}</td>
+              <td className="num" data-col="sd">{fmtSd(l.sd ?? [])}{l.sdDeclared && <span className="muted small" data-testid="thermal-sd-declared" title="declared sd">*</span>}</td>
             </tr>
           ))}
           <tr data-row="rse"><td>Outer surface</td><td /><td /><td className="num">{fmtR(t.rse)}</td><td colSpan={4} /></tr>
@@ -100,6 +101,7 @@ export function ThermalSection({ node }: { node: NodeDto }) {
       )}
       {t.indicative && <p className="muted small"><span>*</span> <span>Includes values that are Lapin’s indicative ones: check them.</span></p>}
       {t.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
+      <CondensationCheck node={node} />
       <button type="button" className="btn" data-field="thermal-settings" onClick={() => useUi.setState({ dialog: 'thermalSettings' })}>Surface resistances…</button>
     </section>
   );

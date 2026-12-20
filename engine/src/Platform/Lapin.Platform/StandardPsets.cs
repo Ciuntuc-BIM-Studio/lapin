@@ -29,8 +29,11 @@ public static class StandardPsets
             ("ThermalTransmittance", N), ("IsExternal", B))),
         new("Pset_SlabCommon", ["IfcSlab"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("Combustible", B), ("SurfaceSpreadOfFlame", T),
             ("ThermalTransmittance", N), ("IsExternal", B), ("LoadBearing", B), ("PitchAngle", G), ("Compartmentation", B))),
-        new("Pset_RoofCommon", ["IfcRoof"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("ThermalTransmittance", N), ("IsExternal", B),
-            ("ProjectedArea", A), ("TotalArea", A))),
+        // IFC 4's Pset_RoofCommon has no ProjectedArea or TotalArea (IFC 2x3's): a roof's areas are its Qto_RoofBaseQuantities
+        // (GrossArea, NetArea, ProjectedArea), which Lapin computes; a value a project held in them moves to Lapin_Parameters
+        // (PsetNotIfc4Upgrade). Checked against IFC4 ADD2 TC1 (psd/Pset_RoofCommon.xml, qto/Qto_RoofBaseQuantities.xml) on 18.12.2026;
+        // LoadBearing (IFC 4's, its DataType empty in the PSD-XML: IfcBoolean, as every other Pset_…Common) added on 19.12.2026.
+        new("Pset_RoofCommon", ["IfcRoof"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("ThermalTransmittance", N), ("IsExternal", B), ("LoadBearing", B))),
         new("Pset_ColumnCommon", ["IfcColumn"], P(("Reference", T), ("Status", T), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_BeamCommon", ["IfcBeam"], P(("Reference", T), ("Status", T), ("Span", L), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_MemberCommon", ["IfcMember"], P(("Reference", T), ("Status", T), ("Span", L), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
@@ -51,7 +54,8 @@ public static class StandardPsets
             ("HandicapAccessible", B), ("HasNonSkidSurface", B), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T), ("FireExit", B))),
         new("Pset_RampCommon", ["IfcRamp"], P(("Reference", T), ("Status", T), ("RequiredHeadroom", L), ("RequiredSlope", G), ("HandicapAccessible", B), ("HasNonSkidSurface", B),
             ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T), ("FireExit", B))),
-        new("Pset_ChimneyCommon", ["IfcChimney"], P(("Reference", T), ("Status", T), ("NumberOfDrafts", N), ("AcousticRating", T), ("FireRating", T), ("LoadBearing", B),
+        // IFC 4's Pset_ChimneyCommon has no AcousticRating (psd/Pset_ChimneyCommon.xml): a value a project held moves to Lapin_Parameters.
+        new("Pset_ChimneyCommon", ["IfcChimney"], P(("Reference", T), ("Status", T), ("NumberOfDrafts", N), ("FireRating", T), ("LoadBearing", B),
             ("IsExternal", B), ("ThermalTransmittance", N))),
         // Lifts (docs/plan-elevators.md): IFC 4's sets of an IfcTransportElement and of one whose PredefinedType is ELEVATOR.
         new("Pset_TransportElementCommon", ["IfcTransportElement"], P(("Reference", T), ("Status", T), ("CapacityPeople", N), ("CapacityWeight", N), ("FireExit", B))),
@@ -117,22 +121,13 @@ public static class StandardPsets
     ];
 
     /// <summary>
-    /// The IFC measure a material set's number is written as (IFC 4's types for these properties); a number not listed is an IfcReal.
+    /// The IFC measure a material set's number is written as (IFC 4's types for these properties, <see cref="StandardPsetTypes"/>);
+    /// a number not listed is an IfcReal.
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, string> MaterialMeasures = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["MolecularWeight"] = "IFCMOLECULARWEIGHTMEASURE", ["Porosity"] = "IFCNORMALISEDRATIOMEASURE", ["MassDensity"] = "IFCMASSDENSITYMEASURE",
-        ["SpecificHeatCapacity"] = "IFCSPECIFICHEATCAPACITYMEASURE", ["BoilingPoint"] = "IFCTHERMODYNAMICTEMPERATUREMEASURE", ["FreezingPoint"] = "IFCTHERMODYNAMICTEMPERATUREMEASURE",
-        ["ThermalConductivity"] = "IFCTHERMALCONDUCTIVITYMEASURE",
-        ["UpperVaporResistanceFactor"] = "IFCPOSITIVERATIOMEASURE", ["LowerVaporResistanceFactor"] = "IFCPOSITIVERATIOMEASURE",
-        ["IsothermalMoistureCapacity"] = "IFCISOTHERMALMOISTURECAPACITYMEASURE", ["VaporPermeability"] = "IFCVAPORPERMEABILITYMEASURE", ["MoistureDiffusivity"] = "IFCMOISTUREDIFFUSIVITYMEASURE",
-        ["DynamicViscosity"] = "IFCDYNAMICVISCOSITYMEASURE", ["YoungModulus"] = "IFCMODULUSOFELASTICITYMEASURE", ["ShearModulus"] = "IFCMODULUSOFELASTICITYMEASURE",
-        ["PoissonRatio"] = "IFCPOSITIVERATIOMEASURE", ["ThermalExpansionCoefficient"] = "IFCTHERMALEXPANSIONCOEFFICIENTMEASURE",
-        ["CompressiveStrength"] = "IFCPRESSUREMEASURE", ["ProtectivePoreRatio"] = "IFCNORMALISEDRATIOMEASURE",
-        ["YieldStress"] = "IFCPRESSUREMEASURE", ["UltimateStress"] = "IFCPRESSUREMEASURE", ["UltimateStrain"] = "IFCPOSITIVERATIOMEASURE",
-        ["HardeningModule"] = "IFCMODULUSOFELASTICITYMEASURE", ["ProportionalStress"] = "IFCPRESSUREMEASURE", ["PlasticStrain"] = "IFCPOSITIVERATIOMEASURE",
-        ["MoistureContent"] = "IFCPOSITIVERATIOMEASURE",
-    };
+    public static readonly IReadOnlyDictionary<string, string> MaterialMeasures = StandardPsetTypes.All
+        .Where(x => x.Type.Measure != null && All.FirstOrDefault(s => s.Name == x.Key.Set) is { } set && set.Classes.Contains(IfcClass.Material)
+            && set.Properties.GetValueOrDefault(x.Key.Property) == N)
+        .ToDictionary(x => x.Key.Property, x => x.Type.Measure!, StringComparer.Ordinal);
 
     /// <summary>Lapin's own sets, which only Lapin writes.</summary>
     public static readonly string[] Reserved = ["Lapin_Intent", "Lapin_Phase"];

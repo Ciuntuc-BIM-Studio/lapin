@@ -25,8 +25,38 @@ export function placedBox(box: M, m: M): [number, number, number, number, number
   return o;
 }
 
-/** Whether the instance layer draws an item (an instance not drawn as an element of its own, decision 2407). */
-export const pooled = (item: RenderItem | undefined): boolean => !!item?.instance && !item.instance.element;
+/**
+ * How many references (instances not drawn as elements: an IFC file's shared shapes, a placed Studio part) must share a mesh for
+ * the instance layer to draw them (forum topic 391). The layer draws each part of a mesh as an InstancedMesh and its edges as
+ * instanced lines: two draws a part however many instances it holds, so a mesh used once costs as much as one used a thousand
+ * times. Alex's tower had 876 meshes used by one element each (Studio railings of 16 parts, coverings, walls, roofs): 13,200 of
+ * its 13,750 draws. Fewer references than this are drawn as copies, elements of their own with the mesh's geometries
+ * (copies3d.ts), which the merged drawing merges per chunk by material, or instances from INSTANCE_FROM elements.
+ */
+export const POOL_FROM = 4;
+
+const usesOf = new WeakMap<ReadonlyMap<string, RenderItem>, Map<string, number>>();
+
+/** How many references (instances not drawn as elements) each mesh has in a render map: counted once per map. */
+export function referenceUses(render: ReadonlyMap<string, RenderItem>): ReadonlyMap<string, number> {
+  let uses = usesOf.get(render);
+  if (uses) return uses;
+  uses = new Map();
+  for (const item of render.values()) {
+    const inst = item.instance;
+    if (inst && !inst.element) uses.set(inst.mesh, (uses.get(inst.mesh) ?? 0) + 1);
+  }
+  usesOf.set(render, uses);
+  return uses;
+}
+
+/** Whether the instance layer draws an item: a reference (not an element of its own, decision 2407) whose mesh POOL_FROM references share. */
+export const pooled = (item: RenderItem | undefined, render: ReadonlyMap<string, RenderItem>, from = POOL_FROM): boolean =>
+  !!item?.instance && !item.instance.element && (referenceUses(render).get(item.instance.mesh) ?? 0) >= from;
+
+/** Whether the 3D view draws an item as a copy of a shared mesh, an element of its own: a copy (decision 2407), or a reference too few share. */
+export const drawnAsCopy = (item: RenderItem | undefined, render: ReadonlyMap<string, RenderItem>): boolean =>
+  !!item?.instance && (!!item.instance.element || !pooled(item, render));
 
 /** Points (x y z …) placed by an instance's numbers, as a new array. */
 export const placedPoints = (src: Float32Array, m: M): Float32Array => positionsOf(src, m);

@@ -79,7 +79,22 @@ public sealed class StructureFaces : IElementFaces
 
     static List<ElementFace> Column(Entity column, IModelView m, IServices? services)
     {
+        // A leaning column (S3): its plumb column's faces carried onto its tilted axis.
+        if (ColumnLean.Of(m, column) is { } tilt) return [.. PlumbColumn(column, m, services, true).Select(f => Tilted(f, tilt))];
+        return PlumbColumn(column, m, services, false);
+    }
+
+    static ElementFace Tilted(ElementFace f, ColumnTilt t)
+    {
+        var outline = f.Outline.Select(t.ToWorld).ToList();
+        var n = VecMath.NewellNormal(outline);
+        return f with { Outline = outline, Normal = n.Length > 1e-12 ? n.Normalized() : f.Normal, Holes = f.Holes?.Select(h => (IReadOnlyList<Vec3>)h.Select(t.ToWorld).ToList()).ToList() };
+    }
+
+    static List<ElementFace> PlumbColumn(Entity column, IModelView m, IServices? services, bool leaning)
+    {
         var built = Columns.Built(m, column, services);
+        if (leaning) return AttachedColumn(column, m, services, built);
         if (built.Shaped) return AttachedColumn(column, m, services, built);
         var (section, _, height) = (built.Section, built.Material, built.Height);
         var fp = Polygon2.EnsureCcw(Place.Placed(section.Outline(), Place.Point(column), column.Num("rotation")));

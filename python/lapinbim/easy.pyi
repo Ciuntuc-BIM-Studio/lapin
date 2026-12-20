@@ -12,10 +12,10 @@ def wall(start: Sequence[float], end: Sequence[float], h: float | None = None, *
 def slab(points: Sequence[Sequence[float]], t: float | None = None, *, storey: Storey = None, type: Any = None, arcs: Any = None, offset: float | None = None, thickness: float | None = None) -> Element | Obj:
     """A slab over the polygon `points`; `t` its thickness (a slab type of that thickness is found or made)."""
 
-def column(at: Sequence[float], h: float | None = None, *, storey: Storey = None, type: Any = None, section: str | None = None, rotation: float | None = None, base: float | None = None, height: float | None = None, base_offset: float | None = None) -> Element | Obj:
-    """A column at `at` ((x, y)), `h` high."""
+def column(at: Sequence[float], h: float | None = None, *, storey: Storey = None, type: Any = None, section: str | None = None, rotation: float | None = None, height: float | None = None, lean: float | None = None, lean_toward: float | None = None, top_x: float | None = None, top_y: float | None = None, base_cut: str | None = None, top_cut: str | None = None, base: float | None = None, base_offset: float | None = None) -> Element | Obj:
+    """A column at `at` ((x, y)), `h` high; `lean` its degrees from vertical towards `lean_toward` (a leaning column)."""
 
-def beam(start: Sequence[float], end: Sequence[float], *, storey: Storey = None, type: Any = None, z1: float | None = None, z2: float | None = None, insertion: str | None = None, join_style: Any = None, x3: float | None = None, y3: float | None = None, top: float | None = None, top_end: float | None = None, top_offset: float | None = None, top_offset_end: float | None = None) -> Element | Obj:
+def beam(start: Sequence[float], end: Sequence[float], *, storey: Storey = None, type: Any = None, view_id: str | None = None, a: list | None = None, b: list | None = None, z1: float | None = None, z2: float | None = None, insertion: str | None = None, start_cut: Any = None, end_cut: Any = None, under: str | None = None, under_offset: float | None = None, join_style: Any = None, x3: float | None = None, y3: float | None = None, top: float | None = None, top_end: float | None = None, top_offset: float | None = None, top_offset_end: float | None = None) -> Element | Obj:
     """A beam from `start` to `end` ((x, y)); `top_end` its end's top offset (a sloped beam), `insertion` the line the heights give (top, center, bottom)."""
 
 def door(wall: Any, at: float | None = None, *, type: Any = None, x: float | None = None, y: float | None = None, sill_from: str | None = None, sill: float | None = None, width: float | None = None, height: float | None = None, flip_hand: bool | None = None, flip_side: bool | None = None) -> Element | Obj:

@@ -41,8 +41,15 @@ Lapin has no global work plane (UCS) that you set and reset afterwards. Each ske
 
 - **Extrude** (EXTRUDE) pushes the outline straight out. Type S for both ways from the sketch, T for a taper that leans the sides in, and Cut to make it cut the elements you selected before. To run it up to another element's face, use **Up to → a face…** in its properties, or **Extrude up to face**. The depth, the heights and the thicknesses are typed in the project's unit, as the prompt says (`Depth (mm)`: `2000` is 2 m).
 - **Sweep** (SWEEP) runs a profile along a path. TWist turns the section on the way, SCale grows it, and RIse lifts it. A circle that rises becomes a helix, going round TUrns times.
+  - **Along the edges of another element**: at *Pick the path* type **E** (**Edges**), then click the edges in the 3D view one after another (on a face, near the edge: the command line names each edge and its length; **U** takes the last one back) and press <kbd>Enter</kbd>. Pick the closed profile, drawn where the sweep starts (on the slab's end face, with the auto work plane): it is swept from where it stands. The sweep **follows** the element: lengthen the slab, move it, raise it or make the wall taller and the nosing or coping runs along the edge again, in the same undo step. Type **C** (**Copy**) before you pick the profile to sweep along a 3D path of its own instead, which stays where it is. **Let go** (DISSOCIATE) turns a sweep that follows into one along its own 3D path, where it is now. If the element is deleted, the sweep keeps its last path and says so.
+
+  ![A nosing swept along the slab's top edge, clicked in 3D with SWEEP → Edges](shots/studio-sweep-edges.webp)
+
+  ![The slab made 8 m long: the nosing runs along the whole edge again](shots/studio-sweep-edges-follow.webp)
+
 - **Loft** (LOFT) joins profiles drawn on different views. Type S to make it smooth through them: through three profiles or more it is one B-spline surface passing exactly through each, its arcs kept as arcs, which an IFC or STEP export can write as it is ([Exact surfaces](import-export.md#ifc-and-fragments)). A line selected with the role *rail* bends it as a guide.
 - **Revolve** (REVOLVE) turns a profile about an axis line.
+- **The same commands in the Parts editor.** Extrude, Revolve, Sweep and Loft ask the same in the Parts editor, and what they make is a body of the part, not a solid in the model: draw the profile on the part's sketch and run the command ([The Parts editor](studio-parts.md#the-parts-editor)). The Booleans work on its bodies too.
 - **Primitives** place a box, cylinder, sphere, cone, torus, wedge or pyramid with one click. Change their sizes and position in their properties.
 
 ![A handrail swept along a circle that rises 3 m in two turns](shots/studio-helix.webp)

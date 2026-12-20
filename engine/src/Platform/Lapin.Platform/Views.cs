@@ -276,7 +276,16 @@ public static class Views
         view.Str("kind") == "elevation" && Bounds(Gather(q, view).Parts) is { } b ? Front(b, LookOf(view)) : null;
 
     /// <summary>The plan direction an elevation looks along.</summary>
-    static Vec2 LookOf(Entity view) => view.Str("direction") switch { "south" => new(0, 1), "east" => new(-1, 0), "west" => new(1, 0), _ => new(0, -1) };
+    static Vec2 LookOf(Entity view)
+    {
+        // An elevation drawn along a line of its own (in-app report #319, view.addFreeElevation): it looks across its line.
+        if (view.Str("direction") == CustomDirection && Args.TryPoint(view.Attrs["lookAlong"]) is { Length: > 1e-9 } along)
+            return along.Normalized();
+        return view.Str("direction") switch { "south" => new(0, 1), "east" => new(-1, 0), "west" => new(1, 0), _ => new(0, -1) };
+    }
+
+    /// <summary>An elevation that looks along a direction of its own rather than north, south, east or west.</summary>
+    public const string CustomDirection = "custom";
 
     /// <summary>
     /// The plane an elevation's drawing lies on in the model, once it has one (<see cref="FixElevationPlane"/>): standing
@@ -1008,7 +1017,41 @@ public static class Views
         else drawing = Generator.Draw(parts, spec, symbols, Key, silhouettes);
         if (spec.Kind == "plan" && (fills.Count > 0 || texts.Count > 0)) drawing = drawing with { Fills = fills, Texts = texts };
         if (spec.Kind == "plan" && outlines.Count > 0) drawing = drawing with { Outlines = outlines };
+        // A plan's regions (decision 1661): each part of it drawn with its own range, merged into the one drawing.
+        if (spec.Kind == "plan" && laid == null && SitePlans.Of(view) == null && PlanRegions.Of(q.Model, view.Id) is { Count: > 0 } regions)
+            drawing = WithRegions(q, view, drawing, regions, Key);
         return (drawing, spec, null, drawn, laid);
+    }
+
+    /// <summary>
+    /// A plan with regions (docs/plan-plan-regions.md): its drawing with the regions' outlines cut out, and each region drawn as the
+    /// plan with its range, of what lies within the region's box, cut to its outline; one drawing, which the annotations, picking
+    /// and snaps read as any plan's. A region whose range cannot be drawn leaves its part of the plan empty.
+    /// </summary>
+    static ViewDrawing WithRegions(IQueryContext q, Entity view, ViewDrawing drawing, List<Entity> regions, Func<DrawPart, string?> key)
+    {
+        var loops = regions.Select(r => (Region: r, Loop: PlanRegions.Loop(r))).Where(x => x.Loop.Length >= 3).ToList();
+        if (loops.Count == 0) return drawing;
+        var pieces = new List<ViewDrawing>(loops.Count + 1) { PlanRegions.Clip(drawing, [.. loops.Select(x => x.Loop)], inside: false) };
+        foreach (var (region, loop) in loops)
+        {
+            var seen = PlanRegions.AsView(view, region);
+            var outlines = new List<DLine>();
+            var (parts, symbols, fills, texts) = Gather(q, seen, null, outlines);
+            if (Spec(q.Model, seen, parts, q.Services).Spec is not { } spec) continue;
+            // Only what lies over the region's box: a plan sees straight down (or up), so nothing beside it hides anything in it.
+            var box = PlanRegions.Box(loop);
+            bool Near(IEnumerable<Vec2> pts) => pts.Any() && PlanRegions.Overlaps(PlanRegions.Box(pts), box);
+            parts = [.. parts.Where(p => Measure.Bounds(p.Solid) is { } b && PlanRegions.Overlaps((new Vec2(b.Min.X, b.Min.Y), new Vec2(b.Max.X, b.Max.Y)), box))];
+            symbols = [.. symbols.Where(s => Near(s.Points3 is { } p3 ? p3.Select(p => new Vec2(p.X, p.Y)) : s.Points))];
+            var d = Generator.Draw(parts, spec, symbols, key);
+            fills = [.. fills.Where(f => Near(f.Loops.SelectMany(l => l)))];
+            texts = [.. texts.Where(t => Near([t.At]))];
+            if (fills.Count > 0 || texts.Count > 0) d = d with { Fills = fills, Texts = texts };
+            if (outlines.Count > 0) d = d with { Outlines = outlines };
+            pieces.Add(PlanRegions.Clip(d, [loop], inside: true));
+        }
+        return PlanRegions.Join(pieces);
     }
 
     /// <summary>A sheet's paper: a plan's frame at 0, y up, cutting nothing.</summary>
@@ -1045,10 +1088,12 @@ public static class Views
 
     /// <summary>
     /// A view rendered: its pens (view coordinates, m; widths paper mm), annotations, bounds and scale, or why it cannot be drawn;
-    /// where it looks from (its frame, so the drawing can be laid back into the model) and, for a section, how deep it sees (null: unlimited).
+    /// where it looks from (its frame, so the drawing can be laid back into the model), and, for a section, how deep it sees (null: unlimited).
     /// </summary>
-    public sealed record Rendered(List<Pen> Pens, List<ViewMark> Marks, (Vec2 Min, Vec2 Max)? Bounds, double Scale, string Kind, string? Problem, List<string> RangeProblems, List<string>? LineworkOrphans = null, ViewFrame? Frame = null, double? Depth = null, List<(ViewFrame Frame, double X0, double X1)>? Frames = null)
+    public sealed record Rendered(List<Pen> Pens, List<ViewMark> Marks, (Vec2 Min, Vec2 Max)? Bounds, double Scale, string Kind, string? Problem, List<string> RangeProblems, List<string>? LineworkOrphans = null, ViewFrame? Frame = null, double? Depth = null, List<(ViewFrame Frame, double X0, double X1, double? Clip)>? Frames = null)
     {
+        /// <summary>The finite far clip along <see cref="Frame"/>'s Dir from its origin (metres), for a section or an elevation; null: unlimited.</summary>
+        public double? Clip { get; init; }
         /// <summary>A section across an element: the window it sees (its span and rise), whose middle is the element's section; null for any other view.</summary>
         public (Vec2 Min, Vec2 Max)? Window { get; init; }
         /// <summary>The drawing as generated, its line edits made: each cut area with its element and part key (a type's preview lights a layer up by it).</summary>
@@ -1304,9 +1349,20 @@ public static class Views
             if (!print) marks.AddRange(RefPlaneMarks(ctx));
             // The view's named boundaries (decision 236), on the screen only.
             if (!print) marks.AddRange(ViewBoundaries.Marks(ctx));
+            // A plan's regions' outlines (decision 1661): on the screen, on paper when the plan prints them.
+            marks.AddRange(PlanRegions.Marks(ctx));
             foreach (var source in q.Services.All<IViewAnnotations>())
                 try { marks.AddRange(source.Marks(ctx)); }
                 catch (CommandException) { }
+            // A room of a design option the view does not show goes with its fill and stamp, as its walls do (rooms draw only as their
+            // module's marks, which the element filters never see; docs/plan-design-options.md).
+            if (DesignOptions.Any(m))
+            {
+                var roomHidden = new Dictionary<string, bool>();
+                bool Hidden(string id) => roomHidden.TryGetValue(id, out var h) ? h
+                    : roomHidden[id] = m.Get(id) is { Class: IfcClass.Space } room && DesignOptions.HiddenIn(m, view, room);
+                marks.RemoveAll(mk => mk.Owner is { } owner && Hidden(owner));
+            }
             // The openings' voids when the view's style draws them (decision 290): a coordination drawing's provisions for voids.
             if (ViewStyles.Of(m, view) is { Voids: true } voidStyle)
                 try { marks.AddRange(Coordination.VoidDrawings.Marks(q, ctx, spec, Pieces(q, view), voidStyle.VoidSizes, styles, categories?.GetValueOrDefault(Coordination.VoidDrawings.Category), marks)); }
@@ -1506,16 +1562,24 @@ public static class Views
         // Drawn outlines' arcs and elliptical edges (floors, ceilings, rooms, balconies, platforms) beside their chords, for DXF: on a plan.
         if (spec.Kind == "plan" && !paper && laid == null) OutlineCurves.Attach(m, pens, p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)));
         double? depth = spec.Kind == "section" && spec.Below < ViewRanges.Unlimited ? spec.Below : null;
+        // A section or elevation always sees forward from its cut; with no depth its far limit is open (PositiveInfinity here, null in the drawing).
+        double? clip = spec.Kind is "section" or "elevation" ? (spec.Below < ViewRanges.Unlimited ? spec.Below : double.PositiveInfinity) : null;
         // A developed section: where each piece lies in the model, and the stations (developed x) it covers.
-        var frames = spec.Kind == "section" && Pieces(q, view) is { Count: > 1 } ps ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max)).ToList() : null;
+        var frames = spec.Kind == "section" && Pieces(q, view) is { Count: > 1 } ps
+            ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max, p.Spec.Below < ViewRanges.Unlimited ? p.Spec.Below : (double?)double.PositiveInfinity)).ToList()
+            : null;
         return new Rendered(pens, marks, bounds, scale, spec.Kind, null, spec.Kind == "plan" ? ViewRanges.Problems(Range(m, view)) : [], lineworkOrphans, paper ? null : spec.Frame, depth, frames)
         {
             Window = spec.Span is { } sp && spec.Rise is { } rs ? (new Vec2(sp.Min, rs.Min), new Vec2(sp.Max, rs.Max)) : null,
             Generated = drawing,
             Seen = seenSurfaces,
             Fit = !paper && crop == null && spec.Kind is "section" or "elevation" ? FitOf(drawing.Bounds, marks) : null,
+            Clip = clip,
         };
     }
+
+    /// <summary>The visible interval along a view's direction as the interface reads it: from its cut, to its far limit (null when open).</summary>
+    static JsonObject ClipJson(double clip) => new() { ["from"] = 0, ["to"] = double.IsPositiveInfinity(clip) ? (JsonNode?)null : JsonValue.Create(Math.Round(clip, 9)) };
 
     /// <summary>The view drawn, for the interface: its pens, annotations, bounds and problems.</summary>
     public static JsonObject Drawing(IQueryContext q, Entity view) => DrawingOf(q, view, Render(q, view));
@@ -1570,11 +1634,13 @@ public static class Views
             static JsonArray V(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
             o["frame"] = new JsonObject { ["origin"] = V(fr.Origin), ["right"] = V(fr.Right), ["up"] = V(fr.Up), ["dir"] = V(fr.Dir) };
             if (r.Depth is { } dp) o["depth"] = dp;
+            if (r.Clip is { } clip) o["clip"] = ClipJson(clip);
             // A developed section: each piece's frame and the stretch of x (its stations) it covers; a drawing point (x, y) lies on the piece whose stretch holds x, at x − x0.
             if (r.Frames is { Count: > 1 } frames)
                 o["frames"] = new JsonArray(frames.Select(f => (JsonNode)new JsonObject
                 {
                     ["origin"] = V(f.Frame.Origin), ["right"] = V(f.Frame.Right), ["up"] = V(f.Frame.Up), ["dir"] = V(f.Frame.Dir), ["x0"] = Math.Round(f.X0, 6), ["x1"] = Math.Round(f.X1, 6),
+                    ["clip"] = f.Clip is { } fc ? ClipJson(fc) : null,
                 }).ToArray());
         }
         return o;
@@ -1676,16 +1742,30 @@ public static class Views
                 var (size, textHeight) = SectionMarkers.Sizes(c.Book, v, text);
                 var u = size * c.Mm;
                 var (arrow, head) = (0.7 * u, 0.25 * u);
-                mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
                 var u0 = (first.B - first.A) * (1 / first.Length);
                 var u1 = (last.B - last.A) * (1 / last.Length);
-                mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                // Its heads and its cut line as this plan draws them (forum topic 565): the plan's own, else the section's, else
+                // the project's; nothing set, both heads and the whole line, as always.
+                var drawn = SectionEnds.In(c.Book, c.View, v, plan: true);
+                var (headA, headB) = (MarkDisplay.AtStart(drawn.Ends), MarkDisplay.AtEnd(drawn.Ends));
+                switch (drawn.Line)
+                {
+                    case "whole":
+                        mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
+                        mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                        break;
+                    case "ends":
+                        // Short heavy segments at its ends only (GB/T 50001's cut position lines), at the ends with a head.
+                        foreach (var piece in SectionEnds.Segments(path, drawn.Length * c.Mm, headA, headB)) mk.Polyline(piece, false, "SECTION", Pens.Default.Cut);
+                        break;
+                }
                 // Each head (its arrow and name) where its end is, or moved off it (decision 460: headA, headB), a fine leader back.
                 var heads = new JsonArray();
-                // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): the section's own, else the project's; none, Lapin's arrow.
-                var headSymbol = SymbolSlots.SymbolFor(m, "sectionHead", v);
                 foreach (var (key, end, look) in new[] { ("a", first.A, u0.Perp), ("b", last.B, u1.Perp) })
                 {
+                    if (key == "a" ? !headA : !headB) continue;
+                    // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): this end's own, else the section's, else the project's; none, Lapin's arrow.
+                    var headSymbol = SymbolSlots.SectionHeadFor(m, v, key);
                     var off = SectionHeads.Offset(v, key);
                     var foot = end + off;
                     if (off.Length > 1e-9) mk.Line(end, foot, "SECTION", Pens.Default.Hatch);
@@ -2065,6 +2145,8 @@ public static class Views
             new("spin", "Spin (°)", "number", Min: -360, Max: 360),
             // How large the 3D view draws a reference plane (empty: as large as the model, 2 m at least).
             new("width", "Drawn width (3D)", "length", Min: 0), new("height", "Drawn height (3D)", "length", Min: 0),
+            // A plan's regions' outlines printed on its sheets, PDF and DXF (decision 1661; off: on the screen only).
+            new(PlanRegions.PrintKey, "Print plan regions", "bool"),
         ], "#555555", Kind: "view"));
 
         r.Command("view.create", "New view", (ctx, a) =>
@@ -2194,6 +2276,7 @@ public static class Views
         ShopDrawings.Register(r);
         ViewBoundaries.Register(r);
         ViewCrops.Register(r);
+        PlanRegions.Register(r);
         SectionBoxViews.Register(r);
         ViewHiding.Register(r);
         // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).
@@ -2205,6 +2288,7 @@ public static class Views
         ElevationMarkers.Register(r);
         SectionHeads.Register(r);
         MarkDisplay.Register(r);
+        SectionEnds.Register(r);
 
         // A section across an element moved along it or widened: {id, station?, marginA?, marginB?} (AcrossSections).
         r.Command("view.updateAcross", "Move section", (ctx, a) =>
@@ -2504,6 +2588,66 @@ public static class Views
             var next = v.With(attrs: attrs);
             ctx.Replace(next);
             return new JsonObject { ["problems"] = new JsonArray(ViewRanges.Problems(Range(ctx.Model, next)).Select(p => (JsonNode)p).ToArray()) };
+        });
+
+        // An elevation in any direction (in-app report #319): from a line, as a section is drawn, looking left across it (from its
+        // start to its end), seeing the model as the elevations do. One step. North, south, east or west chosen in its
+        // properties makes it one of those again.
+        r.Command("view.addFreeElevation", "Add free elevation", (ctx, a) =>
+        {
+            var p0 = Args.TryPoint(a["start"]) ?? throw new CommandException("view.addFreeElevation needs start: [x, y].");
+            var p1 = Args.TryPoint(a["end"]) ?? throw new CommandException("view.addFreeElevation needs end: [x, y].");
+            var along = p1 - p0;
+            if (along.Length < 1e-4) throw new CommandException("A free elevation needs two different points.");
+            var look = along.Normalized().Perp;
+            var name = (string?)a["name"] ?? $"Elevation {ctx.Model.OfClass(Class).Count(v => v.Str("kind") == "elevation") + 1}";
+            var attrs = new JsonObject
+            {
+                ["kind"] = "elevation",
+                ["direction"] = CustomDirection,
+                ["lookAlong"] = new JsonArray(Math.Round(look.X, 6), Math.Round(look.Y, 6)),
+                ["scale"] = Json.Number(a["scale"]) is { } sc && sc > 0 ? sc : 100,
+            };
+            if (Json.Number(a["depth"]) is { } depth && depth > 0) attrs["depth"] = depth;
+            if ((string?)a["discipline"] is { Length: > 0 } discipline) attrs["discipline"] = discipline;
+            // Drawn in plan (View → Free elevation): its marker stands on the line drawn and reaches as far as it (decision 456's ends, decision
+            // 460's line); drawn into the building, the elevation starts seeing at the line, as a moved marker does.
+            if (a["atLine"] is JsonValue al && al.TryGetValue<bool>(out var atLine) && atLine)
+            {
+                var right = new Vec2(look.Y, -look.X);
+                var (lo, hi) = (Vec2.Dot(p0, right), Vec2.Dot(p1, right));
+                attrs[ElevationMarkers.MinKey] = Math.Round(Math.Min(lo, hi), 6);
+                attrs[ElevationMarkers.MaxKey] = Math.Round(Math.Max(lo, hi), 6);
+                attrs[ElevationMarkers.DepthKey] = Math.Round(Vec2.Dot(p0, look), 6);
+            }
+            var entity = new Entity(ctx.NewId(), Class, name, attrs);
+            ctx.Add(entity);
+            return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["lookAlong"]!.DeepClone() };
+        });
+
+        // An elevation's direction (Properties → Direction): {id, direction: north | south | east | west | custom, angle?: ° the look makes
+        // anticlockwise from +X, for custom}. A marker put on a line of its own (moved, its reach set) turns about the line's middle, keeping
+        // its place and reach; otherwise it stands in front of the model again, seeing the whole building. One undo step; pinned, refused.
+        r.Command("view.setDirection", "Elevation direction", (ctx, a) =>
+        {
+            var v = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x && x.Str("kind") == "elevation" ? x : throw new CommandException("Only an elevation looks in a direction.");
+            Pins.Refuse([v]);
+            var direction = (string?)a["direction"] ?? throw new CommandException("Which direction: north, south, east, west or custom?");
+            if (direction != CustomDirection && !Directions.Contains(direction)) throw new CommandException($"„{direction}” is not north, south, east, west or custom.");
+            var attrs = v.CloneAttrs();
+            if (a["angle"] is { } an)
+            {
+                if (direction != CustomDirection) throw new CommandException("Only a custom direction takes an angle.");
+                var deg = Json.Number(an) is { } n && double.IsFinite(n) ? n : throw new CommandException("An angle is in degrees.");
+                var rad = deg * Math.PI / 180;
+                attrs["lookAlong"] = new JsonArray(Math.Round(Math.Cos(rad), 9), Math.Round(Math.Sin(rad), 9));
+            }
+            else if (direction == CustomDirection && Args.TryPoint(attrs["lookAlong"]) is not { Length: > 1e-9 })
+                throw new CommandException("A custom direction needs its angle.");
+            attrs["direction"] = direction;
+            var after = ElevationMarkers.Turned(v, v.With(attrs: attrs));
+            ctx.Replace(after);
+            return null;
         });
 
         // A view's graphics: a category's line colour, weight, fill, cut hatch, lines by role, or hidden; an element's lines by role.

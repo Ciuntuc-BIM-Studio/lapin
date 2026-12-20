@@ -7,6 +7,7 @@
 
 import { create } from 'zustand';
 import { query } from '../../engine/session';
+import { tp } from './prompts';
 import { fromJson, type Shape } from './shapes';
 import type { ConstraintDto, SketchStatus } from './constraints';
 
@@ -61,11 +62,17 @@ export async function refreshSketch(viewId: string): Promise<void> {
 
 let previewing = 0;
 /** What dragging a point would do, asked while the pointer moves (a slower answer than the latest is dropped). */
-export async function previewDrag(viewId: string, shape: string, part: string, to: { x: number; y: number }): Promise<void> {
+export async function previewDrag(viewId: string, shape: string, part: string, to: { x: number; y: number }, free = false): Promise<void> {
   const n = ++previewing;
-  const r = await query<{ ok: boolean; reason?: string; shapes?: { id: string; shape: Record<string, unknown> }[] }>('studio.dragPreview', { viewId, shape, part, to: [to.x, to.y] });
+  // Drag free (Alt, decision 3804): what it would move, and which constraints it would drop, said as its reason.
+  const r = await query<{ ok: boolean; reason?: string; drops?: { kind?: string }[]; shapes?: { id: string; shape: Record<string, unknown> }[] }>('studio.dragPreview', { viewId, shape, part, to: [to.x, to.y], ...(free ? { free: true } : {}) });
+  if (r && free && r.drops?.length) r.reason = dropsText(r.drops);
   if (n !== previewing) return;
   if (!r) { useSketch.setState({ preview: null }); return; }
   useSketch.setState({ preview: { viewId, ok: r.ok, reason: r.reason, shapes: (r.shapes ?? []).flatMap((x) => { const s = fromJson(x.shape); return s ? [{ id: x.id, shape: s }] : []; }) } });
+}
+/** What Drag free would drop, in a line: "Drag free drops: distance, fix". */
+export function dropsText(drops: readonly { kind?: string }[]): string {
+  return tp('Drag free drops: {0}', drops.map((d) => d.kind ?? '?').join(', '));
 }
 export function endPreview(): void { previewing++; if (useSketch.getState().preview) useSketch.setState({ preview: null }); }

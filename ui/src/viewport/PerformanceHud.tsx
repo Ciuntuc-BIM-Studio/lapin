@@ -8,6 +8,14 @@ const ms = (x: number | undefined | null) => (x === undefined || x === null || !
 const n = (x: number) => (x >= 1e6 ? `${(x / 1e6).toFixed(2)} M` : x >= 1e4 ? `${(x / 1e3).toFixed(1)} k` : String(x));
 
 /**
+ * What GPU ms is (forum topic 391, post 11: 53–59 ms on either chip of a laptop whose frame was held back by its CPU). The timer
+ * query (perfProbe.ts) brackets the frame's drawing; the graphics chip's clock runs from its first command to its last, waiting
+ * for the commands in between included. Under ANGLE (Direct3D 11 on Windows, Metal on the Mac) those commands come from the GPU
+ * process, which translates each draw first, so a frame of many draws reads about as long as it takes to send them.
+ */
+export const GPU_MS_NOTE = 'The graphics chip\'s time from the first to the last command of a frame (EXT_disjoint_timer_query_webgl2), the time it waits for the commands included. When the frame has many draw calls (ANGLE translates each of them first), it reads close to CPU ms; it is the chip\'s own work only when it is well below CPU ms.';
+
+/**
  * The 3D view's performance status (View → Display quality → Performance status): frames a second, the time between frames and
  * the main thread's and the graphics chip's time to draw one, what was drawn. Reads the view's sampler twice a second; nothing
  * runs while it is off (Viewport3D makes the sampler only while it is on).
@@ -36,7 +44,7 @@ export function PerformanceHud() {
         {row('FPS', snap?.fps ? snap.fps.toFixed(0) : '–')}
         {row('Frame ms', `${ms(snap?.frame?.avg)} / p95 ${ms(snap?.frame?.p95)}`)}
         {row('CPU ms', `${ms(snap?.cpu?.avg)} / p95 ${ms(snap?.cpu?.p95)}`)}
-        <div className="perf-row" title={gpuNa ? 'n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).' : undefined}>
+        <div className="perf-row" title={gpuNa ? 'n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).' : GPU_MS_NOTE}>
           <span>GPU ms</span><b>{gpuNa ? 'n/a' : `${ms(snap?.gpu?.avg)} / p95 ${ms(snap?.gpu?.p95)}`}</b>
         </div>
         {row('Draw calls', n(snap?.counts.calls ?? 0))}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
+  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, parseRibValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -146,11 +146,29 @@ describe('an element\'s checks and design values', () => {
   it('reads the own design values and drops what is not a number', () => {
     expect(ownDesign({ ky: 0.7, lcrZ: 'x', serviceClass: 2, system: 'end', junk: 1 })).toEqual({ ky: 0.7, kz: undefined, lcrY: undefined, lcrZ: undefined, llt: undefined, serviceClass: 2, system: 'end' });
     expect(ownDesign(null)).toEqual({});
+    // A ribbed slab's own ribs, as analysis.setDesign keeps them (issue #120): numbers as numbers, the blocks as their word.
+    expect(ownDesign({ ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes', ribJunk: 3 })).toEqual({
+      ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes',
+    });
   });
   it('reads a typed value: empty is the default, a comma is a point, words are refused', () => {
     expect(parseDesignValue('')).toBeNull();
     expect(parseDesignValue(' 0,7 ')).toBe(0.7);
     expect(parseDesignValue('abc')).toBeUndefined();
+  });
+  it('applies a typed rib value only within what the engine takes, so a refused one is put back (issue #120 review)', () => {
+    // analysis.setDesign refuses ribSpacing 5 (0.1 to 3 m): the field must not keep a text the model does not hold.
+    expect(parseRibValue('ribSpacing', '5')).toBeUndefined();
+    expect(parseRibValue('ribSpacing', '0,5')).toBe(0.5);
+    expect(parseRibValue('ribSpacing', '')).toBeNull();
+    expect(parseRibValue('ribWidth', '0.01')).toBeUndefined();
+    expect(parseRibValue('ribFlange', '0.6')).toBeUndefined();
+    expect(parseRibValue('ribAngle', '181')).toBeUndefined();
+    expect(parseRibValue('ribAngle', '180')).toBe(180);
+    expect(parseRibValue('ribSpan', '0.4')).toBeUndefined();
+    expect(parseRibValue('ribSpan', '51')).toBeUndefined();
+    expect(parseRibValue('ribTransverse', '0.05')).toBeUndefined();
+    expect(parseRibValue('ribTransverse', 'abc')).toBeUndefined();
   });
   it('turns the project\'s values into the fields\' units and back', () => {
     expect(projectText(0.03, 1000)).toBe('30');

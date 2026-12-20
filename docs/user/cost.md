@@ -108,6 +108,7 @@ The list above the estimate shows the estimate itself or one of its forms. They 
 - **Object estimate (F2)**: *Deviz pe obiect*, each chapter's value without VAT, its VAT and its value with VAT.
 - **Labour (C6)**: the hours and value by trade (from the price list's trade and man-hours, or its labour resources).
 - **Materials (C7)**, **Equipment (C8)** and **Transport (C9)**: the resources with their quantities, unit prices and values. An article without resources counts as one resource of its own.
+- **Materials (C7)** also lists the materials that have no price yet, read from the elements' layers and materials (the same quantities as Schedules → Quantity takeoff, *By material*): each with its quantity and unit, and a dash for its price and value, under the heading *Fără preț* (no price). They add nothing to the total. A layer whose material a priced line already pays for (a material resource of the price list, or the article's material price; an article on the whole element covers all its layers) is not listed again, so nothing counts twice. What exists before the works or is demolished is left out.
 
 The forms follow common practice under the methodology of Order 863/2008. Check them against what your client or the funding programme asks for: ask us if you need another layout.
 

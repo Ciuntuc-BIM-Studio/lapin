@@ -862,7 +862,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // mesh.formats: which 3D formats this engine writes (docs/plan-render-bridge.md R4), a list of names and options, nothing of the host's.
             // project.exportSelection (WBLOCK, decision 1212): as the IFC export, its bytes only (a `path` is refused above); its suggested name is the host's (it names a folder).
             // doc.history: the guest's own undo and redo steps by name (decision 3872); doc.undoLimit stays the host's.
-            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.history" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
+            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.nodes" or "doc.history" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
                 or "project.versions" or "project.compareVersions"
                 or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportSelection" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
                 return null;
@@ -1090,6 +1090,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // textures it draws; the host's only (a guest is refused; not one of the host's own render.* calls, which are answered past the queue), never in the model or undo.
             case "mesh.realistic": return ((_render ?? throw new CommandException(Lapin.Platform.RenderLinks.BrowserRefused)).Realistic(p), null);
             case "doc.snapshot": return (session.Snapshot(), null);
+            // The entities and relationships alone, nothing built (lapinbim's model reads; docs/plan-boolean-cache.md).
+            case "doc.nodes": return (session.Nodes(), null);
             case "doc.execute":
             {
                 var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");
@@ -1426,8 +1428,11 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 var options = IfcExportOptions.From(session, p);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
-                var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);
-                return (Deliver(ifc, "project.ifc"), null);
+                var (ifc, result) = IfcExport.Bytes(session, "project.ifc", options);
+                var delivered = Deliver(ifc, "project.ifc");
+                // What the person exporting must see before handing the file on, as the desktop's reply says it (a browser has no log to read the notes in).
+                if (result.ToJson()["warnings"] is { } warnings) delivered["warnings"] = warnings.DeepClone();
+                return (delivered, null);
             }
             case "project.exportSelection":
             {
@@ -1541,6 +1546,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (delivered, null);
             }
             case "project.exportMesh": return ExportMesh(p, Deliver);
+            case "project.blenderSync": return BlenderSyncExport(p);
             // IDS 1.0 (docs/ids.md): the project's .ids files added, read, run over the model, the results, remarks and the report (EngineDispatcher.Ids.cs).
             case "ids.add" or "ids.read" or "ids.run" or "ids.results" or "ids.makeRemarks" or "ids.report": return IdsCall(method, p, Deliver);
             // Lapin for the browser (decision 482): the project as one .html, a viewer and the package; what its dialog shows first.

@@ -237,7 +237,7 @@ describe('roofTemplateLibrary', () => {
     expect(back.attrs.layers).toEqual(layers);
   });
 
-  it('keeps a half-hip roof\'s hips and a half-hipped edge (decision 3911)', () => {
+  it('keeps a half-hip roof\'s hips and a half-hipped edge (decision 4107)', () => {
     const contour: [number, number][] = [[0, 0], [10, 0], [10, 7], [0, 7]];
     const saved = saveRoofTemplate('Half-hip', {
       shape: 'halfhip', pitch: 43, hipPitch: 50, hipHeight: 1.8,

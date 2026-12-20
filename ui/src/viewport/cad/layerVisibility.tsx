@@ -10,12 +10,12 @@ import { execute, useSession } from '../../engine/session';
 import { cadHost, cadLog, registerCommand, submit, useCad, type Step } from './session';
 import type { Shape } from './shapes';
 
-export type LayerVisMode = 'visible' | 'locked' | 'invisible';
+export type LayerVisMode = 'visible' | 'greyed' | 'locked' | 'invisible';
 
 /** The mode the tool runs in, remembered between runs. */
 export const useLayerVis = create<{ mode: LayerVisMode }>(() => ({ mode: 'invisible' }));
 
-const MODE_WORD: Record<LayerVisMode, string> = { visible: 'Visible', locked: 'Locked', invisible: 'Invisible' };
+const MODE_WORD: Record<LayerVisMode, string> = { visible: 'Visible', greyed: 'Greyed', locked: 'Locked', invisible: 'Invisible' };
 
 /** The layer a drafted node is on (layer 0 when it says none). */
 export const layerOf = (props: Record<string, unknown> | undefined): string => (typeof props?.layer === 'string' && props.layer ? props.layer : '0');
@@ -28,8 +28,11 @@ export function draftsOnLayer(nodes: ReadonlyMap<string, { props: Record<string,
 }
 
 /** What setting a layer to a mode changes (drafting.setLayer's fields). */
-export const layerPatch = (mode: LayerVisMode): { visible: boolean; locked?: boolean } =>
-  mode === 'invisible' ? { visible: false } : mode === 'locked' ? { visible: true, locked: true } : { visible: true, locked: false };
+export const layerPatch = (mode: LayerVisMode): { visible: boolean; locked?: boolean; greyed?: boolean } =>
+  mode === 'invisible' ? { visible: false }
+  : mode === 'greyed' ? { visible: true, locked: true, greyed: true }
+  : mode === 'locked' ? { visible: true, locked: true, greyed: false }
+  : { visible: true, locked: false, greyed: false };
 
 function layerVisibility(): Step {
   const nodes = () => useSession.getState().nodes as unknown as ReadonlyMap<string, { props: Record<string, unknown> }>;
@@ -43,9 +46,9 @@ function layerVisibility(): Step {
   const step = (): Step => {
     const mode = useLayerVis.getState().mode;
     return {
-      prompt: `Click an object to make its layer ${MODE_WORD[mode]} [Invisible/Locked/Visible: ${MODE_WORD[mode]}] (Enter to finish)`, want: 'pick',
-      hint: 'Layer visibility: hover an object to light its layer · click sets the layer · I, L, V change what a click does · Esc or Enter ends',
-      keywords: { I: set('invisible'), INVISIBLE: set('invisible'), L: set('locked'), LOCKED: set('locked'), V: set('visible'), VISIBLE: set('visible') },
+      prompt: `Click an object to make its layer ${MODE_WORD[mode]} [Invisible/Greyed/Locked/Visible: ${MODE_WORD[mode]}] (Enter to finish)`, want: 'pick',
+      hint: 'Layer visibility: hover an object to light its layer · click sets the layer · I, G, L, V change what a click does · Esc or Enter ends',
+      keywords: { I: set('invisible'), INVISIBLE: set('invisible'), G: set('greyed'), GREYED: set('greyed'), L: set('locked'), LOCKED: set('locked'), V: set('visible'), VISIBLE: set('visible') },
       raw: true,
       // Every object of the layer under the cursor, lit with the layer's name.
       highlight: (at) => {
@@ -79,6 +82,8 @@ export function LayerVisibilityOptions() {
     <span className="align-bar" data-testid="layervis-bar">
       <button type="button" className={`cad-toggle${mode === 'invisible' ? ' on' : ''}`} data-action="layervis-invisible" aria-pressed={mode === 'invisible'}
         title="A click hides the object's whole layer (show it again in the status bar's Layers pop-up)" onClick={() => choose('invisible', 'I')}>Invisible</button>
+      <button type="button" className={`cad-toggle${mode === 'greyed' ? ' on' : ''}`} data-action="layervis-greyed" aria-pressed={mode === 'greyed'}
+        title="A click greys and locks the object's whole layer (halftone display)" onClick={() => choose('greyed', 'G')}>Greyed</button>
       <button type="button" className={`cad-toggle${mode === 'locked' ? ' on' : ''}`} data-action="layervis-locked" aria-pressed={mode === 'locked'}
         title="A click locks the object's whole layer: it stays shown" onClick={() => choose('locked', 'L')}>Locked</button>
       <button type="button" className={`cad-toggle${mode === 'visible' ? ' on' : ''}`} data-action="layervis-visible" aria-pressed={mode === 'visible'}

@@ -90,6 +90,8 @@ const INTERPRETED = [
   'Lapin.Garden',
   // Scan to BIM (decision 1691): the deviation from a linked cloud, asked only where a scan is linked.
   'Lapin.Scan',
+  // The ideation board (PR #278 rebuilt): cells, notes and connectors sketched before a shell; asked only on a board.
+  'Lapin.Ideation',
   // The CDE's server remote (HttpRemote, 22 KB): a lazy part until 05.12.2026, but compiled code holds generic instances
   // over its types, and Mono's lookup of another generic instance decodes the entries sharing its hash, so whether a start
   // fetched it changed from build to build with the hash table's layout (0.1.2557's code passed on 03.12 and failed on
@@ -172,7 +174,9 @@ console.log(`▸ ${product.name} for the browser → build/${id}/${webName}: ${t
 // 0.3 MB in a few hours that day (25.2 at b3154a91d), so a 1 MB step would not have lasted to a merge. CI had 24.7 at d74e168
 // on 14.12 and failed on 29.0 with every lazy part at 9ceb75e: a day of features (calculation notebooks, installs from a file,
 // dimension chains, space layout, the rebar display, plant providers) in the engine's code. 27 leaves 1.5.
-const BUDGET_MB = 27;
+// 30 on 19.12.2026, at the user's request ("as much as needed"): main stood at 27.0 MB at the first load and the ideation
+// board (PR #278) took it over; 30 leaves room while features move to lazy modules.
+const BUDGET_MB = 30;
 // 22.5 since the CDE web W4 (publishing screens, their strings in every language): the W3 build stood at 22.0.
 // 23 since the CDE stack met main (24.11.2026): main alone stood at 22.0, the CDE stack adds 0.9 (pdf.js 0.46, the
 // CDE screens and their strings), together 22.9.
@@ -190,6 +194,8 @@ const BUDGET_MB = 27;
 // 29 on 07.12.2026, at the user's request (the same major release): 0.1.2830 stood at 27.1 MB with every lazy part.
 // 31 on 15.12.2026, on purpose: the same build stood at 29.6 MB (31,023,591 bytes) with every lazy part, over 29. The first load and the
 // total grew by the same 0.3 MB between d74e168 (28.7) and 9ceb75e (29.0), so no lazy part grew. 31 leaves 1.4.
-const BUDGET_ALL_MB = 31;
+// 35 on 19.12.2026, at the user's request: main stood at 31.1 MB with every lazy part (26.9 at the first load) after the
+// sculptural parts and CNC tools, the analysis PRs and the 3D mouse; CI's Web job failed on every pull request.
+const BUDGET_ALL_MB = 35;
 if (total.first > BUDGET_MB) { console.error(`build-web: the first load, ${total.first.toFixed(1)} MB, is over the ${BUDGET_MB} MB budget.`); process.exit(1); }
 if (total.all > BUDGET_ALL_MB) { console.error(`build-web: ${total.all.toFixed(1)} MB with the lazy parts is over the ${BUDGET_ALL_MB} MB budget.`); process.exit(1); }

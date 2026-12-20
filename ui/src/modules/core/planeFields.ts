@@ -7,6 +7,8 @@ const PLANE_KEYS = ['x', 'y', 'z', 'bearing', 'tilt', 'spin', 'width', 'height']
 export function viewShowsField(kind: unknown, key: string): boolean {
   if (PLANE_KEYS.includes(key)) return kind === 'plane';
   if (key === 'planeDepth') return kind === 'elevation';
+  // An elevation's direction is chosen in its Direction section (north … west or custom with its angle, view.setDirection).
+  if (key === 'direction' && kind === 'elevation') return false;
   // A view's depth (decision 721): how far a section, an elevation or a plane sees; a plan has its view range instead.
   if (key === 'depth') return kind === 'section' || kind === 'elevation' || kind === 'plane';
   // The layer a section's marker is on (decision 223): only a section has a marker.

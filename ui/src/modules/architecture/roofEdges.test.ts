@@ -57,7 +57,7 @@ describe('resolveRoofEdgeKinds', () => {
     expect(resolveRoofEdgeKinds('gable', square)).toEqual(['gable', 'eave', 'gable', 'eave']);
   });
 
-  it('half-hips a gable roof\'s ends on a half-hip roof (decision 3911)', () => {
+  it('half-hips a gable roof\'s ends on a half-hip roof (decision 4107)', () => {
     expect(resolveRoofEdgeKinds('halfhip', rect)).toEqual(['eave', 'halfhip', 'eave', 'halfhip']);
     expect(resolveRoofEdgeKinds('halfhip', rect, 'y')).toEqual(['halfhip', 'eave', 'halfhip', 'eave']);
   });

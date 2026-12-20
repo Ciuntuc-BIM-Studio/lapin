@@ -1,0 +1,1 @@
+{ "id": "ideation", "name": "Ideation board", "assembly": "Lapin.Ideation.dll", "requires": ["core", "architecture"], "api": 1 }

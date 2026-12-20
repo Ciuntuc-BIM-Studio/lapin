@@ -5,7 +5,7 @@ using Lapin.Geometry;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// A lintel's side is cut out of the core a millimetre wider only where it lies on a face of the wall (decision 3911): in a
+/// A lintel's side is cut out of the core a millimetre wider only where it lies on a face of the wall (decision 4107): in a
 /// wall whose thickness varies along its length, a side that only shares a face's place at the wall's drawn start is inside
 /// the wall, and padding it took a millimetre of core beside the lintel that nothing filled.
 /// </summary>

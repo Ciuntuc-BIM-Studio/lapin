@@ -7,7 +7,7 @@
 
 import { Settings2 } from 'lucide-react';
 import { useUi } from '../../app/store';
-import { BeamOffsetOption, BeamSlopeOption, ColumnOffsetOption } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption } from './beamOptions';
 import { TypeOption, type PickKind } from './typePick';
 
 function NewMember({ kind, children }: { kind: PickKind; children: React.ReactNode }) {
@@ -23,9 +23,9 @@ function NewMember({ kind, children }: { kind: PickKind; children: React.ReactNo
   );
 }
 
-/** The Column tool's: its type and base offset. */
+/** The Column tool's: its type, base offset and lean. */
 export function ColumnToolProperties() {
-  return <NewMember kind="column"><ColumnOffsetOption /></NewMember>;
+  return <NewMember kind="column"><ColumnOffsetOption /><ColumnLeanOption /></NewMember>;
 }
 
 /** The Beam tool's: its type, top offset, and the end top or slope of a sloped beam. */

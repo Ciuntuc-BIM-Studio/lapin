@@ -97,7 +97,24 @@ public static class ColumnEnds
     {
         var (section, material, height) = Columns.Spec(m, column);
         var z0 = Place.Elevation(m, column) + column.Num("baseOffset");
-        return new BuiltColumn(section, material, z0, height, ColumnEnd.Flat(Attachments.Top, z0 + height, false), ColumnEnd.Flat(Attachments.Bottom, z0, false), []);
+        var (top, bottom) = (ColumnEnd.Flat(Attachments.Top, z0 + height, false), ColumnEnd.Flat(Attachments.Bottom, z0, false));
+        // A leaning column's end cut square to its axis (decision 3779, S3): one plane through the axis's point there, in plumb space.
+        if (ColumnLean.Of(m, column) is { } tilt)
+        {
+            if (ColumnLean.CutAt(column, true) == "square") top = Square(column, section, tilt, Attachments.Top, z0 + height);
+            if (ColumnLean.CutAt(column, false) == "square") bottom = Square(column, section, tilt, Attachments.Bottom, z0);
+        }
+        return new BuiltColumn(section, material, z0, height, top, bottom, []);
+    }
+
+    /// <summary>A leaning column's end square to its axis at height <paramref name="z"/> on it: one plane in plumb space, not attached.</summary>
+    static ColumnEnd Square(Entity column, Section section, ColumnTilt tilt, string end, double z)
+    {
+        var plane = tilt.PlumbPlane(tilt.AxisAt(z), tilt.Axis);
+        var (outer, _) = Rings(column, section);
+        var top = end == Attachments.Top;
+        var reach = top ? outer.Max(plane.Z) + Margin : outer.Min(plane.Z) - Margin;
+        return new ColumnEnd(end, false, plane.Z(tilt.At), [plane], false, reach, [], plane.Z);
     }
 
     /// <summary>The section's outer ring and holes in the world's plan, counter-clockwise outside.</summary>
@@ -128,9 +145,14 @@ public static class ColumnEnds
         var (botTargets, botOffset, botMode) = Held(Attachments.Bottom);
         var ownTop = plain.Top.Axis;
         var ownBase = plain.Bottom.Axis;
-        // The top first, reading the faces above the drawn base; then the bottom, the faces below the top as built.
-        var top = End(m, services, column, Attachments.Top, topTargets, topOffset, topMode, ownTop, ownBase, outer, holes, at, samples, problems);
-        var bottom = End(m, services, column, Attachments.Bottom, botTargets, botOffset, botMode, ownBase, top.Axis, outer, holes, at, samples, problems);
+        // A leaning column (S3) is attached in its plumb space: its targets' faces read there (ColumnTilt), so the same rules hold.
+        var tilt = ColumnLean.Of(m, column);
+        // The top first, reading the faces above the drawn base; then the bottom, the faces below the top as built. An end left at
+        // its own is the column's own (level, or square on a leaning column).
+        var top = End(m, services, column, Attachments.Top, topTargets, topOffset, topMode, ownTop, ownBase, outer, holes, at, samples, problems, tilt);
+        if (!top.Shaped && plain.Top.Shaped) top = plain.Top with { Attached = top.Attached };
+        var bottom = End(m, services, column, Attachments.Bottom, botTargets, botOffset, botMode, ownBase, top.Axis, outer, holes, at, samples, problems, tilt);
+        if (!bottom.Shaped && plain.Bottom.Shaped) bottom = plain.Bottom with { Attached = bottom.Attached };
         return plain with { Top = top, Bottom = bottom, Problems = problems };
     }
 
@@ -155,11 +177,12 @@ public static class ColumnEnds
     /// above the base for a top, below the top for a bottom).
     /// </summary>
     static ColumnEnd End(IModelView m, IServices services, Entity column, string end, IReadOnlyList<Entity> targets, double offset, string mode, double own, double from,
-        IReadOnlyList<Vec2> outer, IReadOnlyList<IReadOnlyList<Vec2>> holes, Vec2 at, List<Vec2> samples, List<string> problems)
+        IReadOnlyList<Vec2> outer, IReadOnlyList<IReadOnlyList<Vec2>> holes, Vec2 at, List<Vec2> samples, List<string> problems, ColumnTilt? tilt = null)
     {
         var top = end == Attachments.Top;
         if (targets.Count == 0) return ColumnEnd.Flat(end, own, false);
         var s = BodySampler.Sample(column, targets, m, services, uncut: true);
+        if (tilt != null) s = s with { Tris = [.. s.Tris.Select(tilt.ToPlumb)], PerTarget = [.. s.PerTarget.Select(x => (x.Target, x.Tris.Select(tilt.ToPlumb).ToList()))] };
         if (s.InCycle)
         {
             problems.Add(Attachments.CycleProblem(m, services, column, end) ?? $"Its {end} depends on itself: it stands at its own {(top ? "height" : "base")}.");
@@ -400,6 +423,7 @@ sealed class ColumnAttach : IAttachable
         var b = asIf != null ? ColumnEnds.Preview(m, e, services, asIf) : ColumnEnds.Of(m, e, services);
         var x = end == Attachments.Top ? b.Top : b.Bottom;
         var (outer, _) = ColumnEnds.Rings(e, b.Section);
+        var tilt = ColumnLean.Of(m, e);
         // The end face's outline in the world, the ridge's and the steps' points on the sides included.
         var outline = new JsonArray();
         for (var i = 0; i < outer.Count; i++)
@@ -408,7 +432,9 @@ sealed class ColumnAttach : IAttachable
             foreach (var t in ColumnEnds.Breaks(x, p, q, services, m).SkipLast(1))
             {
                 var w = p + (q - p) * t;
-                outline.Add((JsonNode)new JsonArray(w.X, w.Y, x.At(w)));
+                // A leaning column's end (S3) is worked out in its plumb space: its outline carried into the world.
+                var pt = tilt?.ToWorld(w.At(x.At(w))) ?? w.At(x.At(w));
+                outline.Add((JsonNode)new JsonArray(pt.X, pt.Y, pt.Z));
             }
         }
         return new JsonObject

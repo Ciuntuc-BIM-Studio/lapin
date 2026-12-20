@@ -21,7 +21,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { AlignHorizontalJustifyStart, FileDown, Maximize, MessageSquare, PenLine, Pin, PinOff, Printer } from 'lucide-react';
+import { AlignHorizontalJustifyStart, FileDown, LayoutTemplate, Maximize, MessageSquare, PenLine, Pin, PinOff, Printer } from 'lucide-react';
 import { notify, select, useUi } from '../app/store';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { execute, query, useSession } from '../engine/session';
@@ -43,6 +43,8 @@ import { openPlaced } from './sheetOpen';
 import { offerSheetReturn } from './sheetReturn';
 import { alignDelta, featureAt, type Feature, type Hit } from './sheetAlign';
 import { openPaper } from './paperView';
+import { applyPreset, layoutPresets, presetItems, savePreset } from './sheetPresets';
+import { confirmAction, promptText } from '../shell/prompts';
 import { listSymbols, placeSymbol, previewSymbol, rememberSymbol, type SymList } from '../modules/core/symbols/symbols';
 import { boxOnPaper, pickSymbol, previewArgs, previewKey, symbolsOn, type SheetSymbol } from './sheetSymbols';
 import { deleteTakesViewports, removeSteps, setSheetDelete } from './sheetDelete';
@@ -53,6 +55,7 @@ import { boxShape, insertedNode, movedNode, removedNode, shapeOf, sideMiddles, t
 import { titleArgs, titleTurn, titleTurnGrip } from './viewportTitle';
 import { turnItems } from './elementViewTurn';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
+import { useFlatNavigator } from './useViewNavigator';
 
 interface Vp {
   id: string; viewId: string; x0: number; y0: number; x1: number; y1: number; scale: number; content: boolean; page: number; pages: number; width?: number; warnings: string[];
@@ -246,6 +249,18 @@ export function SheetView() {
     previous: () => { const p = popHistory<Zoom>(key); if (!p) return false; setZ(p); return true; },
   };
   useZoomHost(paneActive, host);
+  // A navigation provider's device (useViewNavigator.ts, SDK 1.6) pans and zooms the sheet: its paper in millimetres, y up as the
+  // navigator counts it (the sheet's own runs down), not as steps of the zoom history.
+  useFlatNavigator(paneActive, ref, {
+    unitsToMeters: 0.001,
+    get: () => (z && size.w > 0 && size.h > 0 ? { cx: (size.w / 2 - z.ox) / z.k, cy: -(size.h / 2 - z.oy) / z.k, scale: z.k, w: size.w, h: size.h } : null),
+    set: (nv) => {
+      const k = Math.max(0.02, Math.min(200, nv.scale));
+      setZ({ k, ox: size.w / 2 - nv.cx * k, oy: size.h / 2 + nv.cy * k });
+      return { cx: nv.cx, cy: nv.cy, scale: k };
+    },
+    bounds: () => (d ? [0, -d.h, d.w, 0] : null),
+  });
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
   const toScreen = useLeanCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);
@@ -326,6 +341,16 @@ export function SheetView() {
         <button type="button" className={`icon${aligning ? ' on' : ''}`} data-testid="sheet-align" disabled={!d || d.viewports.filter((b) => !b.content).length < 2}
           title="Align views by what they draw: click a corner or a straight line in one view, then the one in another that must line up with it; the second view moves (Esc cancels)"
           onClick={() => (aligning ? (setAligning(null), setAlignHover(null), notify(null)) : startAlign())}><AlignHorizontalJustifyStart size={14} /><span className="small">Align</span></button>
+        <button type="button" className="icon" data-testid="sheet-layout" title="Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet"
+          onClick={async (e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const presets = await layoutPresets();
+            openContextMenu(r.left, r.bottom + 4, presetItems(presets, async () => {
+              const name = await promptText('Name of the layout preset', typeof sheet.props.number === 'string' ? sheet.props.number : sheet.name);
+              if (name && presets.some((p) => p.name === name.trim()) && !(await confirmAction('A preset named „{name}” exists. Replace it?', { name: name.trim() }))) return;
+              if (name) void savePreset(sheet.id, name);
+            }, (name) => void applyPreset(sheet.id, name), sheet.editable));
+          }}><LayoutTemplate size={14} /><span className="small">Layout</span></button>
         <button type="button" className="icon" title="Export PDF" onClick={() => void exportAs('pdf')}><FileDown size={14} /><span className="small">PDF</span></button>
         <button type="button" className="icon" title="Export DXF" data-testid="sheet-export-dxf" onClick={async (e) => {
           // The export profiles (forum topic 361, decision 1512): one click on a profile writes the sheet with it, and it is remembered.

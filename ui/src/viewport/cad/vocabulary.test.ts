@@ -48,7 +48,9 @@ describe('the typed vocabulary', () => {
     const cmds = VOCABULARY.map((e) => e.command);
     expect(new Set(cmds).size).toBe(cmds.length);
     expect(cmds.length).toBeGreaterThanOrEqual(20);
-    for (const e of VOCABULARY) { expect(e.rhino.length).toBeGreaterThan(0); expect(e.prompts.length).toBeGreaterThan(0); }
+    // Rhino keeps no sketch constraints: their words have none (docs/plan-unified-modelling.md §4.1, decision 3804).
+    const noRhino = new Set(['CDIM', 'DRIVING', 'DRIVEN', 'EQ']);
+    for (const e of VOCABULARY) { expect(e.rhino.length > 0 || noRhino.has(e.command), e.command).toBe(true); expect(e.prompts.length).toBeGreaterThan(0); }
   });
 
   it('starts the same command by a Rhino word as by the existing name, in any case', () => {
@@ -78,6 +80,22 @@ describe('the typed vocabulary', () => {
     is('ExtrudeCrv', 'EXTRUDE'); is('Sweep1', 'SWEEP'); is('Sweep2', 'SWEEP'); is('ArrayPolar', 'ARRAY');
     is('BooleanUnion', 'UNION'); is('BooleanDifference', 'SUBTRACT'); is('BooleanIntersection', 'INTERSECT');
   });
+
+  it('starts Save as part by SAVEPART or Rhino\'s Block, and Explode part by EXPLODEPART or ExplodeBlock, leaving EXPLODE and X as they were (stage U7)', () => {
+    const is = (word: string, command: string) => expect(findCommand(word)?.names[0], word).toBe(command);
+    is('SAVEPART', 'SAVEPART'); is('Block', 'SAVEPART'); is('block', 'SAVEPART'); is(' BLOCK ', 'SAVEPART');
+    is('EXPLODEPART', 'EXPLODEPART'); is('ExplodeBlock', 'EXPLODEPART'); is('explodeblock', 'EXPLODEPART');
+    // The older meanings are untouched: EXPLODE keeps X (drafts), and no command already carries BLOCK or ExplodeBlock as a word.
+    const declared = declaredNames();
+    expect(declared.find((n) => n[0] === 'EXPLODE')).toEqual(['EXPLODE', 'X']);
+    expect(declared.filter((n) => n.includes('BLOCK') || n.includes('EXPLODEBLOCK')).map((n) => n[0])).toEqual([]);
+    is('Explode', 'EXPLODE');
+    expect(entryOfWord('Block')?.engine).toEqual(['studio.partFromSelection']);
+    expect(entryOfWord('ExplodeBlock')?.engine).toEqual(['studio.explodePart']);
+    // The words clash with no AutoCAD word of another command, and no ribbon shortcut is one of them.
+    const shortcuts = declaredShortcuts();
+    for (const w of ['BLOCK', 'EXPLODEBLOCK', 'SAVEPART', 'EXPLODEPART']) expect(shortcuts.includes(w), w).toBe(false);
+  }, 30_000);
 
   it('gives Push/Pull a word of its own, answered by its ribbon tool', () => {
     expect(TOOL_ALIASES.PUSHPULL).toBe('studio.pushPull');

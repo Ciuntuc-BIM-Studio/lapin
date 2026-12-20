@@ -1080,5 +1080,94 @@ public static class Sheets
             var placements = Place(q, sheet);
             return PageJson(q.Model, Compose(q, sheet, placements), sheet, placements);
         });
+
+        // Sheet layout presets (forum topic 211): save and apply viewport positions/sizes & paper settings across sheets.
+        r.Command("sheet.saveLayoutPreset", "Save sheet layout preset", (ctx, a) =>
+        {
+            var sheet = Require(ctx.Model, (string?)a["id"]);
+            var name = ((string?)a["name"])?.Trim();
+            if (string.IsNullOrEmpty(name)) throw new CommandException("sheet.saveLayoutPreset needs a preset name.");
+            var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+            var vps = Viewports(sheet);
+            var slots = new JsonArray();
+            foreach (var vp in vps)
+            {
+                var slot = new JsonObject
+                {
+                    ["x"] = Math.Round(vp.X, 3),
+                    ["y"] = Math.Round(vp.Y, 3),
+                };
+                if (vp.Width is { } w) slot["width"] = Math.Round(w, 3);
+                if (vp.Height is { } h) slot["height"] = Math.Round(h, 3);
+                slots.Add((JsonNode)slot);
+            }
+            var preset = new JsonObject
+            {
+                ["paper"] = sheet.Str("paper") ?? "A1",
+                ["orientation"] = sheet.Str("orientation") ?? "landscape",
+                ["slots"] = slots,
+            };
+            var pa = project.CloneAttrs();
+            var presets = pa["sheetLayoutPresets"] as JsonObject ?? new JsonObject();
+            presets[name] = preset;
+            pa["sheetLayoutPresets"] = presets;
+            ctx.Replace(project.With(attrs: pa));
+            return new JsonObject { ["name"] = name, ["slots"] = slots.Count };
+        });
+
+        r.Command("sheet.applyLayoutPreset", "Apply sheet layout preset", (ctx, a) =>
+        {
+            var sheet = Require(ctx.Model, (string?)a["id"]);
+            var name = ((string?)a["name"])?.Trim();
+            if (string.IsNullOrEmpty(name)) throw new CommandException("sheet.applyLayoutPreset needs a preset name.");
+            var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+            if (project.Attrs["sheetLayoutPresets"] is not JsonObject presets || presets[name] is not JsonObject preset)
+                throw new CommandException($"There is no sheet layout preset named „{name}”.");
+
+            var sa = sheet.CloneAttrs();
+            if ((string?)preset["paper"] is { Length: > 0 } paper) sa["paper"] = paper;
+            if ((string?)preset["orientation"] is { Length: > 0 } orient) sa["orientation"] = orient;
+            var updatedSheet = sheet.With(attrs: sa);
+            ctx.Replace(updatedSheet);
+
+            var vps = Viewports(updatedSheet);
+            var slots = preset["slots"] as JsonArray ?? [];
+            var applied = 0;
+            for (var i = 0; i < Math.Min(vps.Count, slots.Count); i++)
+            {
+                if (slots[i] is not JsonObject sl) continue;
+                vps[i] = vps[i] with
+                {
+                    X = Json.Number(sl["x"]) ?? vps[i].X,
+                    Y = Json.Number(sl["y"]) ?? vps[i].Y,
+                    Width = Json.Number(sl["width"]) ?? vps[i].Width,
+                    Height = Json.Number(sl["height"]) ?? vps[i].Height,
+                };
+                applied++;
+            }
+            Write(ctx, updatedSheet, vps);
+            return new JsonObject { ["id"] = sheet.Id, ["applied"] = applied };
+        });
+
+        r.Query("sheet.listLayoutPresets", (q, _) =>
+        {
+            var project = Spatial.Project(q.Model);
+            var arr = new JsonArray();
+            if (project?.Attrs["sheetLayoutPresets"] is JsonObject presets)
+            {
+                foreach (var (k, v) in presets)
+                {
+                    if (v is not JsonObject po) continue;
+                    arr.Add((JsonNode)new JsonObject
+                    {
+                        ["name"] = k,
+                        ["paper"] = (string?)po["paper"] ?? "A1",
+                        ["orientation"] = (string?)po["orientation"] ?? "landscape",
+                        ["slots"] = (po["slots"] as JsonArray)?.Count ?? 0,
+                    });
+                }
+            }
+            return new JsonObject { ["presets"] = arr };
+        });
     }
 }

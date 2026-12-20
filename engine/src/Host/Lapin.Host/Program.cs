@@ -100,6 +100,9 @@ foreach (var x in extensions.Where(x => x.Problem != null && x.ProblemKind != Ex
 foreach (var x in extensions.Where(x => x.Dev && x.Problem == null)) Console.Error.WriteLine($"lapin: DEVELOPER MODE: extension {x.Id} {x.Version} {x.Status}, unsigned, from {devExtensions}");
 clock.Mark("catalog");
 var session = new Session(catalog, product);
+// LAPIN_SEED_IDS=n: the session's new ids from a seed, one after the other (as a recovered import's), so two engines given the same
+// commands make the same model, ids and all: what a benchmark compares bit for bit (docs/plan-boolean-cache.md). Never set by Lapin.
+using var seededIds = Environment.GetEnvironmentVariable("LAPIN_SEED_IDS") is { } seedText && long.TryParse(seedText, out var seed) ? session.SeededIds(seed) : null;
 using var recovery = new Recovery(userDir, session);
 clock.Mark("session");
 

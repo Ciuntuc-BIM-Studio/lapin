@@ -71,7 +71,7 @@ Lapin starts in **Comfortable**, the full interface, with the **Flow extras** be
 
 Flow is also the fourth mode of **View → Interface…**: picking it turns the extras on too, and choosing another mode afterwards leaves them as they are. Each extra can be switched on or off by itself in **File → Preferences… → General → Flow extras** (**Turn all on** and **Turn all off** are there too). Lapin keeps your choice.
 
-- **ViewCube in the 3D view**: a small cube at the top right of the 3D view; click a face for Top, Bottom, the four sides, **ISO**, and **PERSP**/**ORTHO** to switch the projection. It stands left of the key plan, or of its button, so both stay within reach.
+- **ViewCube in the 3D view**: a small cube at the top right of the 3D view; click a face for Top, Bottom, the four sides, **ISO**, and **PERSP**/**ORTHO** to switch the projection. Drag the cube to orbit the view; **↶** and **↷** turn it 90° left or right. It stands left of the key plan, or of its button, so both stay within reach.
 - **The same controls in every view** (forum topic 551): **Fit** and a **Zoom** menu at the bottom right of a plan, a section, an elevation and the 3D view; in 3D a **Display** menu at the top, beside the mode and level card. See *The 3D view* in Views.
 - **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right, above Zoom and Fit, with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
 - **Model health in the status line**: a pill that counts very short walls, walls lying on top of each other (each pair once, worked out by the engine: [Walls on top of each other](walls.md#drawing-walls)), columns at the same point and elements on no level; click it for the list, and the crosshair beside an entry selects it and zooms to it.
@@ -308,6 +308,10 @@ With the optional **Info bar layout** on, **View → Interface… → Layout** o
 
 ![Menus instead of the ribbon](shots/classic-menus-instead.webp)
 
+### The menus in the macOS menu bar
+
+On a Mac, the desktop app puts the menus in the menu bar at the top of the screen, as every Mac application does, and not in the window, so the window gives the work area the row they took (forum topic 573). The menu bar holds the **Lapin** menu (About Lapin, Preferences…, Services, Hide, Quit) and then the same menus as the Classic menus above: **File, Edit, View, Design, Document, Options, Window** and **Help**, made from the same commands, with their keys, greyed out when a command cannot be used now, ticked when it is a choice that is on, and in the language of the interface. The Edit menu ends with the system's **Cut**, **Copy** and **Paste** for the text fields; **Window** ends with **Minimize** and **Zoom**. The keys <kbd>⌘</kbd> <kbd>A</kbd>, <kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> and <kbd>Z</kbd> stay with the text field you are typing in, and a key that is a letter or an <kbd>⌥</kbd> chord is not shown in the menu bar but works as before. **Quit** asks about unsaved work, as closing the window does. To have the menus in the window again, as on Windows and Linux, untick **Preferences → Interface → Use the macOS menu bar for the menus**; it takes effect at once. Windows, Linux and the browser version always have their menus in the window. If the menu bar cannot be set up, Lapin keeps the menus in the window, unticks that box so it does not try again at every start, and tells you once; you can tick it to try again.
+
 ## The ribbon at a side, and the floating toolbar
 
 **The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.
@@ -399,11 +403,11 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 
-Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, finds and (for an editor) undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
+Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, copies, finds and (for an editor) pastes, undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
 
 ## Project settings
 
@@ -473,6 +477,18 @@ The **Quad** is a panel at the cursor for what is selected, in four parts:
 Open it with <kbd>Shift</kbd> <kbd>F12</kbd> (changeable in **Keyboard shortcuts**, as **Quad**): it opens at the pointer for the current selection, and the same key closes it. It also closes with <kbd>Esc</kbd>, a click elsewhere or when the window changes size. A command you click runs and closes it.
 
 The right click is not changed: it opens the context menu as always. If you prefer the Quad there, tick **Preferences → Mouse and navigation → Quad → A right click on a selection opens the Quad** (off by default); the menu's entries then sit in the Quad's Edit part. With nothing selected the right click always opens the menu.
+
+### Levels, the Quad editor and learning
+
+![The Quad in its first level, then the Quad editor](shots/quad-editor.webp)
+
+By default the Quad shows everything at once, as above. Three settings in **Preferences → Mouse and navigation → Quad** change that, each off until you tick it:
+
+- **The Quad opens small and widens as the pointer stays or hovers.** It opens with the first level only: the element's properties and Move, Copy and Delete. If the pointer stays for about half a second, or you move over the panel, the second level comes (Rotate, Mirror, Scale, what a right click would also offer, and the Recent part); after about a second and a half, or a little longer of hovering, the third (the Selection part). **More…** at the bottom widens it by one level by hand. It never narrows again until it is closed.
+- **The Quad puts the commands I choose most first.** The Quad counts, for each class of element (walls, doors, windows…), how often you choose each command from it, and lists the most chosen first within each part. The counts stay on this computer. **Forget what the Quad learned** clears them.
+- **Quad editor…** opens the editor: pick a **Class** (or **All classes**) and give each command a **Level** (1, 2 or 3) or **Hidden**. **Add a command…** adds any command of the drawing vocabulary (Line, Trim, Offset…) to a class's Edit or Selection part at a level. A class lists the Quad's own commands and those its Quad has shown, so open the Quad once on an element of a class to see its other commands there. Only your changes are saved, on this computer; **Reset this class** and **Reset all** return to what the Quad showed before, and **Export…** and **Import…** move the settings as a file (`lapin-quad.json`) to another computer.
+
+Without the levels, hidden commands stay hidden and added commands appear in their part, so the editor works either way.
 
 ## Double-click to edit
 

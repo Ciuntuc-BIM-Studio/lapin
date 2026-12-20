@@ -150,7 +150,7 @@ In the app (dev, engine in Debug, Chrome; `pnpm dev`, a Playwright script):
 - **Small arrays copied out of frames** (an instance's matrix; one shared object for every empty list). A typed array view kept its whole 20 MB frame alive. At 100k this took the renderer from 566 to 476 MB, and at 1M the JS heap from 4.2 GB to 1.07 GB.
 
 ## Still open
-- **glTF/GLB, USD and COLLADA with real instancing** (one mesh, a node per instance; `EXT_mesh_gpu_instancing`). Today the export bakes every instance; the scene model (`MeshScene`) and its three writers need a shared mesh.
+- **glTF/GLB, USD and COLLADA with real instancing**: built when asked (Export 3D → Repeated shapes, `instances`; `MeshInstancing`, decision 4084): elements of the same shape, moved and not turned, share one mesh, each a node. Left: turned copies (a node rotation from the instance's own transform rather than by comparing points), `EXT_mesh_gpu_instancing`.
 - **The plan at 1M** (62 s): every instance's solid goes through the hidden-line drawing. The fix is to draw a shared body's plan once and place it.
 - **Picking at 1M** (1.8 s): the InstancedMesh raycast tries every instance. The fix is a BVH over the instances' boxes.
 - **Hitches while turning at 1M** (p95 150 ms), likely the garbage collector. Restyling only what changed is in; checking the rest is open.
@@ -1262,3 +1262,97 @@ What remains: Realistic's close pose is GPU-bound by the transmission pass (ever
 half-float target with its mipmaps, every frame while glass is in view): a lower `transmissionResolutionScale` while moving, or
 the pass skipped for glass far off, is the next gain there; the single shadow map (Diagram) is still fitted again on moving
 frames at the close pose (about 145 draws); the state look's total work is the same as before, only spread.
+
+## Large curved models: what a build works out again, kept (decision 3957, 19.12.2026)
+
+The Hagia Sophia massing (62 elements, 274,000 triangles, Studio solids of up to 77,000) took 137 s to build and 10–12 s for a
+snapshot, an open or a column moved: the seams tried every face against every neighbour's face, each script read rebuilt the
+whole model, and the cuts, the Studio steps and the cutters' envelopes were done again at every revision. Seams by a grid and
+kept with the part, `Flush.Move` by normals, booleans and Studio steps kept by the content of what went in, the cutters' list
+kept across revisions, and `doc.nodes` for scripts' reads; every output the same bit for bit. Measured and described in
+docs/plan-boolean-cache.md.
+
+## References too few to pool (forum topic 391, post 11, decision 4088, 19.12.2026)
+
+Alex's next file (`test.lapin`, 2.6 MB, Lapin 0.1.3507, a RTX 4060 laptop on ANGLE/Direct3D 11) still drew 13.7–14.3k draw calls a
+frame in Drawing/Edges at 8–10 fps, CPU-bound: forcing the RTX changed nothing, the engine idled, and the performance status's
+"GPU ms" read 53–59 on either chip. Edges off took the draws to 7.1k and the CPU from 81.7 to 57.4 ms, which he fitted as about
+31 ms fixed plus 3.7 ms per thousand draws; the edges looked per element.
+
+### What it was
+
+Reproduced on the M1 Max (Chrome on Metal, Release engine, canvas 926 × 707, `perf-3d-view.mjs --project test.lapin --gpu`):
+13,750 draws, and a probe counting `renderBufferDirect` by object (`window.__lapinRenderer`, development only) put 13,154 of
+them under the scene's `instances` group, not the merged drawing. The engine sends 860 of the file's elements as references
+of a shared mesh (`RenderInstance` without `element`: Studio railings, coverings, proxies, walls, roofs, slabs, a few windows),
+and **each of those 860 meshes is used by fewer than four elements, nearly all by one** (6,599 parts: 4,774 for 300 railings). The
+instance layer (`instancing.ts`, made for an IFC file's thousands of repeats of one shape) draws each part of a mesh as an
+InstancedMesh, its edges as instanced lines and a faded copy beside them, whatever the number of instances: 6,599 solid draws
+and 6,599 edge draws each holding one instance, 6,600 materials, and about 20,000 objects that three walked, multiplied and sorted
+every frame (`projectObject`, `updateMatrixWorld`, `getNormalMatrix`, `setProgram`, `bindVertexArray`: the profile's top). That
+walk of objects that drew whether or not their edges did was Alex's fixed part, and the edges that "stay per element" were these
+instanced lines; the merged drawing never saw any of it (the HUD's "Elements" counted 3,350 of the file's 4,210, the references
+apart).
+
+### What changed
+
+A reference whose mesh fewer than `POOL_FROM` (4) references share is drawn as a copy (`engine/instances.ts`: `referenceUses`,
+counted once per render map; `pooled`; `drawnAsCopy`): an element of its own whose objects are the mesh's geometries, placed by
+its matrix (copies3d.ts, decision 2407; `copyShown` marks its item a copy). The merged drawing then takes it as any element:
+merged per chunk into the pools by material and kind (faces and edges alike, one draw per pool), or drawn as merged instances from
+INSTANCE_FROM elements. From four references the instance layer keeps a mesh, where one instanced draw per part is the cheapest.
+A mesh crossing the line (an edit adding or removing a reference) moves its references between the two at the next render map
+(`InstanceLayer.sync` lets go of a reference no longer pooled even when its item is the same). Picking, hover and selection,
+hide and isolate, Visibility/Graphics, the section box, the layers mode, the distance levels, the walker and the path tracer see
+these elements as they see every copy.
+
+| Alex's file (M1 Max, Metal), base → now | draws | triangles | lines | frame, main thread ms | fps |
+|---|---|---|---|---|---|
+| Drawing, Edges | 13,750 → 170 | 324,540 → 331,748 | 166,308 → 184,109 | 62.1 → 1.8 | 27.3 → 60 (the display's) |
+| Drawing, Shaded | 7,147 → 157 | 324,540 → 331,748 | 6,512 → 6,512 | 38.7 → 1.8 | 39.3 → 60 |
+| Diagram, Edges | 27,006 → 228 | 952,273 → 661,039 | 166,308 → 184,109 | 100.6 → 2.5 | 17.6 → 60 |
+| Medium, Edges | 20,397 → 305 | 638,636 → 659,116 | 166,308 → 184,109 | 98.1 → 2.6 | 17.6 → 60 |
+| Medium, Shaded | 26,977 → 290 | 1,118,974 → 658,284 | 6,512 → 6,512 | 94.1 → 2.5 | 18.7 → 60 |
+| Realistic, Edges | 33,288 → 482 | 952,812 → 989,412 | 332,372 → 369,150 | 133.8 → 2.9 | 13.3 → 60 |
+
+(Effects while moving off, 40 turning frames from the fitted pose. A few more triangles and lines: the merged drawing draws a part
+of up to 60,000 triangles at its finest level, where the instance layer drew a heavy part's coarser copy far away. Diagram and
+Medium drew the instance layer's meshes in their extra passes too.) The performance status on the same runs: CPU 56.3 → 1.4 ms,
+GPU 7.1 → 1.0 ms in Edges; the page's JS heap 437 → 261 MB. In the profile of the turning frames three's own work is gone
+(`renderBufferDirect` 362 → 13 ms, `projectObject` 314 → 4, `updateMatrixWorld` 214 → 5 over the run); what is left a frame is
+about 2 ms, most of it the browser's own `(program)` time.
+
+The picture: the same but where the user's flat site zones (yellow and green coverings) lie in the plane of the grey roads
+under them. Which of two faces in one plane wins is decided by the order they are drawn in (three's sort and, inside a pool, the
+order of the triangles), so there the speckles of the tie fall differently (0.8 % of the pixels of the fitted view by more than 2
+of 255; the base build's merged and unmerged pictures differ by 0.15 % over the same zones).
+
+### GPU ms
+
+The timer (`perfProbe.ts`, EXT_disjoint_timer_query_webgl2) brackets the frame's drawing: the graphics chip's clock from the first
+command to the last, the time it waits for the commands between included. On the M1 (ANGLE on Metal) it read 7 ms against 56 ms of
+CPU on the base build: the chip's own work. On Alex's laptop (ANGLE on Direct3D 11) the GPU process translates each of 14,000 draws
+before the chip sees it, and the chip waits for them, so the timer read about as long as sending them took (55 against 82 ms): an
+honest clock, but not the chip's work. The HUD's GPU ms row now says so in its tooltip (`GPU_MS_NOTE`, every language).
+
+### Tests and guards
+
+`referencesMerged.test.ts`: the counts per mesh, pooled from POOL_FROM and a copy below; the instance layer taking a mesh's
+references at the fourth and letting them go at the third (the same items); a reference shown as a copy marked one; forty railings,
+each its own mesh of eight parts, merged into one draw of faces and one of edges, one lit and drawn as itself while the others stay
+merged. `instancing.test.ts` keeps testing the layer's own work with `poolFrom = 1`. The scale guard passes (194 / 367 / 390 / 591
+draws; its stress tower has no references); a first run on the loaded machine read 95.7 MB sent to open (the engine's, unchanged),
+48.2 MB on main's interface and on this branch's when run again. The render guard passes its 42 cases on its own block (a page
+lost once in a Realistic case under SwiftShader, which passed when run again). Run on Alex's file, its merge pair (every element
+drawn as itself against merged, levels off) is over the near tolerance in the whole views (0.14–0.30 % of pixels, blocks up to 34):
+the references now go through both pictures, and the pixels that differ are the coplanar site zones above, the case its far
+tolerance already names (which face of one plane wins follows the order of the draws). On main the same cases pass, the
+references drawing the same way, through the instance layer, in both pictures.
+
+### Left
+
+- On Windows the check is Alex's: by his fit, 170 draws should leave little of the 82 ms.
+- An IFC file whose shapes repeat four times or more stays in the instance layer, two draws a part per mesh; a mesh of many parts
+  repeated a few times (four Studio railings) could still be cheaper merged. The line could follow the parts as well as the count.
+- The coplanar site zones fight in depth whatever draws them; a small polygon offset per covering above what it lies on would be the
+  engine's or the model's to give.

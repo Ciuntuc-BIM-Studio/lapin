@@ -10,13 +10,13 @@
 
 import { setPartEditor } from '../../platform/partEditorBridge';
 import { editPartOfType } from './parts/partEditing';
-import { pulldownTool } from '../../shell/pulldown';
+import { pulldownTool, splitTool as splitButton } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
-  Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
+  Boxes, PackagePlus, PackageCheck, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
   ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
-import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, ToolInput } from '../../platform/module';
+import type { Grip, LapinModule, PlaceEntry, RefLine, RibbonGroupDef, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { activate, findTool, gripsOf } from '../../platform/modules';
 import { useFamilies, usePlaceFamily } from './families/familyApi';
@@ -48,6 +48,7 @@ import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
 import { SketchChip } from './SketchChip';
 import { constraintTool, DIMENSIONS, GEOMETRIC } from './constraintTools';
+import { eqTool, makeDrivenTool, makeDrivingTool, recordConstraintsTool } from './draftConstraints';
 import { SketchBar2D } from './SketchBar';
 import { Board3D } from './Board3D';
 import { SubDCard } from './SubDCard';
@@ -63,6 +64,9 @@ import './boards';
 import { COMMAND, DEFAULT_JUSTIFY, JUSTIFY, frontViewId, makesNative, nativeArgs, convertArgs, shapeFits, solidArgs, threePoints, viewOf, type ThickChoice, type ThickOp } from './thick';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
 import { solidBoolean } from '../../viewport/cad/vocabulary';
+import { solidPlace, type SolidPlace } from './solidPlace';
+import { booleanInPart, extrudeInPart, loftInPart, revolveInPart, sweepAlongEdges, sweepInPart } from './partSolidCommands';
+import { usePartSketch } from './partSketchStore';
 import { useCamera, type Vec3 } from '../../viewport/camera';
 import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
@@ -85,6 +89,8 @@ import { PartsDialog } from './parts/PartsDialog';
 import { BimifyDialog } from './BimifyDialog';
 import { PartMemberSection } from './PartMembersSection';
 import { addToPartRequest } from './partMembersModel';
+import { SavePartDialog } from './SavePartDialog';
+import './savePart';
 import { partOf, isPlacedPart, PartFromSketchDialog, PartSection, placeFamilyTool, startPartFromSketch } from './families/FamilyTools';
 
 /** The thickness and height last used, the next command's defaults. */
@@ -210,7 +216,12 @@ const selectedElements = (): string[] => {
  * from the sketch), Taper (the sides lean in by an angle), Cut (the solid cuts the elements selected before
  * EXTRUDE and is not drawn itself).
  */
-function extrude(): Step {
+/** Where a 3D command runs (decision 3803): the model, or the part being edited (its open sketch, when one is). */
+const solidWhere = (): SolidPlace => solidPlace(editedPlacedPart(), usePartSketch.getState().viewId);
+
+function extrude(): Step | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return extrudeInPart(where);
   let cls = 'PROXY';
   let symmetric = false;
   let taper = 0;
@@ -260,7 +271,9 @@ function byRole(): Record<string, string> {
   for (const id of useUi.getState().selected) { const r = nodes.get(id)?.props.role; if (typeof r === 'string' && !out[r]) out[r] = id; }
   return out;
 }
-function sweep(): Step | null | Promise<null> {
+function sweep(): Step | null | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return sweepInPart(where);
   const roles = byRole();
   if (roles.path && roles.profile) {
     return execute('studio.sweep', { profileId: roles.profile, pathId: roles.path, ...(roles.endProfile ? { endProfileId: roles.endProfile } : {}), ...(roles.rail ? { railId: roles.rail } : {}) })
@@ -292,7 +305,8 @@ function sweep(): Step | null | Promise<null> {
     value: (v) => { gap = v; return pickProfile(path); },
     pick: (profile) => run(path, profile),
   });
-  return { prompt: 'Pick the path (a line, polyline, arc or circle)', want: 'pick', pick: (path) => pickProfile(path) };
+  // Edges of other elements clicked in 3D (decision 3803): the sweep follows them, or Copy sweeps along a 3D path of its own.
+  return { prompt: 'Pick the path (a line, polyline, arc or circle) [Edges: of an element, in 3D]', want: 'pick', keywords: { E: () => sweepAlongEdges(selectMade), EDGES: () => sweepAlongEdges(selectMade) }, pick: (path) => pickProfile(path) };
 }
 
 /**
@@ -300,7 +314,9 @@ function sweep(): Step | null | Promise<null> {
  * another level, a section further on); a shape selected with the role rail bends it as a guide. Enter lofts
  * straight from one profile to the next, Smooth on a curve through them.
  */
-function loft(): Step | null {
+function loft(): Step | null | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return loftInPart(where);
   const nodes = useSession.getState().nodes;
   const sel = useUi.getState().selected.filter((id) => nodes.get(id)?.props.predefinedType === 'DRAFT');
   const rail = sel.find((id) => nodes.get(id)?.props.role === 'rail');
@@ -313,7 +329,9 @@ function loft(): Step | null {
 registerCommand({ names: ['LOFT', 'LO'], label: 'Loft', start: loft });
 
 /** REVOLVE: pick the closed profile, then the axis line, then the angle (Enter: all the way round). */
-function revolve(): Step {
+function revolve(): Step | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return revolveInPart(where);
   return {
     prompt: 'Pick the closed profile', want: 'pick',
     pick: (profile) => ({
@@ -345,6 +363,9 @@ const boolean = (op: 'subtract' | 'union' | 'intersect'): ToolDef['run'] => () =
 
 // UNION, SUBTRACT, INTERSECT and Rhino's Boolean words take the selection's Studio solids to the live boolean (drafted shapes keep theirs).
 solidBoolean.run = (op) => {
+  // In the Parts editor the bodies of the part (decision 3803): each tool becomes a Cut, Join or Intersect of the target.
+  const part = editedPlacedPart();
+  if (part) return booleanInPart(part, op);
   if (!selectedSolids().length) return false;
   boolean(op)?.();
   return true;
@@ -891,6 +912,20 @@ const addToPart: ToolDef = {
   },
 };
 
+/**
+ * Save as part (decision 3805, stage U7; Rhino's Block): the selection made in place becomes one placed part. Part from sketch and
+ * Add to part sit under its arrow (their ids stay, and Part from sketch stays on the Draft tab too); Explode part is the way back.
+ */
+const savePartTool: ToolDef = {
+  id: 'studio.savePart', label: 'Save as part', icon: PackageCheck,
+  tooltip: 'Save the selection as one placed part: solids become bodies, closed drafts bodies or cuts, elements members (SAVEPART)', run: () => void startCommand('SAVEPART'),
+};
+const explodePartTool: ToolDef = {
+  id: 'studio.explodePart', label: 'Explode part', icon: PackageMinus,
+  tooltip: 'Break a placed part into plain Studio solids and elements; the part stays in the project (EXPLODEPART)', run: () => void startCommand('EXPLODEPART'),
+};
+const savePartSplit: ToolDef = splitButton('studio.more.savePart', [savePartTool, partFromSketch, addToPart]);
+
 registerSubDEditMode();
 registerEditMode();
 // Other modules open a part in the Parts editor through the platform (the shell's Edit body, decision 3752).
@@ -900,13 +935,26 @@ Object.assign(partPanels, { browser: PartTreePanel, properties: PartParamsPanel,
 const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Parts editor', icon: PencilRuler, run: () => { useUi.setState({ view: '3d' }); editPart(); } };
 const finishPartTool: ToolDef = { id: 'studio.finishPart', label: 'Finish part', icon: CircleCheckBig, run: () => void finishPart() };
 
+/** One Constraints group for the Draft and Studio tabs (decision 3804): constraints, dimensions, Make driving/driven, EQ, Record constraints. */
+function constraintsGroup(): RibbonGroupDef {
+  return {
+    label: 'Constraints',
+    tools: [
+      pulldownTool('studio.more.geometric', 'Geometric', constraintTool(GEOMETRIC[0]).icon, GEOMETRIC.map(constraintTool)),
+      pulldownTool('studio.more.dimensions', 'Dimensions', constraintTool(DIMENSIONS[0]).icon, DIMENSIONS.map(constraintTool)),
+    ],
+    small: [makeDrivingTool, makeDrivenTool, eqTool, recordConstraintsTool],
+  };
+}
+
 const studio: LapinModule = {
   id: 'studio',
   name: 'Studio',
   summary: 'Free-form solids: sketches on any face, extrude, sweep, loft, revolve, primitives, push/pull, fillets, shells, arrays and live booleans.',
   tabs: [
     // Beside Save as symbol: closed drafting made a family.
-    { id: 'draft', label: 'Draft', order: 10, groups: [{ label: 'Part', tools: [partFromSketch] }] },
+    // The Constraints group on the Draft tab too (decision 3804): the same tools as Studio's, on a plan's, section's, elevation's drafts.
+    { id: 'draft', label: 'Draft', order: 10, groups: [{ label: 'Part', tools: [partFromSketch] }, constraintsGroup()] },
     // Rotate grain beside the furniture (decision 2880), where the cabinetmaker works: the Interior tab, when the edition has it.
     ...(hasModule('furniture') ? [{ id: 'interior', label: 'Interior', order: 25, i18nCtx: 'furniture', groups: [{ label: 'Boards', tools: [rotateGrainTool] }] }] : []),
     {
@@ -935,13 +983,7 @@ const studio: LapinModule = {
             { id: 'studio.purgePlanes', label: 'Purge unused planes', icon: Eraser, run: () => useUi.setState({ dialog: 'purgePlanes' }) }]),
           pulldownTool('studio.more.onFace', 'On face', Hexagon, [onFace('rect', 'Rectangle on face', RectangleHorizontal, 'FRE'), onFace('circle', 'Circle on face', Circle, 'FCI'), onFace('polygon', 'Polygon on face', Hexagon, 'FPL')])],
       },
-      {
-        label: 'Constraints',
-        tools: [
-          pulldownTool('studio.more.geometric', 'Geometric', constraintTool(GEOMETRIC[0]).icon, GEOMETRIC.map(constraintTool)),
-          pulldownTool('studio.more.dimensions', 'Dimensions', constraintTool(DIMENSIONS[0]).icon, DIMENSIONS.map(constraintTool)),
-        ],
-      },
+      constraintsGroup(),
       {
         label: 'Solids',
         tools: [cmd('extrude', 'Extrude', Box, 'EXTRUDE'), cmd('sweep', 'Sweep', Waypoints, 'SWEEP'), cmd('revolve', 'Revolve', RefreshCcw, 'REVOLVE'), cmd('loft', 'Loft', Layers2, 'LOFT')],
@@ -953,7 +995,7 @@ const studio: LapinModule = {
           // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
-      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool, rotateGrainTool,
+      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, savePartSplit, editPartTool, finishPartTool], small: [explodePartTool, partListTool, rotateGrainTool,
         // Panels from the edited part's driving body (decisions 3182, 3183; forum topics 491, 493).
         pulldownTool('studio.more.panels', 'Panels', panelTools[0].icon, panelTools)] },
       // Free solids made BIM (decision 1193; in-app idea #232).
@@ -979,7 +1021,7 @@ const studio: LapinModule = {
       },
     ],
   }],
-  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
+  dialogs: { savePart: SavePartDialog, parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [
     { id: 'studioFamily', label: 'Part', classes: SOLID_CLASSES, shows: isPlacedPart, component: PartSection },

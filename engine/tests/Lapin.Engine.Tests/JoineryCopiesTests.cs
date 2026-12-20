@@ -190,4 +190,19 @@ public sealed class JoineryCopiesTests
             Assert.All(placed, q => Assert.InRange(q.Item2, -1, 1));
         }
     }
+
+    [Fact]
+    public void A_copys_body_keeps_its_key_when_a_load_gives_its_materials_keys_in_another_order()
+    {
+        // A project opened again reads a material's attributes with its keys sorted: the same body, the same mesh.
+        var f = new Fixture(new ArchitectureModule());
+        var window = Window(f, Wall(f, 0, 0, 0), 2.5);
+        var before = Item(f.Session.Snapshot(), window).Instance!.Mesh;
+        var glass = f.Model.OfClass(IfcClass.Material).Single(e => e.Name == "Glass");
+        var sorted = new JsonObject();
+        foreach (var (k, v) in glass.Attrs.OrderByDescending(p => p.Key, StringComparer.Ordinal)) sorted[k] = v?.DeepClone();
+        Assert.NotEqual(glass.Attrs.ToJsonString(), sorted.ToJsonString());
+        f.Session.Edit("reordered", edit => edit.Replace(glass.With(attrs: sorted)));
+        Assert.Equal(before, Item(f.Session.Snapshot(), window).Instance!.Mesh);
+    }
 }

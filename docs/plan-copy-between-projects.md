@@ -1,6 +1,6 @@
 # Copy and paste between projects (forum topic 435, bakingsheep)
 
-Proposed (decision 2293). A user asked to select objects in one Lapin project, press Ctrl+C, open another and press Ctrl+V, as in CAD programs.
+Proposed (decision 2293); **S1–S3 built 19.12.2026 (decision 3940)**: the paste goes onto the storey of the same name from another project, else (and within the same project) onto the active storey; Ctrl+C with nothing selected stays the text copy. A user asked to select objects in one Lapin project, press Ctrl+C, open another and press Ctrl+V, as in CAD programs.
 
 ## What exists
 
@@ -31,6 +31,9 @@ Proposed (decision 2293). A user asked to select objects in one Lapin project, p
 - **S3**: guide pages (`interface.md`, `files.md`, both languages) and a scene.
 
 ## Questions for the user
+
+Answered by the proposed answers (decision 3940): the storey of the same name when the target has one (from another project), else the active storey; within the same project the active storey. Ctrl+C keeps copying text when nothing is selected.
+
 
 - Paste onto the active storey by default, or onto the storey with the same name when the target has one?
 - Should Ctrl+C keep copying text when nothing is selected (yes, proposed)?

@@ -497,6 +497,34 @@ public static class PartMembers
     }
 
     /// <summary>
+    /// A placed part's members let go where they stand as plain elements, their ids kept (Explode part, docs/plan-unified-modelling.md
+    /// §4.6, stage U7): no longer its members, the part's definition unchanged (its other placed parts keep theirs). → their ids.
+    /// </summary>
+    public static List<string> Detach(ICommandContext ctx, Entity part)
+    {
+        var m = ctx.Model;
+        var ids = new List<string>();
+        foreach (var (_, id) in Slots(part).Where(kv => !kv.Key.Contains('/')).ToList())
+        {
+            if (m.Get(id) is not { } e) continue;
+            var attrs = e.CloneAttrs();
+            attrs.Remove(KeyAttr);
+            ctx.Replace(e.With(attrs: attrs));
+            foreach (var r in m.RelationsOf(id, IfcClass.RelAggregates).Where(r => r.Relating == part.Id).ToList())
+            {
+                var rest = r.Related.Where(x => x != id).ToList();
+                if (rest.Count == 0) ctx.RemoveRelation(r.Id); else ctx.ReplaceRelation(r with { Related = rest });
+            }
+            ids.Add(id);
+        }
+        var pa = m.Get(part.Id)!.CloneAttrs();
+        pa.Remove(IdsAttr);
+        pa.Remove(BuiltAttr);
+        ctx.Replace(m.Get(part.Id)!.With(attrs: pa));
+        return ids;
+    }
+
+    /// <summary>
     /// {partId, ids | keys}: members let go. In the placed part <c>partId</c> they stay where they are as plain elements; the part no
     /// longer holds them, so the other placed parts lose theirs. → {keys}.
     /// </summary>

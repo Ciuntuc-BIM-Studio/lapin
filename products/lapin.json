@@ -3,6 +3,7 @@
   "name": "Lapin",
   "modules": [
     "architecture",
+    "ideation",
     "roofpanels",
     "furniture",
     "transport",
@@ -15,6 +16,7 @@
     "drafting",
     "studio",
     "phases",
+    "options",
     "planning",
     "civil",
     "sitework",

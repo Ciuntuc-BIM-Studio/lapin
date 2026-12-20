@@ -202,11 +202,26 @@ public static class Parts
                 PartPanels.Check(bo, BodyName(bo, bodies.Count), defaults);
                 continue;
             }
+            if (PartMesh.Is(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartMesh.Check(bo, BodyName(bo, bodies.Count));
+                continue;
+            }
             if (PartSubD.Is(bo))
             {
                 bodies.Add((JsonNode)bo.DeepClone());
                 PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
                 PartSubD.Check(bo, BodyName(bo, bodies.Count));
+                continue;
+            }
+            // A braid, carve or relief has no outline of its own: its own inputs are checked, then the part is built below.
+            if (PartSculptural.IsSculpturalOp(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartSculptural.Check(bo, BodyName(bo, bodies.Count));
                 continue;
             }
             var plane = (string?)bo["plane"] ?? "xy";
@@ -221,6 +236,9 @@ public static class Parts
         var def = new JsonObject { ["ifcClass"] = cls, ["params"] = ps };
         if (sketches != null) def["sketches"] = sketches;
         def["bodies"] = bodies;
+        // A body's own steps (rotate, scale and steps on one body, PR 279): checked as the part's are.
+        foreach (var bo in bodies.OfType<JsonObject>())
+            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults); else bo.Remove("steps"); }
         if (o["features"] is JsonArray { Count: > 0 } steps) def["features"] = PartBodies.CheckSteps(steps, bodies, defaults);
         if (o["sizes"] is JsonArray { Count: > 0 } sizes) def["sizes"] = CheckSizes(sizes, checkedParams);
         if (members != null)
@@ -417,7 +435,8 @@ public static class Parts
             // Built before the host gave its booleans (cuts and steps left out): built again once they are there.
             var by = PartBodies.HasBooleans ? canonical : canonical + "|plain";
             if (cache.By.TryGetValue(by, out var hit)) return hit;
-            cache.Hash ??= Hex(def.ToJsonString());
+            // In the keys' order a load gives them: a project opened again keeps its parts' shared bodies' keys.
+            cache.Hash ??= Hex(CanonicalJson.Text(def));
             var frozen = new Dictionary<string, double>(values, StringComparer.OrdinalIgnoreCase);
             var set = new BodySet($"part:{partId}:{Hex(cache.Hash + "|" + canonical)}", () =>
             {
@@ -813,7 +832,7 @@ public static class Parts
             foreach (var b in (def?["bodies"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var name = BodyName(b, ++i);
-                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b)))
+                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b) || PartMesh.Is(b)))
                 {
                     var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
@@ -949,7 +968,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "path", "profiles", "shape", "material", "when", "smooth", "offset", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "path", "profiles", "shape", "material", "when", "smooth", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }
@@ -1028,6 +1047,7 @@ public static class Parts
         PartEditor.Register(r);
         PartSubD.Register(r);
         PartPanels.Register(r);
+        PartSculptural.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
     }
@@ -1113,7 +1133,8 @@ public static class Parts
             var bodies = _built.Value.Bodies ?? [];
             Entity? Id(string? id) => id != null && m.Get(id) is { Class: IfcClass.Material } x ? x : null;
             var (overMat, fallbackMat) = (Id(over), Id(fallback));
-            var mats = bodies.Select(b => overMat ?? (b.Material != null ? Materials.Find(m, b.Material) : null) ?? fallbackMat).ToList();
+            // A body's material: an id of the project's, or its name (PR 279).
+            var mats = bodies.Select(b => overMat ?? (b.Material != null ? Id(b.Material) ?? Materials.Find(m, b.Material) : null) ?? fallbackMat).ToList();
             var signature = string.Join("|", mats.Select(x => x == null ? "" : x.Id + "=" + x.Str("color")));
             lock (this)
             {

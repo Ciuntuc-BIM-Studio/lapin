@@ -18,8 +18,8 @@ public sealed record ThermalBridgeInput(string? MaterialId, string Name, double?
 }
 
 /// <summary>One layer as the thermal calculation reads it: its name, its material (an IfcMaterial's id, null when it has none), its thickness (m), the studs bridging it, whether it is the core,
-/// the R declared for it in its build-up (m²K/W; null: d/λ).</summary>
-public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness, ThermalBridgeInput? Bridge = null, bool Core = false, double? Declared = null);
+/// the R declared for it in its build-up (m²K/W; null: d/λ) and the sd declared for it (m; null: μ·d).</summary>
+public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness, ThermalBridgeInput? Bridge = null, bool Core = false, double? Declared = null, double? DeclaredSd = null);
 
 /// <summary>A bridged layer's studs worked out: their material, width, spacing and share (the fraction, derived or typed), their λ and its source, their R across the layer, where they come from, whether they are metal (flagged, not computed).</summary>
 public sealed record ThermalBridge(string? Material, string? MaterialId, double? Width, double? Spacing, double? Fraction, bool FractionTyped, double? Lambda, string Source, string? As, double? R, string From, bool Metal);
@@ -27,12 +27,13 @@ public sealed record ThermalBridge(string? Material, string? MaterialId, double?
 /// <summary>
 /// One layer worked out: its λ (W/mK) and where its R came from (declared, material, indicative, air, none, skipped), what Lapin took it for, its R (m²K/W);
 /// the studs bridging it; and its material's own density ρ (kg/m³), specific heat capacity c (J/(kg·K)) and water vapour resistance factor μ (one value,
-/// or IFC's upper and lower when they differ), read on every ask, never indicative. sd = μ·d (m), one per μ.
+/// or IFC's upper and lower when they differ), read on every ask, never indicative. sd = μ·d (m), one per μ; or the sd declared for the
+/// layer in its build-up (<see cref="DeclaredSd"/>, issue #262), which wins.
 /// </summary>
 public sealed record ThermalLayer(int Index, string Name, string? Material, string? MaterialId, double Thickness, double? Lambda, string Source, string? As, double? R, ThermalBridge? Bridge = null,
-    double? Density = null, double? SpecificHeat = null, IReadOnlyList<double>? Mu = null)
+    double? Density = null, double? SpecificHeat = null, IReadOnlyList<double>? Mu = null, double? DeclaredSd = null)
 {
-    public IReadOnlyList<double> Sd => Mu is { } mu ? [.. mu.Select(x => x * Thickness)] : [];
+    public IReadOnlyList<double> Sd => DeclaredSd is { } d ? [d] : Mu is { } mu ? [.. mu.Select(x => x * Thickness)] : [];
 }
 
 /// <summary>A surface resistances case (EN ISO 6946 Table 7): its id, label, heat flow and Lapin's indicative Rsi and Rse (m²K/W).</summary>
@@ -69,6 +70,7 @@ public sealed record ThermalResult(string Id, string Kind, string Case, string? 
             } : null,
             ["density"] = l.Density, ["specificHeat"] = l.SpecificHeat,
             ["mu"] = new JsonArray([.. (l.Mu ?? []).Select(x => (JsonNode)x)]), ["sd"] = new JsonArray([.. l.Sd.Select(x => (JsonNode)Math.Round(x, 4))]),
+            ["sdDeclared"] = l.DeclaredSd != null,
         })]),
         ["rLayers"] = Math.Round(RLayers, 4), ["rTotal"] = Math.Round(RTotal, 4), ["u"] = U is { } u ? Math.Round(u, 4) : null, ["complete"] = Complete,
         ["missing"] = new JsonArray([.. Missing.Select(x => (JsonNode)x)]), ["typed"] = Typed, ["effective"] = Effective is { } ef ? Math.Round(ef, 4) : null,
@@ -230,7 +232,7 @@ public static class Thermal
     {
         var core = Layers.CoreIndex(layers);
         return layers.Select((l, i) => new ThermalLayerInput(l.Name is { Length: > 0 } n ? n : m.Get(l.Material)?.Name ?? $"Layer {i + 1}", l.Material, l.Thickness,
-            l.Bridge is { } b ? new ThermalBridgeInput(b.Material, m.Get(b.Material)?.Name ?? "Studs", b.Width, b.Spacing, b.Fraction) : null, i == core, l.ThermalResistance)).ToList();
+            l.Bridge is { } b ? new ThermalBridgeInput(b.Material, m.Get(b.Material)?.Name ?? "Studs", b.Width, b.Spacing, b.Fraction) : null, i == core, l.ThermalResistance, l.DeclaredSd)).ToList();
     }
 
     static readonly ConcurrentDictionary<string, Func<IModelView, Entity, IReadOnlyList<ThermalLayerInput>, IReadOnlyList<ThermalLayerInput>?>> Framings = new(StringComparer.Ordinal);
@@ -335,7 +337,7 @@ public static class Thermal
             // A declared R (the product's at this thickness) wins over d/λ, a membrane of no thickness too.
             if (l.Declared is { } declared && declared > 0)
                 layer = new(i, l.Name, name, l.MaterialId, l.Thickness, null, "declared", null, declared);
-            else if (l.Thickness <= 1e-9) { layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "skipped", null, 0, null, rho, c, mu)); continue; }
+            else if (l.Thickness <= 1e-9) { layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "skipped", null, 0, null, rho, c, mu, l.DeclaredSd)); continue; }
             else if (OwnLambda(mat) is { } lambda)
                 layer = new(i, l.Name, name, l.MaterialId, l.Thickness, lambda, "material", null, l.Thickness / lambda);
             else if (IsAir(name) || IsAir(l.Name))
@@ -374,7 +376,7 @@ public static class Thermal
                 layer = layer with { Bridge = new ThermalBridge(smat?.Name ?? b.Name, b.MaterialId, b.Width, b.Spacing, share, b.Width == null || b.Spacing == null,
                     slam, source, sAs, slam is { } sl && !metal ? l.Thickness / sl : null, b.From, metal) };
             }
-            layers.Add(layer with { Density = rho, SpecificHeat = c, Mu = mu });
+            layers.Add(layer with { Density = rho, SpecificHeat = c, Mu = mu, DeclaredSd = l.DeclaredSd });
         }
         var total = rsi + sum + rse;
         double? upper = null, lower = null, error = null;
@@ -438,6 +440,13 @@ public static class Thermal
         r.Query("thermal.settings", (q, _) => new JsonObject
         {
             ["indicative"] = UsesIndicative(q.Model),
+            // The condensation check's design condition (issue #262): the project's over Lapin's indicative one.
+            ["condensation"] = Condensation.ProjectDefault(q.Model) is var (cond, condOwn) ? new JsonObject
+            {
+                ["conditions"] = cond.ToJson(), ["defaults"] = Condensation.Default.ToJson(), ["own"] = condOwn,
+            } : null,
+            // The project's monthly climate for the monthly method (EN ISO 13788 § 6): the user's own, null without one.
+            ["climate"] = Condensation.ProjectClimate(q.Model)?.DeepClone(),
             ["cases"] = new JsonArray([.. Cases.Select(c =>
             {
                 var (rsi, rse, own) = Resistances(q.Model, c.Id);
@@ -445,7 +454,9 @@ public static class Thermal
             })]),
         });
 
-        // {cases?: {id: {rsi, rse} | null}, indicative?}: the project's surface resistances (null: back to Lapin's) and whether indicative λ fill in.
+        // {cases?: {id: {rsi, rse} | null}, indicative?, condensation?: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null, climate?: {name?, months?} | null}:
+        // the project's surface resistances (null: back to Lapin's), whether indicative λ fill in, the condensation check's design condition (its
+        // fields merged; null: Lapin's), and the monthly climate for the monthly method (null: none). One undo step.
         r.Command("thermal.setSettings", "Thermal settings", (ctx, a) =>
         {
             var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
@@ -466,6 +477,29 @@ public static class Thermal
                 if (own.Count > 0) s["cases"] = own;
             }
             else if (a.ContainsKey("cases") && a["cases"] is not null) throw new CommandException("The cases are {id: {rsi, rse}}.");
+            if (a["condensation"] is JsonObject co)
+            {
+                var merged = s[Condensation.Key] as JsonObject ?? [];
+                foreach (var (k, v) in co) if (v is null) merged.Remove(k);
+                foreach (var (k, v) in Condensation.Validate(co)) merged[k] = v?.DeepClone();
+                s.Remove(Condensation.Key);
+                if (merged.Count > 0) s[Condensation.Key] = merged.DeepClone();
+            }
+            else if (a.ContainsKey("condensation")) s.Remove(Condensation.Key);
+            // The monthly climate: {name?, months?: 12 × {thetaE, rhE, thetaI?, rhI?, days?}} from January, the user's own (null: none).
+            // Months left out keep the ones kept (a new name only); a name left out keeps the one kept.
+            if (a["climate"] is JsonObject climate)
+            {
+                var kept = s[Condensation.ClimateKey] as JsonObject;
+                var months = climate.ContainsKey("months") ? Condensation.ValidateMonths(climate["months"])
+                    : kept?["months"] is JsonArray old ? (JsonArray)old.DeepClone() : throw new CommandException("A monthly climate needs its 12 months from January.");
+                var name = climate.ContainsKey("name") ? ((string?)climate["name"])?.Trim() : (string?)kept?["name"];
+                var o = new JsonObject();
+                if (name is { Length: > 0 }) o["name"] = name;
+                o["months"] = months;
+                s[Condensation.ClimateKey] = o;
+            }
+            else if (a.ContainsKey(Condensation.ClimateKey)) s.Remove(Condensation.ClimateKey);
             if (a["indicative"] is JsonValue iv)
             {
                 if (!iv.TryGetValue<bool>(out var b)) throw new CommandException("Indicative is yes or no.");

@@ -9,7 +9,7 @@ import type { Vec2 } from '../../platform/module';
 const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
 vi.mock('../../engine/session', () => engine);
 
-import { cancel, feedPoint, startCommand, useCad } from './session';
+import { cancel, feedPoint, startCommand, submit, useCad } from './session';
 
 const P = (x: number, y: number): Vec2 => ({ x, y });
 const nodes = new Map<string, unknown>([
@@ -41,7 +41,8 @@ describe('the outcome a click would send', () => {
   it('Trim: the drafted line under the cursor, or a wall; the click sends the same', async () => {
     await startCommand('TR');
     draft = 'l1';
-    expect(outcome(P(8, 0))).toEqual({ command: 'drafting.trim', args: { id: 'l1', at: [8, 0] } });
+    // Erase is on by default (forum topic 279): a piece nothing crosses goes whole.
+    expect(outcome(P(8, 0))).toEqual({ command: 'drafting.trim', args: { id: 'l1', at: [8, 0], deleteIfNoCrossing: true } });
     draft = null; element = 'w1';
     expect(outcome(P(4, 0))).toEqual({ command: 'architecture.trimWall', args: { id: 'w1', at: [4, 0] } });
     element = null;
@@ -50,6 +51,15 @@ describe('the outcome a click would send', () => {
     const o = outcome(P(8, 0))!;
     await feedPoint(P(8, 0));
     expect(engine.execute).toHaveBeenCalledWith(o.command, o.args);
+  });
+
+  it('Trim: E turns erasing an uncrossed piece off, and the click sends it off', async () => {
+    await startCommand('TR');
+    await submit('E');
+    draft = 'l1';
+    expect(outcome(P(8, 0))).toEqual({ command: 'drafting.trim', args: { id: 'l1', at: [8, 0], deleteIfNoCrossing: false } });
+    await feedPoint(P(8, 0));
+    expect(engine.execute).toHaveBeenLastCalledWith('drafting.trim', { id: 'l1', at: [8, 0], deleteIfNoCrossing: false });
   });
 
   it('Extend on a wall, and Fillet\'s second line and second wall', async () => {

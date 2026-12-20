@@ -190,7 +190,7 @@ export function sectionHeadGrips(node: NodeDto, view?: GripView): Grip[] {
  * What a section's mark in another section or elevation tells of itself (forum topic 552, decision 3871): each
  * trace's ends as drawn now, its unit direction up, its arrow's tip, and how far it was moved in this view.
  */
-type SectionTrace = { top: number[]; bottom: number[]; up: number[]; tip: number[]; topBy: number; bottomBy: number; head: number[] };
+type SectionTrace = { top: number[]; bottom: number[]; up: number[]; tip: number[]; topBy: number; bottomBy: number; head: number[]; topHead?: boolean };
 
 /**
  * A section's mark in a section or an elevation (forum topic 552, decision 3871): its top and bottom ends dragged
@@ -211,8 +211,9 @@ export function sectionTraceGrips(node: NodeDto, view?: GripView): Grip[] {
         step: (to: Vec2) => set({ top: r3(t.topBy + by(top, to)) }), remove: () => (t.topBy ? set({ top: null }) : null) },
       { key: `trace${i}-bottom`, kind: 'end' as const, at: bottom, view: viewId, along: { from: top, dir: { x: -up.x, y: -up.y } }, title: 'Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn',
         step: (to: Vec2) => set({ bottom: r3(t.bottomBy - by(bottom, to)) }), remove: () => (t.bottomBy ? set({ bottom: null }) : null) },
-      { key: `trace${i}-head`, kind: 'move' as const, at: tip, view: viewId, title: 'Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end',
-        step: (to: Vec2) => set({ head: [r3(t.head[0] + to.x - tip.x), r3(t.head[1] + to.y - tip.y)] }), remove: () => (t.head[0] || t.head[1] ? set({ head: null }) : null) },
+      // No head at its top in this view (forum topic 565): no grip to move it by.
+      ...(t.topHead === false ? [] : [{ key: `trace${i}-head`, kind: 'move' as const, at: tip, view: viewId, title: 'Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end',
+        step: (to: Vec2) => set({ head: [r3(t.head[0] + to.x - tip.x), r3(t.head[1] + to.y - tip.y)] }), remove: () => (t.head[0] || t.head[1] ? set({ head: null }) : null) }]),
     ];
   });
 }

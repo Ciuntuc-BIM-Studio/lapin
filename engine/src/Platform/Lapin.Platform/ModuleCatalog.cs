@@ -198,13 +198,18 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         // An element of a material that stays out of joins (forum topic 59) is cut by nothing, and cuts nothing (below).
         if (PriorityOf(target, model) is not { } mine || !Materials.Joins(model, target)) return [];
         var o = new List<(Entity? By, Solid Solid)>();
+        // A design option's element cuts only its own option's (docs/plan-design-options.md): an option wall leaves the main model's
+        // floor whole, since in the other options it is not there; the main model's elements cut every option's.
+        var options = DesignOptions.Any(model);
+        var targetOption = options ? DesignOptions.OptionOf(model, target) : null;
+        bool OptionCuts(Entity by) => !options || DesignOptions.OptionOf(model, model.Get(by.Id) ?? by) is not { } theirs || theirs == targetOption;
         // References whose bodies cut as they stand (decision 1008), whatever their rank: what the source took off the element. The
         // cut order says whether there are any (read as the priorities are, so marking it rebuilds what takes part in cutting).
         if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
             foreach (var (e, solid, b) in BodyCutters(model))
             {
                 const double eps = 1e-6;
-                if (e.Id == target.Id || b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
+                if (e.Id == target.Id || !OptionCuts(e) || b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
                 model.Get(e.Id);
                 o.Add((e, solid));
             }
@@ -239,7 +244,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                     const double tolerance = 1e-6;
                     if (c.Bounds is not { } cb || cb.Min.X >= bounds.Max.X - tolerance || cb.Max.X <= bounds.Min.X + tolerance || cb.Min.Y >= bounds.Max.Y - tolerance || cb.Max.Y <= bounds.Min.Y + tolerance || cb.Min.Z >= bounds.Max.Z - tolerance || cb.Max.Z <= bounds.Min.Z + tolerance) continue;
                     if (near) view.Read.UnionWith(c.Reads);
-                    if (c.Entity.Id == target.Id || joined.Contains(c.Entity.Id) || c.Priority is not { } theirs || theirs <= mine || !c.Joins) continue;
+                    if (c.Entity.Id == target.Id || joined.Contains(c.Entity.Id) || c.Priority is not { } theirs || theirs <= mine || !c.Joins || !OptionCuts(c.Entity)) continue;
                     if (!whole && !Raised(c.Entity, model, mine)) continue;
                     if (c.Solid is null) continue;
                     o.Add((c.Entity, c.Solid));
@@ -255,7 +260,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             foreach (var e in candidates)
             {
                 if (StoredBodies.Has(e)) continue;
-                if (e.Id == target.Id || joined.Contains(e.Id) || PriorityOf(e, model) is not { } theirs || theirs <= mine || !Materials.Joins(model, e)) continue;
+                if (e.Id == target.Id || joined.Contains(e.Id) || PriorityOf(e, model) is not { } theirs || theirs <= mine || !Materials.Joins(model, e) || !OptionCuts(e)) continue;
                 if (envelope(e, model) is not { } solid || Measure.Bounds(solid) is not { } b) continue;
                 const double eps = 1e-6;
                 if (b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
@@ -351,23 +356,59 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         }
         return cache.Lists.GetOrAdd((cls, whole), _ => new Lazy<Candidates>(() =>
         {
+            // The list of the revision before (docs/plan-boolean-cache.md): a candidate whose entity is the same object and whose
+            // reads are all as they were is the same candidate, its envelope (a Studio solid's whole build) not made again.
+            var before = !Lapin.Geometry.CacheSwitch.Off("cand") && CacheCutters && _lastCandidates.TryGetValue((cls, whole), out var last) && ReferenceEquals(last.Store, store) ? last.ById : null;
             var all = new List<Candidate>();
+            var byId = new Dictionary<string, (Candidate C, (ulong, ulong) Stamp)>();
             foreach (var e in store.OfClass(cls))
             {
                 if (!whole && !e.Attrs.ContainsKey("cutPriority") && !e.Attrs.ContainsKey("exportAs")) continue;
                 // A reference (a stored body: an imported or received column) has none of the attributes its class's envelope is
                 // built from: read as its class, it would cut as a default one standing at the origin of its storey.
                 if (StoredBodies.Has(e)) continue;
+                if (before != null && before.TryGetValue(e.Id, out var was) && ReferenceEquals(was.C.Entity, e) && StampOf(store, was.C.Reads) == was.Stamp)
+                {
+                    Interlocked.Increment(ref _candidatesKept);
+                    all.Add(was.C);
+                    byId[e.Id] = was;
+                    continue;
+                }
                 // What each one read, for the targets it may cut to note (only those it is near).
                 var rec = new TrackingView(store);
                 rec.Get(e.Id);
                 var priority = PriorityOf(e, rec);
                 var joins = priority == null || Materials.Joins(rec, e);
                 var solid = priority != null && joins ? envelope(e, rec) : null;
-                all.Add(new Candidate(e, priority, solid, solid != null ? Measure.Bounds(solid) : null, rec.Read, joins));
+                var c = new Candidate(e, priority, solid, solid != null ? Measure.Bounds(solid) : null, rec.Read, joins);
+                all.Add(c);
+                if (StampOf(store, c.Reads) is { } stamp) byId[e.Id] = (c, stamp);
             }
+            _lastCandidates[(cls, whole)] = new LastCandidates(store, byId);
             return new Candidates(all);
         })).Value;
+    }
+
+    sealed record LastCandidates(ModelStore Store, Dictionary<string, (Candidate C, (ulong, ulong) Stamp)> ById);
+    readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool), LastCandidates> _lastCandidates = new();
+    long _candidatesKept;
+
+    /// <summary>How many cutters' envelopes were taken from the revision before rather than made again (a test counts them).</summary>
+    public long CandidatesKept => Interlocked.Read(ref _candidatesKept);
+
+    /// <summary>A number that is the same exactly when every key of <paramref name="reads"/> stands as it did (null: one cannot be told).</summary>
+    static (ulong, ulong)? StampOf(ModelStore store, HashSet<string> reads)
+    {
+        ulong a = (ulong)reads.Count, b = 0;
+        foreach (var key in reads)
+        {
+            if (store.ReadStamp(key) is not { } v) return null;
+            var h = 14695981039346656037UL;
+            foreach (var ch in key) h = (h ^ ch) * 1099511628211UL;
+            a += ModelStore.Mix(v.A * 0x9E3779B97F4A7C15UL ^ h);
+            b += ModelStore.Mix2(v.B + h * 0xC2B2AE3D27D4EB4FUL);
+        }
+        return (a, b);
     }
 
     /// <summary>The cutters' list is let go once the builds that used it are done: it holds a solid for each possible cutter.</summary>
@@ -390,16 +431,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         static bool Meets((Vec3 Min, Vec3 Max) b, (Vec3 Min, Vec3 Max) a) =>
             b.Min.X < a.Max.X - eps && b.Max.X > a.Min.X + eps && b.Min.Y < a.Max.Y - eps && b.Max.Y > a.Min.Y + eps && b.Min.Z < a.Max.Z - eps && b.Max.Z > a.Min.Z + eps;
         var o = new List<(Entity? By, Solid Solid, double Priority)>();
+        // A design option's element cuts only its own option's, as in ForEach.
+        var options = DesignOptions.Any(model);
+        var targetOption = options ? DesignOptions.OptionOf(model, target) : null;
+        bool OptionCuts(Entity by) => !options || DesignOptions.OptionOf(model, model.Get(by.Id) ?? by) is not { } theirs || theirs == targetOption;
         if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
             foreach (var (e, solid, b) in BodyCutters(model))
-                if (e.Id != target.Id && Meets(b, bounds)) { model.Get(e.Id); o.Add((e, solid, double.MaxValue)); }
+                if (e.Id != target.Id && Meets(b, bounds) && OptionCuts(e)) { model.Get(e.Id); o.Add((e, solid, double.MaxValue)); }
         var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
         joined.UnionWith(SubtractedFrom(target, model));
         // What the list reads, for the targets it may cut to note: the classes' listings (one added or removed), and each one used.
         if (model is TrackingView tv) foreach (var cls in _cutters.Keys) tv.Read.Add(TrackingView.ClassKey(cls));
         foreach (var c in LayerCutters(model))
         {
-            if (c.E.Id == target.Id || joined.Contains(c.E.Id) || !Meets(c.Bounds, bounds)) continue;
+            if (c.E.Id == target.Id || joined.Contains(c.E.Id) || !Meets(c.Bounds, bounds) || !OptionCuts(c.E)) continue;
             model.Get(c.E.Id);
             foreach (var (solid, priority, b) in c.Layers) if (Meets(b, bounds)) o.Add((c.E, solid, priority));
         }

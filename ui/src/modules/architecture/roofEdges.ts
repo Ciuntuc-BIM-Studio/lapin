@@ -5,7 +5,7 @@ import type { Grip, Vec2 } from '../../platform/module';
 import { anticlockwise, arcsOf, fromPairs } from '../../viewport/contour';
 import { middle } from '../../viewport/arc';
 
-/** An edge's kind; a half-hip is a gable whose top is hipped (decision 3911). */
+/** An edge's kind; a half-hip is a gable whose top is hipped (decision 4107). */
 export type EdgeKind = 'eave' | 'gable' | 'halfhip';
 export type Edge = { kind?: EdgeKind; pitch?: number; overhang?: number; gutter?: boolean; hipPitch?: number; hipHeight?: number } | null;
 

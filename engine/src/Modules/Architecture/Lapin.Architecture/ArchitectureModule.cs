@@ -627,7 +627,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             double[]? arcs = null;
             if (a["points"] == null && a["x1"] == null && Json.Number(a["x"]) != null)
             {
-                var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, Args.Point(a, "x", "y"));
+                var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, Args.Point(a, "x", "y"), DesignOptions.Active(ctx.Model));
                 // A curved wall's face as a true arc, not its chords (issue #189, decision 1134).
                 (pts, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline."));
             }
@@ -678,7 +678,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Query("outlineInside", (q, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(q.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var (region, problem) = RoomBounds.At(q.Model, q.Services, storeyId, Args.Point(a, "x", "y"));
+            var (region, problem) = RoomBounds.At(q.Model, q.Services, storeyId, Args.Point(a, "x", "y"), DesignOptions.Active(q.Model));
             if (region == null) throw new CommandException(problem ?? "No walls close round that point.");
             // A curved wall's face as a true arc (issue #189, decision 1134): {points, arcs?}.
             var (corners, rises) = RoomBounds.WithArcs(q.Model, q.Services, region.Outer);
@@ -916,6 +916,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // Plan regions from rooms (docs/plan-plan-regions.md R2, decision 1661): the rooms' outline pushed out to the walls round them.
+        PlanRegionRooms.Register(r);
         // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
         SpaceLayout.SpaceLayouts.Register(r);
         // The shell (Anvelopă, docs/plan-shell-volume.md, decisions 3668–3676): a building's body by storeys, kept in the project only.
