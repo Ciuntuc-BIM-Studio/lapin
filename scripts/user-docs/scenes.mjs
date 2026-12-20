@@ -1173,6 +1173,8 @@ export const scenes = [
       await t.shot('wall-top', { of: 'aside.props section[data-group="model.basic.Location"]', pad: 6 });
       await t.tool('architecture.wallTypes');
       t.expect(await t.page.locator('.dialog [data-testid=wall-legend]').count() === 1, 'the wall types show their legend');
+      // A layer's declared sd (issue #262): a field on every layer row, empty (μ·d) until typed.
+      t.expect(await t.page.locator('.dialog [data-testid=layer-declared-sd]').count() > 0, 'the wall types show each layer\'s declared sd');
       await t.shot('wall-types', { of: '.dialog', pad: 0 });
       // The preview (decision 529): the type in a sample wall with a T, drawn by the engine in plan, section and 3D; a hovered
       // row's layer lit in all three; made apart from the project, which gets nothing from it.
