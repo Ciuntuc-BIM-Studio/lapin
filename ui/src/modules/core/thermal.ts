@@ -29,6 +29,8 @@ export interface ThermalSettings {
   indicative: boolean; cases: ThermalCase[];
   /** The project's design condition over Lapin's indicative one (`own` when the project set a field). */
   condensation?: { conditions: CondensationConditions; defaults: CondensationConditions; own: boolean };
+  /** The project's monthly climate for the monthly method (EN ISO 13788 § 6); null without one. */
+  climate?: MonthlyClimate | null;
 }
 
 /** The Glaser check (EN ISO 13788 § 6) the engine's `thermal.condensation` returns: layers and interfaces from inside to outside. */
@@ -122,3 +124,95 @@ export const caseLabel = (cases: ThermalCase[], id: string) => cases.find((c) =>
 
 /** Whether a layer's λ is Lapin's own guess by name. */
 export const isIndicative = (l: ThermalLayer) => l.source === 'indicative';
+
+// ─── the monthly method (EN ISO 13788 § 6; issue #262 stage 2)
+
+/** One month of a climate as kept: outside θe (°C) and φe (%), and optionally the inside's and the month's days. */
+export interface ClimateMonth { thetaE: number; rhE: number; thetaI?: number; rhI?: number; days?: number }
+/** The project's monthly climate (Manage → Thermal settings): the user's own, twelve months from January. */
+export interface MonthlyClimate { name?: string; months: ClimateMonth[] }
+
+/** One month of `thermal.condensationMonthly`: amounts in g/m² (in all and per interface, 0 the inner surface), the rate in kg/(m²·s). */
+export interface MonthlyRow {
+  month: number; conditions: CondensationConditions; days: number; rate: number; change: number; amount: number; perInterface: number[];
+  mouldRisk: boolean; fRsi: number | null; fRsiMin: number | null;
+}
+export interface MonthlyCheck {
+  id: string; startMonth: number | null; condenses: boolean; driesOut: boolean; maxAmount: number; maxMonth: number | null;
+  complete: boolean; missing: string[]; indicative: boolean; months: MonthlyRow[]; climate?: 'given' | 'project'; climateName?: string;
+}
+
+/** The months' short names, from January. */
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+/** A month of the Thermal settings' table as typed: five texts (θe, φe, θi, φi, days), the last three may stay empty. */
+export type ClimateDraftRow = [string, string, string, string, string];
+
+const cell = (v: number | undefined) => (v == null ? '' : String(v));
+
+/** The table's twelve rows from the project's climate (empty rows without one). */
+export function climateDraft(c: MonthlyClimate | null | undefined): ClimateDraftRow[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const m = c?.months[i];
+    return m ? [cell(m.thetaE), cell(m.rhE), cell(m.thetaI), cell(m.rhI), cell(m.days)] : ['', '', '', '', ''];
+  });
+}
+
+/**
+ * Rows pasted from a spreadsheet (cells by tab, else by semicolon, else by spaces; a comma may be the decimal point): a row
+ * without a number (a header) is left out, and a first cell that is not a number (the month's name) too. Up to five numbers per row,
+ * in the table's order: θe, φe, θi, φi, days.
+ */
+export function parseClimatePaste(text: string): ClimateDraftRow[] {
+  const rows: ClimateDraftRow[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    let cells = line.includes('\t') ? line.split('\t') : line.includes(';') ? line.split(';') : line.trim().split(/\s+/);
+    cells = cells.map((c) => c.trim());
+    if (cells.length && parseSigned(cells[0]) == null && cells[0] !== '') cells = cells.slice(1);
+    if (!cells.some((c) => parseSigned(c) != null)) continue;
+    const five = [...cells.slice(0, 5), '', '', '', '', ''].slice(0, 5).map((c) => (parseSigned(c) == null ? '' : String(parseSigned(c)))) as ClimateDraftRow;
+    rows.push(five);
+  }
+  return rows;
+}
+
+/** The rows typed made into the twelve months the engine keeps, or the first problem (the month and what is wrong). */
+export function climateMonths(rows: ClimateDraftRow[]): { months: ClimateMonth[] } | { error: string; month: number } {
+  const months: ClimateMonth[] = [];
+  for (let i = 0; i < 12; i++) {
+    const r = rows[i] ?? ['', '', '', '', ''];
+    const [te, he, ti, hi, d] = r.map((t) => (t.trim() === '' ? undefined : parseSigned(t)));
+    if (r.some((t, k) => t.trim() !== '' && [te, he, ti, hi, d][k] == null)) return { error: 'A value is not a number.', month: i + 1 };
+    if (te == null || he == null) return { error: 'Each month needs θe and φe.', month: i + 1 };
+    if ([te, ti].some((t) => t != null && (t < -60 || t > 60))) return { error: 'A temperature is from −60 to 60 °C.', month: i + 1 };
+    if ([he, hi].some((h) => h != null && (h < 1 || h > 100))) return { error: 'A relative humidity is from 1 to 100 %.', month: i + 1 };
+    if (d != null && (d < 1 || d > 31)) return { error: 'Days are from 1 to 31.', month: i + 1 };
+    const m: ClimateMonth = { thetaE: te, rhE: he };
+    if (ti != null) m.thetaI = ti;
+    if (hi != null) m.rhI = hi;
+    if (d != null) m.days = d;
+    months.push(m);
+  }
+  return { months };
+}
+
+/** The interfaces (by position) where condensate lies in some month: the monthly table's columns. */
+export const wetInterfaces = (m: MonthlyCheck): number[] =>
+  [...new Set(m.months.flatMap((r) => r.perInterface.map((x, k) => (x > 0 ? k : -1)).filter((k) => k >= 0)))].sort((a, b) => a - b);
+
+/** The monthly chart's bars in a box of width w and height h: each month's condensate at its end (g/m²), from January, over the year's most. */
+export function monthlyBars(m: MonthlyCheck, w: number, h: number) {
+  const top = Math.max(...m.months.map((r) => r.amount), 0) || 1;
+  const slot = w / 12;
+  return {
+    top,
+    bars: m.months.map((r, i) => {
+      const bh = (r.amount / top) * h;
+      return { month: r.month, x: i * slot + 1, w: slot - 2, y: h - bh, h: bh, amount: r.amount };
+    }),
+  };
+}
+
+/** An amount of condensate in g/m², whole above 10, one decimal under. */
+export const fmtGrams = (g: number) => (Math.abs(g) >= 10 ? String(Math.round(g)) : g.toFixed(1));

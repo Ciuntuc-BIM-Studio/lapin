@@ -9,6 +9,7 @@ import { RotateCcw } from 'lucide-react';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { sameKind } from '../../shell/params';
+import { MonthlyCondensation } from './MonthlyClimate';
 import { fmtPa, fmtRate, fmtTheta, glaserPaths, interfaceLabel, parseSigned, type CondensationCheck as Check, type CondensationConditions } from './thermal';
 
 const W = 260, H = 120;
@@ -121,6 +122,7 @@ export function CondensationCheck({ node }: { node: NodeDto }) {
       )}
       {c.indicative && <p className="muted small"><span>*</span> <span>The check uses Lapin’s indicative values: check them against the norm and your project.</span></p>}
       {c.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
+      {c.complete && <MonthlyCondensation node={node} check={c} />}
     </div>
   );
 }

@@ -96,6 +96,7 @@ import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './Vie
 import { cutAtPlan, fitSectionBoxToSelection, toggleSectionBox } from '../../viewport/sectionBoxTools';
 import { frontDiscipline } from './disciplines';
 import { sectionByThreeClicks, sectionGrips, sectionPreview, sectionRefs, sectionTools } from './sections';
+import { ElevationDirectionSection, freeElevationTool, isDirectedElevation } from './freeElevation';
 import { elevationFarGrips, sectionFarGrips, sectionFarLine } from './ViewDepth';
 import { lazyPart } from '../../platform/lazyPart';
 // Lapin Extensions: the content packs this module's libraries take (docs/plan-extensions.md).
@@ -465,6 +466,8 @@ const core: LapinModule = {
           const discipline = frontDiscipline();
           await runSteps(['south', 'east', 'north', 'west'].map((direction) => ({ command: 'view.create', args: { kind: 'elevation', direction, discipline } })));
         })() },
+        // An elevation in any direction (in-app report #319): drawn in plan as a section is, its marker on the line drawn.
+        freeElevationTool,
         // Another view drawn in this one, live, at its own scale (decision 576): for details, as rebar's sections across.
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
@@ -632,6 +635,8 @@ const core: LapinModule = {
     { id: 'titleBlock', label: 'Title block', classes: ['LapinSheet'], component: SheetSection, fieldKeys: butDiscipline('LapinSheet') },
     { id: 'scheduleDiscipline', label: 'Discipline', classes: ['LapinSchedule'], component: ScheduleDisciplineSection, fieldKeys: butDiscipline('LapinSchedule') },
     { id: 'storeyLevels', label: 'Levels', classes: ['IfcBuildingStorey'], component: StoreySection, replacesFields: () => true },
+    // An elevation's direction (in-app report #319): north, south, east, west or custom with its angle (view.setDirection, its marker turned with it).
+    { id: 'elevationView', label: 'Direction', classes: ['LapinView'], shows: isDirectedElevation, component: ElevationDirectionSection },
     { id: 'viewSettings', label: 'View settings', classes: ['LapinView'], component: ViewSettingsSection, fieldKeys: viewFields },
     { id: 'inset', label: 'Inset view', classes: ['LapinInset'], component: InsetSection, replacesFields: () => true },
     { id: 'callout', label: 'Detail callout', classes: ['LapinCallout'], component: CalloutSection, replacesFields: () => true },
