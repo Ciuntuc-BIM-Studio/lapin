@@ -19238,6 +19238,7 @@ export const UK: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "площі між лініями (чиста з’явиться з товщинами стін)",
   "Terraces proposed below:": "Запропоновані тераси нижче:",
   "Cantilevers over the storey below:": "Консолі над нижнім поверхом:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Багатокутні блоки (poly) на цьому поверсі: змінюйте їх у тексті; жести креслення та Adjust їх не змінюють.",
   "The layout has errors: fix its text first.": "У плануванні є помилки: спершу виправте його текст.",
   "There is no such storey.": "Такого поверху немає.",
   "Draw the cut across a room.": "Проведіть розріз упоперек приміщення.",

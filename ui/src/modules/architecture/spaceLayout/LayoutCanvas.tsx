@@ -8,7 +8,7 @@
 
 import { useRef, useState } from 'react';
 import type { LayoutRead, LayoutSegment, LayoutStorey, XY } from './read';
-import { ROLE_STYLE, spaceColor } from './read';
+import { ROLE_STYLE, sidePoints, spaceColor } from './read';
 import {
   brushSquare, cut, drop, dropRect, gridOf, moveCut, ownerAt, paint, runOf, segmentAt, setRole, snap, swap,
   type Doc, type EditResult, type P, type Rect, type Role,
@@ -200,11 +200,11 @@ export function LayoutCanvas({ read, text, state, setState, frame, onEdit, ghost
         </pattern>
       </defs>
       {/* What takes the pointer: the whole area, under the drawing (which takes none). */}
-      <rect x={bounds.x} y={bounds.y} width={bounds.w} height={bounds.h} fill="transparent" data-overlay-hit style={{ pointerEvents: readOnly ? 'none' : 'all', cursor: cursorOf(state.mode) }}
+      <rect x={bounds.x} y={bounds.y} width={bounds.w} height={bounds.h} fill="transparent" data-overlay-hit style={{ pointerEvents: readOnly || s.shaped ? 'none' : 'all', cursor: cursorOf(state.mode) }}
         onPointerDown={press} onPointerMove={hover} onPointerLeave={() => { if (live?.kind === 'hover') setLive(null); }} data-testid="sl-hit" />
       <g style={{ pointerEvents: 'none' }}>
         {/* The floor below, a ghost under the one drawn (bathrooms and walls stacked). */}
-        {below && below.spaces.flatMap((sp) => sp.rects.map((r, i) => (
+        {below && !below.shaped && below.spaces.flatMap((sp) => sp.rects.map((r, i) => (
           <polygon key={`g${sp.id}${i}`} points={rectPts({ x1: r[0], y1: r[1], x2: r[2], y2: r[3] })} className="sl-ghost" />
         )))}
         {below && outline(below).map((l, i) => <polygon key={`go${i}`} points={pts(l)} className="sl-ghost-outline" />)}
@@ -212,7 +212,20 @@ export function LayoutCanvas({ read, text, state, setState, frame, onEdit, ghost
           <g key={`ax${a.name}`}><line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="sl-axis" /><text x={p.x} y={p.y + 14} className="sl-axis-name" textAnchor="middle" data-no-i18n>{a.name}</text></g>); })}
         {read.axes.y.map((a) => { const [p, q] = [frame.toScreen({ x: axisSpan(read, 'x')[0], y: a.at }), frame.toScreen({ x: axisSpan(read, 'x')[1], y: a.at })]; return (
           <g key={`ay${a.name}`}><line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="sl-axis" /><text x={p.x - 10} y={p.y + 4} className="sl-axis-name" textAnchor="middle" data-no-i18n>{a.name}</text></g>); })}
-        {s.spaces.flatMap((sp) => sp.rects.map((r, i) => (
+        {s.shaped && s.spaces.map((sp) => {
+          // A shaped storey's space: its rings with their arcs, one path (holes by even-odd).
+          const d = (sp.rings ?? []).map((ring) => ring.points.flatMap((p, k) => {
+            const q = ring.points[(k + 1) % ring.points.length];
+            return sidePoints({ x: p[0], y: p[1] }, { x: q[0], y: q[1] }, ring.rises[k] ?? 0).slice(0, -1);
+          }).map((p, k) => `${k ? 'L' : 'M'}${frame.toScreen(p).x},${frame.toScreen(p).y}`).join(' ') + ' Z').join(' ');
+          return (
+            <g key={`c${sp.id}`}>
+              <path d={d} fillRule="evenodd" fill={spaceColor(sp)} className="sl-cell" data-space={sp.id} />
+              {sp.kind === 'outdoor' && <path d={d} fillRule="evenodd" fill={`url(#${HATCH})`} />}
+            </g>
+          );
+        })}
+        {!s.shaped && s.spaces.flatMap((sp) => sp.rects.map((r, i) => (
           <g key={`c${sp.id}${i}`}>
             <polygon points={rectPts({ x1: r[0], y1: r[1], x2: r[2], y2: r[3] })} fill={spaceColor(sp)} className="sl-cell" data-space={sp.id} />
             {sp.kind === 'outdoor' && <polygon points={rectPts({ x1: r[0], y1: r[1], x2: r[2], y2: r[3] })} fill={`url(#${HATCH})`} />}
@@ -226,6 +239,11 @@ export function LayoutCanvas({ read, text, state, setState, frame, onEdit, ghost
         {s.segments.filter((g) => g.role !== 'none' && g.role !== 'shell').map((g, i) => {
           const st = ROLE_STYLE[shownRole(g)] ?? ROLE_STYLE.partition;
           const [a, b] = [frame.toScreen({ x: g.a[0], y: g.a[1] }), frame.toScreen({ x: g.b[0], y: g.b[1] })];
+          if (g.rise) {
+            // An arc boundary (a shaped storey's): drawn along its curve.
+            const line = sidePoints({ x: g.a[0], y: g.a[1] }, { x: g.b[0], y: g.b[1] }, g.rise).map((p) => frame.toScreen(p)).map((p) => `${p.x},${p.y}`).join(' ');
+            return <polyline key={`s${i}`} data-role={g.role} points={line} fill="none" stroke={st.color} strokeWidth={st.width} strokeDasharray={st.dash} />;
+          }
           return (
             <g key={`s${i}`} data-role={g.role}>
               {st.double

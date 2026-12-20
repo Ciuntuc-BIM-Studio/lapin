@@ -112,6 +112,7 @@ export function LayoutPanel({ read, text, state, setState, onEdit, message, acti
           <div><span>Rooms</span> <b data-no-i18n>{s.roomArea.toFixed(2)} m²</b>{s.outdoorArea > 0 && <> <span>outdoor</span> <b data-no-i18n>{s.outdoorArea.toFixed(2)} m²</b></>}</div>
           <div><span>Silhouette</span> <b data-no-i18n>{s.silhouette.area.toFixed(2)} m²</b> <span className="muted">areas between the lines (net comes with the walls' thicknesses)</span></div>
           {(s.below?.terraces.length ?? 0) > 0 && <div className="sl-note"><span>Terraces proposed below:</span> <span data-no-i18n>{s.below!.terraces.map((x) => `${x.area.toFixed(1)} m²`).join(', ')}</span></div>}
+          {s.shaped && <div className="sl-note" data-testid="sl-shaped">{t("Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.")}</div>}
           {(s.below?.cantilevers.length ?? 0) > 0 && <div className="sl-warn"><span>Cantilevers over the storey below:</span> <span data-no-i18n>{s.below!.cantilevers.map((x) => `${x.area.toFixed(1)} m²`).join(', ')}</span></div>}
         </div>
       )}

@@ -42,6 +42,10 @@ brief E: 2 bedroom 13, bath, hall, stair   the brief, summarised: what storey E 
 a or b may be a function word for all such spaces (bedroom, bath) or outside
 P: y@2 [ x@B [living, kitchen], x@B [hall, stair] ]    a storey's cut tree: P ground floor, E first floor, E2 the next
 P edge kitchen|living: open  the side between two spaces gets a role: open (no wall), glazed, partition, structural
+P + bay: poly C,1  arc C+2,2  C,3   a space as a polygon (corners as positions; arc before a point bends the side through it), for slanted or curved rooms
+frame: 60, 0, 23.5           where the grid lies in the project (origin x, y, angle in degrees), or frame: ucs
+ground: P1                   the storey at the project's ±0.00; storeys written before it are basements
+function soverom = Bedroom   a word of the user's language for a function (or stair, terrace), read on every line
 Cut tree rules: x@B,C [a, b, c] cuts its part with vertical lines at x=B and x=C into parts west to east; y@2 [a, b] cuts with a horizontal line into parts south to north. Always one position fewer than parts. A position is an axis name (B, 2), metres from 0 (5.40; write 2.0 for 2 m when 2 is an axis) or +1.50 from the part's start. A part is a space id, a nested cut in brackets, or . for nothing. Every storey's tree covers the same axes; the stair and the hall by it are in the same place on every storey (same id); give every bedroom a side on the hall.`;
 
 /** A worked example: a P+1E house for 3, every check of it met, its brief's too (engine/tests SpaceLayoutChecksTests reads it). */

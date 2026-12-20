@@ -19203,6 +19203,7 @@ export const EL: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "εμβαδά ανάμεσα στις γραμμές (το καθαρό έρχεται με τα πάχη των τοίχων)",
   "Terraces proposed below:": "Προτεινόμενες βεράντες από κάτω:",
   "Cantilevers over the storey below:": "Προβόλοι πάνω από τον όροφο από κάτω:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Πολυγωνικά μπλοκ (poly) σε αυτόν τον όροφο: αλλάξτε τα στο κείμενο· οι χειρισμοί του σχεδίου και το Adjust τα αφήνουν ως έχουν.",
   "The layout has errors: fix its text first.": "Η διάταξη έχει σφάλματα: διορθώστε πρώτα το κείμενό της.",
   "There is no such storey.": "Δεν υπάρχει τέτοιος όροφος.",
   "Draw the cut across a room.": "Σχεδιάστε την τομή κατά πλάτος ενός χώρου.",

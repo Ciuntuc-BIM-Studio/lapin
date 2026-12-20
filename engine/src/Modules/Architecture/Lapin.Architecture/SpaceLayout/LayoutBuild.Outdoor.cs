@@ -45,10 +45,10 @@ public static partial class LayoutBuild
             other != null && rects.All(r => other.OwnerAt((r.X1 + r.X2) / 2.0, (r.Y1 + r.Y2) / 2.0) is var o && o >= 0 && SpaceKinds.Inside(Prog(o).Kind));
 
         /// <summary>Whether every cell lies in a room (not an outdoor space) of a cut storey given as it is (<c>rules.raw[label]</c>).</summary>
-        static bool RawCovers(JsonObject raw, IEnumerable<(long X1, long Y1, long X2, long Y2)> rects) =>
+        bool RawCovers(JsonObject raw, IEnumerable<(long X1, long Y1, long X2, long Y2)> rects) =>
             rects.All(r =>
             {
-                var p = new Vec2(Mm.M((r.X1 + r.X2) / 2), Mm.M((r.Y1 + r.Y2) / 2));
+                var p = V(new Pt((r.X1 + r.X2) / 2, (r.Y1 + r.Y2) / 2));
                 return (raw["rooms"] as JsonArray ?? []).OfType<JsonObject>().Any(x => (string?)x["kind"] != SpaceKinds.Outdoor && x["outdoor"] == null && Polygon2.Contains(Pts(x["loop"]), p));
             });
 

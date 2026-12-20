@@ -13078,6 +13078,7 @@ export const DA: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "arealer mellem linjerne (nettoarealet kommer med vægtykkelserne)",
   "Terraces proposed below:": "Foreslåede terrasser nedenunder:",
   "Cantilevers over the storey below:": "Udkragninger over etagen nedenunder:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Polygonblokke (poly) på denne etage: ret dem i teksten; tegningens håndgreb og Adjust lader dem være.",
   "The layout has errors: fix its text first.": "Rumplanen har fejl: ret først dens tekst.",
   "There is no such storey.": "Den etage findes ikke.",
   "Draw the cut across a room.": "Tegn snittet på tværs af et rum.",

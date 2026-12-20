@@ -33,6 +33,29 @@ public sealed record Layout(
     public string? Shell { get; init; }
     /// <summary>The shell's cells given to spaces (<c>assign P living: B.1, B.2</c>), with a <c>shell:</c> line only.</summary>
     public IReadOnlyList<LayoutAssign> Assigns { get; init; } = [];
+    /// <summary>Where the layout's grid lies in the project (<c>frame: 60, 0, 23.5</c> or <c>frame: ucs</c>); null: on the project's own x and y.</summary>
+    public LayoutFrame? Frame { get; init; }
+    /// <summary>The layout's storey at the project's ±0.00 (<c>ground: P1</c>): the storeys written before it are built down from it, into the basements; null: the first storey, or one named as a project storey.</summary>
+    public string? Ground { get; init; }
+    /// <summary>The layout's own words for functions (<c>function soverom = Bedroom</c>): each read as the word it means, anywhere a function or an id is.</summary>
+    public IReadOnlyDictionary<string, string> Words { get; init; } = new Dictionary<string, string>();
+}
+
+/// <summary>
+/// Where a layout's grid lies in the project's plan: its origin (the layout's 0,0) at <paramref name="X"/>, <paramref name="Y"/> (m)
+/// and its x axis turned <paramref name="Angle"/> degrees anticlockwise from the project's; with <paramref name="Ucs"/> the
+/// project's user coordinate system (its origin and angle, read each time), so a layout follows a turned site. The layout's text,
+/// cells and checks stay in its own square grid; the build, the drawing over the plan and the façades turn it.
+/// </summary>
+public sealed record LayoutFrame(bool Ucs, double X, double Y, double Angle, int Line)
+{
+    /// <summary>A point of the layout (m) in the project's plan, for a frame resolved to its origin and angle.</summary>
+    public static (double X, double Y) Place(double x, double y, (double X, double Y, double Angle) f)
+    {
+        var a = f.Angle * Math.PI / 180;
+        var (c, s) = (Math.Cos(a), Math.Sin(a));
+        return (f.X + x * c - y * s, f.Y + x * s + y * c);
+    }
 }
 
 /// <summary>A shell's cells given to a space on a storey (its name in the project, or L1, L2… from the shell's lowest storey).</summary>
@@ -94,6 +117,19 @@ public abstract record StoreyOp(int Line);
 public sealed record BlockOp(string Space, Range2 Range, int Line) : StoreyOp(Line);
 /// <summary><c>P - C..D, 2..3</c>: the rectangle's cells left empty.</summary>
 public sealed record ClearOp(Range2 Range, int Line) : StoreyOp(Line);
+
+/// <summary>
+/// A point of a polygon block: a corner at <paramref name="X"/>, <paramref name="Y"/>, or (<paramref name="Arc"/>) a point an arc
+/// passes through on its way from the corner before it to the corner after it (the first corner after the last).
+/// </summary>
+public sealed record ShapePoint(Pos X, Pos Y, bool Arc);
+
+/// <summary>
+/// <c>P + tower: poly C,2  D,2  arc D+1.5,3.5  D,5  C,5</c>: a polygon given to a space (taken from whoever had it), its sides
+/// straight or arcs; with no space (<c>P - poly …</c>) left empty: a cut corner, a leaning side, a round tower, a curved wall. A
+/// storey with one is worked out as polygons (<see cref="StoreyPlan.Shape"/>), its areas exact, its walls on the polygons' sides.
+/// </summary>
+public sealed record ShapeOp(string? Space, IReadOnlyList<ShapePoint> Points, int Line) : StoreyOp(Line);
 /// <summary><c>P edge living|kitchen: open</c>: every piece between two spaces (or a space and <c>outside</c>) given a role.</summary>
 public sealed record EdgeBetweenOp(string A, string B, string Role, int Line) : StoreyOp(Line);
 /// <summary><c>P edge x=A 1..2: glazed</c>: the pieces on a line, between two positions along it, given a role.</summary>

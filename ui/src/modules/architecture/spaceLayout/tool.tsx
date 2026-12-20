@@ -15,7 +15,7 @@ import type { NodeDto } from '../../../engine/protocol';
 import type { PlanOverlayProps, ToolDef } from '../../../platform/module';
 import { enterScope, exitScope, useScope } from '../../../platform/scope';
 import { t } from '../../../i18n';
-import type { LayoutRead } from './read';
+import { placeInGrid, placeInPlan, type LayoutRead } from './read';
 import { ghostLines, type LayoutAdjust } from '../../scripting/layout';
 import { STARTER, type EditResult } from './edit';
 import { EDITOR_DEFAULTS, extentOf, LayoutCanvas, type EditorState } from './LayoutCanvas';
@@ -77,7 +77,10 @@ async function refresh(): Promise<void> {
 export function fitLayout(): void {
   const read = useSpaceLayout.getState().read;
   if (!read?.ok) return;
-  const [x0, y0, x1, y1] = extentOf(read);
+  const [gx0, gy0, gx1, gy1] = extentOf(read);
+  // The grid's corners in the plan: a layout turned in the project (frame:) is framed where it lies.
+  const corners = [[gx0, gy0], [gx1, gy0], [gx1, gy1], [gx0, gy1]].map(([x, y]) => placeInPlan(read.frame, { x, y }));
+  const [x0, y0, x1, y1] = [Math.min(...corners.map((p) => p.x)), Math.min(...corners.map((p) => p.y)), Math.max(...corners.map((p) => p.x)), Math.max(...corners.map((p) => p.y))];
   const m = Math.max(2, 0.15 * Math.max(x1 - x0, y1 - y0));
   zoomHost()?.zoomWindow({ x: x0 - m, y: y0 - m }, { x: x1 + m, y: y1 + m });
 }
@@ -213,10 +216,15 @@ export function SpaceLayoutPlan({ toScreen, toWorld, scale, view }: PlanOverlayP
   }, [on, storeyName, st.readOf]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!on || !st.read?.ok || !st.layoutId) return null;
   const text = String(nodes.get(st.layoutId)?.props.text ?? '');
+  // The layout drawn where its frame puts it in the plan; the pointer read back into its grid.
+  const f = st.read.frame;
+  const frame = f
+    ? { toScreen: (p: { x: number; y: number }) => toScreen(placeInPlan(f, p)), toWorld: (x: number, y: number) => placeInGrid(f, toWorld(x, y)), scale }
+    : { toScreen, toWorld, scale };
   return (
     <LayoutCanvas
       read={st.read} text={text} state={st} setState={setEditor} onEdit={(r) => void applyEdit(r)}
-      frame={{ toScreen, toWorld, scale }} ghost={st.proposal ? ghostLines(st.read, st.proposal.read, st.storey) : undefined}
+      frame={frame} ghost={st.proposal ? ghostLines(st.read, st.proposal.read, st.storey) : undefined}
       bounds={{ x: -20000, y: -20000, w: 40000, h: 40000 }}
     />
   );

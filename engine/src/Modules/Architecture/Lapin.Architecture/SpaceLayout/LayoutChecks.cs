@@ -1,3 +1,4 @@
+using Lapin.Geometry;
 using System.Globalization;
 
 namespace Lapin.Architecture.SpaceLayout;
@@ -70,7 +71,7 @@ public static class LayoutChecks
     {
         if (name == LayoutText.Outside) return [-1];
         for (var k = 0; k < l.Programme.Count; k++) if (l.Programme[k].Id == name) return [k];
-        var function = LayoutText.Guess(name, 0) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
+        var function = LayoutText.Guess(name, 0, l.Words) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
         var o = new List<int>();
         for (var k = 0; k < l.Programme.Count; k++)
         {
@@ -95,9 +96,13 @@ public static class LayoutChecks
     /// The outward bearing (degrees clockwise from true north) of a side of a space: on a vertical line (x) or a horizontal one,
     /// the space west or south of it (<paramref name="spaceIsLow"/>); <paramref name="northAngle"/> as <see cref="Of"/> takes it.
     /// </summary>
-    public static double OutwardBearing(bool vertical, bool spaceIsLow, double northAngle)
+    public static double OutwardBearing(bool vertical, bool spaceIsLow, double northAngle) =>
+        OutwardBearing(vertical ? new Vec2(spaceIsLow ? 1.0 : -1.0, 0) : new Vec2(0, spaceIsLow ? 1.0 : -1.0), northAngle);
+
+    /// <summary>The compass bearing (degrees from true north, clockwise) of an outward direction in the grid.</summary>
+    public static double OutwardBearing(Vec2 outward, double northAngle)
     {
-        var (vx, vy) = vertical ? (spaceIsLow ? 1.0 : -1.0, 0.0) : (0.0, spaceIsLow ? 1.0 : -1.0);
+        var (vx, vy) = (outward.X, outward.Y);
         var th = northAngle * Math.PI / 180;
         var (nx, ny) = (-Math.Sin(th), Math.Cos(th));
         var (ex, ey) = (Math.Cos(th), Math.Sin(th));
@@ -139,8 +144,32 @@ public static class LayoutChecks
 
         List<int> Resolve(string name) => LayoutChecks.Resolve(L, name);
 
-        static IEnumerable<Piece> Between(StoreyPlan s, int a, int b) => s.Pieces.Where(p => (p.Low == a && p.High == b) || (p.Low == b && p.High == a));
-        static double Len(Piece p) => Mm.M(p.To - p.From);
+        /// <summary>
+        /// A side between two spaces as the checks read it, on a grid storey (a piece) or a shaped one (a boundary, leaning or
+        /// curved; docs/plan-space-layout.md §1.12): its length (m, an arc's along it) and its normal from <see cref="Side.Low"/>
+        /// into <see cref="Side.High"/> (in the grid; an arc's at its middle).
+        /// </summary>
+        sealed record Side(int Low, int High, string Role, double Length, Vec2 Normal);
+
+        readonly Dictionary<StoreyPlan, List<Side>> _sides = [];
+
+        List<Side> Sides(StoreyPlan s)
+        {
+            if (_sides.TryGetValue(s, out var have)) return have;
+            var list = s.Shape is { } sh
+                ? [.. sh.Edges.Select(e =>
+                {
+                    var c = e.Curve;
+                    var t = c.IsArc ? c.TangentAt(c.Length / 2) : (e.B - e.A).Normalized();
+                    return new Side(e.Left, e.Right, e.Role, e.Length, new Vec2(t.Y, -t.X));
+                })]
+                : s.Pieces.Select(p => new Side(p.Low, p.High, p.Role, Mm.M(p.To - p.From), p.Vertical ? new Vec2(1, 0) : new Vec2(0, 1))).ToList();
+            _sides[s] = list;
+            return list;
+        }
+
+        IEnumerable<Side> Between(StoreyPlan s, int a, int b) => Sides(s).Where(p => (p.Low == a && p.High == b) || (p.Low == b && p.High == a));
+        static double Len(Side p) => p.Length;
         static SpacePlan? On(StoreyPlan s, int k) => s.Spaces.FirstOrDefault(x => x.Index == k);
 
         LayoutCheck Check(LayoutNeed n, bool ok, string why, IEnumerable<string> spaces, IEnumerable<string> storeys) =>
@@ -250,7 +279,7 @@ public static class LayoutChecks
         }
 
         /// <summary>The outward bearing (degrees clockwise from true north) of a space's side.</summary>
-        double Bearing(Piece p, int k) => OutwardBearing(p.Vertical, p.Low == k, northAngle);
+        double Bearing(Side p, int k) => OutwardBearing(p.Low == k ? p.Normal : -p.Normal, northAngle);
 
         bool Exterior(int other) => other < 0 || L.Programme[other].Kind == SpaceKinds.Outdoor;
 
@@ -262,7 +291,7 @@ public static class LayoutChecks
             var ok = true;
             foreach (var k in a)
             {
-                var outer = plan.Storeys.SelectMany(s => s.Pieces.Where(p => (p.Low == k || p.High == k) && Exterior(p.Low == k ? p.High : p.Low)).Select(p => (s, p, b: Bearing(p, k)))).ToList();
+                var outer = plan.Storeys.SelectMany(s => Sides(s).Where(p => (p.Low == k || p.High == k) && Exterior(p.Low == k ? p.High : p.Low)).Select(p => (s, p, b: Bearing(p, k)))).ToList();
                 var on = outer.Where(t => wanted.Any(w => Diff(w, t.b) <= 45 + 1e-6)).ToList();
                 var length = on.Sum(t => Len(t.p));
                 var has = string.Join(", ", outer.GroupBy(t => CompassOf(t.b)).Select(g => $"{g.Key} {M(g.Sum(t => Len(t.p)))} m"));
@@ -274,6 +303,14 @@ public static class LayoutChecks
             if (Math.Abs(northAngle) > 1e-9) whys.Add($"true north {northAngle.ToString("0.##", CultureInfo.InvariantCulture)}°");
             return Check(n, ok, Join(whys), a.Select(Id), storeys);
         }
+
+        /// <summary>Two spaces' area in common (m²) when either storey is shaped: their regions intersected.</summary>
+        static double ShapedOverlap(StoreyPlan sx, SpacePlan x, StoreyPlan sy, SpacePlan y) =>
+            LayoutShapes.Intersect(RegionOf(sx, x), RegionOf(sy, y)).Sum(r => r.SignedArea);
+
+        static IReadOnlyList<ShapeRing> RegionOf(StoreyPlan s, SpacePlan sp) => s.Shape is { } sh
+            ? sh.Regions[sp.Index]
+            : LayoutShapes.Union(sp.Rects.Select(r => (IReadOnlyList<ShapeRing>)[ShapeRing.Rect(Mm.M(r.X1), Mm.M(r.Y1), Mm.M(r.X2), Mm.M(r.Y2))]));
 
         static double Overlap(SpacePlan x, SpacePlan y)
         {
@@ -303,7 +340,7 @@ public static class LayoutChecks
                     if (On(s, k) is not { } up) continue;
                     any = true;
                     spaces.Add(Id(k)); storeys.Add(s.Name);
-                    var under = b.Select(m => On(below, m)).OfType<SpacePlan>().Select(d => (d, area: Overlap(up, d))).Where(t => t.area > 1e-6).OrderByDescending(t => t.area).FirstOrDefault();
+                    var under = b.Select(m => On(below, m)).OfType<SpacePlan>().Select(d => (d, area: s.Shape != null || below.Shape != null ? ShapedOverlap(s, up, below, d) : Overlap(up, d))).Where(t => t.area > 1e-6).OrderByDescending(t => t.area).FirstOrDefault();
                     if (under.d != null)
                     {
                         spaces.Add(under.d.Space.Id); storeys.Add(below.Name);
@@ -335,7 +372,9 @@ public static class LayoutChecks
         public double NetArea(StoreyPlan s, SpacePlan sp)
         {
             var k = sp.Index;
-            var area = sp.Area - s.Pieces.Where(p => p.Low == k || p.High == k).Sum(p => Len(p) * Share(p.Role));
+            // A shaped storey's: each side's share off its length (its corners not counted back: a little under, as net is).
+            if (s.Shape != null) return sp.Area - Sides(s).Where(p => p.Low == k || p.High == k).Sum(p => p.Length * Share(p.Role));
+            var area = sp.Area - s.Pieces.Where(p => p.Low == k || p.High == k).Sum(p => Mm.M(p.To - p.From) * Share(p.Role));
             foreach (var loop in sp.Outline)
             {
                 var pts = loop.Points;
@@ -358,6 +397,15 @@ public static class LayoutChecks
         public double NetWidth(StoreyPlan s, SpacePlan sp)
         {
             var k = sp.Index;
+            // A shaped storey's: the widest circle inside the room, less its sides' shares (a rectangle's short side).
+            if (s.Shape is { } sh)
+            {
+                var rings = sh.Regions[k];
+                var at = LayoutShapes.WellInside(rings);
+                var clear = LayoutShapes.Clearance(rings, at);
+                var share = Sides(s).Where(p => p.Low == k || p.High == k).Select(p => Share(p.Role)).DefaultIfEmpty(0).Max();
+                return Math.Max(0, 2 * clear - 2 * share);
+            }
             var (X, Y, O) = (s.Xs, s.Ys, s.Owner);
             var (nx, ny) = (O.GetLength(0), O.GetLength(1));
             var h = new double[nx, ny];
@@ -480,7 +528,7 @@ public static class LayoutChecks
                     {
                         // A space on the storey named for the item but given another function (shower = room WC): said, with the line that mends it.
                         var named = found.Count < i.Count && i.Kind == SpaceKinds.Room
-                            ? s.Spaces.Where(sp => !Matches(i, sp.Space) && sp.Space.Kind == SpaceKinds.Room && LayoutText.Guess(sp.Space.Id, 0).Function is { } g
+                            ? s.Spaces.Where(sp => !Matches(i, sp.Space) && sp.Space.Kind == SpaceKinds.Room && LayoutText.Guess(sp.Space.Id, 0, plan.Layout.Words).Function is { } g
                                 && string.Equals(g, i.Function, StringComparison.OrdinalIgnoreCase)).ToList()
                             : [];
                         var mend = named.Count > 0 ? $"; {string.Join(", ", named.Select(sp => $"{sp.Space.Id} is a {sp.Space.Function ?? "room with no function"} (write {sp.Space.Id} = room {i.Function})"))}" : "";

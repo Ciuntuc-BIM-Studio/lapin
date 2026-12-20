@@ -11,6 +11,9 @@ namespace Lapin.Architecture.SpaceLayout;
 /// x: A=0, B=+4.20, C=+3.60          the axes across x (vertical lines), each from 0 or after the one before (+)
 /// y: 1=0, 2=+3.60, 3=+4.20          the axes across y (horizontal lines)
 /// module: 0.10                       what positions in metres snap to (10 cm by default)
+/// frame: 60, 0, 23.5               where the grid lies in the project: origin x, y and angle (degrees), or frame: ucs
+/// ground: P1                       the layout's storey at the project's ±0.00: those under it go down to the basements
+/// function soverom = Bedroom       a word of the user's language for a function (or stair, terrace…), read wherever a function or an id is
 /// living  = room Living 28 "Living room"   the programme: id = kind (room, stair, outdoor) function, target net m², name
 /// bed1    = room Bedroom 13 width=2.70 ratio=1.8 locked   what Adjust holds a space to (decision 3588)
 /// stair   = stair
@@ -37,6 +40,10 @@ public static class LayoutText
     static readonly Regex AxisLine = new(@"^(x|y)\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ModuleLine = new(@"^module\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex TitleLine = new(@"^title\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FrameLine = new(@"^frame\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex GroundLine = new(@"^ground\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FunctionLine = new(@"^function\s+(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FunctionAlias = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*([\p{L}_][\p{L}\p{N}_-]*)$");
     static readonly Regex ShellLine = new(@"^shell\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ProgrammeLine = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*(.*)$");
     const string StoreyName = @"(""[^""]+""|[\p{L}\p{N}_.]+)";
@@ -67,6 +74,8 @@ public static class LayoutText
     {
         var diags = new List<LayoutDiagnostic>();
         string? title = null;
+        LayoutFrame? frame = null;
+        (string Name, int Line)? ground = null;
         var axesX = new List<LayoutAxis>();
         var axesY = new List<LayoutAxis>();
         var module = DefaultModule;
@@ -86,10 +95,37 @@ public static class LayoutText
         }
         void Err(int line, int col, string m) => diags.Add(new(line, col, m, true));
 
+        // The layout's own words (function soverom = Bedroom) first: a word means its function on every line, before or after it.
+        var words = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (line, no) in Statements(text ?? "", []))
+        {
+            var fm = FunctionLine.Match(line);
+            if (!fm.Success) continue;
+            var am = FunctionAlias.Match(fm.Groups[1].Value.Trim());
+            if (!am.Success) { Err(no, 1, "function gives a word its meaning: function soverom = Bedroom (one word = a function, or stair, terrace…)."); continue; }
+            var (word, means) = (am.Groups[1].Value, am.Groups[2].Value);
+            if (words.TryGetValue(word, out var was) && !was.Equals(means, StringComparison.OrdinalIgnoreCase)) { Err(no, 1, $"„{word}” is given two meanings: {was} and {means}."); continue; }
+            if (words.ContainsKey(means) || word.Equals(means, StringComparison.OrdinalIgnoreCase)) { Err(no, 1, $"function {word} = {means}: a word means a function Lapin knows, not another word of the layout."); continue; }
+            words[word] = means;
+        }
+
         foreach (var (line, no) in Statements(text ?? "", diags))
         {
             Match m;
+            if (FunctionLine.IsMatch(line)) continue;
             if ((m = TitleLine.Match(line)).Success) { title = Unquote(m.Groups[1].Value.Trim()); continue; }
+            if ((m = FrameLine.Match(line)).Success)
+            {
+                if (frame != null) { Err(no, 1, "One frame: line per layout."); continue; }
+                frame = ParseFrame(m.Groups[1].Value.Trim(), no, diags);
+                continue;
+            }
+            if ((m = GroundLine.Match(line)).Success)
+            {
+                if (ground != null) { Err(no, 1, "One ground: line per layout."); continue; }
+                ground = (m.Groups[1].Value.Trim(), no);
+                continue;
+            }
             if ((m = ShellLine.Match(line)).Success)
             {
                 var name = Unquote(m.Groups[1].Value.Trim());
@@ -128,7 +164,7 @@ public static class LayoutText
                     continue;
                 }
                 if (brief.Any(b => b.Storey == name)) { Err(no, 1, $"The brief for {name} is given twice: one brief line per storey."); continue; }
-                if (ParseBrief(name, m.Groups[2].Value, no, diags) is { } b) brief.Add(b);
+                if (ParseBrief(name, m.Groups[2].Value, no, diags, words) is { } b) brief.Add(b);
                 continue;
             }
             if ((m = AxisLine.Match(line)).Success)
@@ -159,14 +195,15 @@ public static class LayoutText
             if ((m = BlockLine.Match(line)).Success)
             {
                 var si = StoreyIndex(Unquote(m.Groups[1].Value), no);
-                if (ParseRange(m.Groups[3].Value, no, diags) is { } r) storeys[si].Ops.Add(new BlockOp(m.Groups[2].Value, r, no));
+                if (IsShape(m.Groups[3].Value)) { if (ParseShape(m.Groups[3].Value, no, diags) is { } pts) storeys[si].Ops.Add(new ShapeOp(m.Groups[2].Value, pts, no)); }
+                else if (ParseRange(m.Groups[3].Value, no, diags) is { } r) storeys[si].Ops.Add(new BlockOp(m.Groups[2].Value, r, no));
                 continue;
             }
             if ((m = ProgrammeLine.Match(line)).Success)
             {
                 var id = m.Groups[1].Value;
                 if (programme.Any(p => p.Id == id)) { Err(no, 1, $"The space „{id}” is in the programme twice."); continue; }
-                if (ParseEntry(id, m.Groups[2].Value, no, diags) is { } entry) programme.Add(entry);
+                if (ParseEntry(id, m.Groups[2].Value, no, diags, words) is { } entry) programme.Add(entry);
                 continue;
             }
             if ((m = TreeLine.Match(line)).Success)
@@ -189,7 +226,8 @@ public static class LayoutText
             if ((m = ClearLine.Match(line)).Success)
             {
                 var si = StoreyIndex(Unquote(m.Groups[1].Value), no);
-                if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
+                if (IsShape(m.Groups[2].Value)) { if (ParseShape(m.Groups[2].Value, no, diags) is { } pts) storeys[si].Ops.Add(new ShapeOp(null, pts, no)); }
+                else if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
                 continue;
             }
             Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), a requirement (need a ~ b), the brief (brief P: living, kitchen, stair), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
@@ -201,26 +239,55 @@ public static class LayoutText
             foreach (var (id, line) in Named(s.Tree, s.Ops))
                 if (known.Add(id))
                 {
-                    var guess = Guess(id, line);
+                    var guess = Guess(id, line, words);
                     programme.Add(guess);
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
         if (shell == null) foreach (var a in assigns) Err(a.Line, 1, "assign lines give a shell's cells: the layout needs a shell: line first.");
+        if (ground is { } gr && !storeys.Any(s => string.Equals(s.Name, gr.Name, StringComparison.OrdinalIgnoreCase)))
+            Err(gr.Line, 1, $"ground: {gr.Name} is not a storey of the layout{(storeys.Count > 0 ? $" ({string.Join(", ", storeys.Select(s => s.Name).Distinct())})" : "")}.");
+        if (shell != null && frame != null) Err(frame.Line, 1, $"With shell: {shell}, the layout lies where the shell does: no frame: line.");
         if (shell != null)
         {
-            foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp)))
+            foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp or ShapeOp)))
                 Err(s.Line, 1, $"With shell: {shell}, the shell's knives cut the storeys: give its cells to spaces with assign {s.Name} space: cells, not a tree or blocks.");
-            foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line));
+            foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line, words));
         }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns };
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns, Frame = frame, Words = words, Ground = ground?.Name };
     }
+
+    /// <summary>
+    /// A <c>frame:</c> line's value: <c>ucs</c> (the project's user coordinate system), or the origin and the angle,
+    /// <c>60, 0, 23.5</c> (x, y in metres; degrees anticlockwise from the project's x, 0 when left out).
+    /// </summary>
+    static LayoutFrame? ParseFrame(string v, int no, List<LayoutDiagnostic> diags)
+    {
+        if (v.Equals("ucs", StringComparison.OrdinalIgnoreCase)) return new LayoutFrame(true, 0, 0, 0, no);
+        var parts = v.Split(',', StringSplitOptions.TrimEntries);
+        var nums = new List<double>();
+        foreach (var p in parts)
+        {
+            var t = p.TrimEnd('°').Replace("deg", "", StringComparison.OrdinalIgnoreCase).Trim();
+            if (!double.TryParse(StripUnit(t), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) || !double.IsFinite(n)) { nums.Clear(); break; }
+            nums.Add(n);
+        }
+        if (nums.Count is < 2 or > 3)
+        {
+            Fail(diags, no, 1, $"frame: is the project's UCS (frame: ucs) or the grid's origin and angle (frame: 60, 0, 23.5: x, y in metres, degrees anticlockwise), not „{v}”.");
+            return null;
+        }
+        return new LayoutFrame(false, nums[0], nums[1], nums.Count > 2 ? nums[2] : 0, no);
+    }
+
+    /// <summary>A frame as the text writes it.</summary>
+    public static string FrameText(LayoutFrame f) => f.Ucs ? "ucs" : Math.Abs(f.Angle) < 1e-12 ? $"{Num(f.X)}, {Num(f.Y)}" : $"{Num(f.X)}, {Num(f.Y)}, {Num(f.Angle)}";
 
     /// <summary>
     /// A storey's brief after <c>brief P:</c>: items split at commas, each <c>[count] word [area]</c> (<c>2 bedroom 13</c>,
     /// <c>bedroom x2</c>, <c>living 28</c>, <c>stair</c>); the word read as an id is (<see cref="Guess"/>), plurals too.
     /// </summary>
-    public static LayoutBrief? ParseBrief(string storey, string text, int line, List<LayoutDiagnostic> diags)
+    public static LayoutBrief? ParseBrief(string storey, string text, int line, List<LayoutDiagnostic> diags, IReadOnlyDictionary<string, string>? words = null)
     {
         var items = new List<BriefItem>();
         foreach (var raw in SplitTop(text, ','))
@@ -233,7 +300,7 @@ public static class LayoutText
             if (count < 1) { Fail(diags, line, 1, $"„{t}”: a count is 1 or more."); return null; }
             double? area = m.Groups[4].Success ? double.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : null;
             if (area is <= 0) { Fail(diags, line, 1, $"„{t}”: a target area is more than 0 m²."); return null; }
-            var (kind, function) = BriefWord(m.Groups[2].Value);
+            var (kind, function) = BriefWord(m.Groups[2].Value, words);
             if (kind == SpaceKinds.Room && function == null)
             {
                 function = char.ToUpperInvariant(m.Groups[2].Value[0]) + m.Groups[2].Value[1..].ToLowerInvariant();
@@ -246,8 +313,9 @@ public static class LayoutText
     }
 
     /// <summary>A brief's word as a kind and function: as an id is read, singular or plural; <c>outdoor</c> any outdoor space, <c>circulation</c> a hall.</summary>
-    public static (string Kind, string? Function) BriefWord(string word)
+    public static (string Kind, string? Function) BriefWord(string word, IReadOnlyDictionary<string, string>? words = null)
     {
+        if (Means(word, words) is { } means) return Known(means);
         var w = word.ToLowerInvariant();
         if (w is "outdoor" or "outdoors") return (SpaceKinds.Outdoor, null);
         if (w is "circulation") return (SpaceKinds.Room, "Circulation");
@@ -258,6 +326,28 @@ public static class LayoutText
             if (IndicativeFunctions.FirstOrDefault(f => f.Equals(form, StringComparison.OrdinalIgnoreCase)) is { } f) return (SpaceKinds.Room, f);
         }
         return (SpaceKinds.Room, null);
+    }
+
+    /// <summary>What a word of the layout's own means (<c>function soverom = Bedroom</c>), or null.</summary>
+    static string? Means(string word, IReadOnlyDictionary<string, string>? words) => words != null && words.TryGetValue(word, out var m) ? m : null;
+
+    /// <summary>A word a <c>function</c> line gives as it is written on a programme line: a kind or outdoor kind in lower case, a usual function as Lapin writes it, any other as given.</summary>
+    static string Canonical(string means)
+    {
+        var l = means.ToLowerInvariant();
+        if (SpaceKinds.All.Contains(l) || SpaceKinds.OutdoorKinds.Contains(l)) return l;
+        return IndicativeFunctions.FirstOrDefault(f => f.Equals(means, StringComparison.OrdinalIgnoreCase)) ?? means;
+    }
+
+    /// <summary>The kind and function a <c>function</c> line's meaning stands for: the usual words (stair, terrace, bedroom, hall…), else a room of that function.</summary>
+    static (string Kind, string? Function) Known(string means)
+    {
+        var l = means.ToLowerInvariant();
+        if (l is "outdoor" or "outdoors") return (SpaceKinds.Outdoor, null);
+        if (SpaceKinds.OutdoorKinds.Contains(l)) return (SpaceKinds.Outdoor, l);
+        var g = Guess(l, 0);
+        if (g.Kind != SpaceKinds.Room || g.Function != null) return (g.Kind, g.Kind == SpaceKinds.Stair ? null : g.Function);
+        return (SpaceKinds.Room, Canonical(means));
     }
 
     static readonly string[] IndicativeFunctions = ["Living", "Kitchen", "Dining", "Bedroom", "Bath", "WC", "Circulation", "Storage", "Office", "Technical", "Garage"];
@@ -408,14 +498,14 @@ public static class LayoutText
         return o;
     }
 
-    static LayoutSpace? ParseEntry(string id, string rest, int line, List<LayoutDiagnostic> diags)
+    static LayoutSpace? ParseEntry(string id, string rest, int line, List<LayoutDiagnostic> diags, IReadOnlyDictionary<string, string>? aliases = null)
     {
         var words = new List<string>();
         string? name = null;
         foreach (Match w in Regex.Matches(rest, @"""([^""]*)""|(\S+)"))
         {
             if (w.Groups[1].Success) { name = w.Groups[1].Value.Trim(); continue; }
-            words.Add(w.Groups[2].Value);
+            words.Add(Means(w.Groups[2].Value, aliases) is { } means ? Canonical(means) : w.Groups[2].Value);
         }
         var kind = SpaceKinds.Room;
         if (words.Count > 0 && SpaceKinds.All.Contains(words[0].ToLowerInvariant())) { kind = words[0].ToLowerInvariant(); words.RemoveAt(0); }
@@ -459,9 +549,15 @@ public static class LayoutText
     }
 
     /// <summary>A space named only by its id: its kind and function from the usual words (living, bed2, wc, hall, terrace).</summary>
-    public static LayoutSpace Guess(string id, int line)
+    public static LayoutSpace Guess(string id, int line, IReadOnlyDictionary<string, string>? words = null)
     {
-        var w = Regex.Replace(id.ToLowerInvariant(), @"[\d_-]+$", "");
+        var stem = Regex.Replace(id, @"[\d_-]+$", "");
+        if (Means(stem, words) is { } means)
+        {
+            var (kind, function) = Known(means);
+            return new LayoutSpace(id, kind, function, null, null, line, Declared: false);
+        }
+        var w = stem.ToLowerInvariant();
         (string Kind, string? Function) g = w switch
         {
             "living" or "lounge" or "livingroom" => (SpaceKinds.Room, "Living"),
@@ -488,6 +584,7 @@ public static class LayoutText
         foreach (var op in ops)
         {
             if (op is BlockOp b) yield return (b.Space, b.Line);
+            if (op is ShapeOp { Space: { } shapeSpace } so) yield return (shapeSpace, so.Line);
             if (op is EdgeBetweenOp e)
             {
                 if (e.A != Outside) yield return (e.A, e.Line);
@@ -524,6 +621,43 @@ public static class LayoutText
         Fail(diags, line, 1, $"An edge is a|b (two spaces, or a space and outside) or a line x=A 1..2, not „{what}”.");
         return null;
     }
+
+    static bool IsShape(string text) => Regex.IsMatch(text, @"^\s*poly\b", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// A polygon block's points after <c>poly</c>: corners <c>x,y</c> apart by spaces, each coordinate a position (<c>B+1.5,2</c>);
+    /// <c>arc x,y</c> a point the side from the corner before to the corner after passes through, bent into an arc.
+    /// </summary>
+    static List<ShapePoint>? ParseShape(string text, int line, List<LayoutDiagnostic> diags)
+    {
+        var body = Regex.Replace(text.Trim(), @"^poly\b", "", RegexOptions.IgnoreCase).Trim();
+        var tokens = Regex.Split(body, @"\s+").Where(t => t.Length > 0).ToList();
+        var pts = new List<ShapePoint>();
+        var arc = false;
+        foreach (var tk in tokens)
+        {
+            if (tk.Equals("arc", StringComparison.OrdinalIgnoreCase))
+            {
+                if (arc) { Fail(diags, line, 1, "Two arc words in a row: arc is followed by the point the arc passes through."); return null; }
+                arc = true;
+                continue;
+            }
+            var xy = tk.Split(',');
+            if (xy.Length != 2 || xy[0].Length == 0 || xy[1].Length == 0) { Fail(diags, line, 1, $"A polygon's point is x,y with no space (B+1.5,2), not „{tk}”."); return null; }
+            var (x, y) = (ParsePos(xy[0], line, diags), ParsePos(xy[1], line, diags));
+            if (x == null || y == null) return null;
+            if (arc && pts.Count > 0 && pts[^1].Arc) { Fail(diags, line, 1, "An arc runs between two corners: two arc points cannot follow each other."); return null; }
+            pts.Add(new ShapePoint(x, y, arc));
+            arc = false;
+        }
+        if (arc) { Fail(diags, line, 1, "arc at the end needs the point the arc passes through."); return null; }
+        if (pts.Count > 1 && pts[0].Arc && pts[^1].Arc) { Fail(diags, line, 1, "An arc runs between two corners: two arc points cannot follow each other."); return null; }
+        if (pts.Count(p => !p.Arc) < (pts.Any(p => p.Arc) ? 2 : 3)) { Fail(diags, line, 1, "A polygon has three corners or more (two, with an arc between them)."); return null; }
+        return pts;
+    }
+
+    /// <summary>A polygon block's points as the text writes them, after <c>poly</c>.</summary>
+    public static string ShapeText(IEnumerable<ShapePoint> pts) => string.Join("  ", pts.Select(p => (p.Arc ? "arc " : "") + $"{p.X},{p.Y}"));
 
     static Range2? ParseRange(string text, int line, List<LayoutDiagnostic> diags)
     {
@@ -656,11 +790,19 @@ public static class LayoutText
     // ─── Writing ─────────────────────────────────────────────────────────
 
     /// <summary>The layout as text, written the one way (spaces, order and numbers as <see cref="Parse"/> reads them back to the same layout).</summary>
+    static void WriteWords(StringBuilder sb, Layout l)
+    {
+        foreach (var (word, means) in l.Words) sb.Append("function ").Append(word).Append(" = ").Append(means).Append('\n');
+    }
+
     public static string Write(Layout l)
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
+        if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
+        if (l.Ground != null) sb.Append("ground: ").Append(l.Ground).Append('\n');
         if (l.Shell != null) sb.Append("shell: ").Append(l.Shell).Append('\n');
+        WriteWords(sb, l);
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');
@@ -694,6 +836,8 @@ public static class LayoutText
             {
                 BlockOp b => $"{name} + {b.Space}: {Range(b.Range)}",
                 ClearOp c => $"{name} - {Range(c.Range)}",
+                ShapeOp { Space: { } sp } sh => $"{name} + {sp}: poly {ShapeText(sh.Points)}",
+                ShapeOp sh => $"{name} - poly {ShapeText(sh.Points)}",
                 EdgeBetweenOp e => $"{name} edge {e.A}|{e.B}: {e.Role}",
                 EdgeLineOp e => $"{name} edge {e.Dir}={e.At} {e.From}..{e.To}: {e.Role}",
                 _ => "",
@@ -731,6 +875,9 @@ public static class LayoutText
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
+        if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
+        if (l.Ground != null) sb.Append("ground: ").Append(l.Ground).Append('\n');
+        WriteWords(sb, l);
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');
@@ -744,6 +891,8 @@ public static class LayoutText
         foreach (var s in plan.Storeys)
         {
             if (sb.Length > 0) sb.Append('\n');
+            // A shaped storey (poly blocks) is written as given: its polygons are not cells.
+            if (s.Shape != null) { WriteStorey(sb, s.Source, s.Source.Tree, s.Source.Ops); continue; }
             var blocks = new List<StoreyOp>();
             foreach (var sp in s.Spaces)
                 foreach (var (x1, y1, x2, y2) in sp.Rects)

@@ -57,6 +57,9 @@ public static partial class LayoutBuild
                     var role = (string?)w["role"] ?? SegmentRoles.Partition;
                     var (p1, p2) = (Args.PointOf(w["a"]), Args.PointOf(w["b"]));
                     if ((p2 - p1).Length < 0.05) continue;
+                    // An arc (a shaped storey's curved side, docs/plan-space-layout.md §1.12): its rise, as a wall's arc.
+                    var rise = Json.Number(w["arc"]) ?? 0;
+                    var along = rise != 0 ? new PathCurve(p1, p2, rise).Line(0, new PathCurve(p1, p2, rise).Length, 0) : [p1, p2];
                     var key = (string)w["key"]!;
                     Wanted.Add(key);
                     switch (role)
@@ -64,6 +67,7 @@ public static partial class LayoutBuild
                         case var r when SegmentRoles.IsWall(r) && types.TryGetValue(r, out var type):
                         {
                             var args = new JsonObject { ["storeyId"] = storey.Id, ["typeId"] = type, ["x1"] = p1.X, ["y1"] = p1.Y, ["x2"] = p2.X, ["y2"] = p2.Y, ["height"] = height };
+                            if (rise != 0) args[PathCurve.Key] = rise;
                             if (role != SegmentRoles.Partition) args[StructuralUsage.Key] = true;
                             var id = Make(key, IfcClass.Wall, () => Cmd("architecture.addWall", args));
                             Reattach(key, id);
@@ -74,17 +78,17 @@ public static partial class LayoutBuild
                         case SegmentRoles.Glazed:
                             Make(key, "IfcCurtainWall", () => Cmd("architecture.addCurtainWall", new JsonObject
                             {
-                                ["storeyId"] = storey.Id, ["x1"] = p1.X, ["y1"] = p1.Y, ["x2"] = p2.X, ["y2"] = p2.Y, ["height"] = height,
+                                ["storeyId"] = storey.Id, ["x1"] = p1.X, ["y1"] = p1.Y, ["x2"] = p2.X, ["y2"] = p2.Y, ["height"] = height, [PathCurve.Key] = rise,
                             }));
                             Count("curtainWalls");
                             break;
                         case SegmentRoles.Open:
-                            Make(key, RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, p1, p2)));
+                            Make(key, RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, along)));
                             Count("dividers");
                             break;
                         case SegmentRoles.Railing:
-                            Make(key, Railings.Class, () => Railing(storey.Id, p1, p2));
-                            Make(key + "|line", RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, p1, p2)));
+                            Make(key, Railings.Class, () => Railing(storey.Id, along));
+                            Make(key + "|line", RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, along)));
                             Count("railings");
                             break;
                     }
@@ -97,9 +101,26 @@ public static partial class LayoutBuild
                 foreach (var floor in floorNodes)
                 {
                     if (floor["loops"] is not JsonArray loops || loops.Count == 0) continue;
-                    var outer = ShiftPoly(Pts(loops[0]), wallIds, outward: true);
-                    var args = new JsonObject { ["storeyId"] = storey.Id, ["typeId"] = slabType, ["points"] = Points(outer) };
-                    if (loops.Count > 1) args[OutlineHoles.Key] = new JsonArray([.. loops.Skip(1).Select(l => (JsonNode)Points(ShiftPoly(Pts(l), wallIds, outward: true)))]);
+                    JsonObject args;
+                    if (floor["arcs"] is JsonArray arcs)
+                    {
+                        // With arcs (a shaped storey's): each side moved to its wall's face, the arcs kept true.
+                        double[] RisesOf(int i) => [.. (arcs.Count > i ? arcs[i] as JsonArray ?? [] : []).Select(x => Json.Number(x) ?? 0)];
+                        var (oc, or) = ShiftArcs(Pts(loops[0]), RisesOf(0), wallIds, outward: true);
+                        args = new JsonObject { ["storeyId"] = storey.Id, ["typeId"] = slabType, ["points"] = Points(oc), [ArcOutline.Key] = new JsonArray([.. or.Select(x => (JsonNode)x)]) };
+                        if (loops.Count > 1)
+                        {
+                            var arcHoles = Enumerable.Range(1, loops.Count - 1).Select(i => ShiftArcs(Pts(loops[i]), RisesOf(i), wallIds, outward: true)).ToList();
+                            args[OutlineHoles.Key] = new JsonArray([.. arcHoles.Select(h => (JsonNode)Points(h.Corners))]);
+                            args[OutlineHoles.ArcsKey] = new JsonArray([.. arcHoles.Select(h => (JsonNode)new JsonArray([.. h.Rises.Select(x => (JsonNode)x)]))]);
+                        }
+                    }
+                    else
+                    {
+                        var outer = ShiftPoly(Pts(loops[0]), wallIds, outward: true);
+                        args = new JsonObject { ["storeyId"] = storey.Id, ["typeId"] = slabType, ["points"] = Points(outer) };
+                        if (loops.Count > 1) args[OutlineHoles.Key] = new JsonArray([.. loops.Skip(1).Select(l => (JsonNode)Points(ShiftPoly(Pts(l), wallIds, outward: true)))]);
+                    }
                     var key = (string?)floor["key"] ?? $"{label}|slab";
                     Wanted.Add(key);
                     var slab = Make(key, IfcClass.Slab, () => Cmd("architecture.addSlab", args));

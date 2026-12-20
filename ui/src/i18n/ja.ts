@@ -19593,6 +19593,7 @@ export const JA: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "線間の面積（正味面積は壁厚から得られます）",
   "Terraces proposed below:": "下に提案されたテラス：",
   "Cantilevers over the storey below:": "下の階に対する持ち出し：",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "この階にはポリゴンブロック（poly）があります：テキストで変更してください。図面の操作と Adjust はそれらを変更しません。",
   "The layout has errors: fix its text first.": "レイアウトにエラーがあります：まずテキストを修正してください。",
   "There is no such storey.": "その階はありません。",
   "Draw the cut across a room.": "部屋を横切る分割線を描いてください。",

@@ -13137,6 +13137,7 @@ export const LO: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "ພື້ນທີ່ລະຫວ່າງເສັ້ນ (ພື້ນທີ່ສຸດທິມາພ້ອມຄວາມໜາຂອງຝາ)",
   "Terraces proposed below:": "ລະບຽງທີ່ສະເໜີຢູ່ລຸ່ມ:",
   "Cantilevers over the storey below:": "ສ່ວນຍື່ນເໜືອຊັ້ນລຸ່ມ:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "ບລັອກຮູບຫຼາຍແຈ (poly) ໃນຊັ້ນນີ້: ປ່ຽນພວກມັນໃນຂໍ້ຄວາມ; ການຈັດການໃນແຕ້ມ ແລະ Adjust ບໍ່ແຕະຕ້ອງພວກມັນ.",
   "The layout has errors: fix its text first.": "ການຈັດວາງມີຂໍ້ຜິດພາດ: ແກ້ໄຂຂໍ້ຄວາມກ່ອນ.",
   "There is no such storey.": "ບໍ່ມີຊັ້ນນີ້.",
   "Draw the cut across a room.": "ແຕ້ມເສັ້ນຕັດຂ້າມຫ້ອງ.",

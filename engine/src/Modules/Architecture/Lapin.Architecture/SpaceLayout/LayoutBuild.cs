@@ -61,6 +61,7 @@ public static partial class LayoutBuild
         public string Author => inner.Author;
         public IReadOnlyList<Change<Entity>> EntityChanges => inner.EntityChanges;
         public IReadOnlyList<Change<Relation>> RelationChanges => inner.RelationChanges;
+        public IReadOnlyList<Change<Entity>> CommandChanges => inner.CommandChanges;
         public string NewId()
         {
             if (_reserved is { } r && inner.Model.Get(r) == null) { _reserved = null; return r; }
@@ -164,12 +165,15 @@ public static partial class LayoutBuild
             _floorType = slabType;
             var storeys = Storeys();
             _storeys = storeys;
+            // Shaped storeys (polygon blocks) are built as storeys given as they are (rules.raw), by Raw below.
+            ShapedStoreys(storeys);
             var rooms = new JsonObject();
             var areas = new JsonArray();
             StoreyPlan? below = null;
             for (var si = 0; si < plan.Storeys.Count; si++)
             {
                 var s = plan.Storeys[si];
+                if (s.Shape != null) { below = s; continue; }
                 var storey = ctx.Model.Get(storeys[s.Name])!;
                 var height = storey.Num("height", 3);
                 var built = new List<(Run Run, string Id)>();
@@ -342,7 +346,11 @@ public static partial class LayoutBuild
             };
         }
 
-        static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+        /// <summary>Where the layout's grid lies in the project (<c>frame:</c>): every point the build makes is placed by it.</summary>
+        readonly LayoutFrames.Placed _frame = LayoutFrames.Resolve(plan.Layout.Frame, ctx.Model);
+
+        /// <summary>A point of the layout (mm, in its grid) in the project's plan (m).</summary>
+        Vec2 V(Pt p) => _frame.Place(Mm.M(p.X), Mm.M(p.Y));
 
         /// <summary>
         /// A shell run in front of a double height (a shell's void, <c>rules.voids</c>, or a space of the function Void) split where it is, when the rules
@@ -383,10 +391,13 @@ public static partial class LayoutBuild
         /// A railing on a railing run (round a double height, between two spaces): in the rules' look (<c>rules.railing</c>: its style,
         /// height and sizes, decision 3812), else as the tool makes one.
         /// </summary>
-        JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2)
+        JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2) => Railing(storeyId, [p1, p2]);
+
+        /// <summary>A railing along a polyline (an arc's chords, by the one rule).</summary>
+        JsonObject? Railing(string storeyId, IReadOnlyList<Vec2> pts)
         {
             var look = rules["railing"] as JsonObject;
-            var args = new JsonObject { ["storeyId"] = storeyId, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)) };
+            var args = new JsonObject { ["storeyId"] = storeyId, ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y))]) };
             if ((string?)look?["style"] is { } style) args["style"] = style;
             if (Json.Number(look?["height"]) is { } h) args["height"] = h;
             var made = Cmd("architecture.addRailing", args);
@@ -407,6 +418,9 @@ public static partial class LayoutBuild
         double NetOf(Entity room, Rooms.Outline o) => Rooms.MeasuresOf(room, o, ctx.Model).NetArea;
         static JsonArray Points(IEnumerable<Vec2> pts) => new([.. pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 6), Math.Round(p.Y, 6)))]);
         static JsonObject Divider(string storeyId, Vec2 a, Vec2 b) => new() { ["storeyId"] = storeyId, ["kind"] = "line", ["points"] = new JsonArray(new JsonArray(a.X, a.Y), new JsonArray(b.X, b.Y)) };
+        /// <summary>A room separation line along a polyline (an arc's chords).</summary>
+        static JsonObject Divider(string storeyId, IReadOnlyList<Vec2> pts) => pts.Count == 2 ? Divider(storeyId, pts[0], pts[1])
+            : new() { ["storeyId"] = storeyId, ["kind"] = "polyline", ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y))]) };
 
         /// <summary>A room placed by a point in its walls; drawn on its outline (inside the walls' faces) when its walls do not close round it.</summary>
         string Room(string storeyId, SpacePlan sp, string key, List<(Run Run, string Id)> built, string storeyName)
@@ -464,11 +478,19 @@ public static partial class LayoutBuild
             for (var i = 0; i < n; i++)
             {
                 var (p, q) = (shifted[(i + n - 1) % n], shifted[i]);
-                // Consecutive edges of a layout's loop are square to each other: the corner takes x from the upright one, y from the other.
-                var prevVertical = Math.Abs(p.A.X - p.B.X) < 1e-9;
-                o.Add(prevVertical ? new Vec2(p.A.X, q.A.Y) : new Vec2(q.A.X, p.A.Y));
+                // The corner where the two moved edges' lines meet (square in the grid, at any angle in the plan once turned).
+                o.Add(Meet(p.A, p.B, q.A, q.B) ?? q.A);
             }
             return o;
+        }
+
+        /// <summary>Where the lines through a → b and c → d meet; null when they run side by side.</summary>
+        internal static Vec2? Meet(Vec2 a, Vec2 b, Vec2 c, Vec2 d)
+        {
+            var (r, s) = (b - a, d - c);
+            var den = Vec2.Cross(r, s);
+            if (Math.Abs(den) < 1e-12 * Math.Max(1, r.Length * s.Length)) return null;
+            return a + r * (Vec2.Cross(c - a, s) / den);
         }
 
         /// <summary>The wall built on the line of a loop's edge that covers most of it; null when none (an open or glazed side).</summary>
@@ -564,29 +586,56 @@ public static partial class LayoutBuild
         {
             var o = new Dictionary<string, string>();
             var map = rules["storeys"] as JsonObject;
-            // Placed by order from the ground floor up: the storeys at or above ±0.00 (never the foundations), else all.
-            List<Entity> Above() => Spatial.Storeys(ctx.Model).Where(x => x.Num("elevation") >= -1e-6).ToList() is { Count: > 0 } up ? up : Spatial.Storeys(ctx.Model).ToList();
-            var model = Above();
             Entity? Named(string n) => ctx.Model.Get(n) is { Class: IfcClass.BuildingStorey } s ? s : Spatial.Storeys(ctx.Model).FirstOrDefault(x => string.Equals(x.Name, n, StringComparison.OrdinalIgnoreCase));
+            // The project's storeys from the lowest up.
+            List<Entity> All() => [.. Spatial.Storeys(ctx.Model).OrderBy(x => x.Num("elevation"))];
+            // Anchors: a storey given in rules.storeys, else one named as a project storey.
             foreach (var s in plan.Storeys)
             {
                 if ((string?)map?[s.Name] is { } given)
                     o[s.Name] = (Named(given) ?? throw new CommandException($"There is no storey „{given}” for {s.Name}.")).Id;
                 else if (Named(s.Name) is { } same) o[s.Name] = same.Id;
             }
-            for (var i = 0; i < plan.Storeys.Count; i++)
+            // The ground storey (ground: P1, else the first one when nothing is anchored) at the project's ±0.00: the lowest at or above it.
+            var groundName = plan.Layout.Ground ?? (o.Count == 0 && plan.Storeys.Count > 0 ? plan.Storeys[0].Name : null);
+            if (groundName != null && plan.Storeys.FirstOrDefault(x => string.Equals(x.Name, groundName, StringComparison.OrdinalIgnoreCase)) is { } g && !o.ContainsKey(g.Name))
+                o[g.Name] = All().FirstOrDefault(x => x.Num("elevation") >= -1e-6 && !o.ContainsValue(x.Id)) is { } zero ? zero.Id : Make(g.Name, null);
+            // The others by order from those placed: a storey written after one takes the next project storey above it, one written
+            // before it the next one below (a basement under the ground floor), made when there is none.
+            for (var changed = true; changed;)
             {
-                var s = plan.Storeys[i];
-                if (o.ContainsKey(s.Name)) continue;
-                if (i < model.Count && !o.ContainsValue(model[i].Id) && plan.Storeys.All(x => !string.Equals(x.Name, model[i].Name, StringComparison.OrdinalIgnoreCase)))
+                changed = false;
+                for (var i = 0; i < plan.Storeys.Count; i++)
                 {
-                    o[s.Name] = model[i].Id;
-                    continue;
+                    var s = plan.Storeys[i];
+                    if (o.ContainsKey(s.Name)) continue;
+                    var all = All();
+                    if (i > 0 && o.TryGetValue(plan.Storeys[i - 1].Name, out var under))
+                    {
+                        var at = all.FindIndex(x => x.Id == under);
+                        o[s.Name] = all.Skip(at + 1).FirstOrDefault(x => !o.ContainsValue(x.Id)) is { } up ? up.Id : Make(s.Name, null);
+                        changed = true;
+                    }
+                    else if (i + 1 < plan.Storeys.Count && o.TryGetValue(plan.Storeys[i + 1].Name, out var over))
+                    {
+                        var at = all.FindIndex(x => x.Id == over);
+                        if (all.Take(Math.Max(at, 0)).LastOrDefault(x => !o.ContainsValue(x.Id)) is { } down) o[s.Name] = down.Id;
+                        else
+                        {
+                            var h = Height(s.Name) ?? 3.0;
+                            o[s.Name] = Make(s.Name, (ctx.Model.Get(over)?.Num("elevation") ?? 0) - h);
+                        }
+                        changed = true;
+                    }
                 }
-                var h = Json.Number((rules["heights"] as JsonObject)?[s.Name]) ?? Json.Number(rules["height"]) ?? 3.0;
-                o[s.Name] = (string)Cmd("storey.create", new JsonObject { ["name"] = s.Name, ["height"] = h })!["id"]!;
-                model = Above();
+            }
+            double? Height(string name) => Json.Number((rules["heights"] as JsonObject)?[name]) ?? Json.Number(rules["height"]);
+            string Make(string name, double? elevation)
+            {
+                var a = new JsonObject { ["name"] = name, ["height"] = Height(name) ?? 3.0 };
+                if (elevation is { } e) a["elevation"] = e;
                 Count("storeys");
+                return (string)Cmd("storey.create", a)!["id"]!;
             }
             // A height asked for a storey the layout uses is set on it.
             foreach (var s in plan.Storeys)

@@ -19260,6 +19260,7 @@ export const TH: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "พื้นที่ระหว่างเส้น (พื้นที่สุทธิได้จากความหนาผนัง)",
   "Terraces proposed below:": "ระเบียงที่เสนอด้านล่าง:",
   "Cantilevers over the storey below:": "ส่วนยื่นเหนือชั้นด้านล่าง:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "บล็อกรูปหลายเหลี่ยม (poly) บนชั้นนี้: แก้ไขในข้อความ; การจัดการในแบบและ Adjust จะไม่เปลี่ยนแปลงบล็อกเหล่านี้.",
   "The layout has errors: fix its text first.": "ผังมีข้อผิดพลาด: แก้ไขข้อความก่อน.",
   "There is no such storey.": "ไม่มีชั้นนี้.",
   "Draw the cut across a room.": "วาดเส้นตัดผ่านห้อง.",

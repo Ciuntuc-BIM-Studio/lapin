@@ -202,8 +202,8 @@ public static partial class LayoutBuild
 
         static string Fn(LayoutSpace s) => (s.Function ?? "").ToLowerInvariant();
         LayoutSpace Prog(int i) => plan.Layout.Programme[i];
-        static Vec2 Start(Piece p) => V(p.Vertical ? new Pt(p.C, p.From) : new Pt(p.From, p.C));
-        static Vec2 End(Piece p) => V(p.Vertical ? new Pt(p.C, p.To) : new Pt(p.To, p.C));
+        Vec2 Start(Piece p) => V(p.Vertical ? new Pt(p.C, p.From) : new Pt(p.From, p.C));
+        Vec2 End(Piece p) => V(p.Vertical ? new Pt(p.C, p.To) : new Pt(p.To, p.C));
         static double Len(Piece p) => Mm.M(p.To - p.From);
 
         /// <summary>A door or window type by name or id, else the built-in one of that name made on first use.</summary>
@@ -508,7 +508,13 @@ public static partial class LayoutBuild
         static IEnumerable<Side> ShellSides(List<Side> sides) => sides.Where(p => p.Role == SegmentRoles.Shell);
 
         /// <summary>Which way a shell piece of a space faces: N, S, E or W (the outside's side of it).</summary>
-        static string FacadeOf(SpacePlan sp, Piece p) => p.Vertical ? (p.Low == sp.Index ? "E" : "W") : (p.Low == sp.Index ? "N" : "S");
+        /// <remarks>Named in the project's plan: a layout turned in it (<c>frame:</c>) names its sides by where they face once turned.</remarks>
+        string FacadeOf(SpacePlan sp, Piece p)
+        {
+            var local = p.Vertical ? new Vec2(p.Low == sp.Index ? 1 : -1, 0) : new Vec2(0, p.Low == sp.Index ? 1 : -1);
+            var n = _frame.Turn(local);
+            return Math.Abs(n.X) >= Math.Abs(n.Y) ? (n.X > 0 ? "E" : "W") : (n.Y > 0 ? "N" : "S");
+        }
 
         /// <summary>Which way a leaning shell side faces (its outward normal, the building on its left): the nearest of N, S, E, W.</summary>
         internal static string FacadeOf(Vec2 a, Vec2 b)

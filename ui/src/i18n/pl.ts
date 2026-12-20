@@ -13083,6 +13083,7 @@ export const PL: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "powierzchnie między liniami (netto przychodzi z grubościami ścian)",
   "Terraces proposed below:": "Proponowane tarasy poniżej:",
   "Cantilevers over the storey below:": "Wsporniki nad kondygnacją poniżej:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Bloki wielokątne (poly) na tej kondygnacji: zmieniaj je w tekście; gesty rysunku i Adjust ich nie ruszają.",
   "The layout has errors: fix its text first.": "Układ ma błędy: najpierw popraw jego tekst.",
   "There is no such storey.": "Nie ma takiej kondygnacji.",
   "Draw the cut across a room.": "Narysuj cięcie w poprzek pomieszczenia.",
