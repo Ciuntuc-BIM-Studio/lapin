@@ -20,9 +20,12 @@ public static class CutPriorities
         if (parts.Count == 0 || services?.Get<ICutters>() is not { } cutters) return parts;
         var bounds = parts.Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
         var all = (new Vec3(bounds.Min(b => b.Min.X), bounds.Min(b => b.Min.Y), bounds.Min(b => b.Min.Z)), new Vec3(bounds.Max(b => b.Max.X), bounds.Max(b => b.Max.Y), bounds.Max(b => b.Max.Z)));
+        // An opening is a void (in-app report #353): a cutter's envelope is its body without its openings (a wall's, a floor's), so
+        // each one's openings that reach this element are taken out of it first, and a part standing in a wall's opening stays whole.
+        shape = LessOpenings(m, services, all, shape);
         // By layers (decision 1036): each part by the other elements' layers ranked over its own material (else its element's rank).
-        if (CutOrder.ByLayers(m)) return ByLayers(e, m, services, cutters, parts, bounds, all, problems, shape);
-        IReadOnlyList<Solid> by = shape == null ? cutters.For(e, m, all) : [.. cutters.ForEach(e, m, all).Select(x => x.By == null ? x.Solid : shape(x.By, x.Solid)).OfType<Solid>()];
+        if (CutOrder.ByLayers(m)) return Said(ByLayers(e, m, services, cutters, parts, bounds, all, problems, shape), parts, problems);
+        IReadOnlyList<Solid> by = [.. cutters.ForEach(e, m, all).Select(x => x.By == null ? x.Solid : shape(x.By, x.Solid)).OfType<Solid>()];
         if (by.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
         // Each part by the cutters that reach it, not by all that reach the element: a roof's downpipes take its box down to the
@@ -42,7 +45,44 @@ public static class CutPriorities
             }
             catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
         }
-        return o;
+        return Said(o, parts, problems);
+    }
+
+    /// <summary>The message an element cut away whole gives (in-app report #353: a part went without a word).</summary>
+    public const string CutAwayWhole = "Nothing is left of it: the elements ranked over it in the cut order (Manage → Project settings… → Cut order) take it all. Raise its cut priority, or move it.";
+
+    /// <summary>The parts as cut, the element saying so when the cut order took every one of them away.</summary>
+    static List<GeometryPart> Said(List<GeometryPart> cut, List<GeometryPart> parts, List<string> problems)
+    {
+        if (parts.Any(p => p.Solid.Faces.Length > 0) && cut.All(p => p.Solid.Faces.Length == 0) && !problems.Contains(CutAwayWhole)) problems.Add(CutAwayWhole);
+        return cut;
+    }
+
+    /// <summary>
+    /// What a cutter's envelope cuts with: <paramref name="shape"/>'s (the target's own say, a stair's), less the cutter's openings
+    /// (IfcRelVoidsElement, each its body by <see cref="IVoidShapes"/>) that reach <paramref name="bounds"/>; the envelope as it is when
+    /// none reach them. Only the openings of the cutters near the element are read, and only theirs are worked out.
+    /// </summary>
+    static Func<Entity, Solid, Solid?> LessOpenings(IModelView m, IServices services, (Vec3 Min, Vec3 Max) bounds, Func<Entity, Solid, Solid?>? shape)
+    {
+        var shapes = services.All<IVoidShapes>();
+        var booleans = services.Get<ISolidBooleans>();
+        return (by, envelope) =>
+        {
+            var solid = shape == null ? envelope : shape(by, envelope);
+            if (solid == null || shapes.Count == 0 || booleans == null || StoredBodies.Has(by)) return solid;
+            List<Solid>? holes = null;
+            foreach (var o in m.RelatedOf(by.Id, IfcClass.RelVoidsElement))
+            {
+                if (o.Class != IfcClass.OpeningElement) continue;
+                Solid? hole = null;
+                foreach (var vs in shapes) if ((hole = vs.Shape(o, m)) != null) break;
+                if (hole != null && Measure.Bounds(hole) is { } hb && Meets(hb, bounds)) (holes ??= []).Add(hole);
+            }
+            if (holes == null) return solid;
+            try { return booleans.Difference(solid, holes, solid.Tag) is { Faces.Length: > 0 } kept ? kept : null; }
+            catch (InvalidOperationException) { return solid; }
+        };
     }
 
     static List<GeometryPart> ByLayers(Entity e, IModelView m, IServices services, ICutters cutters, List<GeometryPart> parts, List<(Vec3 Min, Vec3 Max)> bounds,

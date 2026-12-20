@@ -562,7 +562,7 @@ Making one is one undo step. Drafting views are kept apart from **References** (
 
 The **View** tab sets what the view in front shows and how it looks.
 
-**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **THIN** in the command line's bar (<kbd>TL</kbd>, *Thin lines*) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets, PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
+**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **THIN** in the command line's bar (<kbd>TL</kbd>, *Thin lines*) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets (on screen and printed), PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
 
 ![The View tab](shots/ribbon-view.webp)
 

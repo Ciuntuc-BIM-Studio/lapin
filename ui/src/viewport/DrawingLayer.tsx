@@ -6,7 +6,7 @@
 
 import { memo, useId, useMemo } from 'react';
 import { useSession } from '../engine/session';
-import { screenWidth, useDisplay } from '../app/display';
+import { penWidth, useDisplay, type PenWidths } from '../app/display';
 import { screenFill, screenInk, splitAlpha, wipeoutScreenFill, type DrawingDto, type PenDto } from './drawing';
 import { imageUrl, visibleCrop } from './imageCrop';
 import { uprightText } from './orientation';
@@ -19,11 +19,12 @@ type ToScreen = (p: { x: number; y: number }) => { x: number; y: number };
  * `onDark`: drawn straight on a dark background (a plan in the graphite theme), so black pens show in the theme's ink.
  * `minText`: texts smaller on screen (px) are left out; a sheet or schedule keeps its tables' words down to a pixel, so a
  * table seen whole still shows it is filled (report #75: a takeoff on an A1 sheet looked empty at fit).
+ * `widths`: how pens are drawn (display.ts penWidth): a sheet keeps its pens on screen, a print exactly (issue #281).
  */
-export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPerMetre, onDark = false, minText = 3, screen, turnDeg = 0 }: { drawing: DrawingDto; toScreen: ToScreen; pxPerMetre: number; onDark?: boolean; minText?: number; screen?: { w: number; h: number }; turnDeg?: number }) {
+export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPerMetre, onDark = false, minText = 3, screen, turnDeg = 0, widths = 'screen' }: { drawing: DrawingDto; toScreen: ToScreen; pxPerMetre: number; onDark?: boolean; minText?: number; screen?: { w: number; h: number }; turnDeg?: number; widths?: PenWidths }) {
   // Pixels per paper millimetre: a paper mm is scale/1000 m of the model.
   const pxPerMm = pxPerMetre * (drawing.scale ?? 100) / 1000;
-  // Thin lines (TL): every pen one pixel on screen, sheets and PDFs keeping theirs.
+  // Thin lines (TL): every pen one pixel on a plan or section on screen; sheets, prints and PDFs keep theirs.
   const thin = useDisplay((s) => s.thinLines);
   const cap = drawing.lineCap === 'square' ? 'square' : 'round';
   const paths = useMemo(() => drawing.pens.map((p, i) => {
@@ -56,7 +57,7 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
       d += a === b ? `M${a}h0.8` : `M${a}L${b}`;
     }
     // True to paper, within what a screen shows well when zoomed far in or out.
-    const width = p.stroke ? screenWidth(p.width, pxPerMm, thin) : 0;
+    const width = p.stroke ? penWidth(p.width, pxPerMm, thin, widths) : 0;
     if (p.images?.length) return <PenImages key={i} pen={p} toScreen={toScreen} screen={screen} />;
     if (p.texts?.length) {
       return (
@@ -86,7 +87,7 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
         stroke={stroke ?? 'none'} strokeOpacity={line.opacity < 1 ? line.opacity : undefined} strokeWidth={width} strokeLinecap={cap} strokeLinejoin={cap === 'square' ? 'miter' : 'round'}
         strokeDasharray={dashes ? dashes.join(' ') : undefined} />
     );
-  }), [drawing, cap, toScreen, pxPerMm, onDark, minText, screen, turnDeg, thin]);
+  }), [drawing, cap, toScreen, pxPerMm, onDark, minText, screen, turnDeg, thin, widths]);
   return <g className="drawing-layer">{paths}</g>;
 });
 

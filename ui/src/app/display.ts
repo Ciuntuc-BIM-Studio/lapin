@@ -64,3 +64,12 @@ export const toggleGizmo3d = () => setDisplay({ gizmo3d: !useDisplay.getState().
 
 /** A pen's width on screen (px): its paper width at the view's scale, within what a screen shows well; one pixel with thin lines. */
 export const screenWidth = (paperMm: number, pxPerMm: number, thin: boolean): number => (thin ? 1 : Math.min(4, Math.max(0.5, paperMm * pxPerMm)));
+
+/**
+ * How a drawing's pens are drawn (issue #281): `screen`, a plan or a section on screen (screenWidth); `sheet`, a sheet on
+ * screen, true to paper at every zoom (never under half a pixel) whatever thin lines says, as sheets keep their pens;
+ * `paper`, printing, exactly the paper width, as the PDF has it.
+ */
+export type PenWidths = 'screen' | 'sheet' | 'paper';
+export const penWidth = (paperMm: number, pxPerMm: number, thin: boolean, widths: PenWidths): number =>
+  widths === 'paper' ? paperMm * pxPerMm : widths === 'sheet' ? Math.max(0.5, paperMm * pxPerMm) : screenWidth(paperMm, pxPerMm, thin);

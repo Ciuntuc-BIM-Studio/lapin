@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readDisplay, screenWidth } from './display';
+import { readDisplay, screenWidth, penWidth } from './display';
 
 describe('the display for the eyes', () => {
   it('shows the grid and the pens\' widths until the user says otherwise; anything unreadable left at that', () => {
@@ -28,5 +28,19 @@ describe('the display for the eyes', () => {
     expect(screenWidth(0.1, 2, false)).toBe(0.5);
     expect(screenWidth(1, 10, false)).toBe(4);
     expect(screenWidth(1, 10, true)).toBe(1);
+  });
+
+  it('prints and shows a sheet at its pens\' paper widths, thin lines or not (issue #281)', () => {
+    // Print: 10 units per paper mm, a 2 mm pen 20 units (2 mm), not capped at 4 (0.4 mm), and thin lines change nothing.
+    expect(penWidth(2, 10, false, 'paper')).toBe(20);
+    expect(penWidth(2, 10, true, 'paper')).toBe(20);
+    expect(penWidth(0.05, 10, true, 'paper')).toBe(0.5);
+    // A sheet on screen: a 2 mm pen stays thicker than a 0.5 mm one at any zoom, thin lines or not; a hairline never under half a pixel.
+    expect(penWidth(2, 16, false, 'sheet')).toBe(32);
+    expect(penWidth(0.5, 16, true, 'sheet')).toBe(8);
+    expect(penWidth(0.1, 1, false, 'sheet')).toBe(0.5);
+    // A plan or a section on screen keeps the screen's limits and thin lines.
+    expect(penWidth(2, 16, false, 'screen')).toBe(screenWidth(2, 16, false));
+    expect(penWidth(2, 16, true, 'screen')).toBe(1);
   });
 });

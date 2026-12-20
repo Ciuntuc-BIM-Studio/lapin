@@ -194,9 +194,9 @@ public static class CdeChecks
         {
             var o = new List<CdeFinding>();
             foreach (var (name, classes) in Required(c.Model))
-                foreach (var e in c.Model.Entities.Where(e => classes.Contains(e.Class)))
+                foreach (var e in c.Model.Entities.Where(e => classes.Contains(e.Class) || e.Attrs.ContainsKey("exportAs") && classes.Contains(IfcReclass.WrittenClass(c.Model, e))))
                 {
-                    var set = StandardPsets.All.FirstOrDefault(s => StandardPsets.AppliesTo(s, e.Class) && s.Properties.ContainsKey(name));
+                    var set = StandardPsets.All.FirstOrDefault(s => StandardPsets.AppliesTo(s, IfcReclass.WrittenClass(c.Model, e)) && s.Properties.ContainsKey(name));
                     if (set == null) continue;
                     // LoadBearing is said by the Structural tick too (docs/plan-structural-usage.md), which the export writes into the set.
                     if (name == "LoadBearing" && StructuralUsage.Said(c.Model, e) != null) continue;

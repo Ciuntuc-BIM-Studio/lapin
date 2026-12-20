@@ -59,6 +59,37 @@ export function relatedOf(s: ModelState, id: string, cls: string): NodeDto[] {
 
 export const typeOf = (s: ModelState, id: string): NodeDto | null => relatingOf(s, id, 'IfcRelDefinesByType');
 
+const chosenClass = (n: NodeDto | null | undefined): string | null => {
+  const c = (n?.props.ifcExport as { class?: unknown } | null | undefined)?.class;
+  return typeof c === 'string' && c.trim() ? c.trim() : null;
+};
+
+/**
+ * The class an element counts as (the engine's ClassedGroups.ElementClass): one of an IFC class is the class it is written as
+ * (IfcReclass.WrittenClass: the class chosen for its type or itself, else a Studio solid's exportAs, a placed part classed as a
+ * window: report #355); one of Lapin's own class (LapinSkirting) keeps it. What lists, filters and counts name it.
+ */
+export function writtenClass(s: ModelState, n: NodeDto): string {
+  if (!n.type.startsWith('Ifc')) return n.type;
+  const ea = n.props.exportAs;
+  return chosenClass(typedBy(s).get(n.id)) ?? chosenClass(n) ?? (typeof ea === 'string' && ea.length > 3 && ea.startsWith('Ifc') ? ea : n.type);
+}
+
+/** Each typed element's type, worked out once per model (a list of every element asks for each one's). */
+const typedCache = new WeakMap<ModelState['relations'], { nodes: ModelState['nodes']; types: Map<string, NodeDto> }>();
+function typedBy(s: ModelState): Map<string, NodeDto> {
+  const had = typedCache.get(s.relations);
+  if (had && had.nodes === s.nodes) return had.types;
+  const types = new Map<string, NodeDto>();
+  for (const r of s.relations.values()) {
+    if (r.class !== 'IfcRelDefinesByType') continue;
+    const t = s.nodes.get(r.relating);
+    if (t) for (const id of r.related) types.set(id, t);
+  }
+  typedCache.set(s.relations, { nodes: s.nodes, types });
+  return types;
+}
+
 /** What an element or a type is made of: a layer set, a usage, a material. */
 export const materialOf = (s: ModelState, id: string): NodeDto | null => relatingOf(s, id, 'IfcRelAssociatesMaterial');
 

@@ -558,7 +558,7 @@ Crearea uneia e un singur pas de anulare. Vederile de desen sunt separate de **R
 
 Tabul **Vedere** setează ce arată vederea din față și cum arată.
 
-**Grid** (<kbd>F7</kbd>) ascunde sau arată grila de fundal a planului, iar **THIN** din bara liniei de comandă (<kbd>TL</kbd>, *Linii subțiri*) desenează toate liniile de un pixel, ca să citești un desen încărcat. Amândouă sunt doar pentru ecran: planșele, PDF-ul și DXF-ul își păstrează peniţele, iar prinderea pe grilă rămâne. Grila de la sol din vederea 3D urmează același comutator.
+**Grid** (<kbd>F7</kbd>) ascunde sau arată grila de fundal a planului, iar **THIN** din bara liniei de comandă (<kbd>TL</kbd>, *Linii subțiri*) desenează toate liniile de un pixel, ca să citești un desen încărcat. Amândouă sunt doar pentru ecran: planșele (pe ecran și tipărite), PDF-ul și DXF-ul își păstrează peniţele, iar prinderea pe grilă rămâne. Grila de la sol din vederea 3D urmează același comutator.
 
 ![Tabul Vedere](shots/ribbon-view.webp)
 

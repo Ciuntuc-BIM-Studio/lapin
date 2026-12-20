@@ -134,6 +134,19 @@ describe('the tools', () => {
     expect(() => resolveClasses(model, 'IfcStair')).toThrow(/Classes present: IfcDoor, IfcWall/);
   });
 
+  it('name a placed part classed as a window IfcWindow, as the IFC export writes it (report #355)', async () => {
+    const ctx = context();
+    ctx.model.nodes.set('x1', node('x1', 'IfcBuildingElementProxy', 'Window part', 's0', { operation: 'part', exportAs: 'IfcWindow' }));
+    ctx.model.nodes.set('x2', node('x2', 'IfcBuildingElementProxy', 'Box', 's0', { operation: 'box' }));
+    expect(resolveClasses(ctx.model, 'windows')).toEqual(['IfcWindow']);
+    const w = json((await runTool(ctx, 'list_elements', { class: 'IfcWindow' })).content);
+    expect((w.rows as unknown[][]).length ?? 0).toBeGreaterThan(0);
+    expect(JSON.stringify(w.rows)).toContain('x1');
+    expect(JSON.stringify(w.rows)).not.toContain('x2');
+    const o = json((await runTool(ctx, 'model_overview', {})).content);
+    expect(o.elements_by_class).toMatchObject({ IfcWindow: 1, IfcBuildingElementProxy: 1 });
+  });
+
   it('count and sum per storey themselves, so the model only quotes them', async () => {
     const ctx = context(5);
     const r = await runTool(ctx, 'aggregate', { class: 'IfcWall', group_by: ['storey'], metrics: [{ op: 'count' }, { op: 'sum', field: 'Length' }] });

@@ -52,7 +52,7 @@ export function printSheet(sheet: { w: number; h: number; pens: PenDto[] }, titl
     root!.render(
       <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${sheet.w * U} ${sheet.h * U}`} aria-label={title}>
         <rect x={0} y={0} width={sheet.w * U} height={sheet.h * U} fill="#ffffff" />
-        <DrawingLayer drawing={{ pens: sheet.pens, scale: 1000 }} toScreen={(p) => ({ x: p.x * U, y: p.y * U })} pxPerMetre={U} />
+        <DrawingLayer drawing={{ pens: sheet.pens, scale: 1000 }} toScreen={(p) => ({ x: p.x * U, y: p.y * U })} pxPerMetre={U} widths="paper" />
       </svg>,
     );
   });

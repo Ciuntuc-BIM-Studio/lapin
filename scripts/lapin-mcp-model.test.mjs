@@ -101,3 +101,21 @@ test('a dry run says what would change, create and go, and what the engine refus
   const same = previewSummary({ changed: [{ id: 'W1', type: 'IfcWall', props: {} }], removed: [] }, m);
   assert.match(same.wouldChange[0].changes, /no property shown differs/);
 });
+
+test('a placed part classed as a window is listed as IfcWindow, as the IFC export writes it (report #355)', async () => {
+  const mm = modelOf({
+    nodes: [...snapshot.nodes, node('X1', 'IfcBuildingElementProxy', 'Window part', { storeyId: 'S0', props: { operation: 'part', exportAs: 'IfcWindow' } }),
+      node('X2', 'IfcBuildingElementProxy', 'Box', { storeyId: 'S0', props: { operation: 'box' } }),
+      node('N1', 'LapinSkirting', 'Skirting', { storeyId: 'S0', props: { exportAs: 'IfcCovering' } })],
+    relations: snapshot.relations,
+  });
+  const o = overview(mm);
+  assert.equal(o.elements_by_class.IfcWindow, 1);
+  assert.equal(o.elements_by_class.IfcBuildingElementProxy, 1);
+  // A class of Lapin's own keeps it, so "skirtings" still finds it.
+  assert.equal(o.elements_by_class.LapinSkirting, 1);
+  const r = await elements(mm, { class: 'IfcWindow' }, quantitiesOf);
+  assert.deepEqual(r.rows.map((x) => [x.id, x.class]), [['X1', 'IfcWindow']]);
+  const p = await elements(mm, { class: 'IfcBuildingElementProxy' }, quantitiesOf);
+  assert.deepEqual(p.rows.map((x) => x.id), ['X2']);
+});

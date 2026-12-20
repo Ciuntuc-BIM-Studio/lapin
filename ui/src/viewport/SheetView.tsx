@@ -561,9 +561,9 @@ export function SheetView() {
             {/* While a view is dragged, its own pens go with the pointer; the frame, the title block and the other views stay. */}
             {moved ? (
               <>
-                <DrawingLayer drawing={sheetLayers(d.pens, moved.id).rest} toScreen={toScreen} pxPerMetre={v.k} minText={1} />
+                <DrawingLayer drawing={sheetLayers(d.pens, moved.id).rest} toScreen={toScreen} pxPerMetre={v.k} minText={1} widths="sheet" />
                 <g transform={`translate(${moved.dx * v.k} ${moved.dy * v.k})`}>
-                  <DrawingLayer drawing={sheetLayers(d.pens, moved.id).own} toScreen={toScreen} pxPerMetre={v.k} minText={1} />
+                  <DrawingLayer drawing={sheetLayers(d.pens, moved.id).own} toScreen={toScreen} pxPerMetre={v.k} minText={1} widths="sheet" />
                 </g>
               </>
             ) : slid ? (() => {
@@ -572,14 +572,14 @@ export function SheetView() {
               const a = toScreen({ x: b.x0, y: b.y0 });
               return (
                 <>
-                  <DrawingLayer drawing={sheetLayers(d.pens, slid.id).rest} toScreen={toScreen} pxPerMetre={v.k} minText={1} />
+                  <DrawingLayer drawing={sheetLayers(d.pens, slid.id).rest} toScreen={toScreen} pxPerMetre={v.k} minText={1} widths="sheet" />
                   <clipPath id="sheet-slide-clip"><rect x={a.x} y={a.y} width={(b.x1 - b.x0) * v.k} height={(b.y1 - b.y0) * v.k} /></clipPath>
                   <g clipPath="url(#sheet-slide-clip)"><g transform={`translate(${slid.dx * v.k} ${slid.dy * v.k})`}>
-                    <DrawingLayer drawing={sheetLayers(d.pens, slid.id).own} toScreen={toScreen} pxPerMetre={v.k} minText={1} />
+                    <DrawingLayer drawing={sheetLayers(d.pens, slid.id).own} toScreen={toScreen} pxPerMetre={v.k} minText={1} widths="sheet" />
                   </g></g>
                 </>
               );
-            })() : <DrawingLayer drawing={sheetDrawing(d.pens)} toScreen={toScreen} pxPerMetre={v.k} minText={1} screen={size} />}
+            })() : <DrawingLayer drawing={sheetDrawing(d.pens)} toScreen={toScreen} pxPerMetre={v.k} minText={1} widths="sheet" screen={size} />}
             {aligning && [aligning.ref, alignHover].map((h, i) => h && <AlignMark key={i} f={h.feature} toScreen={toScreen} ref0={i === 0} />)}
             {d.viewports.map((b) => {
               const box = cropped?.id === b.id ? cropped : b;

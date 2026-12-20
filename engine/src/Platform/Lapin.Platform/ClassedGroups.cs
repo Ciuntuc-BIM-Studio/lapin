@@ -39,8 +39,13 @@ public static class ClassedGroups
     /// <summary>Whether it is a group given a class: one element.</summary>
     public static bool Is(IModelView m, Entity e) => ClassOf(m, e) != null;
 
-    /// <summary>The class an element counts as: a classed group's, else its own.</summary>
-    public static string ElementClass(IModelView m, Entity e) => ClassOf(m, e) ?? e.Class;
+    /// <summary>
+    /// The class an element counts as (filters, schedules, tags, formulas): a classed group's; else, for an element whose own class is
+    /// an IFC one (a Studio solid, a proxy), the class the IFC export writes it as (<see cref="IfcReclass.WrittenClass"/>: a placed part
+    /// classed as a window is a window, in-app report #355); a class of Lapin's own (LapinSkirting) stays what it is asked by.
+    /// </summary>
+    public static string ElementClass(IModelView m, Entity e) =>
+        ClassOf(m, e) ?? (e.Class.StartsWith("Ifc", StringComparison.Ordinal) ? IfcReclass.WrittenClass(m, e) : e.Class);
 
     /// <summary>A classed group's predefined type (its component's for an instance).</summary>
     public static string? PredefinedOf(IModelView m, Entity group) => Holder(m, group).PredefinedType;

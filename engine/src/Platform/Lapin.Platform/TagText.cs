@@ -208,7 +208,9 @@ public static partial class TagText
             foreach (var p in Stored(x))
                 if (((string?)p["name"])?.Trim() is { Length: > 0 } name)
                     Add(Params.SetOf(p) is { } set ? $"{set}.{name}" : name, Params.SetOf(p), name, who);
-        foreach (var set in StandardPsets.All.Where(s => StandardPsets.AppliesTo(s, e.Class)))
+        // The standard sets of the class it is written as (a placed part classed as a window: Pset_WindowCommon, report #355).
+        var written = IfcReclass.WrittenClass(m, e);
+        foreach (var set in StandardPsets.All.Where(s => StandardPsets.AppliesTo(s, written)))
             foreach (var name in set.Properties.Keys)
                 Add($"{set.Name}.{name}", set.Name, name, "standard");
         foreach (var x in new[] { e, type })

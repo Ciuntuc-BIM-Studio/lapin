@@ -22,20 +22,34 @@ export function modelOf(snapshot) {
     if (r.class === 'IfcRelDefinesByType') for (const id of r.related ?? []) typeIds.set(id, r.relating);
     for (const id of [r.relating, ...(r.related ?? [])]) (touching.get(id) ?? touching.set(id, []).get(id)).push(r);
   }
+  // The class each node counts as (ClassedGroups.ElementClass): one of an IFC class is the class it is written as in IFC
+  // (IfcReclass.WrittenClass: its type's or its own chosen class, else a Studio solid's exportAs, a placed part classed as a
+  // window: report #355); one of Lapin's own class (LapinSkirting) keeps it. The lists, filters and counts use it.
+  const chosen = (n) => { const c = n?.props?.ifcExport?.class; return typeof c === 'string' && c.trim() ? c.trim() : null; };
+  const written = new Map();
+  const classOf = (n) => {
+    let c = written.get(n.id);
+    if (c === undefined) {
+      const ea = n.props?.exportAs;
+      c = !String(n.type).startsWith('Ifc') ? n.type : chosen(nodes.get(typeIds.get(n.id))) ?? chosen(n) ?? (typeof ea === 'string' && ea.length > 3 && ea.startsWith('Ifc') ? ea : n.type);
+      written.set(n.id, c);
+    }
+    return c;
+  };
   const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => Number(a.props?.elevation ?? 0) - Number(b.props?.elevation ?? 0));
-  return { nodes, relations, typeIds, touching, storeys, typeOf: (id) => nodes.get(typeIds.get(id)) ?? null };
+  return { nodes, relations, typeIds, touching, storeys, classOf, typeOf: (id) => nodes.get(typeIds.get(id)) ?? null };
 }
 
 /** An element: contained in a storey (walls, doors, slabs, rooms…), not a view, a type or a material. */
 const isElement = (n) => n.storeyId != null && n.type !== 'IfcBuildingStorey';
-const classesPresent = (m) => [...new Set([...m.nodes.values()].filter(isElement).map((n) => n.type))].sort();
+const classesPresent = (m) => [...new Set([...m.nodes.values()].filter(isElement).map(m.classOf))].sort();
 
 /** The classes asked for (several comma-separated, plurals, with or without Ifc), as the model has them; null: every element. */
 export function resolveClasses(m, q) {
   if (q == null || q === '') return null;
   const asked = (Array.isArray(q) ? q.map(String) : String(q).split(',')).map((s) => s.trim()).filter(Boolean);
   if (!asked.length) return null;
-  const present = [...new Set([...m.nodes.values()].map((n) => n.type))];
+  const present = [...new Set([...m.nodes.values()].map(m.classOf))];
   const bare = (c) => lc(c).replace(/^(ifc|lapin)/, '');
   const out = [];
   for (const a of asked) {
@@ -66,7 +80,7 @@ export function fieldValue(m, n, field, q) {
   const f = field.trim();
   switch (lc(f)) {
     case 'id': return n.id;
-    case 'class': return n.type;
+    case 'class': return m.classOf(n);
     case 'name': return n.name;
     case 'storey': return storeyName(m, n);
     case 'type': return m.typeOf(n.id)?.name ?? null;
@@ -154,7 +168,7 @@ export async function select(m, a, quantitiesOf, fields = []) {
   const raw = Array.isArray(a.where) ? a.where : a.where && typeof a.where === 'object' ? [a.where] : [];
   for (const w of raw) if (!w || typeof w.field !== 'string' || typeof w.op !== 'string') throw new AskError('Each condition needs a field and an op.');
   const where = raw.map((w) => ({ ...w, op: normOp(w.op) }));
-  let nodes = [...m.nodes.values()].filter((n) => (classes ? classes.includes(n.type) : isElement(n)));
+  let nodes = [...m.nodes.values()].filter((n) => (classes ? classes.includes(m.classOf(n)) : isElement(n)));
   if (storey) nodes = nodes.filter((n) => n.storeyId === storey.id);
   if (name) nodes = nodes.filter((n) => lc(n.name).includes(name));
   if (type) nodes = nodes.filter((n) => { const t = m.typeOf(n.id); return !!t && (t.id === a.type || lc(t.name).includes(type)); });
@@ -188,7 +202,7 @@ const byStorey = (m) => { const order = new Map(m.storeys.map((s, i) => [s.id, i
 export function overview(m) {
   const elements = [...m.nodes.values()].filter(isElement);
   const byClass = {};
-  for (const n of elements) byClass[n.type] = (byClass[n.type] ?? 0) + 1;
+  for (const n of elements) byClass[m.classOf(n)] = (byClass[m.classOf(n)] ?? 0) + 1;
   const use = new Map();
   for (const [id, t] of m.typeIds) if (m.nodes.has(id)) use.set(t, (use.get(t) ?? 0) + 1);
   const types = [...m.nodes.values()].filter((n) => /Type$/.test(n.type) && n.type.startsWith('Ifc'))
@@ -214,7 +228,7 @@ export async function elements(m, a, quantitiesOf) {
   if (!asked.length && page.length && !Object.keys(q).length && resolveClasses(m, a.class)?.length === 1) q = await quantitiesOf(page.map((n) => n.id));
   // With no field asked, the first quantities of the base set (Length, Width, Height, Area…).
   const fields = asked.length ? asked : (() => { const s = (q[page[0]?.id] ?? []).filter((x) => !x.part).sort((x, y) => rank(x.name) - rank(y.name))[0]; return (s?.quantities ?? []).slice(0, 4).map((x) => x.name); })();
-  const rows = page.map((n) => Object.fromEntries([['id', n.id], ['class', n.type], ['name', n.name], ['storey', storeyName(m, n)], ['type', m.typeOf(n.id)?.name ?? null], ...fields.map((f) => [f, fieldValue(m, n, f, q[n.id]) ?? null])].filter(([, v]) => v !== null)));
+  const rows = page.map((n) => Object.fromEntries([['id', n.id], ['class', m.classOf(n)], ['name', n.name], ['storey', storeyName(m, n)], ['type', m.typeOf(n.id)?.name ?? null], ...fields.map((f) => [f, fieldValue(m, n, f, q[n.id]) ?? null])].filter(([, v]) => v !== null)));
   const more = offset + page.length < sorted.length;
   return capped({ ...(hint ? { note: hint } : {}), total: sorted.length, offset, rows, ...(more ? { next_offset: offset + page.length } : {}) }, 'rows');
 }
@@ -261,7 +275,7 @@ export async function aggregate(m, a, quantitiesOf) {
   }, 'groups');
 }
 
-const brief = (n) => ({ id: n.id, class: n.type, name: n.name });
+const brief = (n, m) => ({ id: n.id, class: m.classOf(n), name: n.name });
 
 /** What an element is tied to, by relation class: its storey, its type, what hosts or fills it, its materials, its parts. */
 export function neighbors(m, id, relation) {
@@ -271,13 +285,13 @@ export function neighbors(m, id, relation) {
   for (const r of m.touching.get(id) ?? []) {
     if (relation && !lc(r.class).includes(lc(relation))) continue;
     const role = r.relating === id ? 'relating' : 'related';
-    const others = (role === 'relating' ? r.related ?? [] : [r.relating, ...(r.related ?? []).filter((x) => x !== id)]).map((x) => m.nodes.get(x)).filter(Boolean).map(brief);
+    const others = (role === 'relating' ? r.related ?? [] : [r.relating, ...(r.related ?? []).filter((x) => x !== id)]).map((x) => m.nodes.get(x)).filter(Boolean).map((x) => brief(x, m));
     if (!others.length) continue;
     const key = `${r.class} (${role === 'relating' ? 'it is the one that…' : 'it is among…'})`;
     (out[key] ??= []).push(...others);
   }
   for (const k of Object.keys(out)) if (out[k].length > 12) out[k] = [...out[k].slice(0, 12), { more: out[k].length - 12 }];
-  return { element: brief(n), storey: storeyName(m, n), type: m.typeOf(id)?.name ?? null, relations: out };
+  return { element: brief(n, m), storey: storeyName(m, n), type: m.typeOf(id)?.name ?? null, relations: out };
 }
 
 /** How two elements are tied: the shortest chain through the relations (at most 6 steps). */
@@ -294,7 +308,7 @@ export function path(m, from, to) {
   }
   if (!prev.has(to)) return { connected: false, note: 'No chain of up to 6 relations joins them.' };
   const steps = [];
-  for (let id = to; id; id = prev.get(id)?.id) steps.unshift({ ...brief(m.nodes.get(id)), via: prev.get(id)?.rel });
+  for (let id = to; id; id = prev.get(id)?.id) steps.unshift({ ...brief(m.nodes.get(id), m), via: prev.get(id)?.rel });
   return { connected: true, steps };
 }
 
@@ -308,14 +322,14 @@ export function pick(m, text) {
   const scored = [];
   for (const n of m.nodes.values()) {
     if (!isElement(n)) continue;
-    const hay = { class: new Set(WORD(n.type)), name: new Set(WORD(n.name)), type: new Set(WORD(m.typeOf(n.id)?.name ?? '')), storey: new Set(WORD(storeyName(m, n) ?? '')) };
+    const hay = { class: new Set(WORD(m.classOf(n))), name: new Set(WORD(n.name)), type: new Set(WORD(m.typeOf(n.id)?.name ?? '')), storey: new Set(WORD(storeyName(m, n) ?? '')) };
     const why = [];
     let s = 0;
     for (const w of words) for (const [k, set] of Object.entries(hay)) if (set.has(w)) { s += k === 'class' ? 3 : 2; why.push(`${k}: ${w}`); break; }
     if (s) scored.push([s, n, why]);
   }
   scored.sort((a, b) => b[0] - a[0] || compare(a[1].name, b[1].name));
-  return { matches: scored.slice(0, 8).map(([, n, why]) => ({ ...brief(n), storey: storeyName(m, n), because: why.join(', ') })), total: scored.length, note: 'Check the match (lapin_neighbors) before changing it.' };
+  return { matches: scored.slice(0, 8).map(([, n, why]) => ({ ...brief(n, m), storey: storeyName(m, n), because: why.join(', ') })), total: scored.length, note: 'Check the match (lapin_neighbors) before changing it.' };
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

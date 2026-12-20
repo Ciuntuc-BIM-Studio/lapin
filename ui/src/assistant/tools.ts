@@ -13,7 +13,7 @@
  */
 
 import type { NodeDto } from '../engine/protocol';
-import { storeys, typeOf, type ModelState } from '../engine/model';
+import { storeys, typeOf, writtenClass, type ModelState } from '../engine/model';
 import { importedSets } from '../shell/ifcProperties';
 import { appliesTo, checkProposal, type ChangeRow, type ProposedAction, type ProposedValue, type StandardTable } from './changeset';
 import { parseCsv } from './csv';
@@ -198,7 +198,7 @@ export function resolveClasses(model: ModelState, q: unknown): string[] | null {
   if (q == null || q === '') return null;
   const asked = (Array.isArray(q) ? q.map(String) : String(q).split(',')).map((s) => s.trim()).filter(Boolean);
   if (asked.length === 0) return null;
-  const present = [...new Set([...model.nodes.values()].map((n) => n.type))];
+  const present = [...new Set([...model.nodes.values()].map((n) => writtenClass(model, n)))];
   const bare = (c: string) => lc(c).replace(/^(ifc|lapin)/, '');
   const out: string[] = [];
   for (const a of asked) {
@@ -210,7 +210,7 @@ export function resolveClasses(model: ModelState, q: unknown): string[] | null {
   return [...new Set(out)];
 }
 
-const classesPresent = (model: ModelState) => [...new Set([...model.nodes.values()].filter(isElement).map((n) => n.type))].sort();
+const classesPresent = (model: ModelState) => [...new Set([...model.nodes.values()].filter(isElement).map((n) => writtenClass(model, n)))].sort();
 
 function resolveStorey(model: ModelState, q: unknown): NodeDto | null {
   if (q == null || q === '') return null;
@@ -235,7 +235,7 @@ function fieldValue(model: ModelState, n: NodeDto, field: string, q?: QuantitySe
   const f = field.trim();
   switch (lc(f)) {
     case 'id': return n.id;
-    case 'class': return n.type;
+    case 'class': return writtenClass(model, n);
     case 'name': return n.name;
     case 'storey': return storeyName(model, n);
     case 'type': return typeName(model, n);
@@ -330,7 +330,7 @@ async function select(ctx: ToolContext, a: Record<string, unknown>, fields: stri
   for (const w of raw) if (!w || typeof w.field !== 'string' || typeof w.op !== 'string') throw new ToolError('Each condition needs a field and an op.');
   const where = raw.map((w) => ({ ...w, op: normOp(w.op) }));
   const sel = a.selected_only === true ? new Set(ctx.selection) : null;
-  let nodes = [...model.nodes.values()].filter((n) => (classes ? classes.includes(n.type) : isElement(n)));
+  let nodes = [...model.nodes.values()].filter((n) => (classes ? classes.includes(writtenClass(model, n)) : isElement(n)));
   if (storey) nodes = nodes.filter((n) => n.storeyId === storey.id);
   if (sel) nodes = nodes.filter((n) => sel.has(n.id));
   if (name) nodes = nodes.filter((n) => lc(n.name).includes(name));
@@ -418,7 +418,7 @@ async function modelOverview(ctx: ToolContext): Promise<ToolOutcome> {
   const elements = [...model.nodes.values()].filter(isElement);
   const project = [...model.nodes.values()].find((n) => n.type === 'IfcProject');
   const byClass: Record<string, number> = {};
-  for (const n of elements) byClass[n.type] = (byClass[n.type] ?? 0) + 1;
+  for (const n of elements) { const c = writtenClass(model, n); byClass[c] = (byClass[c] ?? 0) + 1; }
   const typeUse = new Map<string, number>();
   for (const r of model.relations.values()) if (r.class === 'IfcRelDefinesByType') typeUse.set(r.relating, (typeUse.get(r.relating) ?? 0) + r.related.filter((id) => model.nodes.has(id)).length);
   const types = [...model.nodes.values()].filter((n) => /Type$/.test(n.type) && n.type.startsWith('Ifc'))
@@ -454,7 +454,7 @@ async function listElements(ctx: ToolContext, a: Record<string, unknown>): Promi
     sorted.sort((x, y) => compare(val(x), val(y)) * (a.descending === true ? -1 : 1));
   }
   const columns = ['id', 'class', 'name', 'storey', 'type', ...fields];
-  const row = (n: NodeDto): Cell[] => [n.id, n.type, n.name, storeyName(model, n), typeName(model, n), ...fields.map((f) => fieldValue(model, n, f, q[n.id]) ?? null)];
+  const row = (n: NodeDto): Cell[] => [n.id, writtenClass(model, n), n.name, storeyName(model, n), typeName(model, n), ...fields.map((f) => fieldValue(model, n, f, q[n.id]) ?? null)];
   const { offset, limit } = pageArgs(a);
   const page = sorted.slice(offset, offset + limit);
   const obj = (r: Cell[]) => Object.fromEntries(columns.map((c, i) => [c, r[i]]).filter(([, v]) => v !== null));
@@ -493,7 +493,7 @@ async function getElement(ctx: ToolContext, a: Record<string, unknown>): Promise
   const params = (holder: NodeDto | null) => paramsOf(holder).map((p) => ({ set: p.pset ?? 'Lapin_Parameters', name: p.name, value: p.value }));
   const q = (await ctx.quantities([n.id]))[n.id] ?? [];
   const result = {
-    id: n.id, class: n.type, name: n.name, storey: storeyName(model, n), type: type ? { id: type.id, name: type.name } : null,
+    id: n.id, class: writtenClass(model, n), name: n.name, storey: storeyName(model, n), type: type ? { id: type.id, name: type.name } : null,
     attributes,
     properties: params(n),
     type_properties: params(type),
@@ -572,7 +572,7 @@ async function propertyNames(ctx: ToolContext, a: Record<string, unknown>): Prom
   const table = await ctx.standard();
   const used = new Map<string, Set<string>>();
   for (const n of ctx.model.nodes.values()) {
-    if (!classes.includes(n.type)) continue;
+    if (!classes.includes(writtenClass(ctx.model, n))) continue;
     for (const p of paramsOf(n)) { const set = p.pset ?? table.own; (used.get(set) ?? used.set(set, new Set()).get(set)!).add(p.name); }
   }
   const result = {

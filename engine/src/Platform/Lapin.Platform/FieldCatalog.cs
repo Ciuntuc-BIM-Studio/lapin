@@ -220,7 +220,9 @@ public static partial class FieldCatalog
         groups.Add(parameters);
 
         var standard = new Group("standard", "IFC standard properties", null, e);
-        foreach (var s in StandardPsets.All.Where(s => StandardPsets.AppliesTo(s, e.Class)))
+        // Those of the class it is written as (IfcReclass.WrittenClass; report #355).
+        var written = IfcReclass.WrittenClass(m, e);
+        foreach (var s in StandardPsets.All.Where(s => StandardPsets.AppliesTo(s, written)))
             foreach (var (name, kind) in s.Properties)
                 Add(standard, $"{s.Name}.{name}", name, "A property of an IFC standard set (empty until it is given a value)", kind);
         foreach (var x in new[] { e, type })

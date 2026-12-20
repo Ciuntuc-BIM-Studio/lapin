@@ -173,8 +173,8 @@ public sealed class WoodworkingTests
         var flat = Assert.Single(StepExport.Files(f.Session, "p", new StepExportOptions { Where = [new FieldCondition("Board", "=", "Left side")], Flat = true }));
         Assert.Equal(2, flat.Result.Solids);
         Assert.Contains("Laid flat", string.Join(" ", flat.Result.Notes));
-        // Any field of the element: its class.
-        Assert.Equal(10, Assert.Single(StepExport.Files(f.Session, "p", new StepExportOptions { Where = [new FieldCondition("@class", "contains", "Proxy")], Boards = true })).Result.Solids);
+        // Any field of the element: its class, the one it is written as (a carcass is furniture, in-app report #355).
+        Assert.Equal(10, Assert.Single(StepExport.Files(f.Session, "p", new StepExportOptions { Where = [new FieldCondition("@class", "contains", "Furnishing")], Boards = true })).Result.Solids);
     }
 
     [Fact]
