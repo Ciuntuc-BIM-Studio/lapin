@@ -155,6 +155,9 @@ public class WallNodeTests
     [InlineData("y")]
     [InlineData("twoOnARun")]
     [InlineData("runThroughACorner")]
+    [InlineData("vAndStub")]
+    [InlineData("vAndStubFirst")]
+    [InlineData("vAndStubInward")]
     public void Three_walls_or_more_ending_at_one_point_leave_no_hole_and_their_layers_clean_up(string layout)
     {
         var f = new Fixture();
@@ -174,6 +177,10 @@ public class WallNodeTests
             case "twoOnARun": W(0, 0, 10, 0, t); W(5, 0, 5, 4, t); W(5, 0, 9, 3, t); break;
             // An L corner first, then a wall drawn on through its point.
             case "runThroughACorner": W(5, 0, 5, 4, t); W(5, 0, 9, 3, t); W(0, 0, 10, 0, t); break;
+            // The forum's topic 587: a V of two walls drawn as one chain, a short wall going up from its corner (decision 4121).
+            case "vAndStub": W(0, -3, 5, 0, t); W(5, 0, 12, -2.5, t); W(5, 0, 5, 1.5, t); break;
+            case "vAndStubFirst": W(5, 1.5, 5, 0, t); W(0, -3, 5, 0, t); W(5, 0, 12, -2.5, t); break;
+            case "vAndStubInward": W(0, -3, 5, 0, t); W(5, 0, 12, -2.5, t); W(5, 1.5, 5, 0, t); break;
             default: W(5, 0, 0, 0, t); W(5, 0, 8, 4, t); W(5, 0, 8, -4, t); break;
         }
         var paths = f.Session.Catalog.Get<IPathElements>()!;
@@ -182,6 +189,36 @@ public class WallNodeTests
                 if (((end == 0 ? Joins.Start(w) : Joins.End(w)) - node).Length < 1e-6)
                     Assert.True(Joins.NodeOf(f.Model, w, end) != null, $"{w.Name} is not joined at the node");
         CleanNode(f, node, 0.6);
+    }
+
+    /// <summary>
+    /// The forum's topic 587 (decision 4121): a V of two walls and a short wall drawn up from its corner, its end not quite on the
+    /// corner's point (snapped to the outer corner, or a little past it, or 2 cm aside): it stopped on one of the V's walls only,
+    /// leaving a hole between its end and the other one. An end whose axis runs into the corner's point within a quarter of its
+    /// thickness is put on that point and joins both, a node cut as a fan; drawn before the V, the same.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0.02, false)]
+    [InlineData(0, 0.13, false)]
+    [InlineData(0, 0.2, false)]
+    [InlineData(0, -0.05, false)]
+    [InlineData(0, -0.12, false)]
+    [InlineData(0.02, 0.13, false)]
+    [InlineData(0, 0.13, true)]
+    public void A_wall_drawn_into_a_corners_point_joins_both_walls_as_a_node(double dx, double dy, bool stubFirst)
+    {
+        var f = new Fixture();
+        var t = PlasteredBrick(f);
+        string stub = "";
+        if (stubFirst) stub = f.Wall(5 + dx, 1.5, 5 + dx, dy, t);
+        f.Wall(0, -3, 5, 0, t);
+        f.Wall(5, 0, 12, -2.5, t);
+        if (!stubFirst) stub = f.Wall(5 + dx, 1.5, 5 + dx, dy, t);
+        var s = f.Model.Get(stub)!;
+        Assert.Equal(new Vec2(5, 0), Joins.End(s));
+        Assert.Equal(new Vec2(5 + dx, 1.5), Joins.Start(s));
+        Assert.NotNull(Joins.NodeOf(f.Model, s, 1));
+        CleanNode(f, new Vec2(5, 0), 0.6);
     }
 
     /// <summary>At a T drawn as three walls, the through wall's plaster on the third wall's side turns into the third wall's plaster: plaster meets plaster at each inner corner.</summary>

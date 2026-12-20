@@ -1779,6 +1779,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("updateWall", "Change wall", (ctx, a) =>
         {
             var wall = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.Wall);
+            // Its levels before (a base or top moved: its free ends join what they now share height with, forum topic 590).
+            var levelsBefore = Paths(ctx).FrameOf(wall, ctx.Model);
             var start = Walls.Start(wall);
             var end = Walls.End(wall);
             if (Json.Number(a["x1"]) is { } x1) start = start with { X = x1 };
@@ -1847,7 +1849,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 Joins.MoveEnds(ctx, Paths(ctx), ctx.Model.Get(wall.Id)!, start, end, moveJoined, a["detachJoinedEnds"] is JsonValue dj && dj.TryGetValue<bool>(out var detach) && detach,
                     auto: a["autoJoin"] is not JsonValue aj || !aj.TryGetValue<bool>(out var autoJoin) || autoJoin);
             // Now above or below a wall it is joined to (its height or base changed; or joined so by an older build): that join goes.
-            else Joins.DropStacked(ctx, Paths(ctx), wall.Id);
+            else Joins.DropStacked(ctx, Paths(ctx), wall.Id, levelsBefore);
             Openings.KeepPlaces(ctx, places);
             Openings.KeepFromEnds(ctx, drawn);
             return null;
@@ -1869,7 +1871,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 var after = wall.With(attrs: attrs);
                 // The openings must still fit the wall as it will stand.
                 foreach (var o in Openings.PlacedOn(ctx.Model, wall.Id)) Openings.CheckFits(ctx.Model, after, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
+                var levelsBefore = Paths(ctx).FrameOf(wall, ctx.Model);
                 ctx.Replace(after);
+                // Its top moved: joins with walls it no longer shares height with go, its free ends join those it now does (forum topic 590).
+                Joins.DropStacked(ctx, Paths(ctx), wall.Id, levelsBefore);
             }
             return null;
         });
