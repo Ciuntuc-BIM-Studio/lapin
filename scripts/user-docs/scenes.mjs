@@ -27922,6 +27922,10 @@ export const scenes = [
       await t.wait(1500);
       const choice = t.page.locator('aside.props [data-testid=schedule-design-options] select').first();
       t.expect(await choice.count() === 1, 'the schedule\'s Properties show its Design options choice');
+      // The section's tab (2D / View, Data / Info…) in front first.
+      const tab = await choice.evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+      await t.page.locator(`[data-testid=props-tab-${tab}]`).click();
+      await t.wait(400);
       await choice.selectOption('all');
       await t.wait(1200);
       const node = async (id) => (await t.nodes()).find((n) => n.id === id);
