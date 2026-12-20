@@ -15,6 +15,11 @@ Selectează scara ca s-o modifici în panoul de proprietăți:
 - **Diferența de nivel.** Lasă câmpul gol și scara urcă până la etajul de deasupra. Cu o valoare, scara are o diferență de nivel proprie, oricare ar fi etajele. Folosește-o pentru câteva trepte între două cote de pe același etaj.
 - **Fixat.** Contratreptele, înălțimea contratreptei, lățimea treptei și lungimea podestului, când vrei să le fixezi. Lasă-le goale și le hotărăsc regulile.
 - **Verificări.** Fiecare valoare comparată cu regulile tipului, cu verde sau cu roșu.
+- **Reguli proprii.** Deschide **Reguli proprii** ca să dai scării reguli ale ei peste cele ale tipului: contratreapta, lățimea treptei, pasul, lățimea, treptele dintr-o rampă și înălțimea liberă, câmpurile din fila **Reguli** a tipului. Un câmp gol urmează tipul, a cărui valoare apare în gri; un număr scris acolo e al scării, iar **Folosește regulile tipului** le ia pe toate înapoi. Fiecare schimbare e un pas de anulare. Verificările de mai jos măsoară scara după regulile care se aplică. Dacă regulile tipului se schimbă așa încât cele ale scării nu se mai potrivesc (o valoare minimă peste una maximă), se aplică regulile tipului și o notă spune asta; schimbă regulile scării sau șterge-le.
+
+![Regulile proprii ale unei scări: valorile tipului în gri, lățimea minimă a treptei dată de această scară](shots/stair-own-rules.webp)
+
+![Regulile tipului s-au schimbat sub ea: nota spune că se aplică regulile tipului](shots/stair-own-rules-set-aside.webp)
 
 Scara cere un gol în placa de deasupra ei. Debifează **Gol în placa de deasupra** dacă placa trebuie să rămână întreagă.
 

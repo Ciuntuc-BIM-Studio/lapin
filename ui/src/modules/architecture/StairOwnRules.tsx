@@ -6,6 +6,7 @@
 
 import { execute } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
+import { formatLength } from '../../engine/unitsStore';
 import { ownCount, ownRulesOf, withRule, type OwnRules, type RuleKey, type TypeRules } from './stairRulesOwn';
 import type { NodeDto } from '../../engine/protocol';
 
@@ -19,7 +20,7 @@ export function StairOwnRules({ node, typeRules, setAside, ramp }: { node: NodeD
   const set = (rules: OwnRules | null) => void execute('architecture.updateStair', { id: node.id, rules });
   const change = (key: RuleKey, v: number | null) => set(withRule(own, key, v));
   const hold = (key: RuleKey) => (typeof typeRules?.[key] === 'number' ? (typeRules[key] as number) : undefined);
-  const len = (key: RuleKey) => <LengthField key={key} metres={own[key]} placeholder={hold(key) != null ? String(hold(key)) : ''} blank readOnly={!node.editable} onCommit={(v) => change(key, v)} />;
+  const len = (key: RuleKey) => <LengthField key={key} testId={`stair-rule-${key}`} metres={own[key]} placeholder={hold(key) != null ? formatLength(hold(key) as number) : ''} noUnit blank readOnly={!node.editable} onCommit={(v) => change(key, v)} />;
   const count = (key: RuleKey, min: number, max: number) => <NumberField key={key} testId={`stair-rule-${key}`} value={own[key]} placeholder={hold(key) != null ? String(hold(key)) : ''} blank integer min={min} max={max} readOnly={!node.editable} onCommit={(v) => change(key, v)} />;
   const slope = <NumberField testId="stair-rule-maxSlope" value={own.maxSlope != null ? Math.round(own.maxSlope * 1000) / 10 : undefined} placeholder={hold('maxSlope') != null ? String(Math.round((hold('maxSlope') as number) * 1000) / 10) : ''} blank min={0.5} max={50} suffix="%" readOnly={!node.editable} onCommit={(v) => change('maxSlope', v == null ? null : v / 100)} />;
   const row = (title: string, ks: RuleKey[]) => (

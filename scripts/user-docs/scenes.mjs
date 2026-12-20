@@ -7110,6 +7110,50 @@ export const scenes = [
     },
   },
   {
+    // A stair's own calculation rules (in-app report #281, forum App #281): the type's rules editor's fields in the stair's Properties,
+    // empty ones showing the type's values; a rule typed here is this stair's own, and when the type's rules change under it so it no
+    // longer reads, a note says the type's rules apply.
+    id: 'stair-own-rules',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.cmd('architecture.addSlab', { storeyId: storey, points: [[1.8, -1.6], [4.2, -1.6], [4.2, 0], [1.8, 0]] });
+      await t.ui({ keyPlan: false });
+      await t.wait(800);
+      await t.tool('architecture.entranceSteps');
+      for (const [x, y] of [[3, -1.6], [3, -3]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(500); }
+      await t.keys('Escape');
+      const stair = (await t.nodes()).find((n) => n.type === 'IfcStair');
+      t.expect(stair, 'entrance steps placed in front of the porch');
+      await select(t, stair.id);
+      await t.wait(800);
+      const panel = t.page.locator('aside.props');
+      const own = panel.locator('[data-stair-own-rules]');
+      await own.waitFor({ timeout: 10_000 });
+      await own.locator('summary').click();
+      await t.wait(300);
+      // The type's value is the placeholder of each empty field.
+      const treadMin = own.locator('[data-field="stair-rule-treadMin"]');
+      t.expect((await treadMin.getAttribute('placeholder')) !== '' && (await treadMin.inputValue()) === '', 'an empty field shows the type\'s value as its placeholder');
+      await treadMin.fill('280');
+      await treadMin.press('Enter');
+      await t.until(async () => (await t.nodes()).find((n) => n.id === stair.id)?.props?.rules?.treadMin != null, 'the stair keeps its own least tread');
+      await t.wait(600);
+      t.expect(await own.locator('[data-action="stair-rules-clear"]').count() === 1, 'a way back to the type\'s rules appears');
+      await t.shot('stair-own-rules', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      // The type's rules change so that the stair's own no longer read: a least tread above the type's new most.
+      const typeNode = (await t.nodes()).find((n) => n.type === 'IfcStairType');
+      const spec = structuredClone(typeNode.props.spec);
+      spec.rules = { ...spec.rules, treadMin: 0.1, treadTarget: 0.15, treadMax: 0.2 };
+      await t.cmd('architecture.updateStairType', { id: typeNode.id, spec });
+      await t.until(async () => (await panel.locator('[data-stair-rules-set-aside]').count()) === 1, 'a note says the stair\'s own rules were set aside');
+      await t.shot('stair-own-rules-set-aside', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      await own.locator('[data-action="stair-rules-clear"]').click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === stair.id)?.props?.rules == null, 'the stair follows its type again');
+    },
+  },
+  {
     // A stair by sketch, as Revit's (users asked, 19.11.2026): Stair by sketch opens a board of its own over the storey; two
     // boundary lines (the stair's sides) drawn with Draft's tools, no risers (the rules' are spread along it), Finish sketch
     // makes the stair, seen in plan and in 3D; Edit sketch (right-click) opens the sketch again.
@@ -18950,6 +18994,46 @@ export const scenes = [
       const x = Math.max(0, Math.min(a.x, b.x) - 12), y = Math.max(0, Math.min(a.y, b.y) - 12);
       await t.shot('send-to-renderer-status', { clip: { x, y, width: Math.min(vp.width - x, Math.max(a.x + a.width, b.x + b.width) - x + 140), height: Math.min(vp.height - y, Math.max(a.y + a.height, b.y + b.height) - y + 12) } });
       await t.page.keyboard.press('Escape');
+    },
+  },
+  {
+    // Send to Blender (forum topic 319): File → Export → Send to Blender…; a folder, Keep syncing, the file written; the status chip.
+    id: 'send-to-blender',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t);
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      const folder = process.platform === 'win32' ? join(tmpdir(), 'Lapin blender-sync') : '/tmp/Lapin blender-sync';
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.locator('[data-menu="send-to-blender"]').click();
+      const dialog = t.page.locator('[aria-label="Send to Blender"]');
+      await dialog.waitFor({ timeout: 20_000 });
+      await t.wait(500);
+      await dialog.locator('input[data-field="blender-folder"]').fill(folder);
+      await dialog.locator('input[data-field="blender-keep"]').check();
+      await t.shot('send-to-blender', { of: '[aria-label="Send to Blender"]', pad: 0 });
+      await dialog.locator('[data-action="blender-send"]').click();
+      await t.until(async () => (await dialog.locator('[data-blender-state="written"]').count()) === 1, 'the model is written into the folder');
+      const { existsSync } = await import('node:fs');
+      t.expect(existsSync(join(folder, 'lapin-live.glb')) && existsSync(join(folder, 'manifest.json')), 'lapin-live.glb and manifest.json are in the folder');
+      await dialog.locator('.dialog-foot').getByRole('button', { name: 'Close' }).click();
+      await t.until(async () => (await t.page.locator('[data-testid="blender-chip"]').count()) === 1, 'Keep syncing leaves a chip in the bottom bar');
+      await t.until(async () => /\d\d:\d\d/.test(await t.page.locator('[data-testid="blender-chip"]').innerText()), 'the chip says when the file was written');
+      const chip = t.page.locator('[data-testid="blender-chip"]');
+      await chip.click();
+      const menu = t.page.locator('.context-menu');
+      await menu.waitFor({ timeout: 5_000 });
+      await t.wait(300);
+      const a = await chip.boundingBox();
+      const b = await menu.boundingBox();
+      const vp = t.page.viewportSize();
+      const x = Math.max(0, Math.min(a.x, b.x) - 12), y = Math.max(0, Math.min(a.y, b.y) - 12);
+      await t.shot('send-to-blender-status', { clip: { x, y, width: Math.min(vp.width - x, Math.max(a.x + a.width, b.x + b.width) - x + 140), height: Math.min(vp.height - y, Math.max(a.y + a.height, b.y + b.height) - y + 12) } });
+      await menu.getByText('Stop', { exact: true }).click();
+      await t.until(async () => (await t.page.locator('[data-testid="blender-chip"]').count()) === 0, 'Stop ends the syncing');
     },
   },
   {

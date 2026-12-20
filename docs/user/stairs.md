@@ -17,6 +17,11 @@ Select the stair to change it in the properties panel:
 - **Rise.** Leave it empty and the stair climbs to the storey above. A value gives the stair a rise of its own, whatever the storeys. Use it for a few steps between two levels on the same storey.
 - **Fixed.** Risers, riser, tread and landing length, when you want them fixed. Leave them empty to let the rules decide.
 - **Checks.** Each number against the type's rules, in green or red.
+- **Own rules.** Open **Own rules** to give this stair rules of its own over its type's: the riser, tread, step, width, risers in a flight and headroom, the fields of the type's **Rules** tab. An empty field follows the type, whose value shows in grey; a number typed there is this stair's own, and **Use the type's rules** takes them all back. Each change is one undo step. The checks below measure the stair against the rules that apply. If the type's rules change so that the stair's own no longer fit (a least value above a most), the type's rules apply and a note says so; change the stair's rules or clear them.
+
+![A stair's own rules: the type's values in grey, the least tread this stair gives](shots/stair-own-rules.webp)
+
+![The type's rules changed under it: the note says the type's rules apply](shots/stair-own-rules-set-aside.webp)
 
 A stair asks the floor above for an opening over itself. Untick **Opening in the floor above** if the floor should stay whole.
 
