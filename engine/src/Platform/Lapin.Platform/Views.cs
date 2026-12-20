@@ -1390,13 +1390,18 @@ public static class Views
             foreach (var source in q.Services.All<IViewAnnotations>())
                 try { marks.AddRange(source.Marks(ctx)); }
                 catch (CommandException) { }
-            // A room of a design option the view does not show goes with its fill and stamp, as its walls do (rooms draw only as their
-            // module's marks, which the element filters never see; docs/plan-design-options.md).
+            // An element of a design option the view does not show goes with its marks, as its body does (a room's fill and stamp, a
+            // module's symbol, which the element filters never see), and so do the tags of it (docs/plan-design-options.md).
             if (DesignOptions.Any(m))
             {
-                var roomHidden = new Dictionary<string, bool>();
-                bool Hidden(string id) => roomHidden.TryGetValue(id, out var h) ? h
-                    : roomHidden[id] = m.Get(id) is { Class: IfcClass.Space } room && DesignOptions.HiddenIn(m, view, room);
+                var optionHidden = new Dictionary<string, bool>();
+                bool Hidden(string id)
+                {
+                    if (optionHidden.TryGetValue(id, out var h)) return h;
+                    var e = VisibilityGraphics.OwnerOf(m, id);
+                    if (e is { Class: IfcClass.Annotation } && e.Str("element") is { } tagged && m.Get(tagged) is { } of) e = of;
+                    return optionHidden[id] = e != null && DesignOptions.HiddenIn(m, view, e);
+                }
                 marks.RemoveAll(mk => mk.Owner is { } owner && Hidden(owner));
             }
             // The openings' voids when the view's style draws them (decision 290): a coordination drawing's provisions for voids.

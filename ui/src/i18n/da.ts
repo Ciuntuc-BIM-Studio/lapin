@@ -13734,6 +13734,22 @@ export const DA: Record<string, string> = {
   "Duplicate design option": "Duplikér designmulighed",
   "Edit design option": "Redigér designmulighed",
   "View design option": "Vis designmulighed",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Alle varianter",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Acceptér „{option}” i „{set}”? Den bliver hovedmodellen; de {count} elementer i de andre varianter slettes. Der gemmes først en version.",
+  "Compare options": "Sammenlign varianter",
+  "Accept this option: it becomes the main model": "Acceptér denne variant: den bliver hovedmodellen",
+  "Working out the options…": "Beregner varianterne…",
+  "Rooms (m²)": "Rum (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Hver variants egne elementer; hovedmodellen er den samme i alle varianter. Beregnet ud fra modellen, som den er nu.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Hvert sæts varianter: kun de primære, projektet som det er (standard), eller alle varianter, hver en IfcGroup opkaldt efter sit sæt og sin variant, der holder dens elementer. Fremvisere tegner alle varianter oven i hinanden; Lapin læser sættene tilbage",
+  "primary options only": "kun primære varianter",
+  "every option, each an IfcGroup": "alle varianter, hver en IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Slet sæt: dets primære variant accepteres, de andre varianters elementer slettes",
+  "Not a view or a schedule.": "Hverken en visning eller en liste.",
+  "A view shows one option of a set; a schedule may list them all.": "En visning viser én variant af et sæt; en liste kan vise dem alle.",
+  "Accept design option": "Acceptér designvariant",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Alle designvarianter skrevet, hver en IfcGroup af sine elementer: fremvisere tegner varianterne oven i hinanden.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Idétavle",
   "Ideation boards": "Idétavler",
@@ -13871,6 +13887,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const DA_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} sæt af designvarianter fra filens grupper, hvert element igen i sin variant.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}“ og „${m[2]}“ er i to muligheder i samme sæt: de mødes aldrig.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}“ er i „${m[2]}“, som er i en designmulighed: den bliver i den mulighed sammen med sin væg.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}“ har elementer i andre muligheder end den primære: slet først de muligheder.`],

@@ -13739,6 +13739,22 @@ export const PL: Record<string, string> = {
   "Duplicate design option": "Duplikuj opcję projektową",
   "Edit design option": "Edytuj opcję projektową",
   "View design option": "Pokaż opcję projektową",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Wszystkie warianty",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Zaakceptować „{option}” z „{set}”? Stanie się modelem głównym; {count} elementów pozostałych wariantów zostanie usuniętych. Najpierw zapisywana jest wersja.",
+  "Compare options": "Porównaj warianty",
+  "Accept this option: it becomes the main model": "Zaakceptuj ten wariant: stanie się modelem głównym",
+  "Working out the options…": "Obliczanie wariantów…",
+  "Rooms (m²)": "Pomieszczenia (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Własne elementy każdego wariantu; model główny jest taki sam we wszystkich. Obliczone z modelu w obecnym stanie.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Warianty każdego zestawu: tylko główne, projekt w obecnym stanie (domyślnie), lub wszystkie, każdy jako IfcGroup nazwana od zestawu i wariantu, zawierająca jego elementy. Przeglądarki rysują wszystkie warianty jeden na drugim; Lapin odczytuje zestawy z powrotem",
+  "primary options only": "tylko warianty główne",
+  "every option, each an IfcGroup": "wszystkie warianty, każdy jako IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Usuń zestaw: jego wariant główny zostaje zaakceptowany, elementy pozostałych są usuwane",
+  "Not a view or a schedule.": "To nie jest widok ani zestawienie.",
+  "A view shows one option of a set; a schedule may list them all.": "Widok pokazuje jeden wariant zestawu; zestawienie może wymienić wszystkie.",
+  "Accept design option": "Zaakceptuj wariant projektowy",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Zapisano wszystkie warianty projektowe, każdy jako IfcGroup swoich elementów: przeglądarki rysują warianty jeden na drugim.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Tablica pomysłów",
   "Ideation boards": "Tablice pomysłów",
@@ -13881,6 +13897,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const PL_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} zestaw(ów) wariantów projektowych z grup pliku, każdy element znów w swoim wariancie.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” i „${m[2]}” są w dwóch opcjach jednego zestawu: nigdy się nie spotykają.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” jest w „${m[2]}”, które jest w opcji projektowej: zostaje w tej opcji razem ze swoją ścianą.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” ma elementy w opcjach innych niż główna: najpierw usuń te opcje.`],

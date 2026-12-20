@@ -13,6 +13,16 @@ public interface IElementCoexistence
     bool Coexist(IModelView m, Entity a, Entity b);
 }
 
+/// <summary>
+/// What an estimate of some of the model's elements comes to (docs/plan-design-options.md, Compare options): the cost module's,
+/// when the product has it. Null: no estimate to work from (the project has none).
+/// </summary>
+public interface IElementsEstimate
+{
+    /// <summary>The derived lines' totals for the elements <paramref name="takes"/> takes (the user's own lines left out).</summary>
+    JsonObject? Estimate(IQueryContext q, Func<Entity, bool> takes);
+}
+
 /// <summary>One option of a set: its id (unique in the project) and its name.</summary>
 public sealed record DesignOption(string Id, string Name);
 
@@ -47,6 +57,8 @@ public static class DesignOptions
     public const string ActiveKey = "activeOptionId";
     /// <summary>On a view: what it shows of each set, <c>{setId: optionId}</c>; a set not named shows Automatic (the primary).</summary>
     public const string ViewKey = "designOptions";
+    /// <summary>A schedule's choice for a set that lists every option of it (one schedule grouped by <c>option</c>).</summary>
+    public const string AllOptions = "all";
 
     public static DesignOptionSet Read(Entity set)
     {
@@ -164,6 +176,26 @@ public static class DesignOptions
         if (OptionOf(m, e) is not { } option || SetOf(m, option) is not { } set) return false;
         return Shown(m, view, set) != option;
     }
+
+    /// <summary>
+    /// Whether a schedule lists the element (docs/plan-design-options.md, Schedules): an element of an option by the schedule's choice
+    /// for its set (<see cref="ViewKey"/>: an option, or <see cref="AllOptions"/>), else on Automatic the set's primary. Schedules do
+    /// not follow the option being edited: they count the design as it stands. A null schedule: the primary options.
+    /// </summary>
+    public static bool ListedIn(IModelView m, Entity? schedule, Entity e)
+    {
+        if (OptionOf(m, e) is not { } option || SetOf(m, option) is not { } set) return true;
+        if (schedule?.Attrs[ViewKey] is JsonObject chosen && (string?)chosen[set.Id] is { } c)
+        {
+            if (c == AllOptions) return true;
+            if (set.Has(c)) return c == option;
+        }
+        return set.Primary == option;
+    }
+
+    /// <summary>An element's option and set by name, as a field reads them (<c>option</c>, <c>optionSet</c>); empty for the main model.</summary>
+    public static (string Option, string Set) Names(IModelView m, Entity e) =>
+        OptionOf(m, e) is { } option && SetOf(m, option) is { } set ? (set.Option(option)?.Name ?? option, set.Name) : ("", "");
 
     /// <summary>Whether the element is the design as it stands (the main model, or a primary option): what an export of the whole model writes.</summary>
     public static bool InPrimary(IModelView m, Entity e) =>

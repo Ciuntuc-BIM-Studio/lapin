@@ -13701,6 +13701,22 @@ export const FR: Record<string, string> = {
   "Duplicate design option": "Dupliquer l’option de conception",
   "Edit design option": "Modifier l’option de conception",
   "View design option": "Afficher l’option de conception",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Toutes les options",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Accepter « {option} » de « {set} » ? Elle devient le modèle principal ; les {count} éléments des autres options sont supprimés. Une version est enregistrée d'abord.",
+  "Compare options": "Comparer les options",
+  "Accept this option: it becomes the main model": "Accepter cette option : elle devient le modèle principal",
+  "Working out the options…": "Calcul des options…",
+  "Rooms (m²)": "Pièces (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Les éléments propres à chaque option ; le modèle principal est le même dans toutes. Calculé à partir du modèle tel qu'il est.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Les options de chaque jeu : seulement les principales, le projet tel qu'il est (par défaut), ou toutes, chacune un IfcGroup nommé d'après son jeu et son option qui contient ses éléments. Les visionneuses dessinent toutes les options superposées ; Lapin relit les jeux",
+  "primary options only": "options principales seulement",
+  "every option, each an IfcGroup": "toutes les options, chacune un IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Supprimer le jeu : son option principale est acceptée, les éléments des autres options sont supprimés",
+  "Not a view or a schedule.": "Ni une vue ni une nomenclature.",
+  "A view shows one option of a set; a schedule may list them all.": "Une vue montre une option d'un jeu ; une nomenclature peut les lister toutes.",
+  "Accept design option": "Accepter l'option de conception",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Toutes les options de conception écrites, chacune un IfcGroup de ses éléments : les visionneuses dessinent les options superposées.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Tableau d'idées",
   "Ideation boards": "Tableaux d'idées",
@@ -13838,6 +13854,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const FR_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} jeu(x) d'options de conception à partir des groupes du fichier, chaque élément de nouveau dans son option.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `« ${m[1]} » et « ${m[2]} » sont dans deux options d’un même jeu : elles ne se rencontrent jamais.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `« ${m[1]} » est dans « ${m[2]} », qui est dans une option de conception : il reste dans cette option avec son mur.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `« ${m[1]} » a des éléments dans des options autres que sa principale : supprimez d’abord ces options.`],

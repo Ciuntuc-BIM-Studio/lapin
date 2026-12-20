@@ -53,6 +53,44 @@ export function viewChoice(view: { props: Record<string, unknown> }, set: Option
   return id && set.options.some((o) => o.id === id) ? id : '';
 }
 
+/** A schedule's choice for a set that lists every option of it (the engine's DesignOptions.AllOptions). */
+export const ALL_OPTIONS = 'all';
+
+/** What a schedule lists of a set: its own choice (an option still in the set, or every option), else '' (Automatic: the primary). */
+export function scheduleChoice(schedule: { props: Record<string, unknown> }, set: OptionSetDto): string {
+  const chosen = schedule.props.designOptions as Record<string, unknown> | undefined;
+  const id = chosen && typeof chosen[set.id] === 'string' ? (chosen[set.id] as string) : '';
+  return id === ALL_OPTIONS || set.options.some((o) => o.id === id) ? id : '';
+}
+
+/** What accepting a set asks first (O6): the option kept, and how many elements of the others go with them. */
+export function acceptQuestion(set: OptionSetDto, optionId: string | null): { ask: string; vars: Record<string, string | number> } {
+  const kept = set.options.find((o) => o.id === (optionId ?? set.primary)) ?? set.options[0];
+  const gone = set.options.filter((o) => o.id !== kept?.id).reduce((n, o) => n + o.count, 0);
+  return {
+    ask: 'Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.',
+    vars: { option: kept?.name ?? '', set: set.name, count: gone },
+  };
+}
+
+/** The version saved before a set is accepted (docs/plan-design-options.md: "Before accepting Kitchen layout"). */
+export const versionBeforeAccepting = (set: OptionSetDto) => `Before accepting ${set.name}`;
+
+/** One option's row in Compare options (options.compare). */
+export interface CompareClassDto { class: string; label: string; count: number; length: number; area: number; volume: number }
+export interface CompareOptionDto {
+  id: string; name: string; primary: boolean; elements: number; classes: CompareClassDto[];
+  rooms: { id: string; name: string; area: number }[]; roomArea: number;
+  estimate?: { estimate: string; currency: string; direct: number; net: number; total: number; unpriced: number };
+}
+
+/** The compare table's rows: every class any option has, in the first option's order then the others', each option's numbers (0 where it has none). */
+export function compareRows(options: readonly CompareOptionDto[]): { class: string; label: string; cells: (CompareClassDto | null)[] }[] {
+  const order: { class: string; label: string }[] = [];
+  for (const o of options) for (const c of o.classes) if (!order.some((x) => x.class === c.class)) order.push({ class: c.class, label: c.label });
+  return order.map((r) => ({ ...r, cells: options.map((o) => o.classes.find((c) => c.class === r.class) ?? null) }));
+}
+
 /** The elements of a selection that can be in an option: those standing on a storey (a door, by its wall's). */
 export function optionable(nodes: ReadonlyMap<string, { storeyId: string | null; type: string }>, ids: readonly string[]): string[] {
   return ids.filter((id) => { const n = nodes.get(id); return !!n && !!n.storeyId && n.type !== 'IfcBuildingStorey' && n.type !== 'LapinView'; });
@@ -62,3 +100,6 @@ export function optionable(nodes: ReadonlyMap<string, { storeyId: string | null;
 export function ownOptions(nodes: ReadonlyMap<string, { props: Record<string, unknown> }>, ids: readonly string[]): string[] {
   return [...new Set(ids.map((id) => nodes.get(id)?.props.optionId).filter((x): x is string => typeof x === 'string'))];
 }
+
+/** The set Compare options shows (set by the Design options dialog before it opens it). */
+export const useCompareSet = create<{ setId: string | null }>(() => ({ setId: null }));

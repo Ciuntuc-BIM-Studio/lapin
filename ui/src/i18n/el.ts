@@ -19859,6 +19859,22 @@ export const EL: Record<string, string> = {
   "Duplicate design option": "Αναπαραγωγή επιλογής σχεδιασμού",
   "Edit design option": "Επεξεργασία επιλογής σχεδιασμού",
   "View design option": "Προβολή επιλογής σχεδιασμού",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Όλες οι επιλογές",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Αποδοχή του „{option}” από το „{set}”; Γίνεται το κύριο μοντέλο· τα {count} στοιχεία των άλλων επιλογών διαγράφονται. Πρώτα αποθηκεύεται μια έκδοση.",
+  "Compare options": "Σύγκριση επιλογών",
+  "Accept this option: it becomes the main model": "Αποδοχή αυτής της επιλογής: γίνεται το κύριο μοντέλο",
+  "Working out the options…": "Υπολογισμός των επιλογών…",
+  "Rooms (m²)": "Χώροι (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Τα δικά στοιχεία κάθε επιλογής· το κύριο μοντέλο είναι ίδιο σε όλες. Υπολογίζεται από το μοντέλο όπως είναι τώρα.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Οι επιλογές κάθε συνόλου: μόνο οι κύριες, το έργο όπως είναι (προεπιλογή), ή όλες, η καθεμία ένα IfcGroup με το όνομα του συνόλου και της επιλογής που κρατά τα στοιχεία της. Οι προβολείς σχεδιάζουν όλες τις επιλογές τη μία πάνω στην άλλη· το Lapin διαβάζει ξανά τα σύνολα",
+  "primary options only": "μόνο κύριες επιλογές",
+  "every option, each an IfcGroup": "όλες οι επιλογές, η καθεμία ένα IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Διαγραφή συνόλου: η κύρια επιλογή του γίνεται αποδεκτή, τα στοιχεία των άλλων διαγράφονται",
+  "Not a view or a schedule.": "Δεν είναι όψη ούτε πίνακας.",
+  "A view shows one option of a set; a schedule may list them all.": "Μια όψη δείχνει μία επιλογή ενός συνόλου· ένας πίνακας μπορεί να τις απαριθμήσει όλες.",
+  "Accept design option": "Αποδοχή επιλογής σχεδιασμού",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Γράφτηκαν όλες οι επιλογές σχεδιασμού, η καθεμία ένα IfcGroup των στοιχείων της: οι προβολείς σχεδιάζουν τις επιλογές τη μία πάνω στην άλλη.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Πίνακας ιδεών",
   "Ideation boards": "Πίνακες ιδεών",
@@ -19992,6 +20008,7 @@ const S5D_TAILS_EL: Record<string, string> = {
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} σύνολο(α) επιλογών σχεδιασμού από τις ομάδες του αρχείου, κάθε στοιχείο ξανά στην επιλογή του.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `Το «${m[1]}» και το «${m[2]}» βρίσκονται σε δύο επιλογές του ίδιου συνόλου: δεν συναντιούνται ποτέ.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `Το «${m[1]}» βρίσκεται στο «${m[2]}», που ανήκει σε επιλογή σχεδιασμού: παραμένει σε αυτή την επιλογή μαζί με τον τοίχο του.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `Το «${m[1]}» έχει στοιχεία σε επιλογές εκτός της κύριας: διαγράψτε πρώτα αυτές τις επιλογές.`],

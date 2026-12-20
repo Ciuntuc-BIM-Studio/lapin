@@ -1,6 +1,6 @@
 # Design options
 
-Asked on the forum, topic 422 (thehiteshk, 08.12.2026): "multiple design options for floor plans, furniture layouts and even massing … avoids back and forth work or even saving multiple versions. How I do it today: save the same file in different names as option 1, option 2, etc." Decision 1800 in `docs/decisions-pending.md`. **O1–O3 built (19.12.2026, decisions 4020–4023)**: the module `options`, views, IFC primary only, joins, rooms and clash kept apart, the interface; O4–O7 wait, and of O2 the per-view join of a main-model wall meeting two options and the filtering of cuts, Studio booleans and MEP openings.
+Asked on the forum, topic 422 (thehiteshk, 08.12.2026): "multiple design options for floor plans, furniture layouts and even massing … avoids back and forth work or even saving multiple versions. How I do it today: save the same file in different names as option 1, option 2, etc." Decision 1800 in `docs/decisions-pending.md`. **O1–O6 built (19–20.12.2026, decisions 4020–4023, 4114–4117)**: the module `options`, views, IFC primary only or every option as groups, joins, rooms and clash kept apart, the interface, schedules per option and Compare options, accepting a set (deleting a set accepts its primary), tags of hidden options; O7 waits, and of O2 the per-view join of a main-model wall meeting two options and the filtering of Studio booleans and MEP openings.
 
 ## What Lapin has already, and why none of it is design options
 

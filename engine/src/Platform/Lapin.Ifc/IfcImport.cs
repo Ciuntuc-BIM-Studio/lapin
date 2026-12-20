@@ -267,6 +267,7 @@ public static partial class IfcImport
             Enforce(edit);
             MapTypes(edit);
             UnitInstances(edit);
+            if (!Linking && !o.ReferenceOnly) DesignOptionSets(edit);
             if (ReadProcesses && !o.ReferenceOnly) Processes(edit);
             if (ReadProcesses && !o.ReferenceOnly) Controls(edit);
             Classified(edit);
@@ -537,6 +538,8 @@ public static partial class IfcImport
                     case IfcExport.LayerOffsetKey: usageOffset = value is double od ? od : null; break;
                     // A part's id beside its definition (decision 520 P3): the type's GlobalId and tag carry it already.
                     case "LapinPartId": break;
+                    // An element's design option said for other readers (O5): the option itself comes back in its optionId, its set from the file's groups.
+                    case IfcExport.DesignOptionSetKey or IfcExport.DesignOptionSetKey + "Id" or IfcExport.DesignOptionKey or IfcExport.DesignOptionKey + "Id" or IfcExport.DesignOptionPrimaryKey: break;
                     default: attrs[name] = value switch { JsonNode n => n, bool b => b, double d => d, string t => t, _ => null }; break;
                 }
             }
@@ -1201,6 +1204,46 @@ public static partial class IfcImport
                     Components.Restore(edit, gid, Str(g[2]) ?? (unit ? "Apartment" : "Component"), typeId, p.GetValueOrDefault("Type") as string ?? (unit ? "Apartment type" : "Component"), members.GetValueOrDefault(g.Id) ?? [],
                         [N("X"), N("Y"), N("Z"), N("Degrees"), p.GetValueOrDefault("Mirrored") is true ? 1 : 0], unit);
                 }
+        }
+
+        /// <summary>
+        /// The design option sets Lapin wrote with every option (docs/plan-design-options.md, O5): each IfcGroup of ObjectType
+        /// Lapin_DesignOption gives one option of a set (their ids, names, order and the primary), and the sets the project has not
+        /// are made again from them, so the elements that came back with their optionId are in their options again. A set the
+        /// project has already is left as it is; a link's file and a file read for reference bring none.
+        /// </summary>
+        void DesignOptionSets(IEdit edit)
+        {
+            var found = new Dictionary<string, (string Name, List<(int Order, string Id, string Name, bool Primary)> Options)>();
+            foreach (var g in f.OfType("IFCGROUP"))
+            {
+                if (Str(g[4]) != IfcExport.DesignOptionSetName) continue;
+                foreach (var sid in definitions.GetValueOrDefault(g.Id) ?? [])
+                {
+                    if (f.Entities.GetValueOrDefault(sid) is not { Type: "IFCPROPERTYSET" } set || Str(set[2]) != IfcExport.DesignOptionSetName) continue;
+                    var p = new Dictionary<string, object?>();
+                    foreach (var x in Items(set[4]))
+                        if (x.Type == "IFCPROPERTYSINGLEVALUE" && Str(x[0]) is { } name) p[name] = Value(x[2]);
+                    if (p.GetValueOrDefault("SetId") is not string setId || p.GetValueOrDefault("OptionId") is not string optionId || setId.Length == 0 || optionId.Length == 0) continue;
+                    if (!found.TryGetValue(setId, out var entry)) found[setId] = entry = (p.GetValueOrDefault("Set") as string ?? "Option set", []);
+                    var order = p.GetValueOrDefault("Order") is double d ? (int)d : entry.Options.Count;
+                    if (entry.Options.All(x => x.Id != optionId)) entry.Options.Add((order, optionId, p.GetValueOrDefault("Option") as string ?? "Option", p.GetValueOrDefault("Primary") is true));
+                }
+            }
+            var made = 0;
+            foreach (var (setId, (name, options)) in found)
+            {
+                if (edit.Model.Get(setId) != null) continue;
+                var ordered = options.OrderBy(x => x.Order).ToList();
+                var attrs = new JsonObject
+                {
+                    ["options"] = new JsonArray([.. ordered.Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["name"] = x.Name })]),
+                };
+                if (ordered.FirstOrDefault(x => x.Primary) is { Id: { } primary }) attrs["primary"] = primary;
+                edit.Add(new Entity(setId, DesignOptions.SetClass, name, attrs));
+                made++;
+            }
+            if (made > 0) notes.Add($"{made} design option set(s) from the file's groups, each element in its option again.");
         }
 
         /// <summary>Whether the intent is a Studio solid's: an operation on a sketch (its profile, or the box a bottom or top belongs to).</summary>

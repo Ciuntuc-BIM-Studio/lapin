@@ -13732,6 +13732,22 @@ export const ZH: Record<string, string> = {
   "Duplicate design option": "复制设计选项",
   "Edit design option": "编辑设计选项",
   "View design option": "查看设计选项",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "所有选项",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "采用“{set}”中的“{option}”？它将成为主模型；其他选项的 {count} 个元素将被删除。会先保存一个版本。",
+  "Compare options": "比较选项",
+  "Accept this option: it becomes the main model": "采用此选项：它将成为主模型",
+  "Working out the options…": "正在计算各选项…",
+  "Rooms (m²)": "房间 (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "每个选项自己的元素；主模型在所有选项中都相同。按模型当前状态计算。",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "每个集合的选项：仅主选项，即当前的设计（默认），或所有选项，每个选项为一个以其集合和选项命名、包含其元素的 IfcGroup。查看器会把所有选项叠在一起绘制；Lapin 会读回这些集合",
+  "primary options only": "仅主选项",
+  "every option, each an IfcGroup": "所有选项，每个为一个 IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "删除集合：采用其主选项，删除其他选项的元素",
+  "Not a view or a schedule.": "不是视图也不是明细表。",
+  "A view shows one option of a set; a schedule may list them all.": "视图显示集合中的一个选项；明细表可以列出全部。",
+  "Accept design option": "采用设计选项",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "已写入所有设计选项，每个为其元素的 IfcGroup：查看器会把选项叠在一起绘制。",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "创意白板",
   "Ideation boards": "创意白板列表",
@@ -13866,6 +13882,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const ZH_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `从文件的组中得到 ${m[1]} 个设计选项集合，每个元素重新归入其选项。`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `“${m[1]}”和“${m[2]}”位于同一选项集的两个选项中：它们永远不会相遇。`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `“${m[1]}”位于“${m[2]}”中，而后者在某个设计选项里：它连同其墙体一起留在该选项中。`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `“${m[1]}”在主选项以外的选项中有元素：请先删除这些选项。`],

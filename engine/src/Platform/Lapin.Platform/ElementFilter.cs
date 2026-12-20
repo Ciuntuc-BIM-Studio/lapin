@@ -238,7 +238,8 @@ public sealed record ConditionGroup(bool Any, IReadOnlyList<FieldCondition> Cond
 /// (with its name without Ifc and its label), its drawing category, its type's name (a reference's file type too), its name,
 /// its materials' names, its storey's name (a door's or a window's on its wall's, <see cref="Spatial.StoreyOf(IModelView, Entity, bool)"/>),
 /// its group's, its link's, the phase it is created in (its id and name; the default one when it has none) and demolished
-/// in, its predefined type, whether it is structural (yes or no, <see cref="StructuralUsage.FieldValue"/>), its GlobalId; and <c>@text:&lt;field&gt;</c>, a field read as a tag writes it (<see cref="TagText.Value"/>, in
+/// in, its predefined type, whether it is structural (yes or no, <see cref="StructuralUsage.FieldValue"/>), its GlobalId, its design
+/// option and option set (each by id and name; none for the main model); and <c>@text:&lt;field&gt;</c>, a field read as a tag writes it (<see cref="TagText.Value"/>, in
 /// the project's units) with the element's own attribute of that name (an object's member too) as it is stored.
 /// </summary>
 public static class ElementFacets
@@ -246,7 +247,7 @@ public static class ElementFacets
     public const string TextPrefix = "@text:";
     /// <summary>The GlobalId facet, compared exactly (<see cref="FieldCondition.HoldsId"/>).</summary>
     public const string GlobalId = "@globalId";
-    public static readonly string[] Names = ["class", "category", "type", "name", "material", "storey", "group", "link", "phase", "demolished", "predefinedType", "structural", "globalId"];
+    public static readonly string[] Names = ["class", "category", "type", "name", "material", "storey", "group", "link", "phase", "demolished", "predefinedType", "structural", "globalId", "option", "optionSet"];
 
     public static bool Is(string field) => field.StartsWith('@');
     public static bool Known(string field) =>
@@ -286,6 +287,9 @@ public static class ElementFacets
             case "structural": return One(StructuralUsage.FieldValue(m, e));
             // Its GlobalId, as a checker or an IFC viewer reports it (issue #160): one of a list finds several at once.
             case "globalId": return [e.Id];
+            // Its design option and set, each by its id and its name (docs/plan-design-options.md, O4); none for the main model.
+            case "option": return DesignOptions.OptionOf(m, e) is { } opt && DesignOptions.SetOf(m, opt) is { } os ? [opt, .. One(os.Option(opt)?.Name)] : [];
+            case "optionSet": return DesignOptions.OptionOf(m, e) is { } o2 && DesignOptions.SetOf(m, o2) is { } set ? [set.Id, .. One(set.Name)] : [];
         }
         return [];
     }

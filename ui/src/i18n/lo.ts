@@ -13793,6 +13793,22 @@ export const LO: Record<string, string> = {
   "Duplicate design option": "ສຳເນົາທາງເລືອກການອອກແບບ",
   "Edit design option": "ແກ້ໄຂທາງເລືອກການອອກແບບ",
   "View design option": "ເບິ່ງທາງເລືອກການອອກແບບ",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "ທຸກທາງເລືອກ",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "ຮັບເອົາ „{option}” ຂອງ „{set}” ບໍ? ມັນຈະກາຍເປັນແບບຈຳລອງຫຼັກ; ອົງປະກອບ {count} ອັນຂອງທາງເລືອກອື່ນຈະຖືກລຶບ. ຈະບັນທຶກສະບັບໄວ້ກ່ອນ.",
+  "Compare options": "ປຽບທຽບທາງເລືອກ",
+  "Accept this option: it becomes the main model": "ຮັບເອົາທາງເລືອກນີ້: ມັນຈະກາຍເປັນແບບຈຳລອງຫຼັກ",
+  "Working out the options…": "ກຳລັງຄິດໄລ່ທາງເລືອກ…",
+  "Rooms (m²)": "ຫ້ອງ (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "ອົງປະກອບຂອງແຕ່ລະທາງເລືອກເອງ; ແບບຈຳລອງຫຼັກຄືກັນໃນທຸກທາງເລືອກ. ຄິດໄລ່ຈາກແບບຈຳລອງຕາມທີ່ເປັນຢູ່ດຽວນີ້.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "ທາງເລືອກຂອງແຕ່ລະຊຸດ: ສະເພາະທາງເລືອກຫຼັກ, ແບບຕາມທີ່ເປັນຢູ່ (ຄ່າເລີ່ມຕົ້ນ), ຫຼື ທຸກທາງເລືອກ, ແຕ່ລະອັນເປັນ IfcGroup ທີ່ຕັ້ງຊື່ຕາມຊຸດ ແລະ ທາງເລືອກ ເຊິ່ງເກັບອົງປະກອບຂອງມັນ. ໂປຣແກຣມເບິ່ງຈະແຕ້ມທຸກທາງເລືອກທັບກັນ; Lapin ອ່ານຊຸດກັບຄືນໄດ້",
+  "primary options only": "ສະເພາະທາງເລືອກຫຼັກ",
+  "every option, each an IfcGroup": "ທຸກທາງເລືອກ, ແຕ່ລະອັນເປັນ IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "ລຶບຊຸດ: ຮັບເອົາທາງເລືອກຫຼັກ, ອົງປະກອບຂອງທາງເລືອກອື່ນຈະຖືກລຶບ",
+  "Not a view or a schedule.": "ບໍ່ແມ່ນມຸມມອງ ຫຼື ຕາຕະລາງ.",
+  "A view shows one option of a set; a schedule may list them all.": "ມຸມມອງສະແດງໜຶ່ງທາງເລືອກຂອງຊຸດ; ຕາຕະລາງສາມາດລະບຸທັງໝົດໄດ້.",
+  "Accept design option": "ຮັບເອົາທາງເລືອກການອອກແບບ",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "ຂຽນທາງເລືອກການອອກແບບທັງໝົດແລ້ວ, ແຕ່ລະອັນເປັນ IfcGroup ຂອງອົງປະກອບ: ໂປຣແກຣມເບິ່ງຈະແຕ້ມທາງເລືອກທັບກັນ.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "ກະດານແນວຄິດ",
   "Ideation boards": "ກະດານແນວຄິດຫຼາຍແຜ່ນ",
@@ -13928,6 +13944,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const LO_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `ຊຸດທາງເລືອກການອອກແບບ ${m[1]} ຊຸດຈາກກຸ່ມໃນໄຟລ໌, ແຕ່ລະອົງປະກອບກັບເຂົ້າທາງເລືອກຂອງມັນອີກ.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” ແລະ „${m[2]}” ຢູ່ໃນສອງທາງເລືອກຂອງຊຸດດຽວກັນ: ບໍ່ເຄີຍພົບກັນ.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” ຢູ່ໃນ „${m[2]}” ເຊິ່ງຢູ່ໃນທາງເລືອກການອອກແບບ: ມັນຍັງຢູ່ໃນທາງເລືອກນັ້ນພ້ອມກັບກຳແພງຂອງມັນ.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” ມີອົງປະກອບຢູ່ໃນທາງເລືອກອື່ນທີ່ບໍ່ແມ່ນທາງເລືອກຫຼັກ: ລຶບທາງເລືອກເຫຼົ່ານັ້ນກ່ອນ.`],

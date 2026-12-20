@@ -228,9 +228,11 @@ public sealed class FieldSchedule : IScheduleSource
     /// What the schedule's rows are read from: each element the filter takes, or, listing parts (<see cref="FieldScheduleOptions.Source"/>),
     /// each part of theirs, read through its element (<see cref="ElementFields.Own"/>), keyed by the element's id and the part's.
     /// </summary>
-    public static List<(string Id, ElementFields Fields)> Items(IQueryContext q, FieldScheduleOptions o, string units)
+    public static List<(string Id, ElementFields Fields)> Items(IQueryContext q, FieldScheduleOptions o, string units, Entity? schedule = null)
     {
         var elements = ElementFilter.Elements(q, o.Filter, units);
+        // Of each design option set, the option the schedule shows (its primary on Automatic, or every option: docs/plan-design-options.md, O4).
+        if (DesignOptions.Any(q.Model)) elements.RemoveAll(e => !DesignOptions.ListedIn(q.Model, schedule, e));
         if (o.Source == null) return [.. elements.Select(e => (e.Id, new ElementFields(q, e, units)))];
         var sources = q.Services.All<IPartSource>().Where(p => p.Source == o.Source).ToList();
         var items = new List<(string, ElementFields)>();
@@ -242,7 +244,7 @@ public sealed class FieldSchedule : IScheduleSource
         var ctx = o.Filter != null ? new ElementFilter.Context(q, units: units) : null;
         foreach (var source in sources)
             foreach (var (owner, part) in source.LooseParts(q))
-                if (o.Filter == null || o.Filter.Matches(ctx!, owner, new ElementFields(q, owner, units)))
+                if ((o.Filter == null || o.Filter.Matches(ctx!, owner, new ElementFields(q, owner, units))) && (!DesignOptions.Any(q.Model) || DesignOptions.ListedIn(q.Model, schedule, owner)))
                     items.Add((owner.Id + "#" + part.Key, new ElementFields(q, owner, units) { Own = part.Fields }));
         return items;
     }
@@ -258,7 +260,7 @@ public sealed class FieldSchedule : IScheduleSource
     {
         var o = FieldScheduleOptions.Of(schedule);
         var units = DraftingResources.Book(q.Model).Units;
-        var items = Items(q, o, units);
+        var items = Items(q, o, units, schedule);
         var columns = o.Columns;
         var grouped = o.GroupBy.Count > 0;
         var buckets = new Dictionary<string, Bucket>(StringComparer.Ordinal);

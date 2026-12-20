@@ -20249,6 +20249,22 @@ export const JA: Record<string, string> = {
   "Duplicate design option": "デザインオプションを複製",
   "Edit design option": "デザインオプションを編集",
   "View design option": "デザインオプションを表示",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "すべてのオプション",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "「{set}」の「{option}」を採用しますか？ メインモデルになり、他のオプションの {count} 個の要素は削除されます。先にバージョンが保存されます。",
+  "Compare options": "オプションを比較",
+  "Accept this option: it becomes the main model": "このオプションを採用: メインモデルになります",
+  "Working out the options…": "オプションを計算中…",
+  "Rooms (m²)": "部屋 (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "各オプション固有の要素。メインモデルはどのオプションでも同じです。現在のモデルから計算しています。",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "各セットのオプション: プライマリのみ（現在の設計、既定）、またはすべて（セットとオプションの名前を持ち要素を含む IfcGroup をそれぞれ1つ）。ビューアーはすべてのオプションを重ねて描きます。Lapin はセットを読み戻します",
+  "primary options only": "プライマリオプションのみ",
+  "every option, each an IfcGroup": "すべてのオプション（それぞれ IfcGroup）",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "セットを削除: プライマリが採用され、他のオプションの要素は削除されます",
+  "Not a view or a schedule.": "ビューでも集計表でもありません。",
+  "A view shows one option of a set; a schedule may list them all.": "ビューはセットのオプションを1つ表示します。集計表はすべてを一覧にできます。",
+  "Accept design option": "デザインオプションを採用",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "すべてのデザインオプションを書き出しました（それぞれ要素の IfcGroup）。ビューアーはオプションを重ねて描きます。",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "アイデアボード",
   "Ideation boards": "アイデアボード一覧",
@@ -20382,6 +20398,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `ファイルのグループから ${m[1]} 個のデザインオプションセット。各要素は再びそのオプションに入りました。`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `「${m[1]}」と「${m[2]}」は同じセットの二つのオプションにあります。両者は出会いません。`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `「${m[1]}」は「${m[2]}」の中にあり、「${m[2]}」はデザインオプションにあります。壁と共にそのオプションに残ります。`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `「${m[1]}」にはプライマリ以外のオプションに要素があります。先にそれらのオプションを削除してください。`],

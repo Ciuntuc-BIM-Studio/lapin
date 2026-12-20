@@ -20016,6 +20016,22 @@ export const HE: Record<string, string> = {
   "Duplicate design option": "שכפל אפשרות תכנון",
   "Edit design option": "ערוך אפשרות תכנון",
   "View design option": "הצג אפשרות תכנון",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "כל האפשרויות",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "לקבל את „{option}” של „{set}”? היא תהפוך למודל הראשי; {count} הרכיבים של האפשרויות האחרות יימחקו. קודם נשמרת גרסה.",
+  "Compare options": "השוואת אפשרויות",
+  "Accept this option: it becomes the main model": "קבל אפשרות זו: היא תהפוך למודל הראשי",
+  "Working out the options…": "מחשב את האפשרויות…",
+  "Rooms (m²)": "חללים (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "הרכיבים של כל אפשרות עצמה; המודל הראשי זהה בכל האפשרויות. מחושב מהמודל כפי שהוא עכשיו.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "האפשרויות של כל ערכה: רק הראשיות, התכנון כפי שהוא (ברירת המחדל), או כולן, כל אחת IfcGroup בשם הערכה והאפשרות שמחזיקה את רכיביה. מציגים מציירים את כל האפשרויות זו על גבי זו; Lapin קורא את הערכות בחזרה",
+  "primary options only": "רק אפשרויות ראשיות",
+  "every option, each an IfcGroup": "כל האפשרויות, כל אחת IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "מחיקת ערכה: האפשרות הראשית שלה מתקבלת, רכיבי האפשרויות האחרות נמחקים",
+  "Not a view or a schedule.": "לא תצוגה ולא טבלה.",
+  "A view shows one option of a set; a schedule may list them all.": "תצוגה מראה אפשרות אחת של ערכה; טבלה יכולה לפרט את כולן.",
+  "Accept design option": "קבלת אפשרות תכנון",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "נכתבו כל אפשרויות התכנון, כל אחת IfcGroup של רכיביה: מציגים מציירים את האפשרויות זו על גבי זו.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "לוח רעיונות",
   "Ideation boards": "לוחות רעיונות",
@@ -20149,6 +20165,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} ערכות של אפשרויות תכנון מקבוצות הקובץ, כל רכיב שוב באפשרות שלו.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” ו„${m[2]}” נמצאים בשתי אפשרויות של אותה ערכה: הם לעולם לא נפגשים.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” נמצא ב„${m[2]}”, שנמצא באפשרות תכנון: הוא נשאר באותה אפשרות עם הקיר שלו.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `ל„${m[1]}” יש אלמנטים באפשרויות שאינן הראשית: מחק קודם את האפשרויות האלה.`],

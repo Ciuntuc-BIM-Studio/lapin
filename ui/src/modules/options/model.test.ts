@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chipText, deletable, findOption, optionLabel, optionable, ownOptions, viewChoice, type OptionSetsDto } from './model';
+import { ALL_OPTIONS, acceptQuestion, chipText, compareRows, deletable, scheduleChoice, versionBeforeAccepting, findOption, optionLabel, optionable, ownOptions, viewChoice, type OptionSetsDto } from './model';
 
 const s: OptionSetsDto = {
   sets: [{ id: 'k', name: 'Kitchen layout', primary: 'a', options: [{ id: 'a', name: 'A', count: 3 }, { id: 'b', name: 'B', count: 0 }] }],
@@ -39,5 +39,33 @@ describe('design options: the dialog\'s model and the chip', () => {
     ]);
     expect(optionable(nodes, ['w', 'v', 'd', 'x'])).toEqual(['w', 'd']);
     expect(ownOptions(nodes, ['w', 'd'])).toEqual(['a']);
+  });
+});
+
+describe('design options: schedules, compare and accept (O4–O6)', () => {
+  const [set] = s.sets;
+  it('reads a schedule\'s choice: an option of the set, every option, else Automatic', () => {
+    expect(scheduleChoice({ props: {} }, set!)).toBe('');
+    expect(scheduleChoice({ props: { designOptions: { k: 'b' } } }, set!)).toBe('b');
+    expect(scheduleChoice({ props: { designOptions: { k: ALL_OPTIONS } } }, set!)).toBe(ALL_OPTIONS);
+    expect(scheduleChoice({ props: { designOptions: { k: 'gone' } } }, set!)).toBe('');
+  });
+
+  it('asks before accepting, counting what the other options lose, and names the version saved first', () => {
+    expect(acceptQuestion(set!, null).vars).toEqual({ option: 'A', set: 'Kitchen layout', count: 0 });
+    expect(acceptQuestion(set!, 'b').vars).toEqual({ option: 'B', set: 'Kitchen layout', count: 3 });
+    expect(versionBeforeAccepting(set!)).toBe('Before accepting Kitchen layout');
+  });
+
+  it('lines up every kind any option has, a gap where an option has none', () => {
+    const wall = { class: 'IfcWall', label: 'Wall', count: 1, length: 4, area: 12, volume: 3 };
+    const door = { class: 'IfcDoor', label: 'Door', count: 2, length: 0, area: 0, volume: 0 };
+    const rows = compareRows([
+      { id: 'a', name: 'A', primary: true, elements: 1, classes: [wall], rooms: [], roomArea: 0 },
+      { id: 'b', name: 'B', primary: false, elements: 3, classes: [door, { ...wall, count: 2 }], rooms: [], roomArea: 0 },
+    ]);
+    expect(rows.map((r) => r.class)).toEqual(['IfcWall', 'IfcDoor']);
+    expect(rows[0]!.cells.map((c) => c?.count)).toEqual([1, 2]);
+    expect(rows[1]!.cells[0]).toBeNull();
   });
 });

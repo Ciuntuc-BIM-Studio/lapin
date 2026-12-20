@@ -1,7 +1,10 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
+using Lapin.Architecture.Schedules;
 using Lapin.Clash;
+using Lapin.Cost;
+using Lapin.Host;
 using Lapin.Ifc;
 using Lapin.Model;
 using Lapin.Options;
@@ -14,7 +17,10 @@ namespace Lapin.Engine.Tests;
 /// options; a plan shows the primary only; a view set to B shows B; moving into an option keeps the GlobalId; each command one
 /// undo step; a door follows its wall's option; a main-model door in an option wall is refused. O2: walls of options A and B
 /// crossing do not join; each joins the main model's wall it meets; a room of A is bounded by A's walls only; a main-model room
-/// takes the primary's walls; clash skips A × B.
+/// takes the primary's walls; clash skips A × B. O4: one schedule listing both options; the compare table's lengths, areas and
+/// volumes for a known model. O5: primary only writes no element of B; every option writes two groups; a cycle rebuilds the set with
+/// the same GlobalIds. O6: accept keeps the primary's GlobalIds, deletes the others, removes the set, leaves a version whose Restore
+/// brings them back.
 /// </summary>
 public class DesignOptionTests
 {
@@ -319,5 +325,262 @@ public class DesignOptionTests
         Assert.Equal(1, Found());
         Assign(f, b, w2);
         Assert.Equal(0, Found());
+    }
+
+    // ------------------------------------------------------------------ O4: schedules and comparison
+
+    static string Schedule(Fixture f, JsonObject fields) =>
+        (string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "fields", ["name"] = "Walls", ["fields"] = fields })!["id"]!;
+
+    static ScheduleGrid Grid(Fixture f, string id) => new FieldSchedule().Grid(f.Session.Reader, f.Model.Get(id)!);
+
+    [Fact]
+    public void A_schedule_lists_the_primary_or_a_chosen_option_or_every_option_grouped_by_it()
+    {
+        var f = F();
+        var main = f.Wall(0, 0, 8, 0);
+        var wa = f.Wall(0, 3, 4, 3);
+        var wb = f.Wall(0, 6, 6, 6);
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        var id = Schedule(f, new JsonObject
+        {
+            ["filter"] = new JsonObject { ["classes"] = new JsonArray("IfcWall") },
+            ["columns"] = new JsonArray(new JsonObject { ["field"] = "option" }, new JsonObject { ["field"] = "Length", ["decimals"] = 1 }),
+        });
+        HashSet<string?> Keys() => [.. Grid(f, id).Keys!.Where(k => k != null)];
+        // Automatic: the primary (A) and the main model.
+        Assert.Equal([main, wa], Keys());
+        // Set to B, then to every option.
+        f.Run("options.viewOption", new JsonObject { ["id"] = id, ["setId"] = set, ["optionId"] = b });
+        Assert.Equal([main, wb], Keys());
+        f.Run("options.viewOption", new JsonObject { ["id"] = id, ["setId"] = set, ["optionId"] = DesignOptions.AllOptions });
+        Assert.Equal([main, wa, wb], Keys());
+        // Grouped by option: a row per option (the main model's without one), their lengths added up.
+        f.Run("architecture.updateSchedule", new JsonObject
+        {
+            ["id"] = id,
+            ["fields"] = new JsonObject
+            {
+                ["filter"] = new JsonObject { ["classes"] = new JsonArray("IfcWall") },
+                ["groupBy"] = new JsonArray("option"),
+                ["columns"] = new JsonArray(new JsonObject { ["field"] = "Length", ["aggregate"] = "sum", ["decimals"] = 1 }),
+            },
+        });
+        // Whatever the update kept of the choice, every option listed.
+        f.Run("options.viewOption", new JsonObject { ["id"] = id, ["setId"] = set, ["optionId"] = DesignOptions.AllOptions });
+        var g = Grid(f, id);
+        var rows = g.Rows.ToDictionary(r => r[0], r => r[^1]);
+        Assert.Equal("4.0", rows["A"]);
+        Assert.Equal("6.0", rows["B"]);
+        // The facets: a filter on the option by its name, and on its set.
+        var ctx = new ElementFilter.Context(f.Session.Reader);
+        Assert.Contains("B", ElementFacets.Values(ctx, f.Model.Get(wb)!, "@option"));
+        Assert.Contains("Kitchen layout", ElementFacets.Values(ctx, f.Model.Get(wb)!, "@optionSet"));
+        Assert.Empty(ElementFacets.Values(ctx, f.Model.Get(main)!, "@option"));
+        // A view takes no "every option".
+        Assert.Throws<CommandException>(() => f.Run("options.viewOption", new JsonObject { ["id"] = Plan(f), ["setId"] = set, ["optionId"] = DesignOptions.AllOptions }));
+    }
+
+    [Fact]
+    public void The_takeoff_counts_the_primary_option_only()
+    {
+        var f = F();
+        f.Wall(0, 0, 8, 0);
+        var wa = f.Wall(0, 3, 4, 3);
+        var wb = f.Wall(0, 6, 6, 6);
+        var (_, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        var takeoff = (string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "quantities" })!["id"]!;
+        var g = new QuantityTakeoff().Grid(f.Session.Reader, f.Model.Get(takeoff)!);
+        var row = g.Rows.First(r => r.Contains("2"));
+        var length = g.Columns.ToList().IndexOf("Length (m)");
+        Assert.Equal("12.00", row[length]);
+    }
+
+    [Fact]
+    public void Compare_gives_each_option_s_lengths_areas_and_volumes_and_its_estimate()
+    {
+        ILapinModule[] use = [new ArchitectureModule(), new CostModule(), new OptionsModule()];
+        var f = new Fixture(use);
+        f.Wall(0, 0, 10, 0);
+        var wa = f.Wall(0, 3, 4, 3);
+        var wb1 = f.Wall(0, 6, 3, 6);
+        var wb2 = f.Wall(5, 6, 8, 6);
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb1, wb2);
+        // Each wall's own side area and volume, read from its quantities: 4 m, then 3 + 3 m of the same section.
+        double Q(string id, string name) => f.Session.Reader.Quantities(id).First(x => x.Part == null).Quantities.First(x => x.Name == name).Value;
+        var height = Q(wa, "NetSideArea") / 4;
+        var thickness = Q(wa, "NetVolume") / Q(wa, "NetSideArea");
+        Assert.True(height > 2 && thickness > 0.05, $"height {height}, thickness {thickness}");
+        Assert.Equal(6 * height, Q(wb1, "NetSideArea") + Q(wb2, "NetSideArea"), 3);
+        var r = (JsonObject)f.Session.Query("options.compare", new JsonObject { ["setId"] = set })!;
+        var options = r["options"]!.AsArray().OfType<JsonObject>().ToDictionary(o => (string)o["name"]!);
+        JsonObject Walls(string name) => options[name]["classes"]!.AsArray().OfType<JsonObject>().Single(c => (string)c["class"]! == IfcClass.Wall);
+        Assert.True((bool)options["A"]["primary"]!);
+        Assert.Equal(1, (int)Walls("A")["count"]!);
+        Assert.Equal(2, (int)Walls("B")["count"]!);
+        Assert.Equal(4, (double)Walls("A")["length"]!, 3);
+        Assert.Equal(6, (double)Walls("B")["length"]!, 3);
+        Assert.Equal(4 * height, (double)Walls("A")["area"]!, 2);
+        Assert.Equal(6 * height, (double)Walls("B")["area"]!, 2);
+        Assert.Equal(4 * height * thickness, (double)Walls("A")["volume"]!, 3);
+        Assert.Equal(6 * height * thickness, (double)Walls("B")["volume"]!, 3);
+        // With the cost module and no estimate in the project: none said.
+        Assert.Null(options["A"]["estimate"]);
+        f.Run("cost.createEstimate", new JsonObject());
+        r = (JsonObject)f.Session.Query("options.compare", new JsonObject { ["setId"] = set })!;
+        var est = r["options"]![0]!["estimate"] as JsonObject;
+        Assert.NotNull(est);
+        Assert.NotNull(est!["currency"]);
+    }
+
+    [Fact]
+    public void Tags_of_an_option_a_view_does_not_show_go_with_it()
+    {
+        var f = new Fixture(new ArchitectureModule(), new Lapin.Drafting.DraftingModule(), new OptionsModule());
+        var wa = f.Wall(0, 0, 6, 0);
+        var wb = f.Wall(0, 4, 6, 4);
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        var plan = Plan(f);
+        var tagA = (string)f.Run("drafting.addTag", new JsonObject { ["viewId"] = plan, ["element"] = wa, ["at"] = new JsonArray(3, 1) })!["id"]!;
+        var tagB = (string)f.Run("drafting.addTag", new JsonObject { ["viewId"] = plan, ["element"] = wb, ["at"] = new JsonArray(3, 5) })!["id"]!;
+        var drawn = Drawn(f, plan);
+        Assert.Contains(tagA, drawn);
+        Assert.DoesNotContain(tagB, drawn);
+        f.Run("options.viewOption", new JsonObject { ["id"] = plan, ["setId"] = set, ["optionId"] = b });
+        drawn = Drawn(f, plan);
+        Assert.Contains(tagB, drawn);
+        Assert.DoesNotContain(tagA, drawn);
+    }
+
+    // ------------------------------------------------------------------ O5: IFC, every option
+
+    static string Ifc(Fixture f, IfcExportOptions? o = null)
+    {
+        using var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "options.ifc", o);
+        return Encoding.UTF8.GetString(ms.ToArray());
+    }
+
+    [Fact]
+    public void Every_option_writes_a_group_per_option_and_a_cycle_rebuilds_the_set_with_the_same_GlobalIds()
+    {
+        var f = F();
+        var main = f.Wall(0, 0, 8, 0);
+        var wa = f.Wall(2, 2, 2, 5);
+        var wb = f.Wall(5, 2, 5, 5);
+        var door = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wb, ["along"] = 1.0 })!["id"]!;
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        f.Run("options.addOption", new JsonObject { ["setId"] = set, ["name"] = "C" });
+        // Primary only (the default): nothing of B, no option group.
+        var primary = Ifc(f);
+        Assert.DoesNotContain(wb, primary);
+        Assert.DoesNotContain(IfcExport.DesignOptionSetName, primary);
+        // Every option: each element, a group per option (three, the empty C too), each element's intent naming its option.
+        var all = Ifc(f, new IfcExportOptions(AllOptions: true));
+        Assert.Contains(wb, all);
+        Assert.Contains(door, all);
+        Assert.Equal(3, all.Split('\n').Count(l => l.Contains("IFCGROUP(") && l.Contains(IfcExport.DesignOptionSetName)));
+        Assert.Contains("'Kitchen layout: A'", all);
+        Assert.Contains("'Kitchen layout: B'", all);
+        Assert.Contains("'designOptionPrimary'", all);
+        Assert.Equal(2, all.Split('\n').Count(l => l.Contains("IFCRELASSIGNSTOGROUP(") && l.Contains("$,#")));
+
+        // Read back into a new project: the set again, with its ids, its options in order, its primary, the elements in them.
+        var path = Path.Combine(Path.GetTempPath(), $"lapin-options-{Guid.NewGuid():N}.ifc");
+        File.WriteAllText(path, all);
+        try
+        {
+            var g = F();
+            IfcImport.Run(g.Session, path, null, out _);
+            var back = DesignOptions.Sets(g.Model).Single();
+            Assert.Equal(set, back.Id);
+            Assert.Equal("Kitchen layout", back.Name);
+            Assert.Equal(["A", "B", "C"], back.Options.Select(o => o.Name));
+            Assert.Equal([a, b], back.Options.Take(2).Select(o => o.Id));
+            Assert.Equal(a, back.Primary);
+            Assert.Null(DesignOptions.OptionOf(g.Model, g.Model.Get(main)!));
+            Assert.Equal(a, DesignOptions.OptionOf(g.Model, g.Model.Get(wa)!));
+            Assert.Equal(b, DesignOptions.OptionOf(g.Model, g.Model.Get(wb)!));
+            Assert.Equal(b, DesignOptions.OptionOf(g.Model, g.Model.Get(door)!));
+            // The keys said for other readers are not attributes of the elements.
+            Assert.Null(g.Model.Get(wb)!.Attrs[IfcExport.DesignOptionKey]);
+        }
+        finally { File.Delete(path); }
+    }
+
+    // ------------------------------------------------------------------ O6: accepting
+
+    [Fact]
+    public void Accept_keeps_the_primary_s_GlobalIds_deletes_the_others_removes_the_set_and_a_version_brings_them_back()
+    {
+        var f = F();
+        var main = f.Wall(0, 0, 8, 0);
+        var wa = f.Wall(2, 2, 2, 5);
+        var wb = f.Wall(5, 2, 5, 5);
+        var doorB = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wb, ["along"] = 1.0 })!["id"]!;
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        var plan = Plan(f);
+        f.Run("options.viewOption", new JsonObject { ["id"] = plan, ["setId"] = set, ["optionId"] = b });
+        var dir = Directory.CreateTempSubdirectory("lapin-options-accept-").FullName;
+        try
+        {
+            var files = PackageFiles.Create();
+            files.Save(f.Session, Path.Combine(dir, "house.lapin"));
+            // The version the interface saves before accepting.
+            files.SaveVersion(f.Session, "Before accepting Kitchen layout", null, asBytes: false);
+            var r = (JsonObject)f.Run("options.accept", new JsonObject { ["setId"] = set })!;
+            Assert.Equal(a, (string)r["accepted"]!);
+            Assert.Empty(DesignOptions.Sets(f.Model));
+            Assert.NotNull(f.Model.Get(main));
+            Assert.Null(f.Model.Get(wa)!.Str(DesignOptions.Key));
+            Assert.Null(f.Model.Get(wb));
+            Assert.Null(f.Model.Get(doorB));
+            Assert.Null(f.Model.Get(plan)!.Attrs[DesignOptions.ViewKey]);
+            // One undo step.
+            f.Session.Undo();
+            Assert.Single(DesignOptions.Sets(f.Model));
+            Assert.NotNull(f.Model.Get(wb));
+            f.Session.Redo();
+            Assert.Null(f.Model.Get(wb));
+            // Restore brings the other options back, with their GlobalIds.
+            files.RestoreVersion(f.Session, 1, null);
+            Assert.NotNull(f.Model.Get(wb));
+            Assert.NotNull(f.Model.Get(doorB));
+            Assert.Equal(b, f.Model.Get(wb)!.Str(DesignOptions.Key));
+            Assert.Single(DesignOptions.Sets(f.Model));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Accepting_another_option_and_deleting_a_set_accepts_its_primary()
+    {
+        var f = F();
+        var wa = f.Wall(2, 2, 2, 5);
+        var wb = f.Wall(5, 2, 5, 5);
+        var (set, a, b) = Set(f);
+        Assign(f, a, wa);
+        Assign(f, b, wb);
+        f.Run("options.accept", new JsonObject { ["setId"] = set, ["optionId"] = b });
+        Assert.Null(f.Model.Get(wa));
+        Assert.Null(f.Model.Get(wb)!.Str(DesignOptions.Key));
+        f.Session.Undo();
+        // Deleting the set is accepting its primary (A).
+        f.Run("options.deleteSet", new JsonObject { ["setId"] = set });
+        Assert.NotNull(f.Model.Get(wa));
+        Assert.Null(f.Model.Get(wb));
+        Assert.Empty(DesignOptions.Sets(f.Model));
     }
 }

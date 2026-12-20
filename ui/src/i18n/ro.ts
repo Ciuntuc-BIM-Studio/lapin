@@ -13693,6 +13693,22 @@ export const RO: Record<string, string> = {
   "Duplicate design option": "Duplică varianta de proiectare",
   "Edit design option": "Editează varianta de proiectare",
   "View design option": "Varianta afișată în vedere",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Toate variantele",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Accepți „{option}” din „{set}”? Devine model principal; cele {count} elemente ale celorlalte variante se șterg. Întâi se salvează o versiune.",
+  "Compare options": "Compară variantele",
+  "Accept this option: it becomes the main model": "Acceptă această variantă: devine model principal",
+  "Working out the options…": "Se calculează variantele…",
+  "Rooms (m²)": "Încăperi (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Elementele proprii ale fiecărei variante; modelul principal este același în toate variantele. Calculat din model așa cum este acum.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Variantele fiecărui set: doar cele principale, proiectul așa cum este acum (implicit), sau toate variantele, fiecare un IfcGroup numit după set și variantă, care îi ține elementele. Vizualizatoarele desenează toate variantele una peste alta; Lapin citește seturile înapoi",
+  "primary options only": "doar variantele principale",
+  "every option, each an IfcGroup": "toate variantele, fiecare un IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Șterge setul: varianta principală este acceptată, elementele celorlalte variante se șterg",
+  "Not a view or a schedule.": "Nu este o vedere sau un extras.",
+  "A view shows one option of a set; a schedule may list them all.": "O vedere arată o singură variantă a unui set; un extras le poate lista pe toate.",
+  "Accept design option": "Acceptă varianta de proiectare",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Toate variantele de proiectare scrise, fiecare un IfcGroup al elementelor ei: vizualizatoarele desenează variantele una peste alta.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Tablă de idei",
   "Ideation boards": "Table de idei",
@@ -13828,6 +13844,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `${m[1]} set(uri) de variante de proiectare din grupurile fișierului, fiecare element din nou în varianta lui.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” și „${m[2]}” sunt în două variante ale aceluiași set: nu se întâlnesc niciodată.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” este în „${m[2]}”, care este într-o variantă de proiectare: rămâne în acea variantă împreună cu peretele lui.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” are elemente în alte variante decât cea principală: șterge mai întâi acele variante.`],

@@ -19916,6 +19916,22 @@ export const TH: Record<string, string> = {
   "Duplicate design option": "ทำสำเนาทางเลือกการออกแบบ",
   "Edit design option": "แก้ไขทางเลือกการออกแบบ",
   "View design option": "ดูทางเลือกการออกแบบ",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "ทุกตัวเลือก",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "ยอมรับ „{option}” ของ „{set}” หรือไม่? จะกลายเป็นโมเดลหลัก องค์ประกอบ {count} รายการของตัวเลือกอื่นจะถูกลบ จะบันทึกเวอร์ชันไว้ก่อน.",
+  "Compare options": "เปรียบเทียบตัวเลือก",
+  "Accept this option: it becomes the main model": "ยอมรับตัวเลือกนี้: จะกลายเป็นโมเดลหลัก",
+  "Working out the options…": "กำลังคำนวณตัวเลือก…",
+  "Rooms (m²)": "ห้อง (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "องค์ประกอบของแต่ละตัวเลือกเอง โมเดลหลักเหมือนกันในทุกตัวเลือก คำนวณจากโมเดลตามที่เป็นอยู่ตอนนี้.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "ตัวเลือกของแต่ละชุด: เฉพาะตัวเลือกหลัก คือแบบตามที่เป็นอยู่ (ค่าเริ่มต้น) หรือทุกตัวเลือก แต่ละตัวเป็น IfcGroup ที่ตั้งชื่อตามชุดและตัวเลือก ซึ่งเก็บองค์ประกอบของมัน โปรแกรมดูจะวาดทุกตัวเลือกทับกัน Lapin อ่านชุดกลับมาได้",
+  "primary options only": "เฉพาะตัวเลือกหลัก",
+  "every option, each an IfcGroup": "ทุกตัวเลือก แต่ละตัวเป็น IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "ลบชุด: ยอมรับตัวเลือกหลัก องค์ประกอบของตัวเลือกอื่นจะถูกลบ",
+  "Not a view or a schedule.": "ไม่ใช่มุมมองหรือตาราง.",
+  "A view shows one option of a set; a schedule may list them all.": "มุมมองแสดงหนึ่งตัวเลือกของชุด ตารางสามารถแสดงได้ทั้งหมด.",
+  "Accept design option": "ยอมรับตัวเลือกการออกแบบ",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "เขียนตัวเลือกการออกแบบทั้งหมดแล้ว แต่ละตัวเป็น IfcGroup ขององค์ประกอบ: โปรแกรมดูจะวาดตัวเลือกทับกัน.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "กระดานระดมความคิด",
   "Ideation boards": "กระดานระดมความคิดหลายแผ่น",
@@ -20051,6 +20067,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `ชุดตัวเลือกการออกแบบ ${m[1]} ชุดจากกลุ่มในไฟล์ แต่ละองค์ประกอบกลับเข้าตัวเลือกของมันอีกครั้ง`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” และ „${m[2]}” อยู่ในสองทางเลือกของชุดเดียวกัน: ไม่มีวันพบกัน`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” อยู่ใน „${m[2]}” ซึ่งอยู่ในทางเลือกการออกแบบ: จึงอยู่ในทางเลือกนั้นพร้อมกับผนังของมัน`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” มีองค์ประกอบในทางเลือกอื่นที่ไม่ใช่ทางเลือกหลัก: ลบทางเลือกเหล่านั้นก่อน`],

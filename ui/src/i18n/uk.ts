@@ -19894,6 +19894,22 @@ export const UK: Record<string, string> = {
   "Duplicate design option": "Дублювати варіант проєкту",
   "Edit design option": "Редагувати варіант проєкту",
   "View design option": "Переглянути варіант проєкту",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Усі варіанти",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Прийняти «{option}» з «{set}»? Він стане основною моделлю; {count} елементів інших варіантів буде видалено. Спершу зберігається версія.",
+  "Compare options": "Порівняти варіанти",
+  "Accept this option: it becomes the main model": "Прийняти цей варіант: він стане основною моделлю",
+  "Working out the options…": "Варіанти обчислюються…",
+  "Rooms (m²)": "Приміщення (м²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Власні елементи кожного варіанта; основна модель у всіх варіантах однакова. Обчислено з моделі в її поточному стані.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Варіанти кожного набору: лише основні, проєкт як він є (типово), або всі, кожен — IfcGroup з назвою набору й варіанта, що містить його елементи. Переглядачі малюють усі варіанти один над одним; Lapin читає набори назад",
+  "primary options only": "лише основні варіанти",
+  "every option, each an IfcGroup": "усі варіанти, кожен — IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Видалити набір: його основний варіант приймається, елементи інших варіантів видаляються",
+  "Not a view or a schedule.": "Це не вид і не специфікація.",
+  "A view shows one option of a set; a schedule may list them all.": "Вид показує один варіант набору; специфікація може перелічити всі.",
+  "Accept design option": "Прийняти варіант проєкту",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Записано всі варіанти проєкту, кожен — IfcGroup своїх елементів: переглядачі малюють варіанти один над одним.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Дошка ідей",
   "Ideation boards": "Дошки ідей",
@@ -20038,6 +20054,7 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const UK_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `Наборів варіантів проєкту з груп файлу: ${m[1]}; кожен елемент знову у своєму варіанті.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `«${m[1]}» і «${m[2]}» перебувають у двох варіантах одного набору: вони ніколи не зустрічаються.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `«${m[1]}» перебуває в «${m[2]}», який входить у варіант проєкту: він залишається в цьому варіанті разом зі своєю стіною.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `«${m[1]}» має елементи у варіантах, крім головного: спершу видаліть ці варіанти.`],

@@ -25,8 +25,11 @@ namespace Lapin.Ifc;
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
     bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false,
-    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null, IReadOnlySet<string>? Selection = null, IReadOnlySet<string>? Storeys = null)
+    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null, IReadOnlySet<string>? Selection = null, IReadOnlySet<string>? Storeys = null, bool AllOptions = false)
 {
+    // AllOptions (docs/plan-design-options.md, O5): every design option written, not only each set's primary; each option an IfcGroup
+    // ("Set: Option", ObjectType Lapin_DesignOption, its Lapin_DesignOption set) assigned its elements, and each element's Lapin_Intent
+    // naming its option. Viewers draw the options overlapping, so it is a choice. Off: the primary options only, as before.
     // Storeys (GitHub issue #196, decision 1610): the storeys written, by id; the others are not in the file, nor anything standing on
     // them (an element, a space, an area, a door by its wall's storey: <see cref="Writer"/>'s LeftOut), and the grids go on the lowest
     // storey written. A storey with no element is then left out when it is not chosen (CYPECAD MEP makes a floor group of each storey).
@@ -71,7 +74,7 @@ public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "g
     /// The options of an IFC export request (project.exportIfc, project.exportSelection: one reading for both, GitHub issue #197,
     /// decision 1611): `schema`, `detail`, `phase`, `geometry`, `tolerance` (metres), `voids` (`voidKinds`, `voidOffset`), `bonsaiStyles`,
     /// `structural`, `typePropertiesOnOccurrences`, `spaceBrep`, `advancedBrep`, `derivedLoadBearing`, `roofSlopes`, `floorBody`,
-    /// `floorBodyEdgeBeams`, `mirroredSameType`, `lintelBeams`, `ownerHistory` (not sent: the project's setting); the kinds, storeys,
+    /// `floorBodyEdgeBeams`, `mirroredSameType`, `lintelBeams`, `ownerHistory` (not sent: the project's setting), `allOptions`; the kinds, storeys,
     /// hidden and section box chosen as the elements left out (<see cref="ModelSurvey.Excluded"/>) and `storeys` as those written.
     /// </summary>
     public static IfcExportOptions From(Session session, JsonObject p)
@@ -86,7 +89,7 @@ public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "g
             On(p["spaceBrep"]), On(p["advancedBrep"]), On(p["derivedLoadBearing"]), On(p["roofSlopes"]), On(p["floorBody"]),
             On(p["mirroredSameType"]), On(p["lintelBeams"]), On(p["floorBodyEdgeBeams"]),
             p["ownerHistory"] is JsonValue ohv && ohv.TryGetValue<bool>(out var ownerHistory) ? ownerHistory : null,
-            Storeys: storeys);
+            Storeys: storeys, AllOptions: On(p["allOptions"]));
     }
 
     public bool Grouped => !string.Equals(Detail, "simple", StringComparison.OrdinalIgnoreCase);
@@ -179,6 +182,13 @@ public static partial class IfcExport
     /// <summary>A SubD solid's cage (decision 780): its points, faces and creases as JSON in <see cref="SubDCageProperty"/>, read back into its <c>cage</c>.</summary>
     public const string SubDSetName = "Lapin_SubD";
     public const string SubDCageProperty = "Cage";
+    /// <summary>
+    /// Every design option written (docs/plan-design-options.md, O5): each option an IfcGroup of this ObjectType with a property set of
+    /// this name (its set's id and name, its own id and name, its place in the set, whether it is the primary), and each element's intent
+    /// naming its option by these keys, so Lapin rebuilds the sets on reading the file back.
+    /// </summary>
+    public const string DesignOptionSetName = "Lapin_DesignOption";
+    public const string DesignOptionSetKey = "designOptionSet", DesignOptionKey = "designOption", DesignOptionPrimaryKey = "designOptionPrimary";
     const string IntentKey = "Pset_Lapin_Intent", PhaseKey = "Pset_Lapin_Phase", ParamsKey = "Pset_Lapin_Parameters";
     public const string Version = "1";
     /// <summary>The IfcOwnerHistory's application (decision 1198): its developer and its identifier.</summary>
@@ -404,7 +414,7 @@ public static partial class IfcExport
         bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id) || SkippedByModule(id);
 
         /// <summary>What a module keeps out of the file (<see cref="IIfcExportFilter.SkipsElement"/>: a design option not its set's primary).</summary>
-        bool SkippedByModule(string id) => filters.Count > 0 && m.Get(id) is { } e && filters.Any(x => x.SkipsElement(m, e));
+        bool SkippedByModule(string id) => filters.Count > 0 && m.Get(id) is { } e && filters.Any(x => x.SkipsElement(m, e)) && !(o.AllOptions && DesignOptions.OptionOf(m, e) != null);
 
         /// <summary>The storeys not chosen (<see cref="IfcExportOptions.Storeys"/>, issue #196): not written.</summary>
         readonly HashSet<string> storeysLeftOut = [];
@@ -1112,6 +1122,39 @@ public static partial class IfcExport
                 Single("Degrees", Typed("IFCREAL", R(unit.Degrees))),
                 Single("Mirrored", Typed("IFCBOOLEAN", unit.Mirrored ? ".T." : ".F.")),
             })), Gid(g.Id, "unit-rel"));
+        }
+
+        /// <summary>
+        /// Every design option written (docs/plan-design-options.md, O5): each option of each set an IfcGroup named "Set: Option"
+        /// (ObjectType <see cref="DesignOptionSetName"/>) assigned the elements written in it (IfcRelAssignsToGroup; a door that follows
+        /// its wall is in its wall's), with its set's and its own ids and names, its place in the set and whether it is the primary, so
+        /// Lapin rebuilds the sets, empty options too. IFC4 has no design option entity: a group is its plain way of naming elements.
+        /// </summary>
+        void DesignOptionGroups()
+        {
+            if (!DesignOptions.Any(m)) return;
+            var members = new Dictionary<string, List<string>>();
+            foreach (var e in m.Entities)
+                if (written.TryGetValue(e.Id, out var w) && DesignOptions.OptionOf(m, e) is { } opt)
+                    (members.TryGetValue(opt, out var l) ? l : members[opt] = []).Add(w);
+            foreach (var set in DesignOptions.Sets(m))
+                for (var i = 0; i < set.Options.Count; i++)
+                {
+                    var option = set.Options[i];
+                    var group = f.Add("IFCGROUP", Gid(option.Id, "design-option"), Null, S($"{set.Name}: {option.Name}"), Null, S(DesignOptionSetName));
+                    Define(group, f.Add("IFCPROPERTYSET", Gid(option.Id, DesignOptionSetName), Null, S(DesignOptionSetName), Null, L(new[]
+                    {
+                        Single("SetId", Typed("IFCIDENTIFIER", S(set.Id))),
+                        Single("Set", Typed("IFCLABEL", S(set.Name))),
+                        Single("OptionId", Typed("IFCIDENTIFIER", S(option.Id))),
+                        Single("Option", Typed("IFCLABEL", S(option.Name))),
+                        Single("Order", Typed("IFCINTEGER", i.ToString(System.Globalization.CultureInfo.InvariantCulture))),
+                        Single("Primary", Typed("IFCBOOLEAN", set.Primary == option.Id ? True : False)),
+                    })), Gid(option.Id, "design-option-rel"));
+                    if (members.TryGetValue(option.Id, out var list) && list.Count > 0)
+                        f.Add("IFCRELASSIGNSTOGROUP", Gid(option.Id, "design-option-members"), Null, Null, Null, L(list), Null, group);
+                }
+            Notes.Add("Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.");
         }
 
         /// <summary>
@@ -3121,6 +3164,15 @@ public static partial class IfcExport
             if (kind != null && kind.Class != e.Class) props.Add(Single("LapinClass", Typed("IFCLABEL", S(e.Class))));
             if (e.PredefinedType != null) props.Add(Single("LapinPredefinedType", Typed("IFCLABEL", S(e.PredefinedType))));
             foreach (var (name, value) in extra ?? []) props.Add(Single(name, Typed("IFCLABEL", S(value))));
+            // Every option written (O5): the element's design option and set, by name and id, and whether it is the primary.
+            if (o.AllOptions && DesignOptions.Any(m) && DesignOptions.OptionOf(m, e) is { } opt && DesignOptions.SetOf(m, opt) is { } optSet)
+            {
+                props.Add(Single(DesignOptionSetKey, Typed("IFCLABEL", S(optSet.Name))));
+                props.Add(Single(DesignOptionSetKey + "Id", Typed("IFCLABEL", S(optSet.Id))));
+                props.Add(Single(DesignOptionKey, Typed("IFCLABEL", S(optSet.Option(opt)?.Name ?? opt))));
+                props.Add(Single(DesignOptionKey + "Id", Typed("IFCLABEL", S(opt))));
+                props.Add(Single(DesignOptionPrimaryKey, Typed("IFCBOOLEAN", optSet.Primary == opt ? True : False)));
+            }
             // A wall whose thickness varies along its length is written with no usage (decision 1480): its sense and offset ride here, so it comes back as it was.
             if (e.Class == IfcClass.Wall && VariesAlong(e) && LayerSets.UsageOf(m, e.Id) is { } u && Layers.ReadUsage(u) is { } usage)
             {
@@ -3606,6 +3658,7 @@ public static partial class IfcExport
                 // An instance of a component says of which, and where it stands (docs/plan-units.md); an apartment type's as Lapin_Unit.
                 ComponentSet(g, group);
             }
+            if (o.AllOptions) DesignOptionGroups();
             foreach (var (typeId, t) in types) f.Add("IFCRELDEFINESBYTYPE", Gid(typeId, "defines"), Null, Null, Null, L(t.Occurrences), t.Ref);
             foreach (var (grade, steel) in rebarSteels) f.Add("IFCRELASSOCIATESMATERIAL", Gid("lapin-rebar-steel", grade), Null, Null, Null, L(steel.Bars), steel.Material);
             foreach (var (materialId, list) in materialUses) f.Add("IFCRELASSOCIATESMATERIAL", Gid(materialId, "associates"), Null, Null, Null, L(list), Material(materialId));

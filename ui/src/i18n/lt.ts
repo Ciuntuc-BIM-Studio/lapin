@@ -19884,6 +19884,22 @@ export const LT: Record<string, string> = {
   "Duplicate design option": "Dubliuoti projektavimo variantą",
   "Edit design option": "Redaguoti projektavimo variantą",
   "View design option": "Peržiūrėti projektavimo variantą",
+  // Design options O4–O6 (decisions 4114–4119).
+  "Every option": "Visi variantai",
+  "Accept „{option}” of „{set}”? It becomes the main model; the {count} elements of the other options are deleted. A version is saved first.": "Priimti „{option}” iš „{set}”? Jis taps pagrindiniu modeliu; kitų variantų {count} elementai bus ištrinti. Pirmiausia išsaugoma versija.",
+  "Compare options": "Palyginti variantus",
+  "Accept this option: it becomes the main model": "Priimti šį variantą: jis taps pagrindiniu modeliu",
+  "Working out the options…": "Skaičiuojami variantai…",
+  "Rooms (m²)": "Patalpos (m²)",
+  "Each option's own elements; the main model is the same in every option. Worked out from the model as it is now.": "Kiekvieno varianto savi elementai; pagrindinis modelis visuose variantuose tas pats. Apskaičiuota iš modelio, koks jis dabar.",
+  "Each design option set's options: only the primary ones, the design as it stands (the default), or every option, each an IfcGroup named after its set and option holding its elements. Viewers draw every option over one another; Lapin reads the sets back": "Kiekvieno rinkinio variantai: tik pagrindiniai, projektas toks, koks yra (numatyta), arba visi, kiekvienas – IfcGroup, pavadinta pagal rinkinį ir variantą, laikanti jo elementus. Peržiūros programos visus variantus piešia vieną ant kito; Lapin rinkinius nuskaito atgal",
+  "primary options only": "tik pagrindiniai variantai",
+  "every option, each an IfcGroup": "visi variantai, kiekvienas – IfcGroup",
+  "Delete set: its primary is accepted, the other options' elements are deleted": "Ištrinti rinkinį: jo pagrindinis variantas priimamas, kitų variantų elementai ištrinami",
+  "Not a view or a schedule.": "Tai nei vaizdas, nei žiniaraštis.",
+  "A view shows one option of a set; a schedule may list them all.": "Vaizdas rodo vieną rinkinio variantą; žiniaraštis gali išvardyti visus.",
+  "Accept design option": "Priimti projekto variantą",
+  "Every design option written, each an IfcGroup of its elements: viewers draw the options over one another.": "Įrašyti visi projekto variantai, kiekvienas – savo elementų IfcGroup: peržiūros programos variantus piešia vieną ant kito.",
   // The ideation board (the open module ideation, PR #278 rebuilt).
   "Ideation board": "Idėjų lenta",
   "Ideation boards": "Idėjų lentos",
@@ -20011,6 +20027,7 @@ const LT5D_TAILS: Record<string, string> = {
 
 export const LT_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
+  [/^(\d+) design option set\(s\) from the file's groups, each element in its option again\.$/, (m) => `Projekto variantų rinkinių iš failo grupių: ${m[1]}; kiekvienas elementas vėl savo variante.`],
   [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}“ ir „${m[2]}“ yra dviejuose to paties rinkinio variantuose: jie niekada nesusitinka.`],
   [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}“ yra „${m[2]}“, kuris yra projektavimo variante: jis lieka tame variante su savo siena.`],
   [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}“ turi elementų ne pagrindiniuose variantuose: pirmiausia ištrinkite tuos variantus.`],
