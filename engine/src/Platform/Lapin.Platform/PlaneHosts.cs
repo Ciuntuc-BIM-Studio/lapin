@@ -249,6 +249,32 @@ public static class PlaneHosts
         }
     }
 
+    /// <summary>
+    /// What a command touched: its entities, and what joined or left a relation it changed (a type assigned, a storey left): only
+    /// those, so a wall added to a storey touches no other element of it. Shared with the elements locked to a face (<see cref="FaceLocks"/>).
+    /// </summary>
+    internal static HashSet<string> Touched(IEdit edit)
+    {
+        var changes = edit.EntityChanges;
+        var relations = edit.RelationChanges;
+        var touched = changes.Select(c => c.Id).ToHashSet();
+        foreach (var rc in relations)
+        {
+            if (rc.Before is { } b && rc.After is { } a)
+            {
+                touched.UnionWith(b.Related.Except(a.Related));
+                touched.UnionWith(a.Related.Except(b.Related));
+                if (b.Relating != a.Relating) { touched.Add(b.Relating); touched.Add(a.Relating); touched.UnionWith(a.Related); }
+            }
+            else if ((rc.Before ?? rc.After) is { } one)
+            {
+                touched.UnionWith(one.Related);
+                if (one.Class is not (IfcClass.RelContainedInSpatialStructure or IfcClass.RelAggregates)) touched.Add(one.Relating);
+            }
+        }
+        return touched;
+    }
+
     /// <summary>After every command: the planes hosted by what it changed, put back on their faces.</summary>
     sealed class Follow : ICommandFollowUp
     {
@@ -260,23 +286,7 @@ public static class PlaneHosts
             var m = ctx.Model;
             var index = Index(m);
             if (index.Count == 0) return result;
-            // What the command touched: entities, and what joined or left a relation it changed (a type assigned, a storey left):
-            // only those, so a wall added to a storey touches no other element of it.
-            var touched = changes.Select(c => c.Id).ToHashSet();
-            foreach (var rc in relations)
-            {
-                if (rc.Before is { } b && rc.After is { } a)
-                {
-                    touched.UnionWith(b.Related.Except(a.Related));
-                    touched.UnionWith(a.Related.Except(b.Related));
-                    if (b.Relating != a.Relating) { touched.Add(b.Relating); touched.Add(a.Relating); touched.UnionWith(a.Related); }
-                }
-                else if ((rc.Before ?? rc.After) is { } one)
-                {
-                    touched.UnionWith(one.Related);
-                    if (one.Class is not (IfcClass.RelContainedInSpatialStructure or IfcClass.RelAggregates)) touched.Add(one.Relating);
-                }
-            }
+            var touched = Touched(edit);
             var lost = new List<Entity>();
             foreach (var (hostId, planes) in index)
             {

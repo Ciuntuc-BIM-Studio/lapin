@@ -49,8 +49,10 @@ export function hostingOf(node: NodeDto, nodes: Nodes): Hosting | null {
   }
   const plane = planeUnder(node, nodes);
   if (plane) return { kind: 'sketch', plane: { id: plane.id, name: plane.name }, free: isFreePlane(plane), hosted: !!(plane.props.host as PlaneHost | undefined)?.id };
-  const lt = node.props.lockedTo as { kind?: string; tag?: string; id?: string } | undefined;
+  const lt = node.props.lockedTo as { kind?: string; tag?: string; id?: string; face?: string; label?: string } | undefined;
   if (lt?.kind === 'axis' && lt.tag) return { kind: 'element', target: `Axis ${lt.tag}` };
+  // Locked to an element's named face (decision 4150): the element and the face.
+  if (lt?.kind === 'face' && lt.id) return { kind: 'element', target: `${nodes.get(lt.id)?.name ?? lt.id} · ${lt.label ?? lt.face ?? ''}` };
   if (lt?.kind === 'plane' && lt.id) return { kind: 'element', target: nodes.get(lt.id)?.name ?? lt.id };
   return null;
 }

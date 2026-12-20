@@ -5097,6 +5097,64 @@ export const scenes = [
     },
   },
   {
+    // Align in 3D, stage A3 (decision 4150; forum topic 421, item 4): Lock to a wall's named side; Shift on the pick keeps the
+    // reference for the next column; both follow the wall when it moves; Linked to in Properties names the face.
+    id: 'align-3d-lock',
+    touches: ['architecture', 'structure', 'core'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const storey = await t.storey();
+      const typeId = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      const w = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 0, y1: 0, x2: 6, y2: 0 });
+      const c1 = await t.cmd('structure.addColumn', { storeyId: storey, x: 1.5, y: 2.5 });
+      const c2 = await t.cmd('structure.addColumn', { storeyId: storey, x: 4.5, y: 3.2 });
+      // The columns' south faces, from the engine's named faces.
+      const south = async (id) => (await t.call('doc.query', { name: 'core.faces', args: { id } })).find((f) => !f.edge && f.normal[1] < -0.9999);
+      const s1 = await south(c1.id), s2 = await south(c2.id);
+      t.expect(!!s1 && !!s2, 'the columns have south faces');
+      await t.ui({ view: '3d', keyPlan: false, selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 3, y: 1.8, z: 1 }, azimuth: -Math.PI * 0.62, pitch: -0.5, distance: 16 }, false));
+      await t.wait(1500);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const hover = async (p) => { const a = await screen(p); t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`); await page.mouse.move(a.x, a.y, { steps: 6 }); await t.wait(700); return a; };
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      await t.tool('modify.align');
+      t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'modify.align3d', 'AL in the 3D view starts Align on faces');
+      await page.click('[data-action=align-lock]');
+      await t.wait(300);
+      // The reference: the wall's south side (y = −0.15), the side the camera sees; the columns' south faces come flush with it.
+      { const a = await hover({ x: 3, y: -0.15, z: 1.5 }); await page.mouse.click(a.x, a.y); await t.wait(900); }
+      await t.until(async () => (await page.locator('[data-align3d=reference]').count()) === 1, 'the reference face stays drawn');
+      // Shift held on the first column's face: it comes onto the wall's side, and the reference stays for the next.
+      { const a = await hover({ x: 1.5, y: s1.outline[0][1], z: 1.5 }); await page.keyboard.down('Shift'); await page.mouse.click(a.x, a.y); await page.keyboard.up('Shift'); }
+      await t.until(async () => (await node(c1.id))?.props.lockedTo?.kind === 'face', 'the first column is locked to the wall\'s side');
+      t.expect((await page.locator('[data-align3d=reference]').count()) === 1, 'with Shift the reference stays for the next element');
+      { const a = await hover({ x: 4.5, y: s2.outline[0][1], z: 1.5 }); await page.mouse.click(a.x, a.y); }
+      await t.until(async () => (await node(c2.id))?.props.lockedTo?.kind === 'face', 'the second column is locked too');
+      const lk = (await node(c1.id)).props.lockedTo;
+      t.expect(lk.id === w.id && typeof lk.face === 'string', `locked to the wall's ${lk.face}`);
+      await page.keyboard.press('Escape');
+      await t.wait(400);
+      // The wall moves 1 m north: both columns go with it.
+      const [x1, y1] = (await node(c1.id)).props.at, y2 = (await node(c2.id)).props.at[1];
+      await t.cmd('element.transform', { ids: [w.id], op: 'move', by: [0, 1] });
+      await t.until(async () => Math.abs((await node(c1.id)).props.at[1] - (y1 + 1)) < 1e-6 && Math.abs((await node(c2.id)).props.at[1] - (y2 + 1)) < 1e-6, 'both columns follow the wall\'s side');
+      const xNow = (await node(c1.id)).props.at[0];
+      t.expect(Math.abs(xNow - x1) < 1e-6, `across the face only: along it, nothing moved (${x1} → ${xNow})`);
+      // Properties name the face it is linked to (the renderer the app uses).
+      await select(t, c1.id);
+      await t.wait(800);
+      await t.until(async () => (await page.locator('select[data-field=locked-to]').first().inputValue().catch(() => '')).startsWith('face:'), 'Linked to shows the wall\'s face');
+      await t.ui({ selection: null, selected: [] });
+      await page.mouse.move(5, 5);
+      await t.wait(900);
+      await t.shot('align-3d-lock', { of: '[data-testid=view3d]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The arrow keys nudge the selection (forum topic 212): a step that follows the zoom, ten times as far with Shift, along the UCS's axes when one is set.
     id: 'nudge',
     touches: ['architecture', 'core'],

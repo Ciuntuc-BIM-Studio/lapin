@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignFacesArgs, parallel3, planeOfPick, upright, type FacePick } from './align3dModel';
+import { alignFacesArgs, faceLockable, keepsReference, parallel3, planeOfPick, upright, type FacePick } from './align3dModel';
 
 /** Align in 3D (forum topic 421, item 4; decision 4041): the pick model. */
 describe('align3d pick model', () => {
@@ -39,5 +39,28 @@ describe('align3d pick model', () => {
     expect(alignFacesArgs(wallFace, 'w', { point: [0, 0, 0], normal: [1, 0, 0] })).toHaveProperty('error');
     const lock = alignFacesArgs(wallFace, 'h', { point: [5, 0, 0], normal: [1, 0, 0] }, { lock: true });
     expect('args' in lock && lock.args.lock).toBe(true);
+  });
+
+  // Stage A3 (decision 4150): the lock to a named face, and Ctrl/Shift for several.
+  it('locks to a named face by its role, to a grid axis or a reference plane, never to a mesh face', () => {
+    const side: FacePick = { ...wallFace, role: 'Face.Left' };
+    const none = () => false;
+    expect(faceLockable(side, none)).toBe(true);
+    expect(faceLockable(wallFace, none)).toBe(false);
+    expect(faceLockable({ ...wallFace, id: 'g#A' }, (id) => id.includes('#'))).toBe(true);
+    const r = alignFacesArgs(side, 'c', { point: [3, 2, 1], normal: [-1, 0, 0] }, { lock: true });
+    expect('args' in r && r.args.referenceFace).toBe('Face.Left');
+    expect('args' in r && r.args.lock).toBe(true);
+    // Without the lock, no role is sent.
+    const free = alignFacesArgs(side, 'c', { point: [3, 2, 1], normal: [-1, 0, 0] });
+    expect('args' in free && 'referenceFace' in free.args).toBe(false);
+  });
+
+  it('keeps the reference with Multiple, or with Ctrl or Shift held on the pick', () => {
+    expect(keepsReference(false)).toBe(false);
+    expect(keepsReference(true)).toBe(true);
+    expect(keepsReference(false, { ctrl: true })).toBe(true);
+    expect(keepsReference(false, { shift: true })).toBe(true);
+    expect(keepsReference(false, { shift: false, ctrl: false })).toBe(false);
   });
 });

@@ -28,6 +28,7 @@ const nodes = new Map<string, NodeDto>([
   ['d3', node('d3', 'IfcAnnotation', 'Line 1', { viewId: 'plan:s1' })],
   ['s1', node('s1', 'IfcBuildingElementProxy', 'Extrude 1', { operation: 'extrude', profile: 'd1' })],
   ['c1', node('c1', 'IfcColumn', 'Column 1', { lockedTo: { kind: 'plane', id: 'named' } })],
+  ['c2', node('c2', 'IfcColumn', 'Column 2', { lockedTo: { kind: 'face', id: 'w1', face: 'Face.Left', label: 'Left face' } })],
 ]);
 const sent = (command: string) => call.mock.calls.filter((c) => c[0] === 'doc.execute' && (c[1] as { command: string }).command === command).map((c) => (c[1] as { args: Record<string, unknown> }).args);
 
@@ -45,6 +46,8 @@ describe('where a node is hosted', () => {
     expect(hostingOf(nodes.get('s1')!, nodes)).toEqual({ kind: 'sketch', plane: { id: 'face', name: 'Wall 12, south face' }, free: false, hosted: true });
     expect(hostingOf(nodes.get('d2')!, nodes)).toMatchObject({ kind: 'sketch', free: true });
     expect(hostingOf(nodes.get('c1')!, nodes)).toEqual({ kind: 'element', target: 'Plane 2' });
+    // Locked to a wall's side by Align in 3D (decision 4150).
+    expect(hostingOf(nodes.get('c2')!, nodes)).toEqual({ kind: 'element', target: 'Wall 12 · Left face' });
     // A plan's drawing is the plan's own: no row.
     expect(hostingOf(nodes.get('d3')!, nodes)).toBeNull();
     expect(hostingOf(nodes.get('w1')!, nodes)).toBeNull();

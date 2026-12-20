@@ -92,12 +92,15 @@ public static class ElementAlign
 
     /// <summary>
     /// The plane form (forum topic 421, item 4; decision 4040): {ids, referencePlane: {point: [x, y, z], normal: [x, y, z]},
-    /// plane: {point, normal}, referenceId?, rotate?, lock?}: two faces picked in 3D. Two upright faces are the plan's lines they
+    /// plane: {point, normal}, referenceId?, referenceFace?, rotate?, lock?}: two faces picked in 3D. Two upright faces are the plan's lines they
     /// stand on (the face's foot, along it), aligned as above: the element moves in plan, turned first with <c>rotate</c> about
     /// the point picked, locked to a grid axis or a reference plane with <c>lock</c>. Any other two faces (a slab's top, a roof's
     /// slope) must be parallel within <see cref="AngleTolerance"/>: the element moves along the reference's normal by the distance
     /// between them, its height by element.transform's <c>up</c> (what has no height of its own refuses a move up or down); a
-    /// face out of the upright is never turned, so an element standing on a storey does not tip over. Returns {ids, by: [dx, dy, dz], turned?, locked?}.
+    /// face out of the upright is never turned, so an element standing on a storey does not tip over. With <c>lock</c> and a reference
+    /// that is no grid axis or reference plane, the element is locked to the reference element's named face (<c>referenceFace</c>,
+    /// its role from core.faceAt, else the face at the point picked; <see cref="FaceLocks"/>) and follows it from then on.
+    /// Returns {ids, by: [dx, dy, dz], turned?, locked?}.
     /// </summary>
     static JsonObject RunPlanes(ICommandContext ctx, JsonObject a)
     {
@@ -106,6 +109,13 @@ public static class ElementAlign
         var sinTol = Math.Sin(AngleTolerance);
         bool Upright(Vec3 n) => Math.Abs(n.Z) <= sinTol;
         var rotate = a["rotate"] is JsonValue rv && rv.TryGetValue<bool>(out var rot) && rot;
+        // Lock to a named face (stage A3, FaceLocks): when the reference is no grid axis or reference plane, its element's face.
+        var wantLock = a["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lk) && lk;
+        var refId = (string?)a["referenceId"];
+        var faceLock = wantLock && LockTarget(ctx.Model, refId) == null
+            ? FaceLocks.Target(ctx, refId, (string?)a["referenceFace"], rp, rn)
+                ?? throw new CommandException("Only a grid axis, a reference plane or a named face of an element (a wall's side, a slab's top) keeps an alignment locked: align without the lock.")
+            : null;
         if (Upright(rn) && Upright(ln))
         {
             // The plan's lines the two faces stand on: through the point picked, along the face.
@@ -115,31 +125,40 @@ public static class ElementAlign
                 ["ids"] = a["ids"]?.DeepClone(), ["reference"] = LineOf(rp, rn), ["line"] = LineOf(lp, ln), ["pivot"] = new JsonArray(lp.X, lp.Y),
             };
             foreach (var k in new[] { "referenceId", "lock", "rotate" }) if (a[k] != null) lines[k] = a[k]!.DeepClone();
+            if (faceLock != null) lines.Remove("lock");
             var o = Run(ctx, lines);
             if (o["by"] is JsonArray b) b.Add((JsonNode)0.0);
+            if (faceLock != null) Locked(o);
             return o;
         }
         var ids = Args.Ids(a).ToList();
         if (ids.Count == 0) throw new CommandException("Pick the element to align.");
-        var referenceId = (string?)a["referenceId"];
-        if (referenceId != null && ids.Contains(referenceId)) throw new CommandException("Pick a face of another element: the reference stays where it is.");
+        if (refId != null && ids.Contains(refId)) throw new CommandException("Pick a face of another element: the reference stays where it is.");
         if (Vec3.Cross(rn, ln).Length > sinTol)
             throw new CommandException(rotate
                 ? "Align turns an element only about the vertical, so it does not tip over: pick a face parallel to the reference (or two upright faces)."
                 : "The faces are not parallel: Align moves an element square to the reference, so pick a face parallel to it.");
-        if (a["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lk) && lk)
-            throw new CommandException("Only a grid axis or a reference plane keeps an alignment locked: align without the lock.");
+        if (wantLock && faceLock == null)
+            throw new CommandException("A grid axis or a reference plane is upright: lock to it with two upright faces, or align without the lock.");
         var by = rn * Vec3.Dot(rp - lp, rn);
         EndReach.CheckMove(by.Length, ids.Count == 1 && ctx.Model.Get(ids[0]) is { } one ? one.Name : $"{ids.Count} elements");
         var res = new JsonObject { ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]), ["by"] = new JsonArray(by.X, by.Y, by.Z) };
-        if (by.Length <= 1e-9) return res;
+        if (by.Length <= 1e-9) { if (faceLock != null) Locked(res); return res; }
         var move = new JsonObject { ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]), ["op"] = "move", ["by"] = new JsonArray(by.X, by.Y), ["up"] = by.Z };
         var t = ElementTransform.Run(ctx, move);
         // A move up or down the element cannot take (a drafted shape, what has no height of its own) leaves the faces apart: refused, nothing moves.
         if (Math.Abs(by.Z) > 1e-9 && t.Kept.Count > 0)
             throw new CommandException($"{(ctx.Model.Get(t.Kept[0]) is { } k ? k.Name : "It")} has no height of its own to move up or down: align it by an upright face.");
         ElementTransform.JoinWhatMeets(ctx, t);
+        if (faceLock != null) Locked(res);
         return res;
+
+        // The element on the face now: linked to it, the face's plane as it is (the reference did not move).
+        void Locked(JsonObject o)
+        {
+            FaceLocks.Lock(ctx, Args.Ids(a).ToList(), faceLock!);
+            o["locked"] = faceLock!.DeepClone();
+        }
     }
 
     static (Vec3, Vec3) Plane(JsonNode? n, string what)

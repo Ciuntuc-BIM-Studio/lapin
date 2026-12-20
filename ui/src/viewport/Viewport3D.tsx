@@ -122,6 +122,7 @@ import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
 import { preselectionColour, selectionColour, useHighlight } from '../app/highlight';
 import { pickByMods, pickRegion } from '../platform/assemblies';
+import { meshFaceOutline } from './meshFaceOutline';
 import { dragAction, modsOf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods } from '../app/navStyle';
 import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
 import { boxEdges, boxOf, partSelected, projectSegments, takes, toggleRegion3d, useRegion3d, type Project } from './select3d';
@@ -627,6 +628,29 @@ function faceHit(hit: THREE.Intersection): FaceHit {
   return { point: [hit.point.x, hit.point.y, hit.point.z], ...(n ? { normal: [n.x, n.y, n.z] } : {}) };
 }
 
+/**
+ * The flat face of a mesh a hit lies on, from the triangle and its coplanar neighbours (meshFaceOutline.ts): what a face tool
+ * lights when the engine names no face there (a mesh, an imported body). Its normal is the hit triangle's; null for a line or a
+ * hit with no triangle. Kept for the last geometry and triangle, so the pointer resting on a face does not walk the mesh again.
+ */
+let lastMeshFace: { geo: THREE.BufferGeometry; tri: number; inst?: number; at: string; face: FaceDto | null } | null = null;
+function meshFaceOfHit(hit: THREE.Intersection): FaceDto | null {
+  const mesh = hit.object as THREE.Mesh;
+  const geo = mesh.geometry as THREE.BufferGeometry | undefined;
+  const pos = geo?.getAttribute('position');
+  if (!mesh.isMesh || !geo || !pos || hit.faceIndex == null || !hit.face) return null;
+  const m = mesh.matrixWorld.clone();
+  const inst = mesh as unknown as THREE.InstancedMesh;
+  if (inst.isInstancedMesh && hit.instanceId !== undefined) { const im = new THREE.Matrix4(); inst.getMatrixAt(hit.instanceId, im); m.multiply(im); }
+  const at = m.elements.join(',');
+  if (lastMeshFace && lastMeshFace.geo === geo && lastMeshFace.tri === hit.faceIndex && lastMeshFace.inst === hit.instanceId && lastMeshFace.at === at) return lastMeshFace.face;
+  const outline = meshFaceOutline(pos.array as ArrayLike<number>, geo.index ? (geo.index.array as ArrayLike<number>) : null, hit.faceIndex, m.elements);
+  const n = faceHit(hit).normal;
+  const face = outline && n ? { normal: n, outline } : null;
+  lastMeshFace = { geo, tri: hit.faceIndex, inst: hit.instanceId, at, face };
+  return face;
+}
+
 /** A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. */
 function faceMesh(face: FaceDto): THREE.Object3D {
   const n = new THREE.Vector3(face.normal[0], face.normal[1], face.normal[2]).normalize();
@@ -879,7 +903,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (!node || !takesType(g.types, node.type)) { useSession.setState({ error: 'Pick an element this tool works on.' }); return; }
       // The point where the face was clicked (a door at the height clicked on its wall), not where the ray meets the level behind it.
       const at = face?.point?.length && face.point.length >= 2 ? { x: face.point[0], y: face.point[1] } : ground;
-      void completeTool(tool!, { points: at ? [at] : [], entity: node, face });
+      void completeTool(tool!, { points: at ? [at] : [], entity: node, face, mods });
       return;
     }
     // Tools that take points: the 3D placement host's (Place3D.tsx, snapped).
@@ -2231,10 +2255,16 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         nodeId: nodeOfHit(hit) ?? null,
         ground: g ? { x: Math.round(g.x * 20) / 20, y: Math.round(g.y * 20) / 20 } : null,
         mods,
-        face: hit ? faceHit(hit) : undefined,
+        face: hit ? withMeshOutline(faceHit(hit), hit) : undefined,
         part: partOfHit(hit),
         ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() },
       });
+    };
+    /** A face tool's click carries the mesh face's outline too, for what the engine names no face on (Align's reference, plan §4). */
+    const withMeshOutline = (f: FaceHit, hit: THREE.Intersection): FaceHit => {
+      if (!faceTypes.current) return f;
+      const mf = meshFaceOfHit(hit);
+      return mf ? { ...f, outline: mf.outline } : f;
     };
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
     const onUp = (e: PointerEvent) => {
@@ -2323,8 +2353,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         const ask = ++faceAsk;
         if (!hit || !node || !takesType(types, node.type)) { if (hoverKey) { hoverKey = ''; showFace(null); setFaceLabel(null); } return; }
         const f = faceHit(hit);
-        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then((face) => {
+        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then((named) => {
           if (ask !== faceAsk || faceTypes.current !== types) return;
+          // No face the engine names (a mesh): the flat face the triangle lies on, from its coplanar neighbours (plan §4).
+          const face = named ?? (faceQuery.current === 'core.faceAt' ? meshFaceOfHit(hit) : null);
           // A named face keys by its role; a body's flat face (no role) by its plane and outline.
           const key = face ? `${node.id}/${face.role ?? `${face.normal.map((v) => v.toFixed(4)).join(',')}:${face.outline.length}:${face.outline[0]?.map((v) => v.toFixed(4)).join(',')}`}${face.arrow ? `|${face.label ?? ''}` : ''}` : '';
           if (key !== hoverKey) { hoverKey = key; showFace(face); }
