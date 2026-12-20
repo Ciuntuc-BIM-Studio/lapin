@@ -13,7 +13,7 @@ public sealed record CondensationConditions(double ThetaI, double RhI, double Th
     public JsonObject ToJson() => new() { ["thetaI"] = ThetaI, ["rhI"] = RhI, ["thetaE"] = ThetaE, ["rhE"] = RhE, ["rsiSurface"] = RsiSurface };
 }
 
-/// <summary>One layer as the Glaser check reads it, from inside to outside: its thermal layer's index, its R (m²K/W), its μ and where μ came from (material, indicative, air, none), its sd = μ·d (m).</summary>
+/// <summary>One layer as the Glaser check reads it, from inside to outside: its thermal layer's index, its R (m²K/W), its μ and where μ came from (declared, material, indicative, air, none), its sd = μ·d (m), or the sd declared for the layer (μ then sd/d, none for a membrane of no thickness).</summary>
 public sealed record GlaserLayer(int Index, string Name, double Thickness, double R, double? Mu, string MuSource, string? MuAs, double? Sd);
 
 /// <summary>
@@ -96,7 +96,7 @@ public sealed record MonthlyResult(string Id, int? StartMonth, IReadOnlyList<Mon
 /// the layers from <see cref="Thermal.Of"/>'s resistances, each interface's p_sat (Annex E), and the vapour pressure as the tightest line
 /// from p_i to p_e under the p_sat of every interface (the lower convex hull over s′ = Σ sd); where that line bends, vapour condenses at the
 /// rate g_c = δ0 (slope out − slope in). The inner surface's f_Rsi against f_Rsi,min for mould (φsi = 0.8) follows § 5. Worked out on every
-/// ask, never stored. μ is the material's own (the larger of IFC's two when they differ), else Lapin's indicative μ by name.
+/// ask, never stored. A layer's declared sd wins; else μ is the material's own (the larger of IFC's two when they differ), else Lapin's indicative μ by name.
 /// </summary>
 public static class Condensation
 {
@@ -229,6 +229,12 @@ public static class Condensation
         {
             if (l.R == null) missing.Add($"{l.Name} (λ)");
             double? mu = null; string source = "none"; string? muAs = null;
+            // A declared sd (the product's at this thickness, a membrane of none too) wins over μ·d; μ shown as sd/d where there is a thickness.
+            if (l.DeclaredSd is { } dsd)
+            {
+                layers.Add(new GlaserLayer(l.Index, l.Name, l.Thickness, l.R ?? 0, l.Thickness > 1e-9 ? dsd / l.Thickness : null, "declared", null, dsd));
+                continue;
+            }
             if (l.Mu is { Count: > 0 } ownMu) { mu = ownMu.Max(); source = "material"; }
             else if (l.Source == "air") { mu = 1; source = "air"; muAs = "air"; }
             else if (useIndicative && (IndicativeMu(l.Material) ?? IndicativeMu(l.Name)) is { } ind) { mu = ind.Mu; source = "indicative"; muAs = ind.As; indicative = true; }
