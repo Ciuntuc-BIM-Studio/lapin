@@ -137,7 +137,7 @@ function Buckling({ data, sheeted }: { data: BucklingDto; sheeted: boolean }) {
                       </td>
                     ))}
                     <td data-no-i18n><b>{globalText(c)}</b></td>
-                    <td title={CLASS_TITLE[c.class] ?? c.message ?? undefined}>
+                    <td title={c.class === 'none' && c.compressed ? c.message ?? undefined : CLASS_TITLE[c.class] ?? c.message ?? undefined}>
                       <span style={{ color: TONE_COLOUR[tone], fontWeight: 600 }} data-tone={tone}>{CLASS_LABEL[c.class] ?? c.class}</span>
                       {c.message && <span className="muted small"> {c.message}</span>}
                     </td>
