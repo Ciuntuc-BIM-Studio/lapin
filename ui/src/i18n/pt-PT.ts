@@ -11235,6 +11235,8 @@ export const PT_PT: Record<string, string> = {
   "The whole sketch": "O esboço inteiro",
   "Horizontal axis of the sketch": "Eixo horizontal do esboço",
   "Vertical axis of the sketch": "Eixo vertical do esboço",
+  "As set in the part's definition": "Tal como definido na definição da peça",
+  "Profiles drawn in the definition are kept as they are.": "Os perfis desenhados na definição mantêm-se como estão.",
   "Through, after the first sketch": "Esboços de passagem após o primeiro",
   "Draw another sketch to loft through.": "Desenhe outro esboço para definir a secção seguinte do loft.",
   "Holes from inner outlines": "Furos definidos pelos contornos interiores",

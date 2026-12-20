@@ -17851,6 +17851,8 @@ export const RU: Record<string, string> = {
   "The whole sketch": "Весь эскиз",
   "Horizontal axis of the sketch": "Горизонтальная ось эскиза",
   "Vertical axis of the sketch": "Вертикальная ось эскиза",
+  "As set in the part's definition": "Как задано в определении детали",
+  "Profiles drawn in the definition are kept as they are.": "Профили, нарисованные в определении, сохраняются как есть.",
   "Through, after the first sketch": "Через, после первого эскиза",
   "Draw another sketch to loft through.": "Нарисуйте ещё один эскиз, через который пройдёт построение по сечениям.",
   "Holes from inner outlines": "Отверстия из внутренних контуров",

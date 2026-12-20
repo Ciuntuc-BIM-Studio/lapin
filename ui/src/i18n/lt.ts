@@ -17841,6 +17841,8 @@ export const LT: Record<string, string> = {
   "The whole sketch": "Visas eskizas",
   "Horizontal axis of the sketch": "Horizontali eskizo ašis",
   "Vertical axis of the sketch": "Vertikali eskizo ašis",
+  "As set in the part's definition": "Kaip nustatyta detalės apibrėžtyje",
+  "Profiles drawn in the definition are kept as they are.": "Apibrėžtyje nubraižyti profiliai paliekami tokie, kokie yra.",
   "Through, after the first sketch": "Per, po pirmojo eskizo",
   "Draw another sketch to loft through.": "Nubraižykite dar vieną eskizą, pro kurį eis loft.",
   "Holes from inner outlines": "Skylės iš vidinių kontūrų",
