@@ -10666,6 +10666,7 @@ export const SV: Record<string, string> = {
   "Project information…": "Projektinformation…",
   "The project's documents": "Projektets dokument",
   "No document yet: start one from a template below.": "Inget dokument ännu: starta ett från en mall nedan.",
+  "In other languages": "På andra språk", "The language the template is written in": "Språket mallen är skriven på",
   "New from template": "Nytt från mall",
   "A new document from this template, filled from the project": "Ett nytt dokument från den här mallen, ifyllt från projektet",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "Välj en mall till vänster: dokumentet fylls i från projektet, och det som inte kan fyllas i markeras.",

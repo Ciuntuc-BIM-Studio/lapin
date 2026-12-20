@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { click, finishOpen, preview, typed } from './direct';
+import { click, escapeAction, finishOpen, preview, typed } from './direct';
 
 describe('the direct sketch tools (decision 374)', () => {
   it('a line goes on point by point and closes on its first point', () => {
@@ -40,5 +40,15 @@ describe('the direct sketch tools (decision 374)', () => {
     expect(typed('circle', [{ x: 0, y: 0 }], { kind: 'length', value: 0.3 }, null).kind).toBe('closed');
     expect(preview('circle', [{ x: 0, y: 0 }], { x: 1, y: 0 }).closed).toBe(true);
     expect(preview('line', [{ x: 0, y: 0 }], { x: 1, y: 0 })).toEqual({ pts: [{ x: 0, y: 0 }, { x: 1, y: 0 }], closed: false });
+  });
+
+  it('Esc drops a rectangle, a circle or an arc begun, then lets the tool go (forum topic 583)', () => {
+    const one = [{ x: 0, y: 0 }];
+    for (const tool of ['rect', 'circle', 'arc', 'tape'] as const) expect(escapeAction(tool, one, null)).toEqual({ kind: 'reset' });
+    expect(escapeAction('rect', [], null)).toEqual({ kind: 'end' });
+    expect(escapeAction('offset', [], [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }]).kind).toBe('reset');
+    expect(escapeAction('line', one, null)).toEqual({ kind: 'reset' });
+    const two = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+    expect(escapeAction('line', two, null)).toEqual({ kind: 'finish', outcome: { kind: 'open', pts: two } });
   });
 });

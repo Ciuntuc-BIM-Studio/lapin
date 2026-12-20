@@ -10681,6 +10681,7 @@ export const HE: Record<string, string> = {
   "Project information…": "פרטי הפרויקט…",
   "The project's documents": "מסמכי הפרויקט",
   "No document yet: start one from a template below.": "עדיין אין מסמך: התחל אחד מתבנית שלהלן.",
+  "In other languages": "בשפות אחרות", "The language the template is written in": "השפה שבה התבנית כתובה",
   "New from template": "חדש מתבנית",
   "A new document from this template, filled from the project": "מסמך חדש מתבנית זו, ממולא מנתוני הפרויקט",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "בחר תבנית משמאל: המסמך ימולא מנתוני הפרויקט, ומה שאי אפשר למלא יסומן.",

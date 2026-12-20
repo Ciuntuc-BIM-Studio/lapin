@@ -10655,6 +10655,7 @@ export const UK: Record<string, string> = {
   "Project information…": "Інформація про проєкт…",
   "The project's documents": "Документи проєкту",
   "No document yet: start one from a template below.": "Документів поки немає: створіть документ із шаблону нижче.",
+  "In other languages": "Іншими мовами", "The language the template is written in": "Мова, якою написано шаблон",
   "New from template": "Новий із шаблону",
   "A new document from this template, filled from the project": "Новий документ із цього шаблону, заповнений даними проєкту",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "Виберіть шаблон ліворуч: документ заповнюється даними проєкту, а те, що заповнити не вдається, позначається.",

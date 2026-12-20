@@ -10669,6 +10669,7 @@ export const LT: Record<string, string> = {
   "Project information…": "Projekto informacija…",
   "The project's documents": "Projekto dokumentai",
   "No document yet: start one from a template below.": "Dokumentų dar nėra: pradėkite nuo vieno iš žemiau esančių šablonų.",
+  "In other languages": "Kitomis kalbomis", "The language the template is written in": "Kalba, kuria parašytas šablonas",
   "New from template": "Naujas iš šablono",
   "A new document from this template, filled from the project": "Naujas dokumentas iš šio šablono, užpildytas iš projekto",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "Pasirinkite šabloną kairėje: dokumentas užpildomas iš projekto, o ko negalima užpildyti, pažymima.",

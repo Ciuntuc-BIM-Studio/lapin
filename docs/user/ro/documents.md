@@ -24,7 +24,7 @@ Pentru că un cartuș cere mai mult decât un document, câmpurile sunt grupate 
 
 ## Un document nou
 
-**Gestionare → Documente…** (sau **+** de lângă **Documente** în browserul proiectului) deschide documentele proiectului. În stânga sunt documentele făcute deja și, sub **Nou din șablon**, șabloanele; un clic pe unul face documentul nou și îl completează pe loc.
+**Gestionare → Documente…** (sau **+** de lângă **Documente** în browserul proiectului) deschide documentele proiectului. În stânga sunt documentele făcute deja și, sub **Nou din șablon**, șabloanele; un clic pe unul face documentul nou și îl completează pe loc. Întâi vin șabloanele scrise în limba interfeței, împreună cu ale tale; cele într-o altă limbă (cele în engleză, într-o interfață în română) așteaptă sub **În alte limbi**, fiecare marcat cu limba lui.
 
 ![Documente: documentele proiectului și șabloanele, documentul pe paginile lui, intrările și ce mai e de completat](shots/documents.webp)
 

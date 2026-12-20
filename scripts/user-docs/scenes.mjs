@@ -21032,6 +21032,8 @@ export const scenes = [
       });
       await t.tool('manage.documents');
       await t.page.waitForSelector('[data-dialog=documents]', { timeout: 10_000 });
+      // Templates written in another language than the interface's wait under "In other languages" (forum topic 586): opened here.
+      await t.page.locator('[data-field=doc-templates-other]').evaluateAll((els) => els.forEach((e) => { e.open = true; }));
       await t.page.locator('[data-field="doc-template-memoriu-arhitectura"]').click();
       await t.page.waitForSelector('[data-dialog=documents] .doc-sheet:not(.doc-measure)', { timeout: 90_000 });
       await t.wait(800);

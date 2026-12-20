@@ -10666,6 +10666,7 @@ export const TH: Record<string, string> = {
   "Project information…": "ข้อมูลโครงการ…",
   "The project's documents": "เอกสารของโครงการ",
   "No document yet: start one from a template below.": "ยังไม่มีเอกสาร: เริ่มจากแม่แบบด้านล่าง.",
+  "In other languages": "ในภาษาอื่น", "The language the template is written in": "ภาษาที่ใช้เขียนแม่แบบ",
   "New from template": "ใหม่จากแม่แบบ",
   "A new document from this template, filled from the project": "เอกสารใหม่จากแม่แบบนี้ กรอกจากโครงการ",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "เลือกแม่แบบทางซ้าย: เอกสารจะถูกกรอกจากโครงการ และส่วนที่กรอกไม่ได้จะมีเครื่องหมาย.",

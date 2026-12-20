@@ -574,6 +574,17 @@ export function shapeStates(shapeIds: readonly string[], constraints: readonly C
   for (const id of shapeIds) out.set(id, bad.has(id) ? 'conflict' : free.has(id) || !status ? 'free' : 'fixed');
   return out;
 }
+/**
+ * The drafted shapes the overlay colours (report #363, decision 4145): with a constraint or dimension tool in hand all of them
+ * (each can be picked), else only those a constraint names. Before, one constraint anywhere in a view drew every drafted shape
+ * blue with dots at its corners, which read as a selection that Esc, a click or reopening the project never cleared.
+ */
+export function shapesShown(shapeIds: readonly string[], constraints: readonly ConstraintDto[], toolOn: boolean): Set<string> {
+  if (toolOn) return new Set(shapeIds);
+  const named = new Set(constraints.flatMap((c) => c.refs.map((r) => r.shape)));
+  return new Set(shapeIds.filter((id) => named.has(id)));
+}
+
 /** The points still free, for small blue dots. */
 export const freePoints = (status: SketchStatus | null): Ref[] => (status?.freeShapes ?? []).filter((f) => /^(start|end|center|major|minor|vertex:\d+)$/.test(f.part));
 

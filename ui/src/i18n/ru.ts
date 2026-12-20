@@ -10655,6 +10655,7 @@ export const RU: Record<string, string> = {
   "Project information…": "Информация о проекте…",
   "The project's documents": "Документы проекта",
   "No document yet: start one from a template below.": "Документов пока нет: создайте документ из шаблона ниже.",
+  "In other languages": "На других языках", "The language the template is written in": "Язык, на котором написан шаблон",
   "New from template": "Новый из шаблона",
   "A new document from this template, filled from the project": "Новый документ из этого шаблона, заполненный данными проекта",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "Выберите шаблон слева: документ заполняется данными проекта, а то, что заполнить не удаётся, отмечается.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupInputs, isChanged, paginate, parseResultSource, pensToSvg, pixelsAt, resultLabel, resultSource, runsText, runText, toComplete, type DocInput } from './docModel';
+import { groupInputs, isChanged, paginate, parseResultSource, pensToSvg, pixelsAt, resultLabel, resultSource, runsText, runText, templatesByLanguage, toComplete, type DocInput } from './docModel';
 import { resultChoices } from './editor/resultChoices';
 
 describe('a document\'s runs', () => {
@@ -143,5 +143,26 @@ describe('a notebook\'s results in a document (decision 3505)', () => {
     expect(r.map((c) => [c.source, c.available, c.stale])).toEqual([
       ['script:calc.py#a', true, false], ['script:calc.py#z', true, true], ['script:mine:loose.py#b', false, false],
     ]);
+  });
+});
+
+describe('templates by the interface\'s language (forum topic 586)', () => {
+  const tps = [
+    { id: 'borderou', lang: 'ro' }, { id: 'cover-page-en', lang: 'en' }, { id: 'mine', lang: 'ro', origin: 'project' as const },
+    { id: 'lib', lang: 'de', origin: 'library' as const }, { id: 'foaie', lang: 'ro', origin: 'builtin' as const },
+  ];
+  const ids = (l: { id: string }[]) => l.map((x) => x.id);
+  it('English first in English, Romanian apart; the user\'s own always first', () => {
+    const r = templatesByLanguage(tps, 'en');
+    expect(ids(r.mine)).toEqual(['cover-page-en', 'mine', 'lib']);
+    expect(ids(r.others)).toEqual(['borderou', 'foaie']);
+  });
+  it('Romanian first in Romanian', () => {
+    const r = templatesByLanguage(tps, 'ro');
+    expect(ids(r.mine)).toEqual(['borderou', 'mine', 'lib', 'foaie']);
+    expect(ids(r.others)).toEqual(['cover-page-en']);
+  });
+  it('a language with no template of its own shows the English ones first', () => {
+    expect(ids(templatesByLanguage(tps, 'sv').mine)).toEqual(['cover-page-en', 'mine', 'lib']);
   });
 });

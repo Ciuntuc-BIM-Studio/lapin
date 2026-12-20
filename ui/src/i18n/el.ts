@@ -9344,6 +9344,7 @@ export const EL: Record<string, string> = {
   'Project information…': 'Πληροφορίες έργου…',
   'The project\'s documents': 'Τα έγγραφα του έργου',
   'No document yet: start one from a template below.': 'Δεν υπάρχει ακόμη έγγραφο: ξεκινήστε ένα από ένα πρότυπο παρακάτω.',
+  'In other languages': 'Σε άλλες γλώσσες', 'The language the template is written in': 'Η γλώσσα στην οποία είναι γραμμένο το πρότυπο',
   'New from template': 'Νέο από πρότυπο',
   'A new document from this template, filled from the project': 'Ένα νέο έγγραφο από αυτό το πρότυπο, συμπληρωμένο από το έργο',
   'Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.': 'Επιλέξτε ένα πρότυπο αριστερά: το έγγραφο συμπληρώνεται από το έργο και ό,τι δεν μπορεί να συμπληρωθεί επισημαίνεται.',

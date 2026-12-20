@@ -10788,6 +10788,7 @@ export const JA: Record<string, string> = {
   "Project information…": "プロジェクト情報…",
   "The project's documents": "プロジェクトのドキュメント",
   "No document yet: start one from a template below.": "ドキュメントはまだありません。下のテンプレートから作成してください。",
+  "In other languages": "他の言語", "The language the template is written in": "テンプレートが書かれている言語",
   "New from template": "テンプレートから新規作成",
   "A new document from this template, filled from the project": "このテンプレートからの新規ドキュメント。プロジェクトから入力されます",
   "Choose a template on the left: the document is filled from the project, and what it cannot fill is marked.": "左でテンプレートを選択してください。ドキュメントはプロジェクトから入力され、入力できない箇所には印が付きます。",

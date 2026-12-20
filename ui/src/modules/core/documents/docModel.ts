@@ -46,6 +46,22 @@ export interface DocTemplate {
   indicative?: boolean;
 }
 
+/**
+ * The templates split by the interface's language (forum topic 586, decision 4142): first those written in it, with the
+ * project's and this computer's own whatever their language; the built-in ones in other languages after, apart (Romanian
+ * permit forms are of no use to an English reader, but stay to be found). With no built-in template in the interface's
+ * language, the English ones come first.
+ */
+export function templatesByLanguage<T extends Pick<DocTemplate, 'lang' | 'origin'>>(templates: readonly T[], uiLang: string): { mine: T[]; others: T[] } {
+  const base = (l: string) => (l || 'ro').toLowerCase().split(/[-_]/)[0];
+  const ui = base(uiLang || 'en');
+  const builtin = (tp: T) => !tp.origin || tp.origin === 'builtin';
+  const want = templates.some((tp) => builtin(tp) && base(tp.lang) === ui) ? ui : 'en';
+  const mine: T[] = [], others: T[] = [];
+  for (const tp of templates) (!builtin(tp) || base(tp.lang) === want ? mine : others).push(tp);
+  return { mine, others };
+}
+
 /** A parameter of the project's own (decision 340): a unique key, its label, type, group and value. */
 export interface ProjectParameter { key: string; label: string; type: 'text' | 'number' | 'date'; group: string; value?: string }
 

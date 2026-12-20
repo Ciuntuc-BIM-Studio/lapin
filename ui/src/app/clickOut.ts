@@ -5,7 +5,8 @@
  * the mouse goes elsewhere; a left click in a plan or drawing takes the typed point (the click only gives the
  * direction), a click anywhere else leaves the value pending. Text on the command line stays pending too, and a click
  * in the view feeds its own point. Esc clears a typed live value, or cancels the command line's text with its command.
- * Properties fields commit on blur and put their text back on Esc, so they are not touched here.
+ * Properties fields commit on blur and put their text back on Esc, so they are not touched here. A temporary dimension's
+ * value box takes its text on blur with the preference on (`blurTakes`, forum topic 585).
  *
  * With it, while something is typed, outside the boxes and dialogs:
  *  - a left click accepts the typed value as Enter would, and the click is used up (it places no point of its own);
@@ -53,6 +54,15 @@ export function applyClickOut(action: ClickOutAction): boolean {
     }
     default: return false;
   }
+}
+
+/**
+ * A box that loses its focus on a click outside, a temporary dimension's value (forum topic 585, decision 4141): with the
+ * preference on, what was typed is taken as Enter would take it, unless it is what the box showed or Esc dropped it; off, it
+ * is let go, as before.
+ */
+export function blurTakes(o: { enabled: boolean; text: string; shown: string; dropped: boolean }): boolean {
+  return o.enabled && !o.dropped && !!o.text.trim() && o.text.trim() !== o.shown.trim();
 }
 
 /** Listens for the presses (capture, so a view's own handler never sees one that was used up). Returns the remover. */

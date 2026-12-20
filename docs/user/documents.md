@@ -24,7 +24,7 @@ Since a title block asks more than a document, the fields are grouped — the pr
 
 ## Making a document
 
-**Manage → Documents…** (or the **+** beside **Documents** in the project browser) opens the project's documents. On the left are the documents already made and, under **New from template**, the templates; click one and the new document is made and filled at once.
+**Manage → Documents…** (or the **+** beside **Documents** in the project browser) opens the project's documents. On the left are the documents already made and, under **New from template**, the templates; click one and the new document is made and filled at once. The templates written in the interface's language come first, with your own; those in another language (the Romanian permit forms in an English interface, for example) wait under **In other languages**, each marked with its language.
 
 ![Documents: the project's documents and the templates, the document on its pages, its inputs and what is left to complete](shots/documents.webp)
 

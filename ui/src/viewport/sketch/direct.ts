@@ -159,6 +159,18 @@ export function finishOpen(tool: DirectTool, pts: readonly Vec2[]): Outcome {
   return tool === 'line' && pts.length >= 2 ? { kind: 'open', pts: [...pts] } : { kind: 'none' };
 }
 
+/**
+ * What Esc does with a direct tool in hand (forum topic 583, decision 4140): with nothing down it lets the tool go; with an
+ * Offset loop or a shape begun it drops the shape and keeps the tool (SketchUp's, so a second Esc lets go); an open line of two
+ * points or more is kept as it is. Before, Esc after a rectangle's, a circle's or an arc's first click did nothing at all.
+ */
+export function escapeAction(tool: DirectTool, pts: readonly Vec2[], loop: readonly Vec2[] | null): { kind: 'end' } | { kind: 'reset' } | { kind: 'finish'; outcome: Outcome } {
+  if (!pts.length && !loop) return { kind: 'end' };
+  if (loop) return { kind: 'reset' };
+  const o = finishOpen(tool, pts);
+  return o.kind === 'none' ? { kind: 'reset' } : { kind: 'finish', outcome: o };
+}
+
 /** How far a point stands off the chord a→b, left of it positive (an arc's bulge, SketchUp's). */
 export function bulgeOf(a: Vec2, b: Vec2, p: Vec2): number {
   const d = dist(a, b);
