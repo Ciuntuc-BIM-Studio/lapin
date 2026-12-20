@@ -903,12 +903,7 @@ sealed class FrameIfcBodies : IIfcSweptBodies
     }
 
     /// <summary>A vector of the plumb column turned with the axis (about the plan line square to the lean, by the lean): z goes to the axis.</summary>
-    public static Vec3 Tilted(ColumnTilt t, Vec3 v)
-    {
-        var k = new Vec3(t.K.X, t.K.Y, 0);
-        var (c, s) = (t.Cos, Math.Sin(t.Rad));
-        return v * c + Vec3.Cross(k, v) * s + k * (Vec3.Dot(k, v) * (1 - c));
-    }
+    public static Vec3 Tilted(ColumnTilt t, Vec3 v) => t.Turn(v);
 
     static IfcSweptBody? Clipped(IModelView m, IServices services, Entity e, BuiltColumn b)
     {

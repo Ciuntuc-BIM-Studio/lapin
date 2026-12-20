@@ -19817,6 +19817,9 @@ export const EL: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Η διεύθυνση σε κάτοψη προς την οποία γέρνει το υποστύλωμα, σε μοίρες από τον άξονα x (0 ανατολή, 90 βορράς), όποια κι αν είναι η περιστροφή του.",
   "Plumb pieces within (°, section, elevation)": "Κατακόρυφα τμήματα εντός (°, τομή, όψη)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Ένα υποστύλωμα όπου βρίσκεται κάθε κύκλος, περίγραμμα ή σημάδι· σε τομή ή όψη, κάθε απότομο τμήμα ένα υποστύλωμα που πατά στο κάτω άκρο του, γερμένο μαζί του.",
+  "Top by click": "Κορυφή με κλικ",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Τοποθετήστε το υποστύλωμα με δύο κλικ: το σημείο βάσης του και μετά πού βρίσκεται η κορυφή του σε κάτοψη. Η κλίση και η κατεύθυνσή της προκύπτουν από το ύψος του.",
+  "base point, then where its top stands": "σημείο βάσης, μετά πού βρίσκεται η κορυφή",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Επιλογές σχεδιασμού",
   "Design option": "Επιλογή σχεδιασμού",

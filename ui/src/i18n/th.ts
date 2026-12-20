@@ -19874,6 +19874,9 @@ export const TH: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "ทิศทางในแปลนที่เสาเอียงไป เป็นองศาจากแกน x (0 ตะวันออก, 90 เหนือ) ไม่ว่าจะหมุนอย่างไร.",
   "Plumb pieces within (°, section, elevation)": "ชิ้นที่ถือว่าดิ่งภายใน (°, รูปตัด, รูปด้าน)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "เสาในตำแหน่งของแต่ละวงกลม เส้นขอบ หรือเครื่องหมาย; ในรูปตัดหรือรูปด้าน แต่ละชิ้นที่ชันเป็นเสาที่ตั้งบนปลายล่างและเอียงตามชิ้นนั้น.",
+  "Top by click": "หัวเสาด้วยการคลิก",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "วางเสาด้วยการคลิกสองครั้ง: จุดฐานของเสา แล้วตำแหน่งหัวเสาในแปลน ความเอียงและทิศทางได้จากความสูงของเสา.",
+  "base point, then where its top stands": "จุดฐาน แล้วตำแหน่งหัวเสา",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "ทางเลือกการออกแบบ",
   "Design option": "ทางเลือกการออกแบบ",

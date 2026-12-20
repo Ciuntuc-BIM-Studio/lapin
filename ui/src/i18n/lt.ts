@@ -19842,6 +19842,9 @@ export const LT: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Kryptis plane, į kurią kolona pasvirusi, laipsniais nuo x ašies (0 rytai, 90 šiaurė), nepriklausomai nuo jos pasukimo.",
   "Plumb pieces within (°, section, elevation)": "Vertikalios atkarpos iki (°, pjūvis, fasadas)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Kolona ten, kur yra kiekvienas apskritimas, kontūras ar žymė; pjūvyje ar fasade kiekviena stati atkarpa – kolona, stovinti ant savo apatinio galo ir pasvirusi kartu su ja.",
+  "Top by click": "Viršus spustelėjimu",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Padėkite koloną dviem spustelėjimais: jos pagrindo tašką, tada kur plane yra jos viršus. Posvyris ir jo kryptis gaunami iš jos aukščio.",
+  "base point, then where its top stands": "pagrindo taškas, tada kur yra viršus",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Projektavimo variantai",
   "Design option": "Projektavimo variantas",

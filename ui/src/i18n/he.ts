@@ -19974,6 +19974,9 @@ export const HE: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "הכיוון בתוכנית שאליו העמוד נוטה, במעלות מציר x (0 מזרח, 90 צפון), בלי קשר לסיבובו.",
   "Plumb pieces within (°, section, elevation)": "קטעים אנכיים בטווח (°, חתך, חזית)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "עמוד במקום שבו עומד כל עיגול, קו מתאר או סימון; בחתך או בחזית, כל קטע תלול הוא עמוד העומד על קצהו התחתון ונוטה איתו.",
+  "Top by click": "ראש בלחיצה",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "הצב את העמוד בשתי לחיצות: נקודת הבסיס שלו, ואז היכן עומד ראשו בתוכנית. הנטייה וכיוונה נגזרים מגובהו.",
+  "base point, then where its top stands": "נקודת בסיס, ואז היכן עומד הראש",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "אפשרויות תכנון",
   "Design option": "אפשרות תכנון",

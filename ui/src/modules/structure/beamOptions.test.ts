@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 const store = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() };
-import { beamArgs, columnArgs, columnLeanArgs, formatSlope, parseLean, parseSlope, parseToward, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, setColumnLean, setColumnLeanToward, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnLean, useColumnPrefs } from './beamOptions';
+import { beamArgs, columnArgs, columnLeanArgs, columnTopArgs, formatSlope, parseLean, parseSlope, parseToward, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, setColumnLean, setColumnLeanToward, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnLean, useColumnPrefs, setColumnTopClick, useColumnTopClick } from './beamOptions';
+import { leanFromTop, leanGhost } from './columnAnchor';
 
 describe('The Beam tool\'s top offset (report #185)', () => {
   beforeEach(() => { store.clear(); useBeamPrefs.setState({ topOffset: 0 }); });
@@ -102,5 +103,35 @@ describe('The Column tool\'s lean (docs/plan-slanted-members.md S3)', () => {
     expect(parseToward('90°')).toBe(90);
     expect(parseToward('270')).toBe(-90);
     expect(parseToward('north')).toBeUndefined();
+  });
+});
+
+describe('The Column tool\'s tilted ghost and Top by click (docs/plan-slanted-members.md S3, done in S4)', () => {
+  const box = { x0: -0.2, x1: 0.2, y0: -0.2, y1: 0.2 };
+  it('draws a plumb column as its box alone, and a leaning one as its base and top cuts with the lean arrow', () => {
+    expect(leanGhost({ x: 1, y: 2 }, box, null, 0, 3)).toHaveLength(1);
+    const lines = leanGhost({ x: 0, y: 0 }, box, 10, 90, 3);
+    expect(lines).toHaveLength(4);
+    const run = 3 * Math.tan((10 * Math.PI) / 180);
+    // The top's cut moved 0.529 m north, each cut 0.4 / cos 10° long along the lean and 0.4 across it.
+    const top = lines[1];
+    const ys = top.map((p) => p.y), xs = top.map((p) => p.x);
+    expect((Math.max(...ys) + Math.min(...ys)) / 2).toBeCloseTo(run, 9);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(0.4 / Math.cos((10 * Math.PI) / 180), 9);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(0.4, 9);
+    expect(lines[2][1].y).toBeCloseTo(run, 9);
+  });
+  it('turns a top clicked into the lean the engine works out, and asks addColumn for the top point with the anchor kept', () => {
+    const l = leanFromTop({ x: 0, y: 0 }, { x: 0, y: 3 * Math.tan((10 * Math.PI) / 180) }, 3);
+    expect(l.lean).toBeCloseTo(10, 9);
+    expect(l.toward).toBeCloseTo(90, 9);
+    expect(columnTopArgs({ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 1.2, y: 1.2 })).toEqual({});
+    const t = columnTopArgs({ x: 1, y: 1 }, { x: 1.5, y: 1 }, { x: 1.2, y: 1.2 }) as { topX: number; topY: number };
+    expect(t.topX).toBeCloseTo(1.7, 12);
+    expect(t.topY).toBeCloseTo(1.2, 12);
+    setColumnTopClick(true);
+    expect(useColumnTopClick.getState().on).toBe(true);
+    expect(JSON.parse(localStorage.getItem('lapin.column.topByClick') ?? 'false')).toBe(true);
+    setColumnTopClick(false);
   });
 });

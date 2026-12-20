@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
+using Lapin.Structure;
 
 namespace Lapin.Rebar;
 
@@ -12,19 +13,32 @@ namespace Lapin.Rebar;
 /// the box it was laid against (<c>hostFrame</c>) and, when the host moves, turns, grows or changes thickness, each of its points is
 /// carried so that it stays as far from the face it was nearest on each axis as it was: the cover kept, the ends following the
 /// host's ends.
+/// <para>An inclined host (docs/plan-slanted-members.md S4, decision 3781) has a <see cref="Tilt"/> too: the frame turned about its
+/// across axis (local y) by that many radians, so a sloped beam's local x runs up its axis (its slope) and a leaning column's local z
+/// up its tilted axis (its lean, negative: <see cref="Angle"/> its lean's plan direction). The cover is then kept square to the
+/// faces, and a bar follows a host whose slope changes. Absent (0) the box is as before, and stored without it.</para>
 /// </summary>
-public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
+public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max, double Tilt = 0)
 {
     public Vec3 Local(Vec3 p)
     {
         var (c, s) = (Math.Cos(Angle), Math.Sin(Angle));
-        return new Vec3(p.X * c + p.Y * s, -p.X * s + p.Y * c, p.Z);
+        var (x, y) = (p.X * c + p.Y * s, -p.X * s + p.Y * c);
+        if (Tilt == 0) return new Vec3(x, y, p.Z);
+        var (ct, st) = (Math.Cos(Tilt), Math.Sin(Tilt));
+        return new Vec3(x * ct + p.Z * st, y, -x * st + p.Z * ct);
     }
 
     public Vec3 World(Vec3 l)
     {
+        var (x, z) = (l.X, l.Z);
+        if (Tilt != 0)
+        {
+            var (ct, st) = (Math.Cos(Tilt), Math.Sin(Tilt));
+            (x, z) = (l.X * ct - l.Z * st, l.X * st + l.Z * ct);
+        }
         var (c, s) = (Math.Cos(Angle), Math.Sin(Angle));
-        return new Vec3(l.X * c - l.Y * s, l.X * s + l.Y * c, l.Z);
+        return new Vec3(x * c - l.Y * s, x * s + l.Y * c, z);
     }
 
     static double Axis(double x, double a0, double b0, double a1, double b1) => x - a0 <= b0 - x ? a1 + (x - a0) : b1 - (b0 - x);
@@ -86,11 +100,28 @@ public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
     /// <summary>A direction turned as the box turned.</summary>
     public Vec3 Turn(Vec3 d, HostBox now) => now.World(Local(d));
 
-    public bool Same(HostBox o) => Math.Abs(Angle - o.Angle) < 1e-9 && (Min - o.Min).Length < 1e-7 && (Max - o.Max).Length < 1e-7;
+    public bool Same(HostBox o) => Math.Abs(Angle - o.Angle) < 1e-9 && Math.Abs(Tilt - o.Tilt) < 1e-9 && (Min - o.Min).Length < 1e-7 && (Max - o.Max).Length < 1e-7;
 
-    public JsonObject ToJson() => new() { ["angle"] = Math.Round(Angle, 9), ["min"] = FreeBars.J(Min), ["max"] = FreeBars.J(Max) };
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["angle"] = Math.Round(Angle, 9), ["min"] = FreeBars.J(Min), ["max"] = FreeBars.J(Max) };
+        if (Tilt != 0) o["tilt"] = Math.Round(Tilt, 9);
+        return o;
+    }
 
-    public static HostBox? From(JsonNode? n) => n is JsonObject o && Json.Number(o["angle"]) is { } a && FreeBars.V(o["min"]) is { } lo && FreeBars.V(o["max"]) is { } hi ? new HostBox(a, lo, hi) : null;
+    public static HostBox? From(JsonNode? n) => n is JsonObject o && Json.Number(o["angle"]) is { } a && FreeBars.V(o["min"]) is { } lo && FreeBars.V(o["max"]) is { } hi
+        ? new HostBox(a, lo, hi, Json.Number(o["tilt"]) ?? 0) : null;
+
+    /// <summary>
+    /// An inclined host's frame (S4): a sloped beam's plan direction and slope (rising from its start to its end), a leaning
+    /// column's lean direction and minus its lean; null for a level or plumb one (and any other element).
+    /// </summary>
+    static (double Angle, double Tilt)? Inclined(IModelView m, Entity host)
+    {
+        if (host.Class == IfcClass.Beam && Beams.SlopeOf(m, host) is { } slope) return (Math.Atan2(slope.U.Y, slope.U.X), Math.Atan(slope.Rise));
+        if (host.Class == IfcClass.Column && ColumnLean.Of(m, host) is { } t) return (t.Toward * Math.PI / 180, -t.Rad);
+        return null;
+    }
 
     /// <summary>The host's box now, from its body as its module builds it (a script's or a reference's stored body: <see cref="OfStored"/>); null when it has none.</summary>
     public static HostBox? Of(IModelView m, IServices services, Entity host)
@@ -108,7 +139,9 @@ public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
             if ((b - a).Length > 1e-9) angle = Math.Atan2(b.Y - a.Y, b.X - a.X);
         }
         else if (host.NumOrNull("rotation") is { } deg) angle = deg * Math.PI / 180;
-        var frame = new HostBox(angle, default, default);
+        var tilt = 0.0;
+        if (Inclined(m, host) is var (ia, it)) (angle, tilt) = (ia, Math.Round(it, 12));
+        var frame = new HostBox(angle, default, default, tilt);
         var local = pts.Select(frame.Local).ToList();
         return frame with
         {

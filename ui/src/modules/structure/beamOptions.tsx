@@ -211,6 +211,36 @@ export const columnLeanArgs = (): Record<string, unknown> => {
   return lean ? { lean, leanToward: toward } : {};
 };
 
+const TOP_CLICK_KEY = 'lapin.column.topByClick';
+
+/**
+ * The Column tool's Top by click (docs/plan-slanted-members.md S3, done in S4): on, the tool takes two clicks, the base point then
+ * the top's point in plan, and the engine works out the lean and its direction from the column's height (addColumn's topX, topY).
+ * Kept on this computer.
+ */
+export const useColumnTopClick = create<{ on: boolean }>(() => ({ on: (() => { try { return JSON.parse(localStorage.getItem(TOP_CLICK_KEY) ?? 'false') === true; } catch { return false; } })() }));
+
+export function setColumnTopClick(on: boolean): void {
+  try { localStorage.setItem(TOP_CLICK_KEY, JSON.stringify(on)); } catch { /* kept for this session only */ }
+  useColumnTopClick.setState({ on });
+}
+
+/** What addColumn is asked for a top clicked at `top` for a base clicked at `base` whose insertion point is `at` (the anchor's offset kept): the top's plan point, no lean of its own. */
+export const columnTopArgs = (base: { x: number; y: number }, top: { x: number; y: number }, at: { x: number; y: number }): Record<string, unknown> =>
+  Math.hypot(top.x - base.x, top.y - base.y) < 1e-6 ? {} : { topX: top.x + at.x - base.x, topY: top.y + at.y - base.y };
+
+/** The Top by click switch in the Column tool's bar. */
+export function ColumnTopClickOption() {
+  const { on } = useColumnTopClick();
+  return (
+    <label className={`cad-layer${on ? ' on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+      title="Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.">
+      <input type="checkbox" checked={on} onChange={(e) => setColumnTopClick(e.target.checked)} data-testid="column-top-click" />
+      <span>Top by click</span>
+    </label>
+  );
+}
+
 /** The Lean and Towards fields in the Column tool's bar. */
 export function ColumnLeanOption() {
   const { lean, toward } = useColumnLean();

@@ -23,8 +23,11 @@ summary: Run a linear static analysis of the frame under your loads, read the di
 - **Framed roofs** pass the load to each rafter by its **tributary width**, half way to its neighbours; snow is taken per horizontal projection.
 - **Rods and ties** (a solid round bar that braces, a tie or cable) work axially: they are pinned at their ends and their weight goes to their ends, so they do not sag as beams. A bar's **Axial member** in its **Analysis** properties changes it: **By its section and use**, **Yes (a rod or tie)** or **No (a beam)**.
 - **Beams of different depths** meeting a column each keep their own level; the column has one joint, and the beams are tied to it by a rigid arm.
+- **Sloped beams and leaning columns** are bars on their own axes in space: a sloped beam's centre line from end to end (half its vertical depth under its top), a leaning column's tilted axis from its foot. Where a column's top and a beam's end come within half the deeper section of each other, both move to where their axes cross, so a portal of two leaning columns and a raking beam is one frame; the columns' feet stand on their footings as plumb ones do. Their own weight is taken along their true lengths, a line load drawn in plan goes onto a sloped bar under it per metre of plan, and a point load at the point of the bar under it. The portal of the [user guide](structure.md#leaning-columns) is checked by hand (hinged so that it is statically determinate, the right column a strut whose thrust is its vertical share times tan of its lean) and against PyNite, a separate program, to 1e-11.
 - **Wind on the façades** goes to the beams, rails and floor edges along them; the strip at their foot goes straight to the ground and is listed apart from the bars' sums.
 - The **self weight** of the bars is taken along them, and the loads you drew and the derived ones go where they find something under them. A load that finds nothing is left out and reported.
+
+![A portal of two leaning columns and a sloped beam: the bending moment under a load on the beam](shots/analysis-portal-frame.webp)
 
 ## Running it
 

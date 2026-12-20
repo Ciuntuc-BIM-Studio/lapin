@@ -8,7 +8,7 @@ Decisions 3778–3784 (17.12.2026). Forum topic 544 "Slanted columns, beams":
   and slanted and horizontal concrete beams underneath. Modern attics have concrete slanted frames and timber rafters for
   increased rigidity and fire protection."
 
-The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3980–3981, 19.12.2026, §10); S3 built (decisions 4080–4081, 19.12.2026, §11); S4–S8 proposed.**
+The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3980–3981, 19.12.2026, §10); S3 built (decisions 4080–4081, 19.12.2026, §11); S4 and S5 built (decisions 4160–4163, 20.12.2026, §12); S6–S8 proposed.**
 
 ## 1. The capability
 
@@ -382,3 +382,35 @@ Models (CLAUDE.md): every engine stage on Opus; UI, guide, scenes and translatio
 - Not done in S3: the tool's second click or shift-click for the top point (the command takes `topX`/`topY`); a tilted ghost while placing;
   rebar along the axis (S4); the analysis checked on a portal frame (S5); import (S6).
 - Tests: `LeaningColumnTests` (11).
+
+## 12. S4 and S5 as built (decisions 4160–4163, 20.12.2026)
+
+- **Type stirrups on a sloped beam** (`TypeStirrups.Sloped`): each loop square to the axis in space, its width level (`n`, the plan's
+  perpendicular), its depth across the slope (`w = axis × n`); stations laid along the true length of each clear piece, the first and the
+  last in by (b/2)·tan α (the loop's corner would otherwise lean past the plumb end). The stations stay plan stations along the curve;
+  `Laid.Length` is the true length and `Laid.Along` (1 / cos α) turns plan stations into lengths for the label's string. A square or level
+  end keeps the same inset (a few centimetres; the stirrups are not run on into the part a square or level cut adds past the plumb end).
+- **A leaning column's stirrups and bars** (`TypeStirrups.Of`, `ColumnBars.Leaning`): laid by a rigid turn of the plumb column's
+  offsets about the base (`ColumnTilt.Turn`, which `FrameIfcBodies.Tilted` now uses too), not by the body's stretch-and-shear map, so loops
+  and bars keep their true sizes. Stirrups square to the axis along its true length, in from a level end by
+  (|u·E|·a/2 + |v·E|·b/2)·tan θ, none at a square end; bars parallel to the axis from the base's level to the top's, then the lap along the
+  axis (starter bars), or hooked: up to the cover under the top less what the hook rises, the hook square to the bar (a 90° L bar as before).
+  "Is a column standing on it" reads the top's point on the tilted axis. The schedule takes the true lengths; BVBS unchanged.
+- **HostBox tilt** (`FreeBarHosts.cs`): `Tilt` about local y; a sloped beam's `atan(rise)` along its plan direction, a leaning column's
+  `−lean` with `Angle` = `leanToward`. Stored (`tilt`) only when not 0. A leaning column whose `rotation` is not a multiple of 90° from its
+  `leanToward` gets a box turned to the lean, not tight round its section: the cover check reads that slightly larger box (a full 3D frame
+  for such a host is left for later).
+- **Analysis** (S5): no change in the producers (S1 and S3 gave the 3D points) or the solver. What was checked: a leaning column is not
+  `Vertical` in `AnalyticalModel`, so its top and a beam's end meet through `JoinEnds` at the crossing of their axes (the knee on the beam's
+  centre line, the column's analytical length its foot to the knee along the axis); its foot is held by its pad (`ApplySupports` reads the
+  column kind). Self weight along true lengths; a plan line load goes onto a sloped bar per metre of plan (`LoadMapping.Curve`). The portal
+  (`SlantedFrameAnalysisTests`): columns 40 × 40 leaning 10° in, 3 and 4 m, a beam 30 × 50 rising from 3 to 4 m; hinged so that it is
+  determinate it matches the hand calculation to 1e-6; fixed, as `portal-leaning` in `SavDumpTests` and `scripts/fem-check`, it matches
+  PyNite 3.3.0 to 1e-11 (displacements, reactions, end forces; run by hand on 20.12.2026, not in CI).
+- **The Column tool** (S3's leftovers): the ghost while placing shows the base cut, the top cut moved by the lean and the arrow (the height
+  the type's, else the active storey's, else 3 m); **Top by click** (a bar toggle instead of the plan's shift-click) makes the gesture two
+  points and sends `topX`/`topY`.
+- Not done: S6 (import), S7, S8; a free bar's box for a leaning column turned off its lean; the stirrups run on into a square or level end's
+  extra length.
+- Tests: `SlopedRebarTests` (7), `SlantedFrameAnalysisTests` (3), `beamOptions.test.ts` (2 new). Guide: rebar.md, analysis.md, structure.md
+  (en, ro); scenes `rebar-sloped-beam`, `analysis-portal-frame`, `structure-leaning-column`.

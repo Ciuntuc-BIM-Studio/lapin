@@ -101,11 +101,15 @@ public static class ColumnBars
         foreach (var y in Rebar3D.Spread(n, -hy, hy).Skip(1)) places.Add(new Vec2(hx, y));
         foreach (var x in Rebar3D.Spread(n, -hx, hx).Reverse<double>().Skip(1)) places.Add(new Vec2(x, hy));
         foreach (var y in Rebar3D.Spread(n, -hy, hy).Reverse<double>().Skip(1).Take(n - 2)) places.Add(new Vec2(-hx, y));
-        var hooked = spec.Top == "hooks" || (spec.Top == "auto" && !Continues(bases ?? new Bases(m), e, at, u, v, section.Width / 2, section.Depth / 2, baseZ + height));
+        // A leaning column (docs/plan-slanted-members.md S4, decision 3781): its bars along its tilted axis, turned with it about its base.
+        var tilt = ColumnLean.Of(m, e);
+        var topAt = tilt != null ? at + tilt.Shift(baseZ + height) : at;
+        var hooked = spec.Top == "hooks" || (spec.Top == "auto" && !Continues(bases ?? new Bases(m), e, topAt, u, v, section.Width / 2, section.Depth / 2, baseZ + height));
         // Its ends as built: the bottom always; the top where the bars end in it (a column standing on its drawn top takes them on).
         baseZ = built.Base;
         height = (hooked ? built.Top.Axis : drawnBase + drawn) - baseZ;
         if (height <= 1e-6) return null;
+        if (tilt != null) return Leaning(m, e, spec, tilt, places, u, v, baseZ, height, inset, hx, hy, hooked);
         if (!hooked)
         {
             var bars = places.Select(p => { var w = at + u * p.X + v * p.Y; return new[] { w.At(baseZ), w.At(baseZ + height + spec.Lap) }; }).ToList();
@@ -127,6 +131,37 @@ public static class ColumnBars
             return new[] { w.At(baseZ), w.At(baseZ + top), (w + dir * tails[i].Tail).At(baseZ + top) };
         }).ToList();
         return new Laid(e, spec, hooks, [.. tails.Select(t => top + t.Tail)], true);
+    }
+
+    /// <summary>
+    /// A leaning column's bars: each parallel to its axis, as far off it as in the plumb column (the offsets turned with the axis),
+    /// from the base's level up to the top's level and on by the lap along the axis; or, hooked, up to the cover under the top
+    /// (less what its hook rises, the hook square to the bar as the shape is bent) and bent inwards.
+    /// </summary>
+    static Laid Leaning(IModelView m, Entity e, ColumnBarsSpec spec, ColumnTilt tilt, List<Vec2> places, Vec2 u, Vec2 v, double baseZ, double height, double inset, double hx, double hy, bool hooked)
+    {
+        var axis = tilt.Axis;
+        var origin = tilt.AxisAt(baseZ);
+        Vec3 Off(Vec2 p) => tilt.Turn((u * p.X + v * p.Y).At(0));
+        // How far along the axis from the base's axis point the bar through an offset reaches a height.
+        double T(Vec3 off, double z) => (z - baseZ - off.Z) / axis.Z;
+        if (!hooked)
+        {
+            var bars = places.Select(p => { var o = Off(p); return new[] { origin + o + axis * T(o, baseZ), origin + o + axis * (T(o, baseZ + height) + spec.Lap) }; }).ToList();
+            return new Laid(e, spec, bars, [.. bars.Select(b => (b[1] - b[0]).Length)]);
+        }
+        var hook = RebarRuleSection.HookLength(m, spec.Diameter, 90);
+        var bent = places.Select(p =>
+        {
+            var alongX = Math.Abs(p.X) / hx >= Math.Abs(p.Y) / hy - 1e-9;
+            var tail = Math.Min(hook, 2 * (alongX ? hx : hy));
+            var dir = tilt.Turn((alongX ? u * -Math.Sign(p.X) : v * -Math.Sign(p.Y)).At(0));
+            var o = Off(p);
+            var t1 = T(o, baseZ + height - inset - Math.Max(0, dir.Z * tail));
+            var (a, b) = (origin + o + axis * T(o, baseZ), origin + o + axis * t1);
+            return (Bar: new[] { a, b, b + dir * tail }, Length: (b - a).Length + tail);
+        }).ToList();
+        return new Laid(e, spec, [.. bent.Select(x => x.Bar)], [.. bent.Select(x => x.Length)], true);
     }
 
     /// <summary>Whether a column stands on this one: its base at this one's top (within 5 cm) and its point inside this one's section.</summary>

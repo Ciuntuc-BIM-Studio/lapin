@@ -13659,6 +13659,9 @@ export const FR: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "La direction en plan vers laquelle le poteau s'incline, en degrés depuis l'axe x (0 est, 90 nord), quelle que soit sa rotation.",
   "Plumb pieces within (°, section, elevation)": "Tronçons d'aplomb à moins de (°, coupe, façade)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un poteau là où se trouve chaque cercle, contour ou repère ; dans une coupe ou une façade, chaque tronçon raide un poteau posé sur son extrémité basse, incliné avec lui.",
+  "Top by click": "Tête par clic",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Placer le poteau en deux clics : son point de base, puis l'emplacement de sa tête en plan. Son inclinaison et sa direction découlent de sa hauteur.",
+  "base point, then where its top stands": "point de base, puis emplacement de la tête",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Options de conception",
   "Design option": "Option de conception",

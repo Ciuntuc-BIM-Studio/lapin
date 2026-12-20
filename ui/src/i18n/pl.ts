@@ -13697,6 +13697,9 @@ export const PL: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Kierunek w rzucie, w którym słup się pochyla, w stopniach od osi x (0 wschód, 90 północ), niezależnie od jego obrotu.",
   "Plumb pieces within (°, section, elevation)": "Odcinki pionowe w granicach (°, przekrój, elewacja)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Słup tam, gdzie stoi każdy okrąg, obrys lub znak; w przekroju lub elewacji każdy stromy odcinek to słup stojący na dolnym końcu, pochylony wraz z nim.",
+  "Top by click": "Głowica kliknięciem",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Umieść słup dwoma kliknięciami: punkt podstawy, potem miejsce głowicy w rzucie. Pochylenie i jego kierunek wynikają z wysokości.",
+  "base point, then where its top stands": "punkt podstawy, potem miejsce głowicy",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Opcje projektowe",
   "Design option": "Opcja projektowa",

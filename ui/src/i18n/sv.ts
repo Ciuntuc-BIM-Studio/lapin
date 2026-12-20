@@ -19874,6 +19874,9 @@ export const SV: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Riktningen i plan som pelaren lutar mot, i grader från x-axeln (0 öster, 90 norr), oavsett dess rotation.",
   "Plumb pieces within (°, section, elevation)": "Lodräta bitar inom (°, sektion, fasad)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "En pelare där varje cirkel, kontur eller markering står; i en sektion eller fasad varje brant bit en pelare som står på sin nedre ände och lutar med den.",
+  "Top by click": "Topp med klick",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Placera pelaren med två klick: dess baspunkt, sedan var dess topp står i plan. Lutningen och dess riktning följer av höjden.",
+  "base point, then where its top stands": "baspunkt, sedan var toppen står",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Designalternativ",
   "Design option": "Designalternativ",

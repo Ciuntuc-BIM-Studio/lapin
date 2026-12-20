@@ -104,6 +104,26 @@ public class SavDumpTests
     }
 
     /// <summary>
+    /// Euch's portal (docs/plan-slanted-members.md S5, forum topic 544): columns 40 × 40 leaning 10° inwards on pads, 3 and 4 m high,
+    /// a beam 30 × 50 sloping between their tops (SlantedFrameAnalysisTests' frame), fixed at the feet: 10 kN sideways at the left
+    /// knee, 10 kN/m down along the beam, its own weight.
+    /// </summary>
+    static Fixture PortalLeaning()
+    {
+        var p = SlantedFrameAnalysisTests.Build();
+        var f = p.F;
+        Density(f, Concrete, 2500);
+        var knee = AnalysisRun.Of(f.Session.Reader).Problem.Model.Frames.Single(x => x.Source.SourceId == p.Left) is var l && l.I.At.Z > l.J.At.Z ? l.I.At : l.J.At;
+        Point(f, knee.X, 0, knee.Z, 10, "+x", "W");
+        var top = AnalysisRun.Of(f.Session.Reader).Problem.Model.Frames.Single(x => x.Source.SourceId == p.Beam) is var b ? (b.I.At, b.J.At) : default;
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(top.Item1.X, 0), ["b"] = new JsonArray(top.Item2.X, 0), ["z"] = (top.Item1.Z + top.Item2.Z) / 2 + 0.3, ["value"] = 10, ["direction"] = "down", ["caseId"] = Case(f, "Q-A"),
+        });
+        return f;
+    }
+
+    /// <summary>
     /// A space frame 5 × 4 m: three concrete columns 30 × 30 and a UPN 200 (an unsymmetric section: its centroid off its line,
     /// eccentric ends), four perimeter beams, a diagonal beam pinned at both ends, a beam pinned about its strong axis (local 3) at one end; loads
     /// along three directions in four cases. Without the UPN (<paramref name="channel"/> false), all four columns 30 × 30.
@@ -164,7 +184,7 @@ public class SavDumpTests
 
     static readonly (string Name, Func<Fixture> Build)[] Models =
     [
-        ("cantilever", Cantilever), ("simple-beam", SimpleBeam), ("portal", Portal), ("space-frame", () => SpaceFrame(true)), ("space-frame-rect", () => SpaceFrame(false)),
+        ("cantilever", Cantilever), ("simple-beam", SimpleBeam), ("portal", Portal), ("portal-leaning", PortalLeaning), ("space-frame", () => SpaceFrame(true)), ("space-frame-rect", () => SpaceFrame(false)),
         ("guide-frame", GuideFrame), ("steel-hall-upn", HallUpn), ("steel-hall", AnalysisRunTests.Hall),
     ];
 

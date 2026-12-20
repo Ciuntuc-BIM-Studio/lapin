@@ -13651,6 +13651,9 @@ export const RO: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Direcția în plan spre care se înclină stâlpul, în grade față de axa x (0 est, 90 nord), oricare i-ar fi rotirea.",
   "Plumb pieces within (°, section, elevation)": "Bucăți verticale în limita a (°, secțiune, fațadă)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un stâlp unde stă fiecare cerc, contur sau semn; într-o secțiune sau o fațadă, fiecare bucată abruptă un stâlp care stă pe capătul de jos, înclinat cu ea.",
+  "Top by click": "Vârful prin clic",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Așază stâlpul din două clicuri: punctul bazei, apoi locul vârfului în plan. Înclinarea și direcția ei rezultă din înălțimea lui.",
+  "base point, then where its top stands": "punctul bazei, apoi locul vârfului",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Variante de proiectare",
   "Design option": "Variantă de proiectare",

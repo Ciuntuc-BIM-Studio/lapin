@@ -57,7 +57,8 @@ A beam may slope: give its end a top of its own. Raking concrete beams under a r
 
 A column may lean: a portal frame's two columns leaning in towards a sloped beam over them, a raking post under a canopy.
 
-- **In the Column tool's bar** (and in **Tool Properties**): **Lean** is how far the column leans from vertical, in degrees (0 to 60; blank for a plumb column), and **Towards** the direction it leans to in plan, in degrees from the x axis (0 east, 90 north). The column leans from its **base point**, the point you click: its base stays on its footing.
+- **In the Column tool's bar** (and in **Tool Properties**): **Lean** is how far the column leans from vertical, in degrees (0 to 60; blank for a plumb column), and **Towards** the direction it leans to in plan, in degrees from the x axis (0 east, 90 north). The column leans from its **base point**, the point you click: its base stays on its footing. While you place it, the plan shows it as it will stand: its cut at the base, its cut at the top moved by its lean, and the lean arrow between them.
+- **Top by click** in the same bar: the tool takes two clicks, the base point, then where the top stands in plan; the lean and its direction are worked out from the column's height (its type's, else the storey's), and the plan shows the column leaning to the cursor before the second click.
 - **In Properties** (select the column: **Properties → Model (3D) → Dimensions**): **Lean**, **Lean towards**, **Base cut** and **Top cut**. Several columns selected change together. **Lean towards** is absolute: turning the column's section with **Rotation** does not swing its lean; rotating or mirroring the column in the model turns its lean with it.
 - **Its height stays vertical**: a 3 m column leaning 10° still runs from its level to the level above; its top stands 3 · tan 10° = 0.529 m off its base point, and its **true length** is 3 / cos 10° = 3.046 m.
 - **Its section stays square to its axis**, turned about it by its rotation, as a cast raking column is.
@@ -67,7 +68,7 @@ A column may lean: a portal frame's two columns leaning in towards a sloped beam
 - **Convert to…** on a section or an elevation (draw the lines with **Draft**, select them, **Convert to… → Columns**): each straight piece steeper than 45° becomes a column standing on its lower end, as tall as its rise, leaning towards its upper end; a piece within **Plumb pieces within** (1° by default) of vertical stands plumb, and a flatter piece is left as drawn (make it a beam).
 - **In plan** the column is cut where the plan cuts it, and its symbol shows a **lean arrow** from its base point towards its top.
 - **Quantities** take the true length; the volume is its section times that length. **IFC**: an IfcColumn whose axis runs in space (a 3D line from its base to its top) and whose body is its profile swept along the axis and clipped by its end planes; its lean travels in its `Lapin_Intent` set, so Lapin reads it back as the same leaning column.
-- Not yet: a column with a **capital or a drop panel**, with **finish layers** or with **steel ends** stands plumb (its lean is kept, and Properties says why); the analysis takes its tilted axis, and its reinforcement follows the axis in a later stage.
+- Not yet: a column with a **capital or a drop panel**, with **finish layers** or with **steel ends** stands plumb (its lean is kept, and Properties says why); the analysis takes its tilted axis (see [Analysis](analysis.md#what-is-analysed)), and its type's stirrups and bars follow the axis (see [Rebar](rebar.md#stirrups-on-the-beams-or-columns-type)).
 
 ![A portal frame: two leaning columns on pad footings and a sloped beam over them](shots/structure-portal-frame.webp)
 

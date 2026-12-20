@@ -13690,6 +13690,9 @@ export const ZH: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "柱子在平面上倾斜的方向，从 x 轴起的角度（0 东，90 北），与其旋转无关。",
   "Plumb pieces within (°, section, elevation)": "视为竖直的范围（°，剖面，立面）",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "在每个圆、轮廓或标记处放置柱子；在剖面或立面中，每段陡线成为一根立于其下端、随之倾斜的柱子。",
+  "Top by click": "点击定柱顶",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "用两次点击放置柱:先点柱底点,再点柱顶在平面中的位置。倾斜及其方向由柱高得出。",
+  "base point, then where its top stands": "柱底点,然后柱顶位置",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "设计选项",
   "Design option": "设计选项",

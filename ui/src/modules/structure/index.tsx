@@ -3,7 +3,7 @@
 import { ArrowLeftRight, CornerDownRight, Grid3x3, Layers3, Slash } from 'lucide-react';
 import { BeamIcon, ColumnIcon, CurvedBeamIcon, PadFootingIcon, PadsUnderColumnsIcon, PileCapIcon, PileIcon, PilesUnderFootingsIcon, StripFootingIcon } from '../../icons';
 import { columnSnapPoints, underColumnsArgs } from './padLevel';
-import type { Grip, LapinModule, RefLine, ToolDef } from '../../platform/module';
+import type { Gesture, Grip, LapinModule, RefLine, ToolDef } from '../../platform/module';
 import { flipAcross, pathGrips, pathRef, pt, withSplit } from '../../viewport/gripKit';
 import { arcOf } from '../../viewport/arc';
 import { num, typeOf, usageOf } from '../../engine/model';
@@ -11,7 +11,7 @@ import { BeamPlaceOption, beamGrips3d, beamPlaceArgs, beamSectionGrips, heightAr
 import { activate } from '../../platform/modules';
 import { TypeOption, typeArg, useTypePick } from './typePick';
 import { AnchorPicker } from '../../shell/AnchorPicker';
-import { COLUMN_TOOL, columnGhost, columnInsertion } from './columnAnchor';
+import { COLUMN_TOOL, columnBox, columnGhost, columnHeight, columnInsertion, leanFromTop, leanGhost } from './columnAnchor';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, useUi } from '../../app/store';
 import { ensureStorey, execute, useSession } from '../../engine/session';
@@ -25,7 +25,7 @@ import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
 import { BeamToolProperties, ColumnToolProperties } from './toolProps';
-import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, beamArgs, columnArgs, columnLeanArgs } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, ColumnTopClickOption, beamArgs, columnArgs, columnLeanArgs, columnTopArgs, useColumnTopClick } from './beamOptions';
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
@@ -41,10 +41,21 @@ const column: ToolDef = {
   // The point of the column's box at the cursor (forum topic 226): its centre, a corner or an edge's middle; F4 steps through them.
   anchor: 'box',
   properties: ColumnToolProperties,
-  gesture: { kind: 'point', ghost: columnGhost },
-  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><ColumnLeanOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
-  // The bar's Lean and Towards (docs/plan-slanted-members.md S3): the column leans from its base point.
-  complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs(), ...columnLeanArgs() }); },
+  // One click, or with the bar's Top by click two: the base point, then the top's (docs/plan-slanted-members.md S3–S4), the lean
+  // shown as it would stand while the cursor moves.
+  get gesture(): Gesture {
+    return useColumnTopClick.getState().on
+      ? { kind: 'twoPoints', hint: 'base point, then where its top stands', body: ({ a, b }) => { const o = columnInsertion(a); const l = leanFromTop(a, b, columnHeight()); return leanGhost(o, columnBox(), l.lean || null, l.toward, columnHeight()); } }
+      : { kind: 'point', ghost: columnGhost };
+  },
+  mode: () => (useColumnTopClick.getState().on ? 'top' : 'point'),
+  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><ColumnLeanOption /><ColumnTopClickOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
+  // The bar's Lean and Towards (docs/plan-slanted-members.md S3): the column leans from its base point; a top clicked gives both.
+  complete: async ({ points: [c, top] }, ctx) => {
+    const p = columnInsertion(c);
+    const lean = top ? columnTopArgs(c, top, p) : columnLeanArgs();
+    await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs(), ...lean });
+  },
 };
 const beam: ToolDef = chainTool({
   id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', properties: BeamToolProperties, more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><BeamSlopeOption /><BeamPlaceOption /><DimRefChoice /></>,

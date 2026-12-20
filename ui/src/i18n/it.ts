@@ -13658,6 +13658,9 @@ export const IT: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "La direzione in pianta verso cui si inclina il pilastro, in gradi dall'asse x (0 est, 90 nord), qualunque sia la sua rotazione.",
   "Plumb pieces within (°, section, elevation)": "Tratti a piombo entro (°, sezione, prospetto)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un pilastro dove si trova ogni cerchio, contorno o segno; in una sezione o un prospetto, ogni tratto ripido un pilastro poggiato sulla sua estremità inferiore, inclinato con esso.",
+  "Top by click": "Testa con clic",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Posiziona il pilastro con due clic: il punto di base, poi dove sta la testa in pianta. L'inclinazione e la sua direzione derivano dall'altezza.",
+  "base point, then where its top stands": "punto di base, poi dove sta la testa",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Opzioni di progetto",
   "Design option": "Opzione di progetto",

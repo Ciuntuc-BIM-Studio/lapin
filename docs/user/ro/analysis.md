@@ -21,8 +21,11 @@ summary: Rulează un calcul static liniar al cadrului sub încărcările tale, c
 - **Acoperișurile cu șarpantă** trec încărcarea fiecărui căprior după **lățimea lui aferentă**, până la jumătatea distanței față de vecini; zăpada se ia pe proiecția orizontală.
 - **Tijele și tiranții** (o bară plină rotundă care contravântuiește, un tirant sau un cablu) lucrează axial: sunt articulați la capete, iar greutatea lor merge la capete, deci nu se încovoaie ca grinzile. Câmpul **Bară cu efort axial** din proprietățile **Analiză** ale unei bare le schimbă: **Din secțiune și utilizare**, **Da (tijă sau tirant)** sau **Nu (grindă)**.
 - **Grinzile de înălțimi diferite** care se întâlnesc la un stâlp își păstrează fiecare cota; stâlpul are un singur nod, iar grinzile sunt legate de el printr-un braț rigid.
+- **Grinzile înclinate și stâlpii înclinați** sunt bare pe axele lor din spațiu: linia mediană a unei grinzi înclinate de la un capăt la altul (la jumătate din înălțimea ei verticală sub față), axa înclinată a unui stâlp de la picior. Unde vârful unui stâlp și capătul unei grinzi se apropie la mai puțin de jumătate din secțiunea mai înaltă, amândouă se mută unde li se întâlnesc axele, așa că un portal din doi stâlpi înclinați și o grindă înclinată e un singur cadru; picioarele stâlpilor stau pe fundații ca ale celor verticali. Greutatea lor proprie se ia pe lungimile reale, o încărcare liniară desenată în plan trece pe bara înclinată de sub ea pe metru de plan, iar o forță concentrată în punctul barei de sub ea. Portalul din [ghid](structure.md#stâlpi-înclinați) e verificat de mână (articulat ca să fie static determinat, stâlpul din dreapta o bielă a cărei împingere e partea ei verticală ori tangenta înclinării) și față de PyNite, un program separat, la 1e-11.
 - **Vântul pe fațade** merge la grinzi, rigle și marginile planșeelor de-a lungul lor; fâșia de la baza lor merge direct în teren și e listată separat de sumele barelor.
 - **Greutatea proprie** a barelor se ia de-a lungul lor, iar încărcările desenate de tine și cele derivate merg acolo unde găsesc ceva dedesubt. O încărcare care nu găsește nimic este lăsată deoparte și raportată.
+
+![Un portal din doi stâlpi înclinați și o grindă înclinată: momentul încovoietor sub o încărcare pe grindă](shots/analysis-portal-frame.webp)
 
 ## Rularea
 

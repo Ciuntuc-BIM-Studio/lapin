@@ -37,6 +37,7 @@ MODELS = {
     "cantilever": "rect",
     "simple-beam": "rect",
     "portal": "rect",
+    "portal-leaning": "rect",
     "space-frame": "open",
     "space-frame-rect": "rect",
     "guide-frame": "shell",

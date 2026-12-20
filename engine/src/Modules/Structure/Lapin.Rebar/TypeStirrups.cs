@@ -81,6 +81,8 @@ public static class TypeStirrups
     public sealed record Laid(Entity Element, StirrupSpec Spec, List<double> Stations, Func<double, List<Loop>> LoopsAt, Vec3 Start, Vec3 Dir, double Length, double A, double B,
         double S0 = 0, double? Piece = null)
     {
+        /// <summary>How long a unit of the stations is along the axis in space: 1, or a sloped beam's 1 / cos α (its stations are plan stations, its length the true one).</summary>
+        public double Along { get; init; } = 1;
         /// <summary>The 135° hooks' tail (m): the project's rules' (Lapin's 10Ø, 50 mm at least, by default).</summary>
         public double HookTail { get; init; } = RebarShapes.HookLength(Spec.Diameter, 135);
         /// <summary>The bend's radius on the bar's axis (m): the project's rules' (Lapin's mandrel by default).</summary>
@@ -109,10 +111,11 @@ public static class TypeStirrups
             if (c.Length < 1e-6) return null;
             var (a, b) = Inside(section.Width, section.Depth, spec);
             if (a <= 0 || b <= 0) return null;
-            var zc = Beams.Top(m, e) - section.Depth / 2;
-            // Laid per clear piece between the column faces (decision 225): each piece its own run, at stations along the whole axis.
             var span = Beams.SpanOf(m, e);
             if (span.Empty) return null;
+            if (Beams.SlopeOf(m, e) is { } slope) return Sloped(m, e, spec, c, span, slope, a, b);
+            var zc = Beams.Top(m, e) - section.Depth / 2;
+            // Laid per clear piece between the column faces (decision 225): each piece its own run, at stations along the whole axis.
             var pieces = span.Pieces;
             var stations = new List<double>();
             foreach (var (p0, p1) in pieces)
@@ -137,11 +140,19 @@ public static class TypeStirrups
             var baseZ = built.Base;
             var rot = e.Num("rotation") * Math.PI / 180;
             var (ux, uy) = (new Vec2(Math.Cos(rot), Math.Sin(rot)), new Vec2(-Math.Sin(rot), Math.Cos(rot)));
-            var stations = Runs.Positions(height, spec.Step, spec.RunZones(height));
+            // A leaning column (docs/plan-slanted-members.md S4, decision 3781): each loop square to its tilted axis, the stations along
+            // its true length; at a level end the first (or last) one stands in by as much as its lowest corner would dip below it.
+            var tilt = ColumnLean.Of(m, e);
+            var length = tilt != null ? height / tilt.Cos : height;
+            var (in0, in1) = tilt != null ? (LevelInset(tilt, ux, uy, a, b, ColumnLean.CutAt(e, false)), LevelInset(tilt, ux, uy, a, b, ColumnLean.CutAt(e, true))) : (0, 0);
+            var run = Math.Max(0, length - in0 - in1);
+            var stations = Runs.Positions(run, spec.Step, spec.RunZones(run)).Select(s => s + in0).ToList();
             // The inner stirrups wrap the middle bars of two facing sides: as thick as a bar and two stirrups, and a little.
             var bar = ColumnBars.SpecOf(m, e) is { Enabled: true } cb ? cb.Diameter : 0.016;
             var inner = bar + 2 * spec.Diameter + 0.004;
-            Vec3[] Rect(double w, double h, double z) { var (u, v) = (ux * (w / 2), uy * (h / 2)); return [(at - u - v).At(z), (at + u - v).At(z), (at + u + v).At(z), (at - u + v).At(z)]; }
+            // A point of the plumb column's loop at height z (its offset from the axis in plan) as it stands: a tilted one turned with the axis about its base.
+            Vec3 Put(Vec2 p, double z) => tilt == null ? p.At(z) : tilt.AxisAt(baseZ) + tilt.Axis * (z - baseZ) + tilt.Turn((p - at).At(0));
+            Vec3[] Rect(double w, double h, double z) { var (u, v) = (ux * (w / 2), uy * (h / 2)); return [Put(at - u - v, z), Put(at + u - v, z), Put(at + u + v, z), Put(at - u + v, z)]; }
             List<Loop> Loops(double s)
             {
                 var z = baseZ + s;
@@ -153,7 +164,7 @@ public static class TypeStirrups
                         // Its corners at the perimeter stirrup's sides' middles: a rhombus whose side is the half-diagonal.
                         var (u, v) = (ux * (a / 2), uy * (b / 2));
                         var side = Math.Sqrt(a * a + b * b) / 2;
-                        loops.Add(new Loop([(at - u).At(z), (at - v).At(z), (at + u).At(z), (at + v).At(z)], side, side, 1));
+                        loops.Add(new Loop([Put(at - u, z), Put(at - v, z), Put(at + u, z), Put(at + v, z)], side, side, 1));
                         break;
                     }
                     case "cross":
@@ -163,12 +174,52 @@ public static class TypeStirrups
                 }
                 return loops;
             }
-            return new Laid(e, spec, stations, Loops, at.At(baseZ), Vec3.UnitZ, height, a, b) { HookTail = Tail(m, spec), Radius = RebarRuleSection.BendRadius(m, spec.Diameter) };
+            return new Laid(e, spec, stations, Loops, tilt?.AxisAt(baseZ) ?? at.At(baseZ), tilt?.Axis ?? Vec3.UnitZ, length, a, b) { HookTail = Tail(m, spec), Radius = RebarRuleSection.BendRadius(m, spec.Diameter) };
         }
         return null;
     }
 
     static double Tail(IModelView m, StirrupSpec s) => RebarRuleSection.HookLength(m, s.Diameter, 135);
+
+    /// <summary>
+    /// A sloped beam's stirrups (docs/plan-slanted-members.md S4, decision 3781): each loop square to its axis in space (its width
+    /// level, its depth across the slope), at stations laid along the true length of each clear piece; at each end of a piece the
+    /// first stirrup stands in by as much as its upper (or lower) corner leans past the plumb face, (b/2)·tan α along the axis.
+    /// </summary>
+    static Laid Sloped(IModelView m, Entity e, StirrupSpec spec, PathCurve c, BeamSpan span, BeamSlope slope, double a, double b)
+    {
+        var axis = new Vec3(slope.U.X, slope.U.Y, slope.Rise).Normalized();
+        var n = new Vec3(-slope.U.Y, slope.U.X, 0);
+        var w = Vec3.Cross(axis, n).Normalized();
+        var inset = b / 2 * Math.Abs(slope.Rise);
+        var stations = new List<double>();
+        var pieces = span.Pieces;
+        foreach (var (p0, p1) in pieces)
+        {
+            var run = Math.Max(0, slope.True(p1 - p0) - 2 * inset);
+            var at = run > 0 ? inset : slope.True(p1 - p0) / 2;
+            stations.AddRange(Runs.Positions(run, spec.Step, spec.RunZones(run)).Select(s => p0 + (at + s) * slope.Cos));
+        }
+        Vec3 Centre(double s) { var p = c.PointAt(s); return p.At(slope.TopAt(p) - slope.VerticalDepth / 2); }
+        List<Loop> Loops(double s)
+        {
+            var o = Centre(s);
+            var (u, v) = (n * (a / 2), w * (b / 2));
+            return [new Loop([o - u - v, o + u - v, o + u + v, o - u + v], a, b, 0)];
+        }
+        var piece = pieces.Count > 0 ? slope.True(pieces[0].B - pieces[0].A) : (double?)null;
+        return new Laid(e, spec, stations, Loops, Centre(span.S0), axis, slope.True(span.S1 - span.S0), a, b, span.S0, piece)
+        {
+            HookTail = Tail(m, spec), Radius = RebarRuleSection.BendRadius(m, spec.Diameter), Along = 1 / slope.Cos,
+        };
+    }
+
+    /// <summary>
+    /// How far along a leaning column's axis its first stirrup at a level end stands in: its loop's corner farthest down the lean
+    /// dips (|u·E|·a/2 + |v·E|·b/2)·sin θ below its centre, so its centre stands that over cos θ in; none at a square end.
+    /// </summary>
+    static double LevelInset(ColumnTilt t, Vec2 u, Vec2 v, double a, double b, string cut) =>
+        cut == "square" ? 0 : (Math.Abs(Vec2.Dot(u, t.E)) * a / 2 + Math.Abs(Vec2.Dot(v, t.E)) * b / 2) * t.Tan;
 
     /// <summary>The stirrup's axis rectangle inside the section: the cover and half the bar off each face.</summary>
     static (double A, double B) Inside(double width, double depth, StirrupSpec s) => (width - 2 * s.Cover - s.Diameter, depth - 2 * s.Cover - s.Diameter);
@@ -248,7 +299,7 @@ public static class TypeStirrups
                 var seen = axis.Length / laid.Length;
                 var across = segments.SelectMany(s => new[] { s.A, s.B }).Select(p => Vec2.Dot(p - p0, axis.TangentAt(0).Perp)).ToList();
                 labels.Add(new LabelRequest(mk, e.Id, "stirrups", style, text, laid.Spec.Mark, color, segments, [], (p1 - p0).Normalized(), RebarLabels.PlacedOn(c.View, e.Id, "stirrups"))
-                { MarkText = StirrupText(m, st, e, laid.Spec.Mark, d), String = new LabelString(axis, laid.Stations.Select(s => (s - laid.S0) * seen).ToList(), across.Min(), across.Max()) });
+                { MarkText = StirrupText(m, st, e, laid.Spec.Mark, d), String = new LabelString(axis, laid.Stations.Select(s => (s - laid.S0) * laid.Along * seen).ToList(), across.Min(), across.Max()) });
             }
             yield return mk;
         }

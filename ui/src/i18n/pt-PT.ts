@@ -13819,6 +13819,9 @@ export const PT_PT: Record<string, string> = {
   "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "A direção em planta para a qual o pilar se inclina, em graus a partir do eixo x (0 este, 90 norte), seja qual for a sua rotação.",
   "Plumb pieces within (°, section, elevation)": "Troços a prumo dentro de (°, corte, alçado)",
   "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Um pilar onde estiver cada círculo, contorno ou marca; num corte ou num alçado, cada troço íngreme um pilar apoiado na sua extremidade inferior, inclinado com ele.",
+  "Top by click": "Topo por clique",
+  "Place the column by two clicks: its base point, then where its top stands in plan. Its lean and its direction come from its height.": "Coloque o pilar com dois cliques: o ponto da base e depois onde fica o topo em planta. A inclinação e a sua direção resultam da altura.",
+  "base point, then where its top stands": "ponto da base, depois onde fica o topo",
   // Design options (docs/plan-design-options.md O1–O3, decisions 4020–4029).
   "Design options": "Opções de projeto",
   "Design option": "Opção de projeto",
