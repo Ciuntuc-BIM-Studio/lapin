@@ -21,7 +21,7 @@ import type { Vec2 } from '../platform/module';
 import { notify, select, useUi } from '../app/store';
 import { pickTarget } from '../platform/groups';
 import { hitAt, rayAt as rayAt3 } from './scene3d';
-import { activeStorey, execute, useSession } from '../engine/session';
+import { activeStorey, execute, query, useSession } from '../engine/session';
 import { useCameraWhile, type Vec3 } from './camera';
 import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
@@ -35,10 +35,13 @@ import { axesInPlane, infer, type Inferred } from './sketch/inference';
 import { edgesInPlane, guidesInPlane, guidesOf, sceneSegments } from './sketch/edges';
 import { DirectInputSwitch } from './sketch/DirectInputSwitch';
 import { clearWorkPlane, finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from './sketch/sketch3d';
-import { autoChoice, choosesPlane, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeNameAt, setAutoPlane, whenHostIs, type Hit } from './autoPlane';
+import { autoChoice, choosesPlane, draftNear, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeNameAt, setAutoPlane, whenHostIs, type Hit } from './autoPlane';
 import './cplane';
 import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
+
+/** How far from a drafted shape a pick over a face still takes the face's plane (pixels). */
+const PICK_REACH_PX = 10;
 
 export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
   const command = useCad((s) => s.command);
@@ -207,6 +210,8 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       }
       // The command's first point with no plane named: the face under it chooses the plane (decision 3801).
       if (choosesPlane({ step, named: namedRef.current, chosen: !!useWorkPlane.getState().plane?.auto })) { void firstPoint(e); return; }
+      // A pick (a constraint's, a dimension's) with no plane named: a sketch on the face under it is picked there (in-app report #372).
+      if (step?.want === 'pick' && !namedRef.current) { void pickOverFace(e); return; }
       // Selecting for a command typed in 3D (M, CO, RO, MI with nothing selected; decision 399): the body under the click,
       // as a click selects it in 3D, added to the selection; Enter goes on. What lies on the plane only (a draft) as before.
       if (step?.want === 'select' && !sketchRef.current) {
@@ -270,6 +275,38 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
         const a = inferOver(aimRef.current(raw, null, { orthoHeld: false }), raw, null);
         void feedPoint(a.point);
         acquire(a.point);
+      } finally { choosing = false; }
+    };
+    /**
+     * A pick over a face whose reference plane holds a drafted shape near the click (a line or a rectangle Studio's direct tools left
+     * on a face): that plane becomes the auto work plane and the pick goes there, so a sketch on a face is constrained in 3D as one on
+     * the level is (in-app report #372: it said "Nothing drafted there", the pick being looked for on the level only). Else as before.
+     */
+    const pickOverFace = async (e: PointerEvent) => {
+      choosing = true;
+      try {
+        const hit = modelHit(e.clientX, e.clientY);
+        const face = hit ? await flatFaceOf(hit) : null;
+        const there = face ? await query<{ id?: string | null; name?: string }>('view.planeAt', { point: [face.point.x, face.point.y, face.point.z], normal: [face.normal.x, face.normal.y, face.normal.z], elementId: face.id }) : null;
+        if (face && there?.id && there.id !== work?.id) {
+          const nodes = useSession.getState().nodes;
+          const f = frameOfView(there.id, nodes);
+          const ray = f ? rayAt3({ camera, canvas, scene }, e.clientX, e.clientY) : null;
+          const p = f && ray ? rayOnPlane(f, ray.origin, ray.dir) : null;
+          if (p && draftNear(there.id, p, PICK_REACH_PX / scaleRef.current, nodes)) {
+            setAutoPlane({ planeId: there.id, name: there.name ?? '', outline: face.outline });
+            // The plane's drawing comes a moment after its host: the pick waits for the shape to be there (2 s at most).
+            if (await whenHostIs(there.id)) {
+              for (let i = 0; i < 40 && !useCad.getState().host?.pickDrafts?.(p)?.length; i++) await new Promise((r) => setTimeout(r, 50));
+              // The cursor the level's aim left is on another plane: the pick means this point (constraintTools' `where`).
+              useCad.setState({ cursor: p, aim: null });
+              if (useCad.getState().step) void feedPoint(p);
+            }
+            return;
+          }
+        }
+        const raw = rawAt(e);
+        if (raw && useCad.getState().step) void feedPoint(raw);
       } finally { choosing = false; }
     };
     /** Pick a face: the face's plane (found again, never made twice) made the work plane, named, until × lets it go. */

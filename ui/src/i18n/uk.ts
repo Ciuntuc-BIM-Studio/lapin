@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Вертикальна площина",
+  "→ or X red": "→ або X червона",
+  "← or Y green": "← або Y зелена",
+  "↑ or Z blue": "↑ або Z синя",
+  "↑ or Z stands the plane up": "↑ або Z ставить площину вертикально",
+  "↑ or Z lays it back down": "↑ або Z кладе її назад",
+  "↓ along the edge": "↓ уздовж ребра",
+  "Shift holds": "Shift тримає",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ або Z ставить площину вертикально лише в першій точці: уже намальовані точки лежать на цій.",
+  "On plane": "На площині",
+  "{0} applied.": "{0}: застосовано.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Там нічого не намальовано: залежності й розміри беруть лінії, дуги й кола ескізу (намальованого на плані, площині чи грані), а не ребра тіла.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Застосувати операцію",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Зберегти результат таким, яким він є зараз, без його операцій: те, що його вирізало, потім можна видалити.",

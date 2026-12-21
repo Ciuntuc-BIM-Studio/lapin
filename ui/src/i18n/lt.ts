@@ -11,6 +11,19 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Vertikali plokštuma",
+  "→ or X red": "→ arba X raudona",
+  "← or Y green": "← arba Y žalia",
+  "↑ or Z blue": "↑ arba Z mėlyna",
+  "↑ or Z stands the plane up": "↑ arba Z pastato plokštumą",
+  "↑ or Z lays it back down": "↑ arba Z vėl ją paguldo",
+  "↓ along the edge": "↓ išilgai briaunos",
+  "Shift holds": "Shift laiko",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ arba Z pastato plokštumą tik ties pirmuoju tašku: jau nubrėžti taškai yra šioje.",
+  "On plane": "Plokštumoje",
+  "{0} applied.": "{0}: pritaikyta.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Ten nieko nenubrėžta: apribojimai ir matmenys ima eskizo (nubrėžto plane, plokštumoje ar paviršiuje) linijas, lankus ir apskritimus, o ne kietojo kūno briaunas.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Taikyti operaciją",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Palikti rezultatą tokį, koks jis dabar, be jo operacijų: tai, kas jį išpjovė, galima ištrinti.",

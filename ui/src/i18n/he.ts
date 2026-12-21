@@ -17,6 +17,19 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "מישור אנכי",
+  "→ or X red": "→ או X אדום",
+  "← or Y green": "← או Y ירוק",
+  "↑ or Z blue": "↑ או Z כחול",
+  "↑ or Z stands the plane up": "↑ או Z מעמיד את המישור",
+  "↑ or Z lays it back down": "↑ או Z משכיב אותו בחזרה",
+  "↓ along the edge": "↓ לאורך הקצה",
+  "Shift holds": "Shift מחזיק",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ או Z מעמיד את המישור רק בנקודה הראשונה: הנקודות שכבר צוירו נמצאות על המישור הזה.",
+  "On plane": "על מישור",
+  "{0} applied.": "{0} הוחל.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "לא צויר שם דבר: אילוצים ומידות לוקחים קווים, קשתות ומעגלים של סקיצה (שצוירה על תוכנית, מישור או פאה), לא את הקצוות של גוף מוצק.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "החל פעולה",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "שמור את התוצאה כפי שהיא עכשיו, בלי הפעולות שלה: את מה שחתך אותה אפשר אז למחוק.",

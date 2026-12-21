@@ -7,6 +7,9 @@
  */
 
 import { execute, query } from '../engine/session';
+import type { NodeDto } from '../engine/protocol';
+import type { Vec2 } from '../platform/module';
+import { fromJson, nearestOnShape } from './cad/shapes';
 import { useCad, type Step } from './cad/session';
 import type { Vec3 } from './camera';
 import { useWorkPlane } from './sketch/sketch3d';
@@ -100,3 +103,13 @@ export function whenHostIs(viewId: string, ms = 2000): Promise<boolean> {
 
 /** A key for what the cursor is over (its element and the way the triangle faces), so the chip asks the engine only when it changes. */
 export const hitKey = (h: Hit | null): string => (h?.normal ? `${h.nodeId}|${[h.normal.x, h.normal.y, h.normal.z].map((x) => x.toFixed(2)).join(',')}` : '');
+
+/** Whether a shape drafted on a view lies within reach of a point of its plane. */
+export function draftNear(viewId: string, p: Vec2, tol: number, nodes: ReadonlyMap<string, NodeDto>): boolean {
+  for (const n of nodes.values()) {
+    if (n.props.viewId !== viewId || n.type !== 'IfcAnnotation' || !n.props.shape) continue;
+    const s = fromJson(n.props.shape as Parameters<typeof fromJson>[0]);
+    if (s && nearestOnShape(s, p).dist <= tol) return true;
+  }
+  return false;
+}

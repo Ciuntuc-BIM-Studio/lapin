@@ -1,6 +1,19 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "ระนาบแนวตั้ง",
+  "→ or X red": "→ หรือ X แดง",
+  "← or Y green": "← หรือ Y เขียว",
+  "↑ or Z blue": "↑ หรือ Z น้ำเงิน",
+  "↑ or Z stands the plane up": "↑ หรือ Z ตั้งระนาบขึ้น",
+  "↑ or Z lays it back down": "↑ หรือ Z วางกลับลง",
+  "↓ along the edge": "↓ ตามขอบ",
+  "Shift holds": "Shift ค้างไว้",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ หรือ Z ตั้งระนาบขึ้นได้เฉพาะที่จุดแรก: จุดที่วาดแล้วอยู่บนระนาบนี้.",
+  "On plane": "บนระนาบ",
+  "{0} applied.": "ใช้ {0} แล้ว.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "ไม่มีสิ่งที่วาดไว้ตรงนั้น: ข้อจำกัดและมิติใช้เส้น ส่วนโค้ง และวงกลมของภาพร่าง (ที่วาดบนแปลน ระนาบ หรือผิวหน้า) ไม่ใช่ขอบของรูปทรงตัน.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "ใช้การดำเนินการ",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "เก็บผลลัพธ์ไว้ตามที่เป็นอยู่ตอนนี้ โดยไม่มีการดำเนินการ: สิ่งที่ตัดมันสามารถลบได้ภายหลัง.",

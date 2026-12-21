@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Lodret plan",
+  "→ or X red": "→ eller X rød",
+  "← or Y green": "← eller Y grøn",
+  "↑ or Z blue": "↑ eller Z blå",
+  "↑ or Z stands the plane up": "↑ eller Z rejser planet op",
+  "↑ or Z lays it back down": "↑ eller Z lægger det ned igen",
+  "↓ along the edge": "↓ langs kanten",
+  "Shift holds": "Skift holder",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ eller Z rejser kun planet ved det første punkt: de punkter, der allerede er tegnet, ligger på dette.",
+  "On plane": "På plan",
+  "{0} applied.": "{0} anvendt.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Intet tegnet der: bindinger og mål tager linjer, buer og cirkler i en skitse (tegnet på en plan, et plan eller en flade), ikke kanterne på et legeme.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Anvend operation",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Behold resultatet, som det er nu, uden dets operationer: det, der skar det, kan derefter slettes.",

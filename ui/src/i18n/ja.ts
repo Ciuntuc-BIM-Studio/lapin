@@ -12,6 +12,19 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "垂直な平面",
+  "→ or X red": "→またはX 赤",
+  "← or Y green": "←またはY 緑",
+  "↑ or Z blue": "↑またはZ 青",
+  "↑ or Z stands the plane up": "↑またはZで平面を立てる",
+  "↑ or Z lays it back down": "↑またはZで元に寝かせる",
+  "↓ along the edge": "↓で辺に沿う",
+  "Shift holds": "Shiftで保持",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑またはZで平面を立てられるのは最初の点だけです：描いた点はこの平面上にあります。",
+  "On plane": "平面上",
+  "{0} applied.": "{0}を適用しました。",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "そこには何も描かれていません：拘束と寸法は、スケッチ（平面図、参照平面、面の上に描いたもの）の線・円弧・円に付きます。ソリッドの辺には付きません。",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "演算を適用",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "演算をなくし、結果を今のまま残します。切り取ったものは後で削除できます。",

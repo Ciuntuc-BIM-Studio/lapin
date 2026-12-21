@@ -54,6 +54,9 @@ const label = (kind: string) => [...GEOMETRIC, ...DIMENSIONS].find((x) => x.kind
 /** What the next pick may be, in the language chosen. */
 const wanted = (kind: string, picked: readonly RefKind[]) => orList(wantedWords(kind, picked)) || t('nothing');
 
+/** A pick on nothing drafted: what a constraint or a dimension takes, said (in-app report #372: a solid's edge clicked said only "Nothing drafted there."). */
+const NOTHING = 'Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.';
+
 /** Why a pick was not taken, in the command line. */
 const refuse = (kind: string, picks: readonly Pick[]) => cadLog(tp('{0} takes {1}: nothing like that is drafted there.', t(label(kind)), orList(wantedWords(kind, picks.map((p) => p.kind))) || t('nothing more')));
 
@@ -97,14 +100,17 @@ const scaleOf = () => Math.max(cadHost()?.pxPerMetre?.() ?? 100, 1e-6);
 async function apply(kind: string, picks: readonly Pick[], extra: { value?: number; formula?: string; driving?: boolean } = {}, first?: BindStep): Promise<boolean> {
   const host = cadHost();
   if (!host) return false;
+  // Said in the command line when it holds (in-app report #372: a constraint the shapes already met moved nothing, and said nothing).
+  const done = () => cadLog(tp('{0} applied.', t(label(kind))));
   if (host.addConstraint) {
     const ok = await host.addConstraint(kind, picks.map((p) => p.ref), extra);
-    if (!ok) { const e = useSession.getState().error; if (e) cadLog(e); }
+    if (!ok) { const e = useSession.getState().error; if (e) cadLog(e); } else done();
     return ok;
   }
   // With a parameter to make first, both are one undo step.
   const r = await runSteps([first, { command: 'studio.addConstraint', args: { viewId: host.viewId, kind, refs: picks.map((p) => p.ref), ...extra } }]);
   if (!r) { const e = useSession.getState().error; if (e) cadLog(e); return false; }
+  done();
   return true;
 }
 
@@ -112,7 +118,7 @@ async function apply(kind: string, picks: readonly Pick[], extra: { value?: numb
 function constrain(kind: string): Step {
   const picks: Pick[] = [];
   const next = (): Step => ({
-    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, picks.map((p) => p.kind))), want: 'pick', raw: true,
+    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, picks.map((p) => p.kind))), want: 'pick', raw: true, nothing: t(NOTHING),
     preview: (c) => {
       const s = scaleOf(), h = pickAt(kind, picks, c);
       return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s));
@@ -166,7 +172,7 @@ function dimension(): Step {
   const fine = (k: RefKind[]) => (k.length === 1 ? k[0] !== 'shape' : dimensionFor(k) != null);
   const done = (): Step => { const d = dimensionFor(kinds()); return d ? valueStep(d.kind, picks, d.alternatives, true) : dimension(); };
   const next = (): Step => ({
-    prompt: t(picks.length ? 'Dimension: pick a second point or line, or Enter for the length (Esc ends)' : 'Dimension: pick a point, a line or a circle (Esc ends)'), want: 'pick', raw: true,
+    prompt: t(picks.length ? 'Dimension: pick a second point or line, or Enter for the length (Esc ends)' : 'Dimension: pick a point, a line or a circle (Esc ends)'), want: 'pick', raw: true, nothing: t(NOTHING),
     preview: (c) => { const s = scaleOf(), h = pickAt('dimension', picks, c, fine); return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s)); },
     labels: (c) => { const h = pickAt('dimension', picks, c, fine); return h ? [{ at: c, text: t(partLabel(h.kind, h.ref.part)) }] : []; },
     pick: (_hit, at) => {
@@ -185,7 +191,7 @@ function dimensionOf(kind: string): Step {
   const picks: Pick[] = [];
   const kindsOf = () => picks.map((p) => p.kind);
   const next = (): Step => ({
-    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, kindsOf())), want: 'pick', raw: true,
+    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, kindsOf())), want: 'pick', raw: true, nothing: t(NOTHING),
     preview: (c) => { const s = scaleOf(), h = pickAt(kind, picks, c); return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s)); },
     labels: (c) => { const h = pickAt(kind, picks, c); return h ? [{ at: c, text: t(partLabel(h.kind, h.ref.part)) }] : []; },
     pick: (_hit, at) => {

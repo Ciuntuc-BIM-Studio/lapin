@@ -22574,6 +22574,74 @@ export const scenes = [
     },
   },
   {
+    // ↑ or Z off the level (in-app report #359): after a rectangle's first corner on the level, ↑ stands the plane up there, so the
+    // rectangle is drawn upright and pushed into a solid; and a horizontal constraint picked in 3D on a line Studio left on a face
+    // (in-app report #372: it said "Nothing drafted there"), its glyph drawn on the face while the tool runs.
+    id: 'studio-sketch-upright',
+    touches: ['studio', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const look = async (target, azimuth, pitch, distance) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(800);
+      };
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await look({ x: 0, y: 0, z: 0.5 }, -Math.PI / 2 + 0.3, -0.35, 10);
+
+      // The rectangle's first corner on the level; ↑ stands the plane up; the opposite corner above it.
+      await t.tool('studio.sketch.rect');
+      const a = await screen({ x: 0, y: 0, z: 0 });
+      await page.mouse.move(a.x, a.y, { steps: 4 });
+      await page.mouse.click(a.x, a.y);
+      await t.wait(300);
+      t.expect(/↑ or Z stands the plane up/.test(await page.locator('[data-sketch3d=lock-hint]').innerText()), 'on the level the chip offers ↑ to stand the plane up, not blue');
+      await t.keys('ArrowUp');
+      const plane = () => page.evaluate(async () => (await import('/src/viewport/sketch/direct.ts')).useDirect.getState().plane);
+      t.expect((await plane())?.upright === true && Math.abs((await plane()).frame.up.z - 1) < 1e-9, '↑ stands the plane up, blue its y');
+      const b = await screen({ x: 1.5, y: 0, z: 2 });
+      await page.mouse.move(b.x, b.y, { steps: 6 });
+      await t.wait(400);
+      await t.shot('studio-sketch-upright', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.click(b.x, b.y);
+      await t.wait(600);
+      await page.keyboard.type('200');
+      await t.keys('Enter');
+      await t.wait(1200);
+      const nodes = await t.nodes();
+      const solid = nodes.find((n) => n.props.operation === 'extrude');
+      t.expect(!!solid, 'the upright rectangle is pushed into a solid');
+      const planes = new Set(nodes.filter((n) => n.type === 'LapinView' && n.props.kind === 'plane').map((n) => n.id));
+      t.expect(nodes.some((n) => n.type === 'IfcAnnotation' && n.props.shape?.type === 'polyline' && planes.has(n.props.viewId)), 'the upright sketch lies on a reference plane made there');
+      await t.keys('Escape');
+
+      // A crooked line left on a box's top face, made horizontal in 3D.
+      const box = (await t.cmd('drafting.draw', { viewId: plan, shape: { type: 'polyline', pts: [[3, 0], [7, 0], [7, 3], [3, 3]], closed: true } })).ids[0];
+      const top = (await t.cmd('studio.extrude', { profileId: box, depth: 1 })).id;
+      await t.cmd('studio.onFace', { id: top, point: [5, 1.5, 1], normal: [0, 0, 1], open: true, outline: [[3.5, 0.5, 1], [6.5, 0.8, 1]] });
+      const line = (await t.nodes()).find((n) => n.type === 'IfcAnnotation' && n.props.shape?.type === 'line');
+      await t.ui({ selection: null, selected: [] });
+      await look({ x: 5, y: 1, z: 0.5 }, -Math.PI / 2 + 0.3, -0.7, 9);
+      await t.tool('studio.constrain.horizontal');
+      const c = await screen({ x: 5, y: 0.65, z: 1 });
+      await page.mouse.move(c.x - 30, c.y + 20);
+      await page.mouse.move(c.x, c.y, { steps: 6 });
+      await t.wait(500);
+      await page.mouse.click(c.x, c.y);
+      await t.wait(1200);
+      const shape = (await t.nodes()).find((n) => n.id === line.id)?.props.shape;
+      t.expect(shape && Math.abs(shape.a[1] - shape.b[1]) < 1e-6, `the line on the face is horizontal (${JSON.stringify(shape)})`);
+      t.expect(await page.locator('[data-board3d=constraints] [data-kind=horizontal]').count() === 1, 'its glyph is drawn on the face while the tool runs');
+      await t.shot('sketch-constraints-3d-face', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+    },
+  },
+  {
     // Forum topic 381 (decisions 1177–1178): an IPE section from the steel library swept with Follow Me along
     // a 3D path that turns and climbs, kept upright and its path hidden; the Follow Me bar with its choices, and the 3D polyline tool.
     id: 'studio-follow-path',

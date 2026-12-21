@@ -1,6 +1,19 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Plan vertical",
+  "→ or X red": "→ sau X roșu",
+  "← or Y green": "← sau Y verde",
+  "↑ or Z blue": "↑ sau Z albastru",
+  "↑ or Z stands the plane up": "↑ sau Z ridică planul vertical",
+  "↑ or Z lays it back down": "↑ sau Z îl culcă la loc",
+  "↓ along the edge": "↓ de-a lungul muchiei",
+  "Shift holds": "Shift ține",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ sau Z ridică planul vertical doar la primul punct: punctele desenate deja stau pe acesta.",
+  "On plane": "Pe plan",
+  "{0} applied.": "Constrângere aplicată: {0}.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Nimic desenat acolo: constrângerile și cotele iau liniile, arcele și cercurile unei schițe (desenate pe un plan de nivel, un plan sau o față), nu muchiile unui solid.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Aplică operația",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Păstrează rezultatul așa cum este acum, fără operațiile lui: ce l-a tăiat poate fi apoi șters.",

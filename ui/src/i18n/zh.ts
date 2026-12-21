@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "竖直平面",
+  "→ or X red": "→ 或 X 红",
+  "← or Y green": "← 或 Y 绿",
+  "↑ or Z blue": "↑ 或 Z 蓝",
+  "↑ or Z stands the plane up": "↑ 或 Z 竖起平面",
+  "↑ or Z lays it back down": "↑ 或 Z 放回原平面",
+  "↓ along the edge": "↓ 沿边",
+  "Shift holds": "Shift 保持",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ 或 Z 只能在第一个点竖起平面：已画的点在当前平面上。",
+  "On plane": "在平面上",
+  "{0} applied.": "已应用{0}。",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "那里没有绘制内容：约束和尺寸作用于草图（绘制在平面图、参考平面或面上）的直线、圆弧和圆，而不是实体的边。",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "应用运算",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "保留当前的结果，去掉其运算：之后可以删除用来剪切它的对象。",

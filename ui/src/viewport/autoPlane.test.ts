@@ -10,7 +10,7 @@ vi.mock('../engine/session', async (orig) => ({
   query: (name: string, args: Record<string, unknown> = {}) => call('doc.query', { name, args }),
 }));
 
-import { autoChoice, choosesPlane, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeOnFace, setAutoPlane, type FaceUnder } from './autoPlane';
+import { autoChoice, choosesPlane, draftNear, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeOnFace, setAutoPlane, type FaceUnder } from './autoPlane';
 import { clearWorkPlane, setWorkPlane, useWorkPlane } from './sketch/sketch3d';
 import type { Step } from './cad/session';
 
@@ -98,5 +98,20 @@ describe('the auto plane in the work plane store', () => {
     expect(hitKey({ nodeId: 'w', point: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: -1, z: 0 } })).toBe(hitKey({ nodeId: 'w', point: { x: 3, y: 0, z: 1 }, normal: { x: 0.001, y: -1, z: 0 } }));
     expect(hitKey({ nodeId: 'w', point: { x: 0, y: 0, z: 0 }, normal: { x: 1, y: 0, z: 0 } })).not.toBe(hitKey({ nodeId: 'w', point: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: -1, z: 0 } }));
     expect(hitKey(null)).toBe('');
+  });
+});
+
+/** In-app report #372: a line Studio's direct tools left on a face could not be constrained in 3D (picked on the level only). */
+describe('a pick over a face takes the sketch on its plane', () => {
+  it('finds a shape drafted on the face\'s plane within reach of the point, and nothing on another view or out of reach', () => {
+    const node = (id: string, viewId: string, shape: Record<string, unknown>) => [id, { id, type: 'IfcAnnotation', name: id, props: { viewId, shape } }] as const;
+    const nodes = new Map([
+      node('a', 'top', { type: 'line', a: [-1.5, -1], b: [1.5, -0.7] }),
+      node('b', 'plan:s', { type: 'line', a: [0, 0], b: [3, 0] }),
+    ]) as unknown as Parameters<typeof draftNear>[3];
+    expect(draftNear('top', { x: 0, y: -0.85 }, 0.05, nodes)).toBe(true);
+    expect(draftNear('top', { x: 0, y: -0.5 }, 0.05, nodes)).toBe(false);
+    expect(draftNear('top', { x: 1, y: 0 }, 0.05, nodes)).toBe(false);
+    expect(draftNear('plan:s', { x: 1, y: 0.01 }, 0.05, nodes)).toBe(true);
   });
 });

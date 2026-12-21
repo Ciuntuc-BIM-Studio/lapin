@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Płaszczyzna pionowa",
+  "→ or X red": "→ lub X czerwona",
+  "← or Y green": "← lub Y zielona",
+  "↑ or Z blue": "↑ lub Z niebieska",
+  "↑ or Z stands the plane up": "↑ lub Z stawia płaszczyznę pionowo",
+  "↑ or Z lays it back down": "↑ lub Z kładzie ją z powrotem",
+  "↓ along the edge": "↓ wzdłuż krawędzi",
+  "Shift holds": "Shift trzyma",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ lub Z stawia płaszczyznę tylko przy pierwszym punkcie: narysowane już punkty leżą na tej.",
+  "On plane": "Na płaszczyźnie",
+  "{0} applied.": "{0}: zastosowano.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Nic tam nie narysowano: więzy i wymiary biorą linie, łuki i okręgi szkicu (narysowanego na rzucie, płaszczyźnie lub ścianie), nie krawędzie bryły.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Zastosuj operację",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Zachowaj wynik taki, jaki jest teraz, bez jego operacji: to, co go wycięło, można potem usunąć.",

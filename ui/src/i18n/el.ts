@@ -1,6 +1,19 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Κατακόρυφο επίπεδο",
+  "→ or X red": "→ ή X κόκκινος",
+  "← or Y green": "← ή Y πράσινος",
+  "↑ or Z blue": "↑ ή Z μπλε",
+  "↑ or Z stands the plane up": "↑ ή Z σηκώνει το επίπεδο όρθιο",
+  "↑ or Z lays it back down": "↑ ή Z το ξαναπλαγιάζει",
+  "↓ along the edge": "↓ κατά μήκος της ακμής",
+  "Shift holds": "Shift κρατά",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ ή Z σηκώνει το επίπεδο μόνο στο πρώτο σημείο: τα σημεία που σχεδιάστηκαν ήδη βρίσκονται σε αυτό.",
+  "On plane": "Στο επίπεδο",
+  "{0} applied.": "{0}: εφαρμόστηκε.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Τίποτα σχεδιασμένο εκεί: οι περιορισμοί και οι διαστάσεις παίρνουν τις γραμμές, τα τόξα και τους κύκλους ενός σκαριφήματος (σχεδιασμένου σε κάτοψη, επίπεδο ή όψη), όχι τις ακμές ενός στερεού.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Εφαρμογή πράξης",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Κράτησε το αποτέλεσμα όπως είναι τώρα, χωρίς τις πράξεις του: ό,τι το έκοψε μπορεί έπειτα να διαγραφεί.",

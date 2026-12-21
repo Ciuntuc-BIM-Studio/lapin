@@ -18,6 +18,7 @@ import { boardOf } from '../../viewport/sketch/board';
 import { lookAtPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { frameOfView, rayOnPlane, toWorld } from '../../viewport/workPlane';
 import { ConstraintOverlay } from './ConstraintOverlay';
+import { useCad } from '../../viewport/cad/session';
 import { SketchBar } from './SketchBar';
 
 export function Board3D({ camera, canvas }: Overlay3DProps) {
@@ -27,9 +28,14 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   const dragging = useAxisDrag((s) => !!s.spec);
   // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
   // again on every moving frame, garbage the collector paused panning for).
-  useCameraWhile(view === '3d' && !!plane && !dragging);
   const board = plane ? boardOf(plane.planeId, nodes) : null;
-  const frame = useMemo(() => (plane ? frameOfView(plane.planeId, nodes) : null), [plane, nodes]);
+  // A constraint or dimension command on a sketch no board holds (drafted on the level, or on a face's plane by the direct tools):
+  // its glyphs and dimensions drawn on that plane while it runs, so what it applied is seen in 3D too (in-app report #372).
+  const command = useCad((s) => s.command);
+  const hostView = useCad((s) => s.host?.viewId ?? null);
+  const loose = !board && view === '3d' && !!command && (command === 'CDIM' || command.startsWith('CN')) ? hostView : null;
+  useCameraWhile(view === '3d' && (!!plane || !!loose) && !dragging);
+  const frame = useMemo(() => (plane && board ? frameOfView(plane.planeId, nodes) : loose ? frameOfView(loose, nodes) : plane ? frameOfView(plane.planeId, nodes) : null), [plane, board, loose, nodes]);
   // The sketch's own lines, drawn over the model: a body standing before its plane would hide them.
   // A sketch board's own lines (a wall's profile) in the project's sketch colour (forum topic 392).
   const lines = useMemo(() => {
@@ -43,7 +49,7 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
       });
   }, [board?.viewId, nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
-  if (view !== '3d' || !board || !frame || !cam || !rect || dragging) return null;
+  if (view !== '3d' || (!board && !loose) || !frame || !cam || !rect || dragging) return null;
   void poseKey();
   cam.updateMatrixWorld();
   const toScreen = (p: Vec2) => {
@@ -60,6 +66,11 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   const a = toScreen({ x: 0, y: 0 }), b = toScreen({ x: 1, y: 0 });
   const scale = Math.max(Math.hypot(b.x - a.x, b.y - a.y), 1e-6);
   const look = () => lookAtPlane(frame.normal, plane?.outline?.length ? middleOf(plane.outline) : frame.origin);
+  if (!board) return (
+    <svg className="grip-overlay face-sketch board-3d" data-board3d="constraints" style={{ pointerEvents: 'none' }}>
+      <ConstraintOverlay toScreen={toScreen} toWorld={toPlane} scale={scale} view={{ id: loose }} />
+    </svg>
+  );
   return (
     <>
       <svg className="grip-overlay face-sketch board-3d" data-board3d="lines" style={{ pointerEvents: 'none' }}>

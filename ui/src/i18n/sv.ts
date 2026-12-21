@@ -1,6 +1,19 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "Lodrätt plan",
+  "→ or X red": "→ eller X röd",
+  "← or Y green": "← eller Y grön",
+  "↑ or Z blue": "↑ eller Z blå",
+  "↑ or Z stands the plane up": "↑ eller Z reser planet",
+  "↑ or Z lays it back down": "↑ eller Z lägger ner det igen",
+  "↓ along the edge": "↓ längs kanten",
+  "Shift holds": "Skift håller",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ eller Z reser planet bara vid första punkten: de punkter som redan ritats ligger på detta.",
+  "On plane": "På plan",
+  "{0} applied.": "{0} tillämpat.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "Inget ritat där: villkor och mått tar linjer, bågar och cirklar i en skiss (ritad på en planritning, ett plan eller en yta), inte kanterna på en solid.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "Tillämpa operation",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Behåll resultatet som det är nu, utan dess operationer: det som skar det kan sedan tas bort.",

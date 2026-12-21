@@ -43,6 +43,10 @@ The group also has **Make driving**, **Make driven**, **EQ** and **Record constr
 | A part's sketch | kept in the part | yes | the part's parameters (`=W/2`) | kept | yes |
 | Outline, stair and wall profile boards | help while drawing, dropped at Finish | yes | no | yes | yes |
 
+**In the 3D view** a constraint or a dimension picks what is drafted on the work plane, the level by default; click a line Studio's Line, Rectangle or Circle left on a face, and that face's plane becomes the work plane, so the pick goes there. While the tool runs, the glyphs and dimensions are drawn on that plane, and the command line says each one applied (*Horizontal applied.*). A click on a solid's own edges, or on nothing drafted, says what the tool takes: constraints hold the lines, arcs and circles of a sketch, not the edges of a solid.
+
+![Horizontal on a line drawn on a box's top, picked in 3D: its glyph on the face](shots/sketch-constraints-3d-face.webp)
+
 ![The Constraints group on the Draft tab](shots/sketch-constraints-draft-ribbon.webp)
 
 ## A Draft dimension that drives

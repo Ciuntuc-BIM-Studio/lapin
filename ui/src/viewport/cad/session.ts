@@ -89,6 +89,8 @@ export interface Step {
   pick?: (hit: { id: string; shape: Shape }, at: Vec2) => Next;
   /** In a plan, an element clicked where no drafted shape is (FILLET's walls and railings): its id and the point clicked. */
   pickElement?: (id: string, at: Vec2) => Next;
+  /** What a pick on nothing says, instead of "Nothing drafted there." (a constraint's: what it takes; in-app report #372). */
+  nothing?: string;
   /** A typed length, read in the project's unit unless it carries its own (2000 in a project in millimetres is 2 m); metres. */
   value?: (v: number) => Next;
   /**
@@ -1806,7 +1808,7 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
     const under = pickUnder(s.step, s.host, p);
     const at = s.step.snap && snapped ? snapped : p;
     if (under && 'element' in under) { await advance(s.step.pickElement!(under.element, at)); return; }
-    if (!under) { log(s.step.pickElement ? 'Nothing to pick there.' : 'Nothing drafted there.'); return; }
+    if (!under) { log(s.step.nothing ?? (s.step.pickElement ? 'Nothing to pick there.' : 'Nothing drafted there.')); return; }
     await advance(s.step.pick?.(under.hit, at));
     return;
   }

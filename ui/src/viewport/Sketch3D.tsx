@@ -27,17 +27,18 @@ import { useAxisDrag } from './axisDrag';
 import { frameOf } from './faceSketch';
 import { formatLength, parseLength } from './liveInput';
 import { unit } from '../engine/unitsStore';
-import { levelFrame, rayOnPlane, toPlane, toWorld, workPlaneView, type WorkFrame } from './workPlane';
+import { frameOfView, levelFrame, rayOnPlane, toPlane, toWorld, workPlaneView, type WorkFrame } from './workPlane';
+import { t } from '../i18n';
 import { startCommand, useCad } from './cad/session';
 import { useDisplay } from '../app/display';
 import { claimValue, valueOwner } from '../app/valueOwner';
 import { valueKey } from '../app/keys';
 import { activate, findTool } from '../platform/modules';
 import { arcThrough, toJson, type Shape } from './cad/shapes';
-import { arcPts, click, escapeAction, insideDistance, planeKey, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, useDirect, type DirectPlane, type Outcome } from './sketch/direct';
+import { arcPts, click, escapeAction, insideDistance, lockHints, planeKey, remapOutcome, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, upKey, uprightFrame, useDirect, type DirectPlane, type DirectState, type Outcome } from './sketch/direct';
 import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
 import { gridAxes3d } from './scene3d';
-import { arrowLock, axesInPlane, holdLock, infer, segsOf, type Seg2 } from './sketch/inference';
+import { arrowLock, axesInPlane, holdLock, infer, segsOf, type PlaneAxis, type Seg2 } from './sketch/inference';
 import { ctrlPick, letterArrow } from './path3dModel';
 import { parseVcb } from './sketch/vcb';
 import { pushPullShape, type FacePick } from './sketch/sketch3d';
@@ -78,6 +79,11 @@ const flatless = new Set<string>();
 const outlineAt = (key: string, normal: Vec3, at: Vec3): Vec3[] | undefined =>
   faces.get(key)?.find((o) => { const f = frameOf(normal, o); return insideDistance(o.map((q) => toPlane(f, q)), toPlane(f, at)) >= -1e-6; });
 const faceKey = (id: string, n: Vec3, p: Vec3) => `${id}|${n.x.toFixed(3)},${n.y.toFixed(3)},${n.z.toFixed(3)}|${(n.x * p.x + n.y * p.y + n.z * p.z).toFixed(3)}`;
+
+/** What ↑ or Z does now (direct.ts upKey). */
+const upOf = (s: DirectState, axes: readonly PlaneAxis[]) => upKey({
+  blueInPlane: axes.some((a) => a.name === 'blue'), tool: s.tool ?? 'line', pts: s.pts.length, stood: !!s.stood, owned: !!s.owner, fixed: !!s.fixed, tapeEdge: !!s.tapeEdge,
+});
 
 export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
   const st = useDirect();
@@ -312,9 +318,25 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       if (e.key.startsWith('Arrow') || letter) {
         const plane = s0.plane;
         if (!plane) return;
-        const l = arrowLock(letter ?? e.key, s0.lock, axesInPlane(plane.frame.right, plane.frame.up), s0.inferred?.edge ?? null);
+        const axes = axesInPlane(plane.frame.right, plane.frame.up);
         e.preventDefault(); e.stopPropagation();
-        if (l !== undefined) useDirect.setState({ lock: l, shiftLock: false });
+        // ↑ or Z off a plane holding no blue stands it up at the first point; again, back (in-app report #359).
+        const up = (letter ?? e.key) === 'ArrowUp' ? upOf(s0, axes) : 'lock';
+        if (up === 'stand') {
+          const c = camera.current;
+          const view = c ? c.getWorldDirection(new THREE.Vector3()) : new THREE.Vector3(0, 1, 0);
+          const frame = uprightFrame(toWorld(plane.frame, s0.pts[0]), { x: view.x, y: view.y, z: view.z });
+          const upright: DirectPlane = { frame, storeyId: plane.storeyId ?? activeStorey()?.id ?? null, name: t('Upright plane'), upright: true };
+          // A line (and the tape) goes up blue at once, as SketchUp's ↑; a rectangle, a circle or an arc is drawn in the plane.
+          const blue = s0.tool === 'line' || s0.tool === 'tape';
+          useDirect.setState({ stood: { plane, pts: s0.pts }, plane: upright, pts: [{ x: 0, y: 0 }], lock: blue ? { axis: 'blue' } : null, shiftLock: false, inferred: null });
+        } else if (up === 'back' && s0.stood) {
+          useDirect.setState({ plane: s0.stood.plane, pts: s0.stood.pts, stood: null, lock: null, shiftLock: false, inferred: null });
+        } else if (up === 'lock') {
+          const l = arrowLock(letter ?? e.key, s0.lock, axes, s0.inferred?.edge ?? null);
+          if (l !== undefined) useDirect.setState({ lock: l, shiftLock: false });
+        } else notify('↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.');
+        if (lastAt) aimAt({ ...lastAt, shiftKey: false });
         return;
       }
       if (e.key === 'Shift' && !s0.lock && s0.inferred) { const l = holdLock(s0.inferred); if (l) useDirect.setState({ lock: l, shiftLock: true }); return; }
@@ -376,7 +398,7 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
     else label = formatLength(Math.hypot(cursor.x - last.x, cursor.y - last.y));
   }
   const kind = st.inferred?.kind;
-  const what = kind === 'On face' ? (plane?.pick ? 'On face' : 'On level') : kind;
+  const what = kind === 'On face' ? (plane?.pick ? 'On face' : plane?.upright || plane?.viewId ? 'On plane' : 'On level') : kind;
   const color = st.inferred?.color ?? '';
   const markClass = kind === 'Endpoint' ? 'sketch-end' : kind === 'Midpoint' ? 'sketch-mid' : kind === 'On edge' || kind === 'Intersection' ? 'sketch-edge' : 'face-sketch-cursor';
 
@@ -408,7 +430,8 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
         <span className="mode-hint">{HINT[st.tool]}</span>
         {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner && !st.fixed
           ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
-          : <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · ↓ along the edge · Shift holds'}</span>}
+          : st.lock ? <span className="mode-hint">Locked: the same key again or Shift lets go</span>
+            : <span className="mode-hint" data-sketch3d="lock-hint">{lockHints({ axes: f ? axesInPlane(f.right, f.up).map((a) => a.name) : [], up: f ? upOf(st, axesInPlane(f.right, f.up)) : 'none' }).map((h, i) => <span key={h}>{i ? ' · ' : ''}<span>{h}</span></span>)}</span>}
         {st.tool === 'line' && !st.pts.length && <span className="mode-hint" data-sketch3d="ctrl-hint">Ctrl+click: an edge whole, or a face's boundary</span>}
         <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={endDirect}><X size={12} /></button>
       </div>
@@ -442,6 +465,14 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
 
 /** A shape done on the plane: a closed one pushed or pulled at once (kept a sketch by Esc), an open line kept a sketch. */
 async function store(p: DirectPlane, o: Exclude<Outcome, { kind: 'none' } | { kind: 'more' }>): Promise<void> {
+  // Drawn on a plane ↑ stood up (in-app report #359): drafted on a reference plane made there, its (x, y) carried over.
+  if (p.upright && !p.pick && !p.viewId && o.kind !== 'guideLine' && o.kind !== 'guidePoint') {
+    const was = p.frame;
+    const on = await planeMadeAt(p);
+    if (!on) return;
+    p = on;
+    o = remapOutcome(o, (q) => toPlane(on.frame, toWorld(was, q)));
+  }
   const f = p.frame;
   const w = (q: Vec2) => toWorld(f, q);
   if (o.kind === 'guideLine' || o.kind === 'guidePoint') {
@@ -470,6 +501,21 @@ async function store(p: DirectPlane, o: Exclude<Outcome, { kind: 'none' } | { ki
   }
   const id = await drawOnLevel(p, o.circle ? { type: 'circle', c: o.circle.c, r: o.circle.r } : { type: 'polyline', pts: o.outline, closed: true });
   if (id) pushPullShape({ outline, normal: f.normal, storeyId: p.storeyId, stored: { sketchId: id } });
+}
+
+/** The reference plane lying where an upright plane stands (found again when one is there, else made), as the plane drawn on. */
+async function planeMadeAt(p: DirectPlane): Promise<DirectPlane | null> {
+  const { origin: o, normal: n } = p.frame;
+  const r = await execute('view.create', { kind: 'plane', reuse: true, point: [o.x, o.y, o.z], normal: [n.x, n.y, n.z] }) as { id?: string; name?: string } | null;
+  if (!r?.id) return null;
+  const id = r.id;
+  const has = () => frameOfView(id, useSession.getState().nodes);
+  if (!has()) await new Promise<void>((done) => {
+    const stop = useSession.subscribe(() => { if (has()) { clearTimeout(timer); stop(); done(); } });
+    const timer = setTimeout(() => { stop(); done(); }, 2000);
+  });
+  const frame = has();
+  return frame ? { frame, viewId: id, name: r.name ?? p.name, storeyId: p.storeyId } : null;
 }
 
 /** An edge kept as a line, or a face's boundary as a closed polyline, on the plane (a sketch on the face, or on the level). */

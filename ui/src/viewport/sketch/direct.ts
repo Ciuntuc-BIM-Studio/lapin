@@ -21,6 +21,11 @@ export interface DirectPlane {
   frame: WorkFrame; pick?: FacePick; outline?: Vec3[]; storeyId?: string | null; name: string; /** The face's key in the overlay's cache. */ key?: string;
   /** A reference plane named as the work plane (Direct input, decision 3800): what is drawn is drafted on this view, not on a face or the level. */
   viewId?: string;
+  /**
+   * Stood up by ↑ or Z off a plane that holds no blue (in-app report #359): a vertical plane through the first point, on no face
+   * and no view; what is drawn on it is drafted on a reference plane made there (found again, never made twice) when it is stored.
+   */
+  upright?: boolean;
 }
 
 /**
@@ -54,9 +59,11 @@ export interface DirectState {
    * (↓ or Shift), or the storey's level (↑); null: a level face under the cursor, else the level.
    */
   planeLock: 'face' | 'level' | null;
+  /** The plane and the first point before ↑ or Z stood the plane up (in-app report #359): the same key again goes back to them. */
+  stood: { plane: DirectPlane; pts: Vec2[] } | null;
 }
 
-const idle = { plane: null, locked: false, pts: [], inferred: null, text: '', lock: null, shiftLock: false, loop: null, tapeEdge: null, planeLock: null };
+const idle = { plane: null, locked: false, pts: [], inferred: null, text: '', lock: null, shiftLock: false, loop: null, tapeEdge: null, planeLock: null, stood: null };
 export const useDirect = create<DirectState>(() => ({ tool: null, ...idle }));
 
 export const startDirect = (tool: DirectTool, owner: DirectOwner | null = null, fixed: DirectPlane | null = null) =>
@@ -92,6 +99,62 @@ export type Outcome =
 
 const dist = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 const EPS = 1e-6;
+
+/**
+ * What ↑ (or Z) does once a point is down (in-app report #359; SketchUp's ↑ draws along blue): `lock` blue where the plane holds
+ * it (a wall's face, an upright plane); `stand` the plane up where it does not (the level, a slab's top, a sloping roof) while only
+ * the first point is down, so a line, a rectangle, a circle or an arc is drawn upright; `back` to the plane before when it was
+ * stood up and only that point is down; `none` where neither can be (a shape begun on the level with more points: they would
+ * leave its plane, a module's or a named plane's own drawing). Before, ↑ did nothing at all off a plane holding blue, while the
+ * prompt offered it.
+ */
+export function upKey(o: { blueInPlane: boolean; tool: DirectTool; pts: number; stood: boolean; owned: boolean; fixed: boolean; tapeEdge: boolean }): 'lock' | 'stand' | 'back' | 'none' {
+  if (o.stood && o.pts === 1) return 'back';
+  if (o.blueInPlane) return 'lock';
+  if (o.pts !== 1 || o.owned || o.fixed || o.tool === 'offset' || (o.tool === 'tape' && o.tapeEdge)) return 'none';
+  return 'stand';
+}
+
+/**
+ * The upright plane ↑ stands up at a point (in-app report #359): vertical, along red or green, whichever lies more across the
+ * view (the plane faces the camera as much as it can), its x that axis (either way), its y blue, its normal toward the camera.
+ */
+export function uprightFrame(at: Vec3, view: Vec3): WorkFrame {
+  const alongGreen = Math.abs(view.x) >= Math.abs(view.y);
+  let right: Vec3 = alongGreen ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
+  const up: Vec3 = { x: 0, y: 0, z: 1 };
+  const cross = (a: Vec3, b: Vec3): Vec3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+  let normal = cross(right, up);
+  if (normal.x * view.x + normal.y * view.y + normal.z * view.z > 0) { right = { x: -right.x, y: -right.y, z: 0 }; normal = cross(right, up); }
+  return { origin: { ...at }, right, up, normal };
+}
+
+/** A shape's points carried from one plane's (x, y) to another's (`map`): what is drawn on an upright plane, drafted on the reference plane made there. */
+export function remapOutcome<T extends Outcome>(o: T, map: (p: Vec2) => Vec2): T {
+  switch (o.kind) {
+    case 'more': case 'open': return { ...o, pts: o.pts.map(map) };
+    case 'arc': return { ...o, start: map(o.start), end: map(o.end), through: map(o.through) };
+    case 'closed': return { ...o, outline: o.outline.map(map), ...(o.circle ? { circle: { c: map(o.circle.c), r: o.circle.r } } : {}) };
+    case 'guideLine': return { ...o, a: map(o.a), b: map(o.b) };
+    case 'guidePoint': return { ...o, from: map(o.from), at: map(o.at) };
+    default: return o;
+  }
+}
+
+/**
+ * The arrow keys' hint once a point is down, as parts (each translated alone): only what the plane and the tool can do there
+ * (in-app report #359: ↑ blue was offered on the level, where it did nothing).
+ */
+export function lockHints(o: { axes: readonly ('red' | 'green' | 'blue')[]; up: 'lock' | 'stand' | 'back' | 'none' }): string[] {
+  const out: string[] = [];
+  if (o.axes.includes('red')) out.push('→ or X red');
+  if (o.axes.includes('green')) out.push('← or Y green');
+  if (o.up === 'lock') out.push('↑ or Z blue');
+  else if (o.up === 'stand') out.push('↑ or Z stands the plane up');
+  else if (o.up === 'back') out.push('↑ or Z lays it back down');
+  out.push('↓ along the edge', 'Shift holds');
+  return out;
+}
 
 /** A rectangle from a corner to the opposite one, square to the plane's x and y. */
 export const rect = (a: Vec2, b: Vec2): Vec2[] => [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];

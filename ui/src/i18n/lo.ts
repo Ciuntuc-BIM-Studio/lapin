@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
+  "Upright plane": "ລະນາບຕັ້ງ",
+  "→ or X red": "→ ຫຼື X ແດງ",
+  "← or Y green": "← ຫຼື Y ຂຽວ",
+  "↑ or Z blue": "↑ ຫຼື Z ຟ້າ",
+  "↑ or Z stands the plane up": "↑ ຫຼື Z ຕັ້ງລະນາບຂຶ້ນ",
+  "↑ or Z lays it back down": "↑ ຫຼື Z ວາງມັນລົງຄືນ",
+  "↓ along the edge": "↓ ຕາມຂອບ",
+  "Shift holds": "Shift ຄ້າງໄວ້",
+  "↑ or Z stands the plane up at the first point only: the points drawn already lie on this one.": "↑ ຫຼື Z ຕັ້ງລະນາບຂຶ້ນໄດ້ສະເພາະຢູ່ຈຸດທຳອິດ: ຈຸດທີ່ແຕ້ມແລ້ວຢູ່ເທິງລະນາບນີ້.",
+  "On plane": "ເທິງລະນາບ",
+  "{0} applied.": "{0} ນຳໃຊ້ແລ້ວ.",
+  "Nothing drafted there: constraints and dimensions take the lines, arcs and circles of a sketch (drafted on a plan, a plane or a face), not the edges of a solid.": "ບໍ່ມີຫຍັງແຕ້ມຢູ່ບ່ອນນັ້ນ: ຂໍ້ຈຳກັດ ແລະ ມິຕິ ໃຊ້ເສັ້ນ, ເສັ້ນໂຄ້ງ ແລະ ວົງມົນຂອງແບບຮ່າງ (ແຕ້ມເທິງແຜນຜັງ, ລະນາບ ຫຼື ໜ້າ), ບໍ່ແມ່ນຂອບຂອງວັດຖຸແຂງ.",
   // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
   "Apply operation": "ນຳໃຊ້ຄຳສັ່ງດຳເນີນການ",
   "Keep the result as it is now, without its operations: what cut it can then be deleted.": "ຮັກສາຜົນໄວ້ຕາມທີ່ມັນເປັນຢູ່ຕອນນີ້ ໂດຍບໍ່ມີຄຳສັ່ງດຳເນີນການ: ສິ່ງທີ່ຕັດມັນສາມາດລຶບໄດ້ພາຍຫຼັງ.",

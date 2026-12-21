@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { click, escapeAction, finishOpen, preview, typed } from './direct';
+import { click, escapeAction, finishOpen, lockHints, preview, remapOutcome, typed, upKey, uprightFrame } from './direct';
+import { axesInPlane } from './inference';
+import { toPlane, toWorld } from '../workPlane';
 
 describe('the direct sketch tools (decision 374)', () => {
   it('a line goes on point by point and closes on its first point', () => {
@@ -50,5 +52,63 @@ describe('the direct sketch tools (decision 374)', () => {
     expect(escapeAction('line', one, null)).toEqual({ kind: 'reset' });
     const two = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
     expect(escapeAction('line', two, null)).toEqual({ kind: 'finish', outcome: { kind: 'open', pts: two } });
+  });
+});
+
+/** In-app report #359: ↑ or Z offered on the level did nothing; it stands the plane up at the first point now. */
+describe('↑ or Z off a plane holding no blue', () => {
+  const at = { blueInPlane: false, tool: 'rect' as const, pts: 1, stood: false, owned: false, fixed: false, tapeEdge: false };
+  it('stands the plane up for every drawing tool at its first point, locks blue where the plane holds it, and goes back', () => {
+    for (const tool of ['line', 'rect', 'circle', 'arc', 'tape'] as const) expect(upKey({ ...at, tool })).toBe('stand');
+    expect(upKey({ ...at, blueInPlane: true })).toBe('lock');
+    expect(upKey({ ...at, stood: true, blueInPlane: true })).toBe('back');
+    // A second point down: blue is the plane's own (a stood plane) or nothing (the level: the points would leave it).
+    expect(upKey({ ...at, stood: true, blueInPlane: true, pts: 2 })).toBe('lock');
+    expect(upKey({ ...at, tool: 'line', pts: 2 })).toBe('none');
+    expect(upKey({ ...at, owned: true })).toBe('none');
+    expect(upKey({ ...at, fixed: true })).toBe('none');
+    expect(upKey({ ...at, tool: 'offset' })).toBe('none');
+    expect(upKey({ ...at, tool: 'tape', tapeEdge: true })).toBe('none');
+  });
+
+  it('stands upright through the point, across the view, facing the camera, blue its y', () => {
+    // Looking north (+y): the plane runs along red and faces south, toward the camera.
+    let f = uprightFrame({ x: 2, y: 3, z: 1 }, { x: 0.2, y: 0.9, z: -0.4 });
+    expect(f.origin).toEqual({ x: 2, y: 3, z: 1 });
+    expect(f.up).toEqual({ x: 0, y: 0, z: 1 });
+    expect(Math.abs(f.right.x)).toBe(1);
+    expect(f.normal.y).toBeCloseTo(-1);
+    // Looking west (-x): along green, facing east.
+    f = uprightFrame({ x: 0, y: 0, z: 0 }, { x: -0.9, y: 0.1, z: -0.3 });
+    expect(Math.abs(f.right.y)).toBe(1);
+    expect(f.normal.x).toBeCloseTo(1);
+    const axes = axesInPlane(f.right, f.up).map((a) => a.name);
+    expect(axes).toEqual(['green', 'blue']);
+    // A rectangle drawn there stands: its corners go up blue.
+    const o = click('rect', [{ x: 0, y: 0 }], { x: 2, y: 3 });
+    const outline = o.kind === 'closed' ? o.outline.map((q) => toWorld(f, q)) : [];
+    expect(Math.max(...outline.map((q) => q.z))).toBeCloseTo(3);
+    expect(new Set(outline.map((q) => q.x.toFixed(6))).size).toBe(1);
+  });
+
+  it('carries a shape over to the reference plane made there, the same points in the model', () => {
+    const from = uprightFrame({ x: 1, y: 1, z: 0 }, { x: 0, y: 1, z: 0 });
+    const to = { origin: { x: 5, y: 1, z: 0 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 0, z: 1 }, normal: { x: 0, y: -1, z: 0 } };
+    const map = (q: { x: number; y: number }) => toPlane(to, toWorld(from, q));
+    const circle = typed('circle', [{ x: 0, y: 0 }], { kind: 'radius', value: 0.5 }, null);
+    const moved = remapOutcome(circle, map);
+    expect(moved.kind === 'closed' && moved.circle).toBeTruthy();
+    if (moved.kind === 'closed' && moved.circle && circle.kind === 'closed') {
+      expect(toWorld(to, moved.circle.c)).toEqual(toWorld(from, circle.circle!.c));
+      expect(moved.circle.r).toBe(0.5);
+      moved.outline.forEach((q, i) => { const a = toWorld(to, q), b = toWorld(from, circle.outline[i]); expect(a.x).toBeCloseTo(b.x); expect(a.z).toBeCloseTo(b.z); });
+    }
+  });
+
+  it('offers only what the plane and the tool can do', () => {
+    expect(lockHints({ axes: ['red', 'green'], up: 'stand' })).toEqual(['→ or X red', '← or Y green', '↑ or Z stands the plane up', '↓ along the edge', 'Shift holds']);
+    expect(lockHints({ axes: ['red', 'green'], up: 'none' })).toEqual(['→ or X red', '← or Y green', '↓ along the edge', 'Shift holds']);
+    expect(lockHints({ axes: ['red', 'blue'], up: 'lock' })).toEqual(['→ or X red', '↑ or Z blue', '↓ along the edge', 'Shift holds']);
+    expect(lockHints({ axes: ['green', 'blue'], up: 'back' })).toEqual(['← or Y green', '↑ or Z lays it back down', '↓ along the edge', 'Shift holds']);
   });
 });

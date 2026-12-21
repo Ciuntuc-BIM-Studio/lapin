@@ -43,6 +43,10 @@ Grupul mai are **Fă conducătoare**, **Fă condusă**, **EQ** și **Înregistre
 | Schița unei piese | păstrate în piesă | da | parametrii piesei (`=W/2`) | păstrat | da |
 | Planșele de contur, scară și profil de perete | ajutor la desenare, scoase la Termină | da | nu | da | da |
 
+**În vederea 3D** o constrângere sau o cotă alege ce e desenat pe planul de lucru, implicit nivelul; dă clic pe o linie lăsată pe o față de Linia, Dreptunghiul sau Cercul din Studio, iar planul acelei fețe devine planul de lucru, așa că alegerea merge acolo. Cât timp merge unealta, simbolurile și cotele se desenează pe acel plan, iar linia de comandă spune fiecare aplicată (*Constrângere aplicată: Orizontal.*). Un clic pe muchiile unui solid sau pe nimic desenat spune ce ia unealta: constrângerile țin liniile, arcele și cercurile unei schițe, nu muchiile unui solid.
+
+![Orizontal pe o linie desenată pe fața de sus a unei cutii, aleasă în 3D: simbolul ei pe față](shots/sketch-constraints-3d-face.webp)
+
 ![Grupul Constrângeri din fila Desen](shots/sketch-constraints-draft-ribbon.webp)
 
 ## O cotă din Desen care conduce
