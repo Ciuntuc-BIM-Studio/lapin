@@ -144,17 +144,118 @@ public sealed partial class StudioModule
     static JsonNode PushStudio(ICommandContext ctx, Entity e, BrepFace face, Vec3 p, double d)
     {
         var op = e.Str("operation")!;
-        if (op == "prism")
-        {
-            SetDepth(ctx, e, e.Num("depth") + d);
-            return new JsonObject { ["how"] = "depth", ["id"] = e.Id };
-        }
+        // A prism (an extruded region, a pushed or pulled face): its ends change its depth, a side moves its outline's
+        // edge under it, as the preview shows (forum topic 597: a side face pulled used to make the prism taller).
+        if (op == "prism" && PrismPush(ctx, e, face, d) is { } how0) return new JsonObject { ["how"] = how0, ["id"] = e.Id };
         if (op == "extrude" && Parametric(ctx, e, face, d) is { } how) return new JsonObject { ["how"] = how, ["id"] = e.Id };
         var list = Features0(e);
         var on = p - face.Normal * Vec3.Dot(p - face.Outer[0], face.Normal);
-        list.Add(new JsonObject { ["op"] = "pushPull", ["point"] = Features.J(on), ["normal"] = Features.J(face.Normal), ["distance"] = d });
+        var normal = face.Normal;
+        // A solid placed off its sketch (moved or turned after it was drawn on a plane): its steps are done before the
+        // placing, so the face's point and normal are taken back into the sketch's own coordinates.
+        if (Placed(e) is { } xf)
+        {
+            on = Unplaced(xf, on);
+            normal = new Vec3(Vec3.Dot(normal, new Vec3(xf[0], xf[1], xf[2])), Vec3.Dot(normal, new Vec3(xf[3], xf[4], xf[5])), Vec3.Dot(normal, new Vec3(xf[6], xf[7], xf[8]))).Normalized();
+        }
+        list.Add(new JsonObject { ["op"] = "pushPull", ["point"] = Features.J(on), ["normal"] = Features.J(normal), ["distance"] = d });
         WriteFeatures(ctx, e, list);
         return new JsonObject { ["how"] = "step", ["id"] = e.Id };
+    }
+
+    /// <summary>
+    /// A prism's face pushed or pulled by its own numbers: its far end changes its depth; its base (a solid of its own only)
+    /// moves its outline and changes its depth, the far end staying; a side moves the edge of its outline (or of a hole) under
+    /// it, the two edges either side sliding along. The steps after it that worked on that face move with it. Null when the
+    /// face is none of these (a face a step made): it is then a step.
+    /// </summary>
+    static string? PrismPush(ICommandContext ctx, Entity e, BrepFace face, double d)
+    {
+        if (PointList(e.Attrs["outline"]) is not { Count: >= 3 } ring || Features.P(e.Attrs["normal"]) is not { } n0 || n0.Length < 1e-9) return null;
+        var u = n0.Normalized();
+        var depth = e.Num("depth");
+        var own = Standalone(e);
+        var (lo, hi) = (Math.Min(0, depth), Math.Max(0, depth));
+        var along = Vec3.Dot(face.Outer[0] - ring[0], u);
+        var dn = Vec3.Dot(face.Normal, u);
+        // A pulled face's prism starts a hair inside its element (Base's nudge): its ends are found within that.
+        const double tol = 1e-3;
+        if (Math.Abs(dn) > 0.999)
+        {
+            var far = depth > 0 ? dn > 0 && Math.Abs(along - hi) < tol : dn < 0 && Math.Abs(along - lo) < tol;
+            if (far)
+            {
+                var nd = depth + Math.Sign(depth) * d;
+                // A solid of its own keeps its side; a pulled face pushed back past its element's face becomes a cut (SetDepth).
+                if (own && (Math.Sign(nd) != Math.Sign(depth) || Math.Abs(nd) < 1e-6)) throw new CommandException("That would push the solid's end through its other end.");
+                if (own) { ReplacePrism(ctx, e, ring, e.Attrs["holes"], nd, face, d); return "depth"; }
+                SetDepth(ctx, e, nd);
+                if (e.Attrs["features"] is JsonArray { Count: > 0 } fs0 && ctx.Model.Get(e.Id) is { } now)
+                {
+                    var attrs = now.CloneAttrs();
+                    attrs["features"] = MoveOnPlane(fs0, face, d);
+                    ctx.Replace(now.With(attrs: attrs));
+                }
+                return "depth";
+            }
+            var at = Math.Abs(along) < tol && (depth > 0 ? dn < 0 : dn > 0);
+            if (!at || !own) return null;
+            // The base of a solid of its own: the outline moves out along the face's normal, the far end stays.
+            var by = face.Normal * d;
+            var nd2 = depth + Math.Sign(depth) * d;
+            if (Math.Sign(nd2) != Math.Sign(depth) || Math.Abs(nd2) < 1e-6) throw new CommandException("That would push the solid's end through its other end.");
+            var holes0 = (e.Attrs["holes"] as JsonArray)?.OfType<JsonArray>()
+                .Select(h => (JsonNode)new JsonArray(h.Select(Features.P).OfType<Vec3>().Select(q => (JsonNode)Features.J(q + by)).ToArray())).ToArray() ?? [];
+            ReplacePrism(ctx, e, ring.Select(q => q + by).ToList(), new JsonArray(holes0), nd2, face, d);
+            return "depth";
+        }
+        if (Math.Abs(dn) > 1e-3) return null;
+        // A side: the loop (the outline, or a hole) with an edge lying on the face's plane, inside the face.
+        var right = Math.Abs(u.Z) < 0.9 ? Vec3.Cross(u, new Vec3(0, 0, 1)).Normalized() : Vec3.Cross(u, new Vec3(1, 0, 0)).Normalized();
+        var up = Vec3.Cross(u, right);
+        Vec2 To2(Vec3 q) => new(Vec3.Dot(q - ring[0], right), Vec3.Dot(q - ring[0], up));
+        Vec3 To3(Vec2 q, double h) => ring[0] + right * q.X + up * q.Y + u * h;
+        var fn2 = new Vec2(Vec3.Dot(face.Normal, right), Vec3.Dot(face.Normal, up)).Normalized();
+        var pts2 = face.Outer.Select(To2).ToList();
+        var loops = new List<List<Vec3>> { ring };
+        var holeLoops = (e.Attrs["holes"] as JsonArray)?.Select(PointList).OfType<List<Vec3>>().ToList() ?? [];
+        loops.AddRange(holeLoops);
+        for (var li = 0; li < loops.Count; li++)
+        {
+            var loop = loops[li];
+            var hs = loop.Select(q => Vec3.Dot(q - ring[0], u)).ToList();
+            var l2 = loop.Select(To2).ToList();
+            var k = l2.Count;
+            for (var i = 0; i < k; i++)
+            {
+                var (a2, b2) = (l2[i], l2[(i + 1) % k]);
+                var dir = b2 - a2;
+                if (dir.Length < 1e-9) continue;
+                var ud = dir * (1 / dir.Length);
+                var across = new Vec2(-ud.Y, ud.X);
+                if (Math.Abs(Vec2.Dot(across, fn2)) < 0.999) continue;
+                if (pts2.Any(q => Math.Abs(Vec2.Dot(q - a2, across)) > tol)) continue;
+                var along2 = pts2.Select(q => Vec2.Dot(q - a2, ud)).ToList();
+                if (along2.Min() < -tol || along2.Max() > dir.Length + tol) continue;
+                var moved = MoveEdge(l2, i, fn2 * d);
+                var moved3 = moved.Select((q, j) => To3(q, hs[j])).ToList();
+                var outline = li == 0 ? moved3 : ring;
+                var holes = new JsonArray(holeLoops.Select((h, hi2) => (JsonNode)new JsonArray((li == hi2 + 1 ? moved3 : h).Select(q => (JsonNode)Features.J(q)).ToArray())).ToArray());
+                ReplacePrism(ctx, e, outline, holes, depth, face, d);
+                return "outline";
+            }
+        }
+        return null;
+    }
+
+    static void ReplacePrism(ICommandContext ctx, Entity e, List<Vec3> outline, JsonNode? holes, double depth, BrepFace face, double d)
+    {
+        var attrs = e.CloneAttrs();
+        attrs["outline"] = new JsonArray(outline.Select(q => (JsonNode)Features.J(q)).ToArray());
+        attrs["holes"] = holes?.DeepClone() ?? new JsonArray();
+        attrs["depth"] = depth;
+        if (e.Attrs["features"] is JsonArray { Count: > 0 } fs) attrs["features"] = MoveOnPlane(fs, face, d);
+        ctx.Replace(e.With(attrs: attrs));
     }
 
     /// <summary>A face region with holes not sketched (the face's own), pushed or pulled as a prism of its own (decision 377).</summary>
