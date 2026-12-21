@@ -257,7 +257,7 @@ Setările sistemului unei cupole (rețea, planeitate, bare, panouri, umplutură)
 
 ## Rețele din alte programe
 
-**Fișier → Importă → Importă rețea (OBJ, STL, glTF, PLY, DAE)…** aduce o rețea ca referințe pe care le vezi și la care te prinzi. Un fișier OBJ, STL sau PLY nu spune în ce unitate e și care axă e în sus, așa că Lapin întreabă. O referință se mută, se rotește, se oglindește și se copiază așa cum e, ca orice element. Ca să-i schimbi forma, selecteaz-o și apasă **Fă solid Studio**. Primește apoi împinge/trage, racordări, booleene și ceilalți pași. Aceeași unealtă merge pe pereți, plăci și elemente din fișiere IFC.
+**Fișier → Importă → Importă rețea (OBJ, STL, glTF, PLY, DAE)…** aduce o rețea ca referințe pe care le vezi și la care te prinzi. Un fișier OBJ, STL sau PLY nu spune în ce unitate e și care axă e în sus, așa că Lapin întreabă. O referință se mută, se rotește, se oglindește și se copiază așa cum e, ca orice element. Ca să-i schimbi forma, selecteaz-o și apasă **Fă solid Studio**. Primește apoi împinge/trage, racordări, booleene și ceilalți pași. Aceeași unealtă merge pe pereți, plăci, acoperișuri și elemente din fișiere IFC. Un element din bucăți care se ating (pantele unui acoperiș, pe coame și coame de șold, învelitoarea pe căpriori, straturile unui perete) devine un singur solid închis, cu același volum, așa că un corp de tăiere îl taie.
 
 ## De la 3D la BIM
 

@@ -658,9 +658,117 @@ public sealed partial class StudioModule
             var parts = ctx.Query.Geometry(e.Id)?.Parts ?? [];
             if (parts.Count == 0) throw new CommandException($"„{e.Name}” has no body to make a solid of.");
             if (Spatial.StoreyOf(ctx.Model, e.Id) == null) throw new CommandException($"„{e.Name}” is not an element.");
-            made.Add((JsonNode)MakeSolid(ctx, e, parts, keep));
+            made.Add((JsonNode)MakeSolid(ctx, e, Joined(e, parts, ctx.Services.Get<ISolidBooleans>()), keep));
         }
         return new JsonObject { ["ids"] = made };
+    }
+
+    /// <summary>
+    /// An element's parts as one closed body, for the Studio solid made of them (the Trei Ierarhi example's finding 4, decision
+    /// 4205). Parts and pieces that touch (a roof's slopes along their ridges and hips, its covering on its rafters, a gutter's
+    /// channel and its end caps, a wall's layers) are one soup of triangles once the solid's corners are welded: faces back to
+    /// back inside it and edges shared by four faces, which no boolean takes, so a cutter left the solid whole. United as they
+    /// are, touching bodies only kiss in manifold: its result keeps them apart by nothing, and welded again (as the stored body
+    /// is read) its edges are shared by four faces once more, why a plain union of the parts, tried before, was not closed. So
+    /// each closed shell of the parts is first sunk a hair (<see cref="Flush.Sunk"/>, 0.1 mm) into the shells it lies on, or
+    /// they into it, so the union merges them; where two still only kiss (faces only partly on each other), the union read back
+    /// has the pair of faces back to back between them, which are taken out (<see cref="Membranes"/>). The body is kept when it
+    /// reads back (as it will be stored and read) closed and of the parts' volume within 0.5 %: one part, named after the element, in the colour and material of
+    /// its largest part. Parts that are one closed body already, or that give no such body (no booleans, an open mesh), are
+    /// kept as they were; a cutter then says it cannot cut them.
+    /// </summary>
+    internal static IReadOnlyList<GeometryPart> Joined(Entity e, IReadOnlyList<GeometryPart> parts, ISolidBooleans? booleans)
+    {
+        if (booleans == null || parts.Count == 0 || ReadBack(parts.Select(p => p.Solid)) is not { } asIs || Measure.OpenEdges(asIs) == 0) return parts;
+        // Its closed shells: a part's pieces where it has them, else its solid's connected shells (a part combined of bodies).
+        var shells = parts.SelectMany(p => p.Pieces is { Count: > 0 } ps ? ps.Select(x => x.Solid) : [p.Solid]).SelectMany(Shells).ToList();
+        if (shells.Count == 0 || shells.Any(s => Measure.OpenEdges(s) > 0)) return parts;
+        Solid? one;
+        try { one = booleans.Union(Sunk(shells), "studio"); }
+        catch (InvalidOperationException) { return parts; }
+        if (one == null || ReadBack([one]) is not { } read) return parts;
+        var volume = parts.Sum(p => Measure.Volume(p.Solid));
+        // The union as manifold gave it, else read back less its membranes: the first that the stored body reads back closed.
+        bool Good(Solid x) => ReadBack([x]) is { } r && Measure.OpenEdges(r) == 0 && Math.Abs(Measure.Volume(r) - volume) <= 0.005 * volume;
+        var body = Good(one) ? one : Membranes(read) is var less && !ReferenceEquals(less, read) && Good(less) ? less : null;
+        if (body == null) return parts;
+        var main = parts.MaxBy(p => Measure.Volume(p.Solid))!;
+        return [main with { Name = e.Name, Solid = body }];
+    }
+
+    /// <summary>
+    /// A welded solid less its membranes: pairs of faces on the same corners facing opposite ways, back to back where two bodies
+    /// a union kept apart by nothing touch. The solid itself when it has none.
+    /// </summary>
+    static Solid Membranes(Solid s)
+    {
+        static string Key(Face f) => string.Join(",", f.Holes.Prepend(f.Outer).SelectMany(l => l).Order()) + "/" + f.Holes.Length;
+        var drop = new bool[s.Faces.Length];
+        foreach (var g in Enumerable.Range(0, s.Faces.Length).GroupBy(i => Key(s.Faces[i])).Where(g => g.Count() > 1))
+        {
+            var ids = g.ToList();
+            for (var x = 0; x < ids.Count; x++)
+                for (var y = x + 1; y < ids.Count; y++)
+                    if (!drop[ids[x]] && !drop[ids[y]] && Vec3.Dot(s.Faces[ids[x]].Normal.Normalized(), s.Faces[ids[y]].Normal.Normalized()) < -1 + 1e-6)
+                        drop[ids[x]] = drop[ids[y]] = true;
+        }
+        return drop.Any(d => d) ? new Solid(s.Vertices, [.. s.Faces.Where((_, i) => !drop[i])], s.Tag) : s;
+    }
+
+    /// <summary>Each shell sunk into those it lies on (the smaller face into the larger: this one's into the other's, else the other's into this).</summary>
+    static List<Solid> Sunk(IReadOnlyList<Solid> shells)
+    {
+        var boxes = shells.Select(s => Measure.Bounds(s)!.Value).ToList();
+        static bool Touch((Vec3 Min, Vec3 Max) a, (Vec3 Min, Vec3 Max) b, double eps = 1e-6) =>
+            a.Min.X <= b.Max.X + eps && a.Max.X >= b.Min.X - eps && a.Min.Y <= b.Max.Y + eps && a.Max.Y >= b.Min.Y - eps && a.Min.Z <= b.Max.Z + eps && a.Max.Z >= b.Min.Z - eps;
+        var sunk = new List<Solid>(shells);
+        for (var i = 1; i < shells.Count; i++)
+            for (var j = 0; j < i; j++)
+            {
+                if (!Touch(boxes[i], boxes[j])) continue;
+                var into = Flush.Sunk(sunk[i], shells[j]);
+                if (!ReferenceEquals(into, sunk[i])) sunk[i] = into;
+                else sunk[j] = Flush.Sunk(sunk[j], shells[i]);
+            }
+        return sunk;
+    }
+
+    /// <summary>A solid's shells: its faces in groups that share corners, each a solid of its own (one, the solid itself).</summary>
+    static IEnumerable<Solid> Shells(Solid s)
+    {
+        if (s.Faces.Length == 0) yield break;
+        var root = Enumerable.Range(0, s.Vertices.Length).ToArray();
+        int Find(int x) { while (root[x] != x) x = root[x] = root[root[x]]; return x; }
+        foreach (var f in s.Faces)
+        {
+            var first = f.Outer[0];
+            foreach (var l in f.Holes.Prepend(f.Outer)) foreach (var v in l) root[Find(v)] = Find(first);
+        }
+        var groups = s.Faces.GroupBy(f => Find(f.Outer[0])).ToList();
+        if (groups.Count == 1) { yield return s; yield break; }
+        foreach (var g in groups)
+        {
+            var map = new Dictionary<int, int>();
+            var verts = new List<Vec3>();
+            int[] Map(int[] loop) => [.. loop.Select(v => map.TryGetValue(v, out var k) ? k : map[v] = Add(v))];
+            int Add(int v) { verts.Add(s.Vertices[v]); return verts.Count - 1; }
+            var faces = g.Select(f => f with { Outer = Map(f.Outer), Holes = [.. f.Holes.Select(Map)] }).ToList();
+            yield return new Solid([.. verts], [.. faces], s.Tag);
+        }
+    }
+
+    /// <summary>Solids as a body solid reads them back from its stored triangles (<see cref="BodyOf"/>): one mesh, its corners welded.</summary>
+    static Solid? ReadBack(IEnumerable<Solid> solids)
+    {
+        var verts = new List<Vec3>();
+        var tris = new List<(int, int, int)>();
+        foreach (var s in solids)
+        {
+            var off = verts.Count;
+            verts.AddRange(s.Vertices);
+            tris.AddRange(Measure.Triangles(s).Select(t => (t.A + off, t.B + off, t.C + off)));
+        }
+        try { return SolidFromMesh.Build(verts, tris, "studio"); } catch (InvalidOperationException) { return null; }
     }
 
     /// <summary>The attributes a body solid does not take from the element it is made of: its own body (and a reference's uncut body and its file's openings: the solid is its cut body), the plan a file drew for it.</summary>

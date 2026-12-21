@@ -116,10 +116,13 @@ public static class Cutters
     /// The elements a cutter names (<c>cutOnly</c>) that it cannot cut, each with why (decision 4193): one no cutter cuts (a door),
     /// one that shares no group with it, or a group too large to be an assembly. Elements that are gone are passed over.
     /// </summary>
-    public static List<(Entity Target, string Why)> Uncut(IModelView m, Entity cutter)
+    public static List<(Entity Target, string Why)> Uncut(IModelView m, Entity cutter, IServices? services = null)
     {
         var o = new List<(Entity, string)>();
-        if (cutter.Attrs[OnlyKey] is not JsonArray only || only.Count == 0 || !IsCutter(m, cutter)) return o;
+        if (!IsCutter(m, cutter)) return o;
+        // What it reaches and cannot cut: a body not closed, a boolean that fails (decision 4206).
+        if (services != null) o.AddRange(Failed(m, cutter, services));
+        if (cutter.Attrs[OnlyKey] is not JsonArray only || only.Count == 0) return o;
         var group = Groups.Of(m, cutter.Id);
         var large = group != null && Groups.MembersOf(m, group.Id).Skip(MaxMembers).Any();
         foreach (var id in only.Select(x => (string?)x).OfType<string>())
@@ -132,9 +135,9 @@ public static class Cutters
         return o;
     }
 
-    /// <summary>A cutter's geometry with what it names and cannot cut said in its diagnostics; null when it has nothing to say.</summary>
-    internal static ElementGeometry? Said(Entity e, IModelView m, ElementGeometry g) =>
-        e.Attrs[OnlyKey] is JsonArray { Count: > 0 } && Uncut(m, e) is { Count: > 0 } uncut ? g with { Diagnostics = [.. g.Diagnostics ?? [], .. uncut.Select(u => u.Why)] } : null;
+    /// <summary>A cutter's geometry with what it names or reaches and cannot cut said in its diagnostics; null when it has nothing to say.</summary>
+    internal static ElementGeometry? Said(Entity e, IModelView m, IServices? services, ElementGeometry g) =>
+        IsCutter(m, e) && Uncut(m, e, services) is { Count: > 0 } uncut ? g with { Diagnostics = [.. g.Diagnostics ?? [], .. uncut.Select(u => u.Why)] } : null;
 
     /// <summary>A cutter's filter word: its own, else its part's.</summary>
     static string? FilterOf(IModelView m, Entity cutter) =>
@@ -179,33 +182,109 @@ public static class Cutters
         var parts = new List<GeometryPart>();
         foreach (var part in g.Parts)
         {
-            var tools = Reaching(m, e, part, cutters);
-            if (tools.Count == 0) { parts.Add(part); continue; }
+            var reaching = ReachingBy(m, e, part, cutters);
+            if (reaching.Count == 0) { parts.Add(part); continue; }
+            var tools = reaching.SelectMany(r => r.Bodies).ToList();
+            // A body that is not closed is no solid a boolean can take (decision 4206): left whole, and said, not cut into nonsense.
+            if (NotClosed(e, part) is { } open)
+            {
+                problems.Add(Why(e, part, reaching.Select(r => r.Cutter), open));
+                parts.Add(part);
+                continue;
+            }
             try
             {
                 if (booleans.Difference(part.Solid, [.. tools.Select(t => Flush.Proud(t, part.Solid))], part.Solid.Tag) is { } cut) parts.Add(part with { Solid = cut });
                 changed = true;
             }
-            catch (InvalidOperationException ex) { problems.Add($"{part.Name}: its cutters could not be taken away ({ex.Message})."); parts.Add(part); }
+            catch (InvalidOperationException ex) { problems.Add(Why(e, part, reaching.Select(r => r.Cutter), Failure(ex))); parts.Add(part); }
         }
         if (!changed && problems.Count == 0) return null;
         return g with { Parts = parts, Instance = null, Diagnostics = problems.Count > 0 ? [.. g.Diagnostics ?? [], .. problems] : g.Diagnostics };
     }
 
-    /// <summary>The cutter bodies that reach a part of an element and take it.</summary>
-    static List<Solid> Reaching(IModelView m, Entity target, GeometryPart part, List<(Entity Cutter, List<GeometryPart> Bodies)> cutters)
+    /// <summary>The cutters that reach a part of an element and take it, each with its bodies that reach it.</summary>
+    static List<(Entity Cutter, List<Solid> Bodies)> ReachingBy(IModelView m, Entity target, GeometryPart part, List<(Entity Cutter, List<GeometryPart> Bodies)> cutters)
     {
         var box = Measure.Bounds(part.Solid);
-        var o = new List<Solid>();
+        var o = new List<(Entity, List<Solid>)>();
         if (box is not { } b) return o;
         foreach (var (cutter, bodies) in cutters)
         {
             if (!Takes(m, cutter, target, part)) continue;
-            foreach (var body in bodies)
-                if (Measure.Bounds(body.Solid) is { } c && Meets(b, c)) o.Add(body.Solid);
+            var mine = bodies.Where(body => Measure.Bounds(body.Solid) is { } c && Meets(b, c)).Select(body => body.Solid).ToList();
+            if (mine.Count > 0) o.Add((cutter, mine));
         }
         return o;
     }
+
+    static readonly ConditionalWeakTable<Solid, StrongBox<int>> OpenOf = new();
+
+    /// <summary>A solid's open edges (<see cref="Measure.OpenEdges"/>), counted once for as long as it is the same solid.</summary>
+    static int Open(Solid s) => OpenOf.GetValue(s, x => new StrongBox<int>(Measure.OpenEdges(x))).Value;
+
+    /// <summary>
+    /// Why the tools cannot be taken from a part (decision 4206), or null when they can: its body is not closed (an open seam, or
+    /// bodies only touching, edges shared by four faces), or the boolean fails. The boolean is the one the part's cut does, kept
+    /// by the booleans' memo, so asking it again costs nothing.
+    /// </summary>
+    static string? Problem(Entity target, GeometryPart part, ISolidBooleans booleans, IReadOnlyList<Solid> tools)
+    {
+        if (NotClosed(target, part) is { } open) return open;
+        try { booleans.Difference(part.Solid, [.. tools.Select(t => Flush.Proud(t, part.Solid))], part.Solid.Tag); return null; }
+        catch (InvalidOperationException ex) { return Failure(ex); }
+    }
+
+    /// <summary>
+    /// Why a Studio part's body is no solid a cutter can cut, or null when it is closed. A native element's is left to the boolean
+    /// to judge: its module builds it of closed bodies, some of them meeting edge to edge (a wall's joins), which manifold takes.
+    /// </summary>
+    static string? NotClosed(Entity target, GeometryPart part) =>
+        !Native(target) && Open(part.Solid) is var open and > 0
+            ? $"its body is not closed ({open} open edge{(open == 1 ? "" : "s")}), and a cutter cuts closed bodies only"
+                + (target.Str("operation") == "body" ? " (make it a Studio solid again from its element, or mend the mesh it came from)" : "")
+            : null;
+
+    static string Failure(InvalidOperationException ex) => $"the boolean failed ({ex.Message.TrimEnd('.')})";
+
+    /// <summary>What a target says of the cutters that cannot cut a part of it, naming it and them.</summary>
+    static string Why(Entity target, GeometryPart part, IEnumerable<Entity> cutters, string why)
+    {
+        var names = string.Join(", ", cutters.Select(c => $"„{c.Name}”").Distinct());
+        var of = part.Name is { Length: > 0 } n && n != target.Name ? $" ({n})" : "";
+        return $"„{target.Name}”{of} is not cut by {names}: {why}.";
+    }
+
+    /// <summary>
+    /// The elements a cutter reaches and cannot cut, each with why (decision 4206): one whose body is not closed, or where the
+    /// boolean fails. Asked inside another such ask (a placed part both cut and a cutter), none: it would go round.
+    /// </summary>
+    static List<(Entity Target, string Why)> Failed(IModelView m, Entity cutter, IServices services)
+    {
+        var o = new List<(Entity, string)>();
+        if (_asking || services.Get<ISolidBooleans>() is not { } booleans) return o;
+        _asking = true;
+        try
+        {
+            foreach (var t in AssemblyOf(m, cutter))
+            {
+                var mine = Of(m, t, services).Where(c => c.Cutter.Id == cutter.Id).ToList();
+                if (mine.Count == 0) continue;
+                var built = Native(t) ? NativeBuild(m, t, services) : StudioModule.Build(t, m, services, raw: false);
+                foreach (var part in built?.Parts ?? [])
+                {
+                    if (ReachingBy(m, t, part, mine) is not { Count: > 0 } reaching) continue;
+                    if (Problem(t, part, booleans, [.. reaching.SelectMany(r => r.Bodies)]) is not { } why) continue;
+                    o.Add((t, Why(t, part, [cutter], why)));
+                    break;
+                }
+            }
+        }
+        finally { _asking = false; }
+        return o;
+    }
+
+    [ThreadStatic] static bool _asking;
 
     /// <summary>
     /// What an element's assembly cuts from it, cutter body by cutter body, each as much of the body as lies in the element (for IFC:
@@ -288,14 +367,15 @@ public static class Cutters
                 [OnlyKey] = e.Attrs[OnlyKey]?.DeepClone(), [FilterKey] = e.Str(FilterKey),
                 ["partFilter"] = Parts.IsInstance(e) ? (string?)Parts.DefOf(Parts.TypeOf(q.Model, e))?[FilterKey] : null,
             };
+            // What it names or reaches and cannot cut, each with why (decisions 4193, 4206): never among what it cuts.
+            var uncut = Uncut(q.Model, e, q.Services);
             if (IsCutter(q.Model, e))
-                o["cuts"] = Named(assembly.Where(t => Cutters.Of(q.Model, t, q.Services).Any(c => c.Cutter.Id == e.Id) && Cuts(q.Model, t, q.Services).Any(c => c.Key.StartsWith(e.Id + "/", StringComparison.Ordinal))));
+                o["cuts"] = Named(assembly.Where(t => uncut.All(u => u.Target.Id != t.Id) && Cutters.Of(q.Model, t, q.Services).Any(c => c.Cutter.Id == e.Id) && Cuts(q.Model, t, q.Services).Any(c => c.Key.StartsWith(e.Id + "/", StringComparison.Ordinal))));
             o["cutBy"] = Named(Cutters.Of(q.Model, e, q.Services).Where(c => Cuts(q.Model, e, q.Services).Any(x => x.Key.StartsWith(c.Cutter.Id + "/", StringComparison.Ordinal))).Select(c => c.Cutter));
             // What it may cut: the Studio parts of its assembly, and the native elements, cut only when named.
             o["candidates"] = new JsonArray([.. assembly.Where(t => Cuttable(t) || Native(t)).Select(t => (JsonNode)(Native(t)
                 ? new JsonObject { ["id"] = t.Id, ["name"] = t.Name, ["named"] = true } : new JsonObject { ["id"] = t.Id, ["name"] = t.Name }))]);
-            // What it names and cannot cut, each with why (decision 4193).
-            if (Uncut(q.Model, e) is { Count: > 0 } uncut)
+            if (uncut.Count > 0)
                 o["uncut"] = new JsonArray([.. uncut.Select(u => (JsonNode)new JsonObject { ["id"] = u.Target.Id, ["name"] = u.Target.Name, ["why"] = u.Why })]);
             if (Parts.IsInstance(e) && Parts.DefOf(Parts.TypeOf(q.Model, e)) is { } def && Parts.Followed(q.Model, def, e) is { Count: > 0 } followed)
                 o["follows"] = new JsonArray([.. followed.Select(kv => (JsonNode)new JsonObject { ["key"] = kv.Key, ["value"] = kv.Value?.DeepClone() })]);

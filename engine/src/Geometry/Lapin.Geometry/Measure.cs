@@ -32,6 +32,37 @@ public static class Measure
 
     public static double Volume(Solid s) => Math.Abs(SignedVolume(s));
 
+    /// <summary>
+    /// The edges of a solid's face loops that do not close it: a directed edge not used exactly once, or not met exactly once by
+    /// its reverse (an open seam, or an edge shared by four faces where bodies touch). 0: closed and consistently oriented, a body
+    /// a boolean can take.
+    /// </summary>
+    public static int OpenEdges(Solid s)
+    {
+        var uses = new Dictionary<long, int>();
+        static long Key(int a, int b) => ((long)a << 32) | (uint)b;
+        void Count(int[] loop)
+        {
+            for (var i = 0; i < loop.Length; i++)
+            {
+                var k = Key(loop[i], loop[(i + 1) % loop.Length]);
+                uses[k] = uses.GetValueOrDefault(k) + 1;
+            }
+        }
+        foreach (var f in s.Faces)
+        {
+            Count(f.Outer);
+            foreach (var h in f.Holes) Count(h);
+        }
+        var open = 0;
+        foreach (var (k, n) in uses)
+        {
+            var (a, b) = ((int)(k >> 32), (int)k);
+            if (a != b && (n != 1 || uses.GetValueOrDefault(Key(b, a)) != 1)) open++;
+        }
+        return open;
+    }
+
     public static (Vec3 Min, Vec3 Max)? Bounds(Solid s)
     {
         if (s.Vertices.Length == 0) return null;

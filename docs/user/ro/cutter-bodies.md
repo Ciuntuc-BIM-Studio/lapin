@@ -69,7 +69,7 @@ Orice solid Studio și orice piesă plasată are secțiunea **Cutter**:
 - **Make it a cutter** / **Cuts its assembly**: obiectul întreg devine corp de tăiere sau încetează să mai fie. O piesă cu corpuri de tăiere spune *Its part's cutter bodies cut its assembly*.
 - **Assembly**: grupul în care taie și câte piese are.
 - **Cuts**: ce taie acum. **Cut by**: la o piesă tăiată, corpurile care o taie, fiecare cu un buton care îl selectează.
-- **Only**: piesele ansamblului pe care le poate tăia. Fără nicio bifă, taie toate piesele Studio pe care le atinge; un perete, un planșeu, un acoperiș, un stâlp, o grindă sau o fundație se taie numai când este bifat. Un corp de tăiere pus să taie ceva din afara grupului său o spune în avertismentele lui, în loc să-l lase întreg fără un cuvânt.
+- **Only**: piesele ansamblului pe care le poate tăia. Fără nicio bifă, taie toate piesele Studio pe care le atinge; un perete, un planșeu, un acoperiș, un stâlp, o grindă sau o fundație se taie numai când este bifat. Un corp de tăiere pus să taie ceva din afara grupului său o spune în avertismentele lui, în loc să-l lase întreg fără un cuvânt. La fel face un corp de tăiere care ajunge la un corp pe care nu-l poate tăia (un corp care nu e închis, cum e o rețea cu o gaură în ea, sau o tăietură care nu reușește): corpul rămâne întreg, iar avertismentele lui și ale corpului de tăiere îl numesc.
 - **Bodies named**: un cuvânt pe care corpurile tăiate trebuie să-l aibă în nume, în numele piesei, al materialului sau în clasă. Găurile lui Lapin taie doar corpurile numite *side*.
 - **Follows**: valorile pe care un element inserat le ia de la corpul său.
 - **Insert into**: corpurile în care poate intra acest element inserabil.

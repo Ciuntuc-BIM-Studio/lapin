@@ -43,7 +43,7 @@ public sealed partial class StudioModule
         g = StudioBoards.WithGrain(e, m, g);
         g = Cutters.Ghost(e, g) ?? g;
         // A cutter that names what it cannot cut says so (decision 4193).
-        g = Cutters.Said(e, m, g) ?? g;
+        g = Cutters.Said(e, m, services, g) ?? g;
         if (PathLost(e, m) is { } gone) g = g with { Diagnostics = [.. g.Diagnostics ?? [], gone] };
         return HostLost(e, m) is { } lost ? g with { Diagnostics = [.. g.Diagnostics ?? [], lost] } : g;
     }
