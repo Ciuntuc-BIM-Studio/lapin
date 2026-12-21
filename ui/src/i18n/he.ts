@@ -1786,6 +1786,12 @@ export const HE: Record<string, string> = {
   "Another field": "שדה אחר",
   "Meets other roofs": "פוגש גגות אחרים",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "כבוי: הגג הזה אינו חותך גגות אחרים ואינו נחתך על ידם במקום שבו הם נפגשים",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "לכל קצה יש שיפוע משלו בטבלה: שיפוע (שפת הגג) {0}° אינו בשימוש.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "קצוות עם שיפוע משלהם: {0}; השאר מקבלים שיפוע (שפת הגג) {1}°.",
+  "Ridge height": "גובה הרכס",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "גובה הרכס מעל מפלס הקומה, עד פני הכיסוי העליונים: הזינו גובה ושיפוע הגג יחושב ממנו",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "מופעל: היכן שגג זה פוגש גג ראשי (עדיפות חיתוך גבוהה יותר, אחרת גבוה יותר, אחרת גדול יותר) הוא נחתך לפי פניו העליונים של אותו גג, עם מרזבים פנימיים; הגג הראשי לעולם אינו נחתך. כבוי: גג זה נשאר שלם",
   "Made by Lapin": "נוצר על ידי Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin כתב את הקובץ הזה: המר שכבות… מתמלא ממפת השכבות שלו, ומזהי ה־GlobalId של רכיביו נשמרים בשרטוט",
   "profile {0}, layer map {1}": "פרופיל {0}, מפת שכבות {1}",

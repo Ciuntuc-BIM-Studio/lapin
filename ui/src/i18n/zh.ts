@@ -1734,6 +1734,12 @@ export const ZH: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "与其他屋顶相交",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "关闭：此屋顶在与其他屋顶相交处既不切割它们，也不被它们切割",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "表中每条边都有自己的坡度：坡度（檐口）{0}° 未被使用。",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "有自己坡度的边：{0}；其余采用坡度（檐口）{1}°。",
+  "Ridge height": "屋脊高度",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "屋脊在楼层标高之上至屋面覆盖层顶面的高度：输入后屋顶坡度将据此计算",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "开启：此屋顶与主屋顶（切割优先级更高，否则更高，否则更大）相交处，按主屋顶顶面修剪，并形成天沟；主屋顶永不被切割。关闭：此屋顶保持完整",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "由 Lapin 创建",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "此文件由 Lapin 写出：“转换图层…”将按其图层映射填写，构件的 GlobalId 保留在图形上",

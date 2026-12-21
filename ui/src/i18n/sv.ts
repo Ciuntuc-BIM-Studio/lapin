@@ -1734,6 +1734,12 @@ export const SV: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Möter andra tak",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Av: detta tak skär varken de andra taken eller skärs av dem där de möts",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Varje kant har sin egen lutning i tabellen: Taklutning (takfot) {0}° används inte.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kanter med egen lutning: {0}; de övriga tar Taklutning (takfot) {1}°.",
+  "Ridge height": "Nockhöjd",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Nockens höjd över våningens nivå, till takbeläggningens ovansida: ange en så räknas takets lutning ut från den",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "På: där detta tak möter ett huvudtak (högre skärprioritet, annars högre, annars större) trimmas det till det takets ovansida, med vinkelrännor; huvudtaket skärs aldrig. Av: detta tak förblir helt",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Skapad av Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin skrev den här filen: Konvertera lager… fylls i från dess lagerkarta, och elementens GlobalId behålls på ritningen",

@@ -1732,6 +1732,12 @@ export const RO: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Se întâlnește cu alte acoperișuri",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Debifat: acest acoperiș nici nu taie celelalte acoperișuri, nici nu e tăiat de ele acolo unde se întâlnesc",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Fiecare latură are panta ei în tabel: Pantă (la streașină) {0}° nu se folosește.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Laturi cu panta lor: {0}; celelalte iau Pantă (la streașină) {1}°.",
+  "Ridge height": "Înălțimea coamei",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Înălțimea coamei peste nivelul etajului, până la fața învelitorii: dați una și panta acoperișului se calculează din ea",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Bifat: unde acest acoperiș întâlnește un acoperiș principal (prioritate de tăiere mai mare, altfel mai înalt, altfel mai mare) e tăiat după fața de sus a acestuia, cu dolii; acoperișul principal nu e tăiat niciodată. Debifat: acest acoperiș rămâne întreg",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Făcut de Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin a scris acest fișier: Convertește straturile… se completează din harta lui de straturi, iar GlobalId-urile elementelor rămân pe desen",

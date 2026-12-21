@@ -1734,6 +1734,12 @@ export const PT: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Encontra outros telhados",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Desligado: este telhado não corta os outros telhados nem é cortado por eles onde se encontram",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Cada borda tem sua própria inclinação na tabela: Inclinação (beirais) {0}° não é usada.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bordas com inclinação própria: {0}; as demais usam Inclinação (beirais) {1}°.",
+  "Ridge height": "Altura da cumeeira",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "A altura da cumeeira acima do nível do pavimento, até a face superior da cobertura: informe uma e a inclinação do telhado é calculada a partir dela",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ligado: onde este telhado encontra um telhado principal (prioridade de corte maior, senão mais alto, senão maior) ele é aparado pela face superior dele, com águas-furtadas; o telhado principal nunca é cortado. Desligado: este telhado fica inteiro",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Feito pelo Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "O Lapin escreveu este ficheiro: Converter camadas… é preenchido a partir do seu mapa de camadas, e os GlobalId dos elementos ficam no desenho",

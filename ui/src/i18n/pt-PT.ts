@@ -1305,6 +1305,12 @@ export const PT_PT: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Intersectar outras coberturas",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Com esta opção desactivada, a intersecção entre esta cobertura e as restantes não produz cortes em nenhuma delas",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Cada aresta tem a sua própria inclinação na tabela: Inclinação (beirais) {0}° não é usada.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Arestas com inclinação própria: {0}; as restantes usam Inclinação (beirais) {1}°.",
+  "Ridge height": "Altura da cumeeira",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "A altura da cumeeira acima do nível do piso, até à face superior do revestimento: indique uma e a inclinação da cobertura é calculada a partir dela",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ligado: onde esta cobertura encontra uma cobertura principal (prioridade de corte maior, senão mais alta, senão maior) é aparada pela face superior desta, com rincões; a cobertura principal nunca é cortada. Desligado: esta cobertura fica inteira",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Feito pelo Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "O Lapin gerou este ficheiro. O comando «Converter layers…» utiliza o mapa de layers do ficheiro e conserva os identificadores GlobalId dos elementos no desenho",

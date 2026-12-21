@@ -1733,6 +1733,12 @@ export const EL: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Συναντά άλλες στέγες",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Απενεργοποιημένο: αυτή η στέγη ούτε κόβει τις άλλες στέγες ούτε κόβεται από αυτές όπου συναντώνται",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Κάθε ακμή έχει τη δική της κλίση στον πίνακα: η Κλίση (στο γείσο) {0}° δεν χρησιμοποιείται.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Ακμές με δική τους κλίση: {0}· οι υπόλοιπες παίρνουν Κλίση (στο γείσο) {1}°.",
+  "Ridge height": "Ύψος κορφιά",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Το ύψος του κορφιά πάνω από τη στάθμη του ορόφου, ως την πάνω όψη της επικάλυψης: δώστε ένα και η κλίση της στέγης υπολογίζεται από αυτό",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ενεργό: όπου αυτή η στέγη συναντά μια κύρια στέγη (υψηλότερη προτεραιότητα κοπής, αλλιώς ψηλότερη, αλλιώς μεγαλύτερη) κόβεται στην πάνω όψη της, με λούκια· η κύρια στέγη δεν κόβεται ποτέ. Ανενεργό: αυτή η στέγη μένει ολόκληρη",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Δημιουργήθηκε από το Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Το Lapin έγραψε αυτό το αρχείο: η Μετατροπή επιπέδων… συμπληρώνεται από τον χάρτη επιπέδων του, και τα GlobalId των στοιχείων διατηρούνται στο σχέδιο",

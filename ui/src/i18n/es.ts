@@ -1734,6 +1734,12 @@ export const ES: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Se encuentra con otras cubiertas",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Desactivado: esta cubierta ni corta las demás cubiertas ni es cortada por ellas donde se encuentran",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Cada borde tiene su propia pendiente en la tabla: Pendiente (aleros) {0}° no se usa.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bordes con pendiente propia: {0}; los demás toman Pendiente (aleros) {1}°.",
+  "Ridge height": "Altura de la cumbrera",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "La altura de la cumbrera sobre el nivel de la planta, hasta la cara superior de la cobertura: indique una y la pendiente de la cubierta se calcula a partir de ella",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Activado: donde esta cubierta se encuentra con una cubierta principal (mayor prioridad de corte, si no más alta, si no más grande) se recorta a la cara superior de esta, con limahoyas; la cubierta principal nunca se corta. Desactivado: esta cubierta queda entera",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Hecho por Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin escribió este archivo: Convertir capas… se rellena con su mapa de capas, y los GlobalId de los elementos se conservan en el dibujo",

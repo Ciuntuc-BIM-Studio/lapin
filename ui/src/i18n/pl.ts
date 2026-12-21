@@ -1734,6 +1734,12 @@ export const PL: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Styka się z innymi dachami",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Wyłączone: ten dach nie przycina innych dachów ani nie jest przez nie przycinany tam, gdzie się stykają",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Każda krawędź ma w tabeli własne nachylenie: Nachylenie (okapy) {0}° nie jest używane.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Krawędzie z własnym nachyleniem: {0}; pozostałe biorą Nachylenie (okapy) {1}°.",
+  "Ridge height": "Wysokość kalenicy",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Wysokość kalenicy nad poziomem kondygnacji, do wierzchu pokrycia: podaj ją, a nachylenie dachu zostanie z niej obliczone",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Włączone: tam, gdzie ten dach styka się z dachem głównym (wyższy priorytet cięcia, w przeciwnym razie wyższy, w przeciwnym razie większy), jest przycinany do wierzchu tamtego dachu, z koszami; dach główny nigdy nie jest cięty. Wyłączone: ten dach pozostaje cały",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Utworzony przez Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Ten plik zapisał Lapin: Konwertuj warstwy… zostanie wypełnione z jego mapy warstw, a GlobalId elementów zostaną zachowane na rysunku",

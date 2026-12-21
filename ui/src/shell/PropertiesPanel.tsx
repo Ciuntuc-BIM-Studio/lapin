@@ -127,7 +127,9 @@ function useFilter(root: React.RefObject<HTMLElement | null>, text: string, deps
     if (!el) return;
     const q = text.trim().toLowerCase();
     for (const dt of el.querySelectorAll('dl dt')) {
-      const hide = !!q && !(dt.textContent ?? '').toLowerCase().includes(q);
+      // A field's key too (its title), in words: "eave offset" finds Wall plate over the storey's top (in-app report #370).
+      const key = (dt.getAttribute('title') ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+      const hide = !!q && !(dt.textContent ?? '').toLowerCase().includes(q) && !key.includes(q);
       dt.classList.toggle('filtered', hide);
       const dd = dt.nextElementSibling;
       if (dd?.tagName === 'DD') dd.classList.toggle('filtered', hide);

@@ -1734,6 +1734,12 @@ export const LO: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "ພົບກັບຫຼັງຄາອື່ນ",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ປິດ: ຫຼັງຄານີ້ບໍ່ຕັດຫຼັງຄາອື່ນ ແລະ ບໍ່ຖືກຫຼັງຄາອື່ນຕັດ ບ່ອນທີ່ພວກມັນພົບກັນ",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "ທຸກຂອບມີຄວາມຄ້ອຍຂອງຕົນໃນຕາຕະລາງ: ຄວາມຄ້ອຍ (ຊາຍຄາ) {0}° ບໍ່ໄດ້ໃຊ້.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "ຂອບທີ່ມີຄວາມຄ້ອຍຂອງຕົນ: {0}; ຂອບອື່ນໃຊ້ ຄວາມຄ້ອຍ (ຊາຍຄາ) {1}°.",
+  "Ridge height": "ຄວາມສູງສັນຫຼັງຄາ",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "ຄວາມສູງຂອງສັນຫຼັງຄາເໜືອລະດັບຊັ້ນ, ເຖິງໜ້າເທິງຂອງວັດສະດຸມຸງ: ໃສ່ຄ່າໜຶ່ງ ແລ້ວຄວາມຄ້ອຍຂອງຫຼັງຄາຈະຖືກຄິດໄລ່ຈາກມັນ",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "ເປີດ: ບ່ອນທີ່ຫຼັງຄານີ້ພົບກັບຫຼັງຄາຫຼັກ (ລຳດັບການຕັດສູງກວ່າ, ຖ້າບໍ່ດັ່ງນັ້ນສູງກວ່າ, ຖ້າບໍ່ດັ່ງນັ້ນໃຫຍ່ກວ່າ) ມັນຈະຖືກຕັດຕາມໜ້າເທິງຂອງຫຼັງຄານັ້ນ ພ້ອມຮາງນ້ຳ; ຫຼັງຄາຫຼັກບໍ່ຖືກຕັດເລີຍ. ປິດ: ຫຼັງຄານີ້ຄົງຢູ່ຄົບ",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "ສ້າງໂດຍ Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin ຂຽນໄຟລ໌ນີ້: ແປງຊັ້ນ… ຈະຖືກຕື່ມຈາກແຜນທີ່ຊັ້ນຂອງມັນ, ແລະ GlobalId ຂອງອົງປະກອບຍັງຢູ່ໃນແບບ",

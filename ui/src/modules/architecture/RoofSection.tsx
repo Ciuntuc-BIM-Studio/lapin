@@ -111,8 +111,29 @@ export function RoofSection({ node }: { node: NodeDto }) {
           })}
         </tbody>
       </table>
-      {/* Where two roofs meet (decision 847): on by default (nothing stored); off, this roof neither cuts the others nor is cut by them. */}
-      <label className="check" title="Off: this roof neither cuts the other roofs nor is cut by them where they meet">
+      {/* The edges' own pitches over the roof's (in-app report #369, decision 4235): said, so Pitch (eaves) is not taken for the one used. */}
+      {(() => {
+        const own = contour.map((_, i) => edges[i]?.pitch).map((v, i) => (typeof v === 'number' ? i + 1 : 0)).filter((i) => i > 0);
+        if (node.props.shape === 'flat' || node.props.shape === 'barrel' || own.length === 0) return null;
+        const pitch = String(node.props.pitch ?? '');
+        return (
+          <p className="muted small" data-testid="roof-edge-pitches">
+            {own.length === contour.length
+              ? t('Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.').replace('{0}', pitch)
+              : t('Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.').replace('{0}', own.join(', ')).replace('{1}', pitch)}
+          </p>
+        );
+      })()}
+      {/* The ridge's height (in-app report #368, decision 4234): shown as the shape gives it; a new one sets the roof's pitch. */}
+      {typeof node.props.ridgeHeight === 'number' && (
+        <label className="type-pick" title="The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it">
+          <span className="eyebrow">Ridge height</span>
+          <LengthField metres={node.props.ridgeHeight} min={0.01} readOnly={!node.editable} testId="roof-ridge-height"
+            onCommit={(v) => { if (v != null) void execute('architecture.setRoofRidgeHeight', { id: node.id, height: v }); }} />
+        </label>
+      )}
+      {/* Where two roofs meet (decisions 847, 4230): on by default (nothing stored), this roof is trimmed to the main roof it meets; off, it is not. */}
+      <label className="check" title="On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole">
         <input type="checkbox" data-testid="roof-meets-roofs" checked={node.props.meetsRoofs !== false} disabled={!node.editable}
           onChange={(e) => void execute('architecture.updateRoof', { id: node.id, attrs: { meetsRoofs: e.target.checked ? null : false } })} />
         Meets other roofs

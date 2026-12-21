@@ -1826,6 +1826,12 @@ export const JA: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "他の屋根と交差",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "オフ：この屋根は、他の屋根と交わる箇所で他の屋根を切断せず、切断もされません",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "表のすべての辺に固有の勾配があります：勾配（軒）{0}°は使われません。",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "固有の勾配を持つ辺：{0}。その他は勾配（軒）{1}°を使います。",
+  "Ridge height": "棟高",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "階のレベルから葺き材上面までの棟の高さ：入力すると屋根の勾配がそこから求められます",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "オン：この屋根が主屋根（切断優先度が高い、次に高さが高い、次に大きい）と交わる箇所では、その屋根の上面で切り詰められ、谷ができます。主屋根は切断されません。オフ：この屋根はそのまま残ります",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Lapinで作成",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapinがこのファイルを書き出しました：レイヤー変換…はそのレイヤーマップから入力され、要素のGlobalIdは作図に保持されます",

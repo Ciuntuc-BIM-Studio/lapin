@@ -1734,6 +1734,12 @@ export const FR: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Rencontre les autres toits",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Désactivé : ce toit ne coupe pas les autres toits et n'est pas coupé par eux là où ils se rencontrent",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Chaque bord a sa propre pente dans le tableau : Pente (égouts) {0}° n’est pas utilisée.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bords avec leur propre pente : {0} ; les autres prennent Pente (égouts) {1}°.",
+  "Ridge height": "Hauteur du faîtage",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "La hauteur du faîtage au-dessus du niveau de l’étage, jusqu’au dessus de la couverture : donnez-en une et la pente du toit en est déduite",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Activé : là où ce toit rencontre un toit principal (priorité de coupe plus élevée, sinon plus haut, sinon plus grand), il est coupé au dessus de celui-ci, avec des noues ; le toit principal n’est jamais coupé. Désactivé : ce toit reste entier",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Créé par Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin a écrit ce fichier : Convertir les calques… est rempli d'après sa table de calques, et les GlobalId des éléments restent sur le dessin",

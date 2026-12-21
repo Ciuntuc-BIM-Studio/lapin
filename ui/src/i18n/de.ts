@@ -1734,6 +1734,12 @@ export const DE: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Trifft andere Dächer",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Aus: dieses Dach schneidet weder die anderen Dächer noch wird es von ihnen geschnitten, wo sie sich treffen",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Jede Kante hat ihre eigene Neigung in der Tabelle: Neigung (Traufe) {0}° wird nicht verwendet.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kanten mit eigener Neigung: {0}; die übrigen nehmen Neigung (Traufe) {1}°.",
+  "Ridge height": "Firsthöhe",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Die Höhe des Firsts über der Geschossebene, bis zur Oberseite der Dachdeckung: geben Sie eine an, und die Dachneigung wird daraus berechnet",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ein: wo dieses Dach auf ein Hauptdach trifft (höhere Schnittpriorität, sonst höher, sonst größer), wird es auf dessen Oberseite gekürzt, mit Kehlen; das Hauptdach wird nie geschnitten. Aus: dieses Dach bleibt ganz",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Von Lapin erstellt",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin hat diese Datei geschrieben: Layer konvertieren… wird aus ihrer Layerzuordnung gefüllt, und die GlobalIds der Elemente bleiben an der Zeichnung",

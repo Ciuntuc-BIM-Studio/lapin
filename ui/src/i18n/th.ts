@@ -1734,6 +1734,12 @@ export const TH: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "บรรจบกับหลังคาอื่น",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ปิด: หลังคานี้ไม่ตัดหลังคาอื่นและไม่ถูกหลังคาอื่นตัด ในจุดที่บรรจบกัน",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "ทุกขอบมีความลาดชันของตัวเองในตาราง: ความลาดชัน (ชายคา) {0}° ไม่ถูกใช้.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "ขอบที่มีความลาดชันของตัวเอง: {0}; ขอบอื่นใช้ ความลาดชัน (ชายคา) {1}°.",
+  "Ridge height": "ความสูงสันหลังคา",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "ความสูงของสันหลังคาเหนือระดับชั้น ถึงผิวบนของวัสดุมุง: ใส่ค่าแล้วความลาดชันของหลังคาจะคำนวณจากค่านั้น",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "เปิด: ตรงที่หลังคานี้บรรจบกับหลังคาหลัก (ลำดับการตัดสูงกว่า ไม่เช่นนั้นสูงกว่า ไม่เช่นนั้นใหญ่กว่า) จะถูกตัดตามผิวบนของหลังคานั้น พร้อมรางตะเข้; หลังคาหลักไม่ถูกตัดเลย ปิด: หลังคานี้คงอยู่ครบ",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "สร้างโดย Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin เขียนไฟล์นี้: แปลงเลเยอร์… จะถูกเติมจากแผนที่เลเยอร์ของไฟล์ และ GlobalId ขององค์ประกอบจะคงอยู่บนแบบ",

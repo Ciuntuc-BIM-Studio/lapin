@@ -1736,6 +1736,12 @@ export const RU: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Сопрягается с другими крышами",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Выключено: эта крыша не подрезает другие крыши и не подрезается ими там, где они встречаются",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "У каждой кромки в таблице свой уклон: Уклон (свесы) {0}° не используется.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Кромки со своим уклоном: {0}; остальные берут Уклон (свесы) {1}°.",
+  "Ridge height": "Высота конька",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Высота конька над уровнем этажа, до верха кровельного покрытия: задайте её, и уклон крыши будет вычислен",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Включено: где эта крыша встречается с главной крышей (выше приоритет вырезания, иначе выше, иначе больше), она подрезается по верху той крыши, с ендовами; главная крыша никогда не вырезается. Выключено: эта крыша остаётся целой",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Создано Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Этот файл записал Lapin: «Преобразовать слои…» заполняется по его карте слоёв, а GlobalId элементов сохраняются на чертеже",

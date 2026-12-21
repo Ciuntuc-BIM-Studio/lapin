@@ -1744,6 +1744,12 @@ export const LT: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Susitinka su kitais stogais",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Išjungta: šis stogas nei kerpa kitų stogų, nei yra jų kerpamas ten, kur jie susitinka",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Kiekviena kraštinė lentelėje turi savo nuolydį: Nuolydis (ties karnizu) {0}° nenaudojamas.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kraštinės su savo nuolydžiu: {0}; kitos ima Nuolydis (ties karnizu) {1}°.",
+  "Ridge height": "Kraigo aukštis",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Kraigo aukštis virš aukšto lygio iki dangos viršaus: įveskite jį ir stogo nuolydis bus apskaičiuotas",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Įjungta: kur šis stogas susitinka su pagrindiniu stogu (didesnis pjovimo prioritetas, kitaip aukštesnis, kitaip didesnis), jis apkerpamas pagal to stogo viršų, su sąlajomis; pagrindinis stogas niekada nekerpamas. Išjungta: šis stogas lieka visas",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Sukurta Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Šį failą parašė Lapin: Konvertuoti sluoksnius… užpildomas pagal jo sluoksnių žemėlapį, o elementų GlobalId lieka brėžinyje",

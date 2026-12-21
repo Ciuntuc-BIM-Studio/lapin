@@ -1736,6 +1736,12 @@ export const UK: Record<string, string> = {
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Сполучається з іншими дахами",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Вимкнено: цей дах не підрізає інші дахи і не підрізається ними там, де вони зустрічаються",
+  // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
+  "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Кожна кромка в таблиці має свій ухил: Ухил (звіси) {0}° не використовується.",
+  "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Кромки з власним ухилом: {0}; решта беруть Ухил (звіси) {1}°.",
+  "Ridge height": "Висота гребеня",
+  "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Висота гребеня над рівнем поверху, до верху покрівельного покриття: задайте її, і ухил даху буде обчислено",
+  "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Увімкнено: де цей дах зустрічається з головним дахом (вищий пріоритет вирізання, інакше вищий, інакше більший), він підрізається по верху того даху, з ендовами; головний дах ніколи не вирізається. Вимкнено: цей дах лишається цілим",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Створено Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Цей файл записав Lapin: «Перетворити шари…» заповнюється за його картою шарів, а GlobalId елементів зберігаються на кресленні",
