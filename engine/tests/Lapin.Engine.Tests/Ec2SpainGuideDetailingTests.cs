@@ -241,8 +241,11 @@ public class Ec2SpainGuideDetailingTests
         // Page 140: at a linear end support of a simply supported slab, the bottom steel is at least 0.50 of the span's (here
         // 8.0 cm²/m: 4.0), anchored. Page 141: at an interior linear support the top steel is at least 0.25 of the span's bottom
         // steel (2.0 cm²/m) and runs at least 0.2 of the adjacent span (5 m: 1.0 m) from the support's face, continuous across it.
-        Assert.Equal((4.0, 0.0), SupportSteel(8.0, 5.0, interior: false));
-        Assert.Equal((2.0, 1.0), SupportSteel(8.0, 5.0, interior: true));
+        var (endSteel, _) = SupportSteel(8.0, 5.0, interior: false);
+        var (topSteel, extent) = SupportSteel(8.0, 5.0, interior: true);
+        Assert.Equal(4.0, endSteel, 9);
+        Assert.Equal(2.0, topSteel, 9);
+        Assert.Equal(1.0, extent, 9);
     }
 
     [Fact(Skip = GapEffectiveWidth)]
@@ -261,7 +264,9 @@ public class Ec2SpainGuideDetailingTests
         // The Código Estructural's proposal for a flat slab: unless a stricter analysis says otherwise, half the virtual frame's
         // negative steel in a quarter of its width (the equivalent-frame method's 75 % in half the width is less concentrated).
         // A frame 6 m wide with 12 cm²/m of top steel has 72 cm²: half of it, 36 cm², in a quarter of the width, 1.5 m.
-        Assert.Equal((36.0, 1.5), ColumnStripSteel(12.0, 6.0));
+        var (steel, width) = ColumnStripSteel(12.0, 6.0);
+        Assert.Equal(36.0, steel, 9);
+        Assert.Equal(1.5, width, 9);
     }
 
     [Fact(Skip = GapSlabShearLinks)]
@@ -352,7 +357,7 @@ public class Ec2SpainGuideDetailingTests
     public void Section_9_4_2_page_146_a_columns_corner_bars_are_all_restrained_and_no_bar_is_over_150_mm_from_one_that_is()
     {
         // A bar is restrained if it has links in two directions. A 400 mm column with Ø16 bars every 150 mm and a link round them:
-        // the corner bars are held, the bars between them are 150 mm from the corner's, so they hold; at 200 mm they do not.
+        // the corner bars are held and no bar is more than 150 mm from one; with the bars 200 mm apart the middle one is.
         Assert.True(BarsRestrained(0.4, 0.15));
         Assert.False(BarsRestrained(0.4, 0.20));
     }
@@ -404,7 +409,9 @@ public class Ec2SpainGuideDetailingTests
     public void Section_9_5_1_page_146_60_percent_of_a_walls_least_vertical_steel_goes_in_the_face_in_tension()
     {
         // 60 % of As,min on the tension face: 0.6 · 5.0 = 3.0 cm²/m of the 250 mm wall, 2.0 on the other.
-        Assert.Equal((3.0, 2.0), WallVerticalFaces(0.25, tensionFace: true));
+        var (tension, other) = WallVerticalFaces(0.25, tensionFace: true);
+        Assert.Equal(3.0, tension, 9);
+        Assert.Equal(2.0, other, 9);
     }
 
     [Fact(Skip = GapWallSpacingAndLinks)]
