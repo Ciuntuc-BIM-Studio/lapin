@@ -245,7 +245,8 @@ public static class Clt
         {
             var p = shape.Planes[i];
             var cos = Math.Cos(p.Pitch * Math.PI / 180);
-            var holes = openings.Where(o => o.Host.PlaneIndex == i).Select(o => (IReadOnlyList<Vec3>)o.Hole.ToArray()).ToList();
+            // A cut-out across a ridge or a hip reaches the plane's edge (decision 4200): no hole a plate can take, it is left whole.
+            var holes = openings.Where(o => o.Host.PlaneIndex == i && !o.Through).Select(o => (IReadOnlyList<Vec3>)o.Hole.ToArray()).ToList();
             if (Prism.Extrude(p.Points.ToArray(), holes, new Vec3(0, 0, spec.Thickness / cos), "clt") is not { } plate) continue;
             var (a, b) = (shape.Outline[p.Edge], shape.Outline[(p.Edge + 1) % shape.Outline.Count]);
             var d = (b - a).Normalized();

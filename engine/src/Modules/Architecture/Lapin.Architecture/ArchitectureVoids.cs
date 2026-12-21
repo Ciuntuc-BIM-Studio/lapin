@@ -84,8 +84,21 @@ sealed class ArchitectureVoids : IOpeningVoids
         if (r == null || r.Flat || r.Barrel) yield break;
         var (shape, _) = Roof.Solve(r);
         if (shape == null) yield break;
-        foreach (var p in RoofOpenings.Place(roof, shape, m, []))
+        var placed = RoofOpenings.Place(roof, shape, m, []);
+        foreach (var p in placed)
         {
+            // A cut-out across a ridge, a hip or a valley (decision 4204): one void, its outline's plumb prism through the slopes it opens.
+            if (p.Through)
+            {
+                if (p.Outline == null) continue;
+                var zs = placed.Where(x => x.Through && x.Opening.Id == p.Opening.Id).SelectMany(x => x.Hole.Select(q => q.Z)).ToList();
+                IReadOnlyList<Vec2> ring = offset != 0 ? Polygon2.Offset(p.Outline.ToList(), [offset]) : p.Outline;
+                var deep = zs.Max() - zs.Min() + r.Thickness / Math.Cos(p.Host.Plane.Pitch * Math.PI / 180);
+                if (Prism.ExtrudeFootprint(ring, zs.Min(), deep, "void") is not { } prism) continue;
+                yield return new OpeningVoid($"{roof.Id}#{p.Opening.Id}", roof.Id, null, null, OpeningVoids.Roof, OpeningVoids.Rectangle,
+                    p.Opening.Width + 2 * offset, p.Opening.Length + 2 * offset, deep, prism, Spatial.StoreyOf(m, roof.Id)?.Id);
+                continue;
+            }
             var cos = Math.Cos(p.Host.Plane.Pitch * Math.PI / 180);
             var plan = Polygon2.EnsureCcw(p.Hole.Select(q => q.Xy).ToList());
             IReadOnlyList<Vec2> grown = offset != 0 ? Polygon2.Offset(plan, [offset]) : plan;

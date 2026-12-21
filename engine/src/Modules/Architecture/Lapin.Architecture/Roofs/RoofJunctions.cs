@@ -103,6 +103,13 @@ public static class RoofJunctions
         var (z0, z1) = (bounds.Min(b => b.Min.Z) - 0.1, bounds.Max(b => b.Max.Z) + 0.1);
         var tools = cuts.Select(c => Prism.ExtrudeFootprint(Polygon2.Offset(c.Region, c.Region.Select(_ => Proud).ToArray()), z0, z1 - z0, "roof-junction"))
             .OfType<Solid>().ToList();
+        return Less(parts, tools, booleans, diags, "where it meets another roof");
+    }
+
+    /// <summary>The roof's parts less the tools (its downpipes left whole), each part cut only by the tools its box meets; <paramref name="where"/> names the cut in a failure's message.</summary>
+    internal static List<GeometryPart> Less(IReadOnlyList<GeometryPart> parts, IReadOnlyList<Solid> tools, ISolidBooleans booleans, List<string> diags, string where)
+    {
+        static bool Cuttable(GeometryPart p) => p.Key?.StartsWith("downpipe:") != true;
         var boxes = tools.Select(t => Measure.Bounds(t)!.Value).ToList();
         var o = new List<GeometryPart>();
         foreach (var part in parts)
@@ -111,7 +118,7 @@ public static class RoofJunctions
             var mine = tools.Where((_, k) => Meets(boxes[k], pb)).ToList();
             if (mine.Count == 0) { o.Add(part); continue; }
             try { if (booleans.Difference(part.Solid, mine, part.Solid.Tag) is { } cut) o.Add(part with { Solid = cut, Pieces = CutPriorities.CutPieces(part.Pieces, mine, booleans) }); }
-            catch (InvalidOperationException ex) { diags.Add($"{part.Name}: could not be cut where it meets another roof ({ex.Message})."); o.Add(part); }
+            catch (InvalidOperationException ex) { diags.Add($"{part.Name}: could not be cut {where} ({ex.Message})."); o.Add(part); }
         }
         return o;
     }

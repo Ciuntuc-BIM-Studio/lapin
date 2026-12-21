@@ -363,7 +363,7 @@ public static partial class RoofParts
                 var h = eaveZ + (top - eaveZ) * j / (purlins + 1);
                 var p = a + f.N * ((h - eaveZ) / f.Tan);
                 // A roof cut-out's balcony is open: the purlin stops at its cheeks (decision 1155).
-                var cutouts = openings?.Where(x => x.Cutout != null && ReferenceEquals(x.Host.Plane, f.Plane)).SelectMany(x => Crossings(x.Hole.Select(q => q.Xy).ToList(), p, f.D)).ToList() ?? [];
+                var cutouts = openings?.Where(x => (x.Cutout != null || x.Through) && ReferenceEquals(x.Host.Plane, f.Plane)).SelectMany(x => Crossings(x.Hole.Select(q => q.Xy).ToList(), p, f.D)).ToList() ?? [];
                 foreach (var (t0, t1) in Minus(Crossings(f.Plan, p, f.D), cutouts))
                 {
                     var (pa, pb) = ((p + f.D * t0).At(h - pd / 2), (p + f.D * t1).At(h - pd / 2));
@@ -472,7 +472,21 @@ public static partial class RoofParts
             List<Vec2> pts = [lines.Start(c[0]), .. c.Skip(1).Select(j => lines.Corner(j - 1, j)), lines.End(c[^1])];
             o.Add(Level("plate", [.. pts.Select(q => q.At(plateZ))], wpw, wpd));
         }
+        // A cut-out across a ridge, a hip or a valley (decision 4203): the ridge, hip and valley members stop at its outline.
+        foreach (var outline in openings?.Where(x => x.Outline != null).Select(x => x.Outline!) ?? [])
+            o = o.SelectMany(mb => mb.Role is "ridge" or "hip" or "valley" && mb.Path == null && mb.Profile == null ? Outside(mb, outline) : [mb]).ToList();
         return o.Where(m => m.Length > 0.05).ToList();
+    }
+
+    /// <summary>A straight member less what of it lies over an outline in plan: itself when none of it does.</summary>
+    static IEnumerable<Member> Outside(Member mb, IReadOnlyList<Vec2> outline)
+    {
+        var run = (mb.B - mb.A).Xy;
+        var len = run.Length;
+        if (len < 1e-9) return [mb];
+        var over = Crossings(outline, mb.A.Xy, run * (1 / len)).Select(x => (Math.Max(0, x.T0), Math.Min(len, x.T1))).Where(x => x.Item2 - x.Item1 > 1e-6).ToList();
+        if (over.Count == 0) return [mb];
+        return Minus([(0, len)], over).Select(x => mb with { A = mb.A + (mb.B - mb.A) * (x.T0 / len), B = mb.A + (mb.B - mb.A) * (x.T1 / len) });
     }
 
     /// <summary>

@@ -145,6 +145,93 @@ public static class RoofCutouts
         return new RoofOpenings.Placed(n, h, c, l.Hole) { Cutout = l };
     }
 
+    // ─── Across a ridge, a hip or a valley ─────────────────────────────────
+
+    /// <summary>How far a through cut-out keeps from the roof's eaves and verges, m: as every opening from its slope's edges.</summary>
+    const double EdgeMargin = 0.15;
+
+    /// <summary>
+    /// Whether the cut-out's outline (its width along its slope's eave, its depth up the slope in plan, from its front line's
+    /// middle) leaves the slope it stands on: it then crosses a ridge, a hip or a valley (or the roof's edge), and is no balcony
+    /// but the roof opened through (<see cref="Through"/>). One that opens onto the eave never is.
+    /// </summary>
+    public static bool Crosses(RoofOpening n, RoofOpenings.Host h, IModelView m)
+    {
+        if ((string?)n.Fields["front"] == "eave") return false;
+        var plan = h.Plane.Points.Select(q => q.Xy).ToList();
+        return Corners(n, h, 0).Any(q => !Polygon2.Contains(plan, q, 1e-6));
+    }
+
+    /// <summary>The outline's corners in plan, grown by <paramref name="grow"/> on every side; counter-clockwise.</summary>
+    static List<Vec2> Corners(RoofOpening n, RoofOpenings.Host h, double grow)
+    {
+        var (a, d) = (n.Width / 2 + grow, n.Length + grow);
+        Vec2 At(double u, double s) => n.At + h.D * u + h.N * s;
+        return Polygon2.EnsureCcw([At(-a, -grow), At(a, -grow), At(a, d), At(-a, d)]).ToList();
+    }
+
+    /// <summary>The part of a ring inside a convex counter-clockwise one.</summary>
+    static List<Vec2> Inside(IReadOnlyList<Vec2> ring, IReadOnlyList<Vec2> convex)
+    {
+        var o = ring.ToList();
+        for (var i = 0; i < convex.Count && o.Count >= 3; i++)
+        {
+            var (p, e) = (convex[i], convex[(i + 1) % convex.Count] - convex[i]);
+            o = Polygon2.ClipHalf(o, x => Vec2.Cross(e, x - p));
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// A cut-out across a ridge, a hip or a valley (decisions 4200–4204), laid on the roof: its outline in plan, as a cut-out on
+    /// one slope is given (in the frame of the slope under its front line's middle), and a piece on every plane it covers, each
+    /// the part of the outline over that plane (<see cref="RoofOpenings.Placed.Through"/>). The roof is opened through over it;
+    /// nothing of a balcony is built (a floor, cheeks, a parapet and a back wall belong to one slope). Null with the reason when
+    /// it reaches within 150 mm of an eave or a verge, or past the roof.
+    /// </summary>
+    public static List<RoofOpenings.Placed>? Through(RoofOpening n, RoofOpenings.Host h, RoofShape s, List<string> diags)
+    {
+        if (n.Width < MinSize - 1e-9 || n.Length < MinSize - 1e-9) { diags.Add($"„{n.Name}” is under {MinSize * 1000:0} mm wide or deep."); return null; }
+        var plans = s.Planes.Select(p => (IReadOnlyList<Vec2>)Polygon2.EnsureCcw(p.Points.Select(q => q.Xy).ToList()).ToList()).ToList();
+        // The planes cover the roof once: what they hold of the outline grown by the margin is all of it, or it is too near an edge.
+        var grown = Corners(n, h, EdgeMargin);
+        var held = plans.Sum(p => Inside(p, grown) is { Count: >= 3 } part ? Math.Abs(Polygon2.SignedArea(part)) : 0);
+        if (held < Math.Abs(Polygon2.SignedArea(grown)) - 1e-6)
+        { diags.Add($"„{n.Name}” does not fit on the roof (at least 150 mm from its eaves and verges)."); return null; }
+        var outline = Corners(n, h, 0);
+        var o = new List<RoofOpenings.Placed>();
+        for (var i = 0; i < s.Planes.Count; i++)
+        {
+            if (Inside(plans[i], outline) is not { Count: >= 3 } part || Math.Abs(Polygon2.SignedArea(part)) < 1e-6) continue;
+            var host = i == h.PlaneIndex ? h : RoofOpenings.HostOf(s, i);
+            o.Add(new RoofOpenings.Placed(n, host, n.At, [.. part.Select(q => q.At(host.Z(q)))]) { Through = true, Outline = o.Count == 0 ? outline : null });
+        }
+        return o.Count > 0 ? o : null;
+    }
+
+    /// <summary>The through cut-outs' pieces as regions taken away from their planes: the roof's lines (its ridges, hips, valleys) stop at them, in plan and in the takeoff.</summary>
+    public static List<RoofJunctions.Cut> ThroughCuts(IEnumerable<RoofOpenings.Placed> placed) =>
+        [.. placed.Where(p => p.Through).Select(p => new RoofJunctions.Cut(p.Host.PlaneIndex, [.. p.Hole.Select(q => q.Xy)], Math.Cos(p.Host.Plane.Pitch * Math.PI / 180)))];
+
+    /// <summary>The through cut-outs' outlines; none (and nothing placed) on a roof without cut-outs.</summary>
+    public static List<RoofOpenings.Placed> ThroughOf(Entity roof, RoofShape shape, IModelView m) =>
+        roof.Attrs["openings"] is JsonArray list && list.Any(x => (string?)x?["kind"] == RoofOpening.Cutout)
+            ? [.. RoofOpenings.Place(roof, shape, m, []).Where(p => p.Through)] : [];
+
+    /// <summary>
+    /// The roof's parts opened through over the outlines (decision 4201): each cut by the outline's plumb prism, so its deck, its
+    /// covering or layers, and whatever timber, batten or gutter still stands in it end on the outline's faces. Keys (and GlobalIds) stay.
+    /// </summary>
+    public static List<GeometryPart> Open(IReadOnlyList<GeometryPart> parts, IReadOnlyList<RoofOpenings.Placed> through, ISolidBooleans booleans, List<string> diags)
+    {
+        var outlines = through.Where(p => p.Outline != null).Select(p => p.Outline!).ToList();
+        var bounds = parts.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+        if (outlines.Count == 0 || bounds.Count == 0) return [.. parts];
+        var (z0, z1) = (bounds.Min(b => b.Min.Z) - 0.1, bounds.Max(b => b.Max.Z) + 0.1);
+        var tools = outlines.Select(c => Prism.ExtrudeFootprint(c, z0, z1 - z0, "roof-cutout")).OfType<Solid>().ToList();
+        return RoofJunctions.Less(parts, tools, booleans, diags, "where a cut-out opens the roof");
+    }
+
     /// <summary>
     /// A plane's band outline notched by the cut-outs that open onto its eave: each one's front corners on the eave edge, its back
     /// corners up the slope, the outline going round them. Lifted points (the band's underside) keep their plane.
@@ -312,6 +399,18 @@ public static class RoofCutouts
         var host = RoofOpenings.HostAt(shape, n.At);
         if (host == null) { o["problem"] = $"„{n.Name}” lies on no slope of the roof."; return o; }
         var diags = new List<string>();
+        // Across a ridge, a hip or a valley (decision 4200): no balcony to draw, the roof opened through.
+        if (Crosses(n, host, m))
+        {
+            if (Through(n, host, shape, diags) is not { } pieces) { o["problem"] = diags.FirstOrDefault() ?? "It does not fit on the roof."; return o; }
+            o["through"] = true;
+            o["note"] = "It crosses a ridge, a hip or a valley: the roof is opened through over its outline, with no floor, walls or railing.";
+            o["summary"] = new JsonArray(
+                new JsonArray("Opening in plan", $"{(n.Width * n.Length).ToString("0.00", CultureInfo.InvariantCulture)} m²"),
+                new JsonArray("Slopes opened", pieces.Count.ToString(CultureInfo.InvariantCulture)),
+                new JsonArray("Roof taken away", $"{pieces.Sum(p => RoofOpenings.Area(p.Hole)).ToString("0.00", CultureInfo.InvariantCulture)} m²"));
+            return o;
+        }
         if (Place(n with { Kind = RoofOpening.Cutout }, host, r, m, diags) is not { Cutout: { } l })
         {
             o["problem"] = diags.FirstOrDefault() ?? "It does not fit on the roof.";

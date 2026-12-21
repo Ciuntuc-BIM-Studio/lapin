@@ -2236,6 +2236,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         var placed = RoofOpenings.Place(next, shape, m, diags);
         if (openings.FirstOrDefault(o => placed.All(p => p.Opening.Id != o.Id)) is { } lost)
             throw new CommandException(diags.FirstOrDefault(d => d.Contains($"„{lost.Name}”")) ?? $"„{lost.Name}” would no longer sit on the roof; move or remove it first.");
+        // A cut-out on one slope that the roof's new shape would put across a ridge, a hip or a valley (decision 4200) would lose its
+        // balcony and its back wall with its doors: refused, as one that no longer fits, rather than turned into an opening through.
+        if (placed.Any(p => p.Through) && m.Get(next.Id) is { } now && RoofTop.ShapeOf(now, m) is { } was)
+        {
+            var balconies = RoofOpenings.Place(now, was, m, []).Where(p => p.Cutout != null).Select(p => p.Opening.Id).ToHashSet();
+            if (placed.FirstOrDefault(p => p.Through && balconies.Contains(p.Opening.Id)) is { } turned)
+                throw new CommandException($"„{turned.Opening.Name}” would cross a ridge, a hip or a valley and lose its balcony; move or remove it first.");
+        }
     }
 
     static void WriteRoofOpenings(ICommandContext ctx, Entity roof, JsonNode[] list, string checkId)

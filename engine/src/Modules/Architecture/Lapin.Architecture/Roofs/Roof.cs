@@ -411,12 +411,15 @@ public static class Roof
         if (g == null || g.Parts.Count == 0 || services == null || Resolve(roof, m) is not { } r) return g;
         var shape = r.Flat ? null : Solve(r).Shape;
         var cuts = RoofJunctions.Cuts(r, shape, m);
-        if (cuts.Count == 0) return g;
-        var plan = g.Plan == null ? null : RoofJunctions.Plan(g.Plan, r, shape, cuts);
+        // Its cut-outs across a ridge, a hip or a valley (decision 4201): the roof opened through over each one's outline.
+        var through = shape == null || r.Barrel ? [] : RoofCutouts.ThroughOf(roof, shape, m);
+        if (cuts.Count == 0 && through.Count == 0) return g;
+        var plan = g.Plan == null ? null : RoofJunctions.Plan(g.Plan, r, shape, [.. cuts, .. RoofCutouts.ThroughCuts(through)]);
         if (services.Get<ISolidBooleans>() is not { } booleans)
-            return g with { Plan = plan, Diagnostics = [.. g.Diagnostics ?? [], "Where it meets another roof it needs the boolean library (manifold), missing here."] };
+            return g with { Plan = plan, Diagnostics = [.. g.Diagnostics ?? [], cuts.Count > 0 ? "Where it meets another roof it needs the boolean library (manifold), missing here." : "A cut-out across a ridge, a hip or a valley needs the boolean library (manifold), missing here."] };
         var diags = new List<string>();
         var parts = RoofJunctions.Apply(g.Parts, cuts, booleans, diags);
+        if (through.Count > 0) parts = RoofCutouts.Open(parts, through, booleans, diags);
         return g with { Parts = parts, Plan = plan, Diagnostics = diags.Count > 0 ? [.. g.Diagnostics ?? [], .. diags] : g.Diagnostics };
     }
 
@@ -523,6 +526,8 @@ public static class Roof
             parts.AddRange(cp);
             plan.Add(pi);
         }
+        // Those across a ridge, a hip or a valley (decision 4200): no balcony, their outline in plan.
+        foreach (var o in openings.Where(x => x.Outline != null)) plan.Add(new PlanItem("overhead", true, [.. o.Outline!]));
         if (frames.Count > 0) parts.Add(new GeometryPart("Roof windows", "#3c4247", Openings.Combine(frames, "roof-windows"), null, "roof-windows"));
         if (dormerWalls.Count > 0) parts.Add(new GeometryPart("Dormer walls", "#ece8df", Openings.Combine(dormerWalls, "dormer-walls"), null, "dormer-walls"));
         if (dormerRoofs.Count > 0) parts.Add(new GeometryPart("Dormer roofs", coveringColor, Openings.Combine(dormerRoofs, "dormer-roofs"), coveringMaterial, "dormer-roofs"));
@@ -629,7 +634,7 @@ public static class Roof
             var cos = Math.Cos(p.Pitch * Math.PI / 180);
             var below = from / cos;
             Vec3 Lift(Vec3 q) => q with { Z = q.Z + below };
-            var holes = openings.Where(x => x.Host.PlaneIndex == i && !x.Notch).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
+            var holes = openings.Where(x => x.Host.PlaneIndex == i && !x.Notch && !x.Through).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
             var profile = p.Points.Select(Lift).ToArray();
             // A roof cut-out at the eave (decision 1155): a notch in the plane's outline, the slope opened down to the eave.
             var notches = openings.Where(x => x.Host.PlaneIndex == i && x.Notch).ToList();
@@ -847,6 +852,8 @@ public static class Roof
         // The areas and lines less what another roof takes away where they meet (decision 847), as the body is built.
         var cuts = RoofJunctions.Cuts(r, shape, m);
         var gross = Math.Max(0, shape.Planes.Sum(p => VecMath.NewellNormal(p.Points).Length) - cuts.Sum(c => c.Area));
+        // A cut-out across a ridge, a hip or a valley takes those lines with it (decision 4202); its area is in the holes'.
+        List<RoofJunctions.Cut> lineCuts = [.. cuts, .. RoofCutouts.ThroughCuts(holes)];
         var q = new List<Quantity>
         {
             new("GrossArea", gross, "AREA", r.HasLayers ? "Roof area" : $"Covering ({r.Covering.Id})"),
@@ -859,7 +866,7 @@ public static class Roof
             (LineKind.Eave, "EaveLength", "Eaves"), (LineKind.Verge, "VergeLength", "Verges (gables)"), (LineKind.Break, "BreakLength", "Mansard break"),
         })
         {
-            var len = shape.Lines.Where(l => l.Kind == kind).Sum(l => l.Length * RoofJunctions.ShareKept(r, shape, cuts, l.A.Xy, l.B.Xy));
+            var len = shape.Lines.Where(l => l.Kind == kind).Sum(l => l.Length * RoofJunctions.ShareKept(r, shape, lineCuts, l.A.Xy, l.B.Xy));
             if (len > 1e-6) q.Add(new(name, len, "LENGTH", label));
         }
         yield return new QuantitySet("Qto_RoofBaseQuantities", q);

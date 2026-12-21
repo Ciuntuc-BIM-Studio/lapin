@@ -53,6 +53,14 @@ public static class RoofOpenings
     {
         public RoofCutouts.Layout? Cutout { get; init; }
         public bool Notch => Cutout?.AtEave == true;
+        /// <summary>
+        /// A piece of a cut-out that crosses a ridge, a hip or a valley (decision 4200): the part of its outline over this plane, the
+        /// roof opened through there (<see cref="RoofCutouts.Through"/>); its hole reaches the plane's edge, so the plane's band is
+        /// cut by the outline's prism rather than made with a hole.
+        /// </summary>
+        public bool Through { get; init; }
+        /// <summary>The whole outline of a through cut-out in plan, counter-clockwise: on its first piece only, so it is taken once.</summary>
+        public IReadOnlyList<Vec2>? Outline { get; init; }
     }
 
     public static List<RoofOpening> Of(Entity roof) =>
@@ -64,11 +72,18 @@ public static class RoofOpenings
         {
             var pl = s.Planes[i];
             if (!Polygon2.Contains(pl.Points.Select(q => q.Xy).ToList(), p)) continue;
-            var a = s.Outline[pl.Edge]; var b = s.Outline[(pl.Edge + 1) % s.Outline.Count];
-            var d = (b - a).Normalized();
-            return new Host(i, pl, RoofSolver.PlaneZ(pl.Points), d, d.Perp, Math.Tan(pl.Pitch * Math.PI / 180));
+            return HostOf(s, i);
         }
         return null;
+    }
+
+    /// <summary>The frame of the roof's plane <paramref name="i"/>.</summary>
+    public static Host HostOf(RoofShape s, int i)
+    {
+        var pl = s.Planes[i];
+        var a = s.Outline[pl.Edge]; var b = s.Outline[(pl.Edge + 1) % s.Outline.Count];
+        var d = (b - a).Normalized();
+        return new Host(i, pl, RoofSolver.PlaneZ(pl.Points), d, d.Perp, Math.Tan(pl.Pitch * Math.PI / 180));
     }
 
     /// <summary>The roof's openings that fit, each with its hole; the others are reported.</summary>
@@ -84,6 +99,14 @@ public static class RoofOpenings
             {
                 resolved ??= Roof.Resolve(roof, m);
                 if (resolved == null) continue;
+                // Across a ridge, a hip or a valley (decision 4200): the roof opened through on every slope its outline covers.
+                if (RoofCutouts.Crosses(n, host, m))
+                {
+                    if (RoofCutouts.Through(n, host, s, diags) is not { } pieces) continue;
+                    if (pieces.Any(c => o.Any(x => x.Host.PlaneIndex == c.Host.PlaneIndex && Overlap(x.Hole, c.Hole)))) { diags.Add($"„{n.Name}” overlaps another opening."); continue; }
+                    o.AddRange(pieces);
+                    continue;
+                }
                 if (RoofCutouts.Place(n, host, resolved, m, diags) is not { } cut) continue;
                 if (o.Any(x => x.Host.PlaneIndex == host.PlaneIndex && Overlap(x.Hole, cut.Hole))) { diags.Add($"„{n.Name}” overlaps another opening."); continue; }
                 o.Add(cut);

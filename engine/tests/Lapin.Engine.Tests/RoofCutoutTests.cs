@@ -158,8 +158,9 @@ public class RoofCutoutTests
         var f = new Fixture();
         var roof = AddRoof(f, "modern_barn");
         var window = (string)f.Run("architecture.addRoofOpening", new JsonObject { ["x"] = 2, ["y"] = 1.5 })!["id"]!;
-        // Over the ridge; past the gable's verge; over the roof window; a floor over the roof; too low at the back.
-        Assert.Contains("does not fit", Assert.Throws<CommandException>(() => AddCutout(f, roof, 5, 1.8)).Message);
+        // Over the ridge and past the north eave (one over the ridge alone opens the roof through, decision 4200); past the
+        // gable's verge; over the roof window; a floor over the roof; too low at the back.
+        Assert.Contains("does not fit", Assert.Throws<CommandException>(() => AddCutout(f, roof, 5, 1.8, new JsonObject { ["depth"] = 4.2 })).Message);
         Assert.Contains("does not fit", Assert.Throws<CommandException>(() => AddCutout(f, roof, 1.2, 0.8)).Message);
         Assert.Contains("overlaps", Assert.Throws<CommandException>(() => AddCutout(f, roof, 2.5, 0.8)).Message);
         Assert.Contains("above the roof", Assert.Throws<CommandException>(() => AddCutout(f, roof, 6, 0.8, new JsonObject { ["floorValue"] = -0.5 })).Message);
@@ -304,7 +305,7 @@ public class RoofCutoutTests
         Assert.Equal(2, ((JsonArray)p["roof"]!).Count);
         Assert.NotNull(p["summary"]);
         // A draft that would not fit says why; nothing changes.
-        var bad = (JsonObject)f.Session.Query("architecture.roofCutoutPreview", new JsonObject { ["roofId"] = roof, ["id"] = id, ["depth"] = 3 })!;
+        var bad = (JsonObject)f.Session.Query("architecture.roofCutoutPreview", new JsonObject { ["roofId"] = roof, ["id"] = id, ["depth"] = 5.5 })!;
         Assert.Contains("does not fit", (string?)bad["problem"]);
         Assert.Equal(1.6, (double)Entry(f, roof, id)["depth"]!);
     }
