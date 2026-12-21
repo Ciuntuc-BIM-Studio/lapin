@@ -42,6 +42,12 @@ public static class RoofOpenings
     /// <summary>A plane's frame: z over the plan, the eave direction, the inward (up-slope) plan direction, its tangent.</summary>
     public sealed record Host(int PlaneIndex, RoofPlane Plane, Func<Vec2, double> Z, Vec2 D, Vec2 N, double Tan)
     {
+        /// <summary>
+        /// How far over the plane the roof's covering's top lies, plumb (m), and how thick a dormer's roof is on it (square to its
+        /// slope): a dormer meets the covering's top, not the plane under the rafters (in-app report #370, decision 4233); 0 unknown.
+        /// </summary>
+        public double Top { get; init; }
+        public double DormerDeck { get; init; }
         public Vec3 At(Vec2 c, double along, double up) { var p = c + D * along + N * up; return p.At(Z(p)); }
     }
 
@@ -112,6 +118,8 @@ public static class RoofOpenings
                 o.Add(cut);
                 continue;
             }
+            if (n.Kind == RoofOpening.Dormer && (resolved ??= Roof.Resolve(roof, m)) is { } rr)
+                host = host with { Top = rr.Thickness * Math.Sqrt(1 + host.Tan * host.Tan), DormerDeck = rr.Covering.Thickness + DormerDeckOver };
             var hole = n.Kind == RoofOpening.Window ? WindowHole(n, host, n.At) : DormerShape(n, host, n.At)?.Notch;
             if (hole == null) { diags.Add($"„{n.Name}”: the dormer is taller than the slope it sits on."); continue; }
             var plan = host.Plane.Points.Select(q => q.Xy).ToList();
@@ -167,17 +175,26 @@ public static class RoofOpenings
     /// <summary>A dormer resolved in its host plane's frame (u along the eave, s up the slope in plan, from the front wall).</summary>
     public sealed record DormerParts(Vec3[] Notch, List<Vec3[]> RoofPlanes, Vec3[] Front, Vec3[] CheekL, Vec3[] CheekR, Vec3[]? FrontWindow, double Thickness);
 
+    /// <summary>What a dormer's roof is thicker than the covering: its deck and rafters (m).</summary>
+    public const double DormerDeckOver = 0.12;
+
     public static DormerParts? DormerShape(RoofOpening n, Host h, Vec2 c)
     {
         var w = n.Width;
-        var hw = n.WallHeight;           // the front wall above the slope
         var shed = n.DormerShape == "shed";
         var pd = n.Pitch * Math.PI / 180;
         var o = n.Overhang;
         var t = n.Thickness;
         var tanD = Math.Tan(pd);
-        var z0 = h.Z(c);
+        // Worked out on a plane lifted plumb until the dormer roof's top meets the covering's top where its underside meets the
+        // lifted plane (in-app report #370: it met the plane under the rafters, a slot of 10–15 cm behind it); its eaves stay as
+        // high as the wall height says over the plane, the notch is the roof's hole on its plane and the walls stand on it.
+        var lift = h.Top > 0 ? Math.Clamp(h.Top - h.DormerDeck / Math.Cos(pd), 0, Math.Max(0, n.WallHeight - 0.05)) : 0;
+        var hw = n.WallHeight - lift;    // the front wall above the lifted plane
+        var zb = h.Z(c);
+        var z0 = zb + lift;
         var ze = z0 + hw;
+        var down = new Vec3(0, 0, -lift);
         Vec3 P(double u, double s, double z) { var q = c + h.D * u + h.N * s; return q.At(z); }
         var front = new List<Vec3> { P(-w / 2, 0, z0), P(w / 2, 0, z0) };
         // The slope reaches the dormer's eave height this far back:
@@ -194,8 +211,8 @@ public static class RoofOpenings
             notch = [P(-w / 2, 0, z0), P(w / 2, 0, z0), P(w / 2, sm, zm), P(-w / 2, sm, zm)];
             planes.Add([P(-w / 2 - o, -o, Zs(-o)), P(w / 2 + o, -o, Zs(-o)), P(w / 2 + o, sm, zm), P(-w / 2 - o, sm, zm)]);
             front.AddRange([P(w / 2, 0, ze), P(-w / 2, 0, ze)]);
-            cheekL = [P(-w / 2, 0, z0), P(-w / 2, sm, zm), P(-w / 2, 0, ze)];
-            cheekR = [P(w / 2, 0, z0), P(w / 2, 0, ze), P(w / 2, sm, zm)];
+            cheekL = Down([P(-w / 2, 0, z0), P(-w / 2, sm, zm), P(-w / 2, 0, ze)], 1, before: true);
+            cheekR = Down([P(w / 2, 0, z0), P(w / 2, 0, ze), P(w / 2, sm, zm)], 2, before: false);
         }
         else
         {
@@ -209,8 +226,21 @@ public static class RoofOpenings
             planes.Add([P(-w / 2 - o, -o, ze2), P(0, -o, zr), P(0, sr, zr), P(-w / 2 - o, se2, ze2)]);
             planes.Add([P(w / 2 + o, -o, ze2), P(w / 2 + o, se2, ze2), P(0, sr, zr), P(0, -o, zr)]);
             front.AddRange([P(w / 2, 0, ze), P(0, 0, zr), P(-w / 2, 0, ze)]);
-            cheekL = [P(-w / 2, 0, z0), P(-w / 2, se, ze), P(-w / 2, 0, ze)];
-            cheekR = [P(w / 2, 0, z0), P(w / 2, 0, ze), P(w / 2, se, ze)];
+            cheekL = Down([P(-w / 2, 0, z0), P(-w / 2, se, ze), P(-w / 2, 0, ze)], 1, before: true);
+            cheekR = Down([P(w / 2, 0, z0), P(w / 2, 0, ze), P(w / 2, se, ze)], 2, before: false);
+        }
+        // The walls stand on the plane, the notch is on it: down by the lift (a cheek's back corner kept, the lifted one under it).
+        front[0] += down; front[1] += down;
+        notch = [.. notch.Select(q => q + down)];
+        // A cheek's foot (its first corner) on the plane; its back corner on the lifted plane gets the plane's point under it,
+        // on the foot's side of it (before it when the ring runs foot → back).
+        Vec3[] Down(Vec3[] cheek, int back, bool before)
+        {
+            if (lift < 1e-9) return cheek;
+            var l = cheek.ToList();
+            l[0] += down;
+            l.Insert(before ? back : back + 1, cheek[back] + down);
+            return [.. l];
         }
         // The front window: centred, 0.25 m in from the cheeks, from 0.15 m over the slope to 0.15 m under the eave.
         var ww = w - 0.5;
@@ -233,7 +263,7 @@ public static class RoofOpenings
         foreach (var pl in d.RoofPlanes)
         {
             var cos = Math.Abs(VecMath.NewellNormal(pl).Normalized().Z);
-            if (Prism.Extrude(pl, null, new Vec3(0, 0, (coveringThickness + 0.12) / cos), "dormer-roof") is { } s) roof.Add(s);
+            if (Prism.Extrude(pl, null, new Vec3(0, 0, (coveringThickness + DormerDeckOver) / cos), "dormer-roof") is { } s) roof.Add(s);
         }
         if (d.FrontWindow is { } win && Prism.Extrude(win.Select(q => q + back * 0.4).ToArray(), null, back * 0.2, "glass") is { } g) glass.Add(g);
         return (walls, roof, glass, new PlanItem("overhead", true, d.Notch.Select(q => q.Xy).ToArray()));

@@ -5,21 +5,26 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Roofs;
 
 /// <summary>
-/// Where two roofs meet (a tester's report, decision 847): a roof stops at another one over it instead of running on
-/// through it to the wall behind. Worked out on every ask from the two roofs' planes, never stored, so plans, sections,
-/// 3D, IFC and the covering's areas follow, and an older project needs no upgrade.
+/// Where two roofs meet (a tester's report, decision 847; made one-sided by in-app reports #366 and #367, decision 4230): of two
+/// roofs that overlap in plan, one is the main roof and stays whole, and the other, ticked to meet other roofs, is trimmed to
+/// the main roof's top surface. Worked out on every ask from the two roofs' planes, never stored, so plans, sections, 3D, IFC
+/// and the covering's areas follow, and an older project needs no upgrade.
 /// <list type="bullet">
-/// <item>A roof under another one (its wall plate lower by more than <see cref="Stacked"/>: a lean-to or a wing a storey
-/// down) ends where it would meet the upper roof's underside, its soffit or its fascia; where it stays below them (a
-/// lean-to under a deep eave) it runs on to the wall, as it is built, with its flashing there.</item>
-/// <item>Two roofs on plates at one height (an L-shaped house with two ridges) meet where their top surfaces cross:
-/// wherever they overlap in plan, the one whose covering is higher stays and the other is taken away, so a lower ridge
-/// drawn into the higher roof ends on its valleys, and the higher roof's eave stops at the lower roof it runs into.</item>
+/// <item>The main roof: the one of higher cut priority (its own <c>cutPriority</c>); alike, the higher one (its top); as high,
+/// the larger in plan; as large, the first made. It is never cut by the other: no hole is punched in it.</item>
+/// <item>The other one, over the main roof's plan, is taken away where its top lies inside the main roof's body (between its
+/// underside and its covering's top): so a wing ends on its valleys where its slopes go into the main roof's, whatever their
+/// pitches and wall plates; a lean-to under a deep eave (its top under the main roof's soffit) runs on to the wall, and one
+/// rising into the eave ends at the fascia.</item>
+/// <item>A roof on a storey under the main one's, its plates lower (more than <see cref="Stacked"/>), stops at the main roof's
+/// underside, soffit or fascia (decision 847), and runs on under them where it stays below.</item>
+/// <item>What is left of it over the main roof's plan stays only where it joins the rest of it: a wing's ridge or gable
+/// overhang carried past the main ridge, over the far slope, goes (#367), as does its eave strip under the main rafters.</item>
 /// </list>
 /// What is taken away is the roof's whole depth over that part of the plan: covering, battens or deck, rafters, plates and
 /// gutters (its downpipes stay). A roof recognised from a file is never cut (an import reproduces the file), though it cuts.
-/// A roof whose <see cref="MeetsKey"/> is off (a user's report: a completion roof cut the one above it, decision 1565) neither cuts the
-/// other roofs nor is cut by them; on, the default (absent), it meets them as above.
+/// A roof whose <see cref="MeetsKey"/> is off is not trimmed (decision 1565); on, the default (absent), it is, where another roof
+/// is the main one.
 /// </summary>
 public static class RoofJunctions
 {
@@ -52,45 +57,175 @@ public static class RoofJunctions
     /// <summary>A convex piece of a roof in plan (counter-clockwise), on its plane <see cref="Plane"/> (−1 flat): its underside and its top.</summary>
     sealed record Piece(Vec2[] Ring, Lin Bottom, Lin Top, int Plane, double Cos);
 
-    sealed record Body(Entity Roof, double PlateZ, List<Piece> Pieces, Vec2 Min, Vec2 Max);
+    sealed record Body(Entity Roof, double PlateZ, List<Piece> Pieces, Vec2 Min, Vec2 Max)
+    {
+        /// <summary>The highest point of its top.</summary>
+        public double TopZ => Pieces.SelectMany(p => p.Ring.Select(p.Top.At)).Max();
+        /// <summary>Its area in plan.</summary>
+        public double Area => Pieces.Sum(p => Math.Abs(Polygon2.SignedArea(p.Ring)));
+    }
 
     /// <summary>A region of a roof's plan taken away where it meets another roof: convex, counter-clockwise, on its plane <see cref="Plane"/> (−1 flat) whose slope's cosine is <see cref="Cos"/>.</summary>
     public sealed record Cut(int Plane, Vec2[] Region, double Cos)
     {
-        /// <summary>Taken by a roof over this one (its underside, soffit or fascia); otherwise by one at its height, where their tops cross (a valley between them).</summary>
+        /// <summary>Taken by a roof whose wall plates are higher than this one's (more than <see cref="Stacked"/>).</summary>
         public bool Under { get; init; }
         public double ProjectedArea => Math.Abs(Polygon2.SignedArea(Region));
         public double Area => ProjectedArea / Cos;
     }
 
-    /// <summary>The parts of roof <paramref name="r"/>'s plan taken away by the other roofs of the model; none for a roof recognised from a file or kept apart (<see cref="Meets"/>), and none by a roof kept apart.</summary>
+    /// <summary>
+    /// The parts of roof <paramref name="r"/>'s plan taken away by the other roofs of the model, each main over it (<see cref="Main"/>);
+    /// none for a roof recognised from a file or kept apart (<see cref="Meets"/>).
+    /// </summary>
     public static List<Cut> Cuts(Roof.Resolved r, RoofShape? shape, IModelView m)
     {
         var o = new List<Cut>();
         if (r.Roof.Attrs["imported"] != null || !Meets(r.Roof) || BodyOf(r, shape) is not { } me) return o;
+        foreach (var (or, it) in Others(r, me, m))
+            if (Main(it, me)) o.AddRange(Trim(me, it, Over(or, r, m)).Cuts);
+        return o;
+    }
+
+    /// <summary>
+    /// The parts of main roof <paramref name="r"/>'s plan that a roof trimmed to it covers (a wing run over its eave, decision 4230):
+    /// its body stays whole under them, but its covering's areas, its lines in plan and the panels laid on it leave them out, as it is
+    /// built. None where no roof is trimmed to it.
+    /// </summary>
+    public static List<Cut> Covered(Roof.Resolved r, RoofShape? shape, IModelView m)
+    {
+        var o = new List<Cut>();
+        if (r.Roof.Attrs["imported"] != null || BodyOf(r, shape) is not { } me) return o;
+        foreach (var (or, it) in Others(r, me, m))
+            if (or.Roof.Attrs["imported"] == null && Meets(or.Roof) && Main(me, it))
+                o.AddRange(Trim(it, me, Over(r, or, m)).Over);
+        return o;
+    }
+
+    /// <summary>What the roof's covering leaves out where it meets other roofs: <see cref="Cuts"/> and <see cref="Covered"/>.</summary>
+    public static List<Cut> Taken(Roof.Resolved r, RoofShape? shape, IModelView m) => [.. Cuts(r, shape, m), .. Covered(r, shape, m)];
+
+    /// <summary>The other roofs whose eaves overlap this one's in plan, with their bodies.</summary>
+    static IEnumerable<(Roof.Resolved R, Body B)> Others(Roof.Resolved r, Body me, IModelView m)
+    {
         foreach (var other in m.OfClass(IfcClass.Roof))
         {
-            if (other.Id == r.Roof.Id || !Meets(other) || Roof.Resolve(other, m) is not { } or) continue;
-            // The other's plates clearly higher: it is over this one (the soffit rule); clearly lower: it never cuts this one.
-            var dz = or.PlateZ - r.PlateZ;
-            if (dz < -Stacked) continue;
-            var over = dz > Stacked;
-            var eaves = Roof.EaveOutline(or);
-            if (!Overlap(me, eaves)) continue;
-            if (BodyOf(or, or.Flat ? null : Roof.Solve(or).Shape) is not { } it) continue;
-            foreach (var a in me.Pieces)
-                foreach (var b in it.Pieces)
-                {
-                    // Over the plan both share: under a higher roof this one goes where its top rises past the other's underside;
-                    // beside one at its height, where its top is under the other's top.
-                    var both = Convex(a.Ring, b.Ring);
-                    if (both.Count < 3) continue;
-                    var keep = over ? a.Top - b.Bottom : b.Top - a.Top;
-                    var region = Polygon2.ClipHalf(both, p => keep.At(p) - Tol);
-                    if (region.Count >= 3 && Math.Abs(Polygon2.SignedArea(region)) > 1e-6) o.Add(new Cut(a.Plane, region.ToArray(), a.Cos) { Under = over });
-                }
+            if (other.Id == r.Roof.Id || Roof.Resolve(other, m) is not { } or || !Overlap(me, Roof.EaveOutline(or))) continue;
+            if (BodyOf(or, or.Flat ? null : Roof.Solve(or).Shape) is { } it) yield return (or, it);
         }
-        return o;
+    }
+
+    /// <summary>
+    /// Whether roof <paramref name="upper"/> is over roof <paramref name="lower"/> (decision 847): on another storey, its plates higher
+    /// by more than <see cref="Stacked"/>; the lower one then stops at its underside, soffit or fascia, and runs on under where it stays below.
+    /// </summary>
+    static bool Over(Roof.Resolved upper, Roof.Resolved lower, IModelView m) =>
+        upper.PlateZ - lower.PlateZ > Stacked && Spatial.StoreyOf(m, upper.Roof.Id)?.Id != Spatial.StoreyOf(m, lower.Roof.Id)?.Id;
+
+    /// <summary>
+    /// Roof <paramref name="me"/> trimmed to main roof <paramref name="it"/>: the regions of its plan taken away, and those of it left
+    /// over the main roof's top, as regions of the main roof's planes (what it covers there).
+    /// </summary>
+    static (List<Cut> Cuts, List<Cut> Over) Trim(Body me, Body it, bool over)
+    {
+        var o = new List<Cut>();
+        // Over the plan both share, piece by piece: above the main roof's top, inside its body, or under its underside.
+        var kept = new List<(Piece A, Piece B, Vec2[] Ring, bool Above)>();
+        var shared = 0.0;
+        foreach (var a in me.Pieces)
+            foreach (var b in it.Pieces)
+            {
+                var both = Convex(a.Ring, b.Ring);
+                if (both.Count < 3) continue;
+                shared += Math.Abs(Polygon2.SignedArea(both));
+                var above = Polygon2.ClipHalf(both, p => (a.Top - b.Top).At(p) + Tol);
+                var below = Polygon2.ClipHalf(both, p => (b.Top - a.Top).At(p) - Tol);
+                var inside = Polygon2.ClipHalf(below, p => (a.Top - b.Bottom).At(p) - Tol);
+                var under = Polygon2.ClipHalf(below, p => (b.Bottom - a.Top).At(p) + Tol);
+                if (Real(inside)) o.Add(new Cut(a.Plane, inside.ToArray(), a.Cos) { Under = over });
+                // Under a roof over it, it stops at its underside: nothing of it over that.
+                if (over) { if (Real(above)) o.Add(new Cut(a.Plane, above.ToArray(), a.Cos) { Under = true }); continue; }
+                if (Real(above)) kept.Add((a, b, above.ToArray(), true));
+                if (Real(under)) kept.Add((a, b, under.ToArray(), false));
+            }
+        // What is left over the main roof stays where it joins the rest of the roof (or all of it, for a roof wholly over the main one's plan).
+        var area = me.Pieces.Sum(p => Math.Abs(Polygon2.SignedArea(p.Ring)));
+        var joined = over || area - shared < 1e-4 ? kept.Select(_ => true).ToArray()
+            : Joined(kept.Select(k => k.Ring).ToList(), q => me.Pieces.Any(p => Polygon2.Contains(p.Ring, q)) && !it.Pieces.Any(p => Polygon2.Contains(p.Ring, q)));
+        var covers = new List<Cut>();
+        for (var k = 0; k < kept.Count; k++)
+            if (!joined[k]) o.Add(new Cut(kept[k].A.Plane, kept[k].Ring, kept[k].A.Cos) { Under = over });
+            else if (kept[k].Above) covers.Add(new Cut(kept[k].B.Plane, kept[k].Ring, kept[k].B.Cos));
+        return (o, covers);
+    }
+
+    static bool Real(List<Vec2> region) => region.Count >= 3 && Math.Abs(Polygon2.SignedArea(region)) > 1e-6;
+
+    /// <summary>Two pieces joined along less than this, or a piece on the main roof's edge along less, are not taken as joined (m).</summary>
+    const double Joint = 0.01;
+
+    /// <summary>
+    /// Which of the convex <paramref name="rings"/> join the rest of the roof: those with an edge on the main roof's outline that
+    /// the roof runs on past (<paramref name="outside"/> just beyond it), and those joined to them along an edge, piece by piece.
+    /// </summary>
+    static bool[] Joined(List<Vec2[]> rings, Func<Vec2, bool> outside)
+    {
+        var seen = new bool[rings.Count];
+        var todo = new Queue<int>();
+        for (var i = 0; i < rings.Count; i++)
+        {
+            var ring = rings[i];
+            var ccw = Polygon2.SignedArea(ring) > 0;
+            for (var e = 0; e < ring.Length && !seen[i]; e++)
+            {
+                var (p, q) = (ring[e], ring[(e + 1) % ring.Length]);
+                var d = q - p;
+                if (d.Length < Joint) continue;
+                var outward = (ccw ? -d.Perp : d.Perp).Normalized() * 2e-4;
+                if (new[] { 0.25, 0.5, 0.75 }.Any(t => outside(p + d * t + outward))) { seen[i] = true; todo.Enqueue(i); }
+            }
+        }
+        while (todo.Count > 0)
+        {
+            var i = todo.Dequeue();
+            for (var j = 0; j < rings.Count; j++)
+                if (!seen[j] && Touch(rings[i], rings[j])) { seen[j] = true; todo.Enqueue(j); }
+        }
+        return seen;
+    }
+
+    /// <summary>Whether two rings share a stretch of an edge at least <see cref="Joint"/> long.</summary>
+    static bool Touch(Vec2[] a, Vec2[] b)
+    {
+        for (var i = 0; i < a.Length; i++)
+        {
+            var (p, q) = (a[i], a[(i + 1) % a.Length]);
+            var d = q - p;
+            var len = d.Length;
+            if (len < Joint) continue;
+            var u = d * (1 / len);
+            for (var j = 0; j < b.Length; j++)
+            {
+                var (r, s) = (b[j], b[(j + 1) % b.Length]);
+                if (Math.Abs(Vec2.Cross(u, r - p)) > 1e-5 || Math.Abs(Vec2.Cross(u, s - p)) > 1e-5) continue;
+                var (t0, t1) = (Vec2.Dot(r - p, u), Vec2.Dot(s - p, u));
+                if (Math.Min(len, Math.Max(t0, t1)) - Math.Max(0, Math.Min(t0, t1)) >= Joint) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Whether roof <paramref name="main"/> is the main one over <paramref name="other"/> where they meet: of higher cut priority;
+    /// alike, higher (its top, by more than a centimetre); as high, larger in plan; as large, made first (its id).
+    /// </summary>
+    static bool Main(Body main, Body other)
+    {
+        var (pm, po) = (main.Roof.NumOrNull("cutPriority") ?? 0, other.Roof.NumOrNull("cutPriority") ?? 0);
+        if (Math.Abs(pm - po) > 1e-9) return pm > po;
+        if (Math.Abs(main.TopZ - other.TopZ) > 0.01) return main.TopZ > other.TopZ;
+        if (Math.Abs(main.Area - other.Area) > 1e-3) return main.Area > other.Area;
+        return string.CompareOrdinal(main.Roof.Id, other.Roof.Id) < 0;
     }
 
     /// <summary>The roof's built parts less what the other roofs take away (its downpipes left whole); the parts as they are when nothing is.</summary>

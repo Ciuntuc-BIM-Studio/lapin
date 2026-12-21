@@ -204,6 +204,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new ArchitectureAnalytical());
         // A roof window's and dormer's frame on its slope, for their grips (decision 280).
         r.Service<INodeProps>(new RoofOpeningFrames());
+        r.Service<INodeProps>(new RoofRidge.Props());
         // A roof cut-out's back wall kept with it (decision 1155).
         r.Service<ICommandFollowUp>(new RoofCutouts.BackWalls());
         r.Service<IStoreyLevels>(new Levels());
@@ -1162,6 +1163,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             var roof = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.Roof);
             var next = RoofDraft(ctx.Model, roof, a);
+            // A vault's rise given to a roof that is no vault changed nothing (in-app report #368): refused, naming what does.
+            if (Json.Number(a["attrs"]?["rise"]) is { } rise && next.Str("shape") != "barrel" && Json.Number(roof.Attrs["rise"]) != rise)
+                throw new CommandException("Rise is a barrel vault's height at its crown; for a sloped roof set its pitch or its ridge height.");
             CheckRoof(ctx.Model, next);
             CheckRoofOpenings(ctx.Model, next);
             RoofCoverings.Ensure(ctx, next);
@@ -1169,6 +1173,21 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // Its downpipes stay where they were on the gutters of the edges redrawn.
             if (a["points"] != null || a["x1"] != null) RoofEdges.Downpipes(ctx, roof, next, RoofEdges.Match(Roof.Contour(roof), Roof.Contour(next)), p => p);
             return null;
+        });
+
+        // A roof's ridge height (in-app report #368, decision 4234): {id, height (m over its storey's level, the covering's top)}; its
+        // pitch worked out so the ridge stands that high, one undo step. Its current height is in its props (ridgeHeight).
+        r.Command("setRoofRidgeHeight", "Ridge height", (ctx, a) =>
+        {
+            var roof = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.Roof);
+            var height = Json.Number(a["height"]) ?? throw new CommandException("Give the ridge height.");
+            var pitch = RoofRidge.PitchFor(roof, ctx.Model, height);
+            var next = RoofDraft(ctx.Model, roof, new JsonObject { ["id"] = roof.Id, ["attrs"] = new JsonObject { ["pitch"] = pitch } });
+            CheckRoof(ctx.Model, next);
+            CheckRoofOpenings(ctx.Model, next);
+            RoofCoverings.Ensure(ctx, next);
+            ctx.Replace(next);
+            return new JsonObject { ["pitch"] = pitch };
         });
 
         // A roof's unfolded 2D covering plan: {id (the roof)} → {id (the drafting view)}.
@@ -2604,7 +2623,9 @@ static class RoofCuts
         var g = Roof.Geometry(roof, m, services);
         if (g == null || g.Parts.Count == 0 || services == null) return g;
         var problems = new List<string>();
-        var parts = CutPriorities.Apply(roof, m, services, g.Parts.ToList(), problems);
+        // Another roof never cuts it by the cut order (in-app report #366: a hole punched in its covering): where roofs meet, the
+        // junction settles it (RoofJunctions, decision 4230), the cut priority choosing which of them is the main one.
+        var parts = CutPriorities.Apply(roof, m, services, g.Parts.ToList(), problems, (by, envelope) => by.Class == IfcClass.Roof ? null : envelope);
         return g with { Parts = parts, Diagnostics = problems.Count > 0 ? [.. g.Diagnostics ?? [], .. problems] : g.Diagnostics };
     }
 

@@ -411,10 +411,13 @@ public static class Roof
         if (g == null || g.Parts.Count == 0 || services == null || Resolve(roof, m) is not { } r) return g;
         var shape = r.Flat ? null : Solve(r).Shape;
         var cuts = RoofJunctions.Cuts(r, shape, m);
+        // What a roof trimmed to this one covers (decision 4230): its lines there hidden in plan, its body whole.
+        var covered = RoofJunctions.Covered(r, shape, m);
         // Its cut-outs across a ridge, a hip or a valley (decision 4201): the roof opened through over each one's outline.
         var through = shape == null || r.Barrel ? [] : RoofCutouts.ThroughOf(roof, shape, m);
-        if (cuts.Count == 0 && through.Count == 0) return g;
-        var plan = g.Plan == null ? null : RoofJunctions.Plan(g.Plan, r, shape, [.. cuts, .. RoofCutouts.ThroughCuts(through)]);
+        if (cuts.Count == 0 && through.Count == 0 && covered.Count == 0) return g;
+        var plan = g.Plan == null ? null : RoofJunctions.Plan(g.Plan, r, shape, [.. cuts, .. covered, .. RoofCutouts.ThroughCuts(through)]);
+        if (cuts.Count == 0 && through.Count == 0) return g with { Plan = plan };
         if (services.Get<ISolidBooleans>() is not { } booleans)
             return g with { Plan = plan, Diagnostics = [.. g.Diagnostics ?? [], cuts.Count > 0 ? "Where it meets another roof it needs the boolean library (manifold), missing here." : "A cut-out across a ridge, a hip or a valley needs the boolean library (manifold), missing here."] };
         var diags = new List<string>();
@@ -834,7 +837,7 @@ public static class Roof
         if (r.Flat)
         {
             // Less what another roof takes away where they meet (decision 847).
-            var flat = Math.Max(0, Math.Abs(Polygon2.SignedArea(EaveOutline(r))) - RoofJunctions.Cuts(r, null, m).Sum(c => c.ProjectedArea));
+            var flat = Math.Max(0, Math.Abs(Polygon2.SignedArea(EaveOutline(r))) - RoofJunctions.Taken(r, null, m).Sum(c => c.ProjectedArea));
             // Its plan area too (IFC 4's ProjectedArea, which a sloped roof writes): a flat roof's is its gross area.
             yield return new QuantitySet("Qto_RoofBaseQuantities", [new("GrossArea", flat, "AREA", "Covering"), new("ProjectedArea", flat, "AREA", "In plan")]);
             if (r.HasLayers) { foreach (var ls in LayerQuantities(r, m, flat, flat, geometry)) yield return ls; }
@@ -849,8 +852,9 @@ public static class Roof
         if (shape == null) yield break;
         // The true sloped area less its openings, and the lines that get their own flashing, caps and gutters.
         var holes = RoofOpenings.Place(roof, shape, m, []);
-        // The areas and lines less what another roof takes away where they meet (decision 847), as the body is built.
-        var cuts = RoofJunctions.Cuts(r, shape, m);
+        // The areas and lines less what another roof takes away where they meet (decision 847), as the body is built, and less
+        // what a roof trimmed to this one covers (decision 4230), as the covering is laid.
+        var cuts = RoofJunctions.Taken(r, shape, m);
         var gross = Math.Max(0, shape.Planes.Sum(p => VecMath.NewellNormal(p.Points).Length) - cuts.Sum(c => c.Area));
         // A cut-out across a ridge, a hip or a valley takes those lines with it (decision 4202); its area is in the holes'.
         List<RoofJunctions.Cut> lineCuts = [.. cuts, .. RoofCutouts.ThroughCuts(holes)];

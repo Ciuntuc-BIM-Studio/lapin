@@ -170,7 +170,7 @@ public static class RoofPanels
         if (r.Barrel) return (null, "A barrel roof takes no panels yet: its covering is curved.");
         var (shape, problem) = Roof.Solve(r);
         if (shape == null) return (null, problem ?? "The roof cannot be solved.");
-        var cuts = RoofJunctions.Cuts(r, shape, m);
+        var cuts = RoofJunctions.Taken(r, shape, m);
         var planes = new List<IReadOnlyList<Vec3>>();
         var planeOf = new List<int>();
         var junctions = new List<(Vec2, Vec2)>();

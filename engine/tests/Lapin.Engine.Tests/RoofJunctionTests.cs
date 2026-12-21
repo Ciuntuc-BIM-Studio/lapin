@@ -10,7 +10,7 @@ namespace Lapin.Engine.Tests;
 /// Where two roofs meet (a tester's report: "the lower roof continues up to the wall, it does not stop at the projection
 /// of the upper roof", decision 847). A roof under another one ends where it would meet the upper roof's soffit or fascia,
 /// and runs on to the wall only when it stays below them; two roofs on plates at one height meet where their coverings
-/// cross (the valley), each kept where it is the higher one.
+/// cross (the valley), the lower one trimmed to the higher one's top and the higher one whole (decision 4230).
 /// </summary>
 public class RoofJunctionTests
 {
@@ -136,17 +136,13 @@ public class RoofJunctionTests
         // the valleys run from there down at 45° to where the eaves meet.
         var (f, main, wing) = LShape(3);
         var (mc, wc) = (Covering(f, main), Covering(f, wing));
-        // Over the valley's wing side the wing is on top and the main roof gives way; past the valleys, the other way round.
+        // Over the valley's wing side the wing is on top; past the valleys it is gone. The main roof stays whole under it (the
+        // main one: higher; in-app report #366, decision 4230).
         Assert.True(Over(wc, new Vec2(5, 1.0)));
-        Assert.False(Over(mc, new Vec2(5, 1.0)));
         Assert.False(Over(wc, new Vec2(5, 2.5)));
-        Assert.True(Over(mc, new Vec2(5, 2.5)));
         Assert.True(Over(wc, new Vec2(3.4, 0.2)));
-        Assert.False(Over(mc, new Vec2(3.4, 0.2)));
         Assert.False(Over(wc, new Vec2(3.2, 0.6)));
-        Assert.True(Over(mc, new Vec2(3.2, 0.6)));
-        // Over the whole overlap one covering, never two and never none.
-        OneCoveringOver(mc, wc, 2.5, 7.5, -0.5, 3.3);
+        MainWhole(mc, 2.5, 7.5, -0.5, 3.3);
         // The wing's ridge line ends on the valleys' meeting (from its south rake, y = −5.3, to y = 2), in plan and in the takeoff.
         var ridge = f.Session.Geometry(wing)!.Plan!.Where(p => p.Kind == "ridge").SelectMany(p => p.Points).ToList();
         Assert.Equal(2, ridge.Max(p => p.Y), 2);
@@ -154,27 +150,25 @@ public class RoofJunctionTests
     }
 
     [Fact]
-    public void A_wing_drawn_to_the_main_wall_takes_the_main_eave_away_where_it_runs_over_it()
+    public void A_wing_drawn_to_the_main_wall_runs_over_the_main_eave_which_stays_whole()
     {
-        // The wing drawn to the main block's wall (y = 0): the main roof's eave, 0.5 m out over the wing, meets the wing's
-        // covering on the valleys from the eaves' corners; where the wing is higher the main eave stops at it.
+        // The wing drawn to the main block's wall (y = 0): it runs over the main roof's eave, 0.5 m out over it, up to the
+        // valleys from the eaves' corners; the main eave stays whole under it (decision 4230: no hole in the main roof).
         var (f, main, wing) = LShape(0);
         var (mc, wc) = (Covering(f, main), Covering(f, wing));
         Assert.True(Over(wc, new Vec2(5, -0.25)));
-        Assert.False(Over(mc, new Vec2(5, -0.25)));
-        Assert.True(Over(mc, new Vec2(2.7, -0.1)));
         Assert.False(Over(wc, new Vec2(2.7, -0.1)));
-        OneCoveringOver(mc, wc, 2.5, 7.5, -0.5, -0.01);
+        MainWhole(mc, 2.5, 7.5, -0.5, -0.01);
     }
 
     /// <summary>
-    /// Meets other roofs (a user's report: "the roof completion cuts the one above it, how do I stop it?"): switched off on
-    /// either roof, neither cuts the other nor is cut by it; on (the default, absent) the cuts are today's; one undo step.
+    /// Meets other roofs (a user's report: "the roof completion cuts the one above it, how do I stop it?"; in-app report #366):
+    /// switched off on a roof, it is not trimmed; the main roof is never cut whatever its tick; one undo step.
     /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void A_roof_kept_apart_neither_cuts_nor_is_cut(bool offOnWing)
+    public void A_roof_kept_apart_is_not_trimmed(bool offOnWing)
     {
         var (f, main, wing) = LShape(3);
         int Cuts(string id)
@@ -184,23 +178,23 @@ public class RoofJunctionTests
         }
         var off = offOnWing ? wing : main;
         Assert.True(RoofJunctions.Meets(f.Model.Get(main)!));
-        Assert.True(Cuts(main) > 0 && Cuts(wing) > 0);
+        Assert.True(Cuts(main) == 0 && Cuts(wing) > 0);
         var ridge = Q(f, wing, "RidgeLength");
         f.Run("architecture.updateRoof", new JsonObject { ["id"] = off, ["attrs"] = new JsonObject { [RoofJunctions.MeetsKey] = false } });
         Assert.False(RoofJunctions.Meets(f.Model.Get(off)!));
         Assert.Equal(0, Cuts(main));
-        Assert.Equal(0, Cuts(wing));
-        // Both coverings whole over the overlap, as each is with no other roof.
+        Assert.Equal(offOnWing ? 0 : Cuts(wing), Cuts(wing));
         var (mc, wc) = (Covering(f, main), Covering(f, wing));
-        Assert.True(Over(mc, new Vec2(5, 1.0)) && Over(wc, new Vec2(5, 1.0)));
-        Assert.True(Over(mc, new Vec2(5, 2.5)) && Over(wc, new Vec2(5, 2.5)));
-        Assert.True(Q(f, wing, "RidgeLength") > ridge + 0.5);
+        Assert.True(Over(mc, new Vec2(5, 1.0)) && Over(mc, new Vec2(5, 2.5)));
+        Assert.Equal(offOnWing, Over(wc, new Vec2(5, 2.5)));
+        if (offOnWing) Assert.True(Q(f, wing, "RidgeLength") > ridge + 0.5);
+        else Assert.Equal(ridge, Q(f, wing, "RidgeLength"), 6);
         // Undone in one step: the cuts are back as they were.
         f.Session.Undo();
         Assert.True(RoofJunctions.Meets(f.Model.Get(off)!));
-        Assert.True(Cuts(main) > 0 && Cuts(wing) > 0);
+        Assert.True(Cuts(main) == 0 && Cuts(wing) > 0);
         Assert.Equal(ridge, Q(f, wing, "RidgeLength"), 6);
-        Assert.False(Over(Covering(f, main), new Vec2(5, 1.0)));
+        Assert.False(Over(Covering(f, wing), new Vec2(5, 2.5)));
     }
 
     [Fact]
@@ -213,16 +207,12 @@ public class RoofJunctionTests
         Assert.True(RoofJunctions.Meets(f.Model.Get(main)!));
     }
 
-    static void OneCoveringOver(Solid a, Solid b, double x0, double x1, double y0, double y1)
+    /// <summary>The main roof's covering over every point of the overlap: no hole cut in it where the other roof meets it.</summary>
+    static void MainWhole(Solid main, double x0, double x1, double y0, double y1)
     {
-        // Off the lines the cuts run along (the valleys at 45°, the ridges), by a step that never lands on them.
         for (var x = x0 + 0.0137; x < x1; x += 0.191)
             for (var y = y0 + 0.0071; y < y1; y += 0.173)
-            {
-                var p = new Vec2(x, y);
-                var n = (Over(a, p) ? 1 : 0) + (Over(b, p) ? 1 : 0);
-                Assert.True(n == 1, $"{n} coverings over ({x:0.###}, {y:0.###})");
-            }
+                Assert.True(Over(main, new Vec2(x, y)), $"a hole in the main roof at ({x:0.###}, {y:0.###})");
     }
 }
 
