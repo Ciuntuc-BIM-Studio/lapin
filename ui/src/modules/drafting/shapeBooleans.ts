@@ -50,19 +50,38 @@ export async function runShapeOp(op: ShapeOp, ids: readonly string[]): Promise<b
   return true;
 }
 
-/** SUBTRACT without a selection: the shape to cut first, then the shapes to cut it with. */
-function subtractSteps(): Step {
-  return {
-    prompt: t('Pick the shape to cut'), want: 'pick',
-    pick: (hit) => {
-      useUi.setState({ selected: [hit.id], selection: hit.id });
-      const more = (): Step => ({
-        prompt: tp('Select the shapes to cut it with ({0} selected), Enter to subtract', String(useUi.getState().selected.length - 1)), want: 'pick',
-        pick: (h) => { if (!useUi.getState().selected.includes(h.id)) useUi.setState((s) => ({ selected: [...s.selected, h.id], selection: h.id })); return more(); },
-        enter: async () => { await runShapeOp('subtract', useUi.getState().selected); return null; },
-      });
-      return more();
+/**
+ * SUBTRACT without a selection: the shape to cut first, then the shapes to cut it with. An element picked first (a wall, a Studio
+ * solid; in-app report #376: a cylinder picked in 3D said "Nothing drafted there") makes it the live boolean of 3D: the elements
+ * picked next cut it (studio.boolean, as Modify → Solid operations → Subtract).
+ */
+export function subtractSteps(): Step {
+  const take = (id: string): Step => {
+    if (!useUi.getState().selected.includes(id)) useUi.setState((s) => ({ selected: [...s.selected, id], selection: id }));
+    return more();
+  };
+  const more = (): Step => ({
+    prompt: tp('Select the shapes or elements to cut it with ({0} selected), Enter to subtract', String(useUi.getState().selected.length - 1)), want: 'pick',
+    pick: (h) => take(h.id),
+    pickElement: (id) => take(id),
+    element: (id) => take(id),
+    enter: async () => {
+      const ids = useUi.getState().selected;
+      if (draftedShapes(ids.slice(0, 1), useSession.getState().nodes).length) { await runShapeOp('subtract', ids); return null; }
+      if (solidBoolean.run?.('subtract')) return null;
+      // Elements that are no Studio solids (a wall cut by a column): Modify → Solid operations' Subtract.
+      const [target, ...tools] = ids.filter((id) => !id.includes('#'));
+      if (target && tools.length) await execute('studio.boolean', { target, tools, op: 'subtract' });
+      else cadLog(t('Select the target first, then Shift-click the operators (the elements that cut it, or join it).'));
+      return null;
     },
+  });
+  const first = (id: string): Step => { useUi.setState({ selected: [id], selection: id }); return more(); };
+  return {
+    prompt: t('Pick the shape or element to cut'), want: 'pick',
+    pick: (hit) => first(hit.id),
+    pickElement: (id) => first(id),
+    element: (id) => first(id),
   };
 }
 

@@ -93,6 +93,16 @@ public interface IAttachedElements
 {
     /// <summary>The ids attached to <paramref name="carried"/> (not among them) that go with them.</summary>
     IEnumerable<string> Attached(IModelView m, IReadOnlySet<string> carried);
+
+    /// <summary>
+    /// What only a copy takes along (in-app report #374, decision 4220): ids of <paramref name="carried"/>'s that a move leaves
+    /// where they are, yet without which a copy would not be what the user sees (a solid subtracted from a copied one). Their
+    /// copies are handed to <see cref="CopiedAlong(ICommandContext, IReadOnlyDictionary{string, string})"/>.
+    /// </summary>
+    IEnumerable<string> CopiedAlong(IModelView m, IReadOnlySet<string> carried) => [];
+
+    /// <summary>The copies of what <see cref="CopiedAlong(IModelView, IReadOnlySet{string})"/> gave (original → copy), once made, in the same undo step.</summary>
+    void CopiedAlong(ICommandContext ctx, IReadOnlyDictionary<string, string> copies) { }
 }
 
 /// <summary>

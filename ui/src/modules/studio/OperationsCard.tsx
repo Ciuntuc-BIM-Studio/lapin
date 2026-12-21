@@ -10,6 +10,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { LengthField } from '../../shell/cells';
+import { applyOperation } from '../core/solidOps';
 
 /** The tools working on an element (ids), from its interference relations. */
 export function toolsOf(id: string): string[] {
@@ -44,7 +45,13 @@ export function OperationsCard({ node }: { node: NodeDto }) {
         );
       })}
       <dt />
-      <dd><button type="button" className="link" onClick={() => void execute('studio.removeBoolean', { ids: [node.id] })}>Remove operation</button></dd>
+      <dd>
+        {typeof node.props.operation === 'string' && (
+          <><button type="button" className="link" title="Keep the result as it is now, without its operations: what cut it can then be deleted."
+            onClick={() => void applyOperation([node.id])}>Apply operation</button>{' · '}</>
+        )}
+        <button type="button" className="link" onClick={() => void execute('studio.removeBoolean', { ids: [node.id] })}>Remove operation</button>
+      </dd>
     </dl>
   );
 }

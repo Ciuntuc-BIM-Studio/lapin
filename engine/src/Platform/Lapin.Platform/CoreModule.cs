@@ -857,7 +857,8 @@ public static class ElementTransform
             ids = Driven.Rest(ids, driven);
         }
         // What is attached to them goes with them (a void cut into a member's face, a group's or one's alone; a user's report).
-        ids = WithAttached(ctx, ids, copy);
+        var along = copy ? new Dictionary<IAttachedElements, HashSet<string>>() : null;
+        ids = WithAttached(ctx, ids, copy, along);
         var all = ids.Select(id => ctx.Model.Get(id)).OfType<Entity>()
             .Where(e => e.Class is not (IfcClass.Project or IfcClass.Site or IfcClass.Building or IfcClass.BuildingStorey)).ToList();
         // The model's own edit when the view's is not it (a section's or an elevation's): a move along the view and up, a mirror
@@ -964,6 +965,10 @@ public static class ElementTransform
         // The followers are told what the copies host too (a door's tag copied with its wall tags the copy's door; in-app report #250).
         var named = copy ? CopyLinks.Remap(ctx, copies, keepLinks) : copies;
         foreach (var (f, state) in followers) f.After(ctx, state, t, inHost, moving, selected, named);
+        // What only a copy took along is told its copies (a plain solid subtracted from a copied one: its copy cuts only; #374).
+        if (along != null)
+            foreach (var (x, taken) in along)
+                if (taken.Where(copies.ContainsKey).ToDictionary(id => id, id => copies[id]) is { Count: > 0 } theirs) x.CopiedAlong(ctx, theirs);
         // Elements copied together keep their joins: a corner or a T between two of them joins their copies the same way.
         if (copy)
             foreach (var r in copies.Keys.SelectMany(id => ctx.Model.RelationsOf(id, IfcClass.RelConnectsPathElements)).DistinctBy(r => r.Id).Where(r => copies.ContainsKey(r.Relating) && r.Related.All(copies.ContainsKey)).ToList())
@@ -1018,7 +1023,8 @@ public static class ElementTransform
     /// The ids with what the modules attach to them (<see cref="IAttachedElements"/>), until nothing more comes (a void cutting
     /// a union's tool). A pinned one is left where it is when they move (decision 449), and copied with them.
     /// </summary>
-    public static List<string> WithAttached(ICommandContext ctx, List<string> ids, bool copy)
+    /// <param name="along">For a copy: what each module takes along for a copy only (<see cref="IAttachedElements.CopiedAlong(IModelView, IReadOnlySet{string})"/>), filled here.</param>
+    public static List<string> WithAttached(ICommandContext ctx, List<string> ids, bool copy, Dictionary<IAttachedElements, HashSet<string>>? along = null)
     {
         var attaching = ctx.Services.All<IAttachedElements>().ToList();
         if (attaching.Count == 0) return ids;
@@ -1034,6 +1040,17 @@ public static class ElementTransform
                 o.Add(id);
                 fresh = true;
             }
+            if (fresh || !copy || along == null) continue;
+            // Nothing more attached: what goes with a copy only, then what is attached to that in turn.
+            foreach (var x in attaching)
+                foreach (var id in x.CopiedAlong(ctx.Model, carried).Distinct().ToList())
+                {
+                    if (carried.Contains(id) || ctx.Model.Get(id) is null) continue;
+                    carried.Add(id);
+                    o.Add(id);
+                    (along.TryGetValue(x, out var set) ? set : along[x] = []).Add(id);
+                    fresh = true;
+                }
         }
         return o;
     }

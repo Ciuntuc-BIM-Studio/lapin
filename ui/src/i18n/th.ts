@@ -1,6 +1,13 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "ใช้การดำเนินการ",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "เก็บผลลัพธ์ไว้ตามที่เป็นอยู่ตอนนี้ โดยไม่มีการดำเนินการ: สิ่งที่ตัดมันสามารถลบได้ภายหลัง.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "ใช้แล้ว: ผลลัพธ์อยู่ได้ด้วยตัวเอง และสิ่งที่ตัดมันสามารถลบได้.",
+  "Pick the shape or element to cut": "เลือกรูปร่างหรือองค์ประกอบที่จะตัด",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "เลือกรูปร่างหรือองค์ประกอบที่ใช้ตัด (เลือกแล้ว {0}) กด Enter เพื่อลบออก",
+  "Select the solids whose operations to apply.": "เลือกทรงตันที่จะใช้การดำเนินการ.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ขนาดตัวอักษร",
   "Letter offset": "ระยะเยื้องของตัวอักษร",

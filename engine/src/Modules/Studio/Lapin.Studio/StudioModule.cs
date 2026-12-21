@@ -304,6 +304,9 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             return new JsonObject { ["removed"] = gone.Count };
         });
 
+        // Apply operation (in-app report #374, decision 4221): a Studio solid's live booleans made its own body, as it is seen.
+        r.Command("applyBoolean", "Apply operation", ApplyBoolean);
+
         // A union's or intersection's tools shown for editing, or hidden again.
         r.Command("operands", "Show operands", (ctx, a) =>
         {
@@ -608,6 +611,67 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     // ------------------------------------------------------------ live booleans
 
     static IEnumerable<Relation> Rels(IModelView m) => m.Relations.Where(x => x.Class == IfcClass.RelInterferesElements);
+
+    /// <summary>
+    /// Apply operation (in-app report #374, decision 4221): each selected Studio solid's live booleans (what is subtracted from it,
+    /// united or intersected with it) made its own body as the views show it, a solid of its body (the operation <c>body</c>, as Make
+    /// Studio solid makes), with its id, name, class, material and relationships; the operations go. A plain solid that cut it
+    /// stays the user's own; what was only for it (a void, a union's or an intersection's tool, the sketch it was made from) goes
+    /// with them. Where it was itself another's tool it still is. A native element (a wall) keeps its operations live: it stays
+    /// what it is. One undo step.
+    /// </summary>
+    /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
+    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "upTo", "angle",
+        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
+        "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
+
+    static JsonObject Unbuilt(Entity e)
+    {
+        var attrs = e.CloneAttrs();
+        foreach (var k in BuiltFrom) attrs.Remove(k);
+        return attrs;
+    }
+
+    static JsonNode? ApplyBoolean(ICommandContext ctx, JsonObject a)
+    {
+        var ids = Args.Ids(a).Distinct().ToList();
+        if (ids.Count == 0) throw new CommandException("Select the solid that is cut, united or intersected.");
+        var applied = new JsonArray();
+        foreach (var id in ids)
+        {
+            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var mine = Rels(ctx.Model).Where(x => x.Relating == e.Id).ToList();
+            if (mine.Count == 0) throw new CommandException($"„{e.Name}” has no operation to apply: select the solid that is cut, united or intersected.");
+            if (e.Str("operation") == null || !Classes.Contains(e.Class))
+                throw new CommandException($"„{e.Name}” keeps its operations live: it stays what it is (Remove operation gives it back whole).");
+            if (IsVoid(e)) throw new CommandException($"„{e.Name}” only cuts: there is nothing of it to keep.");
+            if (Parts.IsInstance(e)) throw new CommandException($"„{e.Name}” is a placed part: it keeps its parameters, and its operations stay live.");
+            var parts = ctx.Query.Geometry(e.Id)?.Parts ?? [];
+            if (parts.Count == 0 || parts.All(p => p.Solid.Faces.Length == 0)) throw new CommandException($"Nothing is left of „{e.Name}” to keep.");
+            // What was there only for it: a void, a union's or an intersection's tool, that works on nothing else.
+            var consumed = mine.SelectMany(x => x.Related.Where(t => TypeOf(x) != "Subtract" || ctx.Model.Get(t) is { } te && IsVoid(te))).Distinct()
+                .Where(t => Rels(ctx.Model).Where(x => x.Related.Contains(t) || x.Relating == t).All(x => x.Relating == e.Id)).ToList();
+            // Where it is a tool of another, it stays one.
+            var asTool = Rels(ctx.Model).Where(x => x.Relating != e.Id && x.Related.Contains(e.Id)).ToList();
+            var sketch = StudioPlacement.FromSketch(e) ? StudioPlacement.SketchIds(ctx.Model, e).ToList() : [];
+            foreach (var x in mine) ctx.RemoveRelation(x.Id);
+            foreach (var x in asTool) ctx.RemoveRelation(x.Id);
+            var kept = MakeSolid(ctx, e.With(attrs: Unbuilt(e)), parts, keep: false);
+            foreach (var x in asTool) if (ctx.Model.Get(x.Relating) != null) ctx.AddRelation(x with { Id = ctx.NewId() });
+            foreach (var t in consumed)
+            {
+                if (ctx.Model.Get(t) is not { } te) continue;
+                var theirs = StudioPlacement.FromSketch(te) ? StudioPlacement.SketchIds(ctx.Model, te).ToList() : [];
+                ctx.Remove(t);
+                sketch.AddRange(theirs);
+            }
+            // The sketch it was made from, when no other solid is made from it: it would show again on its view.
+            var used = Classes.SelectMany(ctx.Model.OfClass).Where(StudioPlacement.FromSketch).SelectMany(x => StudioPlacement.SketchIds(ctx.Model, x)).ToHashSet();
+            foreach (var d in sketch.Distinct()) if (!used.Contains(d) && ctx.Model.Get(d) is { Class: IfcClass.Annotation }) ctx.Remove(d);
+            applied.Add((JsonNode)kept);
+        }
+        return new JsonObject { ["ids"] = applied };
+    }
     static string TypeOf(Relation r) => (string?)r.Attrs?["interferenceType"] ?? "Subtract";
 
     /// <summary>A Studio solid that only cuts (an extrusion made to cut, a face pushed into an element): never drawn itself.</summary>

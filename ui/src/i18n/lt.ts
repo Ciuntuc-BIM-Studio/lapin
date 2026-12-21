@@ -11,6 +11,13 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Taikyti operaciją",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Palikti rezultatą tokį, koks jis dabar, be jo operacijų: tai, kas jį išpjovė, galima ištrinti.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Pritaikyta: rezultatas laikosi pats, o tai, kas jį išpjovė, galima ištrinti.",
+  "Pick the shape or element to cut": "Pasirinkite pjaunamą figūrą ar elementą",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Pasirinkite figūras ar elementus, kuriais ją pjauti ({0} pasirinkta), Enter – atimti",
+  "Select the solids whose operations to apply.": "Pasirinkite kietuosius kūnus, kurių operacijas taikyti.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Raidės dydis",
   "Letter offset": "Raidės poslinkis",

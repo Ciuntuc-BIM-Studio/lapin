@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Zastosuj operację",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Zachowaj wynik taki, jaki jest teraz, bez jego operacji: to, co go wycięło, można potem usunąć.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Zastosowano: wynik stoi samodzielnie, a to, co go wycięło, można usunąć.",
+  "Pick the shape or element to cut": "Wskaż kształt lub element do wycięcia",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Zaznacz kształty lub elementy, którymi go wyciąć ({0} zaznaczonych), Enter, aby odjąć",
+  "Select the solids whose operations to apply.": "Zaznacz bryły, których operacje zastosować.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Rozmiar litery",
   "Letter offset": "Przesunięcie litery",

@@ -290,6 +290,12 @@ Layerul unui element apare și în proprietățile lui (**Strat**). Sunt layerel
 
 **Scade**, **Unește** și **Intersectează** combină orice elemente, primul selectat fiind ținta. Uneltele rămân editabile, iar rezultatul le urmează. **Arată operanzii** arată uneltele ascunse ale unei uniri, ca să le editezi. **Anulează operația** separă din nou elementele.
 
+Fără nimic selectat, scrie `SUBTRACT` și dă clic pe elementul de tăiat (un solid sau un perete), apoi pe elementele cu care îl tai, în 3D sau într-un plan, și apasă <kbd>Enter</kbd>.
+
+**Copierea păstrează ce vezi.** Un solid copiat fără solidul care îl taie (Copiază, Oglindește cu copie, o matrice, Copiază pe niveluri) rămâne tăiat la fel: copia ia cu ea o copie a solidului care taie, care doar taie și nu se desenează, așa că arată ca originalul și nu mai are nevoie de solidul care tăia originalul. Selectează solidul tăiat: **Operațiile** din Proprietăți îl arată. Copiază și solidul care taie și copia lui rămâne un solid de sine stătător, ca originalul.
+
+**Aplică operația** (**Modifică → Operații cu solide**, sau legătura de lângă **Anulează operația** din Proprietăți) păstrează rezultatul unui solid așa cum este acum: operațiile dispar și devine un solid din corpul lui, cu același id, nume, clasă și material. Solidul care l-a tăiat rămâne și poate fi șters; uneltele ascunse ale unei uniri pleacă odată cu operația. Pașii și schița nu se mai pot edita, deci aplică doar când forma e definitivă. Un perete sau alt element de construcție își păstrează operațiile vii, ca să rămână perete.
+
 ## Piese și familii
 
 O **piesă** (ceea ce se numea **familie**) este un solid propriu cu parametri, așezat de câte ori ai nevoie, din **Studio → Piese…**. Vezi pagina Familii pentru manager și pagina Piese: selectează un obiect al ei și apasă Tab ca s-o editezi pe loc.

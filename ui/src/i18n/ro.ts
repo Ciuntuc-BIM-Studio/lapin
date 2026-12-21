@@ -1,6 +1,13 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Aplică operația",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Păstrează rezultatul așa cum este acum, fără operațiile lui: ce l-a tăiat poate fi apoi șters.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Aplicată: rezultatul stă singur, iar ce l-a tăiat poate fi șters.",
+  "Pick the shape or element to cut": "Alege forma sau elementul de tăiat",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Selectează formele sau elementele cu care o tai ({0} selectate), Enter pentru a scădea",
+  "Select the solids whose operations to apply.": "Selectează solidele ale căror operații le aplici.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Mărimea literei",
   "Letter offset": "Decalajul literei",

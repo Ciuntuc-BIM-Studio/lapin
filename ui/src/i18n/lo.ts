@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "ນຳໃຊ້ຄຳສັ່ງດຳເນີນການ",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "ຮັກສາຜົນໄວ້ຕາມທີ່ມັນເປັນຢູ່ຕອນນີ້ ໂດຍບໍ່ມີຄຳສັ່ງດຳເນີນການ: ສິ່ງທີ່ຕັດມັນສາມາດລຶບໄດ້ພາຍຫຼັງ.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "ນຳໃຊ້ແລ້ວ: ຜົນຢູ່ໄດ້ດ້ວຍຕົວເອງ ແລະ ສິ່ງທີ່ຕັດມັນສາມາດລຶບໄດ້.",
+  "Pick the shape or element to cut": "ເລືອກຮູບຮ່າງ ຫຼື ອົງປະກອບທີ່ຈະຕັດ",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "ເລືອກຮູບຮ່າງ ຫຼື ອົງປະກອບທີ່ໃຊ້ຕັດ (ເລືອກແລ້ວ {0}), Enter ເພື່ອຕັດລົບອອກ",
+  "Select the solids whose operations to apply.": "ເລືອກຮູບທຶບທີ່ຈະນຳໃຊ້ຄຳສັ່ງດຳເນີນການ.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ຂະໜາດຕົວອັກສອນ",
   "Letter offset": "ໄລຍະເລື່ອນຂອງຕົວອັກສອນ",

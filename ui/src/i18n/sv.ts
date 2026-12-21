@@ -1,6 +1,13 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Tillämpa operation",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Behåll resultatet som det är nu, utan dess operationer: det som skar det kan sedan tas bort.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Tillämpad: resultatet står på egen hand, och det som skar det kan tas bort.",
+  "Pick the shape or element to cut": "Välj formen eller elementet att skära",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Välj formerna eller elementen att skära den med ({0} valda), Enter för att subtrahera",
+  "Select the solids whose operations to apply.": "Välj de solider vars operationer ska tillämpas.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bokstavens storlek",
   "Letter offset": "Bokstavens förskjutning",

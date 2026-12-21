@@ -17,6 +17,13 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "החל פעולה",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "שמור את התוצאה כפי שהיא עכשיו, בלי הפעולות שלה: את מה שחתך אותה אפשר אז למחוק.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "הוחלה: התוצאה עומדת בפני עצמה, ואת מה שחתך אותה אפשר למחוק.",
+  "Pick the shape or element to cut": "בחר את הצורה או האלמנט לחיתוך",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "בחר את הצורות או האלמנטים לחיתוך ({0} נבחרו), Enter להחסרה",
+  "Select the solids whose operations to apply.": "בחר את הגופים שאת הפעולות שלהם יש להחיל.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "גודל האות",
   "Letter offset": "הזזת האות",

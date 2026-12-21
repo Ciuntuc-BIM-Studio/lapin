@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Применить операцию",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Сохранить результат таким, какой он сейчас, без его операций: то, что его вырезало, затем можно удалить.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Применено: результат стоит сам по себе, а то, что его вырезало, можно удалить.",
+  "Pick the shape or element to cut": "Выберите форму или элемент, который нужно вырезать",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Выберите формы или элементы, которыми вырезать ({0} выбрано), Enter — вычесть",
+  "Select the solids whose operations to apply.": "Выберите тела, операции которых нужно применить.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Размер буквы",
   "Letter offset": "Смещение буквы",

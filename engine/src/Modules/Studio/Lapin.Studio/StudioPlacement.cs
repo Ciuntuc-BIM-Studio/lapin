@@ -269,6 +269,32 @@ public sealed class StudioAttached : IAttachedElements, ITransformFollowers
         return o;
     }
 
+    /// <summary>
+    /// A plain solid subtracted from a solid copied without it (in-app report #374, decision 4220): a move leaves it where it is,
+    /// the user's own, but a copy takes a copy of it along, so the copy is what the user sees and not the solid whole again.
+    /// </summary>
+    public IEnumerable<string> CopiedAlong(IModelView m, IReadOnlySet<string> carried)
+    {
+        var o = new HashSet<string>();
+        foreach (var id in carried)
+            foreach (var r in m.RelationsOf(id, IfcClass.RelInterferesElements).Where(x => x.Relating == id && TypeOf(x) == "Subtract"))
+                foreach (var t in r.Related)
+                    if (!carried.Contains(t) && m.Get(t) is { } tool && tool.Str("operation") != null && !StudioModule.IsVoid(tool)) o.Add(t);
+        return o;
+    }
+
+    /// <summary>Their copies cut only, not drawn: the copy of the target is cut as the original is, with no second solid to see.</summary>
+    public void CopiedAlong(ICommandContext ctx, IReadOnlyDictionary<string, string> copies)
+    {
+        foreach (var c in copies.Values)
+        {
+            if (ctx.Model.Get(c) is not { } e || e.Str("operation") == null) continue;
+            var attrs = e.CloneAttrs();
+            attrs["void"] = true;
+            ctx.Replace(e.With(attrs: attrs));
+        }
+    }
+
     public object? Before(ICommandContext ctx, IReadOnlySet<string> moving, IReadOnlySet<string> selected) => null;
 
     /// <summary>Copied together, a boolean between copies: the copy of a void cuts the copy of its target.</summary>

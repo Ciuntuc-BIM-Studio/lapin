@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Anvend operation",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Behold resultatet, som det er nu, uden dets operationer: det, der skar det, kan derefter slettes.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Anvendt: resultatet står for sig selv, og det, der skar det, kan slettes.",
+  "Pick the shape or element to cut": "Vælg formen eller elementet, der skal skæres",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Vælg de former eller elementer, der skal skære den ({0} valgt), Enter for at fratrække",
+  "Select the solids whose operations to apply.": "Vælg de solider, hvis operationer skal anvendes.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bogstavets størrelse",
   "Letter offset": "Bogstavets forskydning",

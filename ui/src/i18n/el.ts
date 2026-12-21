@@ -1,6 +1,13 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "Εφαρμογή πράξης",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "Κράτησε το αποτέλεσμα όπως είναι τώρα, χωρίς τις πράξεις του: ό,τι το έκοψε μπορεί έπειτα να διαγραφεί.",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "Εφαρμόστηκε: το αποτέλεσμα στέκει μόνο του, και ό,τι το έκοψε μπορεί να διαγραφεί.",
+  "Pick the shape or element to cut": "Επίλεξε το σχήμα ή το στοιχείο που θα κοπεί",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "Επίλεξε τα σχήματα ή τα στοιχεία που θα το κόψουν ({0} επιλεγμένα), Enter για αφαίρεση",
+  "Select the solids whose operations to apply.": "Επίλεξε τα στερεά των οποίων τις πράξεις θα εφαρμόσεις.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Μέγεθος γράμματος",
   "Letter offset": "Μετατόπιση γράμματος",

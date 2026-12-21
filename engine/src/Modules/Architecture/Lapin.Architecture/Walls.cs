@@ -1761,9 +1761,56 @@ public static partial class Walls
         var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
         var len = (end - start).Length;
         IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => 0, _ => c.Length, y0, y1) : [start + left * y0, end + left * lo.FromAt(len), end + left * hi.ToAt(len), start + left * y1];
-        var body = Prism.ExtrudeFootprint(fp, z, HeightOf(m, wall), "wall");
+        // One whose top or bottom follows a profile (its own, moved by its grips, or its roofs': in-app report #376, decision 4222):
+        // its side elevation between them, across its thickness, so what it cuts is cut by the wall that is there.
+        var body = (c.IsArc ? null : Profiled(wall, m, start, end, left, z, y0, y1, lo.FromAt(len), hi.ToAt(len))) ?? Prism.ExtrudeFootprint(fp, z, HeightOf(m, wall), "wall");
         // A leaning wall's leans with it.
         return body != null && WallLean.Of(m, wall) is { } lean ? WallLean.Mapped(body, WallLean.Map(lean, start, (end - start).Normalized(), z)) : body;
+    }
+
+    /// <summary>
+    /// A straight wall's envelope under the top its own profile or its roofs give it, over the bottom its own profile gives it
+    /// (decision 4222): its side elevation from its start to its end, steps kept, swept across its thickness. Null when neither
+    /// changes it, or its thickness varies along it (its trapezoid then, as before).
+    /// </summary>
+    static Solid? Profiled(Entity wall, IModelView m, Vec2 start, Vec2 end, Vec2 left, double z, double y0, double y1, double y0End, double y1End)
+    {
+        var len = (end - start).Length;
+        if (Math.Abs(y0End - y0) > 1e-9 || Math.Abs(y1End - y1) > 1e-9 || y1 - y0 < 1e-9) return null;
+        var height = HeightOf(m, wall);
+        var axis = new RoofTop.WallAxis(start, (end - start) * (1 / len), len, z, height, y1 - y0);
+        var top = WallTops.Profile(wall, axis, m, null);
+        var bottom = WallBottoms.Profile(wall, axis, m, null);
+        if (top is not { Count: > 0 } && bottom is not { Count: > 0 }) return null;
+        top = top is { Count: 1 } one ? [(0, one[0].V), (len, one[0].V)] : top is { Count: > 1 } ? top : [(0, height), (len, height)];
+        bottom = bottom is { Count: 1 } b1 ? [(0, b1[0].V), (len, b1[0].V)] : bottom is { Count: > 1 } ? bottom : [(0, 0.0), (len, 0.0)];
+        static double At(List<(double U, double V)> p, double u)
+        {
+            if (u <= p[0].U) return p[0].V;
+            if (u >= p[^1].U) return p[^1].V;
+            for (var i = 0; i + 1 < p.Count; i++)
+                if (u >= p[i].U && u <= p[i + 1].U && p[i + 1].U - p[i].U > 1e-12)
+                    return p[i].V + (p[i + 1].V - p[i].V) * (u - p[i].U) / (p[i + 1].U - p[i].U);
+            return p[^1].V;
+        }
+        // Each chain from the start to the end: its value at both ends, its own points between them (a step two at one u).
+        static List<(double U, double V)> Chain(List<(double U, double V)> p, double len) =>
+            [(0, At(p, 0)), .. p.Where(q => q.U > 1e-9 && q.U < len - 1e-9), (len, At(p, len))];
+        const double gap = 1e-3;
+        var under = Chain(bottom, len);
+        var over = Chain(top, len).Select(q => (q.U, V: Math.Max(q.V, At(bottom, q.U) + gap))).ToList();
+        under = [.. under.Select(q => (q.U, V: Math.Min(q.V, At(top, q.U) - gap)))];
+        var dir = (end - start) * (1 / len);
+        Vec3 P((double U, double V) q) { var p = start + dir * q.U + left * y0; return new Vec3(p.X, p.Y, z + q.V); }
+        var ring = new List<Vec3>();
+        foreach (var q in under) ring.Add(P(q));
+        for (var i = over.Count - 1; i >= 0; i--) ring.Add(P(over[i]));
+        // Points one on another (a step at an end) would leave an edge of no length.
+        var clean = new List<Vec3>();
+        foreach (var p in ring) if (clean.Count == 0 || (p - clean[^1]).Length > 1e-9) clean.Add(p);
+        if (clean.Count > 1 && (clean[0] - clean[^1]).Length <= 1e-9) clean.RemoveAt(clean.Count - 1);
+        try { return Prism.ExtrudeOriented(clean, new Vec3(left.X, left.Y, 0) * (y1 - y0), "wall"); }
+        catch (InvalidOperationException) { return null; }
     }
 
     /// <summary>

@@ -366,7 +366,8 @@ solidBoolean.run = (op) => {
   // In the Parts editor the bodies of the part (decision 3803): each tool becomes a Cut, Join or Intersect of the target.
   const part = editedPlacedPart();
   if (part) return booleanInPart(part, op);
-  if (!selectedSolids().length) return false;
+  // Two at least (the target and a tool): one alone lets SUBTRACT ask for them by picking (in-app report #376).
+  if (!selectedSolids().length || useUi.getState().selected.length < 2) return false;
   boolean(op)?.();
   return true;
 };

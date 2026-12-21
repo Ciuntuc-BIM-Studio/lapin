@@ -12,6 +12,13 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "演算を適用",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "演算をなくし、結果を今のまま残します。切り取ったものは後で削除できます。",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "適用しました:結果は単独で成り立ち、切り取ったものは削除できます。",
+  "Pick the shape or element to cut": "切り取る図形または要素を選択",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "切り取りに使う図形または要素を選択（{0}個選択済み）、Enterで差し引き",
+  "Select the solids whose operations to apply.": "演算を適用するソリッドを選択してください。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "文字のサイズ",
   "Letter offset": "文字のずれ",

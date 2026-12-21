@@ -5,7 +5,7 @@
  * add; Remove operation gives the elements back whole. Each one undo step. Offered when the edition has Studio.
  */
 
-import { BetweenHorizontalStart, ArrowDownToLine, ArrowUpToLine, Combine, SquareDashed, SquareMinus, SquareX } from 'lucide-react';
+import { BetweenHorizontalStart, ArrowDownToLine, ArrowUpToLine, Combine, SquareCheck, SquareDashed, SquareMinus, SquareX } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import type { ToolDef } from '../../platform/module';
@@ -28,6 +28,14 @@ const DONE: Record<SolidOp, string> = {
   union: 'Added into the first selected. The others stay editable through Show operands.',
 };
 
+/** Apply operation on these elements (the solids cut, united or intersected): their results kept as they are, one undo step. */
+export async function applyOperation(ids: readonly string[]): Promise<void> {
+  const solids = ids.filter((id) => !id.includes('#'));
+  if (!solids.length) { notify('Select the solids whose operations to apply.'); return; }
+  const r = await execute('studio.applyBoolean', { ids: solids });
+  if (r && !useSession.getState().error) notify('Applied: the result stands on its own, and what cut it can be deleted.');
+}
+
 const run = (op: SolidOp) => () => {
   const args = solidOpArgs(op, useUi.getState().selected);
   if (!args) { notify('Select the target first, then Shift-click the operators (the elements that cut it, or join it).'); return; }
@@ -40,6 +48,11 @@ export const SOLID_OPS: ToolDef[] = [
   { id: 'modify.solidSubtractDown', label: 'Subtract with downward extrusion', icon: ArrowDownToLine, run: run('subtractDown') },
   { id: 'modify.solidIntersect', label: 'Intersect', icon: SquareX, run: run('intersect') },
   { id: 'modify.solidUnion', label: 'Add', alsoCalled: ['Union'], icon: Combine, run: run('union') },
+  {
+    // Apply operation (in-app report #374, decision 4221): the result kept as it is, its operations gone; what cut it can go.
+    id: 'modify.solidApply', label: 'Apply operation', alsoCalled: ['Bake'], icon: SquareCheck,
+    run: () => { void applyOperation(useUi.getState().selected); },
+  },
   {
     id: 'modify.solidRemove', label: 'Remove operation', icon: SquareDashed,
     run: () => {

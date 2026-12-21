@@ -290,6 +290,12 @@ An element's layer is also in its properties (**Layer**). These are the project'
 
 **Subtract**, **Union** and **Intersect** combine any elements, with the first one selected as the target. The tools stay editable, and the result follows them. **Show operands** shows the hidden tools of a union for editing. **Remove operation** separates the elements again.
 
+With nothing selected, type `SUBTRACT` and click the element to cut (a solid, or a wall), then the elements to cut it with, in 3D or in a plan, and press <kbd>Enter</kbd>.
+
+**Copy keeps what you see.** A solid copied without the solid that cuts it (Copy, Mirror with a copy, an array, Copy to storeys) is cut the same: the copy takes a copy of the cutting solid along that only cuts and is not drawn, so the copy looks like the original and no longer needs the original cutting solid. Select the cut solid and its **Operations** in Properties list it. Copy the cutting solid with it and its copy stays a solid of its own, as the original.
+
+**Apply operation** (**Modify → Solid operations**, or the link beside **Remove operation** in Properties) keeps a solid's result as it is now: its operations go, and it becomes a solid of its body, with its id, name, class and material. A solid that cut it stays and can be deleted; the hidden tools of a union go with the operation. Its steps and sketch can no longer be edited, so apply only when the shape is final. A wall or another building element keeps its operations live, so it stays a wall.
+
 ## Parts and families
 
 A **part** (what used to be a **family**) is a solid of your own with parameters, placed as many times as you need, from **Studio → Parts…**. See the Families page for the manager and the Parts page: select an object of one and press Tab to edit it in place.

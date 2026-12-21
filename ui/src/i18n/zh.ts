@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Apply operation, SUBTRACT on elements (in-app reports #374, #376).
+  "Apply operation": "应用运算",
+  "Keep the result as it is now, without its operations: what cut it can then be deleted.": "保留当前的结果，去掉其运算：之后可以删除用来剪切它的对象。",
+  "Applied: the result stands on its own, and what cut it can be deleted.": "已应用：结果独立存在，用来剪切它的对象可以删除。",
+  "Pick the shape or element to cut": "选择要剪切的形状或构件",
+  "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "选择用来剪切的形状或构件（已选 {0} 个），按 Enter 相减",
+  "Select the solids whose operations to apply.": "请选择要应用其运算的实体。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "字母大小",
   "Letter offset": "字母偏移",
