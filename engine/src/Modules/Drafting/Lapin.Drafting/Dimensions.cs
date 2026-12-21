@@ -283,8 +283,16 @@ public static class Dimensions
         if (viewKind == "plan" && r.Local is { } local && r.LocalDir is { } ld && Frame(m.Get(r.Element), r.FrameRev) is { } frame && Middle(d, r.Element) != null)
         {
             (q, dir) = (FromLocal(frame, local), DirFromLocal(frame, ld).Normalized());
-            // A face along an element made longer or shorter (an end dragged along it): the point stays where it was measured (report #126).
-            if (Math.Abs(ld.Normalized().Y) < Parallel && r.Len is { } len0 && hint is { } h && LengthOf(m.Get(r.Element)) is { } len1 && Math.Abs(len1 - len0) > 1e-6) q = h;
+            var along = Math.Abs(ld.Normalized().Y) < Parallel;
+            if (r.Len is { } len0 && LengthOf(m.Get(r.Element)) is { } len1 && Math.Abs(len1 - len0) > 1e-6)
+            {
+                // A face along an element made longer or shorter (an end dragged along it): the point stays where it was measured
+                // (report #126), taken onto the face's line where it is now, so an end dragged across (the wall turned) keeps it on it.
+                if (along) { if (hint is { } h) q = FromLocal(frame, new Vec2(ToLocal(frame, h).X, local.Y)); }
+                // A face at the element's end (across it, or mitred): kept from that end, so it follows the end dragged however far
+                // or the element turned however much (in-app report #375: kept from the start, it was lost past the reach below).
+                else if (local.X > len0 / 2) q = FromLocal(frame, local + new Vec2(len1 - len0, 0));
+            }
         }
         else if (Middle(d, r.Element) is { } mid)
             (q, dir) = (mid + r.Offset, r.Dir);
