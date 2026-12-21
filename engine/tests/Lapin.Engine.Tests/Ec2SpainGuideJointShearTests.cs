@@ -92,8 +92,8 @@ public class Ec2SpainGuideJointShearTests
     [Fact(Skip = Gap)]
     public void Table_6_2_8_a_the_resistance_of_the_same_joint_for_each_surface_the_guide_names()
     {
-        // Page 81: with the same ρ = 0.002234, fctd = 1.19698 and fyd = 434.78 N/mm², b l = 300 × 3000 mm = 0.9 m², and a
-        // MN/mm² of νRd being 900 kN of VRd:
+        // Page 81: with the same ρ = 0.002234, fctd = 1.19698 and fyd = 434.78 N/mm², b l = 300 × 3000 mm = 900000 mm², and an
+        // N/mm² of νRd being 900 kN of VRd:
         //   very smooth (c 0.025 to 0.1, μ 0.5): 0.5156 to 0.6054 N/mm², VRd 464.0 to 544.8 kN (the guide gives c as a range, so
         //     a check takes the user's c inside it);
         //   smooth (0.2, 0.6): 0.8222 N/mm², 740.0 kN;
