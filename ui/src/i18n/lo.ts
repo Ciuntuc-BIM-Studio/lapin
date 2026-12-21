@@ -31,6 +31,7 @@ export const LO: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "ການວິເຄາະລະນາບ (2D): ທຸກຈຸດຮັກສາ uy, rx ແລະ rz ດັ່ງນັ້ນແທ່ງເຮັດວຽກພຽງໃນລະນາບຕັ້ງ x–z; ແຮງນອກລະນາບບໍ່ຖືກຮັບ. ຝາໃນຣະນາບ x–z ສູນເສຍການໂຄ້ງນອກຣະນາບ ແລະແຜ່ນພື້ນນອນຮັກສາການໂຄ້ງໄວ້ພຽງບາງສ່ວນ ເພາະ rx ຖືກຍຶດໄວ້.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "ລະນາບ (2D) ຮັບພຽງແທ່ງໃນລະນາບຕັ້ງ x–z ສະນັ້ນປາຍທັງສອງຕ້ອງມີ y ດຽວກັນ",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "ລະເລີຍການບິດເບືອນຈາກແຮງເຄືອນ: ແຕ່ລະແທ່ງເປັນ Euler–Bernoulli ບໍ່ມີພື້ນທີ່ເຄືອນ (ຄ່າເລີ່ມຕົ້ນຍັງຄົງແຮງເຄືອນແບບ Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "ບໍ່ຄິດໄລ່ການເສຍຮູບເນື່ອງຈາກແຮງເຄືອນ (Euler–Bernoulli): ພື້ນທີ່ເຄືອນຂອງແທ່ງເປັນສູນ ຕາມທີ່ຕົວເລືອກການວິເຄາະບອກ.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "ຂະໜາດຕົວອັກສອນ",
   "Letter offset": "ໄລຍະເລື່ອນຂອງຕົວອັກສອນ",

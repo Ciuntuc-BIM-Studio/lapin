@@ -31,6 +31,7 @@ export const PT: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Análise plana (2D): cada nó retém uy, rx e rz, então as barras trabalham apenas no plano vertical x–z; cargas fora do plano não são transmitidas. Uma parede no plano x–z perde a sua flexão fora do plano, e uma laje horizontal mantém apenas parte da sua flexão, com rx retido.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "O plano (2D) aceita apenas barras no plano vertical x–z, então suas duas extremidades devem ter o mesmo y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformação por cisalhamento desprezada: cada barra é de Euler–Bernoulli, sem áreas de cisalhamento (por omissão mantém-se o cisalhamento de Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Deformação por cisalhamento desprezada (Euler–Bernoulli): as áreas de cisalhamento das barras são nulas, como dizem as opções de análise.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Tamanho da letra",
   "Letter offset": "Deslocamento da letra",

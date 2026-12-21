@@ -31,6 +31,7 @@ export const ZH: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "平面（2D）分析：每个节点约束 uy、rx 和 rz，因此杆件只在竖直的 x–z 平面内工作；面外荷载不予承担。x–z 平面内的墙失去面外弯曲，水平板只保留部分弯曲，因为 rx 被约束。",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "平面（2D）只接受竖直 x–z 平面内的杆件，因此其两端的 y 必须相同",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "忽略剪切变形：每根杆件按欧拉–伯努利梁计算，不计剪切面积（默认保留铁木辛柯剪切）",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "忽略剪切变形（Euler–Bernoulli）：杆件的剪切面积为零，与分析选项所述一致。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "字母大小",
   "Letter offset": "字母偏移",

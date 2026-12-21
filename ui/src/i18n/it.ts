@@ -31,6 +31,7 @@ export const IT: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Analisi piana (2D): ogni nodo blocca uy, rx e rz, quindi le aste lavorano solo nel piano verticale x–z; i carichi fuori piano non sono portati. Un muro nel piano x–z perde la sua flessione fuori piano, e una soletta orizzontale conserva solo in parte la sua flessione, con rx bloccato.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Il piano (2D) accetta solo aste nel piano verticale x–z, quindi le due estremità devono avere la stessa y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformazione a taglio trascurata: ogni asta è di Euler–Bernoulli, senza aree di taglio (il predefinito mantiene il taglio di Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Deformazione a taglio trascurata (Euler–Bernoulli): le aree a taglio delle aste sono nulle, come indicano le opzioni di analisi.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Dimensione della lettera",
   "Letter offset": "Spostamento della lettera",

@@ -31,6 +31,7 @@ export const UK: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Плоский аналіз (2D): кожен вузол утримує uy, rx і rz, тож стержні працюють лише у вертикальній площині x–z; навантаження поза площиною не передаються. Стіна в площині x–z втрачає згин з площини, а горизонтальна плита зберігає лише частину згину, оскільки rx закріплено.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Площина (2D) приймає лише стержні у вертикальній площині x–z, тож їхні два кінці мають мати однакову координату y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Деформацію зсуву знехтувано: кожен стрижень — Ейлера–Бернуллі, без площ зсуву (типово зберігається зсув Тимошенка)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Деформацію зсуву знехтувано (Euler–Bernoulli): площі зсуву стрижнів дорівнюють нулю, як зазначено в параметрах аналізу.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Розмір літери",
   "Letter offset": "Зсув літери",

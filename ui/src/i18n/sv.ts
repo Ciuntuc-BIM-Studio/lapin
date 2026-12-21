@@ -29,6 +29,7 @@ export const SV: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Plananalys (2D): varje nod håller uy, rx och rz, så att stavarna bara arbetar i det vertikala x–z-planet; laster utanför planet tas inte upp. En vägg i x–z-planet förlorar sin böjning ur planet, och en vågrät platta behåller bara en del av sin böjning, med rx hållet.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Planet (2D) tar bara stavar i det vertikala x–z-planet, så deras två ändar måste ha samma y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Skjuvdeformation försummad: varje stav är Euler–Bernoulli, utan skjuvarea (standard behåller Timoshenkos skjuvning)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Skjuvdeformation försummad (Euler–Bernoulli): stavarnas skjuvarea är noll, som analysalternativen anger.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bokstavens storlek",
   "Letter offset": "Bokstavens förskjutning",

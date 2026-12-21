@@ -31,6 +31,7 @@ export const DE: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Ebenenanalyse (2D): jeder Knoten hält uy, rx und rz, sodass die Stäbe nur in der vertikalen x–z-Ebene wirken; Lasten außerhalb der Ebene werden nicht übertragen. Eine Wand in der x–z-Ebene verliert ihre Biegung aus der Ebene, und eine waagerechte Platte behält nur einen Teil ihrer Biegung, da rx gehalten wird.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Ebene (2D) nimmt nur Stäbe in der vertikalen x–z-Ebene auf, daher müssen ihre beiden Enden dasselbe y haben",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Schubverformung vernachlässigt: jeder Stab ist Euler–Bernoulli, ohne Schubflächen (die Vorgabe behält Timoshenkos Schub)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Schubverformung vernachlässigt (Euler–Bernoulli): die Schubflächen der Stäbe sind null, wie die Analyseoptionen sagen.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Buchstabengröße",
   "Letter offset": "Buchstabenversatz",

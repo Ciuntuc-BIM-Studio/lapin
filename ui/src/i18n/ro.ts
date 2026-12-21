@@ -29,6 +29,7 @@ export const RO: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Analiză plană (2D): fiecare nod reține uy, rx și rz, astfel încât barele lucrează doar în planul vertical x–z; sarcinile din afara planului nu sunt preluate. Un perete în planul x–z își pierde încovoierea din afara planului, iar o placă orizontală păstrează doar o parte din încovoiere, cu rx reținut.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Planul (2D) preia doar bare în planul vertical x–z, deci cele două capete trebuie să aibă aceeași y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Deformație de forfecare neglijată: fiecare bară este Euler–Bernoulli, fără arii de forfecare (implicit se păstrează forfecarea Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Deformația din forfecare neglijată (Euler–Bernoulli): ariile de forfecare ale barelor sunt nule, cum spun opțiunile de analiză.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Mărimea literei",
   "Letter offset": "Decalajul literei",

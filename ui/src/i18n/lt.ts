@@ -39,6 +39,7 @@ export const LT: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Plokštumos analizė (2D): kiekvienas mazgas laiko uy, rx ir rz, todėl strypai dirba tik vertikalioje x–z plokštumoje; apkrovos už plokštumos nepriimamos. Siena x–z plokštumoje praranda lenkimą iš plokštumos, o horizontali plokštė išlaiko tik dalį lenkimo, nes rx sulaikytas.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Plokštuma (2D) priima tik strypus vertikalioje x–z plokštumoje, todėl jų abu galai turi turėti tą pačią y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Šlyties deformacija nepaisoma: kiekvienas strypas – Euler–Bernoulli, be šlyties plotų (pagal numatytuosius nustatymus išlieka Timoshenko šlytis)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Šlyties deformacija neatsižvelgiama (Euler–Bernoulli): strypų šlyties plotai lygūs nuliui, kaip nurodo analizės parinktys.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Raidės dydis",
   "Letter offset": "Raidės poslinkis",

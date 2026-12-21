@@ -40,6 +40,7 @@ export const JA: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "平面（2D）解析：各節点が uy、rx、rz を拘束するため、部材は鉛直な x–z 面内でのみ働き、面外荷重は伝えられません。x–z 面内の壁は面外の曲げを失い、水平な板は rx を拘束されるため曲げの一部しか保持しません。",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "平面（2D）は鉛直な x–z 面内の部材のみを扱うため、両端の y が同じでなければなりません",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "せん断変形を無視：各部材はせん断面積なしのオイラー・ベルヌーイ梁です（既定はティモシェンコのせん断を保持）",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "せん断変形を無視 (Euler–Bernoulli): 部材のせん断面積はゼロ（解析オプションのとおり）。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "文字のサイズ",
   "Letter offset": "文字のずれ",

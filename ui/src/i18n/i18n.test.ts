@@ -418,6 +418,15 @@ describe('the languages', () => {
     }
   });
 
+  it('translates the shear note in every language, with its exact key kept', () => {
+    // The engine's exact note (no pattern): it was English in 19 locales until this entry.
+    const note = "Shear deformation neglected (Euler\u2013Bernoulli): the bars' shear areas are nought, as the analysis options say.";
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      expect(translate(note, id), id).not.toBe(note);
+      expect(translate(note, id), id).not.toBeNull();
+    }
+  });
+
   // German, French, Danish, Italian, Polish, Portuguese and Lao: the same phrases and patterns as Romanian and Spanish.
   const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['lt', 'Lithuanian', LT, LT_PATTERNS], ['zh', 'Chinese', ZH, ZH_PATTERNS], ['ja', 'Japanese', JA, JA_PATTERNS], ['he', 'Hebrew', HE, HE_PATTERNS]];
   const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';

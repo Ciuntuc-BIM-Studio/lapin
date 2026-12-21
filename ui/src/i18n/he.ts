@@ -45,6 +45,7 @@ export const HE: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "ניתוח מישורי (2D): כל צומת מחזיק את uy, rx ו-rz, כך שהמוטות פועלים רק במישור האנכי x–z; עומסים מחוץ למישור אינם נישאים. קיר במישור x–z מאבד את כיפופו מחוץ למישור, ולוח אופקי שומר רק על חלק מכיפופו, כאשר rx מוחזק.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "המישור (2D) מקבל רק מוטות במישור האנכי x–z, ולכן שני קצותיהם חייבים להיות באותו y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "עיוות גזירה מוזנח: כל מוט הוא Euler–Bernoulli, ללא שטחי גזירה (ברירת המחדל שומרת על הגזירה של Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "עיוות גזירה מוזנח (Euler–Bernoulli): שטחי הגזירה של המוטות הם אפס, כפי שאומרות אפשרויות הניתוח.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "גודל האות",
   "Letter offset": "הזזת האות",

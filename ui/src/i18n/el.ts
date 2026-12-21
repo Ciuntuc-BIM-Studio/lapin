@@ -29,6 +29,7 @@ export const EL: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Επίπεδη ανάλυση (2D): κάθε κόμβος κρατά τα uy, rx και rz, ώστε οι ράβδοι να δουλεύουν μόνο στο κατακόρυφο επίπεδο x–z· τα φορτία εκτός επιπέδου δεν μεταφέρονται. Ένας τοίχος στο επίπεδο x–z χάνει την κάμψη εκτός επιπέδου του, και μια οριζόντια πλάκα κρατά μόνο ένα μέρος της κάμψης της, με κρατημένο το rx.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Το επίπεδο (2D) δέχεται μόνο ράβδους στο κατακόρυφο επίπεδο x–z, άρα τα δύο άκρα τους πρέπει να έχουν το ίδιο y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Παραμελείται η παραμόρφωση από διάτμηση: κάθε ράβδος είναι Euler–Bernoulli, χωρίς διατμητικές επιφάνειες (η προεπιλογή κρατά τη διάτμηση του Timoshenko)",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Η παραμόρφωση από διάτμηση αγνοείται (Euler–Bernoulli): οι επιφάνειες διάτμησης των ράβδων είναι μηδέν, όπως λένε οι επιλογές ανάλυσης.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Μέγεθος γράμματος",
   "Letter offset": "Μετατόπιση γράμματος",
