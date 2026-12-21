@@ -20,7 +20,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { Check, X } from 'lucide-react';
 import { useUi } from '../app/store';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { claimValue } from '../app/valueOwner';
 import { add, alongLine, alternateOn, boxEdges3, cancelAxisDrag, commitAxisDrag, distanceTo, endAxisDrag, snapDistance, useAxisDrag } from './axisDrag';
 import { snapAt } from './scene3d';
@@ -36,8 +36,10 @@ const ADD = '#2f9e6a', CUT = '#d33f2f', PLANE = '#d99a1e', NEW = '#3a6fd8';
 const POINT_SNAPS = new Set(['Endpoint', 'Midpoint', 'Intersection']);
 
 export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene?: React.RefObject<THREE.Scene | null> }) {
-  useCamera();
   const { spec, axis, distance, text, option, snap } = useAxisDrag();
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!spec);
   const alt = useAxisDrag(alternateOn);
   const input = useRef<HTMLInputElement>(null);
   const grab = useRef(false);

@@ -83,7 +83,6 @@ function gripHeight(n: NodeDto | undefined, nodes: Map<string, NodeDto>): number
 
 export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
   const svg = useRef<SVGSVGElement>(null);
-  const cam = useCamera();
   const nodes = useSession((s) => s.nodes);
   const tool = findTool(useUi((s) => s.tool));
   // What the dragged grip infers now (marked at the cursor), and the height of its plane (the live box stands on it).
@@ -104,6 +103,10 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   const [ghost, setGhost] = useState<{ key: string; edges: number[] } | null>(null);
   const asking = useRef<{ busy: boolean; next: { key: string; q: { query: string; args: Record<string, unknown> } } | null; epoch: number }>({ busy: false, next: null, epoch: 0 });
   const [hot3, setHot3] = useState<string | null>(null);
+  // The camera followed only while there is something to place on screen: a selection, a drag, its ghost, a snap or a live box
+  // (forum topic 391, decision 4250: with nothing selected the overlay was drawn again on every moving frame for nothing).
+  const following = selected.length > 0 || !!drag3 || !!ghost || !!snap || !!liveOwner || !!focus;
+  const cam = useCamera((c) => (following ? c : null)) ?? useCamera.getState();
   const key3 = (g: Grip3D) => `${g.owner}:${g.key}`;
   // A face's grip only on a face turned to the camera (the other is behind the element).
   const facing = (g: Grip3D) => {

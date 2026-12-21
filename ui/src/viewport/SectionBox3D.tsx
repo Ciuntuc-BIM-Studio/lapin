@@ -8,7 +8,7 @@
 
 import { useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { openContextMenu, type MenuItem } from '../shell/ContextMenu';
 import { alongAxis, boxCentre, boxEdges, faceHandle, FACES, faceViews, moveFace, rotateBox, rotateHandle, useSectionBox, type FaceKey, type SectionBox } from './sectionBox';
 import { commitBox, viewFromFace } from './sectionBoxTools';
@@ -26,8 +26,10 @@ export function faceMenu(box: SectionBox, f: FaceKey): MenuItem[] {
 }
 
 export function SectionBox3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const box = useSectionBox((s) => (s.hidden ? null : s.box));
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!box);
   const drag = useRef<Drag | null>(null);
   const [active, setActive] = useState<string | null>(null);
   if (!box) return null;

@@ -6,7 +6,7 @@
 
 import { Fragment } from 'react';
 import * as THREE from 'three';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile } from '../../viewport/camera';
 import { useResults } from './useResults';
 import { useChecks } from './useChecks';
 import {
@@ -17,11 +17,13 @@ import {
 type Px = { x: number; y: number } | null;
 
 export function Analysis3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const { show, stale, diagram, results, reactions } = useResults();
   const cam = camera.current, r = canvas.current?.getBoundingClientRect();
   // Coloured by utilisation (the checks), the diagrams give way to it.
   const colouring = useChecks((s) => s.colour);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!colouring && show && !stale && !!diagram);
   if (colouring || !show || stale || !diagram || !cam || !r) return null;
   cam.updateMatrixWorld();
   const project = (p: number[]): Px => {

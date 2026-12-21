@@ -59,6 +59,35 @@ describe('FrameSampler', () => {
   });
 });
 
+describe('the time outside the drawing and the page\'s heap (forum topic 391, decision 4251)', () => {
+  it('counts the long frames, those spent outside the drawing, and the heap\'s falls as collections', () => {
+    const s = new FrameSampler(50);
+    // Ten frames of 16 ms (5 ms drawing) while the heap climbs 2 MB a frame, a pause of 300 ms outside the drawing that frees
+    // 60 MB, then a long frame of 150 ms spent drawing.
+    let heap = 300;
+    s.push(null, 5, null, heap);
+    for (let i = 0; i < 10; i++) s.push(16, 5, null, (heap += 2));
+    s.push(300, 5, null, (heap -= 60));
+    s.push(150, 140, null, heap);
+    expect(s.longFrames()).toEqual({ long: 2, outside: 1 });
+    expect(s.outsideStats()!.max).toBe(295);
+    expect(s.outsideStats()!.min).toBe(10);
+    const h = s.heapStats()!;
+    expect(h.collections).toBe(1);
+    expect(h.freedMb).toBe(60);
+    expect(h.last).toBe(260);
+    expect(h.mb.max).toBe(320);
+  });
+  it('says nothing of the heap where the browser does not', () => {
+    const s = new FrameSampler(10);
+    s.push(16, 5, null);
+    expect(s.heapStats()).toBeNull();
+    const log = buildPerfLog({ appVersion: '0', at: new Date(0), diagnostics: { where: 'browser', userAgent: '', devicePixelRatio: 1, screen: '' } as unknown as Diagnostics, view: { sampler: s, context: { canvas: '', displayQuality: 'balanced', renderProfile: 'drawing', camera: 'perspective', shadows: false, movingResolution: 'auto', movingEffects: 'auto', gpuTimer: false, pixelRatio: 1, model: { elements: 0, merged: 0, alone: 0, batches: 0, instanced: 0 } } } }) as { frames: { pageHeapMB: unknown; longFrames: { overMs: number; long: number } } };
+    expect(log.frames.pageHeapMB).toBeNull();
+    expect(log.frames.longFrames).toEqual({ overMs: 100, long: 0, outside: 0 });
+  });
+});
+
 describe('the performance status switch', () => {
   it('is off until turned on', () => {
     expect(usePerfStatus.getState().on).toBe(false);

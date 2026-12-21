@@ -14,7 +14,7 @@ import { AlignStartVertical } from 'lucide-react';
 import type { Overlay3DProps, ToolDef, ToolInput } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
-import { useCamera } from '../camera';
+import { useCameraWhile } from '../camera';
 import { projector } from '../scene3d';
 import { lockable, useAlign } from './align';
 import { ALIGN3D_TOOL, alignFacesArgs, faceLockable, keepsReference, planeOfPick, type FacePick, type NamedFace } from './align3dModel';
@@ -77,9 +77,11 @@ export function Align3DOptions() {
 
 /** The reference face, drawn while the face to move is picked. */
 export function Align3DReference({ camera, canvas, scene }: Overlay3DProps) {
-  useCamera();
   const tool = useUi((s) => s.tool);
   const ref = useAlign3d((s) => s.reference);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(tool === ALIGN3D_TOOL && !!ref);
   if (tool !== ALIGN3D_TOOL || !ref) return null;
   const project = projector({ camera, canvas, scene: scene ?? { current: null } });
   const at = (p: number[]) => project({ x: p[0], y: p[1], z: p[2] });

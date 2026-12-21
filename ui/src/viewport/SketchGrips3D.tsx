@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import type { Vec2 } from '../platform/module';
 import { useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
-import { useCamera } from './camera';
+import { useCameraWhile } from './camera';
 import { useCad } from './cad/session';
 import { fromJson, polylines, toJson, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toWorld } from './workPlane';
@@ -34,7 +34,6 @@ const flat = (s: Shape): Vec2[][] => {
 };
 
 export function SketchGrips3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
-  useCamera();
   const nodes = useSession((s) => s.nodes);
   const selected = useUi((s) => s.selected);
   const command = useCad((s) => s.command);
@@ -49,6 +48,9 @@ export function SketchGrips3D({ camera, canvas, scene }: { camera: React.RefObje
   const isPlane = !!board && (board.props.kind === 'plane' || (board.props.sketch === true && (board.props.kind ?? 'plan') === 'plan'));
   const frame = useMemo(() => (viewId && isPlane ? frameOfView(viewId, nodes) : null), [viewId, isPlane, nodes]);
   const shape = draft?.props.shape ? fromJson(draft.props.shape as Record<string, unknown>) : null;
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!draft && !!frame && !!shape && !command && !direct);
   if (!draft || !frame || !shape || command || direct) return null;
 
   const rect = () => canvas.current?.getBoundingClientRect() ?? null;

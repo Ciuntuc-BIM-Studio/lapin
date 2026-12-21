@@ -16,6 +16,8 @@
 //     --drag         the camera moved on every frame (a drag), not every other one; fps is then 1000 / the frame's time
 //     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
 //     --shot f.png   a picture of the view after the run (--back k: the camera k times as far first), and the sun's cascades
+//     --pan s        panned with the mouse (right button) for s seconds, sampled every 10 s; --pan-heap s0: allocations from s0, 20 s;
+//                    --cpu k: the page's processor k times slower meanwhile; PERF_RENDERS=1: the components drawn again, counted
 //     --zoom         the camera moved in and out on every turn instead of round (the sun's shadows fitted again each frame)
 //   LAPIN_SHADOWS=auto|single|cascades|sharp: the sun's shadows in the medium and realistic displays (localStorage
 //   lapin.render3d.live, decision 1450); unset: the setting (Automatic). A shader that does not compile is reported.
@@ -118,6 +120,27 @@ page.on('dialog', (d) => void d.accept());
 if (process.env.PERF_CONSOLE) page.on('response', (r) => { if (r.status() >= 400) console.log(`console response ${r.status()}: ${r.url().slice(0, 200)}`); });
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); if (process.env.PERF_CONSOLE && (m.type() === 'warning' || m.type() === 'error')) console.log('console ' + m.type() + ': ' + m.text().slice(0, 300)); if (/Shader Error|Program Info Log|VALIDATE_STATUS/.test(m.text())) errors.push(m.text().slice(0, 400)); });
 if (process.env.PERF_UPLOADS) await page.addInitScript(() => { window.__traceUploads = true; });
+// PERF_RENDERS=1: the components React drew again while panning (--pan), counted by name (a stand-in for React's devtools hook).
+if (process.env.PERF_RENDERS) await page.addInitScript(() => {
+  const counts = (window.__renders = new Map());
+  // Fibers are not extensible in React's development build: what each was last seen with, kept aside.
+  const marks = new WeakMap();
+  window.__rendersOn = false;
+  const nameOf = (t) => (typeof t === 'function' ? t.displayName || t.name : t && typeof t === 'object' ? (t.displayName || t.render?.displayName || t.render?.name || t.type?.name) : null);
+  // Each component drawn again, and apart (`^name`) those that began a redraw (their parent component was not drawn again).
+  const walk = (f, under) => {
+    for (let x = f; x; x = x.sibling) {
+      const n = nameOf(x.type);
+      // Drawn in this commit: its props or its hooks are not those seen at the last commit (on the fiber or its other copy).
+      const seen = marks.get(x) ?? (x.alternate && marks.get(x.alternate));
+      const again = !!(n && seen && (seen[0] !== x.memoizedProps || seen[1] !== x.memoizedState));
+      if (n) { const m = [x.memoizedProps, x.memoizedState]; marks.set(x, m); if (x.alternate) marks.set(x.alternate, m); }
+      if (again) { counts.set(n, (counts.get(n) ?? 0) + 1); if (!under) counts.set('^' + n, (counts.get('^' + n) ?? 0) + 1); }
+      if (x.child) walk(x.child, n ? again : under);
+    }
+  };
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, renderers: new Map(), inject() { return 1; }, onCommitFiberRoot(_id, root) { if (window.__rendersOn) walk(root.current, false); }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {} };
+});
 await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx, instance]) => {
   try { localStorage.setItem('lapin.instance3d', instance ? '1' : '0'); } catch { /* kept */ }
   try { if (dynRes !== null) localStorage.setItem('lapin.dynRes', dynRes); } catch { /* kept */ }
@@ -378,6 +401,71 @@ if (profileFrames) {
     self.set(key, (self.get(key) ?? 0) + (profile.timeDeltas[k] ?? 0) / 1000);
   }
   console.log(`profile (ms self):\n${[...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `  ${v.toFixed(0).padStart(6)}  ${k}`).join('\n')}`);
+}
+// Panned with the mouse for `--pan` seconds (forum topic 391, decision 4250): the right button held and the cursor moved on a
+// circle without stopping, one step a frame, as a user pans; every 10 s the frames' intervals since the last sample (median,
+// p95, the slowest, how many took over 100 ms), the page's heap, the objects in the scene and the renderer's geometries.
+// Something that grows while panning shows as a column that climbs. --pan-heap s: from s seconds on, for 20 s, what the page
+// allocated and not collected yet (PERF_HEAP_ALL=1: garbage too; =old: what outlived the young generation), by where it was made (the sampling heap profiler), printed.
+const panSeconds = Number(arg('--pan', 0));
+if (panSeconds > 0) {
+  const heapAt = Number(arg('--pan-heap', -1));
+  const box = await page.locator('[data-testid=pane-0] canvas').first().boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2, r = Math.min(box.width, box.height) / 5;
+  await ev(() => {
+    const f = (window.__panFrames = []);
+    let last = performance.now();
+    const raf = window.requestAnimationFrame;
+    const tick = (t) => { f.push(t - last); last = t; raf(tick); };
+    raf(tick);
+  });
+  const sample = () => ev(() => {
+    const f = window.__panFrames.splice(0).sort((a, b) => a - b);
+    const q = (k) => (f.length ? +f[Math.min(f.length - 1, Math.floor(f.length * k))].toFixed(1) : null);
+    let objects = 0;
+    window.__lapinScene?.traverse(() => { objects++; });
+    return { frames: f.length, p50: q(0.5), p95: q(0.95), max: q(1), over100: f.filter((x) => x > 100).length, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20), totalMB: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 2 ** 20), objects };
+  });
+  await sample();
+  result.pan = [];
+  // --cpu k: the page's processor k times slower (Chrome's throttling), as on a slower machine than the one measuring.
+  const slower = Number(arg('--cpu', 1));
+  if (slower > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: slower });
+  await page.mouse.move(cx + r, cy);
+  await page.mouse.down({ button: 'right' });
+  if (process.env.PERF_RENDERS) await ev(() => { window.__rendersOn = true; });
+  const t0 = Date.now();
+  let nextSample = t0 + 10_000, step = 0, profiling = false, profiled = false;
+  while (Date.now() - t0 < panSeconds * 1000) {
+    const a = (step++ / 240) * Math.PI * 2;
+    await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    await page.waitForTimeout(16);
+    const s = (Date.now() - t0) / 1000;
+    if (heapAt >= 0 && !profiling && !profiled && s >= heapAt) { profiling = true; profiled = true; await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 16384, ...(process.env.PERF_HEAP_ALL ? { includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: process.env.PERF_HEAP_ALL !== 'old' } : {}) }); }
+    if (profiling && s >= heapAt + 20) {
+      profiling = false;
+      const { profile } = await cdp.send('HeapProfiler.stopSampling');
+      const by = new Map();
+      const walk = (n, stack) => {
+        const f = n.callFrame;
+        const here = `${f.functionName || '(anon)'} ${f.url.replace(/^.*\/(src|deps)\//, '$1/').replace(/\?.*$/, '')}:${f.lineNumber + 1}`;
+        const st = [here, ...stack].slice(0, 4);
+        if (n.selfSize) by.set(st.join(' < '), (by.get(st.join(' < ')) ?? 0) + n.selfSize);
+        for (const c of n.children) walk(c, st);
+      };
+      walk(profile.head, []);
+      const total = [...by.values()].reduce((a, b) => a + b, 0);
+      console.log(`▸ allocated in 20 s of panning${process.env.PERF_HEAP_ALL ? '' : ' and not collected yet'}: ${(total / 2 ** 20).toFixed(0)} MB; by where:\n${[...by].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => `  ${(v / 2 ** 20).toFixed(1).padStart(7)} MB  ${k}`).join('\n')}`);
+    }
+    if (Date.now() >= nextSample) {
+      nextSample += 10_000;
+      const row = { s: Math.round((Date.now() - t0) / 1000), ...(await sample()) };
+      result.pan.push(row);
+      console.log(`  pan ${JSON.stringify(row)}`);
+    }
+  }
+  await page.mouse.up({ button: 'right' });
+  if (process.env.PERF_RENDERS) console.log(`▸ drawn again while panning (by component):\n${(await ev(() => [...window.__renders].sort((a, b) => b[1] - a[1]).filter(([k]) => k.startsWith('^')).slice(0, 25).map(([k, v]) => `  ${String(v).padStart(7)}  ${k}  (${window.__renders.get(k.slice(1))} in all)`).join('\n')))}`);
 }
 // The engine's memory while the view keeps turning (and the page's heap), a sample every 30 s.
 if (minutes > 0) {

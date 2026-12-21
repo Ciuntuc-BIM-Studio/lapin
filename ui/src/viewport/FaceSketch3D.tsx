@@ -15,7 +15,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { X } from 'lucide-react';
 import { useUi } from '../app/store';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import {
   circleOnFace, distance3, endFaceSketch, local, onPlane, parsePair, rectOnFace, rectTyped, roundOnFace, snapPoints, useFaceSketch, world,
 } from './faceSketch';
@@ -25,8 +25,10 @@ import { claimValue } from '../app/valueOwner';
 type Pt = { x: number; y: number };
 
 export function FaceSketch3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const { spec, pts, cursor, snap, text } = useFaceSketch();
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!spec);
   const input = useRef<HTMLInputElement>(null);
   const tool = useUi((s) => s.tool);
   const startTool = useRef(tool);

@@ -33,7 +33,7 @@
 
 import * as THREE from 'three';
 import { releaseMaterial } from './materialRelease';
-import { batchShown, sizeClassOf, type CameraPose, type LodOptions, poseMoved } from './mergedLod';
+import { batchShown, sizeClassOf, type CameraPose, type LodOptions, poseMoved, type SizeClass } from './mergedLod';
 import { pixelsPerMetre, type LodCamera } from './lod';
 
 /**
@@ -332,6 +332,8 @@ export class MergedInstances {
     this.pose = pose;
     let lines = 0, count = 0;
     const c: [number, number, number] = [0, 0, 0];
+    // One probe for every instance (not an object per instance per moving frame: forum topic 391, decision 4250).
+    const probe: { lines: boolean; sizeClass: SizeClass } = { lines: true, sizeClass: 2 };
     for (const b of this.batches.values()) {
       // Faces are not left out per instance: some piece's faces would flip at nearly every move, each flip drawing the sun's
       // shadows again (Realistic on the stress tower: a whole pass more of triangles a frame). A chunk's batch, whose biggest
@@ -343,7 +345,8 @@ export class MergedInstances {
           count++;
           c[0] = s.sphere[i * 4]; c[1] = s.sphere[i * 4 + 1]; c[2] = s.sphere[i * 4 + 2];
           const px = s.size[i] * pixelsPerMetre(cam, c, s.sphere[i * 4 + 3]);
-          const shown = batchShown(fresh || s.lodShown[i], px, { lines: true, sizeClass: sizeClassOf(s.size[i]) }, o);
+          probe.sizeClass = sizeClassOf(s.size[i]);
+          const shown = batchShown(fresh || s.lodShown[i], px, probe, o);
           if (!shown) lines++;
           if (shown === s.lodShown[i]) continue;
           s.lodShown[i] = shown;

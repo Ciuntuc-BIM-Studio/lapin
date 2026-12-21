@@ -54,6 +54,12 @@ export function PerformanceHud() {
         {row('Geometries', n(snap?.counts.geometries ?? 0))}
         {row('Textures', n(snap?.counts.textures ?? 0))}
         {row('Elements', `${n(snap?.elements ?? 0)} (${n(snap?.merged ?? 0)} merged, ${n(snap?.instanced ?? 0)} inst.)`)}
+        {/* The page's heap and the long frames (forum topic 391, decision 4251): a collector's pauses show as long frames spent
+            outside the drawing, which CPU ms does not count. */}
+        <div className="perf-row" title="Frames over 100 ms in the last 120, and how many of them were mostly spent outside the drawing (other work on the page's thread, garbage collection among it).">
+          <span>Long frames</span><b>{snap?.long ? `${snap.long.long} (${snap.long.outside} outside)` : '–'}</b>
+        </div>
+        {snap?.heapMb != null && row('JS heap', `${snap.heapMb.toFixed(0)} MB`)}
       </div>
       <button type="button" className="btn small" onClick={() => void exportPerfLog(version)}><Download size={12} /> Export performance log</button>
     </div>

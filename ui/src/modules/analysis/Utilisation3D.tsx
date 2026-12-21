@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile } from '../../viewport/camera';
 import type { Overlay3DProps, PlanOverlayProps } from '../../platform/module';
 import { useResults } from './useResults';
 import { useChecks } from './useChecks';
@@ -25,9 +25,11 @@ function useColours(): Map<string, number | null> | null {
 }
 
 export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
-  useCamera();
   const by = useColours();
   const diagram = useResults((s) => s.diagram);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!by && !!diagram);
   const surfaces = useChecks((s) => s.surfaces);
   const [ready, setReady] = useState(false);
   useEffect(() => {

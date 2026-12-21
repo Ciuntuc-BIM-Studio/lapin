@@ -11,7 +11,7 @@ import type { Overlay3DProps, Vec2 } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { isSketchLine, sketchColorOf } from '../../app/halftone';
-import { poseKey, useCamera } from '../../viewport/camera';
+import { useCameraWhile, poseKey } from '../../viewport/camera';
 import { useAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { fromJson, polylines } from '../../viewport/cad/shapes';
 import { boardOf } from '../../viewport/sketch/board';
@@ -21,11 +21,13 @@ import { ConstraintOverlay } from './ConstraintOverlay';
 import { SketchBar } from './SketchBar';
 
 export function Board3D({ camera, canvas }: Overlay3DProps) {
-  useCamera();
   const view = useUi((s) => s.view);
   const plane = useWorkPlane((s) => s.plane);
   const nodes = useSession((s) => s.nodes);
   const dragging = useAxisDrag((s) => !!s.spec);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(view === '3d' && !!plane && !dragging);
   const board = plane ? boardOf(plane.planeId, nodes) : null;
   const frame = useMemo(() => (plane ? frameOfView(plane.planeId, nodes) : null), [plane, nodes]);
   // The sketch's own lines, drawn over the model: a body standing before its plane would hide them.

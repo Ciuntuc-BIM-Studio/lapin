@@ -22,7 +22,7 @@ import { activeStorey, useSession } from '../engine/session';
 import { num, storeys } from '../engine/model';
 import { findTool, useToolTick } from '../platform/modules';
 import type { Vec2 } from '../platform/module';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, useCamera, type Vec3 } from './camera';
 import { useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { openContextMenu } from '../shell/ContextMenu';
@@ -56,7 +56,6 @@ export const storeyOf = (z: number): string | null =>
 
 export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const ghost = usePrefs((p) => p.ghostPreview);
-  useCamera();
   const toolId = useUi((s) => s.tool);
   const tool = findTool(toolId);
   // A loop Measure closed, held until the next click or Esc (decision 1166).
@@ -65,6 +64,9 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const command = useCad((s) => s.command);
   const moving = useMove3d((s) => s.ids.length > 0);
   const active = !!g && !command && !moving;
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(active);
   const [pts, setPts] = useState<Vec2[]>([]);
   const [at, setAt] = useState<Snapped3 | null>(null);
   const [text, setText] = useState('');

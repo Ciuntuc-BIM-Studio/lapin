@@ -12,7 +12,7 @@ import type { Overlay3DProps } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { modelBounds } from '../../viewport/sectionBox';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile } from '../../viewport/camera';
 import { useScope } from '../../platform/scope';
 import type { NodeDto } from '../../engine/protocol';
 import { editedPartId, editPart, finishPart } from './editMode';
@@ -177,12 +177,14 @@ export function PartTreePanel() {
 
 /** The origin plane in 3D: a translucent square through the part's origin, as large as the part, projected by the view's camera. */
 export function PartPlane3D({ camera, canvas }: Overlay3DProps) {
-  useCamera();
   const scope = useScope((s) => s.scope);
   const { hover, pinned } = usePartPlane();
   const id = editedPartId(scope);
   const node = useSession((s) => (id ? s.nodes.get(id) : undefined));
   const plane = hover ?? pinned;
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!id && !!node && !!plane);
   const cam = camera.current, r = canvas.current?.getBoundingClientRect();
   if (!id || !node || !plane || !cam || !r) return null;
   const st = useSession.getState();

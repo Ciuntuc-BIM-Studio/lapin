@@ -22,7 +22,7 @@ import { X } from 'lucide-react';
 import type { Vec2 } from '../platform/module';
 import { notify, useUi } from '../app/store';
 import { activeStorey, execute, query, useSession } from '../engine/session';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { useAxisDrag } from './axisDrag';
 import { frameOf } from './faceSketch';
 import { formatLength, parseLength } from './liveInput';
@@ -80,9 +80,11 @@ const outlineAt = (key: string, normal: Vec3, at: Vec3): Vec3[] | undefined =>
 const faceKey = (id: string, n: Vec3, p: Vec3) => `${id}|${n.x.toFixed(3)},${n.y.toFixed(3)},${n.z.toFixed(3)}|${(n.x * p.x + n.y * p.y + n.z * p.z).toFixed(3)}`;
 
 export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
-  useCamera();
   const st = useDirect();
   const dragging = useAxisDrag((s) => !!s.spec);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!st.tool && !dragging);
   const command = useCad((s) => s.command);
   const tool = useUi((s) => s.tool);
   const nodes = useSession((s) => s.nodes);

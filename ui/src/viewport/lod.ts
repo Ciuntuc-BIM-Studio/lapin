@@ -34,7 +34,8 @@ export type LodCamera =
  */
 export function pixelsPerMetre(cam: LodCamera, centre: readonly [number, number, number], radius: number): number {
   if (cam.kind === 'ortho') return cam.heightPx / Math.max(cam.metresHigh, 1e-9);
-  const d = Math.hypot(centre[0] - cam.eye[0], centre[1] - cam.eye[1], centre[2] - cam.eye[2]) - radius;
+  const dx = centre[0] - cam.eye[0], dy = centre[1] - cam.eye[1], dz = centre[2] - cam.eye[2];
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz) - radius;
   if (d <= 1e-3) return Infinity;
   return cam.heightPx / 2 / (d * Math.tan((cam.fovDeg * Math.PI) / 360));
 }

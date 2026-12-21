@@ -17,7 +17,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { Cell } from '../../shell/cells';
 import { formatLength, parseLength, unitLabel } from '../../engine/unitsStore';
 import { loadAllLanguages } from '../../i18n';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile } from '../../viewport/camera';
 import { runSteps } from '../../viewport/grips';
 import { useScope } from '../../platform/scope';
 import { setLooks } from '../../platform/looks';
@@ -293,9 +293,11 @@ function ParamGroupRows({ name, folded, onFold, rows }: { name: string; folded: 
 
 /** The flexed part as a ghost in 3D: the preview's edges, in the model's coordinates, drawn dashed over the part. */
 export function PartFlex3D({ camera, canvas }: Overlay3DProps) {
-  useCamera();
   const preview = useParamsUi((s) => s.preview);
   const flexOn = useParamsUi((s) => s.flex.on && s.open);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(flexOn && !!preview?.ok);
   const cam = camera.current, r = canvas.current?.getBoundingClientRect();
   if (!flexOn || !preview?.ok || !preview.bodies || !cam || !r) return null;
   cam.updateMatrixWorld();

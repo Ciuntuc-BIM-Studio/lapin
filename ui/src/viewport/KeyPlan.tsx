@@ -122,6 +122,13 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const zToY = (z: number) => H - ((z - zMin) / (zMax - zMin)) * H;
   const yToZ = (y: number) => zMin + ((H - y) / H) * (zMax - zMin);
   const sections = useMemo(() => [...nodes.values()].filter((n) => n.type === 'LapinView' && n.props.kind === 'section' && sectionPoints(n).length >= 2), [nodes]);
+  // The storeys' ticks and the sections' list made once per model, not on each camera move: the 3D map is drawn again on every
+  // moving frame, and these were most of what it made (forum topic 391, decision 4250).
+  const ticks = useMemo(() => levels.map((l) => <g key={l.id}><line className="tick" x1={STRIP - 4} y1={zToY(l.z)} x2={STRIP + 4} y2={zToY(l.z)} /><title>{l.name}</title></g>),
+    // zToY follows the levels (zMin, zMax).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [levels]);
+  const sectionOptions = useMemo(() => sections.map((n) => <option key={n.id} value={n.id}>{n.name}</option>), [sections]);
 
   if (!on) return null;
   const local = (e: React.PointerEvent | React.MouseEvent | React.WheelEvent) => {
@@ -227,7 +234,7 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
             {/* The height strip: the storeys, and the camera. */}
             <g className="strip">
               <line x1={STRIP} y1={0} x2={STRIP} y2={H} />
-              {levels.map((l) => <g key={l.id}><line className="tick" x1={STRIP - 4} y1={zToY(l.z)} x2={STRIP + 4} y2={zToY(l.z)} /><title>{l.name}</title></g>)}
+              {ticks}
               <path className="cam-h" d={`M${STRIP - 6} ${zToY(cam.position.z)}l-5 -4v8z`}><title>{`Camera at ${cam.position.z.toFixed(1)} m: drag`}</title></path>
             </g>
           </>
@@ -256,7 +263,7 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
               api.orbitTo(pose, true);
             }}>
               <option value="">Look from…</option>
-              {sections.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+              {sectionOptions}
             </select>
           )}
         </div>

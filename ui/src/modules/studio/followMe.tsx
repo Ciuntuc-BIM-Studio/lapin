@@ -11,7 +11,7 @@ import { create } from 'zustand';
 import type { Overlay3DProps, ToolDef, ToolInput } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
-import { useCamera, type Vec3 } from '../../viewport/camera';
+import { useCameraWhile, type Vec3 } from '../../viewport/camera';
 import { projector } from '../../viewport/scene3d';
 import { beginPath3d } from '../../viewport/Path3D';
 import { followMeArgs, type FollowPath, type FollowProfile } from './followMeModel';
@@ -132,12 +132,14 @@ export const path3dTool: ToolDef = {
  * seen where it goes while the solid is edited.
  */
 export function SweepPath3D({ camera, canvas, scene }: Overlay3DProps) {
-  useCamera();
   const selection = useUi((u) => u.selection);
   const nodes = useSession((x) => x.nodes);
   const node = selection ? nodes.get(selection) : undefined;
   const hides = node?.props.hidePath === true;
   const [pts, setPts] = useState<Vec3[] | null>(null);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!pts && pts.length >= 2);
   useEffect(() => {
     let live = true;
     setPts(null);

@@ -14,7 +14,7 @@ import type { Overlay3DProps } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { activeStorey, query, useSession } from '../../engine/session';
 import { formatLength } from '../../engine/unitsStore';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile, useCamera } from '../../viewport/camera';
 import { useAxisDrag } from '../../viewport/axisDrag';
 import { workPlaneView } from '../../viewport/workPlane';
 import { useWorkPlane } from '../../viewport/sketch/sketch3d';
@@ -24,11 +24,13 @@ import { edgeStep, faceDrag, regionDrag, type RegionDto } from './directTools';
 type Pt = { x: number; y: number };
 
 export function SubPick3D({ camera, canvas }: Overlay3DProps) {
-  useCamera();
   const { filter, hover, picked } = useSubPick();
   const tool = useUi((s) => s.tool);
   const view = useUi((s) => s.view);
   const dragging = useAxisDrag((s) => !!s.spec);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(view === '3d' && (!!picked || !!hover));
   const [ctrl, setCtrl] = useState(false);
   const ask = useRef(0);
   const want = wanted(filter, ctrl);

@@ -370,36 +370,92 @@ function throughOk(leaf: THREE.Mesh): boolean {
   return true;
 }
 
-/** An element's drawn state, as numbers: what is visible in it, its materials and their colours, glow and opacity, its place. */
-export function stateOf(object: THREE.Object3D, out: number[] = []): number[] {
-  out.length = 0;
-  const w = object.matrixWorld.elements;
-  for (let i = 0; i < 16; i++) out.push(w[i]);
-  const stack: THREE.Object3D[] = [object];
-  while (stack.length) {
-    const c = stack.pop()!;
-    // The level the camera shows is not the element's state: the finest is what it merges as.
-    const lv = level(c);
-    if (lv === 'coarser') continue;
-    out.push(lv === 'finest' ? 1 : c.visible ? 1 : 0, c.children.length, c.userData.lit ? 1 : 0);
-    const m = (c as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-    if (m && !Array.isArray(m)) {
-      const s = m as THREE.MeshStandardMaterial;
-      out.push(idOf(m), m.visible ? 1 : 0, m.opacity, m.transparent ? 1 : 0, (c as THREE.Mesh).castShadow ? 1 : 0, (c as THREE.Mesh).geometry ? idOf((c as THREE.Mesh).geometry) : 0);
-      if (s.color) out.push(s.color.r, s.color.g, s.color.b);
-      if (s.emissive) out.push(s.emissive.r, s.emissive.g, s.emissive.b, s.emissiveIntensity);
-      out.push(s.map ? idOf(s.map) : 0);
-    } else if (m) out.push(-1);
-    for (const k of c.children) stack.push(k);
-  }
-  return out;
+/** Whether every one of an element's see-through parts draws from its batch now (a loop: no closure per element per frame). */
+function allOn(placed: readonly { batch: { on: boolean } }[]): boolean {
+  for (let i = 0; i < placed.length; i++) if (!placed[i].batch.on) return false;
+  return true;
 }
 
-const same = (a: number[] | null, b: number[]): boolean => {
-  if (!a || a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-};
+/**
+ * An element's drawn state, as numbers, written into buffers kept from one look to the next (forum topic 391, decision 4250):
+ * the sweep reads about a hundred elements a frame while the camera moves, and a fresh array per look (grown push by push, the
+ * walk's own stack too) was half of what the page allocated while panning, garbage that the collector then paused frames for.
+ */
+export class StateReader {
+  /** The last state read: its first `length` numbers. */
+  values = new Float64Array(256);
+  length = 0;
+  /** The walk's stack, by index (its length never changed: an array emptied and grown again is new garbage each time). */
+  private readonly stack: (THREE.Object3D | undefined)[] = [];
+
+  /** Room for `n` more numbers. */
+  private room(n: number): Float64Array {
+    if (this.length + n > this.values.length) { const grown = new Float64Array(Math.max(this.values.length * 2, this.length + n)); grown.set(this.values); this.values = grown; }
+    return this.values;
+  }
+
+  /** What is visible in it, its materials and their colours, glow and opacity, its place. */
+  read(object: THREE.Object3D): this {
+    this.length = 0;
+    let v = this.room(16);
+    const w = object.matrixWorld.elements;
+    for (let i = 0; i < 16; i++) v[i] = w[i];
+    let n = 16;
+    const stack = this.stack;
+    let top = 0, most = 0;
+    stack[top++] = object;
+    while (top > 0) {
+      const c = stack[--top]!;
+      // The level the camera shows is not the element's state: the finest is what it merges as.
+      const lv = level(c);
+      if (lv === 'coarser') continue;
+      // At most 17 numbers for an object.
+      this.length = n;
+      v = this.room(17);
+      v[n++] = lv === 'finest' ? 1 : c.visible ? 1 : 0; v[n++] = c.children.length; v[n++] = c.userData.lit ? 1 : 0;
+      const m = (c as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (m && !Array.isArray(m)) {
+        const s = m as THREE.MeshStandardMaterial;
+        const g = (c as THREE.Mesh).geometry;
+        v[n++] = idOf(m); v[n++] = m.visible ? 1 : 0; v[n++] = m.opacity; v[n++] = m.transparent ? 1 : 0; v[n++] = (c as THREE.Mesh).castShadow ? 1 : 0; v[n++] = g ? idOf(g) : 0;
+        const col = s.color, em = s.emissive;
+        if (col) { v[n++] = col.r; v[n++] = col.g; v[n++] = col.b; }
+        if (em) { v[n++] = em.r; v[n++] = em.g; v[n++] = em.b; v[n++] = s.emissiveIntensity; }
+        v[n++] = s.map ? idOf(s.map) : 0;
+      } else if (m) v[n++] = -1;
+      const kids = c.children;
+      for (let i = 0; i < kids.length; i++) stack[top++] = kids[i];
+      if (top > most) most = top;
+    }
+    // The walk's objects not held past it.
+    for (let i = 0; i < most; i++) stack[i] = undefined;
+    this.length = n;
+    return this;
+  }
+
+  /** Whether the last state read is `a`'s. */
+  same(a: readonly number[] | null): boolean {
+    if (!a || a.length !== this.length) return false;
+    const v = this.values;
+    for (let i = 0; i < a.length; i++) if (a[i] !== v[i]) return false;
+    return true;
+  }
+
+  /** The last state read, as an array of its own (kept by a record). */
+  copy(): number[] {
+    const out = new Array<number>(this.length);
+    for (let i = 0; i < this.length; i++) out[i] = this.values[i];
+    return out;
+  }
+}
+
+/** An element's drawn state, as numbers: what is visible in it, its materials and their colours, glow and opacity, its place. */
+export function stateOf(object: THREE.Object3D, out: number[] = []): number[] {
+  const r = new StateReader().read(object);
+  out.length = r.length;
+  for (let i = 0; i < r.length; i++) out[i] = r.values[i];
+  return out;
+}
 
 /** The chunk an element falls in, by the middle of its box, and its largest dimension (m). */
 export function placeOf(object: THREE.Object3D): { chunk: string; size: number } {
@@ -565,9 +621,16 @@ export class MergedLayer {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private due = 0;
   private stale_ = true;
-  private hidden: THREE.Object3D[] = [];
+  /**
+   * The objects hidden for this frame's drawing, the first `hiddenN` of them: the array is kept with its room from frame to frame
+   * (emptied by its length, it was made anew on every frame, thousands of slots of garbage a frame: forum topic 391, decision 4250).
+   */
+  private readonly hidden: (THREE.Object3D | null)[] = [];
+  private hiddenN = 0;
+  private hide(o: THREE.Object3D): void { o.visible = false; this.hidden[this.hiddenN++] = o; }
   private enabled_ = true;
-  private scratch: number[] = [];
+  /** The looks' state, read into the same buffers each time (no garbage per look while the camera moves). */
+  private readonly reader = new StateReader();
   /** The sweep's place in the records (`sweep`), when it last looked and when its round began (ms). */
   private cursor: IterableIterator<Rec> | null = null;
   private lastSweep: number | null = null;
@@ -759,16 +822,16 @@ export class MergedLayer {
 
   /** One record's state against what it was merged as: out of its batches if it changed, back if it came back as merged. */
   private look(r: Rec, t: number): number {
-    const s = stateOf(r.object, this.scratch);
+    const s = this.reader.read(r.object);
     if (r.in) {
-      if (same(r.baked, s)) return 0;
+      if (s.same(r.baked)) return 0;
       this.leave(r);
-      r.seen = s.slice();
+      r.seen = s.copy();
       r.since = t;
       return TOUCHED | WAIT;
     }
-    if (r.baked && (r.placed.length || r.thrPlaced.length || r.inst.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; return TOUCHED; }
-    if (!same(r.seen, s)) { r.seen = s.slice(); r.since = t; return TOUCHED | WAIT; }
+    if (r.baked && (r.placed.length || r.thrPlaced.length || r.inst.length) && s.same(r.baked)) { this.back(r); r.seen = r.baked; r.since = null; return TOUCHED; }
+    if (!s.same(r.seen)) { r.seen = s.copy(); r.since = t; return TOUCHED | WAIT; }
     if (r.since === null) return 0;
     if (t - r.since < SETTLE_MS) return WAIT;
     r.since = null;
@@ -1075,15 +1138,14 @@ export class MergedLayer {
     if (this.through.size) this.throughFrame();
     for (const r of this.records.values()) {
       if (!r.in || !r.object.visible) continue;
-      const thrOn = r.thrPlaced.length === r.through.length && r.thrPlaced.every((p) => p.batch.on);
+      const thrOn = r.thrPlaced.length === r.through.length && allOn(r.thrPlaced);
       if (r.partial || !thrOn) {
-        for (const p of r.placed) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
-        for (const p of r.inst) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
-        for (const p of r.thrPlaced) if (p.batch.on && p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
+        for (const p of r.placed) if (p.leaf.visible) this.hide(p.leaf);
+        for (const p of r.inst) if (p.leaf.visible) this.hide(p.leaf);
+        for (const p of r.thrPlaced) if (p.batch.on && p.leaf.visible) this.hide(p.leaf);
         continue;
       }
-      r.object.visible = false;
-      this.hidden.push(r.object);
+      this.hide(r.object);
     }
     this.group.visible = true;
   }
@@ -1141,8 +1203,9 @@ export class MergedLayer {
 
   /** After it is drawn: the scene as it was. */
   after(): void {
-    for (const o of this.hidden) o.visible = true;
-    this.hidden.length = 0;
+    // Shown again, and let go (null: the slots kept, no object held past its frame).
+    for (let i = 0; i < this.hiddenN; i++) { this.hidden[i]!.visible = true; this.hidden[i] = null; }
+    this.hiddenN = 0;
     for (const o of this.held) o.visible = true;
     this.held.length = 0;
     this.group.visible = false;

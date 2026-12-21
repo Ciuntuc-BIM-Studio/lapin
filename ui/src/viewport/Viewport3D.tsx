@@ -64,7 +64,7 @@ import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } f
 import { cacheUniformArrays } from './uniformArrays';
 import { cameraOnlyRefit, cascadedSun, fitKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
 import { setViewport3dStats, setViewportGl } from '../app/diagnostics';
-import { FrameSampler, setPerfSource, snapshotOf, usePerfStatus } from './perfStats';
+import { FrameSampler, jsHeapMb, setPerfSource, snapshotOf, usePerfStatus } from './perfStats';
 import { GpuTimer } from './perfProbe';
 import { PerformanceHud } from './PerformanceHud';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
@@ -2071,7 +2071,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally {
             const r1 = performance.now();
             perfGpu?.end();
-            sm.push(perfLast ? r0 - perfLast : null, r1 - r0, null);
+            sm.push(perfLast ? r0 - perfLast : null, r1 - r0, null, jsHeapMb());
             perfLast = r0;
             if (perfGpu) for (const g of perfGpu.poll()) sm.late(g);
             const inf = renderer.info;

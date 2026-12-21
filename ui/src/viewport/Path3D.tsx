@@ -13,7 +13,7 @@ import { notify } from '../app/store';
 import { claimValue } from '../app/valueOwner';
 import { activeStorey, execute } from '../engine/session';
 import { num } from '../engine/model';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { keyIsForField } from './overlayKeys';
 import { formatLength, parseLength } from './liveInput';
 import { moveTarget } from './moveIn3d';
@@ -59,8 +59,10 @@ async function finish(): Promise<void> {
 export function Path3D({ camera, canvas, scene: sceneRef }: Pick<ViewRefs, 'camera' | 'canvas'> & { scene?: ViewRefs['scene'] }) {
   const noScene = useRef(null);
   const scene = sceneRef ?? noScene;
-  useCamera();
   const st = usePath3d();
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!st.mode);
   const refs: ViewRefs = { camera, canvas, scene };
   const refsRef = useRef(refs);
   refsRef.current = refs;

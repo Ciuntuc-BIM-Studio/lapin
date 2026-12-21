@@ -15,7 +15,7 @@ import { editedPartId } from './editMode';
 import { claimValue } from '../../app/valueOwner';
 import { useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
-import { poseKey, useCamera, type Vec3 } from '../../viewport/camera';
+import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { formatLength, parseLength } from '../../viewport/liveInput';
 import { moveTarget } from '../../viewport/moveIn3d';
 import { insideView, projector, snapAt, rayAt, type ViewRefs } from '../../viewport/scene3d';
@@ -38,7 +38,6 @@ const FILTERS: { mode: PickMode; label: string; key: string; icon: typeof Dot }[
 const isPicked = (p: Picked, mode: PickMode, key: string) => p.mode === mode && p.keys.includes(key);
 
 export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
-  useCamera();
   void poseKey();
   const st = useSubD();
   const view = useUi((s) => s.view);
@@ -46,6 +45,9 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
   const version = useSession((s) => s.version);
   const nodes = useSession((s) => s.nodes);
   const active = st.id != null && view === '3d';
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(active);
   const refs: ViewRefs = { camera, canvas, scene: scene ?? { current: null } };
   const refsRef = useRef(refs);
   refsRef.current = refs;

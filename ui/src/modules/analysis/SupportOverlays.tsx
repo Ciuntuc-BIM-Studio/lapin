@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useUi, select } from '../../app/store';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
-import { useCamera } from '../../viewport/camera';
+import { useCameraWhile } from '../../viewport/camera';
 import { useClip3d } from '../../viewport/section3d';
 import { clipAxis, clipToPlanes } from './axisClip';
 import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
@@ -18,10 +18,12 @@ const isPoint = (b: { points: number[][] }) => b.points.every((p) => Math.hypot(
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
 
 export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const show = useSupportView((s) => s.show);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
+  // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
+  // again on every moving frame, garbage the collector paused panning for).
+  useCameraWhile(!!data && ((show && data.supports.length + data.derived.length > 0) || tool));
   const bars = useShownBars(data?.bars);
   const planes = useClip3d((s) => s.planes);
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();

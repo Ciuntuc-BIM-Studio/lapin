@@ -28,6 +28,20 @@ export const LOG_FRAMES = 300;
 export const HUD_FRAMES = 120;
 /** A gap longer than this between two frames drawn is the view at rest (it draws on demand), not a slow frame. */
 export const IDLE_GAP_MS = 500;
+/** A frame this long (ms between two frames drawn) is a long one: a stutter while moving (forum topic 391, decision 4251). */
+export const LONG_FRAME_MS = 100;
+/** A fall of the page's heap from one frame to the next by at least this much (MB) is counted as a collection. */
+export const COLLECTION_MB = 8;
+
+/**
+ * The page's JavaScript heap in use (MB) where the browser says (Chromium: the desktop app's webviews, Chrome, Edge); null
+ * elsewhere. A cheap read, made once a frame while the status is on.
+ */
+export function jsHeapMb(): number | null {
+  const m = (globalThis.performance as (Performance & { memory?: { usedJSHeapSize?: number } }) | undefined)?.memory;
+  const used = m?.usedJSHeapSize;
+  return typeof used === 'number' && used > 0 ? used / 2 ** 20 : null;
+}
 
 export interface Stats { n: number; min: number; avg: number; p50: number; p95: number; p99: number; max: number }
 
@@ -59,6 +73,8 @@ export class FrameSampler {
   private readonly gap: Float64Array;
   private readonly cpu: Float64Array;
   private readonly gpu: Float64Array;
+  /** The page's heap after each frame (MB; NaN where the browser does not say). */
+  private readonly heap: Float64Array;
   private head = 0;
   private count = 0;
   /** The last frame's counters. */
@@ -70,17 +86,19 @@ export class FrameSampler {
     this.gap = new Float64Array(cap).fill(NaN);
     this.cpu = new Float64Array(cap).fill(NaN);
     this.gpu = new Float64Array(cap).fill(NaN);
+    this.heap = new Float64Array(cap).fill(NaN);
   }
 
   /**
    * One frame drawn: the time since the last one (null for the first, or after the view rested: not a frame time), the main
-   * thread's time to draw it, and the GPU's (null when not known yet or not offered).
+   * thread's time to draw it, the GPU's (null when not known yet or not offered), and the page's heap after it (MB, `jsHeapMb`).
    */
-  push(gapMs: number | null, cpuMs: number, gpuMs: number | null): void {
+  push(gapMs: number | null, cpuMs: number, gpuMs: number | null, heapMb: number | null = null): void {
     const i = this.head;
     this.gap[i] = gapMs !== null && gapMs <= IDLE_GAP_MS ? gapMs : NaN;
     this.cpu[i] = cpuMs;
     this.gpu[i] = gpuMs ?? NaN;
+    this.heap[i] = heapMb ?? NaN;
     if (gpuMs !== null) this.gpuSeen = true;
     this.head = (i + 1) % this.cap;
     if (this.count < this.cap) this.count++;
@@ -95,7 +113,7 @@ export class FrameSampler {
     }
   }
 
-  reset(): void { this.gap.fill(NaN); this.cpu.fill(NaN); this.gpu.fill(NaN); this.head = 0; this.count = 0; this.gpuSeen = false; }
+  reset(): void { this.gap.fill(NaN); this.cpu.fill(NaN); this.gpu.fill(NaN); this.heap.fill(NaN); this.head = 0; this.count = 0; this.gpuSeen = false; }
 
   /** The last `last` frames' values of one series, oldest first. */
   private tail(a: Float64Array, last: number): number[] {
@@ -109,6 +127,36 @@ export class FrameSampler {
   frameStats(last = this.cap): Stats | null { return statsOf(this.tail(this.gap, last)); }
   cpuStats(last = this.cap): Stats | null { return statsOf(this.tail(this.cpu, last)); }
   gpuStats(last = this.cap): Stats | null { return this.gpuSeen ? statsOf(this.tail(this.gpu, last)) : null; }
+
+  /**
+   * The time of each frame spent outside its drawing (the gap since the last frame less the drawing's own time): the main
+   * thread's other work, the collector's pauses among it, which CPU ms does not hold (forum topic 391, decision 4251).
+   */
+  outsideStats(last = this.cap): Stats | null {
+    const g = this.tail(this.gap, last), c = this.tail(this.cpu, last);
+    return statsOf(g.map((x, k) => x - c[k]));
+  }
+
+  /** The long frames (over LONG_FRAME_MS), and those of them mostly spent outside the drawing. */
+  longFrames(last = this.cap): { long: number; outside: number } {
+    const g = this.tail(this.gap, last), c = this.tail(this.cpu, last);
+    let long = 0, outside = 0;
+    for (let k = 0; k < g.length; k++) if (g[k] > LONG_FRAME_MS) { long++; if (g[k] - c[k] > g[k] / 2) outside++; }
+    return { long, outside };
+  }
+
+  /** The page's heap over the frames (MB), and the collections seen: falls of COLLECTION_MB or more, and what they freed. */
+  heapStats(last = this.cap): { mb: Stats; last: number; collections: number; freedMb: number } | null {
+    const h = this.tail(this.heap, last);
+    const mb = statsOf(h);
+    if (!mb) return null;
+    let collections = 0, freedMb = 0, prev = NaN;
+    for (const x of h) {
+      if (Number.isFinite(x) && Number.isFinite(prev) && prev - x >= COLLECTION_MB) { collections++; freedMb += prev - x; }
+      if (Number.isFinite(x)) prev = x;
+    }
+    return { mb, last: prev, collections, freedMb };
+  }
 }
 
 /** What the overlay shows. */
@@ -125,11 +173,16 @@ export interface PerfSnapshot {
   elements: number;
   merged: number;
   instanced: number;
+  /** The page's heap now (MB), where the browser says. */
+  heapMb?: number | null;
+  /** Frames over LONG_FRAME_MS in the overlay window, and those mostly outside the drawing. */
+  long?: { long: number; outside: number };
 }
 
 export function snapshotOf(s: FrameSampler, model: { elements: number; merged: number; instanced: number }, gpuTimer: boolean): PerfSnapshot {
   const frame = s.frameStats(HUD_FRAMES);
-  return { frames: s.frames, fps: frame && frame.avg > 0 ? 1000 / frame.avg : null, frame, cpu: s.cpuStats(HUD_FRAMES), gpu: s.gpuStats(HUD_FRAMES), gpuTimer, counts: { ...s.counts }, ...model };
+  const heap = s.heapStats(HUD_FRAMES);
+  return { frames: s.frames, fps: frame && frame.avg > 0 ? 1000 / frame.avg : null, frame, cpu: s.cpuStats(HUD_FRAMES), gpu: s.gpuStats(HUD_FRAMES), gpuTimer, counts: { ...s.counts }, ...model, heapMb: heap ? heap.last : null, long: s.longFrames(HUD_FRAMES) };
 }
 
 /** What the view knows beyond the frames, for the log. */
@@ -168,6 +221,7 @@ export function buildPerfLog(input: PerfLogInput): Record<string, unknown> {
   const d = input.diagnostics;
   const v = input.view;
   const frame = v?.sampler.frameStats() ?? null;
+  const heap = v?.sampler.heapStats() ?? null;
   return {
     schema: 'lapin-perf-log/1',
     app: input.appVersion,
@@ -188,8 +242,11 @@ export function buildPerfLog(input: PerfLogInput): Record<string, unknown> {
           frameMs: roundStats(frame),
           cpuMs: roundStats(v.sampler.cpuStats()),
           gpuMs: roundStats(v.sampler.gpuStats()),
+          outsideDrawingMs: roundStats(v.sampler.outsideStats()),
+          longFrames: { overMs: LONG_FRAME_MS, ...v.sampler.longFrames() },
+          pageHeapMB: heap ? { ...roundStats(heap.mb), collections: heap.collections, freedMB: r(heap.freedMb), fallCountedMB: COLLECTION_MB } : null,
           gpuTimer: v.context.gpuTimer ? 'EXT_disjoint_timer_query_webgl2' : 'not offered by this webview or driver',
-          note: 'frameMs is the time between two frames drawn while the view moved (it draws on demand: a gap over 500 ms is rest, left out); cpuMs the main thread time of the drawing call; gpuMs the graphics chip time, read a frame or two late.',
+          note: 'frameMs is the time between two frames drawn while the view moved (it draws on demand: a gap over 500 ms is rest, left out); cpuMs the main thread time of the drawing call; gpuMs the graphics chip time, read a frame or two late; outsideDrawingMs the rest of each frame (other main-thread work and garbage-collection pauses); longFrames the frames over overMs, and those mostly spent outside the drawing; pageHeapMB the page\'s JavaScript heap after each frame (Chromium only), with the falls of fallCountedMB or more counted as collections.',
         }
       : null,
     renderer: v ? v.sampler.counts : null,
