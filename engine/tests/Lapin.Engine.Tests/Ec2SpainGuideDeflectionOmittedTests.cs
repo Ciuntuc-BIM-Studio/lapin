@@ -41,8 +41,9 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class Ec2SpainGuideDeflectionOmittedTests
 {
-    // Taken by name, as a project names it: a missing profile reads the recommended one and fails on its values.
-    static readonly ConcreteNdp Es = ConcreteNdp.Of("es");
+    // Taken by name, as a project names it. A name the code does not know reads the recommended profile, which has the same K as
+    // Spain's, so no value below tells the two apart: the first test asserts that this is the Spanish profile.
+    static readonly ConcreteNdp Es = ConcreteNdp.Of(ConcreteNdpAnnexes.SpainName);
     static readonly ConcreteValues C25 = new(25e6) { Ndp = Es };
     static readonly ConcreteValues C30 = new(30e6) { Ndp = Es };
 
@@ -77,6 +78,14 @@ public class Ec2SpainGuideDeflectionOmittedTests
 
     static Check Row(ConcreteMember m, ForceSet f) => ConcreteMembers.Check(m, [f]).Checks.Single(c => c.Key == "concrete.deflection");
     static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
+
+    [Fact]
+    public void Clause_7_2_2_the_tests_read_the_Spanish_profile_and_not_the_recommended_one_a_missing_name_falls_back_to()
+    {
+        // ConcreteNdp.Of(name) answers the recommended profile for a name it does not know, and that profile has the K of Table
+        // 7.2.2.a as well, so a missing Spanish registration would leave every other test of this class green.
+        Assert.Equal(ConcreteNdpAnnexes.SpainName, Es.Name);
+    }
 
     [Fact]
     public void Clause_7_2_2_table_7_2_2_a_the_slab_column_is_twenty_times_the_profiles_K_at_every_unidirectional_row()
