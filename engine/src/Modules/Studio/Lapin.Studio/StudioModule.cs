@@ -631,7 +631,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     public ElementGeometry? Apply(Entity e, ElementGeometry g, IModelView m, IServices services)
     {
         // What the assembly's cutters take away (decision 1233), then the live booleans on what is left.
-        var cut = e.Str("operation") != null ? Cutters.Apply(e, g, m, services) : null;
+        // A native element its group's cutter names (a wall, a floor…) is cut the same way (decision 4190).
+        var cut = e.Str("operation") != null || Cutters.Native(e) ? Cutters.Apply(e, g, m, services) : null;
         return Booleans(e, cut ?? g, m, services) ?? cut;
     }
 

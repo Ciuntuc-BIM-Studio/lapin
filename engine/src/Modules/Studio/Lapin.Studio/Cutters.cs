@@ -15,7 +15,9 @@ namespace Lapin.Studio;
 ///
 /// <para>Nothing is stored on what is cut: the cut is worked out on every ask (<see cref="Apply"/>, a geometry filter reading the
 /// group and its cutters through the tracking view), so moving the assembly, changing a parameter or removing the cutter rebuilds
-/// it, and the cut parts keep their GlobalIds. A cutter draws as a ghost (its edges in <see cref="Color"/>, no faces): it has no
+/// it, and the cut parts keep their GlobalIds. A native element of the group (<see cref="Native"/>: a wall, a floor, a roof, a column,
+/// a beam, a footing, a pile) is cut the same way, staying what it is, but only by a cutter that names it in <c>cutOnly</c>
+/// (decision 4190): a cabinet's pin holes never drill the wall it was grouped with. A cutter draws as a ghost (its edges in <see cref="Color"/>, no faces): it has no
 /// body of its own, so it takes no part in quantities, clashes, the model's mass or the IFC export, where each cut is an
 /// <c>IfcOpeningElement</c> voiding the part it cuts (<see cref="CutterVoids"/>).</para>
 /// </summary>
@@ -92,6 +94,48 @@ public static class Cutters
     /// <summary>Whether a Studio element can be cut by its assembly's cutters: a solid or a placed part that is no whole cutter.</summary>
     public static bool Cuttable(Entity e) => e.Str("operation") != null && StudioModule.Classes.Contains(e.Class) && !IsWhole(e) && !StudioModule.IsVoid(e);
 
+    static readonly HashSet<string> NativeClasses = [IfcClass.Wall, IfcClass.Slab, IfcClass.Roof, IfcClass.Column, IfcClass.Beam, IfcClass.Footing, IfcClass.Pile];
+
+    /// <summary>
+    /// Whether an element is a native one a cutter of its group cuts when it names it (decision 4190): a wall, a floor, a roof, a
+    /// column, a beam, a footing or a pile built by its own module (no Studio solid, no reference with its file's body).
+    /// </summary>
+    public static bool Native(Entity e) => NativeClasses.Contains(e.Class) && e.Str("operation") == null && !StoredBodies.Has(e);
+
+    /// <summary>Whether a cutter names an element among the only ones it cuts.</summary>
+    static bool Names(Entity cutter, string id) => cutter.Attrs[OnlyKey] is JsonArray only && only.Any(x => (string?)x == id);
+
+    /// <summary>What a cutter may be told to cut (<c>cutOnly</c>): a Studio solid or placed part, or a native element.</summary>
+    static bool Nameable(Entity e) => e.Str("operation") != null && StudioModule.Classes.Contains(e.Class) || Native(e);
+
+    /// <summary>A native element's parts as its own module builds them (before any filter), for what reaches them.</summary>
+    static ElementGeometry? NativeBuild(IModelView m, Entity e, IServices services) =>
+        services.Get<IGeometryProducers>()?.Geometry(e.Class)?.Invoke(e, m, services);
+
+    /// <summary>
+    /// The elements a cutter names (<c>cutOnly</c>) that it cannot cut, each with why (decision 4193): one no cutter cuts (a door),
+    /// one that shares no group with it, or a group too large to be an assembly. Elements that are gone are passed over.
+    /// </summary>
+    public static List<(Entity Target, string Why)> Uncut(IModelView m, Entity cutter)
+    {
+        var o = new List<(Entity, string)>();
+        if (cutter.Attrs[OnlyKey] is not JsonArray only || only.Count == 0 || !IsCutter(m, cutter)) return o;
+        var group = Groups.Of(m, cutter.Id);
+        var large = group != null && Groups.MembersOf(m, group.Id).Skip(MaxMembers).Any();
+        foreach (var id in only.Select(x => (string?)x).OfType<string>())
+        {
+            if (m.Get(id) is not { } t) continue;
+            if (!Nameable(t) || IsWhole(t) || StudioModule.IsVoid(t)) o.Add((t, $"„{t.Name}” is not cut: a cutter cuts Studio solids, placed parts, walls, floors, roofs, columns, beams and foundations."));
+            else if (group == null || Groups.Of(m, id)?.Id != group.Id) o.Add((t, $"„{t.Name}” is not cut: it is not in the cutter's group. Group the cutter with what it cuts."));
+            else if (large) o.Add((t, $"„{t.Name}” is not cut: the cutter's group has more than {MaxMembers} members, too many to be an assembly."));
+        }
+        return o;
+    }
+
+    /// <summary>A cutter's geometry with what it names and cannot cut said in its diagnostics; null when it has nothing to say.</summary>
+    internal static ElementGeometry? Said(Entity e, IModelView m, ElementGeometry g) =>
+        e.Attrs[OnlyKey] is JsonArray { Count: > 0 } && Uncut(m, e) is { Count: > 0 } uncut ? g with { Diagnostics = [.. g.Diagnostics ?? [], .. uncut.Select(u => u.Why)] } : null;
+
     /// <summary>A cutter's filter word: its own, else its part's.</summary>
     static string? FilterOf(IModelView m, Entity cutter) =>
         cutter.Str(FilterKey) is { Length: > 0 } own ? own
@@ -111,9 +155,11 @@ public static class Cutters
     public static List<(Entity Cutter, List<GeometryPart> Bodies)> Of(IModelView m, Entity target, IServices? services)
     {
         var o = new List<(Entity, List<GeometryPart>)>();
-        if (!Cuttable(target)) return o;
+        // A native element is cut only by the cutters that name it.
+        var native = Native(target);
+        if (!native && !Cuttable(target)) return o;
         foreach (var x in AssemblyOf(m, target))
-            if (IsCutter(m, x) && SolidsOf(m, x, services) is { Count: > 0 } bodies) o.Add((x, bodies));
+            if (IsCutter(m, x) && (!native || Names(x, target.Id)) && SolidsOf(m, x, services) is { Count: > 0 } bodies) o.Add((x, bodies));
         return o;
     }
 
@@ -124,7 +170,7 @@ public static class Cutters
     /// </summary>
     internal static ElementGeometry? Apply(Entity e, ElementGeometry g, IModelView m, IServices services)
     {
-        if (g.Parts.Count == 0 || !Cuttable(e) || services.Get<GeometryOptions>()?.CutOpenings == false) return null;
+        if (g.Parts.Count == 0 || !Cuttable(e) && !Native(e) || services.Get<GeometryOptions>()?.CutOpenings == false) return null;
         var cutters = Of(m, e, services);
         if (cutters.Count == 0) return null;
         if (services.Get<ISolidBooleans>() is not { } booleans) return g with { Diagnostics = [.. g.Diagnostics ?? [], "Cutters need the boolean library (manifold), missing here."] };
@@ -170,7 +216,9 @@ public static class Cutters
     {
         var cutters = Of(m, e, services);
         if (cutters.Count == 0) yield break;
-        var built = StudioModule.Build(e, m, services, raw: false);
+        // A native element (a wall of layers) gets one opening a cutter body, whatever number of its parts the body reaches.
+        var native = Native(e);
+        var built = native ? NativeBuild(m, e, services) : StudioModule.Build(e, m, services, raw: false);
         if (built == null) yield break;
         var seen = new HashSet<string>();
         foreach (var part in built.Parts)
@@ -181,8 +229,8 @@ public static class Cutters
             {
                 if (!Takes(m, cutter, e, part)) continue;
                 foreach (var body in bodies)
-                    if (Measure.Bounds(body.Solid) is { } c && Meets(b, c) && seen.Add($"{cutter.Id}/{body.Key}/{part.Key}"))
-                        yield return ($"{cutter.Id}/{body.Key}/{e.Id}/{part.Key}", body.Name, cutter.Name, body.Solid);
+                    if (Measure.Bounds(body.Solid) is { } c && Meets(b, c) && seen.Add(native ? $"{cutter.Id}/{body.Key}" : $"{cutter.Id}/{body.Key}/{part.Key}"))
+                        yield return (native ? $"{cutter.Id}/{body.Key}/{e.Id}" : $"{cutter.Id}/{body.Key}/{e.Id}/{part.Key}", body.Name, cutter.Name, body.Solid);
             }
         }
     }
@@ -192,7 +240,8 @@ public static class Cutters
     internal static void Register(IModuleRegistry r)
     {
         // {ids, cutter?: bool, cutOnly?: ids or null, cutFilter?: text or null}: Studio solids or placed parts made cutters (or not),
-        // what they cut narrowed; one undo step.
+        // what they cut narrowed; one undo step. cutOnly may name native elements of the cutter's group (a wall, a floor, a roof, a
+        // column, a beam, a footing, a pile), which are cut only when named; anything else is refused.
         r.Command("setCutter", "Cutter", (ctx, a) =>
         {
             var ids = Args.Ids(a);
@@ -205,7 +254,11 @@ public static class Cutters
                 if (a.ContainsKey(OnlyKey))
                 {
                     var only = (a["cutOnly"] as JsonArray)?.Select(n => (string?)n).OfType<string>().Where(t => t != e.Id).Distinct().ToList() ?? [];
-                    foreach (var t in only) if (ctx.Model.Get(t) == null) throw new CommandException($"There is no {t}.");
+                    foreach (var t in only)
+                    {
+                        var target = ctx.Model.Get(t) ?? throw new CommandException($"There is no {t}.");
+                        if (!Nameable(target)) throw new CommandException($"„{target.Name}” cannot be cut by a cutter: it cuts Studio solids, placed parts, walls, floors, roofs, columns, beams and foundations.");
+                    }
                     if (only.Count > 0) attrs[OnlyKey] = new JsonArray([.. only.Select(t => (JsonNode)t)]); else attrs.Remove(OnlyKey);
                 }
                 if (a.ContainsKey(FilterKey))
@@ -227,7 +280,7 @@ public static class Cutters
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("There is no such element.");
             var group = Groups.Of(q.Model, e.Id);
             var assembly = AssemblyOf(q.Model, e);
-            JsonArray Names(IEnumerable<Entity> xs) => new([.. xs.Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["name"] = x.Name })]);
+            JsonArray Named(IEnumerable<Entity> xs) => new([.. xs.Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["name"] = x.Name })]);
             var o = new JsonObject
             {
                 ["cutter"] = IsCutter(q.Model, e), ["whole"] = IsWhole(e), ["bodies"] = Parts.IsInstance(e) && HasCutterBodies(Parts.DefOf(Parts.TypeOf(q.Model, e))),
@@ -236,9 +289,14 @@ public static class Cutters
                 ["partFilter"] = Parts.IsInstance(e) ? (string?)Parts.DefOf(Parts.TypeOf(q.Model, e))?[FilterKey] : null,
             };
             if (IsCutter(q.Model, e))
-                o["cuts"] = Names(assembly.Where(t => Cutters.Of(q.Model, t, q.Services).Any(c => c.Cutter.Id == e.Id) && Cuts(q.Model, t, q.Services).Any(c => c.Key.StartsWith(e.Id + "/", StringComparison.Ordinal))));
-            o["cutBy"] = Names(Cutters.Of(q.Model, e, q.Services).Where(c => Cuts(q.Model, e, q.Services).Any(x => x.Key.StartsWith(c.Cutter.Id + "/", StringComparison.Ordinal))).Select(c => c.Cutter));
-            o["candidates"] = Names(assembly.Where(Cuttable));
+                o["cuts"] = Named(assembly.Where(t => Cutters.Of(q.Model, t, q.Services).Any(c => c.Cutter.Id == e.Id) && Cuts(q.Model, t, q.Services).Any(c => c.Key.StartsWith(e.Id + "/", StringComparison.Ordinal))));
+            o["cutBy"] = Named(Cutters.Of(q.Model, e, q.Services).Where(c => Cuts(q.Model, e, q.Services).Any(x => x.Key.StartsWith(c.Cutter.Id + "/", StringComparison.Ordinal))).Select(c => c.Cutter));
+            // What it may cut: the Studio parts of its assembly, and the native elements, cut only when named.
+            o["candidates"] = new JsonArray([.. assembly.Where(t => Cuttable(t) || Native(t)).Select(t => (JsonNode)(Native(t)
+                ? new JsonObject { ["id"] = t.Id, ["name"] = t.Name, ["named"] = true } : new JsonObject { ["id"] = t.Id, ["name"] = t.Name }))]);
+            // What it names and cannot cut, each with why (decision 4193).
+            if (Uncut(q.Model, e) is { Count: > 0 } uncut)
+                o["uncut"] = new JsonArray([.. uncut.Select(u => (JsonNode)new JsonObject { ["id"] = u.Target.Id, ["name"] = u.Target.Name, ["why"] = u.Why })]);
             if (Parts.IsInstance(e) && Parts.DefOf(Parts.TypeOf(q.Model, e)) is { } def && Parts.Followed(q.Model, def, e) is { Count: > 0 } followed)
                 o["follows"] = new JsonArray([.. followed.Select(kv => (JsonNode)new JsonObject { ["key"] = kv.Key, ["value"] = kv.Value?.DeepClone() })]);
             return o;

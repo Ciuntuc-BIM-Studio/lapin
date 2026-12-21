@@ -10,6 +10,7 @@ A **cutter** is a body that takes material away. It cuts the other parts of **it
 
 - A part can have **cutter bodies**: shelf pin holes, a groove for a back panel, a notch, a hole for a hinge cup.
 - A whole Studio solid or placed part can be made a cutter, from its Properties.
+- A cutter also cuts a **wall, floor, roof, column, beam or foundation** of its group, but only when you tick it under **Only**: a niche or a hole of any shape, blind or right through. The wall stays a wall, with its layers, its quantities and its plan, where the niche shows in the cut; IFC writes it as an opening in the wall. Unticked, these elements are never cut, so a cabinet grouped with its wall leaves the wall whole.
 - The cut is worked out again whenever something changes. Move the cabinet, change its height or its panels' thickness, or delete the cutter, and the panels follow. The panels keep their identity (their GlobalIds).
 - A cutter is drawn as a **ghost**: its orange edges, with no faces, seen through the panels it cuts in every display quality. **View → Cutters** hides the ghosts in 3D and shows them again; hidden, they still cut, and nothing is deleted. It is not counted in quantities, clashes or the model's weight, and it is not exported as an element.
 
@@ -68,7 +69,7 @@ Every Studio solid and placed part has a **Cutter** section:
 - **Make it a cutter** / **Cuts its assembly**: the whole object becomes a cutter, or stops being one. A part whose bodies are cutters says *Its part's cutter bodies cut its assembly*.
 - **Assembly**: the group it cuts in, and how many parts the group has.
 - **Cuts**: what it cuts now. **Cut by**: on a cut part, its cutters, each with a button to select it.
-- **Only**: the parts of the assembly it may cut. With nothing ticked, it cuts everything it reaches.
+- **Only**: the parts of the assembly it may cut. With nothing ticked, it cuts every Studio part it reaches; a wall, floor, roof, column, beam or foundation is cut only when ticked. A cutter told to cut something outside its group says so in its warnings instead of leaving it whole silently.
 - **Bodies named**: a word that the bodies it cuts must have in their name, their part's name, their material's name or their class. Lapin's pin holes cut only the bodies named *side*.
 - **Follows**: the values an insert takes from its carcass.
 - **Insert into**: the carcasses this insert can go into.

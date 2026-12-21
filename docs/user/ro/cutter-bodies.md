@@ -10,6 +10,7 @@ Un **corp de tăiere** (cutter) este un corp care scoate material. Taie celelalt
 
 - O piesă poate avea **corpuri de tăiere**: găurile pentru suporții de raft, un canal pentru panoul din spate, o crestătură, o gaură pentru balama.
 - Un solid Studio sau o piesă plasată întreagă poate deveni corp de tăiere, din Proprietăți.
+- Un corp de tăiere taie și un **perete, un planșeu, un acoperiș, un stâlp, o grindă sau o fundație** din grupul său, dar numai când îl bifezi la **Only**: o nișă sau un gol de orice formă, înfundat sau străpuns. Peretele rămâne perete, cu straturile, cantitățile și planul lui, unde nișa apare în secțiune; în IFC se scrie ca un gol în perete. Nebifate, aceste elemente nu sunt tăiate niciodată, deci un corp de mobilier grupat cu peretele lui lasă peretele întreg.
 - Tăietura se calculează din nou la orice schimbare. Muți corpul de mobilier, îi schimbi înălțimea sau grosimea panourilor, ori ștergi corpul de tăiere, și panourile urmează. Panourile își păstrează identitatea (GlobalId-urile).
 - Un corp de tăiere se desenează ca o **fantomă**: muchiile lui portocalii, fără fețe, văzute prin panourile pe care le taie, în orice calitate de afișare. **Vedere → Corpuri de tăiere** ascunde fantomele în 3D și le arată din nou; ascunse, ele taie în continuare și nu se șterge nimic. Nu intră în cantități, în coliziuni sau în greutatea modelului și nu se exportă ca element.
 
@@ -68,7 +69,7 @@ Orice solid Studio și orice piesă plasată are secțiunea **Cutter**:
 - **Make it a cutter** / **Cuts its assembly**: obiectul întreg devine corp de tăiere sau încetează să mai fie. O piesă cu corpuri de tăiere spune *Its part's cutter bodies cut its assembly*.
 - **Assembly**: grupul în care taie și câte piese are.
 - **Cuts**: ce taie acum. **Cut by**: la o piesă tăiată, corpurile care o taie, fiecare cu un buton care îl selectează.
-- **Only**: piesele ansamblului pe care le poate tăia. Fără nicio bifă, taie tot ce atinge.
+- **Only**: piesele ansamblului pe care le poate tăia. Fără nicio bifă, taie toate piesele Studio pe care le atinge; un perete, un planșeu, un acoperiș, un stâlp, o grindă sau o fundație se taie numai când este bifat. Un corp de tăiere pus să taie ceva din afara grupului său o spune în avertismentele lui, în loc să-l lase întreg fără un cuvânt.
 - **Bodies named**: un cuvânt pe care corpurile tăiate trebuie să-l aibă în nume, în numele piesei, al materialului sau în clasă. Găurile lui Lapin taie doar corpurile numite *side*.
 - **Follows**: valorile pe care un element inserat le ia de la corpul său.
 - **Insert into**: corpurile în care poate intra acest element inserabil.

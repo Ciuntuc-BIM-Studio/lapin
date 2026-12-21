@@ -3,7 +3,12 @@
  * the section's rows, and what the section's controls send (`studio.setCutter`, `studio.insertInto`). Tested in cutterModel.test.ts.
  */
 
-export interface Named { id: string; name: string }
+export interface Named {
+  id: string;
+  name: string;
+  /** A native element (a wall, a floor…): cut only when the cutter names it, never by "all it reaches" (decision 4190). */
+  named?: boolean;
+}
 
 /** `studio.cutters {id}` as the engine gives it. */
 export interface CutterInfo {
@@ -45,8 +50,9 @@ export function onlyArgs(id: string, info: CutterInfo, target: string, on: boole
   return { ids: [id], cutOnly: had.size ? [...had] : null };
 }
 
-/** Whether a target is ticked: named among its only ones, or all are when it names none. */
-export const isTicked = (info: CutterInfo, target: string): boolean => !(info.cutOnly?.length) || info.cutOnly.includes(target);
+/** Whether a target is ticked: named among its only ones, or all are when it names none (but a native element, cut only when named). */
+export const isTicked = (info: CutterInfo, target: string): boolean =>
+  info.cutOnly?.length ? info.cutOnly.includes(target) : !info.candidates?.find((c) => c.id === target)?.named;
 
 /** The followed values as text, the lengths in the project's unit: `W 600 · H 720`. */
 export const followsLine = (follows: CutterInfo['follows'], length: (m: number) => string): string =>
