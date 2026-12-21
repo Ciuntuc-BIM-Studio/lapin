@@ -16,18 +16,25 @@ public readonly record struct SketchPiece(Vec2 A, Vec2 B, double Rise)
 /// (<see cref="Boundary"/>, lines and arcs end to end), the risers (<see cref="Riser"/>, each a line, an arc or a polyline from one
 /// side to the other; none: spread evenly, as the rules ask), and optionally the stair's path (<see cref="Path"/>), which says only
 /// which way it climbs: from the end of the sketch nearer the path's start. <see cref="Flip"/> turns the way it climbs round.
+/// <see cref="Landing"/> (in-app report #373): closed outlines marking landings; the tread whose middle lies in one is a landing
+/// whatever its depth (without risers drawn, the risers are spread over the flights between the landings).
 /// Kept on the stair (<c>sketch</c>) in the stair's own frame (its foot at the origin, climbing along +X), so moving and
 /// turning the stair carry it; design intent that goes to IFC with its other attributes.
 /// </summary>
-public sealed record StairSketchData(IReadOnlyList<SketchPiece> Boundary, IReadOnlyList<SketchPiece> Riser, IReadOnlyList<SketchPiece> Path, bool Flip = false)
+public sealed record StairSketchData(IReadOnlyList<SketchPiece> Boundary, IReadOnlyList<SketchPiece> Riser, IReadOnlyList<SketchPiece> Path, bool Flip = false,
+    IReadOnlyList<SketchPiece>? Landing = null)
 {
+    /// <summary>The landings' outlines' lines (none when the sketch marks none).</summary>
+    public IReadOnlyList<SketchPiece> Landings => Landing ?? [];
+
     public const string Key = "sketch";
 
-    /// <summary>The sketch as stored or sent: <c>{boundary, riser, path?, flip?}</c>, each a list of pieces <c>[ax, ay, bx, by, rise?]</c>; null when it is none.</summary>
+    /// <summary>The sketch as stored or sent: <c>{boundary, riser, path?, flip?, landing?}</c>, each a list of pieces <c>[ax, ay, bx, by, rise?]</c>; null when it is none.</summary>
     public static StairSketchData? From(JsonNode? node)
     {
         if (node is not JsonObject o || o["boundary"] is not JsonArray) return null;
-        return new(Pieces(o["boundary"]), Pieces(o["riser"]), Pieces(o["path"]), o["flip"] is JsonValue f && f.TryGetValue(out bool b) && b);
+        return new(Pieces(o["boundary"]), Pieces(o["riser"]), Pieces(o["path"]), o["flip"] is JsonValue f && f.TryGetValue(out bool b) && b,
+            o["landing"] is JsonArray ? Pieces(o["landing"]) : null);
     }
 
     public static List<SketchPiece> Pieces(JsonNode? node)
@@ -52,6 +59,7 @@ public sealed record StairSketchData(IReadOnlyList<SketchPiece> Boundary, IReadO
         var o = new JsonObject { ["boundary"] = ToJson(Boundary), ["riser"] = ToJson(Riser) };
         if (Path.Count > 0) o["path"] = ToJson(Path);
         if (Flip) o["flip"] = true;
+        if (Landings.Count > 0) o["landing"] = ToJson(Landings);
         return o;
     }
 }
@@ -111,6 +119,17 @@ public static class StairSketch
         var b = Poly.Of(sides[1].Pieces);
         if (a.Length < Tol || b.Length < Tol) throw new CommandException("A side of the stair has no length.");
 
+        // The landings marked (report #373): each a closed outline.
+        var marked = new List<Vec2[]>();
+        foreach (var (pieces, closed) in Chains(sketch.Landings))
+        {
+            if (!closed) throw new CommandException($"Landing {marked.Count + 1} is not closed: draw a landing as a closed outline (a rectangle, or lines end to end round it).");
+            var ring = Poly.Of(pieces).P.ToList();
+            if (ring.Count > 1 && (ring[^1] - ring[0]).Length <= Tol) ring.RemoveAt(ring.Count - 1);
+            if (ring.Count < 3 || Math.Abs(Polygon2.SignedArea(ring)) < 1e-6) throw new CommandException($"Landing {marked.Count + 1} has no area.");
+            marked.Add([.. ring]);
+        }
+
         // The path says only which way the stair climbs: from the end its start is nearer.
         Vec2? pathStart = sketch.Path.Count > 0 ? Chains(sketch.Path).OrderByDescending(c => c.Pieces.Sum(p => (p.B - p.A).Length)).First().Pieces[0].A : null;
 
@@ -124,7 +143,7 @@ public static class StairSketch
             if (flip) { a = a.Reversed(); b = b.Reversed(); }
             var n = inputs?.Risers is { } fixedN ? Math.Clamp(fixedN, 2, StairSolver.MaxRisers)
                 : Math.Max(2, StairSolver.Resolve(spec with { Shape = "straight" }, height, inputs).Risers);
-            risers = Even(a, b, n);
+            risers = Even(a, b, n, marked);
         }
         else
         {
@@ -137,6 +156,10 @@ public static class StairSketch
                 risers.Add(Across(a, b, Poly.Of(pieces), k));
             }
             if (risers.Count < 2) throw new CommandException("A stair needs two risers at least: its first and its last.");
+            // A landing runs from one riser to the next: a riser drawn across its middle would split it into two treads.
+            for (var i = 0; i < risers.Count; i++)
+                if (Middle(risers[i].Line) is var mid && marked.Any(l => Polygon2.Contains(l, mid) && Edge(l, mid) > 0.01))
+                    throw new CommandException("A riser lies inside a landing: a landing runs from one riser to the next, so draw its two risers along its edges and none across it.");
             risers.Sort((x, y) => x.SA.CompareTo(y.SA));
             for (var i = 1; i < risers.Count; i++)
                 if (risers[i].SA - risers[i - 1].SA < Tol) throw new CommandException("Two risers meet a side at the same point: keep one.");
@@ -183,7 +206,7 @@ public static class StairSketch
         }
 
         var landingFrom = Math.Max(LandingMin, 1.5 * rules.TreadMax);
-        var isLanding = treads.Select(t => t.Depth >= landingFrom).ToArray();
+        var isLanding = treads.Select(t => t.Depth >= landingFrom || (marked.Count > 0 && Inside(t.Outline) is var at && marked.Any(l => Polygon2.Contains(l, at)))).ToArray();
         var winders = new List<Winder>();
         var landings = new List<Landing>();
         for (var k = 0; k < treads.Count; k++)
@@ -233,7 +256,7 @@ public static class StairSketch
     public static StairSketchData Map(StairSketchData s, Func<Vec2, Vec2> f)
     {
         SketchPiece M(SketchPiece p) => new(f(p.A), f(p.B), p.Rise);
-        return new([.. s.Boundary.Select(M)], [.. s.Riser.Select(M)], [.. s.Path.Select(M)], s.Flip);
+        return new([.. s.Boundary.Select(M)], [.. s.Riser.Select(M)], [.. s.Path.Select(M)], s.Flip, s.Landing is { } ld ? [.. ld.Select(M)] : null);
     }
 
     static Vec2 Mid(Vec2 p, Vec2 q) => (p + q) * 0.5;
@@ -241,23 +264,77 @@ public static class StairSketch
     /// <summary>A line's middle along it.</summary>
     static Vec2 Middle(Vec2[] line) => new Poly([.. line]).At(new Poly([.. line]).Length / 2);
 
-    /// <summary><paramref name="n"/> risers spread evenly along the line midway between the two sides (both running from the foot).</summary>
-    static List<(double SA, double SB, Vec2[] Line)> Even(Poly a, Poly b, int n)
+    /// <summary>
+    /// <paramref name="n"/> risers spread evenly along the line midway between the two sides (both running from the foot). With
+    /// landings marked (report #373), a riser at each end of each landing where the centre line enters and leaves it, the others
+    /// spread over the flights between, each flight its share of the treads by its length (one at least).
+    /// </summary>
+    static List<(double SA, double SB, Vec2[] Line)> Even(Poly a, Poly b, int n, IReadOnlyList<Vec2[]> landings)
     {
         const int m = 400;
         var centre = new List<Vec2>();
         for (var i = 0; i <= m; i++) centre.Add(Mid(a.At(a.Length * i / m), b.At(b.Length * i / m)));
         var c = new Poly(centre, keepAll: true);
         var o = new List<(double, double, Vec2[])>();
-        for (var j = 0; j < n; j++)
+        foreach (var u in Stations(c, n, landings))
         {
             // The fraction of the sides at that length along the centre line.
-            var f = c.Fraction(c.Length * j / (n - 1));
+            var f = c.Fraction(u);
             var (sa, sb) = (a.Length * f, b.Length * f);
             o.Add((sa, sb, [a.At(sa), b.At(sb)]));
         }
         return o;
     }
+
+    /// <summary>Where along the centre line <paramref name="c"/> the <paramref name="n"/> risers stand, the landings' lengths along it kept clear.</summary>
+    static List<double> Stations(Poly c, int n, IReadOnlyList<Vec2[]> landings)
+    {
+        var length = c.Length;
+        var spans = new List<(double, double)>();
+        foreach (var l in landings)
+            for (var i = 0; i + 1 < c.P.Count; i++)
+            {
+                var part = new List<(double, double)>();
+                Polygon2.InsideIntervals([l], c.P[i], c.P[i + 1], 0, 1, part);
+                var d = c.S[i + 1] - c.S[i];
+                spans.AddRange(part.Select(p => (c.S[i] + p.Item1 * d, c.S[i] + p.Item2 * d)));
+            }
+        spans.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+        var merged = new List<(double U0, double U1)>();
+        foreach (var (u0, u1) in spans)
+            if (merged.Count > 0 && u0 <= merged[^1].U1 + Tol) merged[^1] = (merged[^1].U0, Math.Max(merged[^1].U1, u1));
+            else merged.Add((u0, u1));
+        merged.RemoveAll(x => x.U1 - x.U0 < Tol);
+        if (merged.Count == 0) return [.. Enumerable.Range(0, n).Select(j => length * j / (n - 1))];
+        // The flights: before the first landing, between landings, after the last (some may be of no length).
+        var flights = new List<(double S0, double S1)>();
+        var at = 0.0;
+        foreach (var (u0, u1) in merged) { flights.Add((at, Math.Max(at, u0))); at = u1; }
+        flights.Add((Math.Min(at, length), length));
+        var treads = n - 1 - merged.Count;
+        var lengths = flights.Select(f => f.S1 - f.S0 < Tol ? 0 : f.S1 - f.S0).ToArray();
+        var counts = lengths.Select(l => l > 0 ? 1 : 0).ToArray();
+        if (counts.Sum() > treads) throw new CommandException("The landings leave too few risers for the flights between them: draw the risers, or fewer landings.");
+        // Each tread more to the flight whose treads are now the deepest.
+        while (counts.Sum() < treads)
+        {
+            var best = Enumerable.Range(0, counts.Length).Where(i => lengths[i] > 0).MaxBy(i => lengths[i] / counts[i]);
+            counts[best]++;
+        }
+        var o = new List<double>();
+        for (var i = 0; i < flights.Count; i++)
+        {
+            if (counts[i] == 0) { o.Add(flights[i].S0); continue; }
+            for (var j = 0; j <= counts[i]; j++) o.Add(flights[i].S0 + lengths[i] * j / counts[i]);
+        }
+        return o;
+    }
+
+    /// <summary>A point that stands for a tread: its area's centroid, or a point inside it when the centroid falls out (an L-shaped tread).</summary>
+    static Vec2 Inside(Vec2[] ring) => Polygon2.Centroid(ring) is var g && Polygon2.Contains(ring, g) ? g : Polygon2.InteriorPoint(ring);
+
+    /// <summary>How far a point is from a ring's edges.</summary>
+    static double Edge(Vec2[] ring, Vec2 p) => Enumerable.Range(0, ring.Length).Min(i => Polyline2.SegmentDistance(p, ring[i], ring[(i + 1) % ring.Length]));
 
     /// <summary>A riser drawn across the stair: where it meets each side, and its line between them from side a to side b.</summary>
     static (double SA, double SB, Vec2[] Line) Across(Poly a, Poly b, Poly riser, int k)

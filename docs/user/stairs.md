@@ -127,11 +127,7 @@ Under **In plan**, **Over the cut plane** chooses **Dashed**, **Not drawn** (the
 
 ### The stair on the floor above
 
-A plan of the floor a stair arrives at shows it too: the part of the stair that reaches that floor, as the plan cuts it, with the steps, the landing and the walking line, and the arrow ends in **DN** (down) at the top step in place of the **UP** at the foot. The **Label** of the stair's sizes is written only on the plan of the floor it starts from. Numbered steps and the other **In plan** choices follow the stair's type, as on its own floor.
-
-### The stair on the floor above
-
-A plan of the floor a stair arrives at shows it too: the part of the stair that reaches that floor, as the plan cuts it, with the steps, the landing and the walking line, and the arrow ends in **DN** (down) at the top step in place of the **UP** at the foot. The **Label** of the stair's sizes is written only on the plan of the floor it starts from. Numbered steps and the other **In plan** choices follow the stair's type, as on its own floor.
+A plan of the floor a stair arrives at shows it too: the part of the stair that reaches that floor, as the plan cuts it, with the steps, the landing and the walking line, and the arrow ends in **DN** (down) at the top step in place of the **UP** at the foot. The **Label** of the stair's sizes is written only on the plan of the floor it starts from. Numbered steps and the other **In plan** choices follow the stair's type, as on its own floor. The floor hides what lies under it: the plan draws only the part of the stair seen through the opening in the floor, and leaves out the rest, under the slab. The opening a stair asks for holds only what comes within the headroom, so it is usually shorter than the stair.
 
 ### Where a stair meets a beam, a floor or a wall
 
@@ -141,15 +137,16 @@ A stair or a ramp gives way to the structure it runs into. Where its waist slab 
 
 ## Stair by sketch
 
-When no ready-made shape fits, draw the stair as Revit does. **Architecture → Circulation → Stair by sketch** (or type `STS`) opens a board of its own: a plan of the storey, with the stair's side form beside it. Draw with Draft's tools lines of three roles, picked with the buttons at the top of the side form:
+When no ready-made shape fits, draw the stair as Revit does. **Architecture → Circulation → Stair by sketch** (or type `STS`) opens a board of its own: a plan of the storey, with the stair's side form beside it. Draw with Draft's tools lines of four roles, picked with the buttons at the top of the side form:
 
 - **Boundary** (drawn green): the stair's two sides, a line or arcs end to end on each side. A line with no role counts as a boundary.
 - **Riser**: one line for each riser, from one side to the other. If you draw none, the type's rules decide how many there are, and they are spread evenly along the line midway between the sides.
 - **Path**: only says which way the stair climbs, from the path's start. **Climbs the other way** turns it round.
+- **Landing** (drawn blue): a closed outline, a rectangle for instance, round a landing, between the two risers at its ends. The tread inside it is a landing whatever its depth: a flat slab of the stair type's landing thickness, which sections cut as any landing. With no risers drawn, a riser comes at each end of the landing and the others are spread over the flights before and after it.
 
 ![The stair's board: two green boundary lines, the side form with the numbers they make](shots/stair-sketch-board.webp)
 
-As you draw, the side form shows what the lines make: the risers (those drawn, and how many the height asks), the riser and the tread, the width and the landings, or what is wrong. A wide gap between two risers becomes a **landing**; curved sides (arcs) give winders that fan round the curve. If some numbers fall outside the stair type's rules, the stair's **Checks** say which.
+As you draw, the side form shows what the lines make: the risers (those drawn, and how many the height asks), the riser and the tread, the width and the landings, or what is wrong. A **Landing** outline, or a wide gap between two risers, becomes a **landing**; curved sides (arcs) give winders that fan round the curve. If some numbers fall outside the stair type's rules, the stair's **Checks** say which.
 
 **Finish sketch** makes the stair in one undo step, or says why it cannot (the board stays open); **Cancel** drops the sketch. The stair is then like any other: its plan symbol is cut at the cut plane, it gets its railings, the opening in the floor above, its quantities and its IFC. Built as a **Waist slab under the steps** (its type's **Construction**), it stands on an inclined slab of the waist's thickness under the steps, as a flight of its type's shape does; its landings are flat slabs.
 

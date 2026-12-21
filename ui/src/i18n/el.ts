@@ -20009,6 +20009,8 @@ export const EL: Record<string, string> = {
   "Looks at (°)": "Κοιτά προς (°)",
   "Elevation direction": "Κατεύθυνση όψης",
   "Add free elevation": "Προσθήκη ελεύθερης όψης",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Πλατύσκαλο: ένα κλειστό περίγραμμα (ορθογώνιο) γύρω του· το πάτημα μέσα του είναι πλατύσκαλο, όποιο κι αν είναι το βάθος του", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Όριο: οι δύο πλευρές (μια γραμμή χωρίς ρόλο μετρά ως όριο). Ρίχτι: από τη μία πλευρά στην άλλη. Πλατύσκαλο: ένα κλειστό περίγραμμα σημειώνει πλατύσκαλο· ένα μεγάλο κενό ανάμεσα σε δύο ρίχτια είναι επίσης πλατύσκαλο.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

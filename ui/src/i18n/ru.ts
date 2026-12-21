@@ -20044,6 +20044,8 @@ export const RU: Record<string, string> = {
   "Looks at (°)": "Смотрит на (°)",
   "Elevation direction": "Направление фасада",
   "Add free elevation": "Добавить свободный фасад",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Площадка: замкнутый контур (прямоугольник) вокруг неё; проступь внутри — площадка, какой бы глубины она ни была", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Граница: две стороны (линия без роли считается границей). Подступёнок: от одной стороны к другой. Площадка: замкнутый контур отмечает площадку; широкий промежуток между двумя подступёнками — тоже площадка.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

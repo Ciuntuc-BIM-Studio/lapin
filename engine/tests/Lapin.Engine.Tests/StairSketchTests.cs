@@ -17,8 +17,11 @@ public class StairSketchTests
 {
     static JsonArray L(double ax, double ay, double bx, double by, double rise = 0) => new(ax, ay, bx, by, rise);
     static JsonArray Ls(params JsonArray[] ls) => new([.. ls.Select(x => (JsonNode)x)]);
-    static StairSketchData Data(JsonArray boundary, JsonArray? riser = null, JsonArray? path = null, bool flip = false) =>
-        StairSketchData.From(new JsonObject { ["boundary"] = boundary.DeepClone(), ["riser"] = riser?.DeepClone() ?? new JsonArray(), ["path"] = path?.DeepClone() ?? new JsonArray(), ["flip"] = flip })!;
+    static StairSketchData Data(JsonArray boundary, JsonArray? riser = null, JsonArray? path = null, bool flip = false, JsonArray? landing = null) =>
+        StairSketchData.From(new JsonObject { ["boundary"] = boundary.DeepClone(), ["riser"] = riser?.DeepClone() ?? new JsonArray(), ["path"] = path?.DeepClone() ?? new JsonArray(), ["flip"] = flip, ["landing"] = landing?.DeepClone() })!;
+
+    /// <summary>A landing marked as a rectangle's four lines, from (x0, y0) to (x1, y1).</summary>
+    static JsonArray Box(double x0, double y0, double x1, double y1) => Ls(L(x0, y0, x1, y0), L(x1, y0, x1, y1), L(x1, y1, x0, y1), L(x0, y1, x0, y0));
 
     /// <summary>Two sides 1 m apart along +X, 5 m long.</summary>
     static JsonArray Straight() => Ls(L(0, 0, 5, 0), L(0, 1, 5, 1));
@@ -84,6 +87,60 @@ public class StairSketchTests
         // Trimmed to the sides: each riser exactly across.
         Assert.All(r.Sketch!.Risers, line => Assert.Equal(1.1, (line[^1] - line[0]).Length, 6));
         Assert.Contains(r.Checks, c => c.Key == "landing" && c.Ok);
+    }
+
+    /// <summary>
+    /// In-app report #373 (Yash): a landing could not be defined in the sketch, only found by a wide gap between two risers, so a
+    /// short landing was built as a tread. A closed outline of the role Landing marks one: the tread inside it is a landing, a flat
+    /// slab at its height whatever its depth.
+    /// </summary>
+    [Fact]
+    public void A_landing_marked_in_the_sketch_is_a_landing_whatever_its_depth()
+    {
+        var boundary = Ls(L(0, 0, 3, 0), L(0, 1.1, 3, 1.1));
+        double[] xs = [0, 0.3, 0.6, 1.0, 1.3, 1.6, 1.9];
+        var risers = Ls([.. xs.Select(x => L(x, 0, x, 1.1))]);
+        // Unmarked, the 0.4 m gap is a deep tread.
+        var plain = StairSketch.Resolve(StairSpec.Default(), 7 * 0.17, null, Data(boundary, risers));
+        Assert.Empty(plain.Landings);
+        Assert.Equal(6, plain.Winders.Count);
+        // Marked (drawn a little over the sides, as by eye), a landing at the third riser's height, the stair's riser count the same.
+        var r = StairSketch.Resolve(StairSpec.Default(), 7 * 0.17, null, Data(boundary, risers, landing: Box(0.6, -0.02, 1.0, 1.12)));
+        Assert.Equal(7, r.Risers);
+        var ld = Assert.Single(r.Landings);
+        Assert.Equal(5, r.Winders.Count);
+        Assert.Equal(3 * 0.17, ld.Z, 9);
+        Assert.Equal(0.4 * 1.1, Polygon2.SignedArea(ld.Outline), 6);
+        Assert.Equal(0.3, r.Tread, 6);
+        // Kept with the sketch, in and out.
+        Assert.Equal(4, StairSketchData.From(Data(boundary, risers, landing: Box(0.6, 0, 1.0, 1.1)).ToJson())!.Landings.Count);
+        Assert.Null(Data(boundary, risers).ToJson()["landing"]);
+
+        // A riser across the landing's middle, or a landing not closed: refused, saying why.
+        var across = Ls([.. xs.Append(0.8).Select(x => L(x, 0, x, 1.1))]);
+        Assert.Contains("inside a landing", Assert.Throws<CommandException>(() => StairSketch.Resolve(StairSpec.Default(), 8 * 0.17, null, Data(boundary, across, landing: Box(0.6, 0, 1.0, 1.1)))).Message);
+        Assert.Contains("not closed", Assert.Throws<CommandException>(() => StairSketch.Resolve(StairSpec.Default(), 7 * 0.17, null, Data(boundary, risers, landing: Ls(L(0.6, 0, 1.0, 0), L(1.0, 0, 1.0, 1.1))))).Message);
+    }
+
+    /// <summary>Report #373: without risers drawn, a marked landing gets a riser at each of its ends, the rules' others spread over the flights.</summary>
+    [Fact]
+    public void Without_risers_drawn_a_marked_landing_splits_the_rules_risers_into_flights()
+    {
+        var spec = StairSpec.Default();
+        var n = StairSolver.Resolve(spec, 3.0).Risers;
+        var r = StairSketch.Resolve(spec, 3.0, null, Data(Straight(), landing: Box(2, 0, 3, 1)));
+        Assert.Equal(n, r.Risers);
+        var ld = Assert.Single(r.Landings);
+        Assert.Equal(2.0, ld.Outline.Min(p => p.X), 6);
+        Assert.Equal(3.0, ld.Outline.Max(p => p.X), 6);
+        Assert.Equal(n - 2, r.Winders.Count);
+        // The flights' treads even: 2 m before the landing and 2 m after, the same number of treads each.
+        var before = r.Winders.Where(w => w.Outline.Max(p => p.X) <= 2 + 1e-6).ToList();
+        var after = r.Winders.Where(w => w.Outline.Min(p => p.X) >= 3 - 1e-6).ToList();
+        Assert.Equal(n - 2, before.Count + after.Count);
+        Assert.True(Math.Abs(before.Count - after.Count) <= 1);
+        Assert.All(before, w => Assert.Equal(2.0 / before.Count, w.Outline.Max(p => p.X) - w.Outline.Min(p => p.X), 6));
+        Assert.Equal(before.Count + 1, ld.Z / r.RiserHeight, 6);
     }
 
     [Fact]
@@ -260,5 +317,42 @@ public class StairSketchBoardTests
         Line(f, bad, 0, 0, 5, 0, "boundary");
         Assert.Throws<CommandException>(() => f.Run("studio.finishStairSketch", new JsonObject { ["viewId"] = bad }));
         Assert.NotNull(f.Model.Get(bad));
+    }
+    /// <summary>
+    /// Report #373 on the board: a rectangle drawn with the role Landing marks the landing; the stair builds it as a flat slab of the
+    /// type's landing thickness at its height (what a section through it cuts), and the board opens again with it.
+    /// </summary>
+    [Fact]
+    public void A_landing_drawn_on_the_board_builds_a_flat_landing_slab_and_opens_again()
+    {
+        var f = F();
+        var view = (string)f.Run("studio.editStairSketch", new JsonObject { ["storeyId"] = f.Storey })!["viewId"]!;
+        Line(f, view, 0, 0, 3.4, 0, "boundary");
+        Line(f, view, 0, 1.1, 3.4, 1.1, "boundary");
+        for (var k = 0; k < 9; k++) { var x = k * 0.3 + (k > 4 ? 0.4 : 0); Line(f, view, x, 0, x, 1.1, "riser"); }
+        f.Run("drafting.draw", new JsonObject
+        {
+            ["viewId"] = view, ["role"] = "landing",
+            ["shape"] = new JsonObject { ["type"] = "polyline", ["closed"] = true, ["pts"] = new JsonArray(new JsonArray(1.2, 0), new JsonArray(1.9, 0), new JsonArray(1.9, 1.1), new JsonArray(1.2, 1.1)) },
+        });
+        var check = f.Session.Query("studio.stairSketchCheck", new JsonObject { ["viewId"] = view })!;
+        Assert.True((bool)check["ok"]!, (string?)check["error"]);
+        Assert.Equal(1, (int)check["landings"]!);
+        var id = (string)f.Run("studio.finishStairSketch", new JsonObject { ["viewId"] = view })!["id"]!;
+        var stair = f.Model.Get(id)!;
+        var (r, place, spec) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        var ld = Assert.Single(r.Landings);
+        Assert.Equal(5 * r.RiserHeight, ld.Z, 9);
+        var slab = StairBuilder.Geometry(stair, f.Model)!.Parts.Single(p => p.Key == "landing:0").Solid;
+        var zs = slab.Vertices.Select(v => v.Z).ToList();
+        Assert.Equal(spec.Construction.LandingThickness, zs.Max() - zs.Min(), 6);
+        // Its top at the landing's height, less the finish and bed laid over the concrete.
+        Assert.InRange(zs.Max(), place.Z0 + ld.Z - 0.06, place.Z0 + ld.Z + 1e-9);
+
+        // Opened again: the landing's lines come back with their role.
+        var again = (string)f.Run("studio.editStairSketch", new JsonObject { ["id"] = id })!["viewId"]!;
+        Assert.Equal(4, Drafts.On(f.Model, again).Count(d => d.Str("role") == "landing"));
+        Assert.Equal("#2563eb", Drafts.RoleColor("landing"));
+        f.Run("studio.cancelStairSketch", new JsonObject { ["viewId"] = again });
     }
 }

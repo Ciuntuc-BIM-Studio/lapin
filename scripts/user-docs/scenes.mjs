@@ -7220,7 +7220,8 @@ export const scenes = [
   },
   {
     // A stair by sketch, as Revit's (users asked, 19.11.2026): Stair by sketch opens a board of its own over the storey; two
-    // boundary lines (the stair's sides) drawn with Draft's tools, no risers (the rules' are spread along it), Finish sketch
+    // boundary lines (the stair's sides) drawn with Draft's tools, a landing marked midway (report #373), no risers (the rules' are
+    // spread round it), Finish sketch
     // makes the stair, seen in plan and in 3D; Edit sketch (right-click) opens the sketch again.
     id: 'stair-by-sketch',
     touches: ['architecture', 'studio', 'drafting'],
@@ -7239,10 +7240,14 @@ export const scenes = [
       const role = await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().role);
       t.expect(role === 'boundary', `new lines take the Boundary role (${role})`);
       for (const [a, b] of [[[0, 0], [5, 0]], [[0, 1.1], [5, 1.1]]]) await t.cmd('drafting.draw', { viewId: view.id, role: 'boundary', shape: { type: 'line', a, b } });
+      // A landing marked midway (in-app report #373): a closed outline of the role Landing, the risers spread round it.
+      const panel = t.page.locator('[data-testid=stair-sketch-panel]');
+      t.expect(await panel.locator('[data-action=stair-sketch-landing]').count() === 1, 'the side form offers the Landing role');
+      await t.cmd('drafting.draw', { viewId: view.id, role: 'landing', shape: { type: 'polyline', closed: true, pts: [[2, 0], [3, 0], [3, 1.1], [2, 1.1]] } });
       await t.fit();
       await t.wait(1200);
-      const panel = t.page.locator('[data-testid=stair-sketch-panel]');
       await t.until(async () => (await panel.locator('[data-testid=stair-sketch-numbers]').count()) === 1, 'the side form shows the numbers of the stair the lines make');
+      await t.until(async () => (await panel.locator('[data-testid=stair-sketch-numbers] dt').count()) === 5, 'the side form counts the landing marked (its fifth row)');
       await t.page.mouse.move(10, 300);
       await t.shot('stair-sketch-board');
       await bar.locator('[data-action=finish-stair-sketch]').click();

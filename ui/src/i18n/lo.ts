@@ -13943,6 +13943,8 @@ export const LO: Record<string, string> = {
   "Looks at (°)": "ເບິ່ງໄປ (°)",
   "Elevation direction": "ທິດຂອງຮູບດ້ານ",
   "Add free elevation": "ເພີ່ມຮູບດ້ານອິດສະຫຼະ",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ພື້ນພັກ: ເສັ້ນຂອບປິດ (ຮູບສີ່ແຈ) ອ້ອມມັນ; ຂັ້ນທີ່ຢູ່ພາຍໃນແມ່ນພື້ນພັກ, ບໍ່ວ່າຈະເລິກເທົ່າໃດ", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ຂອບເຂດ: ສອງຂ້າງ (ເສັ້ນທີ່ບໍ່ມີບົດບາດນັບເປັນຂອບເຂດ). ລູກຕັ້ງ: ຈາກຂ້າງໜຶ່ງໄປອີກຂ້າງໜຶ່ງ. ພື້ນພັກ: ເສັ້ນຂອບປິດໝາຍພື້ນພັກ; ຊ່ອງກວ້າງລະຫວ່າງສອງລູກຕັ້ງກໍ່ເປັນພື້ນພັກເຊັ່ນກັນ.",
 };
 
 /** Phrases with a number or a name in them. */

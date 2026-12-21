@@ -13851,6 +13851,8 @@ export const FR: Record<string, string> = {
   "Looks at (°)": "Regarde vers (°)",
   "Elevation direction": "Direction de l’élévation",
   "Add free elevation": "Ajouter une élévation libre",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un palier : un contour fermé (un rectangle) autour de lui ; la marche à l'intérieur est un palier, quelle que soit sa profondeur", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limite : les deux côtés (une ligne sans rôle compte comme limite). Contremarche : d'un côté à l'autre. Palier : un contour fermé marque un palier ; un grand écart entre deux contremarches en est un aussi.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

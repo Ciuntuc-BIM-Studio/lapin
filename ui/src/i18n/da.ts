@@ -13884,6 +13884,8 @@ export const DA: Record<string, string> = {
   "Looks at (°)": "Ser mod (°)",
   "Elevation direction": "Facadens retning",
   "Add free elevation": "Tilføj fri facade",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "En repos: en lukket kontur (et rektangel) omkring den; trinnet indenfor er en repos, uanset dybde", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Grænse: de to sider (en linje uden rolle tæller som grænse). Stødtrin: fra den ene side til den anden. Repos: en lukket kontur markerer en repos; et stort mellemrum mellem to stødtrin er også en.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -13850,6 +13850,8 @@ export const IT: Record<string, string> = {
   "Looks at (°)": "Guarda verso (°)",
   "Elevation direction": "Direzione del prospetto",
   "Add free elevation": "Aggiungi prospetto libero",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un pianerottolo: un contorno chiuso (un rettangolo) intorno; la pedata all'interno è un pianerottolo, qualunque sia la sua profondità", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Contorno: i due lati (una linea senza ruolo conta come contorno). Alzata: da un lato all'altro. Pianerottolo: un contorno chiuso segna un pianerottolo; anche un ampio spazio tra due alzate lo è.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

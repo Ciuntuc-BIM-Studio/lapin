@@ -8,9 +8,9 @@ namespace Lapin.Studio;
 
 /// <summary>
 /// The stair by sketch's board (users asked for Revit's "stair by sketch", 19.11.2026): a plan view of the stair's storey of its
-/// own, where the stair is drawn with the Draft commands as lines of three roles: <c>boundary</c> (the stair's two sides; a line
-/// with no role counts as one), <c>riser</c> (each riser, from one side to the other; none: spread as the rules ask) and
-/// <c>path</c> (which way it climbs, from its start). Construction lines and shapes of other roles are left out.
+/// own, where the stair is drawn with the Draft commands as lines of four roles: <c>boundary</c> (the stair's two sides; a line
+/// with no role counts as one), <c>riser</c> (each riser, from one side to the other; none: spread as the rules ask),
+/// <c>path</c> (which way it climbs, from its start) and <c>landing</c> (a closed outline marking a landing, report #373). Construction lines and shapes of other roles are left out.
 ///
 /// <para><c>studio.editStairSketch {id}</c> opens a stair's sketch (or its outline, for a stair of its type's shape: its sides and
 /// risers as drawn), the stair hidden there; <c>{storeyId, typeId?}</c> opens an empty one for a new stair. <c>studio.finishStairSketch
@@ -100,7 +100,7 @@ public static class StairSketches
                 if (catalog?.Query("architecture.stairSketch")?.Invoke(ctx.Query, new JsonObject { ["id"] = stair.Id }) is JsonObject sketch)
                 {
                     if (sketch["flip"] is JsonValue fv && fv.TryGetValue(out bool flip) && flip) vattrs[FlipKey] = true;
-                    foreach (var (key, role) in new[] { ("boundary", "boundary"), ("riser", "riser"), ("path", "path") })
+                    foreach (var (key, role) in new[] { ("boundary", "boundary"), ("riser", "riser"), ("path", "path"), ("landing", "landing") })
                         foreach (var p in (sketch[key] as JsonArray ?? []).OfType<JsonArray>())
                         {
                             var n = p.Select(x => Json.Number(x) ?? 0).ToArray();
@@ -177,10 +177,10 @@ public static class StairSketches
     /// <summary>The board's lines by role, as the stair's commands take them.</summary>
     static JsonObject Lines(IEnumerable<Entity> drafts)
     {
-        var o = new JsonObject { ["boundary"] = new JsonArray(), ["riser"] = new JsonArray(), ["path"] = new JsonArray() };
+        var o = new JsonObject { ["boundary"] = new JsonArray(), ["riser"] = new JsonArray(), ["path"] = new JsonArray(), ["landing"] = new JsonArray() };
         foreach (var d in drafts)
         {
-            var key = d.Str("role") switch { null or "boundary" => "boundary", "riser" => "riser", "path" => "path", _ => null };
+            var key = d.Str("role") switch { null or "boundary" => "boundary", "riser" => "riser", "path" => "path", "landing" => "landing", _ => null };
             if (key == null || d.Attrs["hatch"] != null || Drafts.ShapeOf(d) is not { } shape) continue;
             foreach (var p in Pieces(shape)) ((JsonArray)o[key]!).Add((JsonNode)p);
         }

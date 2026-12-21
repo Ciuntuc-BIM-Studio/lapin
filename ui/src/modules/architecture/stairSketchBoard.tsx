@@ -1,8 +1,8 @@
 /**
  * The stair by sketch (users asked for Revit's "stair by sketch", 19.11.2026) on the shared sketch canvas: `studio.editStairSketch`
- * opens a plan of the storey of its own, where the stair is drawn with Draft's tools as lines of three roles: Boundary (its two
- * sides, green), Riser (each riser, from one side to the other; none: spread as the rules ask) and Path (which way it climbs,
- * from its start). The side form picks the role new lines take, turns the way it climbs round and shows, as it is drawn, what the
+ * opens a plan of the storey of its own, where the stair is drawn with Draft's tools as lines of four roles: Boundary (its two
+ * sides, green), Riser (each riser, from one side to the other; none: spread as the rules ask), Path (which way it climbs,
+ * from its start) and Landing (a closed outline marking a landing, blue: in-app report #373). The side form picks the role new lines take, turns the way it climbs round and shows, as it is drawn, what the
  * sketch makes (the risers drawn against those the height asks, the riser and the tread, what is wrong). Finish sketch makes the
  * stair, or draws it again, in one undo step (refused, saying why, the board kept open); Cancel drops it. A product without Studio
  * places stairs by their shapes only.
@@ -24,11 +24,12 @@ type StairSketchOf = string | { storeyId: string; typeId?: string };
 /** What the board's lines make now (`studio.stairSketchCheck`). */
 interface SketchCheck { ok: boolean; error?: string; risers?: number; needed?: number; riserHeight?: number; tread?: number; width?: number; height?: number; drawn?: boolean; landings?: number; rulesOk?: boolean }
 
-/** The roles a stair's sketch draws with, as Revit's: the sides, the risers, the path. */
+/** The roles a stair's sketch draws with, as Revit's: the sides, the risers, the path, the landings (report #373). */
 export const STAIR_SKETCH_ROLES = [
   { role: 'boundary', label: 'Boundary', title: 'The stair\'s two sides: lines and arcs end to end, one line each side' },
   { role: 'riser', label: 'Riser', title: 'A riser, from one side to the other; none drawn: the rules\' risers spread evenly' },
   { role: 'path', label: 'Path', title: 'Which way the stair climbs: from the path\'s start' },
+  { role: 'landing', label: 'Landing', title: 'A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth' },
 ] as const;
 
 /** Whether stairs can be drawn by sketch here: a product with Studio (its board). */
@@ -103,7 +104,7 @@ function StairSketchPanel({ board }: { board: Board }) {
             aria-pressed={role === r.role} onClick={() => useCad.setState({ role: r.role })}>{r.label}</button>
         ))}
       </div>
-      <p className="muted small">Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. A wide gap between two risers is a landing.</p>
+      <p className="muted small">Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.</p>
       <label className="row small">
         <input type="checkbox" data-field="stair-sketch-flip" checked={flip}
           onChange={(e) => void execute('studio.flipStairSketch', { viewId: board.viewId, flip: e.target.checked })} />

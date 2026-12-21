@@ -14011,6 +14011,8 @@ export const PT_PT: Record<string, string> = {
   "Looks at (°)": "Olha para (°)",
   "Elevation direction": "Direção do alçado",
   "Add free elevation": "Adicionar alçado livre",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Um patamar: um contorno fechado (um retângulo) à sua volta; o cobertor no interior é um patamar, seja qual for a sua profundidade", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limite: os dois lados (uma linha sem função conta como limite). Espelho: de um lado ao outro. Patamar: um contorno fechado marca um patamar; um vão largo entre dois espelhos também é um.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

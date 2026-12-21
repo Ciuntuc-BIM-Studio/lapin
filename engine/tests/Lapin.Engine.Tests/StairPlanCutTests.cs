@@ -259,6 +259,46 @@ public class StairPlanCutTests
         Assert.Throws<CommandException>(() => f.Run("architecture.setStairLowerFlight", new JsonObject { ["style"] = "dotted" }));
     }
     /// <summary>
+    /// Forum topic 594 (Sahrul): the plan of the storey above drew the whole stair coming up from below, though the floor's
+    /// opening over it is shorter than the stair (it holds only what comes within the headroom). The floor hides what lies under
+    /// it: the plan above draws only the part seen through the opening; its own storey's plan is as it was.
+    /// </summary>
+    [Fact]
+    public void The_upper_plan_draws_only_the_part_of_the_stair_seen_through_the_floor_opening()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "Level 1", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        static JsonArray J(double x, double y) => new(x, y);
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(J(-3, -3), J(9, -3), J(9, 3), J(-3, 3)) });
+        foreach (var style in new[] { "dashed", "continuous" })
+        {
+            var id = Place(f, StairSpec.Default() with { LowerFlight = style, Symbols = new StairPlanSymbols(Up: true, Numbers: true) });
+            var opening = StairBuilder.OpeningOf(f.Model, id);
+            Assert.NotNull(opening);
+            var hole = Slabs.HoleContour(f.Model, opening!).ToArray();
+            var (x0, x1) = (hole.Min(p => p.X), hole.Max(p => p.X));
+            Assert.True(x0 > 0.5, "the opening is shorter than the stair: it starts well after the foot");
+
+            List<(Vec2 A, Vec2 B, string Layer)> LinesOf(string storeyId)
+            {
+                var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = storeyId, ["scale"] = 50 })!["id"]!;
+                var ctx = new ViewContext(f.Model, Views.Find(f.Model, view)!, "plan", new ViewFrame(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1)), 50, DraftingResources.Book(f.Model), default!, f.Session.Geometry) { Services = f.Session.Catalog };
+                return StairMarks.Marks(ctx).Where(mk => mk.Owner != null && mk.Owner.StartsWith(id)).SelectMany(mk => mk.Lines).Select(l => (l.A, l.B, l.Layer)).ToList();
+            }
+            // Below: the foot drawn, as before.
+            var own = LinesOf(f.Storey);
+            Assert.Contains(own, l => Math.Min(l.A.X, l.B.X) < 0.3);
+            // Above: lines only where the opening is (the slab hides the rest), and the part through the opening drawn.
+            var above = LinesOf(upper);
+            Assert.NotEmpty(above);
+            Assert.All(above, l => Assert.True(Math.Min(l.A.X, l.B.X) >= x0 - 1e-6 && Math.Max(l.A.X, l.B.X) <= x1 + 1e-6,
+                $"{style}: {l.Layer} line {l.A}–{l.B} lies under the floor (opening {x0:0.###}–{x1:0.###})"));
+            Assert.Contains(above, l => Math.Abs(l.A.X - l.B.X) < 1e-6 && l.A.X > x0 + 1e-6);
+            f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(id) });
+        }
+    }
+
+    /// <summary>
     /// Forum topic 501 (post #5): the "UP" at the foot of the arrow and the "DN" an upper plan writes followed no language. They are
     /// now written in the project's drawing language (the drafting standards' <c>drawingLang</c>, English by default), every
     /// drawing language with its words, and a type may write words of its own instead (a local notation).

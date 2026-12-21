@@ -20066,6 +20066,8 @@ export const TH: Record<string, string> = {
   "Looks at (°)": "มองไปที่ (°)",
   "Elevation direction": "ทิศของรูปด้าน",
   "Add free elevation": "เพิ่มรูปด้านอิสระ",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ชานพัก: เส้นขอบปิด (สี่เหลี่ยม) รอบชานพัก ลูกนอนที่อยู่ภายในเป็นชานพักไม่ว่าจะลึกเท่าใด", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ขอบเขต: สองด้าน (เส้นที่ไม่มีบทบาทนับเป็นขอบเขต) ลูกตั้ง: จากด้านหนึ่งไปอีกด้านหนึ่ง ชานพัก: เส้นขอบปิดใช้กำหนดชานพัก ช่องกว้างระหว่างลูกตั้งสองตัวก็เป็นชานพักเช่นกัน.",
 };
 
 /** Phrases with a number or a name in them. */

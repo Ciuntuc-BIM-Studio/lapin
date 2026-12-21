@@ -20066,6 +20066,8 @@ export const SV: Record<string, string> = {
   "Looks at (°)": "Ser mot (°)",
   "Elevation direction": "Fasadens riktning",
   "Add free elevation": "Lägg till fri fasad",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Ett vilplan: en sluten kontur (en rektangel) runt det; steget inuti är ett vilplan, oavsett djup", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Gräns: de två sidorna (en linje utan roll räknas som gräns). Sättsteg: från den ena sidan till den andra. Vilplan: en sluten kontur markerar ett vilplan; ett stort mellanrum mellan två sättsteg är också ett.",
 };
 
 /** Phrases with a number or a name in them. */

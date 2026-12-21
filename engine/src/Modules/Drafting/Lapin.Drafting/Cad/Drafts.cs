@@ -197,15 +197,15 @@ public static class Drafts
     /// <summary>
     /// What a drafted shape is for, so Studio's operations find their parts:
     /// construction lines (draft: shown, never printed), a profile, a hole, a
-    /// path, a second rail, an axis, the profile a sweep ends with; a stair's sketch's sides and risers (its path is a path).
+    /// path, a second rail, an axis, the profile a sweep ends with; a stair's sketch's sides, risers and landings (its path is a path).
     /// </summary>
-    public static readonly string[] Roles = ["draft", "profile", "hole", "path", "rail", "axis", "endProfile", "boundary", "riser"];
+    public static readonly string[] Roles = ["draft", "profile", "hole", "path", "rail", "axis", "endProfile", "boundary", "riser", "landing"];
 
     /// <summary>The colour a shape of a stair's sketch is drawn in when it has none of its own (as Revit's: the sides green, the path blue).</summary>
     /// <summary>Whether a draft is one of a sketch board's own lines: drawn (no role, or a profile's), not a construction line.</summary>
     public static bool IsSketchLine(Entity e) => e.Str("role") is null or "profile" && e.Str("layer") != ConstructionLayer;
 
-    public static string? RoleColor(string? role) => role switch { "boundary" => "#16a34a", "riser" => "#18181b", _ => null };
+    public static string? RoleColor(string? role) => role switch { "boundary" => "#16a34a", "riser" => "#18181b", "landing" => "#2563eb", _ => null };
 
     public static string? CheckRole(JsonNode? role) => (string?)role switch
     {

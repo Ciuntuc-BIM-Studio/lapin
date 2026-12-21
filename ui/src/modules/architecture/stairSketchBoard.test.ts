@@ -25,7 +25,7 @@ describe('the stair by sketch board (Revit\'s stair by sketch, 19.11.2026)', () 
     expect(boardOf('plain', nodes)).toBeNull();
   });
 
-  it('draws with roles the drafting session knows: boundary, riser and path', () => {
+  it('draws with roles the drafting session knows: boundary, riser, path and landing (report #373)', () => {
     for (const r of STAIR_SKETCH_ROLES) expect(ROLES as readonly string[]).toContain(r.role);
   });
 });

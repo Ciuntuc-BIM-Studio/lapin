@@ -180,8 +180,9 @@ public static class StairsModule
 
         // What the inspector changes: the type, the width, the turn, the offsets, what is fixed (null frees it), the opening.
         // A stair by sketch (Revit's "stair by sketch", users asked for it, 19.11.2026): {storeyId, typeId? | library?, boundary,
-        // riser?, path?, flip?, topStoreyId?, baseOffset?, topOffset?} → {id}. The sketch in plan (each line [ax, ay, bx, by, rise?]):
-        // the two sides, the risers across (none: spread as the rules ask), the path saying which way it climbs (StairSketch).
+        // riser?, path?, landing?, flip?, topStoreyId?, baseOffset?, topOffset?} → {id}. The sketch in plan (each line [ax, ay, bx, by, rise?]):
+        // the two sides, the risers across (none: spread as the rules ask), the path saying which way it climbs, closed outlines
+        // marking landings (in-app report #373) (StairSketch).
         r.Command("addSketchStair", "Stair by sketch", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
@@ -205,7 +206,7 @@ public static class StairsModule
             return new JsonObject { ["id"] = stair.Id };
         });
 
-        // {id, boundary, riser?, path?, flip?}: a stair's sketch drawn again (in plan); the stair keeps its id and GlobalId. {id, sketch: null}
+        // {id, boundary, riser?, path?, landing?, flip?}: a stair's sketch drawn again (in plan); the stair keeps its id and GlobalId. {id, sketch: null}
         // takes the sketch away: the stair is its type's shape again, its foot where the sketch's was.
         r.Command("updateStairSketch", "Change stair sketch", (ctx, a) =>
         {
@@ -226,7 +227,7 @@ public static class StairsModule
             return null;
         });
 
-        // {id} → {boundary, riser, path, flip}: a stair's sketch in plan, to draw it again (null: drawn by its type's shape).
+        // {id} → {boundary, riser, path, landing?, flip}: a stair's sketch in plan, to draw it again (null: drawn by its type's shape).
         r.Query("stairSketch", (q, a) =>
         {
             var stair = RequireStair(q.Model, (string?)a["id"]);
@@ -234,7 +235,7 @@ public static class StairsModule
             return StairSketch.ToWorld(local, StairBuilder.PlacementOf(stair, storey)).ToJson();
         });
 
-        // {storeyId, typeId?, id?, boundary, riser?, path?, flip?} → {ok, error?, risers, riserHeight, tread, needed, checks}: what a sketch
+        // {storeyId, typeId?, id?, boundary, riser?, path?, landing?, flip?} → {ok, error?, risers, riserHeight, tread, needed, checks}: what a sketch
         // would make, while it is drawn (the risers drawn, how many the rules ask for the height).
         r.Query("stairSketchCheck", (q, a) =>
         {

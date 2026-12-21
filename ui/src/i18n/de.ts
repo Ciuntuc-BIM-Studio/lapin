@@ -13847,6 +13847,8 @@ export const DE: Record<string, string> = {
   "Looks at (°)": "Blickt nach (°)",
   "Elevation direction": "Richtung der Ansicht",
   "Add free elevation": "Freie Ansicht hinzufügen",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Ein Podest: ein geschlossener Umriss (ein Rechteck) um es herum; der Auftritt darin ist ein Podest, gleich wie tief", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Grenze: die beiden Seiten (eine Linie ohne Rolle zählt als Grenze). Steigung: von einer Seite zur anderen. Podest: ein geschlossener Umriss markiert ein Podest; eine große Lücke zwischen zwei Steigungen ist ebenfalls eines.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -13889,6 +13889,8 @@ export const PL: Record<string, string> = {
   "Looks at (°)": "Patrzy na (°)",
   "Elevation direction": "Kierunek elewacji",
   "Add free elevation": "Dodaj elewację dowolną",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Spocznik: zamknięty obrys (prostokąt) wokół niego; stopień wewnątrz jest spocznikiem bez względu na głębokość", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Granica: dwa boki (linia bez roli liczy się jako granica). Podstopnica: od jednego boku do drugiego. Spocznik: zamknięty obrys oznacza spocznik; szeroka przerwa między dwiema podstopnicami też nim jest.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

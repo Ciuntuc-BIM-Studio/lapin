@@ -1250,6 +1250,14 @@ public static class StairMarks
             double? lowerCut = upper && lowerStyle != "continuous" && cut is { } cz0 && storeyZ is { } sz0 && Spatial.StoreyOf(m, stair.Id) is { } own
                 ? own.Num("elevation") + (cz0 - sz0) : null;
             var plan = lowerCut is { } lc ? StairPlan.Of(r, lc - place.Z0, "dashed", symbols.Break, 3 * c.Mm) : StairPlan.Of(r, hc, symbols.AboveCut, symbols.Break, 3 * c.Mm);
+            // A plan of a storey above (forum topic 594): the floor this stair climbs to hides what lies under it, so only the
+            // part seen through its opening is drawn (the opening holds only what comes within the headroom, shorter than the stair).
+            var covers = upper && cut is { } cc ? Covers(m, place.Z0, place.Z0 + r.Height, cc, hidden, graphics) : [];
+            void Draw(IEnumerable<Vec2> local, bool closed, string layer, double w, string ink, double[]? dash)
+            {
+                foreach (var (pts, shut) in Uncovered([.. local.Select(p => place.World(p))], closed, covers))
+                    mark.Polyline(pts.Select(p => c.Map(p, place.Z0)).ToList(), shut, layer, w, ink, dash);
+            }
             if (!site)
             {
                 var seen = pens.Of(stair, LineRole.Projection, filtered?.Color);
@@ -1261,13 +1269,13 @@ public static class StairMarks
                     {
                         // Over the lower plan's cut: this storey's part, seen; under it: the flight from below.
                         var (lw, lInk, lDash) = line.Above ? seen : below;
-                        mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR" : "STAIR-BELOW", lw, lInk, lDash);
+                        Draw(line.Points, line.Closed, line.Above ? "STAIR" : "STAIR-BELOW", lw, lInk, lDash);
                         continue;
                     }
                     var (w, ink, dash) = line.Above ? over : seen;
-                    mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
+                    Draw(line.Points, line.Closed, line.Above ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
                 }
-                foreach (var br in plan.Breaks) mark.Polyline(br.Select(V).ToList(), false, "STAIR", seen.Width, seen.Color, null);
+                foreach (var br in plan.Breaks) Draw(br, false, "STAIR", seen.Width, seen.Color, null);
             }
             var color = style.Color ?? "#000000";
             var h = Math.Max(1.8, style.Height * 0.8);
@@ -1280,6 +1288,7 @@ public static class StairMarks
                     // Over the cut and not drawn: no number either; drawn, numbered unless the type numbers only the steps under the cut (report #219).
                     if (!site && hc is { } top && n * r.RiserHeight > top + 1e-9
                         && (symbols.AboveCut == "hidden" || (!symbols.NumbersAboveCut && symbols.AboveCut != "whole"))) continue;
+                    if (Covered(place.World(at), covers)) continue;
                     var p = V(at);
                     mark.Polyline(ViewMark.Circle(p, radius, 20), true, "STAIR-NUMBERS", Pens.Default.Hatch, color);
                     mark.Text(new PenText(p, n.ToString(System.Globalization.CultureInfo.InvariantCulture), nh, 0, "middle", "middle", false, style.Font), color);
@@ -1338,7 +1347,8 @@ public static class StairMarks
                             {
                                 var under = Math.Max(Lerp(a, b, pa), Lerp(a, b, pb)) <= lcz + 1e-9;
                                 var (w, ink, dash) = under ? bel : seen;
-                                rail.Line(c.Map(pa, place.Z0), c.Map(pb, place.Z0), under ? "STAIR-BELOW" : "STAIR", w, ink, dash);
+                                foreach (var (qa, qb) in UncoveredSpans(pa, pb, covers))
+                                    rail.Line(c.Map(qa, place.Z0), c.Map(qb, place.Z0), under ? "STAIR-BELOW" : "STAIR", w, ink, dash);
                             }
                             continue;
                         }
@@ -1347,13 +1357,70 @@ public static class StairMarks
                             if (above && symbols.AboveCut == "hidden") continue;
                             var overhead = above && symbols.AboveCut != "whole";
                             var (w, ink, dash) = overhead ? over : seen;
-                            rail.Line(c.Map(pa, place.Z0), c.Map(pb, place.Z0), overhead ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
+                            foreach (var (qa, qb) in UncoveredSpans(pa, pb, covers))
+                                rail.Line(c.Map(qa, place.Z0), c.Map(qb, place.Z0), overhead ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
                         }
                     }
                 if (rail.Lines.Count > 0) yield return rail;
             }
             if (mark.Texts.Count > 0 || mark.Lines.Count > 0) yield return mark;
         }
+    }
+
+    /// <summary>
+    /// The floors that hide a stair from a plan above (forum topic 594): those shown whose top is over the stair's foot and no
+    /// higher than the plan's cut, and that the stair climbs to (their top no lower than a quarter metre under the stair's top: a
+    /// stair through two storeys stays whole on the one between). Each one's outline and its holes, even-odd, in plan.
+    /// </summary>
+    static List<Vec2[][]> Covers(IModelView m, double foot, double top, double cut, IReadOnlySet<string> hidden, VisibilityGraphics graphics)
+    {
+        var o = new List<Vec2[][]>();
+        foreach (var slab in m.OfClass(IfcClass.Slab))
+        {
+            if (hidden.Contains(slab.Id) || graphics.Hides(slab)) continue;
+            var z = Slabs.Top(m, slab);
+            if (z <= foot + 0.05 || z > cut + 1e-6 || z < top - 0.25) continue;
+            var outline = Slabs.Contour(slab);
+            if (outline.Count < 3) continue;
+            o.Add([[.. outline], .. Slabs.Holes(m, slab.Id).Select(h => h.Contour.ToArray())]);
+        }
+        return o;
+    }
+
+    static bool Covered(Vec2 p, List<Vec2[][]> covers) => covers.Any(rings => Polygon2.Inside(rings, p));
+
+    /// <summary>The parts of segment a→b that no floor of <paramref name="covers"/> hides.</summary>
+    static IEnumerable<(Vec2 A, Vec2 B)> UncoveredSpans(Vec2 a, Vec2 b, List<Vec2[][]> covers)
+    {
+        if (covers.Count == 0) { yield return (a, b); yield break; }
+        var spans = new List<(double, double)>();
+        foreach (var rings in covers) Polygon2.InsideIntervals(rings, a, b, 0, 1, spans);
+        var d = b - a;
+        foreach (var (t0, t1) in Polygon2.Outside(spans))
+            if ((t1 - t0) * d.Length > 1e-6) yield return (a + d * t0, a + d * t1);
+    }
+
+    /// <summary>A polyline (in plan) less what the floors of <paramref name="covers"/> hide: itself when nothing does, else its seen pieces, open.</summary>
+    static List<(List<Vec2> Points, bool Closed)> Uncovered(List<Vec2> pts, bool closed, List<Vec2[][]> covers)
+    {
+        if (covers.Count == 0 || pts.Count < 2) return [(pts, closed)];
+        var o = new List<(List<Vec2>, bool)>();
+        List<Vec2>? piece = null;
+        var whole = true;
+        var n = closed ? pts.Count : pts.Count - 1;
+        for (var i = 0; i < n; i++)
+        {
+            Vec2 a = pts[i], b = pts[(i + 1) % pts.Count];
+            var seen = UncoveredSpans(a, b, covers).ToList();
+            if (seen.Count != 1 || (seen[0].A - a).Length > 1e-9 || (seen[0].B - b).Length > 1e-9) whole = false;
+            foreach (var (sa, sb) in seen)
+            {
+                if (piece != null && (piece[^1] - sa).Length < 1e-9) piece.Add(sb);
+                else { piece = [sa, sb]; o.Add((piece, false)); }
+            }
+            if (seen.Count == 0 || (seen[^1].B - b).Length > 1e-9) piece = null;
+        }
+        return whole ? [(pts, closed)] : o;
     }
 
     /// <summary>

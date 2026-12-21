@@ -125,11 +125,7 @@ La **În plan**, **Deasupra planului de secționare** alege **Cu linie întrerup
 
 ### Scara pe etajul de deasupra
 
-Planul etajului în care ajunge o scară o arată și pe ea: partea scării care ajunge la acel etaj, tăiată de plan, cu trepte, podest și linia de pas, iar săgeata se încheie cu **DN** (în jos) la ultima treaptă, în loc de **UP** la picior. **Eticheta** cu mărimile scării se scrie doar în planul etajului de la care pornește. Treptele numerotate și celelalte alegeri de la **În plan** urmează tipul scării, ca pe etajul ei.
-
-### Scara pe etajul de deasupra
-
-Planul etajului în care ajunge o scară o arată și pe ea: partea scării care ajunge la acel etaj, tăiată de plan, cu trepte, podest și linia de pas, iar săgeata se încheie cu **DN** (în jos) la ultima treaptă, în loc de **UP** la picior. **Eticheta** cu mărimile scării se scrie doar în planul etajului de la care pornește. Treptele numerotate și celelalte alegeri de la **În plan** urmează tipul scării, ca pe etajul ei.
+Planul etajului în care ajunge o scară o arată și pe ea: partea scării care ajunge la acel etaj, tăiată de plan, cu trepte, podest și linia de pas, iar săgeata se încheie cu **DN** (în jos) la ultima treaptă, în loc de **UP** la picior. **Eticheta** cu mărimile scării se scrie doar în planul etajului de la care pornește. Treptele numerotate și celelalte alegeri de la **În plan** urmează tipul scării, ca pe etajul ei. Placa etajului ascunde ce e sub ea: planul arată doar partea scării care se vede prin golul din placă, iar restul, de sub placă, nu se desenează. Golul pe care îl cere scara cuprinde doar ce intră în înălțimea liberă, deci e de obicei mai scurt decât scara.
 
 ### Unde scara întâlnește o grindă, o placă sau un perete
 
@@ -139,15 +135,16 @@ O scară sau o rampă cedează în fața structurii în care intră. Acolo unde 
 
 ## Scara din schiță
 
-Când nicio formă gata făcută nu se potrivește, desenează scara ca în Revit. **Arhitectură → Circulații → Scară din schiță** (sau scrie `STS`) deschide o planșă proprie: un plan al nivelului, cu formularul lateral al scării alături. Desenează cu uneltele din Desen linii de trei roluri, alese cu butoanele din capul formularului:
+Când nicio formă gata făcută nu se potrivește, desenează scara ca în Revit. **Arhitectură → Circulații → Scară din schiță** (sau scrie `STS`) deschide o planșă proprie: un plan al nivelului, cu formularul lateral al scării alături. Desenează cu uneltele din Desen linii de patru roluri, alese cu butoanele din capul formularului:
 
 - **Limită** (desenată verde): cele două laturi ale scării, o linie sau arce cap la cap pe fiecare parte. O linie fără rol se socotește limită.
 - **Contratreaptă**: câte o linie pentru fiecare contratreaptă, de la o latură la cealaltă. Dacă nu desenezi nici una, regulile tipului hotărăsc câte sunt, iar ele se distribuie uniform pe linia de la mijlocul distanței dintre laturi.
 - **Traseu**: arată doar în ce sens urcă scara, de la începutul traseului. **Urcă în sens invers** îl întoarce.
+- **Podest** (desenat albastru): un contur închis, de exemplu un dreptunghi, în jurul unui podest, între cele două contratrepte de la capetele lui. Treapta din interior devine podest oricât de adâncă ar fi: o placă orizontală de grosimea podestului din tipul scării, pe care secțiunile o taie ca pe orice podest. Fără contratrepte desenate, la fiecare capăt al podestului vine o contratreaptă, iar celelalte se împart pe rampele dinainte și de după.
 
 ![Planșa scării: două linii de limită verzi, formularul lateral cu valorile pe care le dau](shots/stair-sketch-board.webp)
 
-Pe măsură ce desenezi, formularul lateral arată ce fac liniile: contratrepte (cele desenate și câte cere înălțimea), contratreapta și treapta, lățimea și podestele, sau ce nu e în regulă. Un spațiu mare între două contratrepte devine **podest**; laturile curbe (arce) dau trepte balansate care se răsucesc în jurul curbei. Dacă unele valori ies din regulile tipului de scară, **Verificările** scării spun care.
+Pe măsură ce desenezi, formularul lateral arată ce fac liniile: contratrepte (cele desenate și câte cere înălțimea), contratreapta și treapta, lățimea și podestele, sau ce nu e în regulă. Un contur **Podest** sau un spațiu mare între două contratrepte devine **podest**; laturile curbe (arce) dau trepte balansate care se răsucesc în jurul curbei. Dacă unele valori ies din regulile tipului de scară, **Verificările** scării spun care.
 
 **Termină schița** face scara într-un singur pas de anulare sau spune de ce nu se poate (planșa rămâne deschisă); **Renunță** renunță la schiță. Scara este apoi ca oricare alta: simbolul ei în plan e tăiat la planul de secționare, primește balustrade, golul din placa de deasupra, cantitățile și IFC-ul ei. Alcătuită ca **Placă înclinată sub trepte** (**Construcție** din tipul ei), stă pe o placă înclinată de grosimea plăcii, sub trepte, ca o rampă de forma tipului; podestele ei sunt plăci orizontale.
 

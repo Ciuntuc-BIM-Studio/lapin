@@ -13889,6 +13889,8 @@ export const ES: Record<string, string> = {
   "Looks at (°)": "Mira a (°)",
   "Elevation direction": "Dirección del alzado",
   "Add free elevation": "Añadir alzado libre",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un descansillo: un contorno cerrado (un rectángulo) a su alrededor; la huella de dentro es un descansillo, sea cual sea su fondo", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Límite: los dos lados (una línea sin función cuenta como uno). Contrahuella: de un lado al otro. Descansillo: un contorno cerrado marca un descansillo; un hueco amplio entre dos contrahuellas también lo es.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -20399,6 +20399,8 @@ export const JA: Record<string, string> = {
   "Looks at (°)": "向き (°)",
   "Elevation direction": "立面図の方向",
   "Add free elevation": "自由立面図を追加",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "踊り場：その周りの閉じた輪郭（長方形）。内側の踏面は奥行きにかかわらず踊り場になります", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "境界：2つの側辺（役割のない線も境界とみなす）。蹴上げ：一方の側辺から他方へ。踊り場：閉じた輪郭で踊り場を示します。2つの蹴上げの間の広い間隔も踊り場です。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

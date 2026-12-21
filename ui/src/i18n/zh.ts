@@ -13882,6 +13882,8 @@ export const ZH: Record<string, string> = {
   "Looks at (°)": "朝向 (°)",
   "Elevation direction": "立面方向",
   "Add free elevation": "添加自由立面",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "平台：围绕它的闭合轮廓（矩形）；其中的踏步无论多深都是平台", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "边界：两条侧边（无角色的线也算边界）。踢面：从一侧到另一侧。平台：闭合轮廓标记平台；两条踢面之间的大间距也是平台。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

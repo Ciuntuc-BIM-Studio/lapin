@@ -20044,6 +20044,8 @@ export const UK: Record<string, string> = {
   "Looks at (°)": "Дивиться на (°)",
   "Elevation direction": "Напрямок фасаду",
   "Add free elevation": "Додати вільний фасад",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Майданчик: замкнений контур (прямокутник) навколо нього; проступ усередині — майданчик, хоч би якої глибини він був", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Межа: дві сторони (лінія без ролі вважається межею). Підсходинка: від однієї сторони до іншої. Майданчик: замкнений контур позначає майданчик; широкий проміжок між двома підсходинками — теж майданчик.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

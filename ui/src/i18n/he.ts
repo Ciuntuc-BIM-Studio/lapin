@@ -20166,6 +20166,8 @@ export const HE: Record<string, string> = {
   "Looks at (°)": "מביטה אל (°)",
   "Elevation direction": "כיוון החזית",
   "Add free elevation": "הוספת חזית חופשית",
+  // The stair by sketch's landings (in-app report #373).
+  "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "משטח ביניים: קו מתאר סגור (מלבן) סביבו; השלח שבתוכו הוא משטח ביניים, יהיה עומקו אשר יהיה", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "גבול: שני הצדדים (קו ללא תפקיד נחשב גבול). רום: מצד אחד לשני. משטח ביניים: קו מתאר סגור מסמן משטח ביניים; גם מרווח רחב בין שני רומים הוא משטח ביניים.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
