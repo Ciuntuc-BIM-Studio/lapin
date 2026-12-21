@@ -2,7 +2,6 @@
 composite-walls/plan 1:20
   HATCH #000000 0.13 - - s=333 len=61.76 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  OVERHEAD #888888 0.175 - 2,1 s=4 len=4 loops=0
   SEEN #000000 0.25 - - s=18 len=9.6 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
   CUT #000000 0.5 - - s=40 len=20.84 loops=0
@@ -10,7 +9,6 @@ composite-walls/plan 1:20
 composite-walls/plan 1:50
   HATCH #000000 0.13 - - s=92 len=26.22 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  OVERHEAD #888888 0.175 - 2,1 s=4 len=4 loops=0
   SEEN #000000 0.25 - - s=18 len=9.6 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
   CUT #000000 0.5 - - s=40 len=20.84 loops=0
@@ -18,7 +16,6 @@ composite-walls/plan 1:50
 composite-walls/plan 1:100
   HATCH #000000 0.13 - - s=44 len=8.95 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  OVERHEAD #888888 0.175 - 2,1 s=4 len=4 loops=0
   SEEN #000000 0.25 - - s=18 len=9.6 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
   CUT #000000 0.5 - - s=40 len=20.84 loops=0

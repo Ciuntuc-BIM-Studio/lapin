@@ -137,6 +137,9 @@ public class GeometryPinTests(ITestOutputHelper output)
     // the soffit and the buried end face turn to the eye (0.01 m seen, 0.03 m hidden); the roof's projection lines lying in the
     // cut plane on the timber cut's own outline, which is still drawn (two rafters' ends at the beam's top, 2 × 0.08 m, and the
     // covering's 0.0547 m edge at either side, which was drawn twice: 0.2694 m). No cut line changed.
+    // view0 (the plan) retaken 21.12.2026 (forum topic 549): the walls' lintels, 11.5 m of overhead lines, are no longer drawn, as the
+    // Lintels in plan style setting is off by default (decisions 4146, 4148); and the door's gap masks the slab's edge across it
+    // (decision 4147), 0.898 m of its 0.9 m, as the mask lies a millimetre in from each jamb.
     static readonly Dictionary<string, double> Before = new()
     {
         ["00.IfcWall.parts"] = 4,
@@ -473,10 +476,9 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view0.lines.IfcRoof.overhead.length"] = 59.43520648776474,
         ["view0.lines.IfcRoof.projection.length"] = 1.863497124738149,
         ["view0.lines.IfcSlab.hidden.length"] = 26.15941170762293, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
-        ["view0.lines.IfcSlab.projection.length"] = 0.8999999999999999,
+        ["view0.lines.IfcSlab.projection.length"] = 0.0020000000000000018,
         ["view0.lines.IfcWall.cut.length"] = 57.94033926149114,
         ["view0.lines.IfcWall.hidden.length"] = 0.490659716552836, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
-        ["view0.lines.IfcWall.overhead.length"] = 11.500000000000004,
         ["view0.lines.IfcWall.projection.length"] = 2.939999999128489, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.lines.IfcWindow.cut.length"] = 4.039999999999991,
         ["view0.lines.IfcWindow.projection.length"] = 14.791999999999996,
@@ -486,7 +488,7 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view0.lines.LapinUnderStair.cut.length"] = 7.944991228327205,
         ["view0.lines.LapinUnderStair.hidden.length"] = 17.864946716167026,
         ["view0.lines.LapinUnderStair.projection.length"] = 22.217946968814587,
-        ["view0.lines.length"] = 640.6361620235473, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
+        ["view0.lines.length"] = 628.2381620235466, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.outlines.length"] = 32.92529116435463,
         ["view1.cuts"] = 35,
         ["view1.cuts.area"] = 4.681364162278573,
