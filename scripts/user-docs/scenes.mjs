@@ -1290,6 +1290,7 @@ export const scenes = [
       const wall = (await t.nodes()).find((n) => n.id === ids[0]);
       t.expect(wall?.props.endShapes?.start?.shape === 'chamfer' && wall?.props.endShapes?.end?.shape === 'wrap', `the start is chamfered, the end still wrapped (${JSON.stringify(wall?.props.endShapes)})`);
       t.expect(await t.page.locator('[data-field=wall-end-start-size]').count() === 1, 'a chamfer takes its size');
+      await t.page.locator('aside.props section[data-group="model.advanced.Ends"]').first().scrollIntoViewIfNeeded();
       await t.shot('wall-end-shapes-properties', { of: 'aside.props section[data-group="model.advanced.Ends"]', pad: 6 });
     },
   },
@@ -10043,7 +10044,7 @@ export const scenes = [
       await t.ui({ selection: null, selected: [] });
       await t.tool('structure.beam');
       await t.wait(600);
-      t.expect(await t.page.locator('[data-field=beam-slope]').count() === 1, 'the Beam tool offers a Slope');
+      t.expect(await t.page.locator('[data-testid=command-line] [data-field=beam-slope]').count() === 1, 'the Beam tool offers a Slope');
       await t.shot('structure-sloped-beam-tool', { of: '[data-testid=command-line]', pad: 0 });
       await t.page.keyboard.press('Escape');
     },
