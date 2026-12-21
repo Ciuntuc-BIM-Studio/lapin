@@ -31,7 +31,7 @@ export const DA: Record<string, string> = {
   "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "Plananalyse (2D): hver knude holder uy, rx og rz, så stængerne kun arbejder i det lodrette x–z-plan; laster uden for planet bæres ikke. En væg i x–z-planet mister sin bøjning uden for planet, og en vandret plade bevarer kun en del af sin bøjning, med rx holdt.",
   "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "Planet (2D) tager kun stænger i det lodrette x–z-plan, så deres to ender skal have samme y",
   "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "Forskydningsdeformation forsømt: hver stang er Euler–Bernoulli, uden forskydningsarealer (standarden beholder Timoshenkos forskydning)",
-  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Forskydningsdeformation neglicjeret (Euler–Bernoulli): stavenes forskydningsarealer er nul, som analysemulighederne siger.",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "Forskydningsdeformation forsømt (Euler–Bernoulli): stavenes forskydningsarealer er nul, som analyseindstillingerne siger.",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "Bogstavets størrelse",
   "Letter offset": "Bogstavets forskydning",
