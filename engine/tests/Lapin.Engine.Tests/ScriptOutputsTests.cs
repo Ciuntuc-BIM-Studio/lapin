@@ -500,6 +500,41 @@ public sealed class ScriptOutputsTests : IDisposable
     }
 
     [Fact]
+    public void A_kept_material_made_again_is_a_blank_in_the_keys_of_what_names_it_in_the_same_batch()
+    {
+        // Two wall types made in one batch with their material: the first run made the material new, so their layer sets' keys read it
+        // as a blank. Made again with its old id, it must read as a blank too, or a run that makes the types in the other order gives
+        // each layer set the other's id.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        JsonObject WallType(string name, double thickness) => new()
+        {
+            ["command"] = "architecture.createWallType",
+            ["args"] = new JsonObject { ["name"] = name, ["layers"] = new JsonArray(new JsonObject { ["material"] = "Custom frame", ["thickness"] = thickness, ["core"] = true }) },
+        };
+        void Cell(bool aFirst) => RunCell(f, Outputs("joinery"), () =>
+        {
+            JsonObject[] steps = [Create("Custom frame", "#aa0000"), WallType("Type A", 0.1), WallType("Type B", 0.2)];
+            if (!aFirst) (steps[1], steps[2]) = (steps[2], steps[1]);
+            f.Run("edit.batch", new JsonObject { ["steps"] = new JsonArray(steps.Select(x => (JsonNode)x).ToArray()) });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        string LayerSet(string name) => Lapin.Architecture.WallTypes.LayerSetOf(f.Model, f.Model.OfClass(IfcClass.WallType).First(t => t.Name == name).Id)!.Id;
+        Cell(aFirst: true);
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var (a, b) = (LayerSet("Type A"), LayerSet("Type B"));
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        Cell(aFirst: false);
+
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal((a, b), (LayerSet("Type A"), LayerSet("Type B")));
+    }
+
+    [Fact]
     public void Two_cells_that_both_changed_an_element_to_the_same_value_put_it_back_together()
     {
         // Each cell's record says it changed the element, and nobody has changed it since the last of them: a Run all of both puts it back once.
