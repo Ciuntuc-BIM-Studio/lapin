@@ -257,6 +257,10 @@ sealed class TransactionBuilder(ModelStore store, Func<string> newId) : IEdit
         // whether one takes an old id must not change the keys (the first run has none to give).
         var made = _entityOrder.Where(id => _entities[id] is { Before: null, After: not null }).ToList();
         var ids = made.ToDictionary(x => x, _ => "~", StringComparer.Ordinal);
+        // An entity made again keeps its id, but is read as a blank like a new one: what the edit made that names it had it blank the
+        // run before, when it was new.
+        var keyIds = new Dictionary<string, string>(ids, StringComparer.Ordinal);
+        foreach (var id in _entityOrder) if (pool.IsMadeAgain(id)) keyIds[id] = "~";
         var relatedBy = new Dictionary<string, List<Relation>>(StringComparer.Ordinal);
         var given = new HashSet<string>(StringComparer.Ordinal);
         foreach (var rid in _relationOrder)
@@ -269,11 +273,11 @@ sealed class TransactionBuilder(ModelStore store, Func<string> newId) : IEdit
             if (!ids.ContainsKey(id))
             {
                 if (pool.IsMadeAgain(id) && _entities[id].After is { } again)
-                    pool.Made(id, IdReuse.Key(again, relatedBy.GetValueOrDefault(id) ?? [], ids));
+                    pool.Made(id, IdReuse.Key(again, relatedBy.GetValueOrDefault(id) ?? [], keyIds));
                 continue;
             }
             var e = _entities[id].After!;
-            var key = IdReuse.Key(e, relatedBy.GetValueOrDefault(id) ?? [], ids);
+            var key = IdReuse.Key(e, relatedBy.GetValueOrDefault(id) ?? [], keyIds);
             var old = pool.Take(e.Class, x => store.Get(x) == null && store.GetRelation(x) == null && !given.Contains(x), key);
             if (old != null) { (map ??= new(StringComparer.Ordinal))[id] = old.Value.Id; given.Add(old.Value.Id); }
             pool.Made(old?.Id ?? id, key);
