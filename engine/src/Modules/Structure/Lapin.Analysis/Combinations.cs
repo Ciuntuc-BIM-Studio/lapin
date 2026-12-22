@@ -87,13 +87,11 @@ public static class Combinations
         return o;
     }
 
-    /// <summary>The zones of a zoned case that hold a load, in the group's order; empty when it is not zoned.</summary>
-    static IReadOnlyList<string> ZonesOf(LoadsReport report, LoadCase c) => report.Zones(c);
 
     /// <summary>A case's factors at one value: a zoned case's whole-case load and each loaded zone's sub-case, else the case itself.</summary>
     static IEnumerable<Factor> At(LoadsReport report, LoadCase c, double value)
     {
-        var zones = ZonesOf(report, c);
+        var zones = report.Zones(c);
         if (zones.Count == 0) return [new Factor(c, value)];
         var factors = new List<Factor>();
         if (report.WholeCase(c)) factors.Add(new Factor(Sub(c, null), value));
@@ -109,7 +107,7 @@ public static class Combinations
     {
         foreach (var c in g)
         {
-            var zones = ZonesOf(report, c);
+            var zones = report.Zones(c);
             if (zones.Count == 0) { yield return new Factor(c, whole(c)); continue; }
             if (report.WholeCase(c)) yield return new Factor(Sub(c, null), whole(c));
             foreach (var z in zones) yield return new Factor(Sub(c, z), zone(c, z));
@@ -131,13 +129,13 @@ public static class Combinations
     /// </summary>
     static List<SpanPattern> SpanPatterns(LoadsReport report, IEnumerable<LoadCase> g)
     {
-        var zoned = g.Where(c => ZonesOf(report, c).Count > 0).ToList();
+        var zoned = g.Where(c => report.Zones(c).Count > 0).ToList();
         if (zoned.Count == 0) return [new SpanPattern("", new HashSet<string>())];
         var single = zoned.Count == 1;
         IEnumerable<List<string>> acc = [[]];
         foreach (var c in zoned)
         {
-            var zones = ZonesOf(report, c);
+            var zones = report.Zones(c);
             var options = Arrangements(zones, c.ZonePatterns).Select(on => zones.Where(z => !on.Contains(z)).ToList())
                 .Append(zones.ToList())
                 .DistinctBy(x => string.Join("+", x))
@@ -233,12 +231,12 @@ public static class Combinations
         // A combination of the permanent cases (each its factor gp) and the variable cases in their order: the lead's factors at its
         // place, the others chosen each its factors. Its key says the alternatives it took (those with a factor) only, so a project
         // without alternatives keeps its keys.
-        // A spanned (ultimate) combination is made once per span pattern of the zoned permanent cases (part 2): its zones at γG,inf
+        // An ultimate (uls) combination is made once per span pattern of the zoned permanent cases (part 2): its zones at γG,inf
         // where the pattern says so, the rest at gp; the serviceability ones are not spanned (every zone at gp, which is 1 there).
-        void Add(string key, string kind, LoadCase? lead, IEnumerable<Factor> leadFactors, HashSet<LoadCase> others, Func<LoadCase, double> gp, Func<LoadCase, double> fo, bool spanned = false)
+        void Add(string key, string kind, LoadCase? lead, IEnumerable<Factor> leadFactors, HashSet<LoadCase> others, Func<LoadCase, double> gp, Func<LoadCase, double> fo)
         {
             var suffix = string.Concat(q.Where(c => c != lead && others.Contains(c) && multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
-            var patterns = spanned ? spans.Cast<SpanPattern?>().ToList() : new List<SpanPattern?> { null };
+            var patterns = kind == "uls" ? spans.Cast<SpanPattern?>().ToList() : new List<SpanPattern?> { null };
             foreach (var span in patterns)
             {
                 var factors = PermanentOf(report, g, gp, (c, z) => span != null && span.Favourable.Contains(SubCases.Of(c.Id, z)) ? settings.GammaFavourable(c) : gp(c))
@@ -254,13 +252,13 @@ public static class Combinations
         // zones (uls/<id>:L+C). A case without zones is one combination as before.
         void Lead(string prefix, string kind, LoadCase lead, HashSet<LoadCase> others, Func<LoadCase, double> gp, double fl, Func<LoadCase, double> fo)
         {
-            var zones = ZonesOf(report, lead);
-            if (zones.Count == 0) { Add(prefix + lead.Id, kind, lead, [new Factor(lead, fl)], others, gp, fo, true); return; }
+            var zones = report.Zones(lead);
+            if (zones.Count == 0) { Add(prefix + lead.Id, kind, lead, [new Factor(lead, fl)], others, gp, fo); return; }
             var whole = report.WholeCase(lead) ? new[] { new Factor(Sub(lead, null), fl) } : Array.Empty<Factor>();
             foreach (var on in Arrangements(zones, lead.ZonePatterns))
             {
                 var leadFactors = whole.Concat(zones.Select(z => new Factor(Sub(lead, z), on.Contains(z) ? fl : 0.0)));
-                Add(prefix + lead.Id + (on.Count == zones.Count ? "" : SubCases.Separator + string.Join("+", on)), kind, lead, leadFactors, others, gp, fo, true);
+                Add(prefix + lead.Id + (on.Count == zones.Count ? "" : SubCases.Separator + string.Join("+", on)), kind, lead, leadFactors, others, gp, fo);
             }
         }
         // The set's own list (docs/plan-national-packs.md P4): each listed combination with every choice among the alternatives,
@@ -284,7 +282,7 @@ public static class Combinations
             // 6.10a: the permanent actions with γG,sup, every variable one at its combination value; 6.10b: ξ γG,sup, each lead in turn.
             if (q.Count > 0)
                 foreach (var others in Choices(null))
-                    Add("uls/6.10a", "uls", null, [], others, c => gd * settings.GammaUnfavourable(c), c => gd * gQ * c.Psi.Psi0, true);
+                    Add("uls/6.10a", "uls", null, [], others, c => gd * settings.GammaUnfavourable(c), c => gd * gQ * c.Psi.Psi0);
             foreach (var lead in q)
                 foreach (var others in Choices(lead))
                     Lead("uls/", "uls", lead, others, c => gd * settings.Xi * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
@@ -323,7 +321,7 @@ public static class Combinations
         // (accompanying, serviceability, the rules' listed combinations, 6.10a) all its zones are loaded.
         foreach (var c in q)
         {
-            var zones = ZonesOf(report, c);
+            var zones = report.Zones(c);
             if (zones.Count == 0) continue;
             var lead = $"uls/{c.Id}";
             var count = o.Count(x => x.Key.StartsWith(lead, StringComparison.Ordinal) && (x.Key.Length == lead.Length || x.Key[lead.Length] is SubCases.Separator or '+' or '/'));
@@ -335,9 +333,9 @@ public static class Combinations
                 : $"„{c.Code}” is pattern-loaded over its zones {string.Join(", ", zones)} where it leads an ultimate combination ({how}): {count} combination{(count == 1 ? "" : "s")}. Elsewhere all its zones are loaded (accompanying, 6.10a, serviceability).");
         }
         // A zoned permanent case: its zones take γG,sup or γG,inf per span in the ultimate combinations (part 2); the others load all.
-        foreach (var c in g.Where(c => ZonesOf(report, c).Count > 0))
+        foreach (var c in g.Where(c => report.Zones(c).Count > 0))
         {
-            var zones = ZonesOf(report, c);
+            var zones = report.Zones(c);
             notes.Add(listed.Count > 0
                 ? ZonesAllOn(c, zones, "the rules' listed combinations")
                 : $"„{c.Code}” takes γG,sup or γG,inf zone by zone ({string.Join(", ", zones)}) in the ultimate combinations, in {spans.Count} pattern{(spans.Count == 1 ? "" : "s")} of its zones: the envelope keeps the worst. Its whole-case loads take γG,sup; the serviceability combinations load every zone.");
@@ -458,8 +456,8 @@ public static class Combinations
         if (d.Count > 0 || l.Count > 0) Add("slsq/asce7", "sls-quasi", (d, 1.0), (l, 0.5));
         o.RemoveAll(c => c.Factors.Count == 0);
         notes.Add("Indicative: ASCE/SEI 7-22 §2.3.1's basic combinations (LRFD): D the permanent cases, Lr the roofs' (category H), S the snow, W the wind, L the other variable ones; L at 1.0 in (3) and (4), its exception's 0.5 the engineer's to write; rain and the seismic combinations (6, 7) not made.");
-        foreach (var c in report.Cases.Where(c => ZonesOf(report, c).Count > 0 && !report.Empty(c)))
-            notes.Add(ZonesAllOn(c, ZonesOf(report, c), "ASCE 7's combinations"));
+        foreach (var c in report.Cases.Where(c => report.Zones(c).Count > 0 && !report.Empty(c)))
+            notes.Add(ZonesAllOn(c, report.Zones(c), "ASCE 7's combinations"));
         // A case with a moving load: each combination once per position.
         o = o.SelectMany(c => Positions(report, c.Key, c.Factors.ToList()).Select(x => x.Key == c.Key ? c : Make(x.Key, c.Kind, x.Factors))).ToList();
         if (report.Cases.Any(c => report.MovingPositions(c).Count > 0))
