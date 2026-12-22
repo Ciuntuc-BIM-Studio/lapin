@@ -118,6 +118,10 @@ const terrainFromRw5: ToolDef = {
   id: 'civil.rw5', label: 'Terrain from GNSS job (RW5)', icon: Crosshair,
   run: () => void pickText('.rw5').then(async (file) => {
     if (!file) return;
+    // The project the import was started in (its IfcProject's GlobalId): if another is opened while the questions are open,
+    // the job is not put into it (review of #325).
+    const projectId = () => { for (const n of useSession.getState().nodes.values()) if (n.type === 'IfcProject') return n.id; return null; };
+    const startedIn = projectId();
     const job = await query<{ points: number; codes: { code: string; points: number }[]; crs?: string; ellipsoidal?: boolean; localized?: boolean }>('civil.rw5Codes', { text: file.text });
     if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
     let codes: string[] | undefined;
@@ -136,6 +140,7 @@ const terrainFromRw5: ToolDef = {
     const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
     // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
     if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+    if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
     const storeyId = useUi.getState().storeyId;
     const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
       { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
