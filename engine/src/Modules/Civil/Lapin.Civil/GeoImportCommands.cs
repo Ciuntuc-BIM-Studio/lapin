@@ -113,6 +113,11 @@ public static class GeoImportCommands
             var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
             // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
             var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
+            // Such numbers in a project with no place on the map give it one: its survey point, on the first point. Said too.
+            var anchors = crs == null && GeoRef.LooksLikeMap(where) && !GeoRef.Georeferenced(ctx.Model);
+            // A surface that keeps its file's triangles does not cover points added to it: the survey is a terrain of its own there.
+            if ((string?)a["terrainId"] is { } onto && ctx.Model.Get(onto) is { } t1 && Terrains.IsTerrain(t1) && Terrains.FacesOf(t1).Count > 0)
+                throw new CommandException(KeepsTriangles);
             var place = crs != null ? GeoImport.Placer(ctx, crs, where) : GeoImport.PlacerAsIs(ctx, where);
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
@@ -125,6 +130,7 @@ public static class GeoImportCommands
             if (grid == null) result["unknownSystem"] = true;
             if (grid == null && job.SystemName != null) result["fileSystem"] = job.SystemName;
             if (asProject) result["asProject"] = true;
+            if (anchors) result["surveyPointSet"] = true;
             if (job.Unreduced > 0) result["unreduced"] = job.Unreduced;
             if (job.Geoid == false) result["ellipsoidal"] = true;
             if (job.Localized) result["localized"] = true;
@@ -432,6 +438,8 @@ public static class GeoImportCommands
         throw new CommandException("Give elevations as heights (number[]) or heightsF32 (base64 float32).");
     }
 
+    const string KeepsTriangles = "This terrain keeps the triangles of the file it came from: its points cannot be replaced. Import the survey as a new terrain.";
+
     static JsonObject Terrain(ICommandContext ctx, JsonObject a, List<Vec3> pts, string name)
     {
         if (!Tin.Spans(pts)) throw new CommandException("The points lie in a line: no terrain.");
@@ -449,7 +457,7 @@ public static class GeoImportCommands
                 // A surface that keeps its file's triangles names its points by index: taking some out would leave the triangles on
                 // other points, or holes. The survey goes in as a terrain of its own there (#293, step 4).
                 if (kept.Count < existing.Count && Terrains.FacesOf(t0).Count > 0)
-                    throw new CommandException("This terrain keeps the triangles of the file it came from: its points cannot be replaced. Import the survey as a new terrain.");
+                    throw new CommandException(KeepsTriangles);
                 existing = kept;
             }
             var all = existing.Concat(pts).ToList();

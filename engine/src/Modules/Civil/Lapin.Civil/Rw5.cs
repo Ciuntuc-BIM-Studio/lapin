@@ -70,7 +70,7 @@ public static class Rw5
     {
         string? name = null, crs = null, unit = "m";
         var toMetres = 1.0;
-        bool localized = false, wgs84 = false;
+        bool localized = false, wgs84 = false, saysLocal = false;
         var systems = new List<string>();
         var shots = new HashSet<string>(StringComparer.Ordinal);
         var gps = new Dictionary<string, (double Lon, double Lat)>(StringComparer.Ordinal);
@@ -96,13 +96,16 @@ public static class Rw5
             }
             // The system's lines: LandStar writes them bare ("User Defined: UTM WGS 84 UTM zone 32N"), others as comments, and again
             // at each session: a session in another system makes the file's system unsure, so none is taken for it.
-            if (!Record.IsMatch(line) && !line.StartsWith("GPS,", StringComparison.Ordinal))
+            if ((points.Count == 0 || line.StartsWith("--", StringComparison.Ordinal) || Labelled.IsMatch(line)) && !Record.IsMatch(line) && !line.StartsWith("GPS,", StringComparison.Ordinal))
             {
                 var label = Labelled.Match(line);
                 var says = label.Success ? label.Groups[1].Value.Trim() : line.TrimStart('-').Trim();
                 var zoned = Zone.Match(line);
-                if ((label.Success && says.Length > 0 && !None(line) && !says.StartsWith("Local", StringComparison.OrdinalIgnoreCase))
-                    || (points.Count == 0 && (zoned.Success || (line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line)))))
+                // One that says its coordinates are local is no system, and makes one named by another session unsure.
+                var local = label.Success && says.StartsWith("Local", StringComparison.OrdinalIgnoreCase);
+                saysLocal |= local;
+                if (!local && ((label.Success && says.Length > 0 && !None(line))
+                    || zoned.Success || (points.Count == 0 && line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line))))
                     if (!systems.Contains(says, StringComparer.OrdinalIgnoreCase)) systems.Add(says);
                 if (points.Count == 0)
                 {
@@ -149,7 +152,9 @@ public static class Rw5
         // Every line that names a system must agree: another datum's zone ("RDN2008 / UTM zone 32N") is not WGS 84's.
         string? system = null;
         static string? ZoneOf(string t) => Zone.Match(t) is { Success: true } m ? $"{int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)}{char.ToUpperInvariant(m.Groups[2].Value[0])}" : null;
-        var oneSystem = !systems.Any(t => OtherDatum.IsMatch(t)) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
+        // What is left of a line without its zone, "UTM" and "WGS 84" is another name ("GDA2020"): not WGS 84's, whatever it is.
+        static bool OnlyWgs84(string t) => !Regex.Replace(Zone.Replace(t, " "), @"WGS[\s_-]*(?:19)?84|UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
+        var oneSystem = !saysLocal && systems.All(OnlyWgs84) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
         if (crs is { } zn && wgs84 && oneSystem && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
         var all = order.Select(k => gps.TryGetValue(k, out var g) ? points[k] with { Gps = g } : points[k]).ToList();
