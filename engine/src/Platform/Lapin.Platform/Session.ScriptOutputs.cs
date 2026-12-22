@@ -8,8 +8,8 @@ namespace Lapin.Platform;
 /// decision 3502). <c>doc.begin {label, outputs: {source, cells | cell, mode?, keep?}}</c> opens the step as any begin,
 /// then, inside it: (1) deletes what each replacing cell's last run created and is still in the model; (2) puts back the
 /// values it changed on other elements where nobody changed them since (the others are kept and listed); and gets the
-/// old ids ready (<see cref="History.Reuse"/>) so that (3) what the run creates (4) takes them, the n-th new entity of a
-/// class the n-th old one's id. <c>doc.cell {cell}</c> marks where the next cell of a Run all begins. <c>doc.commit</c>
+/// old ids ready (<see cref="History.Reuse"/>) so that (3) what the run creates (4) takes them, each the id of the old
+/// entity made at the same step (the same key, else the n-th of its class made, decision 4330). <c>doc.cell {cell}</c> marks where the next cell of a Run all begins. <c>doc.commit</c>
 /// records, from the step's own changes, what each cell made (<see cref="ScriptOutputs"/>), then keeps the step: one
 /// undo step, so Undo brings back the previous result with its record. A rollback leaves everything as it was.
 /// </summary>
@@ -35,6 +35,8 @@ public sealed partial class Session
         /// <c>IfcMember</c> by <c>studio.setClass</c>) takes back its own id, not the n-th id of the class it ended as.
         /// </summary>
         public Dictionary<string, string> MadeAs { get; } = new(StringComparer.Ordinal);
+        /// <summary>The old ids to give and what the run made, in order, with their keys (<see cref="IdReuse"/>).</summary>
+        public IdReuse Pool { get; set; } = new();
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -73,7 +75,7 @@ public sealed partial class Session
                     // Changed by hand since, and the user said Keep mine: it stays, theirs now, and its id is not given again.
                     if (now != null && spec.Keep && ScriptOutputs.Hash(now) != made.Hash) { run.KeptEdited.Add(made.Id); continue; }
                     if (now != null) deleting.Add(made.Id);
-                    pool.Add(made.Class, made.Id);
+                    pool.Add(made.Class, made.Id, key: made.Key);
                 }
                 foreach (var c in r.Changes)
                 {
@@ -104,7 +106,9 @@ public sealed partial class Session
                     diff = DiffAfter(t);
                 }
             }
-            _history.Reuse = pool.Count > 0 ? pool : null;
+            // Kept even when empty: it notes what the run makes, in order, with each one's key, for the record.
+            run.Pool = pool;
+            _history.Reuse = pool;
             _cellRun = run;
             return new JsonObject
             {
@@ -175,7 +179,7 @@ public sealed partial class Session
         foreach (var cell in spec.Cells.Where(c => !c.Append))
             if (ScriptOutputs.Find(_store, spec.Source, cell.Id) is { } record)
                 foreach (var made in ScriptOutputs.Read(record).Created)
-                    if (!run.KeptEdited.Contains(made.Id)) pool.Add(made.Class, made.Id, orders.TryGetValue(made.Id, out var o) ? o : null);
+                    if (!run.KeptEdited.Contains(made.Id)) pool.Add(made.Class, made.Id, orders.TryGetValue(made.Id, out var o) ? o : null, made.Key);
         return pool;
     }
 
@@ -241,7 +245,7 @@ public sealed partial class Session
             if (ScriptOutputs.Owned(_catalog, _store, after)) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {
-                created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after)));
+                created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after), run.Pool.MadeAt(c.Id)?.Key));
                 continue;
             }
             if (run.Restored.TryGetValue(c.Id, out var restored))
@@ -255,6 +259,14 @@ public sealed partial class Session
                 changed[CellOf(c.Id)].Add(new(c.Id, ScriptOutputs.Hash(after), ScriptOutputs.BeforeOf(c.Before)));
         }
 
+        // In the order they were made (decision 4330): the step lists an id taken again where step (1) deleted it, so the
+        // model's order, which is not the order openings, doors and windows were made in (FINDINGS.md §13).
+        foreach (var list in created.Values)
+        {
+            var sorted = list.Select((m, i) => (m, i)).OrderBy(x => run.Pool.MadeAt(x.m.Id)?.At ?? int.MaxValue).ThenBy(x => x.i).Select(x => x.m).ToList();
+            list.Clear();
+            list.AddRange(sorted);
+        }
         var now = DateTimeOffset.UtcNow.ToString("O");
         var records = new List<(Entity? Old, ScriptOutputs.Record? New)>();
         foreach (var cell in spec.Cells)

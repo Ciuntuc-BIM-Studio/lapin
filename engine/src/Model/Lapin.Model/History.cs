@@ -244,20 +244,32 @@ sealed class TransactionBuilder(ModelStore store, Func<string> newId) : IEdit
 
     /// <summary>
     /// The entities this edit created given ids <paramref name="pool"/> holds for their class, in the order they were made
-    /// (a notebook cell run again, docs/plan-python-notebook-2.md §1.3: the n-th new wall gets the n-th wall's id of the run
-    /// before), and every reference to them in what the edit wrote (attributes, relationships) rewritten with them. Only what
+    /// (a notebook cell run again, docs/plan-python-notebook-2.md §1.3: each takes the id of the one the run before made with
+    /// the same key, else the n-th of its class made, decision 4330; each noted in the pool as made), and every reference to them in what the edit wrote (attributes,
+    /// relationships) rewritten with them. Only what
     /// this edit wrote can name an entity it created, so nothing else is looked at. Null when nothing was renamed; else each
     /// id given and the id it took.
     /// </summary>
     public IReadOnlyDictionary<string, string>? Reuse(IdReuse pool)
     {
         Dictionary<string, string>? map = null;
-        foreach (var id in _entityOrder)
+        // Each made entity's key (IdReuse.Key) reads every id this edit made as a blank: fresh ids differ at each run, and
+        // whether one takes an old id must not change the keys (the first run has none to give).
+        var made = _entityOrder.Where(id => _entities[id] is { Before: null, After: not null }).ToList();
+        var ids = made.ToDictionary(x => x, _ => "~", StringComparer.Ordinal);
+        var relatedBy = new Dictionary<string, List<Relation>>(StringComparer.Ordinal);
+        var given = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var rid in _relationOrder)
+            if (_relations[rid].After is { } r)
+                foreach (var x in r.Related)
+                    if (ids.ContainsKey(x)) (relatedBy.TryGetValue(x, out var l) ? l : relatedBy[x] = []).Add(r);
+        foreach (var id in made)
         {
-            var c = _entities[id];
-            if (c.Before != null || c.After == null) continue;
-            if (pool.Take(c.After.Class, x => store.Get(x) == null && store.GetRelation(x) == null && (map == null || !map.ContainsValue(x))) is not { } old) continue;
-            (map ??= new(StringComparer.Ordinal))[id] = old.Id;
+            var e = _entities[id].After!;
+            var key = IdReuse.Key(e, relatedBy.GetValueOrDefault(id) ?? [], ids);
+            var old = pool.Take(e.Class, x => store.Get(x) == null && store.GetRelation(x) == null && !given.Contains(x), key);
+            if (old != null) { (map ??= new(StringComparer.Ordinal))[id] = old.Value.Id; given.Add(old.Value.Id); }
+            pool.Made(old?.Id ?? id, key);
         }
         if (map == null) return null;
         var orders = pool.Orders;

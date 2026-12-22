@@ -4,38 +4,85 @@ namespace Lapin.Model;
 
 /// <summary>
 /// Ids waiting to be taken again, by class, in order (docs/plan-python-notebook-2.md §1.3, decision 3502): a notebook cell
-/// run again deletes what its last run made and gives what it makes now the same GlobalIds, the n-th new entity of a class
-/// the n-th old one's, so tags, dimensions, sheets and links that named the old ones keep working. Each id with the place it
-/// had in the model, where the new entity is put.
+/// run again deletes what its last run made and gives what it makes now the same GlobalIds, so tags, dimensions, sheets and
+/// links that named the old ones keep working. Each old entity is given back to the new one made at the same step
+/// (decision 4330): first the one whose <see cref="Key"/> (what it was when the edit that made it ended: class, name,
+/// attributes and the relationships it is related by) is the same, else the n-th of its class
+/// in the order the last run made them, never the order the model keeps them in (openings, doors and windows are not kept in
+/// the order they were made, FINDINGS.md §13 of the Sagrada Família example). Each id with the place it had in the model,
+/// where the new entity is put. While a cell runs, the pool also notes what the run makes, in order, with its key: what the
+/// cell's record keeps for the next run.
 /// </summary>
 public sealed class IdReuse
 {
-    readonly Dictionary<string, Queue<string>> _byClass = new(StringComparer.Ordinal);
-    readonly Dictionary<string, int> _orders = new(StringComparer.Ordinal);
+    sealed class Slot(string id, string? key) { public string Id = id; public string? Key = key; public bool Gone; }
+    sealed class OfClass { public readonly List<Slot> All = []; public int Next; public readonly Dictionary<string, Queue<Slot>> ByKey = new(StringComparer.Ordinal); }
 
-    /// <summary>An id of <paramref name="class"/> to give again, after those added before it; <paramref name="order"/>: its place in the model, when known.</summary>
-    public void Add(string @class, string id, int? order = null)
+    readonly Dictionary<string, OfClass> _byClass = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> _orders = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (int At, string Key)> _made = new(StringComparer.Ordinal);
+    int _left;
+
+    /// <summary>
+    /// An id of <paramref name="class"/> to give again, after those added before it; <paramref name="order"/>: its place in the
+    /// model, when known; <paramref name="key"/>: its <see cref="Key"/> when it was made (none in a record written before decision 4330).
+    /// </summary>
+    public void Add(string @class, string id, int? order = null, string? key = null)
     {
-        (_byClass.TryGetValue(@class, out var q) ? q : _byClass[@class] = new()).Enqueue(id);
+        var c = _byClass.TryGetValue(@class, out var x) ? x : _byClass[@class] = new();
+        var slot = new Slot(id, string.IsNullOrEmpty(key) ? null : key);
+        c.All.Add(slot);
+        if (slot.Key is { } k) (c.ByKey.TryGetValue(k, out var q) ? q : c.ByKey[k] = new()).Enqueue(slot);
+        _left++;
         if (order is { } o) _orders[id] = o;
     }
 
     /// <summary>How many ids are left to give.</summary>
-    public int Count => _byClass.Values.Sum(q => q.Count);
+    public int Count => _left;
 
     /// <summary>The places the ids had in the model.</summary>
     public IReadOnlyDictionary<string, int> Orders => _orders;
 
-    /// <summary>The next id of <paramref name="class"/> that <paramref name="free"/> lets be taken (those it refuses are skipped for good); null when none is left.</summary>
-    public (string Id, int? Order)? Take(string @class, Func<string, bool> free)
+    /// <summary>
+    /// The id of <paramref name="class"/> to give an entity whose key is <paramref name="key"/>: the first left with the same
+    /// key, else the first left; only those <paramref name="free"/> lets be taken (those it refuses are dropped for good); null
+    /// when none is left.
+    /// </summary>
+    public (string Id, int? Order)? Take(string @class, Func<string, bool> free, string? key = null)
     {
-        if (!_byClass.TryGetValue(@class, out var q)) return null;
-        while (q.Count > 0)
+        if (!_byClass.TryGetValue(@class, out var c)) return null;
+        Slot? Give(Slot s)
         {
-            var id = q.Dequeue();
-            if (free(id)) return (id, _orders.TryGetValue(id, out var o) ? o : null);
+            s.Gone = true;
+            _left--;
+            return free(s.Id) ? s : null;
         }
+        if (key != null && c.ByKey.TryGetValue(key, out var q))
+            while (q.Count > 0)
+                if (q.Dequeue() is { Gone: false } s && Give(s) is { } got) return (got.Id, _orders.TryGetValue(got.Id, out var o) ? o : null);
+        while (c.Next < c.All.Count)
+            if (c.All[c.Next++] is { Gone: false } s && Give(s) is { } got) return (got.Id, _orders.TryGetValue(got.Id, out var o) ? o : null);
         return null;
+    }
+
+    /// <summary>Notes an entity the run made (its id as it stays, after any id taken again) and its key, in the order made.</summary>
+    public void Made(string id, string key) => _made.TryAdd(id, (_made.Count, key));
+
+    /// <summary>When (in the run's order) an entity was made and its key; null when the pool did not see it made.</summary>
+    public (int At, string Key)? MadeAt(string id) => _made.TryGetValue(id, out var m) ? m : null;
+
+    /// <summary>
+    /// What tells one made entity from another across runs: a short hash of its class, name, type and attributes, and of the
+    /// relationships it is a related part of (their class and what relates it), every id this edit made read through
+    /// <paramref name="ids"/> (as a blank), so it comes out the same at every run.
+    /// </summary>
+    public static string Key(Entity e, IEnumerable<Relation> relations, IReadOnlyDictionary<string, string> ids)
+    {
+        var attrs = IdRewrite.Names(e.Attrs, ids) ? IdRewrite.Apply(e.Attrs.DeepClone(), ids)! : e.Attrs;
+        var text = new System.Text.StringBuilder().Append(e.Class).Append('\0').Append(e.Name).Append('\0').Append(e.PredefinedType).Append('\0').Append(attrs.ToJsonString());
+        foreach (var r in relations.Select(r => $"{r.Class}\u0001{ids.GetValueOrDefault(r.Relating, r.Relating)}").Order(StringComparer.Ordinal))
+            text.Append('\0').Append(r);
+        return Hashes.Sha256Hex(text.ToString())[..16];
     }
 }
 
