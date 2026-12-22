@@ -35,6 +35,37 @@ notebook run as the Script panel's Run all (`script.run` with the cells, source 
   second; 2.0–3.3 GB inside a run. The project saved is 136 kB (parts are kept as definitions).
 - The app (Vite, Chrome) opened the engine's project and drew it in 3D within 15 s.
 
+## The second pass's run (22.12.2026, origin/main fac7ed38a)
+
+The second pass made the model read as the building (the roofs, the vaults over everything, the branches ending in them,
+the facades, the tower cluster, the finials, the cloister: DIMENSIONS.md, "Second pass"). The same Release engine and
+runner, a new engine, Run all three times (the third with only two labels changed):
+
+| Stage | Elements | Run 1 | Run 2 | Triangles |
+|---|---:|---:|---:|---:|
+| S01 site, grid, storeys | 2 | 0.1 s | 0.0 s | 28 |
+| S02 walls, clerestory, footings, floors, galleries, chapels | 53 | 2.5 s | 0.2 s | 29,250 |
+| S03 columns (23 part types, 49 copies, 49 pads) | 98 | 30.4 s | 11.8 s | 1,336,352 |
+| S04 vaults over the whole basilica (5 part types, 47 copies) | 47 | 7.8 s | 3.2 s | 455,774 |
+| S05 hypars and helicoids | 41 | 7.5 s | 5.4 s | 588,140 |
+| S06 towers, finials, symbols, stepped base, bridges | 39 | 16.8 s | 6.8 s | 638,044 |
+| S07 facades (portals, cypress, Passion portico and pediment, Glory portico) | 62 | 5.4 s | 4.5 s | 300,525 |
+| S09 roofs, gables, windows, cloister | 116 | 9.2 s | 6.3 s | 56,004 |
+| S08 Schools | 3 | 0.2 s | 0.3 s | 5,958 |
+
+- **Run all: 120 s on a new engine; 74 s and 80 s again** (other agents' builds shared the machine; the first pass's 80 s was
+  timed on a quieter one). 461 elements (76 proxies, 80 IfcColumn, 44 curtain walls, 61 IfcFooting, the grid, 51 openings,
+  21 IfcRoof, 55 IfcSlab, 36 IfcStair, 36 IfcWall); 84 part types placed 269 times, only the Schools' wall type with
+  copies that differ (finding 1).
+- **Triangles: 3,419,848** counting every copy, **1,356,386** counting each part type once (the first pass: 2.94 million and
+  557,000). The columns are 23 part types now, one per order and set of branch heights, so instancing draws 2.4 times as
+  much as before for a forest whose every branch ends in a vault (204 branches on 49 columns).
+- **Every body closed**: 2,250 bodies checked (one copy of each part type), 0 open edges.
+- **Memory**: a new engine 150 MB; 2.82 GB working set (2.23 GB managed heap) after the first Run all, 3.20 GB after the
+  second, 3.33 GB after the third (finding 3: it still grows). The project saved is 226 kB.
+- **GlobalIds**: all 461 kept by the second Run all; the third gave 20 of the 51 wall openings each other's ids and kept
+  every other element's (finding 13).
+
 ## What failed or lacked an option, and the workaround taken
 
 ### 1. Overlapping elements cut a placed part where it stands: its copies stop being instances, and the cut can open it (high)
@@ -150,6 +181,42 @@ formulas as `=W`. Without the `=` they work (the Nativity portal: one part, thre
 A twisted extrusion takes a station every 5° of turn and lays each side in up to 48 pieces (`TwistSteps`, `TwistPieces`),
 with no option: the double helicoid (2,160° over 19.2 m) is 144,992 triangles, more than six towers; a granite column is
 35,397. The columns' 1.6 million triangles are the model's largest share (54 %).
+
+### 12. Roofs cut placed parts too, and a wall's 0.1 m overlap cuts a tower (high; extends 1)
+
+Finding 1 holds for `IfcRoof` parts as well: the second pass's lean-to roofs (parts classed `IfcRoof`) ran over the outer
+walls' tops, where the bays' gables (proxies) stand, and cut them by a few hundredths: 14 copies of one gable part came back
+as 5 different bodies (1,822–1,834 triangles), so not one instance. Two Evangelist towers whose shells came within 0.1 m of
+a clerestory wall's end (its join reaching past the end) were cut by it: 4 copies, 2 bodies.
+
+- Repro: the part `gable · side bay` of section 9 placed at (22.5, −41.25, 33.01) turned 90°, and the part `roof · lean-to`
+  (W 15, L 30, R 2.5) at (8.1, −30.6, 33), both of the model's classes: with the roof stopping at the wall's inner face the gable
+  has 1,822 triangles (every copy alike); with the roof running 1.2 m further, over the wall, its copies have 1,822–1,834.
+- Workaround: every roof stops at the inner face of the wall it meets; the Evangelists stand 0.1 m clear of the clerestory.
+  Only the Schools' walls (pass 1) are still cut.
+
+### 13. Run all can hand wall openings each other's GlobalIds (high)
+
+A cell run again gives what it makes the GlobalIds of what its last run made, "the n-th new entity of a class the n-th old
+one's" (`IdReuse`, decision 3502), taken in the old entities' order in the model. Native wall openings are not kept in the
+model in the order they were made, so every other Run all hands them round: in the model, 20 of 51 `IfcOpeningElement`s took
+another opening's id (every id still there, on another opening), on alternate runs, whether or not the app had opened the
+project in between. A tag, a dimension or a schedule row naming an opening would jump to another window.
+
+- Repro (a new cell, run alone with `script.run` and `source`, three times): two walls A (200,200)–(220,200) and
+  B (200,210)–(220,210), six openings `architecture.addWallOpening` at along 3, 9, 15 on A then B (or interleaved), each
+  renamed `opening k`. The model keeps them as 1, 3, 5, 2, 4, 6 (interleaved: 1, 5, 4, 3, 2, 6); after the second run
+  they are 1–6, and the third run gives opening 2 the id opening 3 had, and so on.
+- Expected: an entity takes again the id of the old one made at the same step (its creation order, or its host and
+  place), as walls, slabs and placed parts already do here.
+- Workaround: none in the notebook; section 11 reports openings that swapped ids as this known limit and fails on any
+  other change.
+
+### 14. A bare opening has no pointed head (low)
+
+`architecture.addWallOpening` takes `shape` rect, segmental, elliptical, round, radiused or circle (`Openings.BareKinds`);
+Gaudí's windows are pointed parabolic arches, which a bare opening cannot be except through `profile`. The windows use
+`elliptical` with a rise of 2.2 m.
 
 ## What the geometry itself showed
 
