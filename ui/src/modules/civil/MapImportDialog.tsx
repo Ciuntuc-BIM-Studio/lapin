@@ -156,6 +156,7 @@ export function MapImportDialog() {
         setStatus('Downloading elevation tiles…');
         const dem = await fetchTerrariumGrid(bounds, 256);
         setStatus('Building 3D terrain…');
+        useSession.setState({ error: null }); // an error found after this is this import's own
         const r = await execute('civil.importDem', {
           width: dem.width,
           height: dem.height,
