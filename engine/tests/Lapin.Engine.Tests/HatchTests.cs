@@ -234,6 +234,26 @@ public class HatchTests
     }
 
     [Fact]
+    public void A_point_on_a_loop_takes_that_loop_within_a_chord_sagitta_and_no_further()
+    {
+        // Forum topic 608: a point on a straight loop's side or corner takes it (within 1e-6 of its span, nothing more).
+        var sq = Sq(0, 0, 10);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10, 5), [sq])![0]);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10, 10), [sq])![0]);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10 + 5e-6, 5), [sq])![0]);
+        Assert.Null(HatchRegion.At(new Vec2(10 + 1e-3, 5), [sq]));
+        // A ring of chords: up to its sagitta outside them (the true arc) and not much past it.
+        var ring = Chords.Ring(new Vec2(0, 0), 2);
+        var mid = Math.PI / ring.Count;
+        var sag = 2 * (1 - Math.Cos(mid));
+        Assert.Same(ring, HatchRegion.At(new Vec2(2 * Math.Cos(mid), 2 * Math.Sin(mid)), [ring])![0]);
+        Assert.Null(HatchRegion.At(new Vec2((2 + 2 * sag) * Math.Cos(mid), (2 + 2 * sag) * Math.Sin(mid)), [ring]));
+        // On a small loop drawn in a big one: the small one, not the ring between them.
+        var big = Sq(-10, -10, 20);
+        Assert.Same(ring, Assert.Single(HatchRegion.At(new Vec2(2, 0), [big, ring])!));
+    }
+
+    [Fact]
     public void A_repeated_outline_is_dropped_and_islands_in_holes_come_after_the_holes()
     {
         var outer = Sq(0, 0, 10);

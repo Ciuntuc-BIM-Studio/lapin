@@ -133,6 +133,39 @@ public class DraftTests
     }
 
     [Fact]
+    public void A_hatch_clicked_on_a_circle_or_between_its_arc_and_its_chords_fills_the_circle()
+    {
+        // Forum topic 608: a click snapped onto the circle (or just inside the true arc, outside the chords the loop is made of)
+        // found no outline. It fills the circle; a point clearly outside it still finds none.
+        var f = F();
+        var plan = Plan(f);
+        Draw(f, plan, new JsonObject { ["type"] = "circle", ["c"] = J(5, 5), ["r"] = 2 });
+        // On the circle: its quadrant point (a corner of the chords), and a point on the arc midway between two corners.
+        Assert.Equal(1, (int)f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(7, 5) })!["loops"]!);
+        var mid = Math.PI / Chords.Circle(2);
+        Assert.Equal(1, (int)f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(5 + 2 * Math.Cos(mid), 5 + 2 * Math.Sin(mid)) })!["loops"]!);
+        // Inside the true arc by a fifth of the sagitta: outside the chords.
+        var r = 2 - 2 * (1 - Math.Cos(mid)) / 5;
+        Assert.Equal(1, (int)f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(5 + r * Math.Cos(mid), 5 + r * Math.Sin(mid)) })!["loops"]!);
+        // Clearly outside: none.
+        Assert.Throws<CommandException>(() => f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(7.01, 5) }));
+        Assert.Throws<CommandException>(() => f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(5 + 2.01 * Math.Cos(mid), 5 + 2.01 * Math.Sin(mid)) }));
+    }
+
+    [Fact]
+    public void A_hatch_clicked_on_a_circle_inside_a_square_fills_the_circle_not_the_ring()
+    {
+        var f = F();
+        var plan = Plan(f);
+        Draw(f, plan,
+            new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(J(0, 0), J(10, 0), J(10, 10), J(0, 10)), ["closed"] = true },
+            new JsonObject { ["type"] = "circle", ["c"] = J(5, 5), ["r"] = 2 });
+        Assert.Equal(1, (int)f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(7, 5) })!["loops"]!);
+        // A little off the circle, outside it: the square round it, the circle its island.
+        Assert.Equal(2, (int)f.Run("drafting.hatch", new JsonObject { ["viewId"] = plan, ["at"] = J(7.05, 5) })!["loops"]!);
+    }
+
+    [Fact]
     public void A_drafted_hatch_on_paper_looks_the_same_at_every_scale_and_a_real_size_one_follows_the_scale()
     {
         // Report #157: a hatch set up at 1:50 must look proportional at 1:100 and 1:10. A paper hatch keeps its paper spacing

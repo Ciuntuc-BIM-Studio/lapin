@@ -55,6 +55,34 @@ public static class HatchRegion
         return a.Pts.All(v => OnBoundary(v, b, tol)) && b.Pts.All(v => OnBoundary(v, a, tol));
     }
 
+    /// <summary>
+    /// How far outside a loop's sides a point may lie and still be on its outline: 1e-6 of its span for straight sides; where the
+    /// loop turns by small steps (an arc or a circle in chords, at most <see cref="Chords.MaxStep"/> a corner), the sagitta those
+    /// chords leave, never more than <see cref="Chords.Tolerance"/> (the one rule's), so a point clearly outside stays outside.
+    /// </summary>
+    static double Slack(Loop l)
+    {
+        var span = Math.Max(l.MaxX - l.MinX, l.MaxY - l.MinY);
+        var tol = span * 1e-6;
+        var n = l.Pts.Count;
+        var sag = 0.0;
+        for (var i = 0; i < n; i++)
+        {
+            var a = l.Pts[(i + n - 1) % n];
+            var b = l.Pts[i];
+            var c = l.Pts[(i + 1) % n];
+            double ux = b.X - a.X, uy = b.Y - a.Y, vx = c.X - b.X, vy = c.Y - b.Y;
+            double lu = Math.Sqrt(ux * ux + uy * uy), lv = Math.Sqrt(vx * vx + vy * vy);
+            if (!(lu > 0) || !(lv > 0)) continue;
+            var turn = Math.Abs(Math.Atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+            if (turn > Chords.MaxStep + 1e-9 || turn < 1e-9) continue;
+            // The circle through a corner turning `turn` between chords this long: its sagitta R(1 − cos(turn/2)), R = chord / (2 sin(turn/2)).
+            var chord = Math.Max(lu, lv);
+            sag = Math.Max(sag, chord / (2 * Math.Sin(turn / 2)) * (1 - Math.Cos(turn / 2)));
+        }
+        return Math.Max(tol, Math.Min(sag, Chords.Tolerance) * 1.01);
+    }
+
     /// <summary>The region around p: [outline, …islands] (first-level islands first, then those nested in them), or null when no loop holds p.</summary>
     public static List<IReadOnlyList<Vec2>>? At(Vec2 p, IEnumerable<IReadOnlyList<Vec2>> loops)
     {
@@ -68,10 +96,15 @@ public static class HatchRegion
             if (valid.Any(v => Same(v, li))) continue;
             valid.Add(li);
         }
+        // A loop holds p when p is inside it or on its outline, within how far its chords may stray from the curve they stand for
+        // (forum topic 608: a click snapped onto a circle lies on the true arc, outside its chords). The smallest such loop is the
+        // outline: a point on a circle drawn in a square fills the circle, not the ring round it.
         Loop? outer = null;
         foreach (var l in valid)
         {
-            if (p.X < l.MinX || p.X > l.MaxX || p.Y < l.MinY || p.Y > l.MaxY || !Contains(l.Pts, p)) continue;
+            var most = Math.Max(Math.Max(l.MaxX - l.MinX, l.MaxY - l.MinY) * 1e-6, Chords.Tolerance * 1.01);
+            if (p.X < l.MinX - most || p.X > l.MaxX + most || p.Y < l.MinY - most || p.Y > l.MaxY + most) continue;
+            if (!Contains(l.Pts, p) && !OnBoundary(p, l, Slack(l))) continue;
             if (outer == null || l.Area < outer.Area) outer = l;
         }
         if (outer == null) return null;

@@ -27,7 +27,7 @@ import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
 import { CadOverlay } from './cad/canvas';
 import { CommandLine } from './cad/CommandLine';
-import { cancel, feedElement, feedModel, feedPick, feedPoint, useCad } from './cad/session';
+import { cancel, clickPoint, feedElement, feedModel, feedPick, feedPoint, useCad } from './cad/session';
 import { useTagHover } from './tagTarget';
 import { nearestOnShape, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toPlane, toWorld, workPlaneView } from './workPlane';
@@ -250,7 +250,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       const raw = rawAt(e);
       if (!step || !raw) return;
       const a = inferOver(aimRef.current(raw, step.base ?? null, { orthoHeld: e.shiftKey }), raw, step.base ?? null);
-      void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : a.point);
+      void feedPoint(clickPoint(step, raw, a.point));
       acquire(a.point);
     };
     const onUp = (e: PointerEvent) => {

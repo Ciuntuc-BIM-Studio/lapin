@@ -92,7 +92,7 @@ import './cad/ucs';
 import './cad/plan';
 import { FOLLOW_UCS, normalizeDeg, orientationOf, screenAxes, screenCorners, setOrientation, turnOf } from './orientation';
 import { ask, numberField } from '../shell/AskBox';
-import { doubleClickStep, feedPoint, finishStep, startCommand, useCad } from './cad/session';
+import { clickPoint, doubleClickStep, feedPoint, finishStep, startCommand, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import { canvasCursorClass, selectingGesture } from './toolCursor';
@@ -865,7 +865,7 @@ export function PlanView() {
     }
     // A drafting command takes the click: a snapped point, or what lies under the cursor.
     const step = useCad.getState().step;
-    if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : p, undefined, step.snap ? p : undefined); acquire(p); return; }
+    if (step) { void feedPoint(clickPoint(step, raw, p), undefined, step.snap ? p : undefined); acquire(p); return; }
     if (tool?.gesture) acquire(p);
     if (!tool?.gesture) {
       // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).

@@ -140,7 +140,11 @@ export interface Step {
   draftsIn3d?: boolean;
   /** A pick step whose point matters (SPLITELEMENT's cut): the cursor snaps as for a point, the marker shows, and `pickElement` / `pick` get the snapped point; the element is still the one under the raw cursor. */
   snap?: boolean;
-  /** A pick step on the drafted shapes' own curves (the constraint tools): the cursor is the pointer's own, no snap takes it to a centre far off the curve it is on. */
+  /**
+   * The cursor is the pointer's own, no snap moves it: a pick step on the drafted shapes' own curves (the constraint tools), where
+   * no snap takes it to a centre far off the curve it is on; or a point step whose point only says where (HATCH's click inside an
+   * area, forum topic 608: a Nearest snap took it onto the outline), which a click in any view gives as the pointer's own point.
+   */
   raw?: boolean;
   /**
    * A pick step that takes an element it wants before a drafted line under the point (Split element): a wall traced over an
@@ -1494,6 +1498,8 @@ function hatch(byPoints = false): Step {
   };
   const step = (): Step => ({
     prompt: `Click inside an area [Draw/Units] [pattern ${useCad.getState().pattern}, scale ${fmt(useCad.getState().hatchScale)}, ${UNITS_WORD[useCad.getState().hatchUnits ?? '']} size: type a pattern name or a scale]`, want: 'point',
+    // Where the pointer is, not snapped (forum topic 608): a Nearest snap took a click inside a small circle onto its outline.
+    raw: true,
     hint: 'A click inside fills the outline round it, and the hatch follows that outline when it is edited · D draws the hatch by its points · U: its size on paper or real',
     point: async (p) => {
       const h = host(); if (!h) return null;
@@ -1846,6 +1852,10 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
 });
 /** A point clicked in a view (already snapped), or typed at its cursor (`typed`: the length and angle). How it was found, and whether Ctrl placed it free, is read now. */
 export const feedPoint = (p: Vec2, typed?: { length?: number; angle?: number }, snapped?: Vec2): Promise<void> => feed(p, typed, ctrlHeld, useCad.getState().aim, snapped, typed ? 0 : performance.now());
+
+/** The point a click gives a step: the pointer's own for a pick, a selection or a `raw` step (forum topic 608), else the aimed (snapped) one. */
+export const clickPoint = (step: Pick<Step, 'want' | 'raw'>, raw: Vec2, aimed: Vec2): Vec2 =>
+  step.want === 'pick' || step.want === 'select' || step.raw ? raw : aimed;
 
 /** An element clicked in the 3D view while a step takes elements (`element`): true when it took it. */
 export function feedElement(id: string): boolean {

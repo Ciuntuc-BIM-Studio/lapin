@@ -50,7 +50,7 @@ import { fromBase, setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { snapShapes, useCadCanvas, type Aimed } from './cad/aim';
 import { CommandLine } from './cad/CommandLine';
-import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
+import { clickPoint, doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import { canvasCursorClass, selectingGesture } from './toolCursor';
@@ -722,7 +722,7 @@ export function DrawingView() {
           const compound = takeCompound(taken?.point ?? aimed.point);
           if (compound.consumed) { if (compound.track) acquire(compound.track); if (compound.base) fromBase(compound.base); return; }
           const where = compound.point;
-          if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : where, undefined, step.snap ? where : undefined); acquire(where); return; }
+          if (step) { void feedPoint(clickPoint(step, raw, where), undefined, step.snap ? where : undefined); acquire(where); return; }
           if (gestureClick(where, raw, taken?.typed)) return;
           // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
           const hitId = pickAny(raw, true);
