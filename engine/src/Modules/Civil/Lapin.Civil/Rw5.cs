@@ -142,7 +142,12 @@ public static class Rw5
                 var pn = Field(fields, "PN");
                 if (pn is not { Length: > 0 } || Num(fields, "N") is not { } n || Num(fields, "E") is not { } e || Num(fields, "EL") is not { } el) { last = null; continue; }
                 if (!points.ContainsKey(pn)) order.Add(pn);
-                points[pn] = new Point(pn, e * toMetres, n * toMetres, el * toMetres, code, null, null, null, null, null);
+                // Its own raw position: the GPS record before it. One stored again without a new one keeps the old only when it has
+                // not moved, never an earlier shot's position with a later one's height.
+                var now = new Point(pn, e * toMetres, n * toMetres, el * toMetres, code, null, null, null, null, null);
+                if (gps.Remove(pn, out var own)) now = now with { Gps = own };
+                else if (points.TryGetValue(pn, out var was) && Math.Abs(was.E - now.E) < 0.001 && Math.Abs(was.N - now.N) < 0.001) now = now with { Gps = was.Gps };
+                points[pn] = now;
                 last = pn;
                 continue;
             }
@@ -157,7 +162,7 @@ public static class Rw5
         var oneSystem = !saysLocal && systems.All(OnlyWgs84) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
         if (crs is { } zn && wgs84 && oneSystem && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
-        var all = order.Select(k => gps.TryGetValue(k, out var g) ? points[k] with { Gps = g } : points[k]).ToList();
+        var all = order.Select(k => points[k]).ToList();
         // The file's own proof: a grid that is not where its raw GPS positions fall in the system it names is a local one, whatever
         // the header says (a base set on local coordinates). Datums differ by a metre or two at most; the middle difference counts.
         if (system != null)

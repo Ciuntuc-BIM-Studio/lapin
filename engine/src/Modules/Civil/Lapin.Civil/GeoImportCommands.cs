@@ -118,6 +118,15 @@ public static class GeoImportCommands
             // A surface that keeps its file's triangles does not cover points added to it: the survey is a terrain of its own there.
             if ((string?)a["terrainId"] is { } onto && ctx.Model.Get(onto) is { } t1 && Terrains.IsTerrain(t1) && Terrains.FacesOf(t1).Count > 0)
                 throw new CommandException(KeepsTriangles);
+            // A project whose survey point has no system (a local job set it): its numbers are this system's when they lie where the job
+            // does, and it is given the system; elsewhere they are another grid's, and the two cannot be put together.
+            if (crs != null && Location.Crs(ctx.Model) == null && GeoRef.Georeferenced(ctx.Model))
+            {
+                var (e0, n0) = GeoRef.ToMap(ctx.Model, new Vec2(0, 0));
+                if (Math.Abs(e0 - where[0].X) > 100000 || Math.Abs(n0 - where[0].Y) > 100000)
+                    throw new CommandException("The project is on a local grid of its own: set its coordinate system in Manage → Location, or import the job in local coordinates.");
+                Location.Georeference(ctx, crs, e0, n0);
+            }
             var place = crs != null ? GeoImport.Placer(ctx, crs, where) : GeoImport.PlacerAsIs(ctx, where);
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
@@ -452,8 +461,10 @@ public static class GeoImportCommands
             if (replaceInside && pts.Count >= 3)
             {
                 var hull = Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList();
-                // One on the patch's edge goes too: a new point stands there, and its height is the one that counts.
-                var kept = hull.Count >= 3 ? existing.Where(p => !Polygon2.Contains(hull, p.Xy, 1e-6)).ToList() : existing;
+                // One where a new point stands goes too, on the patch's edge as well: the new height counts. Others on the edge stay.
+                static (long, long) At(Vec3 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6));
+                var taken = pts.Select(At).ToHashSet();
+                var kept = hull.Count >= 3 ? existing.Where(p => !Polygon2.Contains(hull, p.Xy) && !taken.Contains(At(p))).ToList() : existing;
                 // A surface that keeps its file's triangles names its points by index: taking some out would leave the triangles on
                 // other points, or holes. The survey goes in as a terrain of its own there (#293, step 4).
                 if (kept.Count < existing.Count && Terrains.FacesOf(t0).Count > 0)
