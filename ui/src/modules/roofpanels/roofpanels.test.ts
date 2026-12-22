@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
 import {
   BILKA_TEMPLATE, COST_GROUPS, costRows, costState, money, quantityText, sheetRows, subtotalText, type CostDto, type CostLineDto,
@@ -134,11 +134,22 @@ describe('the roof panels the interface reads', () => {
   });
 });
 
+/**
+ * The first import of every language transforms about 40 MB of source: about 20 s alone on a 16-core machine, more when
+ * others run beside it. That is the work of loading, not of a test, so it has a limit of its own and the tests keep
+ * vitest's 5 s for what they assert.
+ */
+const LOAD_ALL_LANGUAGES_MS = 180_000;
+const beforeAllLoadLanguages = () => beforeAll(async () => {
+  const { loadAllLanguages } = await import('../../i18n');
+  await loadAllLanguages();
+}, LOAD_ALL_LANGUAGES_MS);
+
 describe('the roof panels in every language', () => {
+  beforeAllLoadLanguages();
   it('names the edges, the tables and the engine\'s warnings in each', async () => {
-    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
+    const { translate, LANGUAGES } = await import('../../i18n');
     const { EDGE_LABEL } = await import('./roofpanels');
-    await loadAllLanguages();
     for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
       for (const phrase of [...Object.values(EDGE_LABEL), 'To buy', 'Panel layout…', 'Reused offcut', 'Sheet bought (m²)', 'The roof names no panel profile.'])
         expect(translate(phrase, id), `${phrase} in ${id}`).not.toBeNull();
@@ -147,9 +158,8 @@ describe('the roof panels in every language', () => {
   });
 
   it('names the takeoff (S3) in each: its groups, options, the shipped profiles\' lines and units', async () => {
-    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
+    const { translate, LANGUAGES } = await import('../../i18n');
     const { ITEM_GROUPS } = await import('./roofpanels');
-    await loadAllLanguages();
     // The shipped profiles' accessories, fixings and support (profiles.json), as the engine names them.
     const profiles = (await import('../../../../engine/src/Modules/Roofing/Lapin.RoofPanels/profiles.json')).default as {
       common: { membrane: { name: string; unit: string }; membraneTape: { name: string; unit: string }; counterBatten: { name: string }; woodFixings: { name: string; unit: string }[] };
@@ -166,8 +176,7 @@ describe('the roof panels in every language', () => {
   });
 
   it('names the Cost tab (S4) in each: its groups and columns, the subtotal, the notes, the engine\'s line notes', async () => {
-    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
-    await loadAllLanguages();
+    const { translate, LANGUAGES } = await import('../../i18n');
     for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
       for (const phrase of [...COST_GROUPS.map((g) => g.label), 'Cost', 'Quantities', 'Price', 'Amount', 'Source', 'To quote', 'Indicative subtotal', 'Subtotal of the priced lines',
         'Joints between ridge caps', 'Cut from flat sheet', 'Add the Bilka – Dedeman template', 'Price lists…', 'Templates', 'Source (supplier)', 'Price checked on',
@@ -318,9 +327,9 @@ describe('the rainwater system and the flat sheet (S5)', () => {
 });
 
 describe('the rainwater and flat sheet tabs in every language (S5)', () => {
+  beforeAllLoadLanguages();
   it('names the tabs, the columns, the checks and the engine\'s lines and warnings', async () => {
-    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
-    await loadAllLanguages();
+    const { translate, LANGUAGES } = await import('../../i18n');
     for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
       for (const phrase of ['Rainwater', 'Flat sheet', 'Rainwater system', 'Rain (l/s·m²)', 'Least estimated', 'Downpipes counted', 'In the model', 'Under the least estimated',
         'Another system than the recommended one', 'Within the estimate', 'Size the gutters to the system', 'Small ridge cap', 'Large ridge cap', 'Downpipe size',
