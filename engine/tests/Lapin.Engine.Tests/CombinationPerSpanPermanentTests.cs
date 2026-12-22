@@ -1,0 +1,182 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// Per-span permanent factors (LAPI-106, part 2 of LAPI-104's load arrangements): a permanent case with a zone group takes
+/// γG,sup or γG,inf zone by zone in each ultimate combination, the generator composes that with the lead's pattern, and the
+/// envelope keeps the worst. The example is LAPI-97's cantilever: a 24 m beam pinned at 6 m and 18 m, G 6 kN/m and q 10 kN/m in
+/// the zones L (6 m), C (12 m) and R (6 m), a 15 kN point load moving over tip A, 0.35 m from A, midspan and tip B. Its reference
+/// values are LAPI-97's; γG,inf is 1.00 in the en set and 0.80 in the es set.
+/// </summary>
+public class CombinationPerSpanPermanentTests
+{
+    static readonly string[] Pin = ["held", "held", "held", "held", "free", "free"];
+
+    /// <summary>The cantilever beam with its loads in zoned cases (G1 permanent, Q-A variable) and the point load P, in the named set.</summary>
+    static (Fixture F, string Beam, string G, string Q, string P) Cantilever(string set)
+    {
+        var (f, _, beam, _) = NodeSupportTests.SingleBeam(24);
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        f.Run("analysis.setCombinationOptions", new JsonObject { ["set"] = set });
+        var z = (double)NodeSupportTests.NodeOf(f, 0, 0)["at"]![2]!;
+        foreach (var x in new[] { 6.0, 18.0 })
+            f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(x, 0, z), ["dofs"] = new JsonArray(Pin.Select(s => (JsonNode)s).ToArray()) });
+        var g = LoadCaseTests.IdOf(f, "G1");
+        var q = LoadCaseTests.IdOf(f, "Q-A");
+        var p = (string)f.Run("analysis.addCase", new JsonObject { ["name"] = "P", ["code"] = "P", ["actionType"] = "VARIABLE_Q", ["category"] = "A" })!["id"]!;
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = g, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        foreach (var (zone, x1, x2) in new[] { ("L", 0.0, 6.0), ("C", 6.0, 18.0), ("R", 18.0, 24.0) })
+        {
+            Line(f, g, z, x1, x2, 6, zone);
+            Line(f, q, z, x1, x2, 10, zone);
+        }
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.0, 0.0), ["z"] = z, ["direction"] = "down", ["value"] = 15, ["caseId"] = p,
+            ["moving"] = true,
+            ["positions"] = new JsonArray(new JsonArray(0.0, 0.0), new JsonArray(6.35, 0.0), new JsonArray(12.0, 0.0), new JsonArray(24.0, 0.0)),
+        });
+        return (f, beam, g, q, p);
+    }
+
+    static void Line(Fixture f, string caseId, double z, double x1, double x2, double kNm, string zone)
+    {
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(x1, 0), ["b"] = new JsonArray(x2, 0), ["z"] = z, ["value"] = kNm,
+            ["caseId"] = caseId, ["zone"] = zone,
+        });
+    }
+
+    static Dictionary<string, JsonObject> ByKey(Fixture f) =>
+        f.Session.Query("analysis.combinations", [])!["combinations"]!.AsArray().Select(c => c!.AsObject()).ToDictionary(c => (string)c["key"]!);
+
+    static Dictionary<string, double> FactorsOf(JsonObject c) =>
+        c["factors"]!.AsArray().ToDictionary(x => (string)x!["code"]!, x => (double)x!["factor"]!);
+
+    static JsonObject Envelope(Fixture f, string envelope) => f.Session.Query("analysis.results", new JsonObject { ["envelope"] = envelope })!.AsObject();
+
+    static double Extreme(JsonObject results, string beam, int piece, string key) =>
+        (double)results["frames"]!.AsArray().Select(x => x!.AsObject())
+            .Single(x => (string?)x["sourceId"] == beam && (int)x["piece"]! == piece)["extremes"]!["Mz"]![key]!;
+
+    /// <summary>The envelope's [min, max] of a quantity at a station of a piece; stations are uniform along the piece, x local to it.</summary>
+    static JsonArray StationAt(JsonObject results, string beam, int piece, double x, string quantity) =>
+        results["frames"]!.AsArray().Select(f => f!.AsObject())
+            .Single(f => (string?)f["sourceId"] == beam && (int)f["piece"]! == piece)["stations"]!.AsArray()
+            .Select(s => s!.AsObject())
+            .Single(s => Math.Abs((double)s["x"]! - x) < 1e-6)[quantity]!.AsArray();
+
+    static double FzSum(JsonObject results) =>
+        results["reactions"]!.AsArray().Select(x => x!.AsObject()["f"]!.AsArray()[2]!.GetValue<double>()).Sum();
+
+    [Theory]
+    [InlineData("en", 355.05)]
+    [InlineData("es", 376.65)]
+    public void The_midspan_sagging_envelope_takes_gamma_G_inf_on_the_cantilevers(string set, double expected)
+    {
+        var (f, beam, _, _, _) = Cantilever(set);
+        Assert.True((bool)NodeSupportTests.Run(f)["ok"]!);
+        Assert.Equal(expected, Extreme(Envelope(f, "uls"), beam, 2, "max"), 2);
+    }
+
+    [Theory]
+    [InlineData("en", -355.05)]
+    [InlineData("es", -376.65)]
+    public void The_midspan_hogging_envelope_takes_gamma_G_inf_on_the_span(string set, double expected)
+    {
+        var (f, beam, _, _, _) = Cantilever(set);
+        Assert.True((bool)NodeSupportTests.Run(f)["ok"]!);
+        var midspan = StationAt(Envelope(f, "uls"), beam, 2, 6.0, "Mz");
+        Assert.Equal(expected, midspan[0]!.GetValue<double>(), 2);
+    }
+
+    [Fact]
+    public void The_support_hogging_envelope_is_minus_510_3_at_each_support()
+    {
+        var (f, beam, _, _, _) = Cantilever("en");
+        Assert.True((bool)NodeSupportTests.Run(f)["ok"]!);
+        var envelope = Envelope(f, "uls");
+        Assert.Equal(-510.3, Extreme(envelope, beam, 1, "min"), 2);
+        Assert.Equal(-510.3, Extreme(envelope, beam, 3, "min"), 2);
+    }
+
+    [Fact]
+    public void The_sagging_arrangement_is_one_combination_with_gamma_G_sup_on_the_span_and_inf_on_the_cantilevers()
+    {
+        var (f, _, g, q, p) = Cantilever("en");
+        var key = $"uls/{q}:C+{p}:@3/inf:L+R";
+        var c = ByKey(f)[key];
+        Assert.Equal(
+            new Dictionary<string, double> { ["G1:L"] = 1.0, ["G1:C"] = 1.35, ["G1:R"] = 1.0, ["Q-A:C"] = 1.5, ["P:@3"] = 1.05 },
+            FactorsOf(c));
+    }
+
+    [Fact]
+    public void The_midspan_hogging_arrangement_takes_gamma_G_inf_on_the_span_and_the_point_load_at_tip_A()
+    {
+        var (f, _, _, q, p) = Cantilever("en");
+        var c = ByKey(f)[$"uls/{q}:L+R+{p}:@1/inf:C"];
+        Assert.Equal(
+            new Dictionary<string, double> { ["G1:L"] = 1.35, ["G1:C"] = 1.0, ["G1:R"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:R"] = 1.5, ["P:@1"] = 1.05 },
+            FactorsOf(c));
+    }
+
+    [Fact]
+    public void The_permanent_case_alone_gives_one_combination_per_span_pattern_and_the_reactions_are_the_zone_loads_at_their_factors()
+    {
+        var (f, _, _, _, _) = Cantilever("en");
+        var byKey = ByKey(f);
+        // The permanent load is 6 kN/m over 24 m = 144 kN: the zones L and R are 36 kN each and the span C is 72 kN.
+        Assert.Equal(1.35 * 144, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent" })), 6);
+        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent/inf:L+R" })), 6);
+        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent/inf:C" })), 6);
+        Assert.Contains("uls/permanent/inf:L+R", byKey.Keys);
+    }
+
+    [Fact]
+    public void The_wind_uplift_takes_gamma_G_inf_on_every_zone_as_the_whole_case_did()
+    {
+        var (f, _, _, _, _) = Cantilever("en");
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0.0, 0.0), ["b"] = new JsonArray(24.0, 0.0), ["z"] = 2.8, ["value"] = 1,
+            ["caseId"] = LoadCaseTests.IdOf(f, "W"),
+        });
+        var uplift = ByKey(f)["uls/wind-uplift"];
+        Assert.Equal(
+            new Dictionary<string, double> { ["G1:L"] = 1.0, ["G1:C"] = 1.0, ["G1:R"] = 1.0, ["W"] = 1.5 },
+            FactorsOf(uplift));
+    }
+
+    [Fact]
+    public void Every_quasi_permanent_combination_loads_each_zone_of_the_permanent_case_at_factor_one()
+    {
+        var (f, _, _, _, _) = Cantilever("en");
+        var quasi = ByKey(f).Values.Where(c => (string)c["kind"]! == "sls-quasi").ToList();
+        Assert.NotEmpty(quasi);
+        foreach (var c in quasi)
+            foreach (var (code, factor) in FactorsOf(c).Where(x => x.Key.StartsWith("G1:", StringComparison.Ordinal)))
+                Assert.Equal(1.0, factor);
+    }
+
+    [Fact]
+    public void A_project_without_a_zoned_permanent_case_makes_no_per_span_combination()
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.defaultCases", []);
+        var q = LoadCaseTests.IdOf(f, "Q-A");
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0.0, 0.0), ["b"] = new JsonArray(6.0, 0.0), ["z"] = 0, ["value"] = 10, ["caseId"] = q,
+        });
+        Assert.DoesNotContain(ByKey(f).Keys, k => k.Contains("/inf:"));
+    }
+}

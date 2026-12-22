@@ -572,21 +572,21 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         var rep = LoadsReport.Compute(query, options);
         var (combinations, _) = Combinations.Of(rep, query.Model);
         // The active ones; a seismic one is not written (AEd is no load case).
-        // A pattern-loaded case (variable, with loads in its zones) is written as the case (its whole-case loads) and one load
-        // case per zone (caseId:zone, its code naming the zone) holding that zone's loads, so each arrangement's combination
-        // names the zones it loads.
+        // A zoned case (variable: its arrangements; permanent: its per-span factors, EN 1990 part 2) is written as the case (its
+        // whole-case loads) and one load case per zone (caseId:zone, its code naming the zone) holding that zone's loads, so each
+        // combination names the zones it loads. A moving load's positions are the variable cases' only.
         var cases = new List<StructuralLoadCaseData>();
         var zoneOf = new Dictionary<string, string>();
         foreach (var c in rep.Cases)
         {
             cases.Add(new StructuralLoadCaseData(c.Id, c.Code, c.Name, c.ActionType, c.ActionSource, c.SelfWeight));
-            if (!c.Variable) continue;
             foreach (var z in rep.Zones(c))
                 cases.Add(new StructuralLoadCaseData(SubCases.Of(c.Id, z), SubCases.Of(c.Code, z), $"{c.Name} ({z})", c.ActionType, c.ActionSource, false));
+            if (!c.Variable) continue;
             for (var i = 0; i < rep.MovingPositions(c).Count; i++)
                 cases.Add(new StructuralLoadCaseData(SubCases.OfPosition(c.Id, i), SubCases.Of(c.Code, SubCases.Position(i)), $"{c.Name} ({SubCases.Position(i)})", c.ActionType, c.ActionSource, false));
         }
-        var zoned = rep.Cases.Where(c => c.Variable && rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
+        var zoned = rep.Cases.Where(c => rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
         foreach (var l in rep.UserLoads.Where(l => l.Zone != null && l.CaseId != null && zoned.Contains(l.CaseId)))
             zoneOf[l.Entity.Id] = SubCases.Of(l.CaseId!, l.Zone!);
         var actions = new List<StructuralActionData>();
