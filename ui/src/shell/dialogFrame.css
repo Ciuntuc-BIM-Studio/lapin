@@ -80,6 +80,7 @@
 .dframe-stack-face { padding: 1px 4px; }
 .dframe-stack-foot { display: flex; align-items: center; gap: 6px; padding-top: 4px; flex-wrap: wrap; }
 .dframe-head-fields { padding: 4px 8px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+.dframe-head-fields .material-head-row { flex-direction: column; align-items: stretch; gap: 2px; }
 .dframe-head-fields .field-line { grid-template-columns: minmax(96px, 150px) minmax(0, 1fr); column-gap: 8px; min-height: var(--dframe-row); font-size: 11.5px; }
 .dframe-preview .type-preview, .dframe-right .type-preview { max-width: 100%; }
 .dframe-right > .field-line, .dframe-right > label.field-line { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }

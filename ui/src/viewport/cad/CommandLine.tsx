@@ -134,12 +134,28 @@ function LogLines({ history, px }: { history: string[]; px: number }) {
   return <div ref={box} className="cad-history cad-log" data-testid="command-log" style={{ height: px }} tabIndex={-1}>{lines.map((l, i) => <div key={i}>{l || ' '}</div>)}</div>;
 }
 
+/** A docked line publishes its height as `--cad-line-h` on its pane, so overlays at the pane's bottom (the Zoom control) stand above it (report #379). */
+function useDockedLineHeight(ref: { current: HTMLDivElement | null }, on: boolean): void {
+  useEffect(() => {
+    const el = ref.current;
+    const pane = el?.parentElement;
+    if (!on || !el || !pane) return;
+    const set = () => pane.style.setProperty('--cad-line-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set);
+    ro?.observe(el);
+    return () => { ro?.disconnect(); pane.style.removeProperty('--cad-line-h'); };
+  }, [ref, on]);
+}
+
 /** The command line under a 2D view (when it has a line of its own). */
 /** `floating`: in 3D, where the view has no row for it, the line sits along the view's bottom edge, above the overlays. */
 export function CommandLine({ floating }: { floating?: boolean } = {}) {
   const history = useCad((s) => s.history);
   const own = useInterface((s) => s.parts.commandLine === 'own');
   const px = useCmdHeight((s) => s.px);
+  const line = useRef<HTMLDivElement>(null);
+  useDockedLineHeight(line, own && !floating);
   if (!own) return null;
   // Over the 3D view the line keeps its two lines; under a 2D view the log has the height the user gave it.
   if (floating) {
@@ -151,7 +167,7 @@ export function CommandLine({ floating }: { floating?: boolean } = {}) {
     );
   }
   return (
-    <div className="cad-line" data-testid="command-line">
+    <div className="cad-line" data-testid="command-line" ref={line}>
       <LogGrip />
       <LogLines history={history} px={px} />
       <CadPrompt />
