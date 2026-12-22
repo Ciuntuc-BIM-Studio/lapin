@@ -91,22 +91,25 @@ public class Ec2WorkedExamplesCcipLoadingTests
             c["factors"]!.AsArray().ToDictionary(x => (string)x!["code"]!, x => (double)x!["factor"]!))).ToList();
 
     /// <summary>
-    /// The combination whose factors are exactly these (by code, a code a zone's name follows with a colon), those of the cases in
-    /// <paramref name="ignore"/> left out of the comparison; it fails listing what the project makes.
+    /// The ultimate combination whose factors are exactly these (by code, a code a zone's name follows with a colon), those of the
+    /// cases in <paramref name="ignore"/> left out of the comparison; it fails listing what the project makes.
     /// </summary>
-    static Combo Find(Fixture f, (string Code, double Factor)[] expected, params string[] ignore)
+    static Combo Find(Fixture f, (string Code, double Factor)[] expected, params string[] ignore) => FindOfKind(f, "uls", expected, ignore);
+
+    /// <summary>As <see cref="Find"/> for a combination of one kind: the same factors in another kind (a serviceability one) are a different combination.</summary>
+    static Combo FindOfKind(Fixture f, string kind, (string Code, double Factor)[] expected, params string[] ignore)
     {
         var all = Combos(f);
         var want = expected.ToDictionary(x => x.Code, x => x.Factor);
         var found = all.FirstOrDefault(c =>
         {
             var have = c.Factors.Where(x => !ignore.Contains(x.Key)).ToList();
-            return have.Count == want.Count && have.All(x => want.TryGetValue(x.Key, out var v) && Math.Abs(v - x.Value) < 1e-9);
+            return c.Kind == kind && have.Count == want.Count && have.All(x => want.TryGetValue(x.Key, out var v) && Math.Abs(v - x.Value) < 1e-9);
         });
         return found ?? throw new Xunit.Sdk.XunitException(
-            $"No combination holds exactly {string.Join(" + ", expected.Select(x => $"{x.Factor} {x.Code}"))}"
+            $"No {kind} combination holds exactly {string.Join(" + ", expected.Select(x => $"{x.Factor} {x.Code}"))}"
             + (ignore.Length > 0 ? $" (leaving out {string.Join(", ", ignore)})" : "")
-            + $". Lapin makes: {string.Join("; ", all.Select(c => $"{c.Key}: {string.Join(" + ", c.Factors.Select(x => $"{x.Value} {x.Key}"))}"))}");
+            + $". Lapin makes: {string.Join("; ", all.Select(c => $"{c.Key} ({c.Kind}): {string.Join(" + ", c.Factors.Select(x => $"{x.Value} {x.Key}"))}"))}");
     }
 
     /// <summary>A design load n (kN/m) at one place: each factor on the load the model holds there.</summary>
@@ -296,29 +299,26 @@ public class Ec2WorkedExamplesCcipLoadingTests
 
         // Figure 2.17, maximum moment at B and anchorage of top bars BA (Exp. 6.10): γG,sup gk = 1.35 gk on both spans, the variable
         // load on the cantilever alone γQ qk = 1.5 qk, and the wall's γG,sup P = 1.35 P.
-        var atB = Find(f, [("G1", 1.35), ("G2", 1.35), ("Q-B:BC", 1.5)]);
-        Assert.Equal("uls", atB.Kind);
+        Find(f, [("G1", 1.35), ("G2", 1.35), ("Q-B:BC", 1.5)]);
 
         // Figure 2.18, maximum sagging moment AB: 1.35 gk and 1.5 qk on AB, none on the cantilever. The book draws P at 1.1 P
-        // there, where Lapin's combination keeps P at 1.35, so P's factor is left out (see the γG,inf gap below).
-        var inAb = Find(f, [("G1", 1.35), ("Q-B:AB", 1.5)], "G2");
-        Assert.Equal("uls", inAb.Kind);
+        // there, where Lapin's combination keeps P at 1.35 as it does under any variable lead (see the γG,inf gap above): the
+        // test pins what Lapin makes.
+        Find(f, [("G1", 1.35), ("G2", 1.35), ("Q-B:AB", 1.5)]);
 
         // Figures 2.19 and 2.20, quasi-permanent deformation: 1.0 gk + 1.0 P + ψ2 qk with ψ2 = 0.3 "assuming office area".
         // Lapin loads the variable action on both spans, the book on BC for the deflection at C and on AB for that of AB.
-        var quasi = Find(f, [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.3), ("Q-B:BC", 0.3)]);
-        Assert.Equal("sls-quasi", quasi.Kind);
+        FindOfKind(f, "sls-quasi", [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.3), ("Q-B:BC", 0.3)]);
         // Note (p. 32): "the frequent combination is used to determine whether a member has cracked or not": ψ1 of offices 0.5.
-        var frequent = Find(f, [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.5), ("Q-B:BC", 0.5)]);
-        Assert.Equal("sls-frequent", frequent.Kind);
+        FindOfKind(f, "sls-frequent", [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.5), ("Q-B:BC", 0.5)]);
     }
 
     [Fact(Skip = "Gap: Lapin loads the quasi-permanent variable action on every zone; the book's Figure 2.19 (maximum deformation at C) loads it on the cantilever BC alone and Figure 2.20 (maximum deformation AB) on AB alone, 0.3 qk each.")]
     public void Section_2_12_3_Figures_2_19_and_2_20_load_the_quasi_permanent_variable_action_on_one_span()
     {
         var f = Propped();
-        Find(f, [("G1", 1.0), ("G2", 1.0), ("Q-B:BC", 0.3)]);
-        Find(f, [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.3)]);
+        FindOfKind(f, "sls-quasi", [("G1", 1.0), ("G2", 1.0), ("Q-B:BC", 0.3)]);
+        FindOfKind(f, "sls-quasi", [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.3)]);
     }
 
     [Fact(Skip = "Gap: Lapin makes no equilibrium (EQU) combination: its permanent actions take γG,sup 1.35 under a variable lead and γG,inf only with the wind. The book's Figure 2.16 (p. 31, EC0 Table A1.2(A)) splits the permanent action by place, γG,inf 0.9 where it stabilises (gk on AB), γG,sup 1.1 where it does not (gk on BC, P), 1.5 qk on BC and none on AB; the Código Estructural (Anejo 18, 6.4.3.1(4), p. 98252) asks for the same split into two actions.")]
