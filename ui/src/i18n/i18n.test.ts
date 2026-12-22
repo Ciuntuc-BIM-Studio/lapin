@@ -338,6 +338,8 @@ describe('the languages', () => {
     '38.2 % of 45 % · 3 cables',
     'Layer face: Insulation | Brick',
     'Global sway imperfections (EN 1993-1-1 5.3.2; the same form for concrete, EN 1992-1-1 5.2; timber by EN 1995-1-1 5.4.4): each ultimate combination solved four times, ±X and ±Y, with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = 6.5 m, αh = 0.785, φ up to 1/231 along X (m = 4), no column along Y. A combination\'s results are the envelope of its four.',
+    'The seismic analysis does not run in Plane (2D) mode: the frame has no Y motion, so its Y drift would pass with nothing checked. Clear Plane (2D) to run it.',
+    'Global sway imperfections (EN 1993-1-1 5.3.2; the same form for concrete, EN 1992-1-1 5.2; timber by EN 1995-1-1 5.4.4): each ultimate combination solved twice, ±X only (Plane (2D) runs no ±Y variant), with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = 6.5 m, αh = 0.785, φ up to 1/231 along X (m = 4). A combination\'s results are the envelope of its two.',
     'EN 1993-1-1 5.3.2(4): in 2 ultimate combinations the horizontal loads are at least 0.15 of the vertical ones along X and Y: the sway imperfections could be left out there; they are kept, on the safe side.',
     '3 members braced by their sheeting: held straight across in the sheeting\'s plane (along their section\'s width) between the members they rest on, at 5 nodes; the sheeting ties no member to another (no stressed skin). The members\' own buckling checks keep their lengths.',
     'Sheeting left without effect on Rafter 1: not straight, Rafter 2: not straight.',
@@ -413,6 +415,15 @@ describe('the languages', () => {
       expect(first(ES_PATTERNS, s), s).toBe(first(RO_PATTERNS, s));
       expect(first(ES_PATTERNS, s), s).toBeGreaterThanOrEqual(0);
       expect(translate(s, 'es'), s).not.toBe(s);
+    }
+  });
+
+  it('translates the shear note in every language, with its exact key kept', () => {
+    // The engine's exact note (no pattern): it was English in 19 locales until this entry.
+    const note = "Shear deformation neglected (Euler\u2013Bernoulli): the bars' shear areas are nought, as the analysis options say.";
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      expect(translate(note, id), id).not.toBe(note);
+      expect(translate(note, id), id).not.toBeNull();
     }
   });
 

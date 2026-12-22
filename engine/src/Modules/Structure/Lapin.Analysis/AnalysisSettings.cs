@@ -12,7 +12,9 @@ namespace Lapin.Analysis;
 /// and the mesh's target size (metres; 0.5 by default, smaller on a small piece: at least <see cref="PerSide"/> elements
 /// across its narrowest width); and (§14.3) whether the static combinations are solved to second order (P-Δ: the bars'
 /// geometric stiffness of their axial forces, iterated), off by default; and (§14.14) whether the ultimate combinations take
-/// the global sway imperfections (EN 1993-1-1 5.3.2: ±X, ±Y), off when the project says nothing (<see cref="ImperfectionsSaid"/>).
+/// the global sway imperfections (EN 1993-1-1 5.3.2: ±X, ±Y), off when the project says nothing (<see cref="ImperfectionsSaid"/>);
+/// and the educational switches (LAPI-129): the plane (2D) analysis (<see cref="PlaneMode"/>) and neglecting shear deformation
+/// (<see cref="NeglectShear"/>), both off by default.
 /// </summary>
 public sealed record AnalysisSettings(string Shells = "both", double MeshSize = AnalysisSettings.DefaultMesh, bool SecondOrder = false, bool Imperfections = false)
 {
@@ -25,6 +27,18 @@ public sealed record AnalysisSettings(string Shells = "both", double MeshSize = 
     public bool Slabs => Shells is "both" or "slabs";
     public bool Walls => Shells is "both" or "walls";
 
+    /// <summary>
+    /// Plane (2D) analysis (LAPI-129 slice 1): the bars' nodes hold the freedoms out of the vertical x–z plane (uy, rx, rz) at every
+    /// node, so a lone beam with a pin and a roller solves without torsion or out-of-plane rotation being held elsewhere.
+    /// Off by default: a model of bars in three dimensions is analysed as before.
+    /// </summary>
+    public bool PlaneMode { get; init; }
+    /// <summary>
+    /// Neglect shear deformation (LAPI-129 slice 2): the bars' shear areas are taken as nought, Euler–Bernoulli. Off by default:
+    /// the solver keeps Timoshenko's shear, as before.
+    /// </summary>
+    public bool NeglectShear { get; init; }
+
     public static AnalysisSettings Of(IModelView m)
     {
         if (Spatial.Project(m)?.Attrs[Key] is not JsonObject o) return new();
@@ -32,7 +46,9 @@ public sealed record AnalysisSettings(string Shells = "both", double MeshSize = 
         var size = Json.Number(o["meshSize"]) is { } v && double.IsFinite(v) && v >= MinMesh && v <= MaxMesh ? v : DefaultMesh;
         var second = o["secondOrder"] is JsonValue so && so.TryGetValue<bool>(out var b) && b;
         var imperfections = o["imperfections"] is JsonValue iv && iv.TryGetValue<bool>(out var ib) && ib;
-        return new(shells, size, second, imperfections) { ImperfectionsSaid = o["imperfections"] is JsonValue };
+        var plane = o["planeMode"] is JsonValue pv && pv.TryGetValue<bool>(out var pb) && pb;
+        var neglect = o["neglectShear"] is JsonValue nv && nv.TryGetValue<bool>(out var nb) && nb;
+        return new(shells, size, second, imperfections) { ImperfectionsSaid = o["imperfections"] is JsonValue, PlaneMode = plane, NeglectShear = neglect };
     }
 
     /// <summary>The project says whether it takes imperfections (true or false): second order switched on leaves them as said.</summary>
@@ -41,7 +57,8 @@ public sealed record AnalysisSettings(string Shells = "both", double MeshSize = 
     public JsonObject ToJson() => new()
     {
         ["shells"] = Shells, ["meshSize"] = MeshSize, ["perSide"] = PerSide, ["secondOrder"] = SecondOrder, ["imperfections"] = Imperfections,
-        ["default"] = new JsonObject { ["shells"] = "both", ["meshSize"] = DefaultMesh, ["secondOrder"] = false, ["imperfections"] = false },
+        ["planeMode"] = PlaneMode, ["neglectShear"] = NeglectShear,
+        ["default"] = new JsonObject { ["shells"] = "both", ["meshSize"] = DefaultMesh, ["secondOrder"] = false, ["imperfections"] = false, ["planeMode"] = false, ["neglectShear"] = false },
     };
 
     /// <summary>
@@ -51,8 +68,9 @@ public sealed record AnalysisSettings(string Shells = "both", double MeshSize = 
     /// </summary>
     public static void Write(ICommandContext ctx, JsonObject a)
     {
-        if (!a.ContainsKey("shells") && !a.ContainsKey("meshSize") && !a.ContainsKey("secondOrder") && !a.ContainsKey("imperfections"))
-            throw new CommandException("Say the shells, the mesh size, second order, the imperfections or some of them.");
+        if (!a.ContainsKey("shells") && !a.ContainsKey("meshSize") && !a.ContainsKey("secondOrder") && !a.ContainsKey("imperfections")
+            && !a.ContainsKey("planeMode") && !a.ContainsKey("neglectShear"))
+            throw new CommandException("Say the shells, the mesh size, second order, the imperfections, the plane mode, neglect shear or some of them.");
         var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
         var attrs = project.CloneAttrs();
         var own = attrs[Key] is JsonObject had ? (JsonObject)had.DeepClone() : new JsonObject();
@@ -87,6 +105,13 @@ public sealed record AnalysisSettings(string Shells = "both", double MeshSize = 
             if (a["imperfections"] is null) own.Remove("imperfections");
             else if (a["imperfections"] is JsonValue iv && iv.TryGetValue<bool>(out var imp)) own["imperfections"] = imp;
             else throw new CommandException("The imperfections are true or false.");
+        }
+        foreach (var flag in new[] { "planeMode", "neglectShear" })
+        {
+            if (!a.ContainsKey(flag)) continue;
+            if (a[flag] is null) own.Remove(flag);
+            else if (a[flag] is JsonValue fv && fv.TryGetValue<bool>(out var fb)) own[flag] = fb;
+            else throw new CommandException($"{flag} is true or false.");
         }
         attrs.Remove(Key);
         if (own.Count > 0) attrs[Key] = own;

@@ -40,6 +40,14 @@ export function ShellOptions() {
         <input type="checkbox" data-testid="analysis-imperfections" checked={o.imperfections === true} onChange={(e) => void execute('analysis.setOptions', { imperfections: e.target.checked })} />
         <span>Global imperfections (±X, ±Y)</span>
       </label>
+      <label className="row small" title="Plane (2D): every node holds the freedoms out of the vertical x–z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only">
+        <input type="checkbox" data-testid="analysis-plane-mode" checked={o.planeMode === true} onChange={(e) => void execute('analysis.setOptions', { planeMode: e.target.checked ? true : null })} />
+        <span>Plane (2D)</span>
+      </label>
+      <label className="row small" title="Shear deformation neglected: each bar is Euler–Bernoulli, with no shear areas (the default keeps Timoshenko's shear)">
+        <input type="checkbox" data-testid="analysis-neglect-shear" checked={o.neglectShear === true} onChange={(e) => void execute('analysis.setOptions', { neglectShear: e.target.checked ? true : null })} />
+        <span>Neglect shear deformation</span>
+      </label>
     </div>
   );
 }

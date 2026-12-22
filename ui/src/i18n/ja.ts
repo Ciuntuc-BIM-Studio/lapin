@@ -32,6 +32,15 @@ export const JA: Record<string, string> = {
   "Pick the shape or element to cut": "切り取る図形または要素を選択",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "切り取りに使う図形または要素を選択（{0}個選択済み）、Enterで差し引き",
   "Select the solids whose operations to apply.": "演算を適用するソリッドを選択してください。",
+
+  "Plane (2D)": "平面（2D）",
+  "Neglect shear deformation": "せん断変形を無視",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：各節点は鉛直な x–z 面の外の自由度を拘束するため、ピン・ローラーの単独梁が解けます。部材は面内荷重のみを負担します",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "平面（2D）解析：各節点が uy、rx、rz を拘束するため、部材は鉛直な x–z 面内でのみ働き、面外荷重は伝えられません。",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "平面（2D）解析：各節点が uy、rx、rz を拘束するため、部材は鉛直な x–z 面内でのみ働き、面外荷重は伝えられません。x–z 面内の壁は面外の曲げを失い、水平な板は rx を拘束されるため曲げの一部しか保持しません。",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "平面（2D）は鉛直な x–z 面内の部材のみを扱うため、両端の y が同じでなければなりません",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "せん断変形を無視：各部材はせん断面積なしのオイラー・ベルヌーイ梁です（既定はティモシェンコのせん断を保持）",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "せん断変形を無視 (Euler–Bernoulli): 部材のせん断面積はゼロ（解析オプションのとおり）。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "文字のサイズ",
   "Letter offset": "文字のずれ",
@@ -20504,6 +20513,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(.+) is still running: its result shows when it lands\.$/, (m) => { const t = JA[m[1]] ?? m[1]; return `${t}は実行中です。完了すると結果が表示されます。`; }],
   // S5d: global imperfections, sheeting, θ
   [/^Global sway imperfections \(EN 1993-1-1 5\.3\.2; the same form for concrete, EN 1992-1-1 5\.2; timber by EN 1995-1-1 5\.4\.4\): each ultimate combination solved four times, ±X and ±Y, with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = ([\d.]+) m, αh = ([\d.]+), (.+), (.+)\. A combination's results are the envelope of its four\.$/, (m) => `全体の水平変位による初期不整（EN 1993-1-1 5.3.2。コンクリートは EN 1992-1-1 5.2、木材は EN 1995-1-1 5.4.4 に同じ形式）：各終局荷重組合せを ±X と ±Y の4回解析し、圧縮を受ける各柱の頭部に φ·NEd、脚部に −φ·NEd を作用させる（NEd は1次解析結果の値）。h = ${m[1]} m、αh = ${m[2]}、${s5dSeg(m[3])}、${s5dSeg(m[4])}。各組合せの結果は4回の包絡です。`],
+  [/^The seismic analysis does not run in Plane \(2D\) mode: the frame has no Y motion, so its Y drift would pass with nothing checked\. Clear Plane \(2D\) to run it\.$/, () => `平面（2D）モードでは地震解析を実行しません。フレームにはY方向の変位がないため、Y方向の層間変形が検討されないまま合格になってしまいます。実行するには平面（2D）をオフにしてください。`],
+  [/^Global sway imperfections \(EN 1993-1-1 5\.3\.2; the same form for concrete, EN 1992-1-1 5\.2; timber by EN 1995-1-1 5\.4\.4\): each ultimate combination solved twice, ±X only \(Plane \(2D\) runs no ±Y variant\), with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = ([\d.]+) m, αh = ([\d.]+), (.+)\. A combination's results are the envelope of its two\.$/, (m) => `全体の傾斜初期不整（EN 1993-1-1 5.3.2。コンクリートも同じ形、EN 1992-1-1 5.2。木材はEN 1995-1-1 5.4.4）：各終局限界状態の組合せを2回解き、±Xのみ（平面（2D）では±Y変動は実行しない）。各圧縮柱の頂部にφ·NEd、脚部に−φ·NEd、NEdは一次解析の結果から。h = ${m[1]} m、αh = ${m[2]}、${s5dSeg(m[3])}。組合せの結果は両者の包絡線です。`],
   [/^EN 1993-1-1 5\.3\.2\(4\): in (\d+) ultimate combinations? the horizontal loads are at least 0\.15 of the vertical ones along (X|Y|X and Y): the sway imperfections could be left out there; they are kept, on the safe side\.$/, (m) => `EN 1993-1-1 5.3.2(4)：${m[1]} 件の終局荷重組合せで、${m[2].replace(' and ', ' と ')} 方向の水平荷重が鉛直荷重の 0.15 以上です。水平変位による初期不整は省略できますが、安全側として考慮したままにしています。`],
   [/^(\d+) members? braced by (?:its|their) sheeting: held straight across in the sheeting's plane \(along (?:its|their) section's width\) between the members (?:it rests|they rest) on, at (\d+) nodes?; the sheeting ties no member to another \(no stressed skin\)\. The members' own buckling checks keep their lengths\.$/, (m) => `${m[1]} 本の部材が外装板で拘束されています：外装板が載る部材間で、外装板の面内（断面の幅方向）に ${m[2]} 節点で直線に保持されます。外装板は部材同士を連結しません（応力外皮効果なし）。部材自身の座屈チェックは元の長さを使用します。`],
   [/^Sheeting left without effect on (.+)\.$/, (m) => `${m[1].replace(/: not straight/g, '：直線でない')} では外装板の効果は考慮されません。`],

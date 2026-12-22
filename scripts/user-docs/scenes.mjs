@@ -11101,6 +11101,52 @@ export const scenes = [
     },
   },
   {
+    // Educational analysis (LAPI-129, slices 1–2): a 6 m beam on a pin and a roller under 10 kN/m. Without Plane (2D) it is a mechanism; with it the
+    // beam solves to the textbook Mmax 45.0 kNm, and Neglect shear deformation gives the textbook deflection 1.6364 mm.
+    id: 'analysis-plane-shear',
+    touches: ['core', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: 'Concrete C30/37' })).id;
+      await t.cmd('structure.addBeam', { storeyId: ground, x1: 0, y1: 0, x2: 6, y2: 0, typeId: beam });
+      await t.cmd('analysis.setOptions', { shells: 'none' });
+      await t.cmd('analysis.defaultCases', {});
+      const level = (await t.call('doc.query', { name: 'analysis.supports', args: {} })).nodes[0].at[2];
+      await t.cmd('analysis.addLineLoad', { storeyId: ground, a: [0, 0], b: [6, 0], z: level, value: 10 });
+      await t.cmd('analysis.placeSupport', { at: [0, 0, level], preset: 'pinned' });
+      await t.cmd('analysis.placeSupport', { at: [6, 0, level], preset: 'roller' });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-plane-mode]').count()) > 0, 'the analysis options show Plane (2D)');
+      const without = await t.call('doc.query', { name: 'analysis.run', args: {} });
+      t.expect(without.ok !== true && without.mechanism != null, 'without plane mode the lone beam is a mechanism');
+      // Plane (2D): every node holds the out-of-plane freedoms, and the same beam solves.
+      const planeBox = dialog.locator('[data-testid=analysis-plane-mode]');
+      await planeBox.click();
+      await t.until(async () => planeBox.isChecked(), 'Plane (2D) is on once the engine has the option');
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const withPlane = await t.call('doc.query', { name: 'analysis.run', args: {} });
+      t.expect(withPlane.ok === true, `with plane mode the beam solves (${JSON.stringify(withPlane.mechanism ?? withPlane.refused ?? '')})`);
+      const res = await t.call('doc.query', { name: 'analysis.results', args: { case: 'Q-A' } });
+      const mz = res.frames[0].extremes.Mz;
+      t.expect(Math.abs(Math.abs(mz.max) - 45) < 0.01, `Mmax is qL²/8 = 45.0 kNm (${mz.max})`);
+      await t.wait(500);
+      await t.shot('analysis-plane-shear', { of: '[data-testid=analysis-options]', pad: 8 });
+      // Neglect shear deformation: Euler–Bernoulli, 5qL⁴/384EI = 1.6364 mm at midspan.
+      const shearBox = dialog.locator('[data-testid=analysis-neglect-shear]');
+      await shearBox.click();
+      await t.until(async () => shearBox.isChecked(), 'neglect shear is on once the engine has the option');
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const euler = await t.call('doc.query', { name: 'analysis.results', args: { case: 'Q-A' } });
+      const mm = Math.abs(euler.frames[0].deflection.max) * 1000;
+      t.expect(Math.abs(mm - 1.6364) < 0.0005, `the deflection without shear is 1.6364 mm (${mm.toFixed(4)})`);
+    },
+  },
+  {
     // Structural analysis, docs/plan-fem.md §14.23: the buckling lengths of the design checks from αcr, beside the user's k·L: a steel portal frame.
     id: 'analysis-buckling-lengths',
     touches: ['core', 'structure', 'analysis'],

@@ -23,6 +23,15 @@ export const ZH: Record<string, string> = {
   "Pick the shape or element to cut": "选择要剪切的形状或构件",
   "Select the shapes or elements to cut it with ({0} selected), Enter to subtract": "选择用来剪切的形状或构件（已选 {0} 个），按 Enter 相减",
   "Select the solids whose operations to apply.": "请选择要应用其运算的实体。",
+
+  "Plane (2D)": "平面（2D）",
+  "Neglect shear deformation": "忽略剪切变形",
+  "Plane (2D): every node holds the freedoms out of the vertical x\u2013z plane, so a lone beam on a pin and a roller solves; the bars carry in-plane loads only": "平面（2D）：每个节点约束竖直 x–z 平面之外的自由度，因此单根梁在铰支座与滚动支座上可以求解；杆件只承担平面内荷载",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried.": "平面（2D）分析：每个节点约束 uy、rx 和 rz，因此杆件只在竖直的 x–z 平面内工作；面外荷载不予承担。",
+  "Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x\u2013z plane only; out-of-plane loads are not carried. A wall in the x\u2013z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held.": "平面（2D）分析：每个节点约束 uy、rx 和 rz，因此杆件只在竖直的 x–z 平面内工作；面外荷载不予承担。x–z 平面内的墙失去面外弯曲，水平板只保留部分弯曲，因为 rx 被约束。",
+  "plane (2D) takes bars in the vertical x\u2013z plane only, so its two ends must be at the same y": "平面（2D）只接受竖直 x–z 平面内的杆件，因此其两端的 y 必须相同",
+  "Shear deformation neglected: each bar is Euler\u2013Bernoulli, with no shear areas (the default keeps Timoshenko's shear)": "忽略剪切变形：每根杆件按欧拉–伯努利梁计算，不计剪切面积（默认保留铁木辛柯剪切）",
+  "Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.": "忽略剪切变形（Euler–Bernoulli）：杆件的剪切面积为零，与分析选项所述一致。",
   // Own rules of a stair, leg letters, sheet layout presets and Send to Blender (feat/engine-only-ui-a).
   "Letter size": "字母大小",
   "Letter offset": "字母偏移",
@@ -13988,6 +13997,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(.+) is still running: its result shows when it lands\.$/, (m) => { const t = ZH[m[1]] ?? m[1]; return `${t} 仍在运行：完成后会显示结果。`; }],
   // S5d: global imperfections, sheeting, θ
   [/^Global sway imperfections \(EN 1993-1-1 5\.3\.2; the same form for concrete, EN 1992-1-1 5\.2; timber by EN 1995-1-1 5\.4\.4\): each ultimate combination solved four times, ±X and ±Y, with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = ([\d.]+) m, αh = ([\d.]+), (.+), (.+)\. A combination's results are the envelope of its four\.$/, (m) => `整体侧移缺陷 (EN 1993-1-1 5.3.2；混凝土形式相同，EN 1992-1-1 5.2；木材按 EN 1995-1-1 5.4.4)：每个承载能力极限状态组合求解四次，±X 和 ±Y，每根受压柱顶部 φ·NEd、底部 −φ·NEd，NEd 取自其一阶结果；h = ${m[1]} m，αh = ${m[2]}，${s5dSeg(m[3])}，${s5dSeg(m[4])}。一个组合的结果取这四者的包络。`],
+  [/^The seismic analysis does not run in Plane \(2D\) mode: the frame has no Y motion, so its Y drift would pass with nothing checked\. Clear Plane \(2D\) to run it\.$/, () => `在平面（2D）模式下不运行地震分析：框架没有 Y 向运动，其 Y 向层间位移会在未经检查的情况下通过。关闭平面（2D）即可运行。`],
+  [/^Global sway imperfections \(EN 1993-1-1 5\.3\.2; the same form for concrete, EN 1992-1-1 5\.2; timber by EN 1995-1-1 5\.4\.4\): each ultimate combination solved twice, ±X only \(Plane \(2D\) runs no ±Y variant\), with φ·NEd at the top and −φ·NEd at the foot of each compressed column, NEd of its first-order result; h = ([\d.]+) m, αh = ([\d.]+), (.+)\. A combination's results are the envelope of its two\.$/, (m) => `整体倾斜初始缺陷（EN 1993-1-1 5.3.2；混凝土同形，EN 1992-1-1 5.2；木材按 EN 1995-1-1 5.4.4）：每个极限状态组合求解两次，仅 ±X（平面（2D）不运行 ±Y 变体），柱顶为 φ·NEd、每根受压柱底为 −φ·NEd，NEd 取其一阶结果；h = ${m[1]} m，αh = ${m[2]}，${s5dSeg(m[3])}。组合的结果为两者的包络。`],
   [/^EN 1993-1-1 5\.3\.2\(4\): in (\d+) ultimate combinations? the horizontal loads are at least 0\.15 of the vertical ones along (X|Y|X and Y): the sway imperfections could be left out there; they are kept, on the safe side\.$/, (m) => `EN 1993-1-1 5.3.2(4)：在 ${m[1]} 个承载能力极限状态组合中，沿 ${m[2].replace(' and ', ' 和 ')} 的水平荷载至少为竖向荷载的 0.15：此处可略去侧移缺陷；出于安全考虑仍予保留。`],
   [/^(\d+) members? braced by (?:its|their) sheeting: held straight across in the sheeting's plane \(along (?:its|their) section's width\) between the members (?:it rests|they rest) on, at (\d+) nodes?; the sheeting ties no member to another \(no stressed skin\)\. The members' own buckling checks keep their lengths\.$/, (m) => `${m[1]} 个构件由其压型板支撑：在压型板平面内（沿其截面宽度方向），位于其所搁置的构件之间保持笔直，共 ${m[2]} 个节点；压型板不将任何构件与另一构件相连（无应力蒙皮效应）。构件自身的屈曲验算保持其长度。`],
   [/^Sheeting left without effect on (.+)\.$/, (m) => `压型板对 ${m[1].replace(/: not straight/g, ': 不是直的')} 不起作用。`],

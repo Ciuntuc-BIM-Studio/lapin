@@ -146,7 +146,7 @@ public sealed partial class StructuralProblem
         // What the analytical model says of the walls it took or left (§11.10: those that say nothing of their load).
         var notes = new List<string>(am.Notes);
         var settings = AnalysisSettings.Of(m);
-        var p = new FrameProblem();
+        var p = new FrameProblem { PlaneMode = settings.PlaneMode };
         var nodeIndex = new Dictionary<ANode, int>();
         var materials = new Dictionary<string, StructuralMaterial?>();
         StructuralMaterial? MaterialOf(string? id)
@@ -198,6 +198,12 @@ public sealed partial class StructuralProblem
                 linked++;
                 continue;
             }
+            // Plane (2D) holds uy, rx and rz: a bar whose ends differ in y is outside the x–z plane and would be analysed wrongly.
+            if (settings.PlaneMode && Math.Abs(pj.Y - pi.Y) > ZeroLength)
+            {
+                refused.Add(new(f, "plane (2D) takes bars in the vertical x–z plane only, so its two ends must be at the same y"));
+                continue;
+            }
             var u = (pj - pi).Normalized();
             var rotation = f.RotationDeg;
             if (props is { Geometric: not null } && Math.Abs(props.PrincipalDeg) > 1e-9)
@@ -210,6 +216,8 @@ public sealed partial class StructuralProblem
             var centroid = AnalyticalModel.CentroidOffset(f, props);
             if (centroid.Length > 1e-9) offCentre++;
             if (props.Av2 is not { } av2 || props.Av3 is not { } av3) { (av2, av3) = (0, 0); noShear.Add(f.Source.Section.Name); }
+            // Neglect shear deformation (LAPI-129): the shear areas are nought, so the bar is Euler–Bernoulli.
+            if (settings.NeglectShear) (av2, av3) = (0, 0);
             var rel = releases.GetValueOrDefault(f);
             // Releases that leave it a mechanism (an axial or shear release at both ends): refused by name, not a singular solve.
             if (rel?.Unstable is { } loose) { refused.Add(new(f, loose)); continue; }
@@ -236,6 +244,8 @@ public sealed partial class StructuralProblem
             notes.Add($"Bars of „{name}” (no class named): indicative Ecm of C25/30 = {(ie / 1e9).ToString("0.#", CultureInfo.InvariantCulture)} GPa, " +
                 $"ν = {inu.ToString("0.###", CultureInfo.InvariantCulture)}; name its class or give its fck in Manage → Materials → Data.");
         if (timberG.Count > 0) notes.Add($"Timber ({string.Join(", ", timberG)}): G = E0,mean / 16, as EN 338's tables give it (no Poisson ratio for an orthotropic material).");
+        if (settings.PlaneMode) notes.Add("Plane (2D) analysis: every node holds uy, rx and rz, so the bars work in the vertical x–z plane only; out-of-plane loads are not carried." + (shellOf.Count > 0 ? " A wall in the x–z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held." : ""));
+        if (settings.NeglectShear) notes.Add("Shear deformation neglected (Euler–Bernoulli): the bars' shear areas are nought, as the analysis options say.");
         if (linked > 0) notes.Add($"{linked} bar piece{(linked == 1 ? " has" : "s have")} {(linked == 1 ? "its" : "their")} two ends at one point (a bar meeting a node on its axis and an eccentric node beside it): joined by a rigid link instead.");
         if (armed > 0) notes.Add($"{armed} beam piece{(armed == 1 ? "" : "s")} under a slab analysed as a shell: on the slab's nodes, {(armed == 1 ? "its" : "their")} own axis below by rigid arms (the slab and the beam work as a T).");
         if (offCentre > 0) notes.Add($"{offCentre} bar{(offCentre == 1 ? "" : "s")} of an unsymmetric section (a T, a channel, an angle): {(offCentre == 1 ? "its" : "their")} axis through the centroid, joined to the box centre's nodes by rigid arms.");

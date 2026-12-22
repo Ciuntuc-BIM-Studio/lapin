@@ -261,6 +261,18 @@ Select a column, beam or member: its properties have an **Analysis** section wit
 
 A change is one undo step.
 
+## Plane (2D) and shear deformation
+
+Two tick boxes in the analysis options, beside the shell options, serve the textbook models of a course.
+
+**Plane (2D).** Every node holds the freedoms out of the vertical x–z plane: sideways movement along y, torsion about x and rotation about z, so the bars work in that plane only. A single beam on a pin and a roller then solves, which it does not without the plane: the analysis reports a mechanism there. Use it for a beam or a frame whose bars all lie in the x–z plane, with both ends of each bar at the same y; a bar along y is refused by name. Out-of-plane loads are not carried. A wall in the x–z plane loses its out-of-plane bending, and a horizontal slab keeps only part of its bending, with rx held. With Plane (2D) on, the seismic analysis does not run, and the sway imperfections are taken along X only: a ±Y variant would load the columns out of the plane.
+
+**Neglect shear deformation.** Each bar is Euler–Bernoulli: its shear areas are nought, so its deflection leaves out the shear. The default keeps Timoshenko's shear. For a 6 m beam of 300 × 500 mm C30/37 under 10 kN/m, the midspan deflection is 1.6364 mm without shear (5qL⁴/384EI) and 1.6625 mm with it.
+
+Both are off by default, and the results of a project that never ticks them do not move. A change is one undo step.
+
+![The two switches in the analysis options, on the lone beam](shots/analysis-plane-shear.webp)
+
 ## When the model changes
 
 Results are worked out from the model as it is, never saved. When you change the model, the diagrams go off the view and the card says so:

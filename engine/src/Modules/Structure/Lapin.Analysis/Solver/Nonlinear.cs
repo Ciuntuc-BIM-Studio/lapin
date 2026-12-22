@@ -48,7 +48,7 @@ public static class Nonlinear
     public static FrameProblem InStates(FrameProblem p, bool[] active, IReadOnlySet<int> lifted, double[]? axial)
     {
         // Its layouts are the problem's (§14.21): the states' systems share a numbering and a symbolic factorization while no support lifts.
-        var q = new FrameProblem { Layouts = p.Layouts };
+        var q = new FrameProblem { Layouts = p.Layouts, PlaneMode = p.PlaneMode };
         for (var n = 0; n < p.Nodes.Count; n++) q.AddNode(p.Nodes[n], p.NodeIds[n], lifted.Contains(n) ? null : p.Held[n]);
         for (var k = 0; k < p.Elements.Count; k++)
         {

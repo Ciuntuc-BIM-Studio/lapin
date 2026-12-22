@@ -37,6 +37,13 @@ public sealed class FrameProblem
     public List<Link> Links { get; } = [];
     /// <summary>The nodes whose support works in compression only (§14.4): held or on springs while it pushes, lifted (free) when it would pull.</summary>
     public HashSet<int> Uplift { get; } = [];
+    /// <summary>
+    /// Plane (2D), LAPI-129: every node holds uy, rx and rz (the out-of-plane freedoms of the vertical x–z plane). Kept apart from
+    /// <see cref="Held"/>, which is the supports alone: the design checks and the reactions read the supports there.
+    /// </summary>
+    public bool PlaneMode { get; set; }
+    /// <summary>Whether a node's degree of freedom is held: by its support, or by <see cref="PlaneMode"/>.</summary>
+    public bool IsHeld(int node, int dof) => (Held[node] is { } h && h[dof]) || (PlaneMode && dof is 1 or 3 or 5);
 
     FrameLayouts? _layouts;
     /// <summary>
@@ -580,10 +587,11 @@ public sealed class FrameSystem
         {
             var sprung = onSpring != null && Enumerable.Range(0, 6).Any(d => onSpring[n * 6 + d]);
             // A node no bar uses holds what is put on it (a wall's head under a slab's edge) when something holds it.
-            if (!sprung && (used[n] ? !Enumerable.Range(0, 6).Any(d => held[n * 6 + d]) : p.Held[n] == null)) continue;
+            // Plane (2D) restraints are not supports: a used node takes a reaction only where its own supports hold (LAPI-129).
+            if (!sprung && (used[n] ? !Enumerable.Range(0, 6).Any(d => p.Held[n] is { } sh && sh[d]) : p.Held[n] == null)) continue;
             var r = new double[6];
             for (var d = 0; d < 6; d++)
-                if (held[n * 6 + d]) r[d] = nodeForce[n * 6 + d] - (ground != null ? ground[n * 6 + d] : 0) - v.Applied[n * 6 + d];
+                if (!used[n] || (p.Held[n] is { } own && own[d])) r[d] = nodeForce[n * 6 + d] - (ground != null ? ground[n * 6 + d] : 0) - v.Applied[n * 6 + d];
                 else if (onSpring != null && onSpring[n * 6 + d]) r[d] = -ground![n * 6 + d];
             if (!used[n] && r.All(x => x == 0)) continue;
             reactions[n] = r;

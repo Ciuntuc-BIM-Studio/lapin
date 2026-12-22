@@ -90,6 +90,8 @@ public sealed class SeismicRun
         if (!Static.Ok) { Notes.Add("The static analysis did not run: analysis.run says why."); return; }
         var sp = Static.Problem;
         var src = sp.Problem;
+        // Plane (2D) drops the Y motion the modal problem needs: its Y drift would read zero and pass, so no seismic run in it.
+        if (src.PlaneMode) { Notes.Add("The seismic analysis does not run in Plane (2D) mode: the frame has no Y motion, so its Y drift would pass with nothing checked. Clear Plane (2D) to run it."); return; }
 
         // The gravity loads of the seismic combination: G + ψ2,i Q (P100-1/2013 §3.3 / CR 0-2012; EN 1998-1 3.2.4 with φ = 1).
         var terms = new List<string>();
