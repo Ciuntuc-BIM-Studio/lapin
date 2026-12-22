@@ -115,6 +115,9 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
     ['soffitThickness', (v) => framedRoof(v) && ['horizontal', 'sloped'].includes(String(v('soffit')))],
     ['soffitMaterial', (v) => framedRoof(v) && ['horizontal', 'sloped'].includes(String(v('soffit')))],
     ['timberGrade', (v) => v('structure') !== 'none'], ['rafterTail', (v) => v('structure') !== 'none'], ['rafterSeat', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined) && v('plateTop') !== 'bevelled'],
+    // Where it is trimmed to a main roof (decisions 4311, 4312): its valley boards (framed), its metal valleys.
+    ['valleyBoardWidth', framedRoof], ['valleyBoardThickness', framedRoof],
+    ['valleyFlashing', (v) => v('shape') !== 'flat'], ['valleyFlashingWidth', (v) => v('shape') !== 'flat' && v('valleyFlashing') !== 'none'],
     // Without framing, the deck under the covering (decision 329).
     ['deckMaterial', unframed], ['deckThickness', unframed]],
   openings: [],
@@ -125,6 +128,7 @@ const DEFAULTS: Record<string, unknown> = { rafterTail: 'plumb', rafterSeat: 'bi
   plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
   purlinPosition: 'under', purlinSpacing: 1, purlinOffset: 0.1,
   fascia: false, bargeboards: false, fasciaThickness: 0.025, fasciaHeight: 0.2, soffit: 'none', soffitThickness: 0.02,
+  valleyBoardWidth: 0.24, valleyBoardThickness: 0.04, valleyFlashing: 'metal', valleyFlashingWidth: 0.5,
   gutterWidth: 0.125, gutterOffset: 0, gutterDrop: 0, gutterFall: 0, gutterEnds: 'True', downpipes: 'auto', downpipeDiameter: 0.1, deckMaterial: 'Reinforced concrete', deckThickness: 0.16 };
 
 const ROLE_FILL: Record<string, string> = {
