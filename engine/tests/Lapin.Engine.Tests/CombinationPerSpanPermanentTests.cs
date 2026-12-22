@@ -158,16 +158,19 @@ public class CombinationPerSpanPermanentTests
     }
 
     [Fact]
-    public void Every_quasi_permanent_combination_loads_each_zone_of_the_permanent_case_at_factor_one()
+    public void Every_serviceability_combination_loads_each_zone_of_the_permanent_case_at_factor_one()
     {
         var (f, _, _, _, _) = Cantilever("en");
-        var quasi = ByKey(f).Values.Where(c => (string)c["kind"]! == "sls-quasi").ToList();
-        Assert.NotEmpty(quasi);
-        foreach (var c in quasi)
+        var byKind = ByKey(f).Values.GroupBy(c => (string)c["kind"]!).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var kind in new[] { "sls-characteristic", "sls-frequent", "sls-quasi" })
         {
-            var factors = FactorsOf(c);
-            foreach (var zone in new[] { "L", "C", "R" })
-                Assert.Equal(1.0, factors["G1:" + zone]);
+            Assert.True(byKind.ContainsKey(kind), $"no {kind} combination");
+            foreach (var c in byKind[kind])
+            {
+                var factors = FactorsOf(c);
+                foreach (var zone in new[] { "L", "C", "R" })
+                    Assert.Equal(1.0, factors["G1:" + zone]);
+            }
         }
     }
 
