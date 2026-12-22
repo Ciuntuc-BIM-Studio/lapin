@@ -144,9 +144,17 @@ public sealed partial class Session
         bool Stays(string x) => !rest.Contains(x) || used.Contains(x);
         void Named(Entity e, Dictionary<string, string> lookup)
         {
-            if (!IdRewrite.Names(e.Attrs, lookup)) return;
+            if (IdRewrite.Names(e.Attrs, lookup))
+                foreach (var id in lookup.Keys.ToList())
+                    if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+            // A material is named by its name too (a door type's frame, glass and leaf): one a kept type names is used, though no id says so.
+            string? json = null;
             foreach (var id in lookup.Keys.ToList())
-                if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, json ??= e.Attrs.ToJsonString(), mat.Name))
+                {
+                    used.Add(id);
+                    lookup.Remove(id);
+                }
         }
         var first = true;
         for (var before = -1; before != used.Count;)
