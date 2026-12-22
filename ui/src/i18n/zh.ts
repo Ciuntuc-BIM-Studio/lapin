@@ -5549,7 +5549,7 @@ export const ZH: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': '拖动：移动数值 · Ctrl/⌘-点击：回到其标注线上',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': '导入',
-  'Points from DXF': '来自 DXF 的点', "Terrain from GNSS job (RW5)": "从GNSS作业（RW5）创建地形", "Which codes go into the surface?": "哪些编码进入曲面？", "(no code)": "(无编码)", "No code chosen: nothing to import.": "未选择编码：没有可导入的内容。", "Leave out shots less precise in height than ({unit}; empty: keep all):": "排除高程精度低于以下值的测量（{unit}；留空：全部保留）：", "The precision limit is a length above 0 m (empty: keep all).": "精度限值是大于0 m的长度（留空：全部保留）。", "The file is not an RW5 job with stored points.": "该文件不是包含已存储点的RW5作业。", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "作业的高程为椭球高（控制器上无大地水准面）：地形按实测保留。", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "作业未指明Lapin已知的坐标系：点保留文件中的数值。请在“管理 → 位置”中指定坐标系。",
+  'Points from DXF': '来自 DXF 的点', "Terrain from GNSS job (RW5)": "从GNSS作业（RW5）创建地形", "Which codes go into the surface?": "哪些编码进入曲面？", "(no code)": "(无编码)", "No code chosen: nothing to import.": "未选择编码：没有可导入的内容。", "Another project was opened meanwhile: the job was not imported.": "期间打开了另一个项目：作业未导入。", "Leave out shots less precise in height than ({unit}; empty: keep all):": "排除高程精度低于以下值的测量（{unit}；留空：全部保留）：", "The precision limit is a length above 0 m (empty: keep all).": "精度限值是大于0 m的长度（留空：全部保留）。", "The file is not an RW5 job with stored points.": "该文件不是包含已存储点的RW5作业。", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "作业的高程为椭球高（控制器上无大地水准面）：地形按实测保留。", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "作业未指明Lapin已知的坐标系：点保留文件中的数值。请在“管理 → 位置”中指定坐标系。", "Which RW5 file?": "哪个RW5文件？", "The file is not an RW5 job with stored points (GS or SP records).": "该文件不是包含已存储点的RW5作业（GS或SP记录）。", "The codes to take are a list of texts.": "要采用的编码是文本列表。", "The precision limit (maxSigmaZ) is a length above 0 m.": "精度限值 (maxSigmaZ) 是大于0 m的长度。",
   'From map…': '从地图导入…',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': '高度图',
@@ -14107,6 +14107,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': '索引平面图', 'On screen': '屏幕上', 'Seen from': '观察自', 'Cut at': '剖切于' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `已由 ${m[1]} 个点创建地形。`],
   [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `来自作业的地形：点 ${m[1]}；排除：按编码 ${m[2]}，按精度 ${m[3]}。`],
+  [/^(\d+) point\(s\) of the job are left for the surface: a terrain needs three\.$/, (m) => `作业中留给曲面的点：${m[1]}；地形需要三个点。`],
+  [/^The coordinate system (.+) is not one Lapin knows\.$/, (m) => `坐标系 ${m[1]} 不是Lapin已知的坐标系。`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `已将 ${m[1]} 个构件移动到 ${m[2]}。`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `已将 ${m[1]} 个构件复制到 ${m[2]} 个楼层${m[3] ? `；跳过 ${m[3]} 个：已存在` : ''}。`],
   [/^hidden in (\d+) views$/, (m) => `在 ${m[1]} 个视图中隐藏`],
