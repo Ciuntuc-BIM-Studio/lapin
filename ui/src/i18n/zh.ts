@@ -445,7 +445,7 @@ export const ZH: Record<string, string> = {
   "Blocks between the ribs": "肋间的砌块",
   "Permanent blocks": "永久砌块",
   "No permanent blocks": "无永久砌块",
-  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "间距、肋宽和翼缘厚度合在一起，使楼板成为单向肋梁楼板，按其肋来验算：肋宽必须小于间距，翼缘厚度必须小于板厚，且肋必须沿 x 或 y 方向（0°、90° 或 180°）。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。横肋的净间距为可选项：留空时，该条件不作验证。",
+  "Spacing, width and flange together make this a ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "间距、肋宽和翼缘厚度合在一起，使楼板成为肋梁楼板，按其肋来验算：肋宽必须小于间距，翼缘厚度必须小于板厚，且肋必须沿 x 或 y 方向（0°、90° 或 180°）。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。横肋的净间距为可选项：留空时，该条件不作验证。",
   "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "肋的跨度留空：沿肋方向轮廓的全部长度。跨度体系留空：简支，K = 1.0（表7.4N）。",
   "Rib directions": "肋的方向",
   "One way": "单向",
