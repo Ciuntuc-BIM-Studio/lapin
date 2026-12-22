@@ -7,7 +7,7 @@ import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/modul
 import { useCameraWhile } from '../../viewport/camera';
 import { useClip3d } from '../../viewport/section3d';
 import { clipAxis, clipToPlanes } from './axisClip';
-import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
+import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportsData, useSupportsShown, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
 /** Where the Support tool also snaps: along a beam's axis, between its nodes (the analysis cuts the bar there). */
@@ -18,7 +18,7 @@ const isPoint = (b: { points: number[][] }) => b.points.every((p) => Math.hypot(
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
 
 export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  const show = useSupportView((s) => s.show);
+  const show = useSupportsShown();
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
@@ -56,7 +56,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
 }
 
 export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
-  const show = useSupportView((s) => s.show);
+  const show = useSupportsShown();
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const bars = useShownBars(data?.bars);
@@ -85,7 +85,7 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
 }
 
 export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) {
-  const show = useSupportView((s) => s.show);
+  const show = useSupportsShown();
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const bars = useShownBars(data?.bars);

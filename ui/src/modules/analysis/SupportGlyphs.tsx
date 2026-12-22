@@ -54,11 +54,18 @@ export function SupportGlyph({ kind, x, y, size = 7, placed, label, selected = f
     <g className={`support-glyph${selected ? ' selected' : ''}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
       data-support-kind={k} data-placed={String(placed)} data-overlay-hit={onSelect ? true : undefined}
       style={onSelect ? { pointerEvents: 'all', cursor: 'pointer' } : undefined}
-      onPointerDown={onSelect ? (e) => { e.stopPropagation(); onSelect(); } : undefined}>
+      onPointerDown={onSelect ? (e) => selectOnPrimary(e, onSelect) : undefined}>
       {shapes}
-      {label ? <text x={1.7 * s} y={-0.3 * s} fill={color} style={{ font: '600 11px system-ui, sans-serif', paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 3 }} data-no-i18n>{label}</text> : null}
+      {label ? <text x={1.7 * s} y={-0.3 * s} fill={color} style={{ pointerEvents: 'none', font: '600 11px system-ui, sans-serif', paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 3 }} data-no-i18n>{label}</text> : null}
     </g>
   );
+}
+
+/** Only the primary button selects a support; the wheel and the middle button go on to the viewport (orbit, pan, zoom). */
+export function selectOnPrimary(e: { button: number; stopPropagation: () => void }, onSelect: () => void): void {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  onSelect();
 }
 
 export const supportKindTitle = (kind: string): string => {

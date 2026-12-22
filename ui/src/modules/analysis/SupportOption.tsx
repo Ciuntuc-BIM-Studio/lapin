@@ -1,9 +1,9 @@
 /** The Support tool's bar: the preset its choice stands for (Fixed, Pinned, a Roller, Custom), and the Supports visibility toggle. */
 
-import { SUPPORT_PRESETS, useSupportView, type SupportPreset } from './nodeSupports';
+import { SUPPORT_PRESETS, useSupportView, useSupportsShown, type SupportPreset } from './nodeSupports';
 
 export function SupportOption({ preset }: { preset: SupportPreset }) {
-  const show = useSupportView((s) => s.show);
+  const show = useSupportsShown();
   const label = SUPPORT_PRESETS.find((p) => p.id === preset)?.label ?? preset;
   return (
     <span className="cad-layer on" data-testid="support-options" data-i18n-ctx="support">

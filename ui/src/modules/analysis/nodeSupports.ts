@@ -2,12 +2,14 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { useUi } from '../../app/store';
 import { query, useSession } from '../../engine/session';
 import type { ToolInput } from '../../platform/module';
 import { hiddenHere, useShownHere } from '../../viewport/cad/shown';
 import { useClip3d } from '../../viewport/section3d';
 import { useTemporary } from '../../viewport/temporary';
 import { planeSpan } from './axisClip';
+import { useResults } from './useResults';
 
 export type DofState = 'held' | 'free' | 'spring';
 /** `roller` holds UZ and slides in X and Y; `rollerAlongX` holds UY and UZ and slides along X only; `rollerAlongY` holds UX and UZ and slides along Y only. */
@@ -105,11 +107,26 @@ export function ownSupport(props: Record<string, unknown>): { dofs: DofState[]; 
   return { dofs, springs, compressionOnly: props.compressionOnly === true };
 }
 
-/** The Supports visibility toggle. */
-interface SupportView { show: boolean; setShow: (show: boolean) => void }
+/**
+ * The Supports visibility toggle. `null` (the default) is automatic: the glyphs show while the Support tool is active or analysis
+ * results are on the view, and are otherwise off (forum topic 602, decision 4286: they floated in every 3D view, with no way to
+ * hide them until a run). A choice made with the toggle (true or false) overrides it.
+ */
+interface SupportView { show: boolean | null; setShow: (show: boolean | null) => void }
 export const useSupportView = create<SupportView>((set) => ({
-  show: true, setShow: (show) => set({ show }),
+  show: null, setShow: (show) => set({ show }),
 }));
+
+/** Whether the support glyphs show: the explicit choice, else on only while the Support tool is active or analysis results are displayed. */
+export const supportsShown = (choice: boolean | null, toolActive: boolean, resultsShown: boolean): boolean => choice ?? (toolActive || resultsShown);
+
+/** `supportsShown` read from the stores. */
+export function useSupportsShown(): boolean {
+  const choice = useSupportView((s) => s.show);
+  const tool = useUi((s) => isSupportTool(s.tool));
+  const results = useResults((s) => !!s.run && s.show);
+  return supportsShown(choice, tool, results);
+}
 
 /** The ids of the Supports group's tools: the split button (its old id, so a quick slot or a key bound to the Support tool still presses it) and one tool per preset. */
 export const SUPPORT_TOOLS_ID = 'analysis.support';

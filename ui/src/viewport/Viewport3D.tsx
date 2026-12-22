@@ -4,6 +4,7 @@
  * on the active storey's plane give its points.
  */
 
+import { wheelNavigates } from './wheelNavigates';
 import { setMenuPick } from './menuPick';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -2415,7 +2416,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const onNavWheel = (e: WheelEvent) => {
       // A 3D mouse moving (spaceNav.ts): its driver's emulated wheel would zoom a second time.
       if (e.target === renderer.domElement && !e.ctrlKey && spaceNavBusy()) { e.preventDefault(); e.stopPropagation(); return; }
-      if (e.target !== renderer.domElement || !controls.enabled || !controls.enableZoom || !zoomsToCursor(currentNavStyle(), useDisplay.getState().zoomToCursor)) return;
+      // Over a 3D overlay's SVG (a support's label, a grip) the wheel zooms as over the canvas (forum topic 602, decision 4286).
+      if (!wheelNavigates(e.target, renderer.domElement, el) || !controls.enabled || !controls.enableZoom || !zoomsToCursor(currentNavStyle(), useDisplay.getState().zoomToCursor)) return;
       e.preventDefault();
       e.stopPropagation();
       const k = wheelFactor(currentNavStyle(), wheelZoom(e, renderer.domElement.clientHeight || 800));

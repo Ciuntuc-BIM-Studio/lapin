@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
-import { SupportGlyph, supportKindTitle } from './SupportGlyphs';
+import { SupportGlyph, selectOnPrimary, supportKindTitle } from './SupportGlyphs';
 import { SupportOption } from './SupportOption';
 import { useClip3d } from '../../viewport/section3d';
 import { SupportNodesDrawing, Supports3D } from './SupportOverlays';
@@ -166,5 +166,19 @@ describe('support glyphs', () => {
       expect(html).toContain(`>${label}</b>`);
       expect(html).toContain('data-testid="support-show"');
     }
+  });
+});
+
+describe('the glyph pointer handling (forum topic 602)', () => {
+  it('selects on the primary button only, leaving the wheel and middle button to the viewport', () => {
+    for (const [button, selects] of [[0, true], [1, false], [2, false]] as const) {
+      let stopped = 0, picked = 0;
+      selectOnPrimary({ button, stopPropagation: () => { stopped++; } }, () => { picked++; });
+      expect([stopped, picked]).toEqual(selects ? [1, 1] : [0, 0]);
+    }
+  });
+  it('lets the label take no pointer events', () => {
+    const html = renderToStaticMarkup(<svg><SupportGlyph kind="pinned" x={0} y={0} placed label="PF 180×180" onSelect={() => {}} /></svg>);
+    expect(html).toMatch(/<text[^>]*pointer-events:none/);
   });
 });

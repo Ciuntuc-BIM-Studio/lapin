@@ -1,3 +1,4 @@
+import { supportsShown, useSupportView } from './nodeSupports';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useShownHere } from '../../viewport/cad/shown';
 import { useClip3d } from '../../viewport/section3d';
@@ -364,5 +365,20 @@ describe('the existing physical support editor shares the presets', () => {
     expect(fixityPreset([null, null, null, 0, 0, 0])).toBe('pinned');
     expect(fixityPreset([0, 0, null, 0, 0, 0])).toBe('roller');
     expect(fixityPreset([null, null, 50000, null, null, null])).toBe('custom');
+  });
+});
+
+describe('the supports visibility (forum topic 602)', () => {
+  it('is off by default, with no explicit choice', () => {
+    expect(useSupportView.getInitialState().show).toBeNull();
+    expect(supportsShown(null, false, false)).toBe(false);
+  });
+  it('shows automatically while the Support tool is active or results are displayed', () => {
+    expect(supportsShown(null, true, false)).toBe(true);
+    expect(supportsShown(null, false, true)).toBe(true);
+  });
+  it('an explicit choice overrides the automatic one', () => {
+    expect(supportsShown(false, true, true)).toBe(false);
+    expect(supportsShown(true, false, false)).toBe(true);
   });
 });

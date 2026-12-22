@@ -7,7 +7,7 @@ import { formatValue, pickChoices, pickValue, QUANTITIES, type Quantity } from '
 import { ShellPicker } from './ShellContours';
 import { setColour, useChecks } from './useChecks';
 import { UtilisationLegend } from './Utilisation3D';
-import { useSupportView } from './nodeSupports';
+import { useSupportView, useSupportsShown } from './nodeSupports';
 
 const SHORT: Record<Quantity, string> = { N: 'N', Vy: 'Vy', Vz: 'Vz', T: 'T', My: 'My', Mz: 'Mz', deformed: 'Deformed' };
 const TITLE: Record<Quantity, string> = {
@@ -19,7 +19,7 @@ export function AnalysisCard() {
   const view = useUi((s) => s.view);
   const { run, show, stale, pick, quantity, mult, reactions, diagram, running, seismic } = useResults();
   const colour = useChecks((s) => s.colour);
-  const supportShow = useSupportView((s) => s.show);
+  const supportShow = useSupportsShown();
   if (!run || !show || view === 'sheet' || view === 'schedule') return null;
   const choices = pickChoices(run, seismic);
   const groups = ['Load cases', 'Combinations', 'Envelopes'] as const;
