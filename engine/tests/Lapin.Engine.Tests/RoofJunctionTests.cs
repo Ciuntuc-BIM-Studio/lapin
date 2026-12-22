@@ -142,7 +142,7 @@ public class RoofJunctionTests
         Assert.False(Over(wc, new Vec2(5, 2.5)));
         Assert.True(Over(wc, new Vec2(3.4, 0.2)));
         Assert.False(Over(wc, new Vec2(3.2, 0.6)));
-        MainWhole(mc, 2.5, 7.5, -0.5, 3.3);
+        MainWhole(mc, wc, 2.5, 7.5, -0.5, 3.3);
         // The wing's ridge line ends on the valleys' meeting (from its south rake, y = −5.3, to y = 2), in plan and in the takeoff.
         var ridge = f.Session.Geometry(wing)!.Plan!.Where(p => p.Kind == "ridge").SelectMany(p => p.Points).ToList();
         Assert.Equal(2, ridge.Max(p => p.Y), 2);
@@ -150,15 +150,17 @@ public class RoofJunctionTests
     }
 
     [Fact]
-    public void A_wing_drawn_to_the_main_wall_runs_over_the_main_eave_which_stays_whole()
+    public void A_wing_drawn_to_the_main_wall_runs_over_the_main_eave_and_no_hole_opens()
     {
         // The wing drawn to the main block's wall (y = 0): it runs over the main roof's eave, 0.5 m out over it, up to the
-        // valleys from the eaves' corners; the main eave stays whole under it (decision 4230: no hole in the main roof).
+        // valleys from the eaves' corners; no hole in the main roof (decision 4230), its covering taken off only under the wing (decision 4301).
         var (f, main, wing) = LShape(0);
         var (mc, wc) = (Covering(f, main), Covering(f, wing));
         Assert.True(Over(wc, new Vec2(5, -0.25)));
         Assert.False(Over(wc, new Vec2(2.7, -0.1)));
-        MainWhole(mc, 2.5, 7.5, -0.5, -0.01);
+        MainWhole(mc, wc, 2.5, 7.5, -0.5, -0.01);
+        // The main covering is gone under the wing (decision 4301), the wing's over it.
+        Assert.False(Over(mc, new Vec2(5, -0.25)));
     }
 
     /// <summary>
@@ -185,7 +187,9 @@ public class RoofJunctionTests
         Assert.Equal(0, Cuts(main));
         Assert.Equal(offOnWing ? 0 : Cuts(wing), Cuts(wing));
         var (mc, wc) = (Covering(f, main), Covering(f, wing));
-        Assert.True(Over(mc, new Vec2(5, 1.0)) && Over(mc, new Vec2(5, 2.5)));
+        // The main covering whole past the valleys; under the wing taken off while the wing is trimmed to it (decision 4301).
+        Assert.True(Over(mc, new Vec2(5, 2.5)));
+        Assert.Equal(offOnWing, Over(mc, new Vec2(5, 1.0)));
         Assert.Equal(offOnWing, Over(wc, new Vec2(5, 2.5)));
         if (offOnWing) Assert.True(Q(f, wing, "RidgeLength") > ridge + 0.5);
         else Assert.Equal(ridge, Q(f, wing, "RidgeLength"), 6);
@@ -207,12 +211,15 @@ public class RoofJunctionTests
         Assert.True(RoofJunctions.Meets(f.Model.Get(main)!));
     }
 
-    /// <summary>The main roof's covering over every point of the overlap: no hole cut in it where the other roof meets it.</summary>
-    static void MainWhole(Solid main, double x0, double x1, double y0, double y1)
+    /// <summary>
+    /// The main roof's covering, or the wing's where it covers it (the main one taken off under it, decision 4301), over every
+    /// point of the overlap: no hole cut where the other roof meets it.
+    /// </summary>
+    static void MainWhole(Solid main, Solid wing, double x0, double x1, double y0, double y1)
     {
         for (var x = x0 + 0.0137; x < x1; x += 0.191)
             for (var y = y0 + 0.0071; y < y1; y += 0.173)
-                Assert.True(Over(main, new Vec2(x, y)), $"a hole in the main roof at ({x:0.###}, {y:0.###})");
+                Assert.True(Over(main, new Vec2(x, y)) || Over(wing, new Vec2(x, y)), $"a hole in the main roof at ({x:0.###}, {y:0.###})");
     }
 }
 

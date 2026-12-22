@@ -21,7 +21,10 @@ namespace Lapin.Architecture.Roofs;
 /// <item>What is left of it over the main roof's plan stays only where it joins the rest of it: a wing's ridge or gable
 /// overhang carried past the main ridge, over the far slope, goes (#367), as does its eave strip under the main rafters.</item>
 /// </list>
-/// What is taken away is the roof's whole depth over that part of the plan: covering, battens or deck, rafters, plates and
+/// Under what is left of it the main roof keeps only its structure (the user's choice of 22.12.2026, decision 4301): its covering,
+/// the layers over the structure and its eave's gutters and boards there go (<see cref="Uncover"/>), so from inside the wing's
+/// attic its rafters show, not its tiles; from outside the two coverings meet on the valleys.
+/// What is taken away from the trimmed roof is its whole depth over that part of the plan: covering, battens or deck, rafters, plates and
 /// gutters (its downpipes stay). A roof recognised from a file is never cut (an import reproduces the file), though it cuts.
 /// A roof whose <see cref="MeetsKey"/> is off is not trimmed (decision 1565); on, the default (absent), it is, where another roof
 /// is the main one.
@@ -70,6 +73,14 @@ public static class RoofJunctions
     {
         /// <summary>Taken by a roof whose wall plates are higher than this one's (more than <see cref="Stacked"/>).</summary>
         public bool Under { get; init; }
+        /// <summary>
+        /// A region a roof trimmed to this one covers (<see cref="Covered"/>): how far out its tool reaches past each edge
+        /// (edge i from corner i), held back on the valleys so the two coverings meet there with no slit; null, every edge
+        /// <see cref="Proud"/>.
+        /// </summary>
+        public double[]? Reach { get; init; }
+        /// <summary>A covered region's strips beyond the main roof's eave (its gutters and fascias there), as convex rings in plan.</summary>
+        public IReadOnlyList<Vec2[]> Beyond { get; init; } = [];
         public double ProjectedArea => Math.Abs(Polygon2.SignedArea(Region));
         public double Area => ProjectedArea / Cos;
     }
@@ -155,9 +166,54 @@ public static class RoofJunctions
         var covers = new List<Cut>();
         for (var k = 0; k < kept.Count; k++)
             if (!joined[k]) o.Add(new Cut(kept[k].A.Plane, kept[k].Ring, kept[k].A.Cos) { Under = over });
-            else if (kept[k].Above) covers.Add(new Cut(kept[k].B.Plane, kept[k].Ring, kept[k].B.Cos));
+            else if (kept[k].Above)
+            {
+                // Covered where it stands clear over the main roof's top (more than Tol): a roof lying on it, as two drawn one on
+                // the other, covers nothing.
+                var (a, b) = (kept[k].A, kept[k].B);
+                var clear = Polygon2.ClipHalf(kept[k].Ring, p => (a.Top - b.Top).At(p) - Tol);
+                if (Real(clear)) covers.Add(Covers(a, b, [.. clear], it));
+            }
         return (o, covers);
     }
+
+    /// <summary>How far past the main roof's eave a covered region takes its gutters, fascias and soffits with it (m).</summary>
+    public const double EaveReach = 0.6;
+
+    /// <summary>
+    /// A region of main roof <paramref name="it"/>'s plane under piece <paramref name="a"/> of a roof trimmed to it (decision 4301):
+    /// its tool held back by <see cref="Proud"/> on the valleys (where <paramref name="a"/>'s top rises clear of <paramref name="b"/>'s,
+    /// so the main covering runs a little under the wing's, which is cut <see cref="Proud"/> past them: no slit) and carried <see cref="EaveReach"/> out
+    /// past the main roof's eave, square to it.
+    /// </summary>
+    static Cut Covers(Piece a, Piece b, Vec2[] ring, Body it)
+    {
+        var n = ring.Length;
+        var reach = new double[n];
+        var beyond = new List<Vec2[]>();
+        var ccw = Polygon2.SignedArea(ring) > 0;
+        var gap = a.Top - b.Top;
+        for (var e = 0; e < n; e++)
+        {
+            var (p, q) = (ring[e], ring[(e + 1) % n]);
+            var d = q - p;
+            reach[e] = Proud;
+            if (d.Length < 1e-9) continue;
+            if (Math.Abs(gap.At(p) - Tol) < 1e-7 && Math.Abs(gap.At(q) - Tol) < 1e-7) { reach[e] = -Proud; continue; }
+            var outward = (ccw ? new Vec2(d.Y, -d.X) : new Vec2(-d.Y, d.X)).Normalized();
+            var mid = p + d * 0.5 + outward * 2e-4;
+            if (it.Pieces.Any(x => Polygon2.Contains(x.Ring, mid))) continue;
+            // On the main roof's own outline: its eave strip there goes, square to the eave.
+            var (p0, q0) = (p - d.Normalized() * Proud, q + d.Normalized() * Proud);
+            Vec2[] strip = [p0, q0, q0 + outward * EaveReach, p0 + outward * EaveReach];
+            beyond.Add(Polygon2.SignedArea(strip) > 0 ? strip : [.. strip.Reverse()]);
+        }
+        return new Cut(b.Plane, ccw ? ring : [.. ring.Reverse()], b.Cos) { Reach = ccw ? reach : [.. Enumerable.Range(0, n).Select(i => reach[(2 * n - 2 - i) % n])], Beyond = beyond };
+    }
+
+    /// <summary>The plan rings the cuts' tools stand on: each region a little proud of itself (as its <see cref="Cut.Reach"/> says), and what is beyond the eave.</summary>
+    public static List<Vec2[]> Rings(IReadOnlyList<Cut> cuts) =>
+        [.. cuts.SelectMany(c => c.Beyond.Prepend(Polygon2.Offset(c.Region, c.Reach ?? c.Region.Select(_ => Proud).ToArray())))];
 
     static bool Real(List<Vec2> region) => region.Count >= 3 && Math.Abs(Polygon2.SignedArea(region)) > 1e-6;
 
@@ -236,9 +292,70 @@ public static class RoofJunctions
         var bounds = parts.Where(Cuttable).Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
         if (bounds.Count == 0) return parts.ToList();
         var (z0, z1) = (bounds.Min(b => b.Min.Z) - 0.1, bounds.Max(b => b.Max.Z) + 0.1);
-        var tools = cuts.Select(c => Prism.ExtrudeFootprint(Polygon2.Offset(c.Region, c.Region.Select(_ => Proud).ToArray()), z0, z1 - z0, "roof-junction"))
-            .OfType<Solid>().ToList();
+        var tools = Rings(cuts).Select(ring => Prism.ExtrudeFootprint(ring, z0, z1 - z0, "roof-junction")).OfType<Solid>().ToList();
         return Less(parts, tools, booleans, diags, "where it meets another roof");
+    }
+
+    /// <summary>
+    /// Main roof <paramref name="r"/>'s parts less what lies over its structure where a roof trimmed to it covers it
+    /// (<see cref="Covered"/>; the user's choice of 22.12.2026, decision 4301): its covering and the layers over the structure,
+    /// and its gutters, fascias, soffits, bargeboards and snow guards along there, go; its structure stays whole under the wing.
+    /// </summary>
+    public static List<GeometryPart> Uncover(IReadOnlyList<GeometryPart> parts, Roof.Resolved r, IReadOnlyList<Cut> covered, ISolidBooleans booleans, List<string> diags)
+    {
+        if (covered.Count == 0 || !parts.Any(p => OverStructure(r, p.Key))) return parts.ToList();
+        var top = parts.Where(p => OverStructure(r, p.Key)).ToList();
+        var bounds = top.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+        if (bounds.Count == 0) return parts.ToList();
+        var (z0, z1) = (bounds.Min(b => b.Min.Z) - 0.1, bounds.Max(b => b.Max.Z) + 0.1);
+        var tools = Rings(covered).Select(ring => Prism.ExtrudeFootprint(ring, z0, z1 - z0, "roof-covered")).OfType<Solid>().ToList();
+        var cut = Less(top, tools, booleans, diags, "where another roof covers it").ToDictionary(p => p.Key!);
+        // In the parts' order, so each keeps its place (and its GlobalId); one wholly under the wing is gone.
+        return [.. parts.Where(p => !OverStructure(r, p.Key) || cut.ContainsKey(p.Key!)).Select(p => OverStructure(r, p.Key) ? cut[p.Key!] : p)];
+    }
+
+    /// <summary>
+    /// The layer of a roof's build-up that is its structure (decision 4301): the highest one whose role is structure; with none,
+    /// the rafters under them all when it is framed (−1), else its lowest layer (0), the deck the rest lie on. A roof without
+    /// layers has its rafters or its deck, the covering over them.
+    /// </summary>
+    public static int StructureLayer(Roof.Resolved r)
+    {
+        for (var i = r.Layers.Count - 1; i >= 0; i--)
+            if (r.Layers[i].Role == "structure") return i;
+        return r.Framed ? -1 : 0;
+    }
+
+    /// <summary>
+    /// Whether a part of the roof (by its key) lies over its structure, so a roof trimmed to it takes it away where it covers it:
+    /// the covering, the layers over <see cref="StructureLayer"/>, gutters, fascias, soffits, bargeboards and snow guards. Its
+    /// rafters, plates and trusses, its deck, its structure layer and those under it, its downpipes, dormers, roof windows and
+    /// cut-outs stay.
+    /// </summary>
+    public static bool OverStructure(Roof.Resolved r, string? key) => key switch
+    {
+        null => false,
+        "covering" or "snow" => true,
+        _ when key.StartsWith("layer:") => int.TryParse(key.AsSpan(6), out var li) && li > StructureLayer(r),
+        _ => key.StartsWith("gutter:") || key.StartsWith("fascia:") || key.StartsWith("soffit:") || key.StartsWith("barge:"),
+    };
+
+    /// <summary>The share of segment a→b in plan outside the rings (each convex, counter-clockwise): 1 when none meets it.</summary>
+    public static double ShareOutside(IReadOnlyList<Vec2[]> rings, Vec2 a, Vec2 b)
+    {
+        if (rings.Count == 0 || (b - a).Length < 1e-12) return 1;
+        var inside = new List<(double, double)>();
+        foreach (var ring in rings) Polygon2.InsideIntervals([ring], a, b, 0, 1, inside);
+        return Polygon2.Outside(inside).Sum(x => x.B - x.A);
+    }
+
+    /// <summary>The share of a ring's area in plan outside the rings (each convex, counter-clockwise, overlapping little): 1 when none meets it.</summary>
+    public static double AreaShareOutside(IReadOnlyList<Vec2[]> rings, IReadOnlyList<Vec2> footprint)
+    {
+        var whole = Math.Abs(Polygon2.SignedArea(footprint));
+        if (rings.Count == 0 || whole < 1e-12) return 1;
+        var taken = Triangles(footprint).Sum(t => rings.Sum(ring => Convex(t, ring) is { Count: >= 3 } c ? Math.Abs(Polygon2.SignedArea(c)) : 0));
+        return Math.Clamp(1 - taken / whole, 0, 1);
     }
 
     /// <summary>The roof's parts less the tools (its downpipes left whole), each part cut only by the tools its box meets; <paramref name="where"/> names the cut in a failure's message.</summary>
