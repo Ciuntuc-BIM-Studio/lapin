@@ -6,7 +6,7 @@ namespace Lapin.Civil;
 /// <summary>
 /// A GNSS controller's raw file in the Carlson RW5 format (issue #293): the plain text that Carlson SurvCE/SurvPC, CHC LandStar and
 /// others write for a job. Read for its stored grid coordinates, one point a record:
-/// <c>GS,PN12,N 4853405.7764,E 681975.6806,EL230.6881,--spot height</c> (LandStar writes the same record behind <c>--</c>, as a
+/// <c>GS,PN12,N 5000000.0000,E 600000.0000,EL100.0000,--spot height</c> (LandStar writes the same record behind <c>--</c>, as a
 /// comment, beside the raw GPS one); <c>SP</c> records (a point stored or keyed in) the same way. The text after the last
 /// <c>--</c> is the point's description: its code. A point stored again keeps its last record.
 /// The statistics a controller writes after a point it averaged (<c>--Nor Avg: … SD: …</c>, <c>--Fixed Readings: 25 of 25</c>) are
@@ -130,8 +130,8 @@ public static class Rw5
     }
 
     /// <summary>
-    /// A record's number by its prefix, the prefix followed by the number alone (<c>N 4853408.6266</c> or <c>N4853408.6266</c>), so
-    /// that <c>E</c> never reads <c>EL230.93</c>; null when absent or not a finite number.
+    /// A record's number by its prefix, the prefix followed by the number alone (<c>N 5000000.0000</c> or <c>N5000000.0000</c>), so
+    /// that <c>E</c> never reads <c>EL100.00</c>; null when absent or not a finite number.
     /// </summary>
     static double? Num(string line, string prefix)
     {
