@@ -32,8 +32,17 @@ public static class Combinations
         public bool Enabled { get; init; } = true;
         public IReadOnlyList<string> Missing { get; init; } = [];
         public bool User => Source == "user";
-        /// <summary>The factors as a name writes them: 1.35 G1 + 1.5 Q-A.</summary>
-        public string Formula => string.Join(" + ", Factors.Select(Term));
+        /// <summary>
+        /// A user's combination's factors as the user entered them, one per case, where <see cref="Factors"/> (what is solved)
+        /// differs: a zoned case's factor is repeated on each loaded zone's sub-case, a moving load's moved to one position's.
+        /// What the Combinations tab lists and its edit writes back, so a case is never named by a sub-case id that is no
+        /// case of the project. Null on a generated combination, which has no entered factors.
+        /// </summary>
+        public IReadOnlyList<Factor>? Entered { get; init; }
+        /// <summary>The factors as a person reads them: the entered ones when there are any, else the solved ones.</summary>
+        public IReadOnlyList<Factor> Shown => Entered ?? Factors;
+        /// <summary>The shown factors as a name writes them: 1.35 G1 + 1.5 Q-A.</summary>
+        public string Formula => string.Join(" + ", Shown.Select(Term));
         /// <summary>Whether it takes part in results, envelopes, checks and the export (a seismic one: with AEd, by the analysis).</summary>
         public bool Active => Enabled && Missing.Count == 0;
     }
@@ -109,10 +118,11 @@ public static class Combinations
         foreach (var u in UserCombinations.All(m))
         {
             var missing = u.Factors.Where(f => !byId.ContainsKey(f.CaseId)).Select(f => f.CaseId).ToList();
-            var factors = u.Factors.Where(f => byId.ContainsKey(f.CaseId)).SelectMany(f => At(report, byId[f.CaseId], R(f.Factor))).ToList();
+            var entered = u.Factors.Where(f => byId.ContainsKey(f.CaseId)).Select(f => new Factor(byId[f.CaseId], R(f.Factor))).ToList();
+            var factors = entered.SelectMany(f => At(report, f.Case, f.Value)).ToList();
             // A case with a moving load: one combination per position (the positions are alternatives, never summed).
             foreach (var (key, picked, at) in Positions(report, u.Key, factors))
-                o.Add(new Combination(key, u.Kind, picked.Length == 0 ? u.Name : $"{u.Name} ({picked})", at) { Source = "user", Id = u.Id, Enabled = !settings.Disabled.Contains(key), Missing = missing });
+                o.Add(new Combination(key, u.Kind, picked.Length == 0 ? u.Name : $"{u.Name} ({picked})", at) { Source = "user", Id = u.Id, Enabled = !settings.Disabled.Contains(key), Missing = missing, Entered = entered });
             if (missing.Count > 0)
                 notes.Add($"„{u.Name}” names {(missing.Count == 1 ? "a load case that is" : $"{missing.Count} load cases that are")} gone: left out of the results until its factors are set again.");
             else if (u.Kind == UserCombinations.Seismic)
@@ -435,7 +445,7 @@ public static class Combinations
         var o = new JsonObject
         {
             ["key"] = c.Key, ["kind"] = c.Kind, ["name"] = c.Name,
-            ["factors"] = new JsonArray(c.Factors.Select(f => (JsonNode)new JsonObject { ["caseId"] = f.Case.Id, ["code"] = f.Case.Code, ["factor"] = f.Value }).ToArray()),
+            ["factors"] = new JsonArray(c.Shown.Select(f => (JsonNode)new JsonObject { ["caseId"] = f.Case.Id, ["code"] = f.Case.Code, ["factor"] = f.Value }).ToArray()),
             ["formula"] = c.Formula, ["source"] = c.Source, ["enabled"] = c.Enabled,
         };
         if (c.Id != null) o["id"] = c.Id;
