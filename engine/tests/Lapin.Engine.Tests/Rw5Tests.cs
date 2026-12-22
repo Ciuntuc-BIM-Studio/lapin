@@ -19,15 +19,15 @@ public class Rw5Tests
     const string LandStar = """
         JB,NMsample job,DT10-14-2026,TM14:12:53
         MO,AD0,UN1.0,SF1.00000000,EC0,EO0.0,AU0
-        --Software Version 8.3.1.20260818
+        --Software Version 8.3.1
         User Defined: UTM WGS 84 UTM zone 32N
         WGS84/32 CM 9.0N
         --Localization File: None
         --Geoid Separation File: None
         --Entered Rover HR: 2.0000 m,Vertical
         LS,HR2.0769
-        BP,base_1,LA43.484091013913,LN11.154539214720,EL236.1433,AG0.0,PA0.0,ATAPC,SRROVER,--
-        GPS,PN1,LA43.484086766150,LN11.154536091711,EL233.006828,--spot height
+        BP,base_1,LA45.090000000000,LN10.160000000000,EL103.1000,AG0.0,PA0.0,ATAPC,SRROVER,--
+        GPS,PN1,LA45.085999000000,LN10.155999000000,EL102.076900,--spot height
         --GS,PN1,N 5000000.0000,E 600000.0000,EL100.0000,--spot height
         G0,2026/10/14 14:17:07,(Average) - Base ID read at rover: base_1
         --Valid Readings: 25 of 25
