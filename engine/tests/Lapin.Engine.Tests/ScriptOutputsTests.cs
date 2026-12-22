@@ -241,6 +241,42 @@ public sealed class ScriptOutputsTests : IDisposable
     }
 
     [Fact]
+    public void A_material_a_kept_type_names_by_its_name_is_kept_with_the_type()
+    {
+        // A window type names its parts' materials by name (Window frame, Glass…), never by id: when the cell's window goes and the type
+        // stays, because a window drawn by hand since still stands in it, its materials must stay with it, or that window loses them
+        // (the shell notebook's second Run all lost the doors' and windows' materials, decision 3959).
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "", handDrawn = "";
+        RunCell(f, Outputs("joinery"), () =>
+        {
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+        });
+        handDrawn = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type })!["id"]!;
+        var materials = f.Model.OfClass(IfcClass.Material).ToDictionary(m => m.Name, m => m.Id);
+        Assert.Contains("Window frame", materials.Keys);
+        Assert.Contains("Glass", materials.Keys);
+
+        RunCell(f, Outputs("joinery"), () => { });
+
+        Assert.NotNull(f.Model.Get(handDrawn));
+        Assert.NotNull(f.Model.Get(type));
+        Assert.Equal(materials, f.Model.OfClass(IfcClass.Material).ToDictionary(m => m.Name, m => m.Id));
+    }
+
+    [Fact]
+    public void A_material_nothing_names_by_id_or_by_name_is_still_replaced_with_the_cell()
+    {
+        var f = New();
+        RunCell(f, Outputs("materials"), () => f.Run("material.create", new JsonObject { ["name"] = "Unused paint" }));
+        var first = Materials.Find(f.Model, "Unused paint")!.Id;
+        RunCell(f, Outputs("materials"), () => { });
+        Assert.Null(f.Model.Get(first));
+    }
+
+    [Fact]
     public void An_element_given_another_class_later_in_the_run_takes_back_its_own_id()
     {
         // Studio solids are made proxies, then classed: pairing by the class they ended as gave the next run's first proxy
