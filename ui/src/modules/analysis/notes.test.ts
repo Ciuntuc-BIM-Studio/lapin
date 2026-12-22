@@ -7,7 +7,7 @@ import { loadAllLanguages, translate, type Lang } from '../../i18n';
 
 await loadAllLanguages();
 
-/** A one-way ribbed slab's notes (Lapin.Analysis/Design: DesignRun.RibsOf and the surface's notes), one of each as the engine writes it. */
+/** A ribbed slab's notes (Lapin.Analysis/Design: DesignRun.RibsOf and the surface's notes), one of each as the engine writes it. */
 export const RIB_NOTES = [
   'The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).',
   'The slab\'s ribs do not make a section (the width 600 mm must be under the spacing 500 mm and the flange 50 mm under the overall depth 200 mm), so it is checked as a solid slab.',
@@ -16,6 +16,9 @@ export const RIB_NOTES = [
   'The slab\'s ribs run at 30° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.',
   'A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
   'A beam-and-block floor\'s joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).',
+  // A two-way (waffle) floor's (issue #120).
+  'A two-way (waffle) ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so each way\'s moments a metre are Wood–Armer\'s design moments of the slab\'s (the twisting moment added) and taken a rib, the bars of the ribs along y a layer above those along x; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
+  'The slab is too shallow for its two ways of ribs: the 200 mm slab\'s second layer of bars lies 110 mm from a face (cover, stirrup, a bar and half a bar), so the ribs that carry it have no lever arm between their bars (6.1), and it is checked as a solid slab.',
 ];
 
 /** One of each note as the engine writes it (Lapin.Analysis: DerivedLoads, Combinations, ClimateLoads, LoadMapping, AnalysisRun). */
