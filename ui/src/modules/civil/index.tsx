@@ -144,13 +144,16 @@ const terrainFromRw5: ToolDef = {
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
-        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
+        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean; localized?: boolean } | null;
       if (!r) return;
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
         phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
         r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
-        r.unknownSystem ? phrase("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.") : '',
+        // A job with no geographic system is said to be in local coordinates, plainly: a total-station survey has none, a
+        // localized GNSS job keeps its local grid; neither is an error.
+        r.localized ? phrase("The job is on a localized grid: its points keep the file's local coordinates, with no geographic system.")
+          : r.unknownSystem ? phrase('The job is in local coordinates (no geographic system, as in a total-station survey): its points keep the file\'s numbers. A geographic system can be set in Manage → Location if needed.') : '',
       ].filter(Boolean).join(' '));
     });
   },
