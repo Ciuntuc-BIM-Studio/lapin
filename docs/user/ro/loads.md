@@ -133,7 +133,7 @@ Caseta **Pornit** de la începutul unui rând oprește sau pornește o combinaț
 - **Caracteristică**, **Frecventă** și **Cvasipermanentă (SLS)**: înfășurătoarea de serviciu; cea caracteristică și verificările de săgeată.
 - **Seismică (cu AEd)**: coeficienții ei ± AEd, în înfășurătoarele seismică și ultimă, după ce sunt dați parametrii seismici.
 
-În rândul ei o poți redenumi, îi poți schimba felul, îi poți modifica coeficienții (creionul) sau o poți șterge. Dacă un caz de încărcare pe care îl numește a fost șters, rândul arată **Numește un caz de încărcare care nu mai există**, iar combinația rămâne în afara rezultatelor până îi dai din nou coeficienții.
+În rândul ei o poți redenumi, îi poți schimba felul, îi poți modifica coeficienții (creionul) sau o poți șterge. Dacă un caz de încărcare pe care îl numește a fost șters, rândul arată **Numește un caz de încărcare care nu mai există**, iar combinația rămâne în afara rezultatelor până îi dai din nou coeficienții. Un caz cu zone apare în rând ca cazul cu coeficientul scris de tine; analiza încarcă toate zonele cu acest coeficient.
 
 ## Încărcări dintr-un tabel
 
