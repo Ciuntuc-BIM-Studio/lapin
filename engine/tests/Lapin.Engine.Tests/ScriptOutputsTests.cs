@@ -336,6 +336,93 @@ public sealed class ScriptOutputsTests : IDisposable
         Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
         Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
         Assert.Equal("#00aa00", Materials.ColorOf(f.Model, material), ignoreCase: true);
+
+        // It is the cell's again: its record lists it, so a third run, with the same call or another colour, meets it the same way.
+        Assert.Contains(material, ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "joinery")!).Created.Select(m => m.Id));
+        Cell();
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        color = "#0000aa";
+        Cell();
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
+        Assert.Equal("#0000aa", Materials.ColorOf(f.Model, material), ignoreCase: true);
+    }
+
+    [Fact]
+    public void A_material_made_in_a_batch_step_is_the_kept_one_again_too()
+    {
+        // A script's batch (lapin.batch) sends its steps as one edit.batch, which runs each step's handler itself.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Cell() => RunCell(f, Outputs("joinery"), () =>
+        {
+            f.Run("edit.batch", new JsonObject
+            {
+                ["steps"] = new JsonArray(new JsonObject { ["command"] = "material.create", ["args"] = new JsonObject { ["name"] = "Custom frame", ["color"] = "#aa0000" } }),
+            });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell();
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        Cell();
+        Cell();
+
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
+    }
+
+    [Fact]
+    public void A_call_that_fails_leaves_the_kept_material_for_the_one_tried_next()
+    {
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Cell(Action? between = null) => RunCell(f, Outputs("joinery"), () =>
+        {
+            between?.Invoke();
+            f.Run("material.create", new JsonObject { ["name"] = "Custom frame", ["color"] = "#aa0000" });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell();
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        Cell(between: () => Assert.Throws<CommandException>(() => f.Run("material.create", new JsonObject { ["name"] = "Custom frame", ["color"] = "red" })));
+
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
+    }
+
+    [Fact]
+    public void Two_cells_that_both_changed_an_element_to_the_same_value_put_it_back_together()
+    {
+        // Each cell's record says it changed the element, and nobody has changed it since the last of them: a Run all of both puts it back once.
+        var f = New();
+        var mine = f.Wall(0, 10, 5, 10);
+        var name = f.Model.Get(mine)!.Name;
+        void Rename(string to) => f.Run("element.rename", new JsonObject { ["id"] = mine, ["name"] = to });
+        RunCell(f, Outputs("a"), () => { Rename("By the cells"); f.Run("material.create", new JsonObject { ["name"] = "Paint A" }); });
+        Rename(name);
+        RunCell(f, Outputs("b"), () => { Rename("By the cells"); f.Run("material.create", new JsonObject { ["name"] = "Paint B" }); });
+
+        f.Session.Connection = Kernel;
+        try
+        {
+            f.Session.BeginCells("notebook", new JsonObject { ["source"] = Project, ["cells"] = new JsonArray("a", "b") }, out _);
+            f.Session.Commit();
+        }
+        finally { f.Session.Connection = null; }
+
+        Assert.Equal(name, f.Model.Get(mine)!.Name);
+        Assert.Null(Materials.Find(f.Model, "Paint A"));
+        Assert.Null(Materials.Find(f.Model, "Paint B"));
     }
 
     [Fact]

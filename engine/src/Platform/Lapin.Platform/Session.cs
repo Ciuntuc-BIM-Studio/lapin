@@ -455,7 +455,8 @@ public sealed partial class Session
         var t = Commit(LabelOf(entry, args), edit =>
         {
             var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-            r = _cellRun is { } cell && command == "material.create" && TakeKeptMaterial(edit, cell, args) is { } kept ? kept : entry.Handler(ctx, args);
+            if (_cellRun is { } cell) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(edit, cell, a) : null;
+            r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
             // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
             Driven.After(ctx, edit, command);
             // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
@@ -2106,6 +2107,12 @@ sealed class CommandContext(IEdit edit, ModuleCatalog catalog, IQueryContext que
     public IDeliveries? Deliveries => query.Deliveries;
     public Cde.References.IReferenceFiles? ReferenceFiles => query.ReferenceFiles;
     public IReadOnlyList<Change<Entity>> CommandChanges => edit.EntityChanges;
+
+    /// <summary>
+    /// Set while a notebook cell's run is open: a command the run answers itself from what it kept (a result), or null for the
+    /// command's own handler. Asked for each command, and for each step of an <c>edit.batch</c>, which runs its steps' handlers directly.
+    /// </summary>
+    public Func<string, JsonObject, JsonNode?>? AnsweredByRun { get; set; }
 
     void EnsureEditable(Entity e)
     {
