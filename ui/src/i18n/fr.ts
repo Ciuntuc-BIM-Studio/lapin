@@ -5551,7 +5551,7 @@ export const FR: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': 'Glisser : déplacer la valeur · Ctrl/⌘-clic : replacer sur sa ligne',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': 'Importer',
-  'Points from DXF': 'Points depuis DXF',
+  'Points from DXF': 'Points depuis DXF', "Terrain from GNSS job (RW5)": "Terrain depuis un levé GNSS (RW5)", "Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?": "Codes du levé : {codes}.\nLesquels entrent dans la surface (séparés par des virgules ; vide : tous) ?", "Leave out shots less precise in height than ({unit}; empty: keep all):": "Écarter les mesures moins précises en altitude que ({unit} ; vide : tout garder) :", "The precision limit is a length above 0 m (empty: keep all).": "La limite de précision est une longueur supérieure à 0 m (vide : tout garder).", "The file is not an RW5 job with stored points.": "Le fichier n’est pas un levé RW5 avec des points enregistrés.", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "Les altitudes du levé sont ellipsoïdales (pas de géoïde sur le contrôleur) : le terrain les garde telles que levées.", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "Le levé ne nomme aucun système connu de Lapin : ses points gardent les nombres du fichier. Nommez le système dans Gérer → Emplacement.",
   'From map…': 'Depuis la carte…',
   'DEM / GeoTIFF': 'MNT / GeoTIFF',
   'Heightmap': 'Carte de hauteur',
@@ -14078,6 +14078,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Camera at (.+) m: drag$/, (m) => `Caméra à ${m[1]} m : faites glisser`],
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': 'Plan de repérage', 'On screen': 'À l’écran', 'Seen from': 'Vu depuis', 'Cut at': 'Coupé à' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `Terrain créé à partir de ${n(m[1], 'point', 'points')}.`],
+  [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `Terrain depuis le levé : points ${m[1]} ; écartés : ${m[2]} par code, ${m[3]} par précision.`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `${n(m[1], 'élément déplacé', 'éléments déplacés')} vers ${m[2]}.`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `${n(m[1], 'élément copié', 'éléments copiés')} sur ${n(m[2], 'niveau', 'niveaux')}${m[3] ? ` ; ${n(m[3], 'ignoré', 'ignorés')} : déjà présents` : ''}.`],
   [/^hidden in (\d+) views$/, (m) => `masquée dans ${m[1]} vues`],

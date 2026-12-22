@@ -5548,7 +5548,7 @@ export const PL: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': 'Przeciągnij: przesuń wartość · Ctrl/⌘-kliknięcie: z powrotem na linię',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': 'Importuj',
-  'Points from DXF': 'Punkty z DXF',
+  'Points from DXF': 'Punkty z DXF', "Terrain from GNSS job (RW5)": "Teren z pracy GNSS (RW5)", "Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?": "Kody w pracy: {codes}.\nKtóre wchodzą do powierzchni (oddzielone przecinkami; puste: wszystkie)?", "Leave out shots less precise in height than ({unit}; empty: keep all):": "Pomiń pomiary o dokładności wysokości gorszej niż ({unit}; puste: zachowaj wszystkie):", "The precision limit is a length above 0 m (empty: keep all).": "Limit dokładności to długość większa niż 0 m (puste: zachowaj wszystkie).", "The file is not an RW5 job with stored points.": "Plik nie jest pracą RW5 z zapisanymi punktami.", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "Wysokości pracy są elipsoidalne (brak geoidy w kontrolerze): teren zachowuje je tak, jak zmierzono.", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "Praca nie podaje układu znanego Lapinowi: punkty zachowują liczby z pliku. Wskaż układ w Zarządzaj → Lokalizacja.",
   'From map…': 'Z mapy…',
   'DEM / GeoTIFF': 'NMT / GeoTIFF',
   'Heightmap': 'Mapa wysokości',
@@ -14121,6 +14121,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Camera at (.+) m: drag$/, (m) => `Kamera na ${m[1]} m: przeciągnij`],
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': 'Plan kluczowy', 'On screen': 'Na ekranie', 'Seen from': 'Widziane z', 'Cut at': 'Przecięte na' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `Teren utworzony z ${n(m[1], 'punktu', 'punktów', 'punktów')}.`],
+  [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `Teren z pracy: punkty ${m[1]}; pominięte: ${m[2]} wg kodu, ${m[3]} wg dokładności.`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `${n(m[1], 'element przeniesiony', 'elementy przeniesione', 'elementów przeniesionych')} na ${m[2]}.`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `${n(m[1], 'element skopiowany', 'elementy skopiowane', 'elementów skopiowanych')} na ${n(m[2], 'kondygnację', 'kondygnacje', 'kondygnacji')}${m[3] ? `; pominięto ${m[3]}: już tam są` : ''}.`],
   [/^hidden in (\d+) views$/, (m) => `ukryty w ${n(m[1], 'widoku', 'widokach', 'widokach')}`],

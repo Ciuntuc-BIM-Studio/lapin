@@ -5534,7 +5534,7 @@ export const LO: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': 'ລາກ: ຍ້າຍຄ່າ · Ctrl/⌘-ຄລິກ: ກັບຄືນມາເທິງເສັ້ນ',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': 'ນຳເຂົ້າ',
-  'Points from DXF': 'ຈຸດຕ່າງໆຈາກ DXF',
+  'Points from DXF': 'ຈຸດຕ່າງໆຈາກ DXF', "Terrain from GNSS job (RW5)": "ພູມສັນຖານຈາກວຽກ GNSS (RW5)", "Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?": "ລະຫັດໃນວຽກ: {codes}.\nລະຫັດໃດເຂົ້າສູ່ພື້ນຜິວ (ຂັ້ນດ້ວຍຈຸດ; ວ່າງ: ທັງໝົດ)?", "Leave out shots less precise in height than ({unit}; empty: keep all):": "ຕັດການວັດທີ່ຄວາມແມ່ນຍຳທາງລະດັບສູງຮ້າຍກວ່າ ({unit}; ວ່າງ: ເກັບໄວ້ທັງໝົດ):", "The precision limit is a length above 0 m (empty: keep all).": "ຂີດຈຳກັດຄວາມແມ່ນຍຳແມ່ນຄວາມຍາວທີ່ຫຼາຍກວ່າ 0 m (ວ່າງ: ເກັບໄວ້ທັງໝົດ).", "The file is not an RW5 job with stored points.": "ໄຟລ໌ນີ້ບໍ່ແມ່ນວຽກ RW5 ທີ່ມີຈຸດທີ່ບັນທຶກໄວ້.", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "ລະດັບສູງຂອງວຽກແມ່ນລະດັບສູງຮູບໄຂ່ (ບໍ່ມີຈີອອຍຢູ່ຄອນໂທຣລເລີ): ພູມສັນຖານເກັບໄວ້ຕາມທີ່ສຳຫຼວດ.", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "ວຽກບໍ່ໄດ້ລະບຸລະບົບທີ່ Lapin ຮູ້ຈັກ: ຈຸດຍັງຄົງຕົວເລກຂອງໄຟລ໌. ລະບຸລະບົບໃນ ຈັດການ → ທີ່ຕັ້ງ.",
   'From map…': 'ຈາກແຜນທີ່…',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'ແຜນທີ່ຄວາມສູງ',
@@ -14168,6 +14168,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Camera at (.+) m: drag$/, (m) => `ກ້ອງຢູ່ທີ່ ${m[1]} ມ: ລາກ`],
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': 'ແຜນຜັງລວມ', 'On screen': 'ເທິງຈໍພາບ', 'Seen from': 'ເບິ່ງຈາກ', 'Cut at': 'ຕັດຢູ່ທີ່' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `ສ້າງດິນຈາກ ${m[1]} ຈຸດ.`],
+  [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `ພູມສັນຖານຈາກວຽກ: ຈຸດ ${m[1]}; ຕັດອອກ: ${m[2]} ຕາມລະຫັດ, ${m[3]} ຕາມຄວາມແມ່ນຍຳ.`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `ຍ້າຍ ${m[1]} ອົງປະກອບ ໄປຫາ ${m[2]} ແລ້ວ.`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `ສຳເນົາ ${m[1]} ອົງປະກອບ ໄປ ${m[2]} ຊັ້ນ ແລ້ວ${m[3] ? `; ຂ້າມ ${m[3]}: ມີຢູ່ແລ້ວ` : ''}.`],
   [/^hidden in (\d+) views$/, (m) => `ເຊື່ອງໃນ ${m[1]} ມຸມມອງ`],

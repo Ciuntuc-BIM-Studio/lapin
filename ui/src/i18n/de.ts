@@ -5551,7 +5551,7 @@ export const DE: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': 'Ziehen: Wert verschieben · Strg/⌘-Klick: zurück auf seine Linie',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': 'Importieren',
-  'Points from DXF': 'Punkte aus DXF',
+  'Points from DXF': 'Punkte aus DXF', "Terrain from GNSS job (RW5)": "Gelände aus GNSS-Job (RW5)", "Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?": "Codes im Job: {codes}.\nWelche gehen in die Oberfläche ein (durch Kommas getrennt; leer: alle)?", "Leave out shots less precise in height than ({unit}; empty: keep all):": "Messungen auslassen, deren Höhengenauigkeit schlechter ist als ({unit}; leer: alle behalten):", "The precision limit is a length above 0 m (empty: keep all).": "Die Genauigkeitsgrenze ist eine Länge über 0 m (leer: alle behalten).", "The file is not an RW5 job with stored points.": "Die Datei ist kein RW5-Job mit gespeicherten Punkten.", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "Die Höhen des Jobs sind ellipsoidisch (kein Geoid am Controller): das Gelände behält sie wie gemessen.", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "Der Job nennt kein System, das Lapin kennt: seine Punkte behalten die Zahlen der Datei. Nennen Sie das System unter Verwalten → Standort.",
   'From map…': 'Aus Karte…',
   'DEM / GeoTIFF': 'DGM / GeoTIFF',
   'Heightmap': 'Höhenkarte',
@@ -14074,6 +14074,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Camera at (.+) m: drag$/, (m) => `Kamera auf ${m[1]} m: ziehen`],
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': 'Übersichtsplan', 'On screen': 'Auf dem Bildschirm', 'Seen from': 'Gesehen von', 'Cut at': 'Geschnitten bei' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `Gelände aus ${m[1]} Punkten erstellt.`],
+  [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `Gelände aus dem Job: Punkte ${m[1]}; ausgelassen: ${m[2]} nach Code, ${m[3]} nach Genauigkeit.`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `${m[1]} Element(e) nach ${m[2]} verschoben.`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `${m[1]} Element(e) in ${m[2]} Geschoss(e) kopiert${m[3] ? `; ${m[3]} übersprungen: schon vorhanden` : ''}.`],
   [/^hidden in (\d+) views$/, (m) => `in ${m[1]} Ansichten ausgeblendet`],

@@ -5551,7 +5551,7 @@ export const DA: Record<string, string> = {
   'Drag: move the value · Ctrl/⌘-click: back on its line': 'Træk: flyt værdien · Ctrl/⌘-klik: tilbage på sin linje',
   // Site imports in real coordinates (docs/plan-urban.md)
   'Import': 'Importér',
-  'Points from DXF': 'Punkter fra DXF',
+  'Points from DXF': 'Punkter fra DXF', "Terrain from GNSS job (RW5)": "Terræn fra GNSS-job (RW5)", "Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?": "Koder i jobbet: {codes}.\nHvilke indgår i overfladen (kommasepareret; tom: alle)?", "Leave out shots less precise in height than ({unit}; empty: keep all):": "Udelad målinger med dårligere højdenøjagtighed end ({unit}; tom: behold alle):", "The precision limit is a length above 0 m (empty: keep all).": "Nøjagtighedsgrænsen er en længde over 0 m (tom: behold alle).", "The file is not an RW5 job with stored points.": "Filen er ikke et RW5-job med gemte punkter.", "The job's heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.": "Jobbets højder er ellipsoidiske (ingen geoide på controlleren): terrænet beholder dem som målt.", "The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.": "Jobbet nævner intet system, Lapin kender: punkterne beholder filens tal. Angiv systemet under Administrer → Placering.",
   'From map…': 'Fra kort…',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'Højdekort',
@@ -14111,6 +14111,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Camera at (.+) m: drag$/, (m) => `Kamera i ${m[1]} m: træk`],
   [/^(Key plan|On screen|Seen from|Cut at) · (.+)$/, (m) => `${({ 'Key plan': 'Oversigtsplan', 'On screen': 'På skærmen', 'Seen from': 'Set fra', 'Cut at': 'Snit ved' } as Record<string, string>)[m[1]]} · ${m[2]}`],
   [/^Terrain created from (\d+) points\.$/, (m) => `Terræn oprettet ud fra ${m[1]} punkter.`],
+  [/^Terrain from the job: (\d+) points; left out: (\d+) by code, (\d+) by precision\.$/, (m) => `Terræn fra jobbet: punkter ${m[1]}; udeladt: ${m[2]} efter kode, ${m[3]} efter nøjagtighed.`],
   [/^(\d+) element\(s\) moved to (.+)\.$/, (m) => `${m[1]} element(er) flyttet til ${m[2]}.`],
   [/^(\d+) element\(s\) copied to (\d+) storey\(s\)(?:; (\d+) skipped: already there)?\.$/, (m) => `${m[1]} element(er) kopieret til ${m[2]} etage(r)${m[3] ? `; ${m[3]} sprunget over: findes allerede` : ''}.`],
   [/^hidden in (\d+) views$/, (m) => `skjult i ${m[1]} visninger`],
