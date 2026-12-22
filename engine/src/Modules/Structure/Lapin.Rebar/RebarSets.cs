@@ -110,6 +110,7 @@ public static class RebarSets
         var first = s.Second ? m.OfClass(Class).Where(x => x.Str("host") == host.Id && x.Str("layer") == s.Layer[..1] + "1").Select(x => x.NumOrNull("diameter") ?? 0.012).FirstOrDefault(d) : 0;
         var inset = cover + first + d / 2;
         List<Vec2[]> concrete;
+        List<List<Vec2[]>> faces = [];
         Vec3 origin, x, y;
         double angle;
         if (IsWall(host))
@@ -139,6 +140,10 @@ public static class RebarSets
             }
             angle = s.Angle;
             if (n1 - n0 < 2 * inset) return null;
+            // The wall's real body where the bars lie (GitHub #307): its parts cut at the bars' plane, as a section through the wall
+            // reads them, so a Studio push/pull or any cut it takes (a chamfered end, a notch) stops the bars as the concrete does.
+            var plane = new ViewFrame(origin, x, y, new Vec3(n.X, n.Y, 0));
+            faces = [.. Rebar3D.Body(host, g).Select(p => HiddenLines.Section(p.Solid, plane)).Where(l => l.Count > 0)];
         }
         else
         {
@@ -212,6 +217,11 @@ public static class RebarSets
                 Polygon2.InsideIntervals(region, a2, b2, 0, 1, within);
                 runs = [.. runs.SelectMany(rn => within.Select(w => (A: Math.Max(rn.A, u0 + (u1 - u0) * w.Item1), B: Math.Min(rn.B, u0 + (u1 - u0) * w.Item2)))).Where(c => c.B - c.A > 1e-9)];
             }
+            if (faces.Count > 0)
+            {
+                var real = InBody(faces, a2, b2, cover);
+                runs = [.. runs.SelectMany(rn => real.Select(w => (A: Math.Max(rn.A, u0 + (u1 - u0) * w.A), B: Math.Min(rn.B, u0 + (u1 - u0) * w.B)))).Where(c => c.B - c.A > 1e-9)];
+            }
             foreach (var (ra, rb) in runs.Where(c => c.B - c.A >= MinBar))
             {
                 uMin = Math.Min(uMin, ra);
@@ -230,6 +240,56 @@ public static class RebarSets
     }
 
     static Vec3 Map(Vec3 o, Vec3 x, Vec3 y, Vec2 p) => o + x * p.X + y * p.Y;
+
+    /// <summary>
+    /// The parts of the bar line a→b (as parameters along it, 0 at a, 1 at b) inside a host's body, the cover in from each face it
+    /// meets measured square to that face (a slanted end takes more of the bar than a square one). <paramref name="parts"/> are the
+    /// body's parts cut at the bars' plane, each its loops (even-odd); runs of parts that touch are one run, so the seam between two
+    /// parts is no face.
+    /// </summary>
+    static List<(double A, double B)> InBody(List<List<Vec2[]>> parts, Vec2 a, Vec2 b, double cover)
+    {
+        var d = b - a;
+        var len = d.Length;
+        if (len < 1e-12) return [];
+        var dir = d * (1 / len);
+        var raw = new List<(double A, double SinA, double B, double SinB)>();
+        var hits = new List<(double T, double Sin)>();
+        foreach (var rings in parts)
+        {
+            hits.Clear();
+            foreach (var ring in rings)
+                for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+                {
+                    Vec2 p = ring[j], e = ring[i] - p;
+                    var den = Vec2.Cross(d, e);
+                    if (Math.Abs(den) < 1e-15) continue;
+                    var w = p - a;
+                    double t = Vec2.Cross(w, e) / den, k = Vec2.Cross(w, d) / den;
+                    if (k >= -1e-12 && k <= 1 + 1e-12 && t > 0 && t < 1) hits.Add((t, Math.Abs(Vec2.Cross(dir, e * (1 / e.Length)))));
+                }
+            hits.Sort((p, q) => p.T.CompareTo(q.T));
+            for (var k = 0; k + 1 < hits.Count; k++)
+            {
+                var (t0, t1) = (hits[k].T, hits[k + 1].T);
+                if (t1 - t0 < 1e-12 || !Polygon2.Inside(rings, a + d * ((t0 + t1) / 2))) continue;
+                raw.Add((t0, hits[k].Sin, t1, hits[k + 1].Sin));
+            }
+        }
+        raw.Sort((p, q) => p.A.CompareTo(q.A));
+        var merged = new List<(double A, double SinA, double B, double SinB)>();
+        foreach (var r in raw)
+        {
+            if (merged.Count > 0 && r.A <= merged[^1].B + 1e-6 / len)
+            {
+                if (r.B > merged[^1].B) merged[^1] = merged[^1] with { B = r.B, SinB = r.SinB };
+                continue;
+            }
+            merged.Add(r);
+        }
+        // A face the bar runs almost along is not taken as stopping it further than ten covers in.
+        return [.. merged.Select(r => (A: r.A + cover / Math.Max(0.1, r.SinA) / len, B: r.B - cover / Math.Max(0.1, r.SinB) / len)).Where(r => r.B > r.A)];
+    }
 
     /// <summary>Whether a wall's set lies by its left face (its axis's left normal).</summary>
     static bool LeftFace(IModelView m, Entity wall, Spec s)
