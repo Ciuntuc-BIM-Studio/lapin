@@ -105,6 +105,7 @@ export const ZH: Record<string, string> = {
   "Tool diameter (m)": "刀具直径 (m)",
   "Tool Ø / Draft° / Min wall (mm)": "刀具 Ø / 拔模° / 最小壁厚 (mm)",
   "Trace to sketch": "描摹到草图",
+  "Tube sides (empty: automatic)": "管的边数（留空：自动）",
   "Twist": "扭转",
   "Twisted rope": "捻绳",
   "V angle (°)": "V 角 (°)",

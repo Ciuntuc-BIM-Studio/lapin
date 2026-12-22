@@ -119,6 +119,7 @@ export const HE: Record<string, string> = {
   "Tool diameter (m)": "קוטר הכלי (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø כלי / שיפוע° / דופן מזערית (mm)",
   "Trace to sketch": "עקוב לסקיצה",
+  "Tube sides (empty: automatic)": "צלעות הצינור (ריק: אוטומטי)",
   "Twist": "פיתול",
   "Twisted rope": "חבל שזור",
   "V angle (°)": "זווית V (°)",

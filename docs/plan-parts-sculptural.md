@@ -92,7 +92,7 @@ Each stage is self-contained, ships with xUnit engine tests (`Lapin.Engine.Tests
     - `flatBraid`: classic `N`-strand sinusoidal over/under braid (`x_k(s)`, `y_k(s)` phase-shifted)
     - `weave`: tubular basket weave (alternating clockwise/counter-clockwise helical strands with radial over/under wave)
   - Sweeps a profile (circle, ellipse, rounded rectangle, or library profile) along each strand; optionally unions strands via Manifold (`mergeStrands: true/false`).
-- New Part body `op: "braid"` with parameters: `pathSketch`, `pattern`, `strands`, `pitch`, `amplitude`, `profile`, `profileW`, `profileH`, `hand: S|Z`, `mergeStrands`, `operation: new|join|cut`.
+- New Part body `op: "braid"` with parameters: `pathSketch`, `pattern`, `strands`, `pitch`, `amplitude`, `profile`, `profileW`, `profileH`, `hand: S|Z`, `mergeStrands`, `sides` (a round tube's sides, 3–96; absent: the one rule for curves, decision 4296), `operation: new|join|cut`.
 - Command: `studio.addPartBraid`.
 
 **UI:**

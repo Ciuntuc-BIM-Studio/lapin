@@ -103,6 +103,7 @@ export const SV: Record<string, string> = {
   "Tool diameter (m)": "Verktygsdiameter (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Verktygs-Ø / Släppning° / Min. vägg (mm)",
   "Trace to sketch": "Spåra till skiss",
+  "Tube sides (empty: automatic)": "Rörsidor (tomt: automatiskt)",
   "Twist": "Vridning",
   "Twisted rope": "Tvinnat rep",
   "V angle (°)": "V-vinkel (°)",

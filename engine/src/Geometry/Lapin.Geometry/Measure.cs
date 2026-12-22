@@ -39,7 +39,9 @@ public static class Measure
     /// </summary>
     public static int OpenEdges(Solid s)
     {
-        var uses = new Dictionary<long, int>();
+        // The mixed hash: a long's own is a ^ b, a handful of values for every edge between nearby vertices, and a long braid's
+        // 150,000 points took minutes to check (decision 4295).
+        var uses = new Dictionary<long, int>(EdgeKeys.Comparer);
         static long Key(int a, int b) => ((long)a << 32) | (uint)b;
         void Count(int[] loop)
         {

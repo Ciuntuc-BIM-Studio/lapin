@@ -114,6 +114,7 @@ export const JA: Record<string, string> = {
   "Tool diameter (m)": "工具径 (m)",
   "Tool Ø / Draft° / Min wall (mm)": "工具 Ø / 抜き勾配° / 最小肉厚 (mm)",
   "Trace to sketch": "スケッチにトレース",
+  "Tube sides (empty: automatic)": "チューブの辺数（空欄: 自動）",
   "Twist": "ねじり",
   "Twisted rope": "撚りロープ",
   "V angle (°)": "V 角度 (°)",

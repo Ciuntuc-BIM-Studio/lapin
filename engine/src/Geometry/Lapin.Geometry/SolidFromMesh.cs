@@ -70,6 +70,9 @@ public sealed record TriangleMesh(IReadOnlyList<Vec3> Vertices, IReadOnlyList<(i
 /// </summary>
 public static class SolidFromMesh
 {
+    /// <summary>The smallest face a closed mesh read back keeps (m²): far under <see cref="Tolerance.Area"/>, above rounding's zero.</summary>
+    const double SpeckArea = 1e-24;
+
     /// <param name="weld">
     /// False: the vertices kept as indexed, corners at one place not welded into one (a manifold result, closed by its indices,
     /// where bodies touch along an edge: welded, the edge would be shared by four faces).
@@ -173,7 +176,10 @@ public static class SolidFromMesh
                 faces.Add(new FaceInput([.. loops[outer]], [.. mine.GetValueOrDefault(outer) ?? []], n));
         }
         if (faces.Count < 4) return null;
-        return SolidBuilder.Make(vertices, faces, tag, 1e-9, weld);
+        // Every face kept, however small: a triangle a few microns across, where three surfaces meet in one point (the strands of
+        // a long braid crossing, decision 4295), is under Tolerance.Area, and dropped it left its three edges open. A face with no
+        // plane (a needle) is taken out above; what is left has an area, so its plane.
+        return SolidBuilder.Make(vertices, faces, tag, 1e-9, weld, minArea: SpeckArea);
     }
 
     /// <summary>

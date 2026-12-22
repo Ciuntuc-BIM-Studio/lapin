@@ -105,6 +105,7 @@ export const DA: Record<string, string> = {
   "Tool diameter (m)": "Værktøjsdiameter (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Værktøjs-Ø / Slip° / Min. væg (mm)",
   "Trace to sketch": "Optegn til skitse",
+  "Tube sides (empty: automatic)": "Rørsider (tom: automatisk)",
   "Twist": "Vrid",
   "Twisted rope": "Snoet reb",
   "V angle (°)": "V-vinkel (°)",

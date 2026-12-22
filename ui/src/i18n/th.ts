@@ -103,6 +103,7 @@ export const TH: Record<string, string> = {
   "Tool diameter (m)": "เส้นผ่านศูนย์กลางเครื่องมือ (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø เครื่องมือ / มุมถอด° / ผนังต่ำสุด (mm)",
   "Trace to sketch": "ลอกลายเป็นสเก็ตช์",
+  "Tube sides (empty: automatic)": "จำนวนด้านของท่อ (ว่าง: อัตโนมัติ)",
   "Twist": "บิด",
   "Twisted rope": "เชือกเกลียว",
   "V angle (°)": "มุม V (°)",

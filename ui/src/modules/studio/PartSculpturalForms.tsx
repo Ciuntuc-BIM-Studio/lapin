@@ -100,11 +100,14 @@ function BraidForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
   const [height, setHeight] = useState('0.012');
   const [hand, setHand] = useState<'Z' | 'S'>('Z');
   const [mergeStrands, setMergeStrands] = useState(true);
+  // Empty: the one chord rule decides (Chords); a count makes the tube coarser or finer, the braid lighter or rounder.
+  const [sides, setSides] = useState('');
 
   const submit = () => void runCmd('studio.addPartBraid', {
     partId: tree.id, pattern, strands: parseVal(strands, 3), pitch: parseVal(pitch, 0.12),
     amplitude: parseVal(amplitude, 0.015), profile, profileWidth: parseVal(width, 0.012),
     profileHeight: parseVal(height, 0.012), hand, mergeStrands,
+    ...(sides.trim() ? { sides: parseVal(sides, 0) } : {}),
   }, 'Braid added to part.', onDone);
 
   return (
@@ -129,6 +132,9 @@ function BraidForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
       <div className="row"><label>Profile W / H (m)</label>
         <input value={width} onChange={(e) => setWidth(e.target.value)} style={{ width: 70 }} />
         <input value={height} onChange={(e) => setHeight(e.target.value)} style={{ width: 70 }} />
+      </div>
+      <div className="row"><label>Tube sides (empty: automatic)</label>
+        <input value={sides} onChange={(e) => setSides(e.target.value)} style={{ width: 70 }} data-testid="part-braid-sides" />
       </div>
       <div className="row"><label>Hand</label>
         <select value={hand} onChange={(e) => setHand(e.target.value as 'Z' | 'S')}>

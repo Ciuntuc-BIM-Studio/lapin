@@ -25747,6 +25747,13 @@ export const scenes = [
       await page.locator('[data-testid=part-form-cnc]').waitFor({ timeout: 10_000 });
       await page.locator('[data-testid=part-form-cnc] [data-testid=part-form-close]').click();
       await t.until(async () => (await page.locator('[data-testid=part-form-cnc]').count()) === 0, 'Close puts the CNC panel away');
+      // Braid opens its form with the tube's sides, empty (the one rule for curves decides), and Cancel puts it away.
+      await editorBar.locator('[data-part-tool=braid]').click();
+      const braidForm = page.locator('[data-testid=part-form-braid]');
+      await braidForm.waitFor({ timeout: 10_000 });
+      t.expect((await braidForm.locator('[data-testid=part-braid-sides]').inputValue()) === '', 'the braid form has its tube sides, empty');
+      await braidForm.locator('.actions button').last().click();
+      await t.until(async () => (await braidForm.count()) === 0, 'Cancel puts the braid form away');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);

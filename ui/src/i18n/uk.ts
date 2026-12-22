@@ -105,6 +105,7 @@ export const UK: Record<string, string> = {
   "Tool diameter (m)": "Діаметр інструмента (м)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø інструмента / Ухил° / Мін. стінка (мм)",
   "Trace to sketch": "Обвести в ескіз",
+  "Tube sides (empty: automatic)": "Грані трубки (порожньо: автоматично)",
   "Twist": "Скручування",
   "Twisted rope": "Кручена мотузка",
   "V angle (°)": "Кут V (°)",

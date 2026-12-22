@@ -76,7 +76,12 @@ public static class SolidBuilder
     /// <paramref name="weld"/> false keeps every vertex as given (a boolean's result whose corners at one place are apart by
     /// its topology, bodies touching along an edge or at a corner): only the ones no face uses are dropped.
     /// </summary>
-    public static Solid Make(IReadOnlyList<Vec3> vertices, IEnumerable<FaceInput> faces, string? tag = null, double tol = Tolerance.Distance, bool weld = true)
+    /// <param name="minArea">
+    /// The smallest face kept (m²): <see cref="Tolerance.Area"/>, below which a loop is taken for degenerate and dropped. A closed
+    /// mesh read back gives a smaller one (<see cref="SolidFromMesh"/>): every triangle there closes the body.
+    /// </param>
+    public static Solid Make(IReadOnlyList<Vec3> vertices, IEnumerable<FaceInput> faces, string? tag = null, double tol = Tolerance.Distance, bool weld = true,
+        double minArea = Tolerance.Area)
     {
         var (pool, remap) = weld ? Weld(vertices, tol) : ([.. vertices], Enumerable.Range(0, vertices.Count).ToArray());
         var outFaces = new List<Face>();
@@ -89,7 +94,7 @@ public static class SolidBuilder
             for (int i = 0; i < outer.Length; i++) ring[i] = pool[outer[i]];
             var raw = VecMath.NewellNormal(ring);
             var area = raw.Length;
-            if (area < Tolerance.Area) continue;
+            if (area < minArea) continue;
             var normal = raw * (1 / area);
             var holes = new List<int[]>();
             if (f.Holes != null)

@@ -103,6 +103,7 @@ export const RO: Record<string, string> = {
   "Tool diameter (m)": "Diametrul sculei (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø sculă / Înclinare° / Perete min. (mm)",
   "Trace to sketch": "Urmărește în schiță",
+  "Tube sides (empty: automatic)": "Laturile tubului (gol: automat)",
   "Twist": "Răsucire",
   "Twisted rope": "Frânghie răsucită",
   "V angle (°)": "Unghi V (°)",

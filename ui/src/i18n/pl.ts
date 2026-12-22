@@ -105,6 +105,7 @@ export const PL: Record<string, string> = {
   "Tool diameter (m)": "Średnica narzędzia (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø narzędzia / Pochylenie° / Min. ścianka (mm)",
   "Trace to sketch": "Obrysuj do szkicu",
+  "Tube sides (empty: automatic)": "Boki rurki (puste: automatycznie)",
   "Twist": "Skręt",
   "Twisted rope": "Skręcona lina",
   "V angle (°)": "Kąt V (°)",

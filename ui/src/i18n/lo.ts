@@ -105,6 +105,7 @@ export const LO: Record<string, string> = {
   "Tool diameter (m)": "ເສັ້ນຜ່ານສູນກາງເຄື່ອງມື (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø ເຄື່ອງມື / ມຸມຖອດ° / ຝາຕ່ຳສຸດ (mm)",
   "Trace to sketch": "ລອກລາຍເປັນສະເກັດ",
+  "Tube sides (empty: automatic)": "ດ້ານຂອງທໍ່ (ຫວ່າງ: ອັດຕະໂນມັດ)",
   "Twist": "ບິດ",
   "Twisted rope": "ເຊືອກບິດ",
   "V angle (°)": "ມຸມ V (°)",

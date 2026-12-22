@@ -113,6 +113,7 @@ export const LT: Record<string, string> = {
   "Tool diameter (m)": "Įrankio skersmuo (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Įrankio Ø / Nuolydis° / Min. sienelė (mm)",
   "Trace to sketch": "Atsekti į eskizą",
+  "Tube sides (empty: automatic)": "Vamzdžio kraštinės (tuščia: automatiškai)",
   "Twist": "Sukimas",
   "Twisted rope": "Susukta virvė",
   "V angle (°)": "V kampas (°)",

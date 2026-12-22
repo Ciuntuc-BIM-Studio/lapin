@@ -11,7 +11,8 @@ public sealed record BraidOptions(
     double ProfileHeight = 0.012,      // metres
     string Hand = "Z",                 // "Z" (+1) | "S" (-1)
     IReadOnlyList<Vec2>? CustomProfile = null,
-    bool ClosedPath = false
+    bool ClosedPath = false,
+    int Sides = 0                      // a round tube's sides; 0: the one rule for curves (Chords) decides
 );
 
 /// <summary>
@@ -112,6 +113,9 @@ public static class Braids
         return res;
     }
 
+    /// <summary>The most sides a braid's round tube may be given (<see cref="BraidOptions.Sides"/>).</summary>
+    public const int MaxSides = 96;
+
     /// <summary>Build a 2D section ring for a strand.</summary>
     public static List<Vec2> ProfileRing(BraidOptions opts)
     {
@@ -122,14 +126,15 @@ public static class Braids
         {
             return [new(-rx, -ry), new(rx, -ry), new(rx, ry), new(-rx, ry)];
         }
-        // The one rule for every curve (Chords): an ellipse takes the step its major circle would.
+        // The one rule for every curve (Chords): an ellipse takes the step its major circle would. A count of the braid's own
+        // (Sides) is the element's choice, as a pipe's segment count is: a long rope lighter, or a short cord rounder.
         var ellipse = opts.Profile.Equals("ellipse", StringComparison.OrdinalIgnoreCase);
-        var sides = ellipse ? Chords.Ellipse(rx, ry, 2 * Math.PI, 3) : Chords.Circle(rx);
+        var sides = opts.Sides >= 3 ? Math.Min(opts.Sides, MaxSides) : ellipse ? Chords.Ellipse(rx, ry, 2 * Math.PI, 3) : Chords.Circle(rx);
         var ring = new List<Vec2>(sides);
         for (var i = 0; i < sides; i++)
         {
             var a = 2 * Math.PI * i / sides;
-            ring.Add(new Vec2(rx * Math.Cos(a), (opts.Profile.Equals("ellipse", StringComparison.OrdinalIgnoreCase) ? ry : rx) * Math.Sin(a)));
+            ring.Add(new Vec2(rx * Math.Cos(a), (ellipse ? ry : rx) * Math.Sin(a)));
         }
         return ring;
     }

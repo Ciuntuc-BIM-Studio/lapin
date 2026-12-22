@@ -103,6 +103,7 @@ export const EL: Record<string, string> = {
   "Tool diameter (m)": "Διάμετρος εργαλείου (m)",
   "Tool Ø / Draft° / Min wall (mm)": "Ø εργαλείου / Κλίση° / Ελάχ. τοίχωμα (mm)",
   "Trace to sketch": "Ιχνηλάτηση σε σκαρίφημα",
+  "Tube sides (empty: automatic)": "Πλευρές σωλήνα (κενό: αυτόματα)",
   "Twist": "Συστροφή",
   "Twisted rope": "Στριφτό σχοινί",
   "V angle (°)": "Γωνία V (°)",

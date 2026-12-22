@@ -48,7 +48,12 @@ public static class PartSculptural
             throw new CommandException($"{name}'s surface normal is [x, y, z].");
         switch ((string?)b["op"])
         {
-            case BraidOp: OneOf("pattern", Patterns); OneOf("profile", Profiles); OneOf("hand", ["Z", "S"]); break;
+            case BraidOp:
+                OneOf("pattern", Patterns); OneOf("profile", Profiles); OneOf("hand", ["Z", "S"]);
+                // A tube's sides: a whole number from 3 to 96 (a formula is checked when it is worked out, then kept in range).
+                if (b["sides"] is JsonValue sv && Json.Number(sv) is { } n && (n < 3 || n > Braids.MaxSides || n != Math.Round(n)))
+                    throw new CommandException($"{name}'s sides (the tube's) are a whole number from 3 to {Braids.MaxSides}.");
+                break;
             case CarveOp: OneOf("cutter", Cutters); break;
             case ReliefOp:
                 OneOf("reliefMode", ReliefModes);
@@ -80,7 +85,8 @@ public static class PartSculptural
                     ProfileWidth: Math.Max(0.001, Num("profileWidth", 0.012)),
                     ProfileHeight: Math.Max(0.001, Num("profileHeight", 0.012)),
                     Hand: (string?)b["hand"] ?? "Z",
-                    ClosedPath: Flag(b["closedPath"]));
+                    ClosedPath: Flag(b["closedPath"]),
+                    Sides: b["sides"] == null ? 0 : Math.Clamp((int)Math.Round(Num("sides", 0)), 3, Braids.MaxSides));
                 var strands = Braids.Build(path, opts);
                 if (strands.Count == 0) return [];
                 var merge = b["mergeStrands"] == null || Flag(b["mergeStrands"]);
