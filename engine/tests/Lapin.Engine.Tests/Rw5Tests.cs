@@ -27,7 +27,7 @@ public class Rw5Tests
         --Entered Rover HR: 2.0000 m,Vertical
         LS,HR2.0769
         BP,base_1,LA45.090000000000,LN10.160000000000,EL103.1000,AG0.0,PA0.0,ATAPC,SRROVER,--
-        GPS,PN1,LA45.085999000000,LN10.155999000000,EL102.076900,--spot height
+        GPS,PN1,LA45.084701435422,LN10.161931865712,EL102.076900,--spot height
         --GS,PN1,N 5000000.0000,E 600000.0000,EL100.0000,--spot height
         G0,2026/10/14 14:17:07,(Average) - Base ID read at rover: base_1
         --Valid Readings: 25 of 25
@@ -256,5 +256,121 @@ public class Rw5Tests
         var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["codes"] = new JsonArray("") })!;
         Assert.Equal(3, (int)r["points"]!);
         Assert.Equal(1, (int)r["leftByCode"]!);
+    }
+
+    static string Job(params string[] header) => string.Join("\n", ["JB,NMx", "MO,AD0,UN1", .. header,
+        "GS,PN1,N 4850000.000,E 680000.000,EL1.000,--GR", "GS,PN2,N 4850000.000,E 680030.000,EL2.000,--GR", "GS,PN3,N 4850030.000,E 680000.000,EL3.000,--GR"]);
+
+    [Theory]
+    // WGS 84 / UTM: known. The same zone on another datum, a national grid: named, never taken for WGS 84.
+    [InlineData("User Defined: UTM WGS 84 UTM zone 32N", "WGS84/32 CM 9.0N", "EPSG:32632", null, false)]
+    [InlineData("User Defined: RDN2008 UTM zone 32N", "WGS84/32 CM 9.0N", null, "RDN2008 UTM zone 32N", false)]
+    [InlineData("User Defined: Monte Mario Italy 1", "--Localization File: None", null, "Monte Mario Italy 1", false)]
+    // No system named, whatever the instrument: none said.
+    [InlineData("User Defined: None", "--Scale Point not used", null, null, false)]
+    [InlineData("--Software Version 8", "--Geoid Separation File: None", null, null, false)]
+    // Moved by a localization, or scaled to the ground: no longer the system's own coordinates.
+    [InlineData("User Defined: UTM WGS 84 UTM zone 32N", "--Localization File: site.loc", null, "UTM WGS 84 UTM zone 32N", true)]
+    [InlineData("User Defined: UTM WGS 84 UTM zone 32N", "--Scale Point: 1", null, "UTM WGS 84 UTM zone 32N", true)]
+    public void The_system_is_what_the_file_says_not_what_the_instrument_suggests(string a, string b, string? crs, string? named, bool localized)
+    {
+        var job = Rw5.Read(Job(a, b));
+        Assert.Equal((crs, named, localized), (job.Crs, job.SystemName, job.Localized));
+    }
+
+    [Fact]
+    public void Sessions_in_two_systems_give_none()
+    {
+        var job = Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 33N\n");
+        Assert.Null(job.Crs);
+        Assert.Contains("33N", job.SystemName);
+        // The same system written again at each session stays that system.
+        Assert.Equal("EPSG:32632", Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 32N\n").Crs);
+    }
+
+    [Fact]
+    public void An_unnamed_job_read_in_a_georeferenced_project_says_so_and_shots_not_computed_are_counted()
+    {
+        var f = F();
+        var known = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = Job("User Defined: UTM WGS 84 UTM zone 32N") })!;
+        Assert.False(known.ContainsKey("unknownSystem"));
+        Assert.False(known.ContainsKey("asProject"));
+        // PN2 has its coordinates; 10 and 11 are angles and distances only (11 shot twice).
+        var ts = Job() + "\nSS,OP1,FP2,AR10.0000,ZE90.0000,SD30.000,--GR\nSS,OP1,FP10,AR10.0000,ZE90.0000,SD30.000,--GR\nSS,OP1,FP11,AR20.0000,ZE90.0000,SD30.000,--GR\nSS,OP1,FP11,AR20.0000,ZE90.0000,SD30.000,--GR";
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = ts })!;
+        Assert.True((bool)r["unknownSystem"]!);
+        Assert.True((bool)r["asProject"]!);
+        Assert.Equal(2, (int)r["unreduced"]!);
+        // In a project with no place on the map there is no project system to read it in.
+        Assert.False(((JsonObject)F().Run("civil.importRw5", new JsonObject { ["text"] = ts })!).ContainsKey("asProject"));
+    }
+
+    /// <summary>An angle as the format writes it (DD.MMSSsss).</summary>
+    static string Dms(double v)
+    {
+        var d = Math.Floor(v); var m = Math.Floor((v - d) * 60); var sec = ((v - d) * 60 - m) * 60;
+        return (d + m / 100 + sec / 10000).ToString("F13", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A GNSS job with its raw positions: made-up points near (600000, 5000000) in UTM 32N, the grid moved by (dx, dy).</summary>
+    static string Gnss(double dx, double dy, bool lastHasGps = true)
+    {
+        var lines = new List<string> { "JB,NMg", "MO,AD0,UN1", "User Defined: UTM WGS 84 UTM zone 32N", "--Localization File: None" };
+        (double E, double N)[] at = [(600000, 5000000), (600030, 5000000), (600000, 5000030)];
+        for (var i = 0; i < at.Length; i++)
+        {
+            var (lon, lat) = GeoRef.ToWgs84("EPSG:32632", at[i].E, at[i].N);
+            if (i < 2 || lastHasGps) lines.Add($"GPS,PN{i + 1},LA{Dms(lat)},LN{Dms(lon)},EL150.0,--GR");
+            lines.Add(FormattableString.Invariant($"--GS,PN{i + 1},N {at[i].N + dy:F4},E {at[i].E + dx:F4},EL{100 + i}.0000,--GR"));
+        }
+        return string.Join("\n", lines);
+    }
+
+    [Fact]
+    public void A_georeferenced_job_can_be_taken_in_local_coordinates_its_numbers_kept()
+    {
+        var text = Gnss(0, 0);
+        Assert.Equal("EPSG:32632", (string?)((JsonObject)F().Session.Query("civil.rw5Codes", new JsonObject { ["text"] = text })!)["mapCrs"]);
+        var f = F();
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "local" })!;
+        Assert.Equal("local", (string?)r["placement"]);
+        Assert.False(r.ContainsKey("unknownSystem"));
+        Assert.Null(Location.Crs(f.Model));
+        var (e, n) = GeoRef.ToMap(f.Model, new Vec2(30, 0));
+        Assert.Equal((600030.0, 5000000.0), (Math.Round(e, 6), Math.Round(n, 6)));
+        // Not said: as the job is, georeferenced.
+        var g = F();
+        Assert.Equal("map", (string?)((JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = text })!)["placement"]);
+        Assert.Equal("EPSG:32632", Location.Crs(g.Model));
+        Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "moon" }));
+    }
+
+    [Fact]
+    public void A_base_on_local_coordinates_is_found_from_the_raw_positions_and_can_be_georeferenced_from_them()
+    {
+        // The header says UTM 32N, the grid is the base's own (1000, 1000): local, whatever the header says.
+        var text = Gnss(1000 - 600000, 1000 - 5000000);
+        var job = Rw5.Read(text);
+        Assert.Null(job.Crs);
+        Assert.True(job.Localized);
+        Assert.Equal("EPSG:32632", job.MapCrs);
+        // By itself: local, the file's numbers.
+        var f = F();
+        Assert.Equal("local", (string?)((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text })!)["placement"]);
+        Assert.Null(Location.Crs(f.Model));
+        // Asked for on the map: from the GPS positions, the heights the file's grid ones (not the raw 150).
+        var g = F();
+        var r = (JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map" })!;
+        Assert.True((bool)r["fromGps"]!);
+        Assert.Equal("EPSG:32632", Location.Crs(g.Model));
+        var first = Terrains.Points(g.Model.Get((string)r["id"]!)!)[1];
+        var (e, n) = GeoRef.ToMap(g.Model, first.Xy);
+        Assert.Equal(600030, e, 3);
+        Assert.Equal(5000000, n, 3);
+        Assert.Equal(101, first.Z, 6);
+        // A point without a position (a total-station one among them): only local, and said when asked for otherwise.
+        var mixed = Gnss(1000 - 600000, 1000 - 5000000, lastHasGps: false);
+        Assert.Null(Rw5.Read(mixed).MapCrs);
+        Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["text"] = mixed, ["placement"] = "map" }));
     }
 }
