@@ -158,4 +158,93 @@ public class Rw5Tests
         Assert.Equal(5, (int)r["points"]!);
         Assert.Equal("EPSG:32633", Location.Crs(f.Model));
     }
+    [Fact]
+    public void A_localized_job_with_map_sized_coordinates_is_never_guessed_its_numbers_are_kept_and_the_system_said_unknown()
+    {
+        // Review of #325: a localized grid names no published system. Its numbers look like UTM 32N, which a guess would read as
+        // EPSG:32635; the import must not guess, must keep the numbers, and must say the system is unknown.
+        var text = """
+            JB,NMlocalized
+            MO,AD0,UN1
+            --UTM WGS 84 UTM zone 32N
+            --Localization File: site.loc
+            GS,PN1,N 5000000.000,E 600000.000,EL100.000,--GR
+            GS,PN2,N 5000000.000,E 600030.000,EL101.000,--GR
+            GS,PN3,N 5000030.000,E 600000.000,EL102.000,--GR
+            GS,PN4,N 5000030.000,E 600030.000,EL103.000,--GR
+            """;
+        Assert.Null(Rw5.Read(text).Crs);
+        var f = F();
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text })!;
+        Assert.True((bool)r["unknownSystem"]!);
+        Assert.True((bool)r["localized"]!);
+        Assert.Null(Location.Crs(f.Model));          // no system set on the project
+        Assert.False(r.ContainsKey("crs"));
+        // The numbers are the file's: the survey point on the first, the others where the file puts them.
+        var (e, n) = GeoRef.ToMap(f.Model, new Vec2(30, 30));
+        Assert.Equal(600030, e, 6);
+        Assert.Equal(5000030, n, 6);
+        // A system asked for that Lapin does not know is refused, not guessed around.
+        Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["text"] = text, ["crs"] = "EPSG:999999" }));
+        // A system asked for that Lapin knows is used.
+        var g = F();
+        g.Run("civil.importRw5", new JsonObject { ["text"] = text, ["crs"] = "EPSG:32632" });
+        Assert.Equal("EPSG:32632", Location.Crs(g.Model));
+    }
+
+    [Fact]
+    public void Points_replaced_inside_the_job_keep_the_old_terrains_triangles_on_the_same_points_and_drop_those_on_a_point_that_went()
+    {
+        // Review of #325: a 3 × 3 LandXML terrain (step 20) with its triangles; the job's points cover its corner point (0, 0),
+        // the first in the list, so every later index moves down by one.
+        var f = F();
+        var pts = string.Join("", from i in Enumerable.Range(0, 3) from j in Enumerable.Range(0, 3) select $"<P id=\"{i * 3 + j + 1}\">{j * 20} {i * 20} {i * 2 + j}</P>");
+        var faces = string.Join("", from i in Enumerable.Range(0, 2) from j in Enumerable.Range(0, 2) let a = i * 3 + j + 1
+                                    select $"<F>{a} {a + 3} {a + 4}</F><F>{a} {a + 4} {a + 1}</F>");
+        var xml = $"<LandXML xmlns=\"http://www.landxml.org/schema/LandXML-1.2\"><Surfaces><Surface name=\"Ground\"><Definition surfType=\"TIN\"><Pnts>{pts}</Pnts><Faces>{faces}</Faces></Definition></Surface></Surfaces></LandXML>";
+        var id = (string)f.Run("civil.importLandXml", new JsonObject { ["text"] = xml })!["ids"]![0]!;
+        var before = f.Model.Get(id)!;
+        var oldPts = Terrains.Points(before);
+        var oldFaces = Terrains.FacesOf(before);
+        Assert.Equal(8, oldFaces.Count);
+        var corner = oldPts.FindIndex(p => p.Xy.Length < 1e-9);
+        Assert.Equal(0, corner);
+
+        // A small local job (no system in its header) around that corner.
+        var job = """
+            JB,NMpatch
+            MO,AD0,UN1
+            GS,PN1,N -5.000,E -5.000,EL0.500,--GR
+            GS,PN2,N -5.000,E 15.000,EL0.600,--GR
+            GS,PN3,N 15.000,E -5.000,EL0.700,--GR
+            """;
+        f.Run("civil.importRw5", new JsonObject { ["text"] = job, ["terrainId"] = id, ["replaceInside"] = true });
+        var after = f.Model.Get(id)!;
+        var newPts = Terrains.Points(after);
+        Assert.Equal(oldPts.Count - 1 + 3, newPts.Count);
+        Assert.DoesNotContain(newPts, p => p.Xy.Length < 1e-9);
+        // Each triangle kept names the same three surveyed points as before (by position); the two on the corner are gone.
+        static string Key(IEnumerable<Vec3> t) => string.Join(";", t.Select(p => $"{p.X:F3},{p.Y:F3},{p.Z:F3}").Order());
+        var expected = oldFaces.Where(t => t.A != corner && t.B != corner && t.C != corner).Select(t => Key([oldPts[t.A], oldPts[t.B], oldPts[t.C]])).Order().ToList();
+        var got = Terrains.FacesOf(after).Select(t => Key([newPts[t.A], newPts[t.B], newPts[t.C]])).Order().ToList();
+        Assert.Equal(6, expected.Count);
+        Assert.Equal(expected, got);
+    }
+
+    [Fact]
+    public void The_points_without_a_code_can_be_chosen_alone()
+    {
+        var text = """
+            JB,NMmixed
+            MO,AD0,UN1
+            GS,PN1,N 0.000,E 0.000,EL1.000
+            GS,PN2,N 0.000,E 10.000,EL1.000
+            GS,PN3,N 10.000,E 0.000,EL1.000
+            GS,PN4,N 5.000,E 5.000,EL9.000,--wall
+            """;
+        var f = F();
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["codes"] = new JsonArray("") })!;
+        Assert.Equal(3, (int)r["points"]!);
+        Assert.Equal(1, (int)r["leftByCode"]!);
+    }
 }
