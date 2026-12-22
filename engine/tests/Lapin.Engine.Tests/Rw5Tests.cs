@@ -215,6 +215,12 @@ public class Rw5Tests
         var now = Terrains.Points(f.Model.Get(made)!);
         Assert.Equal(4, now.Count);
         Assert.All(now, p => Assert.Equal(60, p.Z));
+        // A surveyed point on the patch's edge, where no new one stands, stays.
+        var edge = (string)f.Run("civil.importRw5", new JsonObject { ["text"] = Square(10, 0, 20, 5) })!["id"]!;
+        f.Run("civil.importRw5", new JsonObject { ["text"] = Square(0, 0, 10, 10).Replace("EL50", "EL60"), ["terrainId"] = edge, ["replaceInside"] = true });
+        var seam = Terrains.Points(f.Model.Get(edge)!);
+        Assert.Contains(seam, p => p.X == 10 && p.Y == 5 && p.Z == 50);
+        Assert.Equal(60, Assert.Single(seam, p => p.X == 10 && p.Y == 0).Z);
     }
 
     [Fact]
@@ -324,6 +330,17 @@ public class Rw5Tests
         Assert.Null(Location.Crs(f.Model));
         var (e, n) = GeoRef.ToMap(f.Model, new Vec2(30, 0));
         Assert.Equal((600030.0, 5000000.0), (Math.Round(e, 6), Math.Round(n, 6)));
+        // The same job on the map next, in the project it anchored: the project gets the system, the points stay where they were.
+        var again = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map" })!;
+        Assert.Equal("EPSG:32632", (string?)again["crs"]);
+        Assert.Equal("EPSG:32632", Location.Crs(f.Model));
+        var (p0, p1) = (Terrains.Points(f.Model.Get((string)r["id"]!)!), Terrains.Points(f.Model.Get((string)again["id"]!)!));
+        Assert.All(p0.Zip(p1), z => Assert.True((z.First - z.Second).Length < 1e-6));
+        // A project on a grid of its own, far from there: not given that system.
+        var own = F();
+        own.Run("civil.importRw5", new JsonObject { ["text"] = Gnss(300000 - 600000, 300000 - 5000000), ["placement"] = "local" });
+        Assert.Throws<CommandException>(() => own.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map" }));
+        Assert.Null(Location.Crs(own.Model));
         // Not said: as the job is, georeferenced.
         var g = F();
         Assert.Equal("map", (string?)((JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = text })!)["placement"]);
@@ -354,6 +371,10 @@ public class Rw5Tests
         Assert.Equal(600030, e, 3);
         Assert.Equal(5000000, n, 3);
         Assert.Equal(101, first.Z, 6);
+        // A point stored again elsewhere without a new raw position has none: the old shot's is not its own.
+        Assert.NotNull(Rw5.Read(text + "\n--GS,PN3,N 1030.0000,E 1000.0000,EL102.5000,--GR").Points[2].Gps);
+        Assert.Null(Rw5.Read(text + "\n--GS,PN3,N 1040.0000,E 1000.0000,EL102.5000,--GR").Points[2].Gps);
+        Assert.Null(Rw5.Read(text + "\n--GS,PN3,N 1040.0000,E 1000.0000,EL102.5000,--GR").MapCrs);
         // A point without a position (a total-station one among them): only local, and said when asked for otherwise.
         var mixed = Gnss(1000 - 600000, 1000 - 5000000, lastHasGps: false);
         Assert.Null(Rw5.Read(mixed).MapCrs);
