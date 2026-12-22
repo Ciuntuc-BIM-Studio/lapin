@@ -104,7 +104,7 @@ public static class GeoImportCommands
             var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
             if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
             var crs = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
-            var unknown = crs == null && GeoRef.LooksLikeMap(sample);
+            var unknown = crs == null;
             var place = crs != null ? GeoImport.Placer(ctx, crs, sample) : GeoImport.PlacerAsIs(ctx, sample);
             var pts = taken.Select(p => { var q = place(p.E, p.N); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
@@ -417,6 +417,16 @@ public static class GeoImportCommands
         throw new CommandException("Give elevations as heights (number[]) or heightsF32 (base64 float32).");
     }
 
+    static (long, long) Key(Vec2 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6));
+
+    /// <summary>Whether <paramref name="g"/> lies in the triangle (either winding, its edges included).</summary>
+    static bool InTriangle((Vec2 A, Vec2 B, Vec2 C) t, Vec2 g)
+    {
+        static double Side(Vec2 a, Vec2 b, Vec2 p) => (b.X - a.X) * (p.Y - a.Y) - (b.Y - a.Y) * (p.X - a.X);
+        var (d1, d2, d3) = (Side(t.A, t.B, g), Side(t.B, t.C, g), Side(t.C, t.A, g));
+        return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    }
+
     static JsonObject Terrain(ICommandContext ctx, JsonObject a, List<Vec3> pts, string name)
     {
         if (!Tin.Spans(pts)) throw new CommandException("The points lie in a line: no terrain.");
@@ -426,32 +436,53 @@ public static class GeoImportCommands
             var attrs = t0.CloneAttrs();
             var existing = Terrains.Points(t0);
             var replaceInside = a["replaceInside"] is JsonValue rv && rv.TryGetValue<bool>(out var ri) && ri;
-            if (replaceInside && pts.Count >= 3)
+            // The file's triangles (a LandXML or DXF surface) are the terrain's footprint: they keep naming the same points.
+            var faces = Terrains.FacesOf(t0);
+            var dropped = new List<(Vec2 A, Vec2 B, Vec2 C)>();
+            var hull = pts.Count >= 3 ? Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList() : [];
+            if (replaceInside && hull.Count >= 3)
             {
-                var hull = Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList();
-                if (hull.Count >= 3)
+                // The old points inside go, renumbered as removeTerrainPoint does; a triangle on a point that went goes too, and
+                // the ground it covered is covered again below. New points come after, so their indices do not move.
+                var newIndex = new int[existing.Count];
+                var kept = new List<Vec3>();
+                for (var i = 0; i < existing.Count; i++)
                 {
-                    // The old points inside go; the file's triangles keep naming the same points (renumbered), and those on a
-                    // point that went are dropped, as removeTerrainPoint does. New points come after, so their indices do not move.
-                    var newIndex = new int[existing.Count];
-                    var kept = new List<Vec3>();
-                    for (var i = 0; i < existing.Count; i++)
-                    {
-                        if (Polygon2.Contains(hull, existing[i].Xy)) { newIndex[i] = -1; continue; }
-                        newIndex[i] = kept.Count;
-                        kept.Add(existing[i]);
-                    }
-                    if (kept.Count < existing.Count && Terrains.FacesOf(t0) is { Count: > 0 } faces)
-                    {
-                        var still = faces.Where(f => newIndex[f.A] >= 0 && newIndex[f.B] >= 0 && newIndex[f.C] >= 0)
-                            .Select(f => (newIndex[f.A], newIndex[f.B], newIndex[f.C])).ToList();
-                        if (still.Count > 0) attrs["faces"] = Terrains.FacesJson(still); else attrs.Remove("faces");
-                    }
-                    existing = kept;
+                    if (Polygon2.Contains(hull, existing[i].Xy)) { newIndex[i] = -1; continue; }
+                    newIndex[i] = kept.Count;
+                    kept.Add(existing[i]);
                 }
+                if (kept.Count < existing.Count && faces.Count > 0)
+                {
+                    dropped = faces.Where(f => newIndex[f.A] < 0 || newIndex[f.B] < 0 || newIndex[f.C] < 0)
+                        .Select(f => (existing[f.A].Xy, existing[f.B].Xy, existing[f.C].Xy)).ToList();
+                    faces = faces.Where(f => newIndex[f.A] >= 0 && newIndex[f.B] >= 0 && newIndex[f.C] >= 0)
+                        .Select(f => (newIndex[f.A], newIndex[f.B], newIndex[f.C])).ToList();
+                }
+                existing = kept;
             }
             var all = existing.Concat(pts).ToList();
             attrs["points"] = Terrains.PointsJson(all);
+            if (faces.Count > 0)
+            {
+                // The footprint grows by the new patch and by the ground of the triangles that went (review of #325): the
+                // triangles of all the points whose middle lies there, and in none of the file's, are added to its triangles.
+                var at = new Dictionary<(long, long), int>();
+                for (var i = 0; i < all.Count; i++) at.TryAdd(Key(all[i].Xy), i);
+                var keptTris = faces.Select(f => (all[f.A].Xy, all[f.B].Xy, all[f.C].Xy)).ToList();
+                var tin = Tin.Delaunay(all);
+                foreach (var tr in tin.Triangles)
+                {
+                    var (p, q, r) = (tin.Points[tr.A].Xy, tin.Points[tr.B].Xy, tin.Points[tr.C].Xy);
+                    var g = new Vec2((p.X + q.X + r.X) / 3, (p.Y + q.Y + r.Y) / 3);
+                    if (keptTris.Any(t => InTriangle(t, g))) continue;
+                    if (!((hull.Count >= 3 && Polygon2.Contains(hull, g)) || dropped.Any(t => InTriangle(t, g)))) continue;
+                    if (at.TryGetValue(Key(p), out var ia) && at.TryGetValue(Key(q), out var ib) && at.TryGetValue(Key(r), out var ic))
+                        faces.Add((ia, ib, ic));
+                }
+                attrs["faces"] = Terrains.FacesJson(faces);
+            }
+            else attrs.Remove("faces");
             Cage.Prune(attrs, all);
             ctx.Replace(t0.With(attrs: attrs));
             return new JsonObject { ["id"] = t0.Id, ["points"] = pts.Count, ["totalPoints"] = all.Count };
