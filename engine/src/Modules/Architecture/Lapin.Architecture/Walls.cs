@@ -1760,12 +1760,43 @@ public static partial class Walls
         // One whose thickness varies along its length (decision 1480): its trapezoid.
         var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
         var len = (end - start).Length;
-        IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => 0, _ => c.Length, y0, y1) : [start + left * y0, end + left * lo.FromAt(len), end + left * hi.ToAt(len), start + left * y1];
         // One whose top or bottom follows a profile (its own, moved by its grips, or its roofs': in-app report #376, decision 4222):
         // its side elevation between them, across its thickness, so what it cuts is cut by the wall that is there.
-        var body = (c.IsArc ? null : Profiled(wall, m, start, end, left, z, y0, y1, lo.FromAt(len), hi.ToAt(len))) ?? Prism.ExtrudeFootprint(fp, z, HeightOf(m, wall), "wall");
+        var profiled = c.IsArc ? null : Profiled(wall, m, start, end, left, z, y0, y1, lo.FromAt(len), hi.ToAt(len));
+        // A straight wall of one thickness ends where its joins end its body, when that is short of its drawn end (the Sagrada Família
+        // example's finding 12, decision 4336): over a lower wall it ends on, its body stops at that wall's face, and the envelope
+        // squared at its axis' end cut what stood on the lower wall beyond it.
+        var (from, to) = !c.IsArc && profiled == null && Math.Abs(lo.FromAt(len) - y0) < 1e-9 && Math.Abs(hi.ToAt(len) - y1) < 1e-9 ? JoinedSpan(wall, m, start, end) : (start, end);
+        IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => 0, _ => c.Length, y0, y1) : [from + left * y0, to + left * lo.FromAt(len), to + left * hi.ToAt(len), from + left * y1];
+        var body = profiled ?? Prism.ExtrudeFootprint(fp, z, HeightOf(m, wall), "wall");
         // A leaning wall's leans with it.
         return body != null && WallLean.Of(m, wall) is { } lean ? WallLean.Mapped(body, WallLean.Map(lean, start, (end - start).Normalized(), z)) : body;
+    }
+
+    /// <summary>Walls as the joins of an envelope see them: a join to anything else is not read (its end stays where it is drawn).</summary>
+    sealed class WallPaths : IPathElements
+    {
+        public static readonly WallPaths Only = new();
+        public bool IsPath(string ifcClass) => ifcClass == IfcClass.Wall;
+        public JoinWall? FrameOf(Entity entity, IModelView model) => entity.Class == IfcClass.Wall ? Frame(entity, model) : null;
+    }
+
+    /// <summary>
+    /// A straight wall's span along its drawn axis as its joins leave its body (decision 4336): each joined end at its joint moved by
+    /// the farthest its cut reaches there (square: across the whole thickness), when that is short of the drawn end; the drawn ends
+    /// otherwise, so an end its join carries past it (an L's outer corner) keeps its drawn end, as before.
+    /// </summary>
+    static (Vec2 From, Vec2 To) JoinedSpan(Entity wall, IModelView m, Vec2 start, Vec2 end)
+    {
+        if (!Joins.Of(m, wall.Id).Any()) return (start, end);
+        var len = (end - start).Length;
+        var dir = (end - start) * (1 / len);
+        var ends = Joins.EndsOf(m, wall, WallPaths.Only, []);
+        double u0 = 0, u1 = len;
+        if (ends[0] is { } s0) u0 = Math.Max(0, Vec2.Dot(s0.Point - start, dir) - Math.Max(s0.Cut.Left, s0.Cut.Right));
+        if (ends[1] is { } s1) u1 = Math.Min(len, Vec2.Dot(s1.Point - start, dir) + Math.Max(s1.Cut.Left, s1.Cut.Right));
+        if (u1 - u0 < MinLength || u0 < 1e-6 && u1 > len - 1e-6) return (start, end);
+        return (start + dir * u0, start + dir * u1);
     }
 
     /// <summary>

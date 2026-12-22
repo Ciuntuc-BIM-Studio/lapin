@@ -28,4 +28,12 @@ public static class ProjectRevs
     /// </summary>
     public const string DimRulesKey = "dimRulesRev";
     public const int DimRules = 1;
+
+    /// <summary>
+    /// A project made by a build whose placed parts are cut by the cut order only when asked (the Sagrada Família example's findings
+    /// 1 and 12, decision 4334): an older one's upgrade (Lapin.Studio's <c>PartCutsUpgrade</c>) turns the project's "placed parts
+    /// are cut" on when it has parts, so they stay cut as it drew them.
+    /// </summary>
+    public const string PartCutsKey = "partCutsRev";
+    public const int PartCuts = 1;
 }

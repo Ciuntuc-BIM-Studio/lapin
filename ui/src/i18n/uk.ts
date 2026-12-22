@@ -20072,6 +20072,11 @@ export const UK: Record<string, string> = {
   "Add free elevation": "Додати вільний фасад",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Майданчик: замкнений контур (прямокутник) навколо нього; проступ усередині — майданчик, хоч би якої глибини він був", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Межа: дві сторони (лінія без ролі вважається межею). Підсходинка: від однієї сторони до іншої. Майданчик: замкнений контур позначає майданчик; широкий проміжок між двома підсходинками — теж майданчик.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Обрізати розміщені деталі",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Розміщена деталь малюється як копії одного тіла: типово елементи з вищим пріоритетом залишають її цілою. Якщо ввімкнено, вони обрізають кожну копію там, де зустрічаються з нею, і обрізана копія стає окремим тілом. Тип деталі або окрема копія може задати інше у своїх властивостях.",
+  "Cut by elements ranked over it": "Обрізається елементами з вищим пріоритетом",
+  "Copies cut by elements ranked over them": "Копії обрізаються елементами з вищим пріоритетом",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

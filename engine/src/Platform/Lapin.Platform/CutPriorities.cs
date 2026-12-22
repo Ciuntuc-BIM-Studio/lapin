@@ -14,8 +14,12 @@ public static class CutPriorities
     /// What the target makes of each element's envelope before it cuts (the element, its envelope): the solid to cut with, or null
     /// for none. A stair keeps the opening it made in the floor above (in-app report #227, decision 1125); null: every envelope as it is.
     /// </param>
+    /// <param name="cut">
+    /// When given (a placed part cut because it asked to be, decision 4335): the elements that did cut a part are added to it, and a
+    /// cut must leave the part closed: one that would open it is tried again tool by tool, and kept whole, saying so, when it still would.
+    /// </param>
     public static List<GeometryPart> Apply(Entity e, IModelView m, IServices? services, List<GeometryPart> parts, List<string> problems,
-        Func<Entity, Solid, Solid?>? shape = null)
+        Func<Entity, Solid, Solid?>? shape = null, List<Entity>? cut = null)
     {
         if (parts.Count == 0 || services?.Get<ICutters>() is not { } cutters) return parts;
         var bounds = parts.Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
@@ -24,8 +28,9 @@ public static class CutPriorities
         // each one's openings that reach this element are taken out of it first, and a part standing in a wall's opening stays whole.
         shape = LessOpenings(m, services, all, shape);
         // By layers (decision 1036): each part by the other elements' layers ranked over its own material (else its element's rank).
-        if (CutOrder.ByLayers(m)) return Said(ByLayers(e, m, services, cutters, parts, bounds, all, problems, shape), parts, problems);
-        IReadOnlyList<Solid> by = [.. cutters.ForEach(e, m, all).Select(x => x.By == null ? x.Solid : shape(x.By, x.Solid)).OfType<Solid>()];
+        if (CutOrder.ByLayers(m)) return Said(ByLayers(e, m, services, cutters, parts, bounds, all, problems, shape, cut), parts, problems);
+        var tools = cutters.ForEach(e, m, all).Select(x => (x.By, Solid: x.By == null ? x.Solid : shape(x.By, x.Solid))).Where(x => x.Solid != null).ToList();
+        IReadOnlyList<Solid> by = [.. tools.Select(x => x.Solid!)];
         if (by.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
         // Each part by the cutters that reach it, not by all that reach the element: a roof's downpipes take its box down to the
@@ -35,17 +40,49 @@ public static class CutPriorities
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            var mine = Touching(by.Where((_, k) => boxes[k] is { } b && Meets(b, bounds[i])).ToList());
+            var reach = Enumerable.Range(0, by.Count).Where(k => boxes[k] is { } b && Meets(b, bounds[i])).ToList();
+            var mine = Touching([.. reach.Select(k => by[k])]);
             if (mine.Count == 0) { o.Add(part); continue; }
             // A cutter's faces lying on the part's (a column flush with a wall's face, both turned) moved out a hair, so no sliver is left (decision 519).
             try
             {
-                if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)
-                    o.Add(part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) });
+                if (Cut(booleans, part, mine, cut != null, reach.Select(k => tools[k].By), problems) is { } done)
+                {
+                    o.Add(done);
+                    if (cut != null && !ReferenceEquals(done, part)) Took(cut, part.Solid, done.Solid, reach.Select(k => tools[k].By));
+                }
             }
             catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
         }
         return Said(o, parts, problems);
+    }
+
+    /// <summary>
+    /// A part less its cutters (made proud of its faces); null when nothing is left of it. With <paramref name="closed"/> (decision
+    /// 4335) a cut that would leave it open is tried again one cutter at a time, and the part kept whole, saying so and naming the
+    /// cutters, when it still would.
+    /// </summary>
+    static GeometryPart? Cut(ISolidBooleans booleans, GeometryPart part, List<Solid> mine, bool closed, IEnumerable<Entity?> by, List<string> problems)
+    {
+        if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is not { } cut) return null;
+        if (!closed || cut.Faces.Length == 0 || Measure.OpenEdges(cut) == 0) return part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) };
+        Solid? step = part.Solid;
+        foreach (var t in mine)
+        {
+            if (step is not { Faces.Length: > 0 }) break;
+            step = booleans.Difference(step, [Proud(t, step)], part.Solid.Tag);
+        }
+        if (step != null && (step.Faces.Length == 0 || Measure.OpenEdges(step) == 0)) return part with { Solid = step, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) };
+        var names = string.Join(", ", by.OfType<Entity>().Select(x => $"„{x.Name}”").Distinct());
+        problems.Add($"{part.Name}: cut by {(names.Length > 0 ? names : "the elements ranked over it")} it would be left open, so it is kept whole.");
+        return part;
+    }
+
+    /// <summary>The cutters that took something from a part (its volume changed), added to <paramref name="cut"/> once each.</summary>
+    static void Took(List<Entity> cut, Solid before, Solid after, IEnumerable<Entity?> by)
+    {
+        if (Math.Abs(Measure.Volume(before) - Measure.Volume(after)) <= 1e-9) return;
+        foreach (var x in by) if (x != null && !cut.Any(c => c.Id == x.Id)) cut.Add(x);
     }
 
     /// <summary>The message an element cut away whole gives (in-app report #353: a part went without a word).</summary>
@@ -86,10 +123,10 @@ public static class CutPriorities
     }
 
     static List<GeometryPart> ByLayers(Entity e, IModelView m, IServices services, ICutters cutters, List<GeometryPart> parts, List<(Vec3 Min, Vec3 Max)> bounds,
-        (Vec3 Min, Vec3 Max) all, List<string> problems, Func<Entity, Solid, Solid?>? shape)
+        (Vec3 Min, Vec3 Max) all, List<string> problems, Func<Entity, Solid, Solid?>? shape, List<Entity>? cut)
     {
-        IReadOnlyList<(Solid Solid, double Priority)> layers = shape == null ? cutters.ForLayers(e, m, all)
-            : [.. cutters.ForLayersEach(e, m, all).Select(x => (Solid: x.By == null ? x.Solid : shape(x.By, x.Solid), x.Priority)).Where(x => x.Solid != null).Select(x => (x.Solid!, x.Priority))];
+        IReadOnlyList<(Entity? By, Solid Solid, double Priority)> layers = shape == null && cut == null ? [.. cutters.ForLayers(e, m, all).Select(x => ((Entity?)null, x.Solid, x.Priority))]
+            : [.. cutters.ForLayersEach(e, m, all).Select(x => (x.By, Solid: x.By == null || shape == null ? x.Solid : shape(x.By, x.Solid), x.Priority)).Where(x => x.Solid != null).Select(x => (x.By, x.Solid!, x.Priority))];
         if (layers.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
         var table = CutOrder.MaterialsOf(m);
@@ -102,12 +139,16 @@ public static class CutPriorities
         {
             var part = parts[i];
             var rank = (part.Material != null && Json.Number(table?[part.Material]) is { } p ? p : own) + tie;
-            var mine = Touching(layers.Where((l, k) => l.Priority > rank && boxes[k] is { } b && Meets(b, bounds[i])).Select(l => l.Solid).ToList());
+            var reach = Enumerable.Range(0, layers.Count).Where(k => layers[k].Priority > rank && boxes[k] is { } b && Meets(b, bounds[i])).ToList();
+            var mine = Touching([.. reach.Select(k => layers[k].Solid)]);
             if (mine.Count == 0) { o.Add(part); continue; }
             try
             {
-                if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)
-                    o.Add(part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) });
+                if (Cut(booleans, part, mine, cut != null, reach.Select(k => layers[k].By), problems) is { } done)
+                {
+                    o.Add(done);
+                    if (cut != null && !ReferenceEquals(done, part)) Took(cut, part.Solid, done.Solid, reach.Select(k => layers[k].By));
+                }
             }
             catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
         }

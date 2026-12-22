@@ -13917,6 +13917,11 @@ export const PL: Record<string, string> = {
   "Add free elevation": "Dodaj elewację dowolną",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Spocznik: zamknięty obrys (prostokąt) wokół niego; stopień wewnątrz jest spocznikiem bez względu na głębokość", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Granica: dwa boki (linia bez roli liczy się jako granica). Podstopnica: od jednego boku do drugiego. Spocznik: zamknięty obrys oznacza spocznik; szeroka przerwa między dwiema podstopnicami też nim jest.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Przycinaj wstawione części",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Wstawiona część jest rysowana jako kopie jednej bryły: domyślnie elementy o wyższym priorytecie zostawiają ją w całości. Po włączeniu przycinają każdą kopię tam, gdzie się z nią spotykają, a przycięta kopia staje się osobną bryłą. Typ części lub pojedyncza kopia może we właściwościach ustalić inaczej.",
+  "Cut by elements ranked over it": "Przycinany przez elementy o wyższym priorytecie",
+  "Copies cut by elements ranked over them": "Kopie przycinane przez elementy o wyższym priorytecie",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -13878,6 +13878,11 @@ export const IT: Record<string, string> = {
   "Add free elevation": "Aggiungi prospetto libero",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un pianerottolo: un contorno chiuso (un rettangolo) intorno; la pedata all'interno è un pianerottolo, qualunque sia la sua profondità", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Contorno: i due lati (una linea senza ruolo conta come contorno). Alzata: da un lato all'altro. Pianerottolo: un contorno chiuso segna un pianerottolo; anche un ampio spazio tra due alzate lo è.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Taglia le parti posizionate",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Una parte posizionata è disegnata come copie di un unico corpo: per impostazione predefinita gli elementi di priorità superiore la lasciano intera. Con questa opzione attiva, tagliano ogni copia dove la incontrano, e una copia tagliata è un corpo a sé. Un tipo di parte o una singola copia può decidere diversamente nelle sue proprietà.",
+  "Cut by elements ranked over it": "Tagliato dagli elementi di priorità superiore",
+  "Copies cut by elements ranked over them": "Copie tagliate dagli elementi di priorità superiore",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

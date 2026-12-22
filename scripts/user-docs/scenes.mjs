@@ -25725,6 +25725,13 @@ export const scenes = [
       t.expect(part?.id, 'the part is made');
       const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [4, 3] });
       t.expect(placed?.id, 'the part is placed');
+      // Placed parts are cut by the cut order only when asked (decision 4334): Cut placed parts in the Cut order dialog, off in a new project.
+      await t.ui({ dialog: 'cutOrder' });
+      const cutParts = page.locator('[data-testid=cut-placed-parts]');
+      await cutParts.waitFor({ timeout: 10_000 });
+      t.expect(!(await cutParts.isChecked()), 'a new project leaves its placed parts whole (Cut placed parts off)');
+      t.expect((await t.call('doc.query', { name: 'cutOrder.partsCut', args: {} })) === false, 'the engine says the same');
+      await t.ui({ dialog: null });
       await t.cmd('studio.setPartValues', { ids: [placed.id], values: { HasShelf: 0 } });
       await t.ui({ view: '3d', selection: placed.id, selected: [placed.id], keyPlan: false });
       await t.wait(1500);

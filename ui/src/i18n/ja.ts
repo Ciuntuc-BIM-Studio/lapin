@@ -20427,6 +20427,11 @@ export const JA: Record<string, string> = {
   "Add free elevation": "自由立面図を追加",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "踊り場：その周りの閉じた輪郭（長方形）。内側の踏面は奥行きにかかわらず踊り場になります", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "境界：2つの側辺（役割のない線も境界とみなす）。蹴上げ：一方の側辺から他方へ。踊り場：閉じた輪郭で踊り場を示します。2つの蹴上げの間の広い間隔も踊り場です。",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "配置した部品をカット",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "配置した部品は1つのボディのコピーとして描かれます。既定では、優先度の高い要素は部品を切らずに残します。オンにすると、それらは交わる箇所で各コピーをカットし、カットされたコピーは独自のボディになります。部品タイプや個々のコピーはプロパティで別の指定ができます。",
+  "Cut by elements ranked over it": "優先度の高い要素でカット",
+  "Copies cut by elements ranked over them": "コピーを優先度の高い要素でカット",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

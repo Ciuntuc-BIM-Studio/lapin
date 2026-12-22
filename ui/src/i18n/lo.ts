@@ -13971,6 +13971,11 @@ export const LO: Record<string, string> = {
   "Add free elevation": "ເພີ່ມຮູບດ້ານອິດສະຫຼະ",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ພື້ນພັກ: ເສັ້ນຂອບປິດ (ຮູບສີ່ແຈ) ອ້ອມມັນ; ຂັ້ນທີ່ຢູ່ພາຍໃນແມ່ນພື້ນພັກ, ບໍ່ວ່າຈະເລິກເທົ່າໃດ", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ຂອບເຂດ: ສອງຂ້າງ (ເສັ້ນທີ່ບໍ່ມີບົດບາດນັບເປັນຂອບເຂດ). ລູກຕັ້ງ: ຈາກຂ້າງໜຶ່ງໄປອີກຂ້າງໜຶ່ງ. ພື້ນພັກ: ເສັ້ນຂອບປິດໝາຍພື້ນພັກ; ຊ່ອງກວ້າງລະຫວ່າງສອງລູກຕັ້ງກໍ່ເປັນພື້ນພັກເຊັ່ນກັນ.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "ຕັດຊິ້ນສ່ວນທີ່ວາງໄວ້",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "ຊິ້ນສ່ວນທີ່ວາງໄວ້ຖືກແຕ້ມເປັນສຳເນົາຂອງຮູບຊົງດຽວ: ໂດຍຄ່າເລີ່ມຕົ້ນ ອົງປະກອບທີ່ມີລຳດັບສູງກວ່າຈະປະມັນໄວ້ທັງໝົດ. ເມື່ອເປີດອັນນີ້ ພວກມັນຈະຕັດແຕ່ລະສຳເນົາບ່ອນທີ່ພົບກັນ ແລະສຳເນົາທີ່ຖືກຕັດຈະເປັນຮູບຊົງຂອງມັນເອງ. ປະເພດຊິ້ນສ່ວນ ຫຼື ສຳເນົາດຽວສາມາດກຳນົດຕ່າງອອກໄປໃນຄຸນສົມບັດຂອງມັນ.",
+  "Cut by elements ranked over it": "ຖືກຕັດໂດຍອົງປະກອບທີ່ມີລຳດັບສູງກວ່າ",
+  "Copies cut by elements ranked over them": "ສຳເນົາຖືກຕັດໂດຍອົງປະກອບທີ່ມີລຳດັບສູງກວ່າ",
 };
 
 /** Phrases with a number or a name in them. */

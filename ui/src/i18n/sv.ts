@@ -20094,6 +20094,11 @@ export const SV: Record<string, string> = {
   "Add free elevation": "Lägg till fri fasad",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Ett vilplan: en sluten kontur (en rektangel) runt det; steget inuti är ett vilplan, oavsett djup", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Gräns: de två sidorna (en linje utan roll räknas som gräns). Sättsteg: från den ena sidan till den andra. Vilplan: en sluten kontur markerar ett vilplan; ett stort mellanrum mellan två sättsteg är också ett.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Skär placerade delar",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placerad del ritas som kopior av en kropp: som standard lämnar element med högre prioritet den hel. Med detta på skär de varje kopia där de möter den, och en skuren kopia blir en egen kropp. En deltyp eller en enskild kopia kan ange något annat i sina egenskaper.",
+  "Cut by elements ranked over it": "Skärs av element med högre prioritet",
+  "Copies cut by elements ranked over them": "Kopior skärs av element med högre prioritet",
 };
 
 /** Phrases with a number or a name in them. */

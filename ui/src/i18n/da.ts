@@ -13912,6 +13912,11 @@ export const DA: Record<string, string> = {
   "Add free elevation": "Tilføj fri facade",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "En repos: en lukket kontur (et rektangel) omkring den; trinnet indenfor er en repos, uanset dybde", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Grænse: de to sider (en linje uden rolle tæller som grænse). Stødtrin: fra den ene side til den anden. Repos: en lukket kontur markerer en repos; et stort mellemrum mellem to stødtrin er også en.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Skær placerede dele",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placeret del tegnes som kopier af ét legeme: som standard lader de elementer, der rangerer over den, den være hel. Med dette slået til skærer de hver kopi, hvor de møder den, og en skåret kopi er et legeme for sig. En deltype eller en enkelt kopi kan bestemme andet i sine egenskaber.",
+  "Cut by elements ranked over it": "Skæres af elementer rangeret over den",
+  "Copies cut by elements ranked over them": "Kopier skæres af elementer rangeret over dem",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

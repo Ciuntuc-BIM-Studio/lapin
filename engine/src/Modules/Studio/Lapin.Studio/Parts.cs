@@ -311,6 +311,19 @@ public static class Parts
     /// <summary>A Studio solid placed from a part definition.</summary>
     public static bool IsInstance(Entity e) => e.Str("operation") == Operation;
 
+    /// <summary>A placed part's, or a part type's, attribute (decision 4334): it is cut by the elements ranked over it in the cut order (null: as its type, else the project, says).</summary>
+    public const string CutByOthersKey = "cutByOthers";
+
+    /// <summary>
+    /// Whether a placed part is cut by the elements ranked over it in the cut order (decision 4334): its own <see cref="CutByOthersKey"/>,
+    /// else its part type's, else the project's (<see cref="CutOrder.PartsCut"/>, off unless a project saved before turned it on).
+    /// </summary>
+    public static bool CutByOthers(IModelView m, Entity e)
+    {
+        static bool? Said(Entity? x) => x?.Attrs[CutByOthersKey] is JsonValue v && v.TryGetValue(out bool b) ? b : null;
+        return Said(e) ?? Said(TypeOf(m, e)) ?? CutOrder.PartsCut(m);
+    }
+
     /// <summary>An element's part type: the <c>LapinSolidType</c> it is typed by, if any.</summary>
     public static Entity? TypeOf(IModelView m, Entity e) => Lapin.Platform.Types.Of(m, e, TypeClass);
 

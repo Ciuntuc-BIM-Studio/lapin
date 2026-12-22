@@ -20194,6 +20194,11 @@ export const HE: Record<string, string> = {
   "Add free elevation": "הוספת חזית חופשית",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "משטח ביניים: קו מתאר סגור (מלבן) סביבו; השלח שבתוכו הוא משטח ביניים, יהיה עומקו אשר יהיה", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "גבול: שני הצדדים (קו ללא תפקיד נחשב גבול). רום: מצד אחד לשני. משטח ביניים: קו מתאר סגור מסמן משטח ביניים; גם מרווח רחב בין שני רומים הוא משטח ביניים.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "חיתוך חלקים ממוקמים",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "חלק ממוקם משורטט כעותקים של גוף אחד: כברירת מחדל רכיבים בעדיפות גבוהה יותר משאירים אותו שלם. כשזה מופעל, הם חותכים כל עותק במקום שבו הם פוגשים אותו, ועותק חתוך הוא גוף בפני עצמו. סוג חלק או עותק בודד יכולים לקבוע אחרת במאפיינים שלהם.",
+  "Cut by elements ranked over it": "נחתך על ידי רכיבים בעדיפות גבוהה יותר",
+  "Copies cut by elements ranked over them": "עותקים נחתכים על ידי רכיבים בעדיפות גבוהה יותר",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

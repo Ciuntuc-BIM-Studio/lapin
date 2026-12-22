@@ -20062,6 +20062,11 @@ export const LT: Record<string, string> = {
   "Add free elevation": "Pridėti laisvą fasadą",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Aikštelė: uždaras kontūras (stačiakampis) aplink ją; viduje esanti pakopa yra aikštelė, kad ir kokio gylio", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Riba: dvi pusės (linija be vaidmens laikoma riba). Pakopos aukštis: nuo vienos pusės iki kitos. Aikštelė: uždaras kontūras pažymi aikštelę; didelis tarpas tarp dviejų pakopų aukščių taip pat yra aikštelė.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Pjauti įstatytas dalis",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Įstatyta dalis braižoma kaip vieno kūno kopijos: pagal numatymą aukštesnio prioriteto elementai palieka ją sveiką. Įjungus, jie pjauna kiekvieną kopiją ten, kur ją sutinka, o nupjauta kopija tampa atskiru kūnu. Dalies tipas ar viena kopija savo savybėse gali nurodyti kitaip.",
+  "Cut by elements ranked over it": "Pjaunama aukštesnio prioriteto elementų",
+  "Copies cut by elements ranked over them": "Kopijos pjaunamos aukštesnio prioriteto elementų",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

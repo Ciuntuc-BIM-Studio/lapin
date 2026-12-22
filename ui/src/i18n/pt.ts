@@ -13915,6 +13915,11 @@ export const PT: Record<string, string> = {
   "Add free elevation": "Adicionar elevação livre",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Um patamar: um contorno fechado (um retângulo) ao redor dele; o piso dentro é um patamar, qualquer que seja sua profundidade", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limite: os dois lados (uma linha sem função conta como limite). Espelho: de um lado ao outro. Patamar: um contorno fechado marca um patamar; um vão largo entre dois espelhos também é um.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Cortar peças posicionadas",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Uma peça posicionada é desenhada como cópias de um único corpo: por padrão, os elementos de prioridade maior a deixam inteira. Com isto ativado, eles cortam cada cópia onde a encontram, e uma cópia cortada vira um corpo próprio. Um tipo de peça ou uma única cópia pode indicar outra coisa em suas propriedades.",
+  "Cut by elements ranked over it": "Cortado por elementos de prioridade maior",
+  "Copies cut by elements ranked over them": "Cópias cortadas por elementos de prioridade maior",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

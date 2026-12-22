@@ -20094,6 +20094,11 @@ export const TH: Record<string, string> = {
   "Add free elevation": "เพิ่มรูปด้านอิสระ",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ชานพัก: เส้นขอบปิด (สี่เหลี่ยม) รอบชานพัก ลูกนอนที่อยู่ภายในเป็นชานพักไม่ว่าจะลึกเท่าใด", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ขอบเขต: สองด้าน (เส้นที่ไม่มีบทบาทนับเป็นขอบเขต) ลูกตั้ง: จากด้านหนึ่งไปอีกด้านหนึ่ง ชานพัก: เส้นขอบปิดใช้กำหนดชานพัก ช่องกว้างระหว่างลูกตั้งสองตัวก็เป็นชานพักเช่นกัน.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "ตัดชิ้นส่วนที่วางไว้",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "ชิ้นส่วนที่วางไว้ถูกวาดเป็นสำเนาของรูปทรงเดียว: โดยค่าเริ่มต้น องค์ประกอบที่มีลำดับสูงกว่าจะปล่อยให้ชิ้นส่วนนั้นสมบูรณ์ เมื่อเปิดตัวเลือกนี้ องค์ประกอบเหล่านั้นจะตัดแต่ละสำเนาตรงที่พบกัน และสำเนาที่ถูกตัดจะเป็นรูปทรงของตัวเอง ประเภทชิ้นส่วนหรือสำเนาเดียวสามารถกำหนดเป็นอย่างอื่นได้ในคุณสมบัติของมัน.",
+  "Cut by elements ranked over it": "ถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
+  "Copies cut by elements ranked over them": "สำเนาถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
 };
 
 /** Phrases with a number or a name in them. */

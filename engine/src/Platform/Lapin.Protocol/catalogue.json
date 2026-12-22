@@ -1466,6 +1466,7 @@
     {"name":"cutOrder.list","module":"core","args":[]},
     {"name":"cutOrder.materials","module":"core","args":[]},
     {"name":"cutOrder.mep","module":"core","args":[]},
+    {"name":"cutOrder.partsCut","module":"core","args":[]},
     {"name":"daylight.csv","module":"daylight","args":[{"name":"id","type":"str"}]},
     {"name":"daylight.presets","module":"daylight","args":[]},
     {"name":"daylight.results","module":"daylight","args":[{"name":"id","type":"str"}]},

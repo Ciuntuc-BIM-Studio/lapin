@@ -131,15 +131,21 @@ public sealed partial class StudioModule
             if (done.Count == 0) return new ElementGeometry([], Diagnostics: problems.Count > 0 ? [.. problems.Distinct()] : ["Nothing is left of the part."]);
             parts = done;
         }
-        if (parts.Count > 0 && !IsVoid(e) && !raw && !Cutters.IsWhole(e))
+        // Cut by the elements ranked over it only when it asks (decision 4334): a part is a type drawn as instances of one body, so a
+        // column, a wall or a roof standing in it leaves it whole (the Sagrada Família example's findings 1 and 12).
+        if (parts.Count > 0 && !IsVoid(e) && !raw && !Cutters.IsWhole(e) && Parts.CutByOthers(m, e))
         {
             // Its own bodies only: its cutter bodies (decision 1233) are what it takes away, never cut themselves.
             // Nor its driving bodies (decision 3180), references only.
             static bool Apart(GeometryPart p) => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) == true || PartPanels.IsDrivingPart(p);
             var own = parts.Where(p => !Apart(p)).ToList();
-            var cut = CutPriorities.Apply(e, m, services, own, problems);
+            // A cut asked for keeps the body closed and names what cut it (decision 4335).
+            var by = new List<Entity>();
+            var cut = CutPriorities.Apply(e, m, services, own, problems, cut: by);
             if (cut.Count != own.Count || cut.Where((p, i) => !ReferenceEquals(p, own[i])).Any()) shared = null;
             if (shared == null || own.Count != parts.Count) parts = [.. cut, .. parts.Where(Apart)];
+            if (by.Count > 0)
+                problems.Add($"„{e.Name}” is cut by {string.Join(", ", by.Select(x => $"„{x.Name}”"))} (the cut order; it asks to be cut by others): its copies are no longer drawn as one body.");
         }
         if (IsVoid(e)) shared = null;
         return new ElementGeometry(parts, Diagnostics: problems.Count > 0 ? [.. problems.Distinct()] : null, Instance: shared);

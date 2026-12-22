@@ -13875,6 +13875,11 @@ export const DE: Record<string, string> = {
   "Add free elevation": "Freie Ansicht hinzufügen",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Ein Podest: ein geschlossener Umriss (ein Rechteck) um es herum; der Auftritt darin ist ein Podest, gleich wie tief", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Grenze: die beiden Seiten (eine Linie ohne Rolle zählt als Grenze). Steigung: von einer Seite zur anderen. Podest: ein geschlossener Umriss markiert ein Podest; eine große Lücke zwischen zwei Steigungen ist ebenfalls eines.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Platzierte Teile schneiden",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Ein platziertes Teil wird als Kopien eines Körpers gezeichnet: Standardmäßig lassen die höher eingestuften Elemente es ganz. Ist dies an, schneiden sie jede Kopie, wo sie sie treffen, und eine geschnittene Kopie ist ein eigener Körper. Ein Teiletyp oder eine einzelne Kopie kann in den Eigenschaften anderes festlegen.",
+  "Cut by elements ranked over it": "Von höher eingestuften Elementen geschnitten",
+  "Copies cut by elements ranked over them": "Kopien von höher eingestuften Elementen geschnitten",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

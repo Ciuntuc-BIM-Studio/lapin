@@ -72,6 +72,17 @@ public static class CutOrder
     /// </summary>
     public static bool ByLayers(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs["layers"] is JsonValue v && v.TryGetValue(out bool b) && b;
 
+    /// <summary>The cut order's attribute: placed parts are cut by the elements ranked over them (decision 4334).</summary>
+    public const string PartsCutKey = "partsCut";
+
+    /// <summary>
+    /// Whether the project's placed parts are cut by the elements ranked over them (decision 4334). Off unless the cut order says so:
+    /// a part is a type meant to be drawn as instances of one body (IFC's mapped representation), so a column or a wall standing in
+    /// it leaves it whole unless it, its part type or the project asks to be cut. A project saved before is turned on by its upgrade.
+    /// Read from the cut order, which every element taking part in cutting reads already.
+    /// </summary>
+    public static bool PartsCut(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs[PartsCutKey] is JsonValue v && v.TryGetValue(out bool b) && b;
+
     /// <summary>Sets the cut order's materials (material id → priority) and turns cutting by layers on or off (the cut order made when it has none).</summary>
     public static void SetLayers(IEdit edit, bool on, IReadOnlyDictionary<string, double>? materials = null)
     {
@@ -142,6 +153,9 @@ public static class CutOrder
         // Whether the project cuts by layers (decision 1036).
         r.Query("cutOrder.layers", (q, _) => ByLayers(q.Model));
 
+        // Whether placed parts are cut by the elements ranked over them (decision 4334).
+        r.Query("cutOrder.partsCut", (q, _) => PartsCut(q.Model));
+
         // The project's materials, with the priority each is given (null: its elements rank by their class).
         r.Query("cutOrder.materials", (q, _) =>
         {
@@ -156,7 +170,7 @@ public static class CutOrder
         r.Command("cutOrder.set", "Change the cut order", (ctx, a) =>
         {
             var cutters = ctx.Services.Get<ICutters>() ?? throw new CommandException("No cut priorities in this product.");
-            if (a["priorities"] is not JsonObject && a["materials"] is not JsonObject && a["layers"] is not JsonValue) throw new CommandException("Give the priorities by class or by material, or whether to cut by layers.");
+            if (a["priorities"] is not JsonObject && a["materials"] is not JsonObject && a["layers"] is not JsonValue && a[PartsCutKey] is not JsonValue) throw new CommandException("Give the priorities by class or by material, whether to cut by layers, or whether placed parts are cut.");
             var existing = ctx.Model.OfClass(Class).FirstOrDefault();
             static double Priority(JsonNode v, string what)
             {
@@ -181,6 +195,8 @@ public static class CutOrder
             if (materials.Count > 0) attrs["materials"] = materials;
             // Cutting by layers (decision 1036): each part by the other's layers whose material ranks over its own.
             if (a["layers"] is JsonValue lv && lv.TryGetValue(out bool layers)) { if (layers) attrs["layers"] = true; else attrs.Remove("layers"); }
+            // Placed parts cut by the elements ranked over them (decision 4334): off by default.
+            if (a[PartsCutKey] is JsonValue pv && pv.TryGetValue(out bool partsCut)) { if (partsCut) attrs[PartsCutKey] = true; else attrs.Remove(PartsCutKey); }
             if (existing == null) ctx.Add(new Entity(ctx.NewId(), Class, "Cut order", attrs));
             else ctx.Replace(existing.With(attrs: attrs));
             return null;

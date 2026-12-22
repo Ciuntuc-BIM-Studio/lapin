@@ -13871,6 +13871,11 @@ export const RO: Record<string, string> = {
   "Add free elevation": "Adaugă fațadă liberă",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un podest: un contur închis (un dreptunghi) în jurul lui; treapta din interior este podest, oricât de adâncă ar fi", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limită: cele două laturi (o linie fără rol se socotește limită). Contratreaptă: de la o latură la cealaltă. Podest: un contur închis marchează un podest; un spațiu mare între două contratrepte este tot un podest.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Taie piesele plasate",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "O piesă plasată este desenată ca copii ale unui singur corp: implicit, elementele cu prioritate mai mare o lasă întreagă. Cu aceasta activă, ele taie fiecare copie acolo unde o întâlnesc, iar o copie tăiată devine un corp aparte. Un tip de piesă sau o singură copie poate decide altfel în proprietățile sale.",
+  "Cut by elements ranked over it": "Tăiat de elementele cu prioritate mai mare",
+  "Copies cut by elements ranked over them": "Copii tăiate de elementele cu prioritate mai mare",
 };
 
 /** Phrases with a number or a name in them. */

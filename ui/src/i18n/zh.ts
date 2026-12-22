@@ -13910,6 +13910,11 @@ export const ZH: Record<string, string> = {
   "Add free elevation": "添加自由立面",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "平台：围绕它的闭合轮廓（矩形）；其中的踏步无论多深都是平台", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "边界：两条侧边（无角色的线也算边界）。踢面：从一侧到另一侧。平台：闭合轮廓标记平台；两条踢面之间的大间距也是平台。",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "剪切已放置的零件",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "已放置的零件绘制为同一实体的副本：默认情况下，优先级更高的元素不会剪切它。开启后，它们会在相交处剪切每个副本，被剪切的副本将成为独立的实体。零件类型或单个副本可以在其属性中另行设置。",
+  "Cut by elements ranked over it": "被优先级更高的元素剪切",
+  "Copies cut by elements ranked over them": "副本被优先级更高的元素剪切",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
