@@ -356,14 +356,16 @@ class Lapin:
             with self._pending_lock:
                 self._pending[id] = slot
             text = json.dumps({"id": id, "method": method, "params": params or {}}, default=_jsonable, separators=(",", ":"), ensure_ascii=False)
-            try:
-                self._ws.send_text(text)
-            except OSError as e:
-                with self._pending_lock:
-                    self._pending.pop(id, None)
-                raise LapinError(f"The engine closed ({e}).", method) from e
+            # Before the send, not after: the reader's thread may already be handling the engine's first progress when
+            # send_text returns, and a progress that arrives while no call is current is dropped.
             self._current = slot
             try:
+                try:
+                    self._ws.send_text(text)
+                except OSError as e:
+                    with self._pending_lock:
+                        self._pending.pop(id, None)
+                    raise LapinError(f"The engine closed ({e}).", method) from e
                 answered, silent = self._wait(slot, timeout, idle)
             finally:
                 self._current = None
