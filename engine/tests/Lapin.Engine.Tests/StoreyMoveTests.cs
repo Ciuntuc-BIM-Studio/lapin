@@ -125,4 +125,57 @@ public class StoreyMoveTests
         var ex = Assert.Throws<CommandException>(() => f.Run("element.copyToStoreys", new JsonObject { ["ids"] = new JsonArray(member), ["storeyIds"] = new JsonArray(first) }));
         Assert.Contains("reference from an IFC file", ex.Message);
     }
+
+    [Fact]
+    public void A_duplicated_storey_copies_an_imported_mesh_group_as_a_group_and_skips_an_IFC_reference()
+    {
+        // Decision 4302: storey.duplicate left every stored body behind; a mesh's goes as Copy to storeys takes it, an IFC reference stays.
+        var f = new Fixture();
+        var ground = f.Storey;
+        var wall = f.Wall(0, 5, 4, 5);
+        var desk = TwoCubes(f, "desk.obj");
+        var refGroup = TwoCubes(f, "ref.obj");
+        var refs = Groups.MembersOf(f.Model, refGroup).ToList();
+        f.Session.Edit("mark", e =>
+        {
+            foreach (var id in refs)
+            {
+                var x = e.Model.Get(id)!;
+                var a = x.CloneAttrs();
+                a["reference"] = true;
+                e.Replace(x.With(attrs: a));
+            }
+        });
+        var members = Groups.MembersOf(f.Model, desk).ToList();
+        var before = f.Model.Entities.Count();
+        var groupsBefore = Groups.All(f.Model).Count();
+
+        var r = f.Run("storey.duplicate", new JsonObject { ["id"] = ground })!;
+        var copy = (string)r["id"]!;
+        var on = f.Model.RelatedOf(copy, IfcClass.RelContainedInSpatialStructure).ToList();
+        Assert.Single(on, e => e.Class == IfcClass.Wall);
+        var bodies = on.Where(StoredBodies.Has).ToList();
+        Assert.Equal(2, bodies.Count);
+        Assert.DoesNotContain(bodies, b => members.Contains(b.Id) || refs.Contains(b.Id));
+        // Raised by the levels' difference (the ground floor is 3 m high), a group of their own named as the original.
+        Assert.All(bodies, b => Assert.Equal(3, f.Bounds(b.Id).Min.Z, 6));
+        var twin = Assert.Single(Groups.All(f.Model), g => g.Id != desk && g.Id != refGroup);
+        Assert.Equal(f.Model.Get(desk)!.Name, twin.Name);
+        Assert.Equal(bodies.Select(b => b.Id).Order(), Groups.MembersOf(f.Model, twin.Id).Order());
+        Assert.Contains(twin.Id, r["copied"]!.AsArray().Select(x => (string)x!));
+        Assert.Equal(groupsBefore + 1, Groups.All(f.Model).Count());
+        // The originals are untouched: same ids, same storey, same place, same group.
+        Assert.Equal(members, Groups.MembersOf(f.Model, desk).ToList());
+        Assert.All(members, m => Assert.Equal(ground, Spatial.StoreyOf(f.Model, m)!.Id));
+        Assert.All(members, m => Assert.Equal(0, f.Bounds(m).Min.Z, 6));
+        Assert.Equal(ground, Spatial.StoreyOf(f.Model, wall)!.Id);
+        // The IFC references stay where the file put them, reported as skipped.
+        Assert.Equal(refs.Order(), r["skipped"]!.AsArray().Select(x => (string)x!["id"]!).Order());
+        Assert.All(r["skipped"]!.AsArray(), x => Assert.Equal("reference", (string)x!["why"]!));
+        Assert.All(refs, m => Assert.Equal(ground, Spatial.StoreyOf(f.Model, m)!.Id));
+        Assert.Equal(2, Groups.MembersOf(f.Model, refGroup).Count());
+        // One undo step.
+        f.Session.Undo();
+        Assert.Equal(before, f.Model.Entities.Count());
+    }
 }

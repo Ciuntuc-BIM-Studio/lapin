@@ -96,7 +96,8 @@ public static class StoreyMove
 
         // A copy of a storey, right above it, with its height; the storeys above move up by that height (their
         // elements follow: heights are relative). With contents, every element on it is copied (with what it hosts)
-        // and put on the new storey as Copy to storeys puts it, its links and joins made again among the copies.
+        // and put on the new storey as Copy to storeys puts it, its links and joins made again among the copies, its groups as
+        // groups; a BIM file's reference is not copied: it is returned in skipped ({id, name, why: "reference"}).
         r.Command("storey.duplicate", "Duplicate storey", (ctx, a) =>
         {
             var src = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.BuildingStorey);
@@ -116,26 +117,37 @@ public static class StoreyMove
             ctx.Add(storey);
             ctx.Relate(IfcClass.RelAggregates, Spatial.EnsureBuilding(ctx).Id, storey.Id);
             var copied = new JsonArray();
+            var skipped = new JsonArray();
             if (withContents)
             {
-                // What a wall hosts goes with its copy, a part with its assembly; a reference from an IFC file stays where the file put it.
+                // What a wall hosts goes with its copy, a part with its assembly; a mesh's body (an OBJ's, a GLB's, a script's) is
+                // copied as Copy to storeys copies it, raised with the level, and a reference from a BIM file (IFC, Fragments, BOS)
+                // stays where the file put it, reported as skipped (decision 4302).
                 var on = ctx.Model.RelatedOf(src.Id, IfcClass.RelContainedInSpatialStructure).Select(e => e.Id).ToHashSet();
-                var originals = ctx.Model.RelatedOf(src.Id, IfcClass.RelContainedInSpatialStructure)
-                    .Where(e => Host(ctx.Model, e) == null && !StoredBodies.Has(e) && ctx.Model.RelatingOf(e.Id, IfcClass.RelVoidsElement) == null
+                var candidates = ctx.Model.RelatedOf(src.Id, IfcClass.RelContainedInSpatialStructure)
+                    .Where(e => Host(ctx.Model, e) == null && ctx.Model.RelatingOf(e.Id, IfcClass.RelVoidsElement) == null
                         && !(StoreyCopy.AssemblyOf(ctx.Model, e) is { } whole && on.Contains(whole.Id))).ToList();
+                foreach (var e in candidates.Where(StoredBodies.FromBimFile))
+                    skipped.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["why"] = "reference" });
+                var originals = candidates.Where(e => !StoredBodies.FromBimFile(e)).ToList();
                 // What a module drives it copies there in its own terms (its groups among them), or refuses (docs/overrides.md, Driven elements).
-                var ownGroups = originals.Select(e => Groups.Of(ctx.Model, e.Id)?.Id).OfType<string>().Distinct();
+                var ownGroups = originals.Select(e => Groups.Of(ctx.Model, e.Id)?.Id).OfType<string>().Distinct().ToList();
                 var driven = Driven.Before(ctx, new DrivenEdit("storey.duplicate", [.. ownGroups, .. originals.Select(e => e.Id)], a) { Storeys = [storey.Id] });
                 originals = originals.Where(e => !driven.Handled.Contains(e.Id)).ToList();
+                // A group whose members all stand on the storey (and go) is made again of their copies, as Copy to storeys makes it.
+                var going = originals.Select(e => e.Id).ToHashSet();
+                var groups = ownGroups.Where(g => !driven.Handled.Contains(g) && Groups.MembersOf(ctx.Model, g).ToList() is { Count: > 0 } ms
+                    && ms.All(x => going.Contains(x) || (on.Contains(x) && ctx.Model.Get(x) is { } me && Host(ctx.Model, me) is { } h && going.Contains(h.Id)))).ToList();
                 // Copied as Copy to storeys copies (audit 15.11.2026): a copy names the copies of what its original named (a wall
                 // its roof, a finish its room), what hangs on a host goes with its host once (a roof's downpipes), the joins among
                 // the copies are made again, and the modules put right what climbs to the storey above (a stair's opening).
                 var hooks = ctx.Services.All<IStoreyCopy>().ToList();
-                var (tops, _, _) = StoreyCopy.CopyOnto(ctx, originals, [], storey, "storey", hosted: true, relations: true, groups: [], hooks,
+                var (tops, twins, _) = StoreyCopy.CopyOnto(ctx, originals, [], storey, "storey", hosted: true, relations: true, groups: groups, hooks,
                     hooks.SelectMany(h => h.RelationKeys).ToHashSet(), inserted: true);
                 foreach (var id in tops) if (ctx.Model.Get(id) != null) copied.Add((JsonNode)id);
+                foreach (var t in twins.Values) if (ctx.Model.Get(t) != null) copied.Add((JsonNode)t);
             }
-            return new JsonObject { ["id"] = storey.Id, ["copied"] = copied };
+            return new JsonObject { ["id"] = storey.Id, ["copied"] = copied, ["skipped"] = skipped };
         });
     }
 
