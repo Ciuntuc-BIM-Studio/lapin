@@ -123,7 +123,7 @@ const terrainFromRw5: ToolDef = {
     const startedIn = projectId();
     void pickText('.rw5').then(async (file) => {
       if (!file) return;
-      const job = await query<{ points: number; codes: { code: string; points: number }[]; crs?: string; ellipsoidal?: boolean; localized?: boolean }>('civil.rw5Codes', { text: file.text });
+      const job = await query<{ points: number; codes: { code: string; points: number }[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
       if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
       let codes: string[] | undefined;
       if (job.codes.length > 1) {
@@ -136,6 +136,15 @@ const terrainFromRw5: ToolDef = {
         if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
         codes = chosen.length < job.codes.length ? chosen : undefined;
       }
+      // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
+      let placement: string | undefined;
+      if (job.mapCrs) {
+        const where = [{ value: 'map', label: `${phrase('Georeferenced')} (${job.mapCrs})` }, { value: 'local', label: phrase('Local coordinates') }];
+        const way = await ask(phrase('Terrain from GNSS job (RW5)'), [choiceField('placement', phrase('Coordinates'), 'map', where)],
+          { message: phrase('Do you want the survey georeferenced or in local coordinates?') });
+        if (!way) return;
+        placement = String(way.placement);
+      }
       const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
       if (limit == null) return;
       const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
@@ -143,17 +152,22 @@ const terrainFromRw5: ToolDef = {
       if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
-      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
-        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean; localized?: boolean } | null;
+      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; unreduced?: number } | null;
       if (!r) return;
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
         phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
         r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
-        // A job with no geographic system is said to be in local coordinates, plainly: a total-station survey has none, a
-        // localized GNSS job keeps its local grid; neither is an error.
-        r.localized ? phrase("The job is on a localized grid: its points keep the file's local coordinates, with no geographic system.")
-          : r.unknownSystem ? phrase('The job is in local coordinates (no geographic system, as in a total-station survey): its points keep the file\'s numbers. A geographic system can be set in Manage → Location if needed.') : '',
+        // Where it was put and why, from what the file says: never deduced from the instrument.
+        r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
+          : r.asProject ? phrase("Its numbers were read as the project's map coordinates: check that the survey is in the same system.")
+            : phrase("In local coordinates: the points keep the file's numbers, with no coordinate system."),
+        r.fromGps ? phrase("Placed from the file's GPS positions; the heights are the file's.") : '',
+        r.localized ? phrase("The job's grid is a local one (a localization, a scale point or a base on local coordinates).")
+          : r.fileSystem ? phrase(`The file names the system “${r.fileSystem}”, which Lapin does not know.`) : '',
+        r.unreduced ? phrase(`Total-station shots with only angles and distances, not computed and left out: ${r.unreduced}.`) : '',
       ].filter(Boolean).join(' '));
     });
   },
