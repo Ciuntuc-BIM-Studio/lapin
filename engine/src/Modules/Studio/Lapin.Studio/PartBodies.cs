@@ -231,7 +231,7 @@ public static class PartBodies
                 case "sweep":
                 {
                     var (line, up) = PartPaths.Of(def, b, values, name, own);
-                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1));
+                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1)) { Upright = Flag(b["upright"]) };
                     var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], line, change, up);
                     Corners(0, p => p);
                     o.Add(new(name, material, swept.Solid ?? throw new CommandException($"{name}: {swept.Problem}"), null));

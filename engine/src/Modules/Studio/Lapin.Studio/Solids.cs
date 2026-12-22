@@ -16,6 +16,17 @@ public static class Solids
         public int[] Add(IEnumerable<Vec3> pts) { var o = new List<int>(); foreach (var p in pts) { o.Add(V.Count); V.Add(p); } return o.ToArray(); }
         public void Quad(int a, int b, int c, int d) { T.Add((a, b, c)); T.Add((a, c, d)); }
 
+        /// <summary>A quad laid as four triangles round its middle when it is warped (a helicoid's), so its volume is the bilinear face's, whichever way it twists.</summary>
+        public void Warped(int a, int b, int c, int d)
+        {
+            var (pa, pb, pc, pd) = (V[a], V[b], V[c], V[d]);
+            var (n1, n2) = (Vec3.Cross(pb - pa, pc - pa), Vec3.Cross(pc - pa, pd - pa));
+            if (n1.Length < 1e-12 || n2.Length < 1e-12 || Math.Atan2(Vec3.Cross(n1, n2).Length, Vec3.Dot(n1, n2)) < 1e-3) { Quad(a, b, c, d); return; }
+            var m = V.Count;
+            V.Add((pa + pb + pc + pd) * 0.25);
+            T.Add((a, b, m)); T.Add((b, c, m)); T.Add((c, d, m)); T.Add((d, a, m));
+        }
+
         public void Cap(int[] outer, int[][] holes, Vec3 normal, bool flip)
         {
             var all = outer.Concat(holes.SelectMany(h => h)).ToList();
@@ -57,7 +68,7 @@ public static class Solids
     /// revolution's steps), joined side by side; capped at both ends unless
     /// the last ring closes back on the first.
     /// </summary>
-    static Solid? Loft(List<List<IReadOnlyList<Vec3>>> stations, bool closed, Vec3 startDir, Vec3 endDir)
+    static Solid? Loft(List<List<IReadOnlyList<Vec3>>> stations, bool closed, Vec3 startDir, Vec3 endDir, bool centred = false)
     {
         var mesh = new Mesh();
         var ids = stations.Select(st => st.Select(mesh.Add).ToList()).ToList();
@@ -69,7 +80,8 @@ public static class Solids
                 for (var k = 0; k < a[r].Length; k++)
                 {
                     var k2 = (k + 1) % a[r].Length;
-                    mesh.Quad(a[r][k], a[r][k2], b[r][k2], b[r][k]);
+                    if (centred) mesh.Warped(a[r][k], a[r][k2], b[r][k2], b[r][k]);
+                    else mesh.Quad(a[r][k], a[r][k2], b[r][k2], b[r][k]);
                 }
         }
         if (!closed)
@@ -172,6 +184,8 @@ public static class Solids
         var first = new List<List<Vec3>> { Turned(outer, false) };
         first.AddRange(holes.Select(h => Turned(h, true)));
         if (Math.Abs(Vec3.Dot(VecMath.NewellNormal(first[0]).Normalized(), dirs[0])) < 1e-3) return new(null, "The path runs along the face: start it across the face (an edge leaving it).");
+        // A path in space (a helix, a 3D spline): the section is carried by the path's frame (decision 4339).
+        if (!closed && !Planar(pts)) return FollowCurve(first, pts, dirs, along, shape, rises || shape.Upright, up);
         // A raised path's section stays upright: what carrying it round the bends would roll it by, taken back.
         var roll = new double[segs];
         if (rises || shape.Upright)
@@ -242,6 +256,144 @@ public static class Solids
                 $"{FoldPrefix} from {P(p)} to {P(q)} ({(q - p).Length:0.###} m): it reaches farther into the bends at its ends than the side is long, by {Math.Max(0, -worst):0.###} m. Move the profile out of the bend, make it narrower, or lengthen that side.");
         }
         return null;
+    }
+
+    /// <summary>Whether every point of a path lies in one plane (a straight line does).</summary>
+    static bool Planar(IReadOnlyList<Vec3> pts)
+    {
+        var size = Math.Max(1, pts.Max(p => (p - pts[0]).Length));
+        for (var k = 2; k < pts.Count; k++)
+        {
+            var c = Vec3.Cross(pts[1] - pts[0], pts[k] - pts[0]);
+            if (c.Length <= 1e-9 * size * size) continue;
+            var normal = c.Normalized();
+            return pts.All(p => Math.Abs(Vec3.Dot(p - pts[0], normal)) < 1e-6 * size);
+        }
+        return true;
+    }
+
+    /// <summary>A path's bend this gentle or gentler (Chords' largest step, and a little) is a curve's, not a corner.</summary>
+    const double Gentle = 15.5 * Math.PI / 180;
+
+    /// <summary>
+    /// Follow Me along an open path in space (the Sagrada Família example's finding 2, decision 4339): the section is carried by
+    /// the path's frame, rotation-minimising or kept upright, as it stands to the path at its start (square to it or slanting,
+    /// as a helicoid's upright section on a climbing helix), and placed so at every point where the path bends gently; a sharp
+    /// corner is mitred as on a level path. Carried this way a helix's section goes round its axis as a screw does, its points at
+    /// their radius, so a helicoid is true and does not fold; the mitre rule's projection along each chord would shear it, and its
+    /// planes, not square to the section, cross it near the start. What folds is measured as it is: a point of the section that
+    /// goes backwards through the section's own plane between two stations (it reaches past the centre the path turns about).
+    /// </summary>
+    static SweepResult FollowCurve(List<List<Vec3>> first, List<Vec3> pts, List<Vec3> dirs, double[] along, SweepShape shape, bool upright, Vec3 up)
+    {
+        var n = pts.Count;
+        var segs = n - 1;
+        up = up.Length < 1e-9 ? Vec3.UnitZ : up.Normalized();
+        Vec3 Level(Vec3 d) => up - d * Vec3.Dot(up, d);
+        Vec3 Square(Vec3 v, Vec3 d) => (v - d * Vec3.Dot(v, d)).Normalized();
+        static double Angle(Vec3 a, Vec3 b) => Math.Atan2(Vec3.Cross(a, b).Length, Vec3.Dot(a, b));
+        static Vec3 Turned(Vec3 v, Vec3 a, Vec3 b, double share)
+        {
+            var axis = Vec3.Cross(a, b);
+            return axis.Length > 1e-12 ? Features.Turn(v, Vec3.Zero, axis.Normalized(), share * Math.Atan2(axis.Length, Vec3.Dot(a, b))) : v;
+        }
+        // Kept upright: the frame's second axis is the world's up, square to the path (a piece running straight up keeps the one it came with).
+        Vec3 Settled(Vec3 carried, Vec3 d) => upright && Level(d) is { } l && l.Length > 1e-6 ? l.Normalized() : Square(carried, d);
+        // Each piece's frame: along it, and its second axis carried round the bends.
+        var w = new Vec3[segs];
+        w[0] = Settled(Vec3.Cross(dirs[0], Math.Abs(dirs[0].X) < 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)), dirs[0]);
+        for (var k = 1; k < segs; k++) w[k] = Settled(Turned(w[k - 1], dirs[k - 1], dirs[k], 1), dirs[k]);
+        // The path's frame at its start, and at its end: a curve's tangent there (its first and last pieces turned back by half
+        // the bend after or before them), a corner's piece itself.
+        (Vec3 T, Vec3 A) End(int piece, int next)
+        {
+            var (d, x) = (dirs[piece], w[piece]);
+            if (segs < 2 || Angle(dirs[piece], dirs[next]) > Gentle) return (d, x);
+            var t = Turned(d, dirs[next], d, 0.5);
+            return (t, Settled(Turned(x, dirs[next], d, 0.5), t));
+        }
+        // The section in the frame at the path's start.
+        var (t0, a0) = End(0, Math.Min(1, segs - 1));
+        var last = End(segs - 1, Math.Max(segs - 2, 0));
+        var b0 = Vec3.Cross(t0, a0);
+        (double T, double U, double V) Local(Vec3 v) => (Vec3.Dot(v, t0), Vec3.Dot(v, a0), Vec3.Dot(v, b0));
+        var local = first.Select(r => r.Select(q => Local(q - pts[0])).ToList()).ToList();
+        var normal = VecMath.NewellNormal(first[0]).Normalized();
+        var facing = Local(Vec3.Dot(normal, t0) < 0 ? -normal : normal);
+        var stations = new List<List<IReadOnlyList<Vec3>>>();
+        var planes = new List<Vec3>();
+        for (var k = 0; k < n; k++)
+        {
+            var bend = k > 0 && k < n - 1 ? Angle(dirs[k - 1], dirs[k]) : 0;
+            var sharp = bend > Gentle;
+            // The frame where the section is placed: a gentle bend's halfway one; at a sharp corner the piece before's, then mitred.
+            var (t, a) = (t0, a0);
+            if (k == n - 1) (t, a) = last;
+            else if (k > 0 && sharp) (t, a) = (dirs[k - 1], w[k - 1]);
+            else if (k > 0)
+            {
+                t = (dirs[k - 1] + dirs[k]).Normalized();
+                a = Settled(Turned(w[k - 1], dirs[k - 1], dirs[k], 0.5), t);
+            }
+            var b = Vec3.Cross(t, a);
+            var f = along[k] / along[^1];
+            var spin = shape.Twist * f * Math.PI / 180;
+            var (c, s) = (Math.Cos(spin), Math.Sin(spin));
+            var size = 1 + (shape.ScaleEnd - 1) * f;
+            Vec3 Placed((double T, double U, double V) l, double grow) =>
+                t * l.T + a * (grow * (l.U * c - l.V * s)) + b * (grow * (l.U * s + l.V * c));
+            var mitre = sharp ? (dirs[k - 1] + dirs[k]).Normalized() : Vec3.Zero;
+            List<Vec3> Ring(List<(double T, double U, double V)> r)
+            {
+                var ring = r.Select(l => pts[k] + Placed(l, size)).ToList();
+                if (!sharp) return ring;
+                var den = Vec3.Dot(t, mitre);
+                return [.. ring.Select(q => q + t * (Vec3.Dot(pts[k] - q, mitre) / den))];
+            }
+            stations.Add([.. local.Select(r => (IReadOnlyList<Vec3>)Ring(r))]);
+            planes.Add(sharp ? mitre : Placed(facing, 1).Normalized());
+        }
+        // A point of the section going backwards through the section's plane between two stations folds the body over itself there.
+        const double Least = 1e-6;
+        for (var i = 0; i < segs; i++)
+        {
+            var worst = double.PositiveInfinity;
+            for (var r = 0; r < stations[i].Count; r++)
+                for (var k = 0; k < stations[i][r].Count; k++)
+                {
+                    var step = stations[i + 1][r][k] - stations[i][r][k];
+                    worst = Math.Min(worst, Math.Min(Vec3.Dot(step, planes[i]), Vec3.Dot(step, planes[i + 1])));
+                }
+            if (worst >= Least) continue;
+            var (p, q) = (pts[i], pts[i + 1]);
+            static string P(Vec3 v) => FormattableString.Invariant($"({v.X:0.###}, {v.Y:0.###}, {v.Z:0.###})");
+            return new(null, FormattableString.Invariant(
+                $"{FoldPrefix} from {P(p)} to {P(q)} ({(q - p).Length:0.###} m): it reaches past the centre the path turns about there, and would go backwards by {Math.Max(0, -worst):0.###} m. Keep the profile on one side of that centre (a helix's axis), or make it narrower."));
+        }
+        // A side of the section that turns against itself from one station to the next (a helicoid's tread, wide across a climbing
+        // path) is laid in pieces, so the warped face between two stations bends by no more than 4° across one.
+        var pieces = stations[0].Select((ring, r) => Enumerable.Range(0, ring.Count).Select(k => Warp(stations, r, k)).ToArray()).ToList();
+        if (pieces.Any(p => p.Any(x => x > 1)))
+            stations = [.. stations.Select(st => st.Select((ring, r) => (IReadOnlyList<Vec3>)InPieces(ring, pieces[r])).ToList())];
+        var solid = Loft(stations, false, planes[0], planes[^1], centred: true);
+        return new(solid, solid == null ? "The solid could not be built along the path." : null);
+    }
+
+    /// <summary>In how many pieces side <paramref name="k"/> of ring <paramref name="r"/> is laid so no face between two stations bends by more than 4°.</summary>
+    static int Warp(List<List<IReadOnlyList<Vec3>>> stations, int r, int k)
+    {
+        var worst = 0.0;
+        for (var i = 0; i + 1 < stations.Count; i++)
+        {
+            var (a, b) = (stations[i][r], stations[i + 1][r]);
+            var k2 = (k + 1) % a.Count;
+            // The two triangles a quad of the loft is laid as (Loft's Mesh.Quad), and the angle between them.
+            var n1 = Vec3.Cross(a[k2] - a[k], b[k2] - a[k]);
+            var n2 = Vec3.Cross(b[k2] - a[k], b[k] - a[k]);
+            if (n1.Length < 1e-12 || n2.Length < 1e-12) continue;
+            worst = Math.Max(worst, Math.Atan2(Vec3.Cross(n1, n2).Length, Vec3.Dot(n1, n2)));
+        }
+        return Math.Clamp((int)Math.Ceiling(worst / (4 * Math.PI / 180) - 1e-9), 1, 48);
     }
 
     /// <summary>Where a sweep's profile sits on its path, looking along the path.</summary>
