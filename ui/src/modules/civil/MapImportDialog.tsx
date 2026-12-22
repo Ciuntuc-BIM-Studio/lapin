@@ -168,6 +168,8 @@ export function MapImportDialog() {
           ...(refineId ? { terrainId: refineId, replaceInside: true } : {}),
           ...(storeyId ? { storeyId } : {}),
         }) as { points?: number } | null;
+        // Refused (a terrain that keeps its file's triangles): the reason is shown, and nothing else goes in over the old ground.
+        if (!r && useSession.getState().error) return;
         terrainPts = r?.points ?? 0;
       }
       if (wantOrtho) {

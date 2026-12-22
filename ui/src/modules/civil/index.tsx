@@ -154,7 +154,7 @@ const terrainFromRw5: ToolDef = {
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
         { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
-          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; unreduced?: number } | null;
+          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
@@ -164,6 +164,7 @@ const terrainFromRw5: ToolDef = {
         r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
           : r.asProject ? phrase("Its numbers were read as the project's map coordinates: check that the survey is in the same system.")
             : phrase("In local coordinates: the points keep the file's numbers, with no coordinate system."),
+        r.surveyPointSet ? phrase("The project had no place on the map: its survey point was set at the first point.") : '',
         r.fromGps ? phrase("Placed from the file's GPS positions; the heights are the file's.") : '',
         r.localized ? phrase("The job's grid is a local one (a localization, a scale point or a base on local coordinates).")
           : r.fileSystem ? phrase(`The file names the system “${r.fileSystem}”, which Lapin does not know.`) : '',
