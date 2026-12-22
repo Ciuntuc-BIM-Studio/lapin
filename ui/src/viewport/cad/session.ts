@@ -128,6 +128,8 @@ export interface Step {
   hover?: boolean;
   /** A pick step that takes elements in a section or an elevation too, by their drawn lines (ALIGN), not in a plan only. */
   pickInViews?: boolean;
+  /** A pick step that takes the element under the click in the 3D view by the ray (SUBTRACT's target and cutters), through `element`; with none under it, the click is a pick on the work plane as before. */
+  elementsIn3d?: boolean;
   /** A pick step whose point matters (SPLITELEMENT's cut): the cursor snaps as for a point, the marker shows, and `pickElement` / `pick` get the snapped point; the element is still the one under the raw cursor. */
   snap?: boolean;
   /** A pick step on the drafted shapes' own curves (the constraint tools): the cursor is the pointer's own, no snap takes it to a centre far off the curve it is on. */
