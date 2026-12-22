@@ -1006,6 +1006,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // Where two roofs meet (decisions 847, 1565): off, the roof neither cuts the other roofs nor is cut by them. Absent: on,
             // so it has its own tick in the roof's Properties and the configurator rather than a box unticked here.
             new(RoofJunctions.MeetsKey, "Meets other roofs", "bool", ShowIf: FieldDescriptor.When(RoofJunctions.MeetsKey, "\u0001never")),
+            // The main roof it is joined to by hand (Join roofs, decision 4314): set by architecture.joinRoofs, shown in its own row.
+            new(RoofJunctions.JoinKey, "Joined to (main roof)", "text", ShowIf: FieldDescriptor.When(RoofJunctions.JoinKey, "\u0001never")),
+            // Where it is trimmed to a main roof (decisions 4311, 4312): its valley boards on the main roof's structure, the flashing.
+            new(RoofJunctions.ValleySpec.BoardWidthKey, "Valley boards: least width", "length", Min: 0.1, Max: 1, ShowIf: Framed),
+            new(RoofJunctions.ValleySpec.BoardThicknessKey, "Valley boards: thickness", "length", Min: 0.018, Max: 0.1, ShowIf: Framed),
+            new(RoofJunctions.ValleySpec.FlashingOnKey, "Valley flashing", "choice", Choices: ["metal", "none"], ShowIf: FieldDescriptor.When("shape", "!flat")),
+            new(RoofJunctions.ValleySpec.FlashingWidthKey, "Valley flashing: width", "length", Min: 0.2, Max: 1.2, ShowIf: FieldDescriptor.When(RoofJunctions.ValleySpec.FlashingOnKey, "!none")),
             new("rafterSection", "Rafters and chords (cm, or mm)", "choice", Choices: Roof.RafterSections, ShowIf: Framed),
             new("rafterSpacing", "Rafter spacing", "length", Min: 0.3, Max: 2, ShowIf: Framed),
             new("webSection", "Truss webs", "choice", Choices: Roof.RafterSections, ShowIf: FramedAs("trusses")),
@@ -1188,6 +1195,36 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             RoofCoverings.Ensure(ctx, next);
             ctx.Replace(next);
             return new JsonObject { ["pitch"] = pitch };
+        });
+
+        // Join roofs (in-app report #366, decision 4314): {roofId, mainId}: roof roofId is trimmed to main roof mainId where they meet,
+        // whatever the automatic pick (cut priority, height, size) says, one undo step; mainId null or absent gives the pick back.
+        r.Command("joinRoofs", "Join roofs", (ctx, a) =>
+        {
+            var roof = Spatial.Require(ctx.Model, (string?)a["roofId"], IfcClass.Roof);
+            var attrs = roof.CloneAttrs();
+            if ((string?)a["mainId"] is not { Length: > 0 } mainId)
+            {
+                attrs.Remove(RoofJunctions.JoinKey);
+                ctx.Replace(roof.With(attrs: attrs));
+                return new JsonObject { ["roofId"] = roof.Id };
+            }
+            var main = Spatial.Require(ctx.Model, mainId, IfcClass.Roof);
+            if (main.Id == roof.Id) throw new CommandException("Pick another roof as the main one.");
+            if (roof.Attrs["imported"] != null) throw new CommandException("A roof read from a file is never cut: join the other roof to it instead.");
+            if (!RoofJunctions.Meet(roof, main, ctx.Model)) throw new CommandException("The two roofs do not meet in plan.");
+            attrs[RoofJunctions.JoinKey] = main.Id;
+            // Joined, it meets the other roofs again.
+            attrs.Remove(RoofJunctions.MeetsKey);
+            ctx.Replace(roof.With(attrs: attrs));
+            // The main roof joined the other way before: that join goes.
+            if (main.Str(RoofJunctions.JoinKey) == roof.Id)
+            {
+                var ma = main.CloneAttrs();
+                ma.Remove(RoofJunctions.JoinKey);
+                ctx.Replace(main.With(attrs: ma));
+            }
+            return new JsonObject { ["roofId"] = roof.Id, ["mainId"] = main.Id };
         });
 
         // A roof's unfolded 2D covering plan: {id (the roof)} → {id (the drafting view)}.

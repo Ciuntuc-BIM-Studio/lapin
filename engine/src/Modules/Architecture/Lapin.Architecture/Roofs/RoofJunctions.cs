@@ -29,7 +29,7 @@ namespace Lapin.Architecture.Roofs;
 /// A roof whose <see cref="MeetsKey"/> is off is not trimmed (decision 1565); on, the default (absent), it is, where another roof
 /// is the main one.
 /// </summary>
-public static class RoofJunctions
+public static partial class RoofJunctions
 {
     /// <summary>Two plates this much apart are two roofs one over the other (m).</summary>
     public const double Stacked = 0.05;
@@ -50,7 +50,7 @@ public static class RoofJunctions
     };
 
     /// <summary>A height over the plan, linear: z = A x + B y + C.</summary>
-    readonly record struct Lin(double A, double B, double C)
+    internal readonly record struct Lin(double A, double B, double C)
     {
         public double At(Vec2 p) => A * p.X + B * p.Y + C;
         public static Lin operator -(Lin x, Lin y) => new(x.A - y.A, x.B - y.B, x.C - y.C);
@@ -62,6 +62,8 @@ public static class RoofJunctions
 
     sealed record Body(Entity Roof, double PlateZ, List<Piece> Pieces, Vec2 Min, Vec2 Max)
     {
+        /// <summary>Each plane's outline in plan (counter-clockwise), by its index (−1 a flat roof's).</summary>
+        public Dictionary<int, Vec2[]> Planes { get; init; } = [];
         /// <summary>The highest point of its top.</summary>
         public double TopZ => Pieces.SelectMany(p => p.Ring.Select(p.Top.At)).Max();
         /// <summary>Its area in plan.</summary>
@@ -137,7 +139,7 @@ public static class RoofJunctions
     /// Roof <paramref name="me"/> trimmed to main roof <paramref name="it"/>: the regions of its plan taken away, and those of it left
     /// over the main roof's top, as regions of the main roof's planes (what it covers there).
     /// </summary>
-    static (List<Cut> Cuts, List<Cut> Over) Trim(Body me, Body it, bool over)
+    static (List<Cut> Cuts, List<Cut> Over, List<(Piece A, Piece B, Vec2[] Ring)> Seats) Trim(Body me, Body it, bool over)
     {
         var o = new List<Cut>();
         // Over the plan both share, piece by piece: above the main roof's top, inside its body, or under its underside.
@@ -164,6 +166,7 @@ public static class RoofJunctions
         var joined = over || area - shared < 1e-4 ? kept.Select(_ => true).ToArray()
             : Joined(kept.Select(k => k.Ring).ToList(), q => me.Pieces.Any(p => Polygon2.Contains(p.Ring, q)) && !it.Pieces.Any(p => Polygon2.Contains(p.Ring, q)));
         var covers = new List<Cut>();
+        var seats = new List<(Piece, Piece, Vec2[])>();
         for (var k = 0; k < kept.Count; k++)
             if (!joined[k]) o.Add(new Cut(kept[k].A.Plane, kept[k].Ring, kept[k].A.Cos) { Under = over });
             else if (kept[k].Above)
@@ -172,9 +175,9 @@ public static class RoofJunctions
                 // the other, covers nothing.
                 var (a, b) = (kept[k].A, kept[k].B);
                 var clear = Polygon2.ClipHalf(kept[k].Ring, p => (a.Top - b.Top).At(p) - Tol);
-                if (Real(clear)) covers.Add(Covers(a, b, [.. clear], it));
+                if (Real(clear)) { covers.Add(Covers(a, b, [.. clear], it)); seats.Add((a, b, [.. clear])); }
             }
-        return (o, covers);
+        return (o, covers, seats);
     }
 
     /// <summary>How far past the main roof's eave a covered region takes its gutters, fascias and soffits with it (m).</summary>
@@ -272,11 +275,15 @@ public static class RoofJunctions
     }
 
     /// <summary>
-    /// Whether roof <paramref name="main"/> is the main one over <paramref name="other"/> where they meet: of higher cut priority;
+    /// Whether roof <paramref name="main"/> is the main one over <paramref name="other"/> where they meet: the one the other is joined
+    /// to by hand (<see cref="JoinKey"/>); else of higher cut priority;
     /// alike, higher (its top, by more than a centimetre); as high, larger in plan; as large, made first (its id).
     /// </summary>
     static bool Main(Body main, Body other)
     {
+        // Joined by hand (Join roofs, decision 4314): the roof named by the other's JoinKey is the main one, whatever else.
+        if (other.Roof.Str(JoinKey) == main.Roof.Id) return true;
+        if (main.Roof.Str(JoinKey) == other.Roof.Id) return false;
         var (pm, po) = (main.Roof.NumOrNull("cutPriority") ?? 0, other.Roof.NumOrNull("cutPriority") ?? 0);
         if (Math.Abs(pm - po) > 1e-9) return pm > po;
         if (Math.Abs(main.TopZ - other.TopZ) > 0.01) return main.TopZ > other.TopZ;
@@ -284,11 +291,16 @@ public static class RoofJunctions
         return string.CompareOrdinal(main.Roof.Id, other.Roof.Id) < 0;
     }
 
+    /// <summary>
+    /// What a junction's tools never cut: the downpipes, and the parts that are the junction's own (the valley boards and flashings,
+    /// decisions 4311 and 4312), laid where the two roofs meet.
+    /// </summary>
+    static bool Cuttable(GeometryPart p) => p.Key is not { } k || !(k.StartsWith("downpipe:") || k.StartsWith(ValleyBoardKey) || k.StartsWith(FlashingKey));
+
     /// <summary>The roof's built parts less what the other roofs take away (its downpipes left whole); the parts as they are when nothing is.</summary>
     public static List<GeometryPart> Apply(IReadOnlyList<GeometryPart> parts, IReadOnlyList<Cut> cuts, ISolidBooleans booleans, List<string> diags)
     {
         if (cuts.Count == 0) return parts.ToList();
-        static bool Cuttable(GeometryPart p) => p.Key?.StartsWith("downpipe:") != true;
         var bounds = parts.Where(Cuttable).Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
         if (bounds.Count == 0) return parts.ToList();
         var (z0, z1) = (bounds.Min(b => b.Min.Z) - 0.1, bounds.Max(b => b.Max.Z) + 0.1);
@@ -361,7 +373,6 @@ public static class RoofJunctions
     /// <summary>The roof's parts less the tools (its downpipes left whole), each part cut only by the tools its box meets; <paramref name="where"/> names the cut in a failure's message.</summary>
     internal static List<GeometryPart> Less(IReadOnlyList<GeometryPart> parts, IReadOnlyList<Solid> tools, ISolidBooleans booleans, List<string> diags, string where)
     {
-        static bool Cuttable(GeometryPart p) => p.Key?.StartsWith("downpipe:") != true;
         var boxes = tools.Select(t => Measure.Bounds(t)!.Value).ToList();
         var o = new List<GeometryPart>();
         foreach (var part in parts)
@@ -459,7 +470,10 @@ public static class RoofJunctions
         }
         if (pieces.Count == 0) return null;
         var all = pieces.SelectMany(p => p.Ring).ToList();
-        return new Body(r.Roof, r.PlateZ, pieces, new Vec2(all.Min(p => p.X), all.Min(p => p.Y)), new Vec2(all.Max(p => p.X), all.Max(p => p.Y)));
+        var planes = new Dictionary<int, Vec2[]>();
+        if (r.Flat) planes[-1] = Ccw(Roof.EaveOutline(r));
+        else if (shape != null) for (var i = 0; i < shape.Planes.Count; i++) planes[i] = Ccw(shape.Planes[i].Points.Select(p => p.Xy).ToList());
+        return new Body(r.Roof, r.PlateZ, pieces, new Vec2(all.Min(p => p.X), all.Min(p => p.Y)), new Vec2(all.Max(p => p.X), all.Max(p => p.Y))) { Planes = planes };
     }
 
     static bool Overlap(Body me, IReadOnlyList<Vec2> eaves)
