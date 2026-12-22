@@ -133,7 +133,7 @@ The checkbox **On** at the start of a row switches a combination off or on. A co
 - **Characteristic**, **Frequent** and **Quasi-permanent (SLS)**: the serviceability envelope; the characteristic one also the deflection checks.
 - **Seismic (with AEd)**: its factors ± AEd, in the seismic and ultimate envelopes, once the seismic parameters are given.
 
-In its row you can rename it, change its kind, edit its factors (the pencil) or delete it. If a load case it names is deleted, the row shows **Names a load case that is gone**, and the combination is left out of the results until you set its factors again.
+In its row you can rename it, change its kind, edit its factors (the pencil) or delete it. If a load case it names is deleted, the row shows **Names a load case that is gone**, and the combination is left out of the results until you set its factors again. A case with zones shows in the row as the case with the factor you typed; the analysis loads every zone at that factor.
 
 ## Loads from a spreadsheet
 
