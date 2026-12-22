@@ -37,6 +37,11 @@ public sealed partial class Session
         public Dictionary<string, string> MadeAs { get; } = new(StringComparer.Ordinal);
         /// <summary>The old ids to give and what the run made, in order, with their keys (<see cref="IdReuse"/>).</summary>
         public IdReuse Pool { get; set; } = new();
+        /// <summary>
+        /// The materials step (1) kept because a kept type names them by their name, by that name: a cell that makes one again with
+        /// <c>material.create</c> gets the kept one back, not the refusal of a second material of the name (<see cref="TakeKeptMaterial"/>).
+        /// </summary>
+        public Dictionary<string, string> KeptByName { get; } = new(StringComparer.OrdinalIgnoreCase);
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -94,7 +99,7 @@ public sealed partial class Session
             {
                 var t = Commit(label, edit =>
                 {
-                    if (deleting.Count > 0) deletedElements = DeleteOutputs(edit, deleting);
+                    if (deleting.Count > 0) deletedElements = DeleteOutputs(edit, deleting, restoring, run);
                     foreach (var e in restoring) if (edit.Model.Get(e.Id) != null) edit.Replace(e);
                 }, Author);
                 if (t != null)
@@ -131,7 +136,7 @@ public sealed partial class Session
     /// elements first; then the types and resources they made (a default wall type, its materials) only when nothing else
     /// still uses them, so a wall drawn since with the cell's type keeps it (it stays, the project's from then on).
     /// </summary>
-    int DeleteOutputs(IEdit edit, IReadOnlyList<string> ids)
+    int DeleteOutputs(IEdit edit, IReadOnlyList<string> ids, IReadOnlyList<Entity> restoring, CellRun run)
     {
         bool Shared(string id) => edit.Model.Get(id) is { } e && (_catalog.Class(e.Class)?.Kind ?? "resource") is "type" or "resource";
         var elements = ids.Where(id => edit.Model.Get(id) != null && !Shared(id)).ToList();
@@ -153,6 +158,7 @@ public sealed partial class Session
                 {
                     used.Add(id);
                     lookup.Remove(id);
+                    run.KeptByName[mat.Name] = id;
                 }
         }
         var first = true;
@@ -166,9 +172,12 @@ public sealed partial class Session
             if (lookup.Count == 0) break;
             if (first)
             {
+                // What step (2) puts back names only what it names after that: a type the cell gave its new material no longer
+                // names it once restored, so the material is no one's.
+                var putBack = restoring.ToDictionary(r => r.Id, StringComparer.Ordinal);
                 foreach (var e in _store.AnyOrder)
                     // The cells' own records name everything they made: they do not keep it.
-                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(e, lookup);
+                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(putBack.GetValueOrDefault(e.Id) ?? e, lookup);
                 first = false;
             }
             foreach (var id in used.ToList())
@@ -177,6 +186,26 @@ public sealed partial class Session
         var free = rest.Where(id => !used.Contains(id)).ToList();
         if (free.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. free.Select(x => (JsonNode)x)]) });
         return elements.Count;
+    }
+
+    /// <summary>
+    /// <c>material.create</c> in a replacement run, for a name step (1) kept a material under (a kept type names it): that material,
+    /// given what the command gave. A script that makes its materials with this command runs again as it did when step (1) took
+    /// them away; a second one of the name in the run is the refusal it always was. Null for any other call.
+    /// </summary>
+    JsonNode? TakeKeptMaterial(IEdit edit, CellRun run, JsonObject args)
+    {
+        if (run.KeptByName.Count == 0 || args["name"] is not JsonValue v || !v.TryGetValue<string>(out var given)) return null;
+        var name = given.Trim();
+        if (!run.KeptByName.Remove(name, out var id) || edit.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
+        var rest = (JsonObject)args.DeepClone();
+        rest.Remove("name");
+        if (rest.Count > 0)
+        {
+            rest["id"] = id;
+            RunIn(edit, "material.update", rest);
+        }
+        return new JsonObject { ["id"] = id };
     }
 
     /// <summary>The ids to give again, with the places they had in the model (known once they are deleted), in the order of the records.</summary>
