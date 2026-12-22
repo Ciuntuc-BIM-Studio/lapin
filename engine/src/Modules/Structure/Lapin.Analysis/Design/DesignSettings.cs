@@ -52,11 +52,18 @@ public static class DesignSettings
         new("ribAngle", 0, 180, false, true, "the direction the ribs run in the plan, degrees from +x"),
         new("ribSpan", 0.5, 50, false, true, "the ribs' span (m; none: the slab's extent along them)"),
         new("ribTransverse", 0.1, 50, false, true, "the clear spacing of the cross ribs (m; none: not stated)"),
+        // The second way of a two-way (waffle) floor, across the first (ribWays "two"); each defaults to the first way's.
+        new("ribSpacing2", 0.1, 3, false, true, "the spacing of a waffle slab's second way of ribs, across the first (m; none: the first way's)"),
+        new("ribWidth2", 0.02, 1, false, true, "the width of a waffle slab's second way of ribs between their chords (m; none: the first way's)"),
+        new("ribSpan2", 0.5, 50, false, true, "the span of a waffle slab's second way of ribs (m; none: the slab's extent along them)"),
     ];
     public static readonly string[] Systems = ["simple", "end", "interior", "cantilever", "flat"];
     /// <summary>Whether permanent blocks lie between a ribbed slab's ribs (the flange may then be 40 mm, 5.3.1(6)): no by default.</summary>
     public static readonly string[] RibBlocks = ["no", "yes"];
     public const string RibBlocksKey = "ribBlocks";
+    /// <summary>Whether a ribbed slab's ribs run one way (the default) or both ways, across each other (a waffle slab: a two-way floor).</summary>
+    public static readonly string[] RibWays = ["one", "two"];
+    public const string RibWaysKey = "ribWays";
     /// <summary>The steel members' interaction factors (6.3.3): EN 1993-1-1 Annex A (method 1, the Romanian annex's, the default) or Annex B (method 2).</summary>
     public static readonly string[] SteelMethods = ["A", "B"];
     /// <summary>The snow's load duration for timber's kmod (EN 1995-1-1 Table 2.2: medium or short term, as the site's climate says; short by default).</summary>
@@ -90,6 +97,7 @@ public static class DesignSettings
         new("system", () => Systems, $"The system is one of {string.Join(", ", Systems)}."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
         new(RibBlocksKey, () => RibBlocks, "Permanent blocks between the ribs are yes or no."),
+        new(RibWaysKey, () => RibWays, "The ribs run one way or two (a waffle slab)."),
     ];
 
     /// <summary>A choice a project (or an element) may name: its key, its choices (read when asked, the first the default), and what a wrong one must be.</summary>

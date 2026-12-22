@@ -319,7 +319,7 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
@@ -327,7 +327,8 @@ export function ownDesign(attr: unknown): OwnDesign {
   const a = attr as Record<string, unknown>;
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
   return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
-    ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined };
+    ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined,
+    ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2') };
 }
 
 /** A number typed: empty is null (the default again), a number as typed (a comma too), anything else undefined (not applied). */
@@ -341,6 +342,7 @@ export function parseDesignValue(text: string): number | null | undefined {
 /** The range of each rib value of a slab that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
 export const RIB_RANGE = {
   ribSpacing: [0.1, 3], ribWidth: [0.02, 1], ribFlange: [0.02, 0.5], ribAngle: [0, 180], ribSpan: [0.5, 50], ribTransverse: [0.1, 50],
+  ribSpacing2: [0.1, 3], ribWidth2: [0.02, 1], ribSpan2: [0.5, 50],
 } as const;
 export type RibKey = keyof typeof RIB_RANGE;
 
