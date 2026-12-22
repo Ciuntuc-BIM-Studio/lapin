@@ -82,11 +82,12 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
   for (const n of g.nodes) {
     if (kind && n.kind !== kind) continue;
     let s = 0, hit = 0;
+    const byArg = []; // the words of the request that only an argument of this command carries
     for (const [w, wt] of q) {
       const k = idf(g, w) * wt;
       let m = 0;
       if (n.nameWords.has(w)) m = 3; else if (n.labelWords.has(w)) m = 2; else if (n.argWords.has(w)) m = 0.7;
-      if (m) { s += k * m; if (wt === 1) hit++; }
+      if (m) { s += k * m; if (wt === 1) { hit++; if (m === 0.7) byArg.push(w); } }
     }
     if (!s) continue;
     // A module asked for is a lean, not a wall: storey.create is in core, and a model that guessed architecture still finds it.
@@ -98,13 +99,20 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
     }
     if (n.noun && nouns.has(n.noun)) s *= 1.8; // the thing asked for is exactly what it makes or reads (addWall, not addWallSweep)
     if (n.kind === 'command' && VERBS.has(n.verb)) s *= 1.05; // a request is more often to make than to restyle
-    scored.push([s, n]);
+    scored.push([s, n, hit, byArg]);
   }
   scored.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length || (a[1].name < b[1].name ? -1 : 1));
   const out = scored.slice(0, Math.min(Math.max(limit, 1), 20)).map(([, n]) => n);
   // "delete a door" is element.delete, which names no door: the element's own edit that does what the verb says is kept near the top.
   if (!kind || kind === 'command') {
-    const generic = scored.map(([, n]) => n).filter((n) => n.prefix === 'element' && n.kind === 'command' && verbs.has(n.verb))[0];
+    // The element's own edit is the bare verb (element.rename), or a verb on the part the agent named (element.renameParam for "rename a
+    // parameter"). A verb on a part it did not name (element.renamePset, whose label's "set" matches rename's synonym and so scores
+    // higher) is the fallback only, or "rename a wall" would crowd element.rename out. A word that only an argument carries names a part
+    // unless the element's own edit takes it as an argument too: `id` in "rename a wall by id" is every element command's.
+    const ofElement = scored.filter(([, n]) => n.prefix === 'element' && n.kind === 'command' && verbs.has(n.verb));
+    const own = ofElement.find(([, n]) => n.noun === 'element')?.[1];
+    const names = ([, , hit, byArg]) => hit > byArg.length || byArg.some((w) => !own?.argWords.has(w));
+    const generic = (ofElement.find((e) => e[1].noun === 'element' || names(e)) ?? ofElement[0])?.[1];
     if (generic && !out.slice(0, 3).includes(generic)) { const at = out.indexOf(generic); if (at >= 0) out.splice(at, 1); else out.pop(); out.splice(Math.min(1, out.length), 0, generic); }
   }
   return out;

@@ -32,6 +32,13 @@ for (const [ask, want] of [
   ['add a column', 'structure.addColumn'],
 ]) test(`find "${ask}" → ${want}`, () => assert.ok(top(ask, 5).includes(want), `${top(ask, 5)}`));
 
+// Keeping the element's own edit near the top never takes the place of a part the request names (review of #320).
+test('find keeps the element part a request names, in a short list', () => {
+  assert.deepEqual(top('rename a parameter', 2), ['project.setParameter', 'element.renameParam']);
+  assert.deepEqual(top('rename a property set', 1), ['element.renamePset']);
+  assert.ok(top('rename a wall by id', 5).includes('element.rename')); // `id` is an argument of every element command, not a part named
+});
+
 test('find can be limited to queries, or a module', () => {
   assert.ok(find(g, 'quantities', { kind: 'query', limit: 8 }).every((x) => x.kind === 'query'));
   assert.equal(find(g, 'wall', { module: 'architecture', limit: 3 })[0].module, 'architecture');
