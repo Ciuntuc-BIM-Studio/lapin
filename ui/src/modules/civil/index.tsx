@@ -116,42 +116,44 @@ const terrainFromLandXml: ToolDef = {
  */
 const terrainFromRw5: ToolDef = {
   id: 'civil.rw5', label: 'Terrain from GNSS job (RW5)', icon: Crosshair,
-  run: () => void pickText('.rw5').then(async (file) => {
-    if (!file) return;
-    // The project the import was started in (its IfcProject's GlobalId): if another is opened while the questions are open,
-    // the job is not put into it (review of #325).
+  run: () => {
+    // The project the import was started in (its IfcProject's GlobalId), taken before the file is read: if another is opened
+    // meanwhile (while the file is read or the questions are open), the job is not put into it (review of #325).
     const projectId = () => { for (const n of useSession.getState().nodes.values()) if (n.type === 'IfcProject') return n.id; return null; };
     const startedIn = projectId();
-    const job = await query<{ points: number; codes: { code: string; points: number }[]; crs?: string; ellipsoidal?: boolean; localized?: boolean }>('civil.rw5Codes', { text: file.text });
-    if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
-    let codes: string[] | undefined;
-    if (job.codes.length > 1) {
-      // One yes/no per code, the points without one included: the exact codes go to the engine, never rebuilt from typed text.
-      const yesNo = [{ value: '1', label: phrase('Yes') }, { value: '0', label: phrase('No') }];
-      const fields = job.codes.map((c, i) => choiceField(`c${i}`, `${c.code === '' ? phrase('(no code)') : c.code} (${c.points})`, '1', yesNo));
-      const picked = await ask(phrase('Terrain from GNSS job (RW5)'), fields, { message: phrase('Which codes go into the surface?') });
-      if (!picked) return;
-      const chosen = job.codes.filter((_, i) => String(picked[`c${i}`]) === '1').map((c) => c.code);
-      if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
-      codes = chosen.length < job.codes.length ? chosen : undefined;
-    }
-    const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
-    if (limit == null) return;
-    const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
-    // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
-    if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
-    if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
-    const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
-      { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
-    if (!r) return;
-    // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
-    notify([
-      phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
-      r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
-      r.unknownSystem ? phrase("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.") : '',
-    ].filter(Boolean).join(' '));
-  }),
+    void pickText('.rw5').then(async (file) => {
+      if (!file) return;
+      const job = await query<{ points: number; codes: { code: string; points: number }[]; crs?: string; ellipsoidal?: boolean; localized?: boolean }>('civil.rw5Codes', { text: file.text });
+      if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
+      let codes: string[] | undefined;
+      if (job.codes.length > 1) {
+        // One yes/no per code, the points without one included: the exact codes go to the engine, never rebuilt from typed text.
+        const yesNo = [{ value: '1', label: phrase('Yes') }, { value: '0', label: phrase('No') }];
+        const fields = job.codes.map((c, i) => choiceField(`c${i}`, `${c.code === '' ? phrase('(no code)') : c.code} (${c.points})`, '1', yesNo));
+        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), fields, { message: phrase('Which codes go into the surface?') });
+        if (!picked) return;
+        const chosen = job.codes.filter((_, i) => String(picked[`c${i}`]) === '1').map((c) => c.code);
+        if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
+        codes = chosen.length < job.codes.length ? chosen : undefined;
+      }
+      const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
+      if (limit == null) return;
+      const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
+      // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
+      if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+      if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
+      const storeyId = useUi.getState().storeyId;
+      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
+      if (!r) return;
+      // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
+      notify([
+        phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+        r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
+        r.unknownSystem ? phrase("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.") : '',
+      ].filter(Boolean).join(' '));
+    });
+  },
 };
 
 /** Where an import landed, said once: the system and how many elements. */
