@@ -20,6 +20,14 @@ public static class GeoImportCommands
         throw new CommandException($"Which {what} file?");
     }
 
+    /// <summary>An RW5 job's text (text, or data in base64), refused when it holds no stored point.</summary>
+    static string Rw5Text(JsonObject a)
+    {
+        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)) : throw new CommandException("Which RW5 file?");
+        if (!Rw5.Is(t)) throw new CommandException("The file is not an RW5 job with stored points (GS or SP records).");
+        return t;
+    }
+
     /// <summary>The surveyed elevation of ±0.00: the one given, else the first terrain's, else the lowest height rounded down to the metre.</summary>
     static double Datum(ICommandContext ctx, JsonObject a, IEnumerable<double> zs) =>
         Json.Number(a["datum"]) ?? ctx.Model.OfClass(IfcClass.GeographicElement).FirstOrDefault(Terrains.IsTerrain)?.NumOrNull("datum")
@@ -62,6 +70,64 @@ public static class GeoImportCommands
         {
             var doc = DxfReader.Read(Text(a, "DXF"));
             return new JsonArray([.. GeoImport.DxfSurveyLayers(doc).Select(x => (JsonNode)new JsonObject { ["layer"] = x.Layer, ["points"] = x.Points })]);
+        });
+
+        // A GNSS controller's job in RW5 (issue #293): its stored points in the system its header names, the codes chosen
+        // (codes: none given, all) and the shots precise enough (maxSigmaZ, m) in the surface; the others are counted, not taken.
+        r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
+            HashSet<string>? codes = a["codes"] switch
+            {
+                null => null,
+                JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
+                _ => throw new CommandException("The codes to take are a list of texts."),
+            };
+            // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
+            double? maxSigmaZ = a["maxSigmaZ"] is null ? null
+                : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+            var byCode = 0;
+            var bySigma = new JsonArray();
+            var taken = new List<Rw5.Point>();
+            foreach (var p in job.Points)
+            {
+                if (codes != null && !codes.Contains(p.Code)) { byCode++; continue; }
+                if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { bySigma.Add((JsonNode)p.Name); continue; }
+                taken.Add(p);
+            }
+            if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
+            var sample = taken.Select(p => (p.E, p.N)).ToList();
+            var crs = (string?)a["crs"] ?? job.Crs;
+            var unknown = GeoRef.Get(crs) == null && GeoRef.LooksLikeMap(sample) && GeoImport.Guess(sample) == null && Location.Crs(ctx.Model) == null;
+            var place = GeoImport.Placer(ctx, crs, sample);
+            var pts = taken.Select(p => { var q = place(p.E, p.N); return new Vec3(q.X, q.Y, p.Z); }).ToList();
+            var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
+            result["leftByCode"] = byCode;
+            result["leftBySigma"] = bySigma;
+            if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
+            if (job.Crs != null) result["fileCrs"] = job.Crs;
+            if (unknown) result["unknownSystem"] = true;
+            if (job.Geoid == false) result["ellipsoidal"] = true;
+            if (job.Localized) result["localized"] = true;
+            return result;
+        });
+
+        // An RW5 job before importing it: its codes with how many points each, its system, and whether its heights are ellipsoidal.
+        r.Query("rw5Codes", (q, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            var codes = new JsonArray([.. job.Points.GroupBy(p => p.Code, StringComparer.Ordinal).Select(g => (JsonNode)new JsonObject
+            {
+                ["code"] = g.Key,
+                ["points"] = g.Count(),
+                ["worstSigmaZ"] = g.Max(p => p.SigmaZ) is { } w ? Math.Round(w, 4) : null,
+            })]);
+            var o = new JsonObject { ["name"] = job.Name, ["points"] = job.Points.Count, ["codes"] = codes, ["unit"] = job.Unit };
+            if (job.Crs != null) o["crs"] = job.Crs;
+            if (job.Geoid == false) o["ellipsoidal"] = true;
+            if (job.Localized) o["localized"] = true;
+            return o;
         });
 
         // GeoJSON: areas (one alone: the parcel), lines, points; a parcel also outlines the terrain's parcel when it has none.
