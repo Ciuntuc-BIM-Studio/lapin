@@ -973,38 +973,57 @@ public sealed class DesignRun
         return o;
     }
 
-    static readonly string[] RibNumbers = ["ribSpacing", "ribWidth", "ribFlange", "ribAngle", "ribSpan", "ribTransverse"];
+    static readonly string[] RibNumbers = ["ribSpacing", "ribWidth", "ribFlange", "ribAngle", "ribSpan", "ribTransverse", "ribSpacing2", "ribWidth2", "ribSpan2"];
 
     /// <summary>
-    /// A slab's ribs for the one-way ribbed floor's checks (issue #120): the slab's own design values (<c>ribSpacing</c>, <c>ribWidth</c>,
+    /// A slab's ribs: the first way (<see cref="RibInput"/>) and, for a two-way (waffle) floor, the second across it with its span
+    /// (<see cref="Second"/> null for a one-way floor).
+    /// </summary>
+    sealed record SlabRibs(RibInput First, RibSection? Second, double SecondSpan);
+
+    /// <summary>
+    /// A slab's ribs for the ribbed floor's checks (issue #120): the slab's own design values (<c>ribSpacing</c>, <c>ribWidth</c>,
     /// <c>ribFlange</c>, <c>ribAngle</c>, <c>ribSpan</c>, <c>ribTransverse</c>, <c>ribBlocks</c>) one at a time over what its floor type
     /// gives (a beam-and-block floor's joists), the ribs' way else the short way of the outline's box (as a joist floor lays them), and
     /// their span else the slab's extent along them. Spacing, width and flange are needed together: a slab that names some and has no
-    /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section, when
+    /// type to give the rest is checked as a solid slab, and the note says so. Where the slab says its ribs run both ways
+    /// (<c>ribWays</c> two, a waffle floor) the first way runs along x unless the slab says otherwise, and the second way across it has
+    /// the spacing, width and span of its own (<c>ribSpacing2</c>, <c>ribWidth2</c>, <c>ribSpan2</c>) or else the first's, with the
+    /// flange and depth of the one slab. Null with a note too when they do not make a section, when
     /// the slab is too shallow for its bars to have a lever arm, when the ribs run along neither x nor y (a slab reports its bars along
     /// those two only, so the ribs' bars of an oblique floor would be filed in a layer they do not lie in), or when the slab slopes (a
     /// roof's deck: the shell's axes follow each plane's slope, so the plan's x and y that the ribs' forces are read in are not its own,
     /// and the planes of one roof have different spans).
     /// </summary>
-    static (RibInput? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth, bool sloping)
+    static (SlabRibs? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth, bool sloping)
     {
         var own = DesignSettings.Element(m, sourceId);
         var type = source?.Ribs;
         var (spacing, width, flange) = (DesignSettings.Num(own, "ribSpacing") ?? type?.Spacing, DesignSettings.Num(own, "ribWidth") ?? type?.Width, DesignSettings.Num(own, "ribFlange") ?? type?.Flange);
         if (spacing is not { } sp || width is not { } bw || flange is not { } hf)
-            return (null, RibNumbers.Any(k => own?[k] != null) || own?[DesignSettings.RibBlocksKey] != null
+            return (null, RibNumbers.Any(k => own?[k] != null) || own?[DesignSettings.RibBlocksKey] != null || (string?)own?[DesignSettings.RibWaysKey] == "two"
                 ? "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange)."
                 : null);
         if (bw >= sp || hf >= depth)
             return (null, $"The slab's ribs do not make a section (the width {Checks.F(bw * 1000, "0.#")} mm must be under the spacing {Checks.F(sp * 1000, "0.#")} mm and the flange {Checks.F(hf * 1000, "0.#")} mm under the overall depth {Checks.F(depth * 1000, "0.#")} mm), so it is checked as a solid slab.");
-        var section = new RibSection(sp, bw, hf, depth, (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false);
+        var blocks = (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false;
+        var section = new RibSection(sp, bw, hf, depth, blocks);
+        var twoWays = (string?)own?[DesignSettings.RibWaysKey] == "two";
+        // The second way of a waffle floor: its own spacing and width (the first's where not given), under the same flange.
+        var second = twoWays ? new RibSection(DesignSettings.Num(own, "ribSpacing2") ?? sp, DesignSettings.Num(own, "ribWidth2") ?? bw, hf, depth, blocks) : null;
+        if (second != null && second.Width >= second.Spacing)
+            return (null, $"The slab's ribs do not make a section (the width {Checks.F(second.Width * 1000, "0.#")} mm must be under the spacing {Checks.F(second.Spacing * 1000, "0.#")} mm and the flange {Checks.F(hf * 1000, "0.#")} mm under the overall depth {Checks.F(depth * 1000, "0.#")} mm), so it is checked as a solid slab.");
         if (!RibbedSlab.Designable(section, c))
             return (null, $"The slab is too shallow for its ribs' bars: the {Checks.F(depth * 1000, "0.#")} mm slab's bars lie {Checks.F(c.Edge * 1000, "0.#")} mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.");
+        // The ribs along y of a waffle lie over those along x, a bar's diameter higher.
+        if (second != null && !RibbedSlab.Designable(second, c, c.Bar))
+            return (null, $"The slab is too shallow for its two ways of ribs: the {Checks.F(depth * 1000, "0.#")} mm slab's second layer of bars lies {Checks.F((c.Edge + c.Bar) * 1000, "0.#")} mm from a face (cover, stirrup, a bar and half a bar), so the ribs that carry it have no lever arm between their bars (6.1), and it is checked as a solid slab.");
         if (sloping)
             return (null, "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.");
         var outline = source?.Outline;
+        // A waffle has no short way to lay its ribs in: its first way runs along x, the second along y.
         var angle = DesignSettings.Num(own, "ribAngle") ?? type?.Angle
-            ?? (outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
+            ?? (!twoWays && outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
         if (!RibbedSlab.OnAxis(angle))
             return (null, $"The slab's ribs run at {Checks.F(angle, "0.##")}° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.");
         var (cos, sin) = (Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
@@ -1012,7 +1031,10 @@ public sealed class DesignRun
             ?? (outline is { Count: > 0 } ol ? ol.Max(q => q.X * cos + q.Y * sin) - ol.Min(q => q.X * cos + q.Y * sin) : 0);
         var system = (string?)own?["system"] is { } given && DesignSettings.Systems.Contains(given) ? given : "simple";
         var name = system switch { "cantilever" => "cantilever", "end" => "end span of a continuous slab", "interior" => "interior span", "flat" => "flat slab", _ => "simply supported" };
-        return (new RibInput(section, angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
+        var first = new RibInput(section, angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse"));
+        var span2 = DesignSettings.Num(own, "ribSpan2")
+            ?? (outline is { Count: > 0 } o2 ? o2.Max(q => q.X * -sin + q.Y * cos) - o2.Min(q => q.X * -sin + q.Y * cos) : 0);
+        return (new SlabRibs(first, second, span2), null);
     }
 
     /// <summary>
@@ -1132,12 +1154,18 @@ public sealed class DesignRun
             var (ribs, ribNote) = RibsOf(m, c, info.SourceId, source, t, sloping);
             if (ribs != null)
             {
-                var (ribLayers, ribChecks) = RibbedSlab.Design(ribs, c, nodes, idx, supported, nodal, sets.Select(x => (x.Key, x.Name)).ToList());
+                var combos = sets.Select(x => (x.Key, x.Name)).ToList();
+                var (ribLayers, ribChecks) = ribs.Second is { } second
+                    ? RibbedSlab.DesignTwoWay(ribs.First, second, ribs.SecondSpan, c, nodes, idx, supported, nodal, combos)
+                    : RibbedSlab.Design(ribs.First, c, nodes, idx, supported, nodal, combos);
                 ribChecks.AddRange(RibRowsNotVerified(c, nodes));
                 var ribNotes = new List<string>
                 {
-                    "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; "
-                    + "the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.",
+                    ribs.Second != null
+                        ? "A two-way (waffle) ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so each way's moments a metre are Wood–Armer's design moments of the slab's (the twisting moment added) and taken a rib, the bars of the ribs along y a layer above those along x; "
+                        + "the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns."
+                        : "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; "
+                        + "the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.",
                 };
                 // A joist floor's ribs come from its type; the checks are a reinforced-concrete rib's, and prestressed joists are another design.
                 if (source?.Ribs != null)

@@ -158,8 +158,9 @@ function DesignFields({ node }: { node: NodeDto }) {
 }
 
 /**
- * A slab's ribs (EN 1992-1-1 5.3.1(6), docs/plan-fem.md §12.3): spacing, width and flange together make it a one-way ribbed floor
+ * A slab's ribs (EN 1992-1-1 5.3.1(6), docs/plan-fem.md §12.3): spacing, width and flange together make it a ribbed floor
  * whose checks are the ribs'; a joist-and-block floor type gives them itself, and a value typed here wins over the type's.
+ * Ribs both ways make it a two-way (waffle) floor: a second way across the first, with its own spacing, width and span.
  */
 function RibFields({ node }: { node: NodeDto }) {
   const own = ownDesign(node.props.analysisDesign);
@@ -172,14 +173,24 @@ function RibFields({ node }: { node: NodeDto }) {
   );
   return (
     <>
-      <p className="eyebrow">Ribbed slab (one-way)</p>
+      <p className="eyebrow">Ribbed or waffle slab</p>
       <dl className="fields wrap-labels" data-testid="rib-values">
+        <dt title="Rib directions">Rib directions</dt>
+        <dd>
+          <select aria-label="Rib directions" data-testid="design-own-ribWays" value={own.ribWays === 'two' ? 'two' : ''} onChange={(e) => set('ribWays', e.target.value === '' ? null : e.target.value)}>
+            <option value="">One way</option>
+            <option value="two">Both ways (waffle)</option>
+          </select>
+        </dd>
         {num('ribSpacing', 'Rib axis spacing (m)', 'design-own-ribSpacing')}
         {num('ribWidth', 'Rib width (m)', 'design-own-ribWidth')}
         {num('ribFlange', 'Flange thickness (m)', 'design-own-ribFlange')}
         {num('ribAngle', 'Rib angle (°)', 'design-own-ribAngle')}
         {num('ribSpan', 'Rib span (m)', 'design-own-ribSpan')}
-        {num('ribTransverse', "Cross ribs' clear spacing (m)", 'design-own-ribTransverse')}
+        {own.ribWays === 'two' && num('ribSpacing2', 'Second way: rib axis spacing (m)', 'design-own-ribSpacing2')}
+        {own.ribWays === 'two' && num('ribWidth2', 'Second way: rib width (m)', 'design-own-ribWidth2')}
+        {own.ribWays === 'two' && num('ribSpan2', 'Second way: rib span (m)', 'design-own-ribSpan2')}
+        {own.ribWays !== 'two' && num('ribTransverse', "Cross ribs' clear spacing (m)", 'design-own-ribTransverse')}
         <dt title="Blocks between the ribs">Blocks between the ribs</dt>
         <dd>
           <select aria-label="Blocks between the ribs" data-testid="design-own-ribBlocks" value={own.ribBlocks ?? ''} onChange={(e) => set('ribBlocks', e.target.value === '' ? null : e.target.value)}>
@@ -198,6 +209,9 @@ function RibFields({ node }: { node: NodeDto }) {
       </dl>
       <p className="muted small">Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab&apos;s depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab. The cross ribs&apos; clear spacing is optional: empty, that condition is not verified.</p>
       <p className="muted small">Empty rib span: the outline&apos;s whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).</p>
+      {own.ribWays === 'two' && (
+        <p className="muted small">Ribs in both directions (a waffle floor): a second way of ribs runs across the first under the same flange, with the first way&apos;s spacing and width unless its own are given. Each way is checked as one-way ribs are, from Wood–Armer&apos;s moments, and the other way&apos;s ribs are its cross ribs. The first way runs along x unless the angle says 90°; the ribs along y lie one bar above those along x, and the deflection is read on the shorter span (the longer for a flat slab).</p>
+      )}
     </>
   );
 }

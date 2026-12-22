@@ -150,6 +150,8 @@ describe('an element\'s checks and design values', () => {
     expect(ownDesign({ ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes', ribJunk: 3 })).toEqual({
       ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes',
     });
+    // The second way of a waffle floor (issue #120): the ribs' way choice as its word, the second way's numbers as numbers.
+    expect(ownDesign({ ribWays: 'two', ribSpacing2: 0.6, ribWidth2: 0.12, ribSpan2: 4, ribWays2: 'x' })).toEqual({ ribWays: 'two', ribSpacing2: 0.6, ribWidth2: 0.12, ribSpan2: 4 });
   });
   it('reads a typed value: empty is the default, a comma is a point, words are refused', () => {
     expect(parseDesignValue('')).toBeNull();
@@ -169,6 +171,14 @@ describe('an element\'s checks and design values', () => {
     expect(parseRibValue('ribSpan', '51')).toBeUndefined();
     expect(parseRibValue('ribTransverse', '0.05')).toBeUndefined();
     expect(parseRibValue('ribTransverse', 'abc')).toBeUndefined();
+    // The waffle's second way takes the first way's ranges (DesignSettings.Numbers).
+    expect(parseRibValue('ribSpacing2', '5')).toBeUndefined();
+    expect(parseRibValue('ribSpacing2', '0,6')).toBe(0.6);
+    expect(parseRibValue('ribSpacing2', '')).toBeNull();
+    expect(parseRibValue('ribWidth2', '0.01')).toBeUndefined();
+    expect(parseRibValue('ribWidth2', '1')).toBe(1);
+    expect(parseRibValue('ribSpan2', '0.4')).toBeUndefined();
+    expect(parseRibValue('ribSpan2', '50')).toBe(50);
   });
   it('turns the project\'s values into the fields\' units and back', () => {
     expect(projectText(0.03, 1000)).toBe('30');

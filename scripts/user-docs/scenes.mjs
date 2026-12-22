@@ -10880,7 +10880,7 @@ export const scenes = [
       await select(t, slab);
       await propsTab(t, 'data');
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 4, 'the slab lists the rib checks in its properties');
-      await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed slab section');
+      await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed or waffle slab section');
       t.expect(await t.page.locator('[data-testid=design-own-ribSpacing]').inputValue() === '0.5', 'the rib spacing is the value stated');
       // A ribbed floor does not check the crack width: its row stays in the list, as not verified.
       const rows = shown.surfaces[0].checks;
@@ -10896,6 +10896,63 @@ export const scenes = [
       try {
         await t.until(() => t.page.locator('[data-testid=element-check-lines]').evaluate((e) => e.getBoundingClientRect().right <= e.closest('aside').getBoundingClientRect().right), 'the checks\' table lies inside the panel, its Combination column whole');
         await tallShot(t, 'analysis-ribbed', '[data-group=analysisChecks]');
+      } finally {
+        await propsWidth(was);
+      }
+    },
+  },
+  {
+    // A two-way (waffle) ribbed floor (docs/plan-fem.md §12.3, issue #120): the same floor with its ribs both ways, so the checks come a way (bars and shear along x and along y) beside the one conditions and deflection rows.
+    id: 'analysis-waffle',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slabType = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const mat = (await t.nodes()).find((n) => n.name === concrete && n.type === 'IfcMaterial');
+      if (mat) await t.cmd('material.setData', { id: mat.id, params: [{ pset: 'Pset_MaterialCommon', name: 'MassDensity', value: 2500 }] });
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slabType })).id;
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
+      await t.wait(600);
+      await t.button('Structure', { exact: true });
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
+      await t.ui({ dialog: null });
+      // 500 mm apart both ways, 100 mm wide ribs under a 50 mm flange, the first way along x: the slab is checked as its two ways of ribs.
+      await t.cmd('analysis.setDesign', { ids: [slab], ribWays: 'two', ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 0 });
+      await t.tool('analysis.run');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis runs again');
+      await t.ui({ dialog: null });
+      const shown = await t.call('doc.query', { name: 'analysis.check', args: { id: slab } });
+      const keys = shown.surfaces[0].checks.map((c) => c.key);
+      t.expect(['concrete.ribConditions', 'concrete.ribBars:x', 'concrete.ribBars:y', 'concrete.ribShear:x', 'concrete.ribShear:y', 'concrete.ribDeflection'].every((k) => keys.includes(k)), `the slab is checked as its two ways of ribs (${keys.join(', ')})`);
+      t.expect(!keys.includes('concrete.slabShear'), 'the solid slab\'s shear check is not also made');
+      await select(t, slab);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 6, 'the slab lists the rib checks of both ways in its properties');
+      await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed or waffle slab section');
+      t.expect(await t.page.locator('[data-testid=design-own-ribWays]').inputValue() === 'two', 'the ribs are said to run both ways');
+      t.expect(await t.page.locator('[data-testid=design-own-ribSpacing2]').count() === 1, 'the second way\'s values are in the section');
+      const propsWidth = (width) => t.page.evaluate(async (w) => {
+        const m = await import('/src/app/panels.ts');
+        const was = m.usePanels.getState().propsWidth;
+        if (w) m.setPanelWidth('props', w);
+        return was;
+      }, width);
+      const was = await propsWidth(520);
+      try {
+        await t.until(() => t.page.locator('[data-testid=element-check-lines]').evaluate((e) => e.getBoundingClientRect().right <= e.closest('aside').getBoundingClientRect().right), 'the checks\' table lies inside the panel, its Combination column whole');
+        await tallShot(t, 'analysis-waffle', '[data-group=analysisChecks]');
       } finally {
         await propsWidth(was);
       }
