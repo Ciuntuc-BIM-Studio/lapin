@@ -193,52 +193,26 @@ public class Rw5Tests
     }
 
     [Fact]
-    public void Points_replaced_inside_the_job_keep_the_old_terrains_triangles_on_the_same_points_and_drop_those_on_a_point_that_went()
+    public void Replacing_points_is_refused_on_a_terrain_that_keeps_its_files_triangles_and_takes_the_patchs_edge_on_any_other()
     {
-        // Review of #325: a 3 × 3 LandXML terrain (step 20) with its triangles; the job's points cover its corner point (0, 0),
-        // the first in the list, so every later index moves down by one.
+        // A 3 × 3 LandXML terrain (step 20) with its triangles; the job covers its corner (0, 0).
         var f = F();
         var pts = string.Join("", from i in Enumerable.Range(0, 3) from j in Enumerable.Range(0, 3) select $"<P id=\"{i * 3 + j + 1}\">{j * 20} {i * 20} {i * 2 + j}</P>");
         var faces = string.Join("", from i in Enumerable.Range(0, 2) from j in Enumerable.Range(0, 2) let a = i * 3 + j + 1
                                     select $"<F>{a} {a + 3} {a + 4}</F><F>{a} {a + 4} {a + 1}</F>");
         var xml = $"<LandXML xmlns=\"http://www.landxml.org/schema/LandXML-1.2\"><Surfaces><Surface name=\"Ground\"><Definition surfType=\"TIN\"><Pnts>{pts}</Pnts><Faces>{faces}</Faces></Definition></Surface></Surfaces></LandXML>";
         var id = (string)f.Run("civil.importLandXml", new JsonObject { ["text"] = xml })!["ids"]![0]!;
-        var before = f.Model.Get(id)!;
-        var oldPts = Terrains.Points(before);
-        var oldFaces = Terrains.FacesOf(before);
-        Assert.Equal(8, oldFaces.Count);
-        var corner = oldPts.FindIndex(p => p.Xy.Length < 1e-9);
-        Assert.Equal(0, corner);
-
-        // A small local job (no system in its header) around that corner.
-        var job = """
-            JB,NMpatch
-            MO,AD0,UN1
-            GS,PN1,N -5.000,E -5.000,EL0.500,--GR
-            GS,PN2,N -5.000,E 15.000,EL0.600,--GR
-            GS,PN3,N 15.000,E -5.000,EL0.700,--GR
-            """;
-        f.Run("civil.importRw5", new JsonObject { ["text"] = job, ["terrainId"] = id, ["replaceInside"] = true });
-        var after = f.Model.Get(id)!;
-        var newPts = Terrains.Points(after);
-        Assert.Equal(oldPts.Count - 1 + 3, newPts.Count);
-        Assert.DoesNotContain(newPts, p => p.Xy.Length < 1e-9);
-        // Each triangle kept names the same three surveyed points as before (by position); the two on the corner are gone.
-        static string Key(IEnumerable<Vec3> t) => string.Join(";", t.Select(p => $"{p.X:F3},{p.Y:F3},{p.Z:F3}").Order());
-        var expected = oldFaces.Where(t => t.A != corner && t.B != corner && t.C != corner).Select(t => Key([oldPts[t.A], oldPts[t.B], oldPts[t.C]])).Order().ToList();
-        var got = Terrains.FacesOf(after).Select(t => Key([newPts[t.A], newPts[t.B], newPts[t.C]])).ToList();
-        Assert.Equal(6, expected.Count);
-        Assert.All(expected, k => Assert.Contains(k, got));
-        // The ground of the triangles that went and the job's patch are covered again (the footprint grew by them), so the
-        // surface holds the new points: a height at the patch's middle and near its corner, none outside it.
-        var surface = Terrains.Of(after);
-        Assert.NotNull(surface.ElevationAt(5.0 / 3, 5.0 / 3));
-        Assert.NotNull(surface.ElevationAt(-4, -4));
-        Assert.NotNull(surface.ElevationAt(10, 10));
-        Assert.Null(surface.ElevationAt(-4, 30));
-        // And the job alone, with no system, says so even on a small local grid.
-        var g = F();
-        Assert.True((bool)((JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = job })!)["unknownSystem"]!);
+        var before = f.Model.Get(id)!.Attrs.ToJsonString();
+        static string Square(double x0, double y0, double x1, double y1) => FormattableString.Invariant(
+            $"JB,NMpatch\nMO,AD0,UN1\nGS,PN1,N {y0},E {x0},EL50,--GR\nGS,PN2,N {y0},E {x1},EL50,--GR\nGS,PN3,N {y1},E {x1},EL50,--GR\nGS,PN4,N {y1},E {x0},EL50,--GR");
+        Assert.Throws<CommandException>(() => f.Run("civil.importRw5", new JsonObject { ["text"] = Square(-5, -5, 5, 5), ["terrainId"] = id, ["replaceInside"] = true }));
+        Assert.Equal(before, f.Model.Get(id)!.Attrs.ToJsonString());
+        // A terrain of points alone: the old points on every corner of the patch go too, one point a place, with the new height.
+        var made = (string)f.Run("civil.importRw5", new JsonObject { ["text"] = Square(0, 0, 10, 10) })!["id"]!;
+        f.Run("civil.importRw5", new JsonObject { ["text"] = Square(0, 0, 10, 10).Replace("EL50", "EL60"), ["terrainId"] = made, ["replaceInside"] = true });
+        var now = Terrains.Points(f.Model.Get(made)!);
+        Assert.Equal(4, now.Count);
+        Assert.All(now, p => Assert.Equal(60, p.Z));
     }
 
     [Fact]
