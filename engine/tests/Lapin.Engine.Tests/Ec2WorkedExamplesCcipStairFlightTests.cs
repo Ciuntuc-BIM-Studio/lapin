@@ -114,5 +114,9 @@ public class Ec2WorkedExamplesCcipStairFlightTests
         Assert.Equal(1.0, V(deflection, "K"), 9);
         Assert.Equal(31.32, V(deflection, "limit"), 2);
         Assert.Equal(0.8538, deflection.Utilisation, 4);
+        // The book closes §3.5.3 and §3.5.4 with "OK": the bars fit under As,max and the deflection check passes. Its §3.5 has
+        // no shear check, so none is asserted here.
+        Assert.True(bending.Utilisation < 1);
+        Assert.True(deflection.Utilisation <= 1);
     }
 }
