@@ -77,8 +77,20 @@ public static class SolidFromMesh
     /// False: the vertices kept as indexed, corners at one place not welded into one (a manifold result, closed by its indices,
     /// where bodies touch along an edge: welded, the edge would be shared by four faces).
     /// </param>
+    /// <param name="split">
+    /// True (the default): where the body read back has an edge shared by more than two faces (shells that only touch along an
+    /// edge or at a corner, welded together), it is read again with the shells kept apart there (<see cref="Apart"/>), kept when
+    /// that is closed (decision 4294). A body with no such edge is read as before, by the same steps.
+    /// </param>
     public static Solid? Build(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles, string? tag = null,
-        double angleTol = 1e-6, double distTol = 1e-7, bool weld = true)
+        double angleTol = 1e-6, double distTol = 1e-7, bool weld = true, bool split = true)
+    {
+        var s = AsIs(vertices, triangles, tag, angleTol, distTol, weld);
+        if (!split || s == null || !SharedEdges(s) || Apart(vertices, triangles) is not { } apart) return s;
+        return AsIs(apart.V, apart.T, tag, angleTol, distTol, weld: false) is { } kept && Measure.OpenEdges(kept) == 0 ? kept : s;
+    }
+
+    static Solid? AsIs(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles, string? tag, double angleTol, double distTol, bool weld)
     {
         // Plain loops and edges packed in a long, not LINQ and tuple keys: the browser's AOT build interprets those.
         if (triangles.Count < 4) return null;
@@ -180,6 +192,113 @@ public static class SolidFromMesh
         // a long braid crossing, decision 4295), is under Tolerance.Area, and dropped it left its three edges open. A face with no
         // plane (a needle) is taken out above; what is left has an area, so its plane.
         return SolidBuilder.Make(vertices, faces, tag, 1e-9, weld, minArea: SpeckArea);
+    }
+
+    /// <summary>
+    /// Whether a solid read back has an edge shared by more than two faces: a directed edge two faces run along the same way, where
+    /// bodies only touch along it (or welding made them so).
+    /// </summary>
+    static bool SharedEdges(Solid s)
+    {
+        var seen = new HashSet<long>(EdgeKeys.Comparer);
+        foreach (var f in s.Faces)
+        {
+            if (Twice(f.Outer)) return true;
+            foreach (var h in f.Holes) if (Twice(h)) return true;
+        }
+        return false;
+        bool Twice(int[] loop)
+        {
+            for (int i = 0; i < loop.Length; i++)
+                if (!seen.Add(Pack(loop[i], loop[(i + 1) % loop.Length]))) return true;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The mesh welded by position with its shells kept apart where they only touch (decision 4294): around an edge shared by
+    /// more than two triangles, each triangle is paired with the one next to it on its inside (sorted by their angle round the
+    /// edge), and each corner of a vertex goes with those its paired edges reach, so a vertex where two fans only meet is two.
+    /// Null when that cannot be done cleanly (an edge with an odd count or two triangles on one half-plane, faces lying on faces)
+    /// or nothing is kept apart.
+    /// </summary>
+    static (List<Vec3> V, List<(int A, int B, int C)> T)? Apart(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles)
+    {
+        var (pool, remap) = SolidBuilder.Weld(vertices, 1e-9);
+        var tris = new List<(int A, int B, int C)>(triangles.Count);
+        foreach (var t in triangles)
+        {
+            int a = remap[t.A], b = remap[t.B], c = remap[t.C];
+            if (a != b && b != c && c != a) tris.Add((a, b, c));
+        }
+        // Each triangle's edge e (corner e to corner e + 1), as 3 · triangle + e, by the undirected edge.
+        var byEdge = new Dictionary<long, List<int>>(tris.Count * 2, EdgeKeys.Comparer);
+        for (int i = 0; i < tris.Count; i++)
+            for (int e = 0; e < 3; e++)
+            {
+                var k = Undirected(Edge(tris[i], e));
+                if (!byEdge.TryGetValue(k, out var l)) byEdge[k] = l = new List<int>(2);
+                l.Add(3 * i + e);
+            }
+        var root = new int[3 * tris.Count];
+        for (int i = 0; i < root.Length; i++) root[i] = i;
+        int Find(int x) { while (root[x] != x) x = root[x] = root[root[x]]; return x; }
+        void Union(int x, int y) { x = Find(x); y = Find(y); if (x != y) root[x] = y; }
+        int Corner(int te, int k) => te - te % 3 + (te % 3 + k) % 3;
+        int At(int c) { var t = tris[c / 3]; return (c % 3) switch { 0 => t.A, 1 => t.B, _ => t.C }; }
+        // A triangle's edge from lo to hi paired with one from hi to lo: their lo corners go together, and their hi corners.
+        void Pair(int fwd, int back) { Union(Corner(fwd, 0), Corner(back, 1)); Union(Corner(fwd, 1), Corner(back, 0)); }
+        var round = new List<(double Angle, int Te, bool Fwd)>();
+        foreach (var (key, list) in byEdge)
+        {
+            int lo = From(key), hi = To(key);
+            if (list.Count % 2 != 0) return null;
+            if (list.Count == 2)
+            {
+                bool f0 = At(list[0]) == lo, f1 = At(list[1]) == lo;
+                if (f0 == f1) return null;
+                if (f0) Pair(list[0], list[1]); else Pair(list[1], list[0]);
+                continue;
+            }
+            // Round the edge (lo → hi, u × v along it): a triangle running lo → hi faces toward a greater angle, its inside on the
+            // smaller side, so it pairs with the triangle just before it, which must run hi → lo.
+            var d = pool[hi] - pool[lo];
+            if (d.Length < 1e-12) return null;
+            var (u, v) = VecMath.PlaneBasis(d);
+            round.Clear();
+            foreach (var te in list)
+            {
+                var w = pool[At(Corner(te, 2))] - pool[lo];
+                round.Add((Math.Atan2(Vec3.Dot(w, v), Vec3.Dot(w, u)), te, At(te) == lo));
+            }
+            round.Sort((x, y) => x.Angle.CompareTo(y.Angle));
+            for (int j = 0; j < round.Count; j++)
+            {
+                var gap = j == 0 ? round[0].Angle + 2 * Math.PI - round[^1].Angle : round[j].Angle - round[j - 1].Angle;
+                if (gap < 1e-9) return null;
+            }
+            for (int j = 0; j < round.Count; j++)
+            {
+                if (!round[j].Fwd) continue;
+                var p = round[j == 0 ? round.Count - 1 : j - 1];
+                if (p.Fwd) return null;
+                Pair(round[j].Te, p.Te);
+            }
+        }
+        // A vertex for each group of corners: as many as the pool's when nothing was kept apart.
+        var id = new Dictionary<int, int>();
+        var outV = new List<Vec3>();
+        var outT = new List<(int A, int B, int C)>(tris.Count);
+        int Of(int c)
+        {
+            var r = Find(c);
+            if (!id.TryGetValue(r, out var n)) { id[r] = n = outV.Count; outV.Add(pool[At(c)]); }
+            return n;
+        }
+        for (int i = 0; i < tris.Count; i++) outT.Add((Of(3 * i), Of(3 * i + 1), Of(3 * i + 2)));
+        var used = new HashSet<int>();
+        foreach (var t in tris) { used.Add(t.A); used.Add(t.B); used.Add(t.C); }
+        return outV.Count > used.Count ? (outV, outT) : null;
     }
 
     /// <summary>

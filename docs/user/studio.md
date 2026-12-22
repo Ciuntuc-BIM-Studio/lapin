@@ -257,7 +257,7 @@ In IFC a dome is an IfcElementAssembly of its members (IfcMember), panels (IfcPl
 
 ## Meshes from other programs
 
-**File → Import → Import mesh (OBJ, STL, glTF, PLY, DAE)…** brings in a mesh as references you can see and snap to. An OBJ, STL or PLY file does not say its unit or which way is up, so Lapin asks. A reference moves, turns, mirrors and is copied as it is, like any element. To change its shape, select it and click **Make Studio solid**. It then takes push/pull, fillets, booleans and the other steps. The same tool works on walls, slabs, roofs and elements from IFC files. An element made of pieces that touch (a roof's slopes along its ridges and hips, its covering on its rafters, a wall's layers) becomes one closed solid, of the same volume, so a cutter cuts it.
+**File → Import → Import mesh (OBJ, STL, glTF, PLY, DAE)…** brings in a mesh as references you can see and snap to. An OBJ, STL or PLY file does not say its unit or which way is up, so Lapin asks. A reference moves, turns, mirrors and is copied as it is, like any element. To change its shape, select it and click **Make Studio solid**. It then takes push/pull, fillets, booleans and the other steps. The same tool works on walls, slabs, roofs and elements from IFC files. An element made of pieces that touch (a roof's slopes along its ridges and hips, its covering on its rafters, a wall's layers) becomes one closed solid, of the same volume, so a cutter cuts it. So does a mesh whose bodies meet only along an edge or at a corner: each stays closed there.
 
 ## From 3D to BIM
 
