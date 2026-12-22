@@ -1579,7 +1579,7 @@ for n, parts in bodies_of(names).items():
             opens.append((n, p_.get("name"), bad))
 # Known engine limits, written in FINDINGS.md with their repros: reported here, not failed on (a failing check cell would undo
 # the whole Run all). Anything else not closed fails.
-KNOWN_OPEN = {"Median belt (twisted rope)": "a braid's strand tubes come out with a few open edges along a long path (FINDINGS.md)"}
+KNOWN_OPEN: dict[str, str] = {}
 known = [o for o in opens if o[0] in KNOWN_OPEN]
 opens = [o for o in opens if o[0] not in KNOWN_OPEN]
 need(not opens, f"watertight: {checked - len(opens) - len(known)} of {checked} solids closed, {len(known)} known open (engine limits)")

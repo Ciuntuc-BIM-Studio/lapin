@@ -68,13 +68,13 @@ Release engine (`dotnet build -c Release`), M1 Max, a new project, the notebook 
 7. **A cutter's vertex lying exactly on a target's face leaves it open**: the pronaos windows' pointed apex at 9.70 m, on
    a register's top face, left 8 open edges. Workaround: the windows' sill 6.85 m (apex 9.65 m). Same family as decision
    4182 (near-needles).
-8. **A braid along a long path is not quite closed.** The 79.6 m three-strand rope comes out with 32 open edges (and with
-   `mergeStrands: false`, two of its three strands open: 13 and 4 edges), at a few places along its straight runs, with a
-   closed path or an open one overlapping its start. Kept, reported by the check as a known engine limit. A braid also
-   has no option for its tube's sides (they come from the one rule for curves): 480,000 triangles, 9.7 s on
-   Release; a `rect` profile is 46,000 triangles and 1.9 s, but square. Repro: `studio.createPart` with one body
-   `{op: "braid", points3d: <the perimeter, corners rounded 0.35 m, 0.2 m steps>, closedPath: true, pattern: "rope",
-   strands: 3, pitch: 0.3, amplitude: 0.033, profile: "circle", profileWidth: 0.055}`, placed.
+8. **A braid along a long path was not closed (fixed on main).** The 79.6 m three-strand rope came out with 32 open edges
+   (and with `mergeStrands: false`, two of its three strands open), and a braid had no option for its tube's sides
+   (480,000 triangles, 9.7 s on Release). Fixed on main by 16591ba83 + ed819185e; the notebook uses `"sides": 8`: the belt is
+   one closed body of about 312,000 triangles and the watertight check finds all 162 solids closed (the known-open
+   mechanism stays, empty). Original repro: `studio.createPart` with one body `{op: "braid", points3d: <the perimeter,
+   corners rounded 0.35 m, 0.2 m steps>, closedPath: true, pattern: "rope", strands: 3, pitch: 0.3, amplitude: 0.033,
+   profile: "circle", profileWidth: 0.055}`, placed.
 9. **A part body's hole may touch its outline**, and is not refused: the body is made, then any boolean on it fails with
    "Internal engine error: manifold: error 2 (the solid is not closed and orientable)". Repro: a `plane: "xz"` body
    `points: [[-1.5,0],[1.5,0],[1.5,4],[-1.5,4]], holes: [[[-1.3,0],[1.3,0],[1.3,3.8],[-1.3,3.8]]]` and any second body
