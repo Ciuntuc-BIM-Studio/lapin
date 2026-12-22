@@ -66,7 +66,8 @@ public class Ec2WorkedExamplesCcipColumnsATests
     }
 
     static ForceSet LoadCase1() => Set(3.325, 1129.6, x => 89.6 * (1 - x / 3.325));
-    static ForceSet LoadCase2() => Set(3.325, 1072.1, x => 68.7 * (1 - x / 3.325), x => 6.0 * (1 - x / 3.325));
+    static ForceSet LoadCase2(double strongMoment = 68.7) =>
+        Set(3.325, 1072.1, x => strongMoment * (1 - x / 3.325), x => 6.0 * (1 - x / 3.325));
 
     [Fact]
     public void Clause_5_8_3_1_the_CCIP_edge_column_is_not_slender_to_the_book_and_slender_to_Lapin()
@@ -263,6 +264,14 @@ public class Ec2WorkedExamplesCcipColumnsATests
         Assert.Equal(1890.0, second.Total * 1e6, 1);
         Assert.Equal(first.Total, both.Total, 9);
         Assert.Equal(1.329, first.Total / FourH25, 3);
+
+        // Not the book's: load case 2 with 100 kN·m in place of its 68.7 asks 2880 mm², more than load case 1, so a combination that
+        // dropped the second case would give 2610 and fail here, where the book's own two cases cannot tell.
+        var (_, heavierSecond) = PerimeterColumn(LoadCase2(strongMoment: 100));
+        var (_, bothHeavier) = PerimeterColumn(LoadCase1(), LoadCase2(strongMoment: 100));
+        Assert.Equal(2880.0, heavierSecond.Total * 1e6, 1);
+        Assert.Equal(heavierSecond.Total, bothHeavier.Total, 9);
+        Assert.True(bothHeavier.Total > first.Total);
     }
 
     const string GapCover = "Gap: Lapin has no cover design. The book (5.2.1, p. 139) works cnom = cmin + Δcdev (4.4.1.2) with cmin = max(cmin,b; cmin,dur), "
