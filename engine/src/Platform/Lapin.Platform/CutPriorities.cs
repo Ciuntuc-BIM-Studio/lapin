@@ -35,7 +35,7 @@ public static class CutPriorities
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            var mine = by.Where((_, k) => boxes[k] is { } b && Meets(b, bounds[i])).ToList();
+            var mine = Touching(by.Where((_, k) => boxes[k] is { } b && Meets(b, bounds[i])).ToList());
             if (mine.Count == 0) { o.Add(part); continue; }
             // A cutter's faces lying on the part's (a column flush with a wall's face, both turned) moved out a hair, so no sliver is left (decision 519).
             try
@@ -102,7 +102,7 @@ public static class CutPriorities
         {
             var part = parts[i];
             var rank = (part.Material != null && Json.Number(table?[part.Material]) is { } p ? p : own) + tie;
-            var mine = layers.Where((l, k) => l.Priority > rank && boxes[k] is { } b && Meets(b, bounds[i])).Select(l => l.Solid).ToList();
+            var mine = Touching(layers.Where((l, k) => l.Priority > rank && boxes[k] is { } b && Meets(b, bounds[i])).Select(l => l.Solid).ToList());
             if (mine.Count == 0) { o.Add(part); continue; }
             try
             {
@@ -112,6 +112,35 @@ public static class CutPriorities
             catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
         }
         return o;
+    }
+
+    /// <summary>
+    /// The cutters of a part with those that touch each other face to face sunk a hair into each other (<see cref="Flush.Sunk"/>,
+    /// 0.1 mm), the smaller face into the larger: two walls end to end (an apse's against the body's) only kiss in manifold, so
+    /// what they cut out of a part that runs into both (a band 1 cm behind their faces) kept a fin of no thickness between them,
+    /// welded back into edges shared by four faces (the Trei Ierarhi example's finding 5, decision 4216). Sunk, they share volume
+    /// and the cut leaves none. What they take is the same: each grows only inside the other.
+    /// </summary>
+    internal static List<Solid> Touching(List<Solid> tools)
+    {
+        if (tools.Count < 2) return tools;
+        var boxes = tools.Select(Measure.Bounds).ToList();
+        static bool Touch((Vec3 Min, Vec3 Max)? a, (Vec3 Min, Vec3 Max)? b)
+        {
+            const double eps = 1e-6;
+            return a is { } p && b is { } q && p.Min.X <= q.Max.X + eps && p.Max.X >= q.Min.X - eps && p.Min.Y <= q.Max.Y + eps && p.Max.Y >= q.Min.Y - eps
+                && p.Min.Z <= q.Max.Z + eps && p.Max.Z >= q.Min.Z - eps;
+        }
+        var sunk = new List<Solid>(tools);
+        for (var i = 1; i < tools.Count; i++)
+            for (var j = 0; j < i; j++)
+            {
+                if (!Touch(boxes[i], boxes[j])) continue;
+                var into = Flush.Sunk(sunk[i], tools[j]);
+                if (!ReferenceEquals(into, sunk[i])) sunk[i] = into;
+                else sunk[j] = Flush.Sunk(sunk[j], tools[i]);
+            }
+        return sunk;
     }
 
     /// <summary>A cutter made proud of a part's faces it lies on: a reference's body within its looser reach (decision 1008), any other to a micrometre.</summary>

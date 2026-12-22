@@ -209,8 +209,39 @@ public static class Solids
             stations.Add(cur.Select(r => (IReadOnlyList<Vec3>)Carry(Changed(r), d, at, Mitre(k))).ToList());
             cur = cur.Select(r => Carry(r, d, at, Mitre(k))).ToList();
         }
+        if (Folds(stations, dirs, pts, closed) is { } fold) return new(null, fold);
         var solid = Loft(stations, closed, dirs[0], dirs[^1]);
         return new(solid, solid == null ? "The solid could not be built along the path." : null);
+    }
+
+    /// <summary>
+    /// Why a Follow Me's stations fold, or null (the Trei Ierarhi example's finding 5, decision 4215): each side of the path carries
+    /// every point of the section forward from the mitre at its start to the mitre at its end. A point on the inside of the bends
+    /// at both ends of a side is carried less than the side is long, by its reach into each bend times the tangent of half the
+    /// turn; once that is the side's whole length or more it would go backwards, and the body would turn inside out over itself
+    /// there. Refused, naming the side and by how much it is short, instead of a folded body.
+    /// </summary>
+    /// <summary>How a fold's diagnostic starts, so the command that made the solid can tell it from other problems.</summary>
+    public const string FoldPrefix = "The section folds on the side of the path";
+
+    static string? Folds(List<List<IReadOnlyList<Vec3>>> stations, List<Vec3> dirs, List<Vec3> pts, bool closed)
+    {
+        const double Least = 1e-6;
+        var sides = closed ? stations.Count : stations.Count - 1;
+        for (var i = 0; i < sides; i++)
+        {
+            var (a, b, d) = (stations[i], stations[(i + 1) % stations.Count], dirs[i]);
+            var worst = double.PositiveInfinity;
+            for (var r = 0; r < a.Count; r++)
+                for (var k = 0; k < a[r].Count; k++)
+                    worst = Math.Min(worst, Vec3.Dot(b[r][k] - a[r][k], d));
+            if (worst >= Least) continue;
+            var (p, q) = (pts[i], pts[(i + 1) % pts.Count]);
+            static string P(Vec3 v) => FormattableString.Invariant($"({v.X:0.###}, {v.Y:0.###}, {v.Z:0.###})");
+            return FormattableString.Invariant(
+                $"{FoldPrefix} from {P(p)} to {P(q)} ({(q - p).Length:0.###} m): it reaches farther into the bends at its ends than the side is long, by {Math.Max(0, -worst):0.###} m. Move the profile out of the bend, make it narrower, or lengthen that side.");
+        }
+        return null;
     }
 
     /// <summary>Where a sweep's profile sits on its path, looking along the path.</summary>

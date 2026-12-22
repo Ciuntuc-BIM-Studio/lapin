@@ -106,6 +106,9 @@ public sealed partial class StudioModule
         if (Flag(a["upright"])) attrs["upright"] = true;
         ctx.Replace(made2.With(attrs: attrs));
         if (Flag(a["hidePath"])) HidePath(ctx, made2.Id, true);
+        // A section that cannot turn a corner of the path (decision 4215): the command refused, saying where, not a folded body.
+        if (ctx.Query.Geometry(made2.Id) is { Parts.Count: 0, Diagnostics: { } why } && why.FirstOrDefault(x => x.StartsWith(Solids.FoldPrefix, StringComparison.Ordinal)) is { } fold)
+            throw new CommandException(fold);
         return r;
     }
 
