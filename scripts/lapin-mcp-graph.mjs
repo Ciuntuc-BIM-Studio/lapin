@@ -98,16 +98,17 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
     }
     if (n.noun && nouns.has(n.noun)) s *= 1.8; // the thing asked for is exactly what it makes or reads (addWall, not addWallSweep)
     if (n.kind === 'command' && VERBS.has(n.verb)) s *= 1.05; // a request is more often to make than to restyle
-    scored.push([s, n]);
+    scored.push([s, n, hit]);
   }
   scored.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length || (a[1].name < b[1].name ? -1 : 1));
   const out = scored.slice(0, Math.min(Math.max(limit, 1), 20)).map(([, n]) => n);
   // "delete a door" is element.delete, which names no door: the element's own edit that does what the verb says is kept near the top.
   if (!kind || kind === 'command') {
-    // The element's own edit is the bare verb (element.rename); a verb on a part of it (element.renamePset, whose label's "set" also
-    // matches rename's synonym and so scores higher) is the fallback only, or "rename a wall" would crowd element.rename out.
-    const ofElement = scored.map(([, n]) => n).filter((n) => n.prefix === 'element' && n.kind === 'command' && verbs.has(n.verb));
-    const generic = ofElement.find((n) => n.noun === 'element') ?? ofElement[0];
+    // The element's own edit is the bare verb (element.rename), or a verb on the part the agent named (element.renameParam for "rename a
+    // parameter", whose hit says a word it used is there). A verb on a part it did not name (element.renamePset, whose label's "set" matches
+    // rename's synonym and so scores higher) is the fallback only, or "rename a wall" would crowd element.rename out.
+    const ofElement = scored.filter(([, n]) => n.prefix === 'element' && n.kind === 'command' && verbs.has(n.verb));
+    const generic = (ofElement.find(([, n, hit]) => n.noun === 'element' || hit) ?? ofElement[0])?.[1];
     if (generic && !out.slice(0, 3).includes(generic)) { const at = out.indexOf(generic); if (at >= 0) out.splice(at, 1); else out.pop(); out.splice(Math.min(1, out.length), 0, generic); }
   }
   return out;
