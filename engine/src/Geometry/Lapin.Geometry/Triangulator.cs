@@ -376,6 +376,15 @@ public static class Triangulator
             var merged = BridgeHole(ring, queue[k], queue.GetRange(k + 1, queue.Count - k - 1));
             if (merged != null) ring = merged;
         }
-        return EarClip(ring, tol);
+        var tris = EarClip(ring, tol);
+        // A triangle too small for the ears' test (a speck a hundred nanometres across, metres from the origin, decision 4297)
+        // is itself, wound round the normal by its own corners: left out, the closed body it belongs to had a hole.
+        if (tris.Count == 0 && outer.Length == 3 && (holes == null || holes.Length == 0) && outer[0] != outer[1] && outer[1] != outer[2] && outer[2] != outer[0])
+        {
+            var (a, b, c) = (outer[0], outer[1], outer[2]);
+            var n = Vec3.Cross(points[b] - points[a], points[c] - points[a]);
+            if (n.Length > 0) tris.Add(Vec3.Dot(n, normal) >= 0 ? (a, b, c) : (a, c, b));
+        }
+        return tris;
     }
 }

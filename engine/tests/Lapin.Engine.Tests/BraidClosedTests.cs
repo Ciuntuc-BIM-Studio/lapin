@@ -79,17 +79,18 @@ public class BraidClosedTests
     [Fact]
     public void A_braids_tube_takes_the_sides_it_is_given_and_the_chord_rule_when_none()
     {
-        // The one rule's count (base commit c89fd2e55): 24 sides for the belt's 27.5 mm tube, 2001 rings round the path.
+        // The one rule's count (base commit c89fd2e55): 24 sides for the belt's 27.5 mm tube, 4,235 rings round the path (16 a
+        // pitch since decision 4297; 2,001 before).
         Assert.Equal(Chords.Circle(0.0275), Braids.ProfileRing(Belt()).Count);
         Assert.Equal(24, Braids.ProfileRing(Belt()).Count);
         var path = BeltPath();
         var plain = Braids.Build(path, Belt());
-        Assert.All(plain, s => Assert.Equal(48024, s.Vertices.Length));
-        Assert.All(plain, s => Assert.Equal(96048, s.Faces.Length));
+        Assert.All(plain, s => Assert.Equal(24 * 4235, s.Vertices.Length));
+        Assert.All(plain, s => Assert.Equal(48 * 4235, s.Faces.Length));
         // Eight sides: a third of the rings' corners, a third of the triangles; still closed.
         var light = Braids.Build(path, Belt(sides: 8));
-        Assert.All(light, s => Assert.Equal(8 * 2001, s.Vertices.Length));
-        Assert.All(light, s => Assert.Equal(96048 / 3, Triangles(s)));
+        Assert.All(light, s => Assert.Equal(8 * 4235, s.Vertices.Length));
+        Assert.All(light, s => Assert.Equal(16 * 4235, Triangles(s)));
         Assert.All(light, s => Assert.Equal(0, Measure.OpenEdges(s)));
         // Kept in range; an ellipse takes them too, a rectangle stays four.
         Assert.Equal(Braids.MaxSides, Braids.ProfileRing(Belt(sides: 500)).Count);

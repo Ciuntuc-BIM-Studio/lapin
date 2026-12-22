@@ -85,8 +85,10 @@ public static class Braids
         return frames;
     }
 
-    /// <summary>Resample a 3D polyline uniformly by arc length so helical/braid waves are smooth.</summary>
-    public static List<Vec3> Resample(IReadOnlyList<Vec3> path, double stepLength, bool closed = false)
+    /// <summary>Resample a 3D polyline uniformly by arc length so helical/braid waves are smooth: <paramref name="stepLength"/>
+    /// apart, in 8 to <paramref name="maxCount"/> steps (a flow's and a carve's keep 2,000; a braid's grows with its path,
+    /// <see cref="RingCap"/>).</summary>
+    public static List<Vec3> Resample(IReadOnlyList<Vec3> path, double stepLength, bool closed = false, int maxCount = BaseRings)
     {
         var pts = new List<Vec3>(path.Count + (closed ? 1 : 0));
         foreach (var p in path)
@@ -99,7 +101,7 @@ public static class Braids
         var total = cum[^1];
         if (total < 1e-9) return pts;
 
-        var count = Math.Clamp((int)Math.Ceiling(total / Math.Max(1e-4, stepLength)), 8, 2000);
+        var count = Math.Clamp((int)Math.Ceiling(total / Math.Max(1e-4, stepLength)), 8, Math.Max(8, maxCount));
         var res = new List<Vec3>(count + 1);
         var seg = 0;
         for (var i = 0; i <= count; i++)
@@ -115,6 +117,51 @@ public static class Braids
 
     /// <summary>The most sides a braid's round tube may be given (<see cref="BraidOptions.Sides"/>).</summary>
     public const int MaxSides = 96;
+
+    /// <summary>The rings a braid aims for along each pitch, so its waves are smooth.</summary>
+    public const int RingsPerPitch = 16;
+
+    /// <summary>The rings a strand may always have, however many strands and sides: the cap every path had before decision 4297,
+    /// so a braid that needed no more builds the same body, vertex for vertex.</summary>
+    public const int BaseRings = 2000;
+
+    /// <summary>The most rings one strand may have: 1,250 pitches at 16 a pitch (375 m of the church belt's 0.3 m pitch).</summary>
+    public const int MaxRings = 20_000;
+
+    /// <summary>The most ring corners a braid may have, all its strands together (rings × sides × strands): about 1.2 million
+    /// triangles before the strands' union, four times the church belt at 2,000 rings and twice it at 16 a pitch. Fewer sides
+    /// (<see cref="BraidOptions.Sides"/>) give a longer braid its full rings.</summary>
+    public const int MaxCorners = 600_000;
+
+    /// <summary>The most rings a strand of <paramref name="strands"/> tubes of <paramref name="sides"/> sides may have
+    /// (decision 4297): the path's 16 a pitch while the corners stay under <see cref="MaxCorners"/>, never fewer than
+    /// <see cref="BaseRings"/> nor more than <see cref="MaxRings"/>.</summary>
+    public static int RingCap(int strands, int sides) =>
+        Math.Clamp(MaxCorners / Math.Max(1, strands * Math.Max(1, sides)), BaseRings, MaxRings);
+
+    /// <summary>A braid's rings along <paramref name="guidePath"/>: those it needs for 16 a pitch, those it gets, and its cap
+    /// (<see cref="RingCap"/>); <c>Capped</c> when the path is longer than the cap allows.</summary>
+    public static (int Needed, int Used, int Cap, bool Capped) Rings(IReadOnlyList<Vec3> guidePath, BraidOptions? options = null)
+    {
+        var opts = options ?? new BraidOptions();
+        var (n, pitch) = (StrandCount(opts), Math.Max(0.005, opts.Pitch));
+        var cap = RingCap(n, ProfileRing(opts).Count);
+        var pts = new List<Vec3>(guidePath.Count + 1);
+        foreach (var p in guidePath) if (pts.Count == 0 || (p - pts[^1]).Length > 1e-9) pts.Add(p);
+        if (opts.ClosedPath && pts.Count > 2 && (pts[0] - pts[^1]).Length > 1e-9) pts.Add(pts[0]);
+        double total = 0;
+        for (var i = 1; i < pts.Count; i++) total += (pts[i] - pts[i - 1]).Length;
+        var needed = Math.Max(8, (int)Math.Ceiling(total / Math.Max(1e-4, pitch / RingsPerPitch)));
+        return (needed, Math.Min(needed, cap), cap, needed > cap);
+    }
+
+    static int StrandCount(BraidOptions opts)
+    {
+        var n = Math.Clamp(opts.Strands, 2, 12);
+        // A weave pairs S and Z strands, so it needs an even count: an odd one would leave crossings without an over/under.
+        if (opts.Pattern.Trim().Equals("weave", StringComparison.OrdinalIgnoreCase) && n % 2 == 1) n++;
+        return n;
+    }
 
     /// <summary>Build a 2D section ring for a strand.</summary>
     public static List<Vec2> ProfileRing(BraidOptions opts)
@@ -192,20 +239,19 @@ public static class Braids
     public static List<Solid> Build(IReadOnlyList<Vec3> guidePath, BraidOptions? options = null)
     {
         var opts = options ?? new BraidOptions();
-        var n = Math.Clamp(opts.Strands, 2, 12);
+        var n = StrandCount(opts);
         var pattern = opts.Pattern.Trim().ToLowerInvariant();
-        // A weave pairs S and Z strands, so it needs an even count: an odd one would leave crossings without an over/under.
-        if (pattern == "weave" && n % 2 == 1) n++;
         var pitch = Math.Max(0.005, opts.Pitch);
         var amp = Math.Max(0.001, opts.Amplitude);
         var hand = opts.Hand.Equals("S", StringComparison.OrdinalIgnoreCase) ? -1.0 : 1.0;
 
-        // Sample guide path finely enough for smooth waves (~16 samples per pitch)
-        var resampled = Resample(guidePath, pitch / 16.0, opts.ClosedPath);
+        // Sample guide path finely enough for smooth waves (16 rings a pitch), up to a cap that grows with the path while the
+        // braid's corners stay bounded (decision 4297).
+        var profile = ProfileRing(opts);
+        var resampled = Resample(guidePath, pitch / RingsPerPitch, opts.ClosedPath, RingCap(n, profile.Count));
         var frames = BishopFrames(resampled, opts.ClosedPath);
         if (frames.Count < 2) return [];
 
-        var profile = ProfileRing(opts);
         var result = new List<Solid>(n);
         // Weave: the S and Z families get opposite radial waves, half a profile apart and more, so at every crossing one
         // strand passes over the other (alternating along each strand) instead of the two tubes running into each other.

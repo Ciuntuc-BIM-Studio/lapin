@@ -85,6 +85,18 @@ public static class SolidFromMesh
     public static Solid? Build(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles, string? tag = null,
         double angleTol = 1e-6, double distTol = 1e-7, bool weld = true, bool split = true)
     {
+        // A boolean may give two corners at one place as two vertices joined by an edge of no length, its two triangles with no
+        // area (a long braid's strands crossing, 16 rings a pitch, decision 4297): those triangles join no face, and the edges
+        // round them were left open. The edge is collapsed and its two triangles dropped, the surface the same and closed; kept
+        // when that reads back closed, welded or else with its corners as indexed (welding may join other corners a boolean keeps
+        // apart, as ManifoldBooleans would try next: tried here, the long mesh is read twice, not three times). A mesh with no
+        // such edge (the usual case) is read as before, by the same steps.
+        if (CollapseZeroEdges(vertices, triangles) is { } collapsed)
+        {
+            var c = Build(vertices, collapsed, tag, angleTol, distTol, weld, split);
+            if (c != null && Measure.OpenEdges(c) == 0) return c;
+            if (weld && Build(vertices, collapsed, tag, angleTol, distTol, weld: false, split) is { } unwelded && Measure.OpenEdges(unwelded) == 0) return unwelded;
+        }
         var s = AsIs(vertices, triangles, tag, angleTol, distTol, weld);
         if (!split || s == null || !SharedEdges(s) || Apart(vertices, triangles) is not { } apart) return s;
         return AsIs(apart.V, apart.T, tag, angleTol, distTol, weld: false) is { } kept && Measure.OpenEdges(kept) == 0 ? kept : s;
@@ -164,7 +176,10 @@ public static class SolidFromMesh
             var outers = new List<int>();
             var holes = new List<int>();
             var area = new double[loops.Count];
-            for (int i = 0; i < loops.Count; i++) { area[i] = Polygon2.SignedArea(flat[i]); (area[i] > 0 ? outers : holes).Add(i); }
+            // Each loop's area taken from its own first corner: on the plan's own coordinates (metres from the origin) the sum's
+            // rounding was larger than a speck's area, a triangle a hundred nanometres across where two strands of a long braid
+            // meet (decision 4297), and the speck, read as a hole of no outer, was dropped with its three edges left open.
+            for (int i = 0; i < loops.Count; i++) { area[i] = LocalArea(flat[i]); (area[i] > 0 ? outers : holes).Add(i); }
             // Each hole belongs to the innermost outer round it: the smallest that holds a point just inside it.
             // Smallest first, each outer's box tried before its polygon: a face of thousands of holes (a grating,
             // a mesh exported whole) was every outer against every hole against every outer again.
@@ -302,6 +317,37 @@ public static class SolidFromMesh
     }
 
     /// <summary>
+    /// The triangles with every edge of no length collapsed (its two corners one vertex, the lower index) and the triangles left
+    /// with two corners alike dropped; null when there is no such edge.
+    /// </summary>
+    static (int A, int B, int C)[]? CollapseZeroEdges(IReadOnlyList<Vec3> v, IReadOnlyList<(int A, int B, int C)> triangles)
+    {
+        int[]? root = null;
+        int Find(int i) { while (root![i] != i) i = root[i] = root[root[i]]; return i; }
+        void Join(int a, int b)
+        {
+            if (a == b || v[a] != v[b]) return;
+            if (root == null) { root = new int[v.Count]; for (int i = 0; i < root.Length; i++) root[i] = i; }
+            var (ra, rb) = (Find(a), Find(b));
+            if (ra != rb) { if (ra < rb) root[rb] = ra; else root[ra] = rb; }
+        }
+        for (int i = 0; i < triangles.Count; i++)
+        {
+            var t = triangles[i];
+            Join(t.A, t.B); Join(t.B, t.C); Join(t.C, t.A);
+        }
+        if (root == null) return null;
+        var o = new List<(int A, int B, int C)>(triangles.Count);
+        for (int i = 0; i < triangles.Count; i++)
+        {
+            var t = triangles[i];
+            var (a, b, c) = (Find(t.A), Find(t.B), Find(t.C));
+            if (a != b && b != c && c != a) o.Add((a, b, c));
+        }
+        return [.. o];
+    }
+
+    /// <summary>
     /// The mesh with its needles taken out: a triangle whose three corners lie on one line (a boolean leaves one where two
     /// cutters' edges meet on a face, a window's sill and its reveal on a bare wall face) has no plane, so it joined no face
     /// and its three edges were left open. The corner between the other two is put on the long edge's other triangle instead,
@@ -380,6 +426,20 @@ public static class SolidFromMesh
             for (int i = 0; i < o.Length; i++) o[i] = At(ids[i]);
             return o;
         }
+    }
+
+    /// <summary>A loop's signed area, as <see cref="Polygon2.SignedArea(IReadOnlyList{Vec2})"/>'s, each corner taken from the first.</summary>
+    static double LocalArea(Vec2[] loop)
+    {
+        if (loop.Length < 3) return 0;
+        var o = loop[0];
+        double a = 0;
+        for (int i = 1; i < loop.Length - 1; i++)
+        {
+            var (p, q) = (loop[i] - o, loop[i + 1] - o);
+            a += p.X * q.Y - q.X * p.Y;
+        }
+        return a / 2;
     }
 
     static (Vec2 Min, Vec2 Max) BoxOf(Vec2[] loop)
