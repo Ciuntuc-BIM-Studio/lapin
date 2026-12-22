@@ -270,7 +270,7 @@ public sealed class ScriptOutputsTests : IDisposable
     public void A_material_with_an_accent_in_its_name_is_kept_with_the_type_that_names_it()
     {
         // The type's attributes are written to JSON text with é as \u00E9, so a search of that text for Béton finds nothing: the name
-        // is read from the decoded values (a review of the first version of this fix).
+        // is read from the decoded values.
         var f = New();
         var wall = f.Wall(0, 0, 8, 0);
         string type = "";
@@ -287,6 +287,78 @@ public sealed class ScriptOutputsTests : IDisposable
 
         Assert.NotNull(f.Model.Get(handDrawn));
         Assert.Equal(beton, Materials.Find(f.Model, "Béton")?.Id);
+    }
+
+    [Fact]
+    public void A_material_only_a_type_the_run_puts_back_named_goes_with_the_cell()
+    {
+        // The cell gave a window type that was there before it a new frame material. A re-run puts the type back, and then
+        // nothing names that material: counting the type's current value kept it for good.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+        var type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!;
+        var before = type.Attrs.ToJsonString();
+        RunCell(f, Outputs("joinery"), () => f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Temporary frame" }));
+        Assert.NotNull(Materials.Find(f.Model, "Temporary frame"));
+        Assert.NotEqual(before, f.Model.Get(type.Id)!.Attrs.ToJsonString());
+
+        RunCell(f, Outputs("joinery"), () => { });
+
+        Assert.Null(Materials.Find(f.Model, "Temporary frame"));
+        Assert.Equal(before, f.Model.Get(type.Id)!.Attrs.ToJsonString());
+        Assert.NotNull(Materials.Find(f.Model, "Window frame"));
+    }
+
+    [Fact]
+    public void A_cell_making_a_material_again_gets_the_one_a_kept_type_names_by_its_name()
+    {
+        // A cell that makes its material with material.create, a window of its type drawn by hand since: the re-run keeps the type and
+        // its material (a type names it by name), and the cell's call must not be refused as a second material of the name.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "", color = "#aa0000";
+        void Cell() => RunCell(f, Outputs("joinery"), () =>
+        {
+            f.Run("material.create", new JsonObject { ["name"] = "Custom frame", ["color"] = color });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell();
+        var handDrawn = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type })!["id"]!;
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        color = "#00aa00";
+        Cell();
+
+        Assert.NotNull(f.Model.Get(handDrawn));
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
+        Assert.Equal("#00aa00", Materials.ColorOf(f.Model, material), ignoreCase: true);
+    }
+
+    [Fact]
+    public void A_second_material_of_the_name_in_the_same_re_run_is_still_refused()
+    {
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Make() => f.Run("material.create", new JsonObject { ["name"] = "Custom frame" });
+        void Cell(bool again) => RunCell(f, Outputs("joinery"), () =>
+        {
+            Make();
+            if (again) Assert.Contains("already a material", Assert.Throws<CommandException>(Make).Message);
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell(again: false);
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+
+        Cell(again: true);
+
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
     }
 
     [Fact]
