@@ -36,6 +36,7 @@ for (const [ask, want] of [
 test('find keeps the element part a request names, in a short list', () => {
   assert.deepEqual(top('rename a parameter', 2), ['project.setParameter', 'element.renameParam']);
   assert.deepEqual(top('rename a property set', 1), ['element.renamePset']);
+  assert.ok(top('rename a wall by id', 5).includes('element.rename')); // `id` is an argument of every element command, not a part named
 });
 
 test('find can be limited to queries, or a module', () => {
