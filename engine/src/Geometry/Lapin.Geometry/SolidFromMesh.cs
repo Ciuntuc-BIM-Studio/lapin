@@ -70,8 +70,12 @@ public sealed record TriangleMesh(IReadOnlyList<Vec3> Vertices, IReadOnlyList<(i
 /// </summary>
 public static class SolidFromMesh
 {
+    /// <param name="weld">
+    /// False: the vertices kept as indexed, corners at one place not welded into one (a manifold result, closed by its indices,
+    /// where bodies touch along an edge: welded, the edge would be shared by four faces).
+    /// </param>
     public static Solid? Build(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles, string? tag = null,
-        double angleTol = 1e-6, double distTol = 1e-7)
+        double angleTol = 1e-6, double distTol = 1e-7, bool weld = true)
     {
         // Plain loops and edges packed in a long, not LINQ and tuple keys: the browser's AOT build interprets those.
         if (triangles.Count < 4) return null;
@@ -169,7 +173,7 @@ public static class SolidFromMesh
                 faces.Add(new FaceInput([.. loops[outer]], [.. mine.GetValueOrDefault(outer) ?? []], n));
         }
         if (faces.Count < 4) return null;
-        return SolidBuilder.Make(vertices, faces, tag, 1e-9);
+        return SolidBuilder.Make(vertices, faces, tag, 1e-9, weld);
     }
 
     /// <summary>

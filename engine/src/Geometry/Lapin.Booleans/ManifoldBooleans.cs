@@ -233,7 +233,13 @@ public sealed class ManifoldBooleans : ISolidBooleans
             for (var i = 0; i < nv; i++) verts[i] = new Vec3(props[i * np], props[i * np + 1], props[i * np + 2]);
             var triangles = new (int A, int B, int C)[nt];
             for (var i = 0; i < nt; i++) triangles[i] = ((int)tris[3 * i], (int)tris[3 * i + 1], (int)tris[3 * i + 2]);
-            return SolidFromMesh.Build(verts, triangles, tag);
+            var welded = SolidFromMesh.Build(verts, triangles, tag);
+            // Welding merged corners manifold keeps apart (bodies touching along an edge or at a corner: an array's copies meeting
+            // at a corner, a cutter's apex on a face): those edges would be shared by four faces, the body not closed. Kept apart
+            // then, as manifold gives them, when that is closed (the Trei Ierarhi example's findings 6 and 7, decision 4290).
+            // Nothing merged (the usual case): the welded body, as before.
+            if (welded == null || welded.Vertices.Length >= nv || Measure.OpenEdges(welded) == 0) return welded;
+            return SolidFromMesh.Build(verts, triangles, tag, weld: false) is { } apart && Measure.OpenEdges(apart) == 0 ? apart : welded;
         }
         finally { manifold_delete_meshgl64(mesh); }
     }

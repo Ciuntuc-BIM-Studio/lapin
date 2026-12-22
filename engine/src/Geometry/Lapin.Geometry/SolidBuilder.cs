@@ -73,10 +73,12 @@ public static class SolidBuilder
     /// Build a solid from a vertex pool and face loops. Faces that collapse after
     /// welding are dropped silently (zero-length segments are expected input).
     /// Welding renumbers vertices: ids mean something only inside the result.
+    /// <paramref name="weld"/> false keeps every vertex as given (a boolean's result whose corners at one place are apart by
+    /// its topology, bodies touching along an edge or at a corner): only the ones no face uses are dropped.
     /// </summary>
-    public static Solid Make(IReadOnlyList<Vec3> vertices, IEnumerable<FaceInput> faces, string? tag = null, double tol = Tolerance.Distance)
+    public static Solid Make(IReadOnlyList<Vec3> vertices, IEnumerable<FaceInput> faces, string? tag = null, double tol = Tolerance.Distance, bool weld = true)
     {
-        var (pool, remap) = Weld(vertices, tol);
+        var (pool, remap) = weld ? Weld(vertices, tol) : ([.. vertices], Enumerable.Range(0, vertices.Count).ToArray());
         var outFaces = new List<Face>();
         // Plain loops, not LINQ: the browser's AOT build runs these through its interpreter otherwise.
         foreach (var f in faces)
