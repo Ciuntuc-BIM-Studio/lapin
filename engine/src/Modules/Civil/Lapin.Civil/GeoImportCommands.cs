@@ -98,9 +98,14 @@ public static class GeoImportCommands
             }
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
             var sample = taken.Select(p => (p.E, p.N)).ToList();
-            var crs = (string?)a["crs"] ?? job.Crs;
-            var unknown = GeoRef.Get(crs) == null && GeoRef.LooksLikeMap(sample) && GeoImport.Guess(sample) == null && Location.Crs(ctx.Model) == null;
-            var place = GeoImport.Placer(ctx, crs, sample);
+            // The system: the one asked for, else the one the job's header names. A job whose header names none (a localized
+            // grid, a system Lapin does not know) is never guessed from its numbers: its coordinates are taken as they are,
+            // in the project's system if it has one, and the result says the system is unknown.
+            var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
+            if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
+            var crs = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
+            var unknown = crs == null && GeoRef.LooksLikeMap(sample);
+            var place = crs != null ? GeoImport.Placer(ctx, crs, sample) : GeoImport.PlacerAsIs(ctx, sample);
             var pts = taken.Select(p => { var q = place(p.E, p.N); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             result["leftByCode"] = byCode;
@@ -424,10 +429,30 @@ public static class GeoImportCommands
             if (replaceInside && pts.Count >= 3)
             {
                 var hull = Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList();
-                if (hull.Count >= 3) existing = existing.Where(p => !Polygon2.Contains(hull, p.Xy)).ToList();
+                if (hull.Count >= 3)
+                {
+                    // The old points inside go; the file's triangles keep naming the same points (renumbered), and those on a
+                    // point that went are dropped, as removeTerrainPoint does. New points come after, so their indices do not move.
+                    var newIndex = new int[existing.Count];
+                    var kept = new List<Vec3>();
+                    for (var i = 0; i < existing.Count; i++)
+                    {
+                        if (Polygon2.Contains(hull, existing[i].Xy)) { newIndex[i] = -1; continue; }
+                        newIndex[i] = kept.Count;
+                        kept.Add(existing[i]);
+                    }
+                    if (kept.Count < existing.Count && Terrains.FacesOf(t0) is { Count: > 0 } faces)
+                    {
+                        var still = faces.Where(f => newIndex[f.A] >= 0 && newIndex[f.B] >= 0 && newIndex[f.C] >= 0)
+                            .Select(f => (newIndex[f.A], newIndex[f.B], newIndex[f.C])).ToList();
+                        if (still.Count > 0) attrs["faces"] = Terrains.FacesJson(still); else attrs.Remove("faces");
+                    }
+                    existing = kept;
+                }
             }
             var all = existing.Concat(pts).ToList();
             attrs["points"] = Terrains.PointsJson(all);
+            Cage.Prune(attrs, all);
             ctx.Replace(t0.With(attrs: attrs));
             return new JsonObject { ["id"] = t0.Id, ["points"] = pts.Count, ["totalPoints"] = all.Count };
         }
