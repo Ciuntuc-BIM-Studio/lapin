@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Model;
+using Lapin.Analysis;
 
 namespace Lapin.Engine.Tests;
 
@@ -163,8 +164,50 @@ public class CombinationPerSpanPermanentTests
         var quasi = ByKey(f).Values.Where(c => (string)c["kind"]! == "sls-quasi").ToList();
         Assert.NotEmpty(quasi);
         foreach (var c in quasi)
-            foreach (var (code, factor) in FactorsOf(c).Where(x => x.Key.StartsWith("G1:", StringComparison.Ordinal)))
-                Assert.Equal(1.0, factor);
+        {
+            var factors = FactorsOf(c);
+            foreach (var zone in new[] { "L", "C", "R" })
+                Assert.Equal(1.0, factors["G1:" + zone]);
+        }
+    }
+
+    [Fact]
+    public void The_6_10a_split_takes_gamma_G_inf_span_by_span_too()
+    {
+        var (f, _, _, _, p) = Cantilever("en");
+        f.Run("analysis.setCombinationOptions", new JsonObject { ["expression"] = "6.10ab" });
+        var c = ByKey(f)[$"uls/6.10a+{p}:@1/inf:L+R"];
+        var factors = FactorsOf(c);
+        Assert.Equal(1.0, factors["G1:L"]);
+        Assert.Equal(1.35, factors["G1:C"]);
+        Assert.Equal(1.0, factors["G1:R"]);
+    }
+
+    [Fact]
+    public void Two_zoned_permanent_cases_name_each_of_their_zones_in_one_span_key()
+    {
+        var (f, _, g1, _, _) = Cantilever("en");
+        var g2 = (string)f.Run("analysis.addCase", new JsonObject { ["name"] = "G2", ["actionType"] = "PERMANENT_G" })!["id"]!;
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = g2, ["zoneGroup"] = new JsonArray("L", "R") });
+        var z = (double)NodeSupportTests.NodeOf(f, 0, 0)["at"]![2]!;
+        f.Run("analysis.addLineLoad", new JsonObject { ["storeyId"] = f.Storey, ["a"] = new JsonArray(0.0, 0.0), ["b"] = new JsonArray(6.0, 0.0), ["z"] = z, ["value"] = 2, ["caseId"] = g2, ["zone"] = "L" });
+        f.Run("analysis.addLineLoad", new JsonObject { ["storeyId"] = f.Storey, ["a"] = new JsonArray(18.0, 0.0), ["b"] = new JsonArray(24.0, 0.0), ["z"] = z, ["value"] = 2, ["caseId"] = g2, ["zone"] = "R" });
+        var keys = ByKey(f).Keys;
+        var both = $"/inf:{SubCases.Of(g1, "L")}+{SubCases.Of(g2, "R")}";
+        Assert.Contains($"uls/permanent{both}", keys);
+    }
+
+    [Fact]
+    public void The_IFC_export_writes_each_zone_of_a_permanent_case_as_its_own_load_case()
+    {
+        var (f, _, g, _, _) = Cantilever("en");
+        var data = new Lapin.Analysis.AnalysisModule().For(f.Session.Reader);
+        Assert.Contains(data.Cases, c => c.Id == $"{g}:L" && c.Code == "G1:L");
+        Assert.Contains(data.Cases, c => c.Id == $"{g}:C" && c.Code == "G1:C");
+        Assert.Contains(data.Cases, c => c.Id == $"{g}:R" && c.Code == "G1:R");
+        Assert.Single(data.Actions, a => a.CaseId == $"{g}:L");
+        Assert.Single(data.Actions, a => a.CaseId == $"{g}:C");
+        Assert.Single(data.Actions, a => a.CaseId == $"{g}:R");
     }
 
     [Fact]

@@ -10,8 +10,10 @@ namespace Lapin.Analysis;
 /// its recommended values, indicative: the ultimate limit state's fundamental combination (6.10) with each variable case as the
 /// leading one, Σ 1.35 Gk + 1.5 Qk,1 + Σ 1.5 ψ0,i Qk,i; the permanent cases alone, 1.35 Gk; with wind, 1.0 Gk + 1.5 W (the
 /// permanent actions favourable); the serviceability characteristic (Σ Gk + Qk,1 + Σ ψ0,i Qk,i), frequent (Σ Gk + ψ1,1 Qk,1 +
-/// Σ ψ2,i Qk,i) and quasi-permanent (Σ Gk + Σ ψ2,i Qk,i) combinations. Only the cases holding something take part; a factor of
-/// zero is left out. Keys are stable: uls/&lt;caseId&gt;, uls/permanent, uls/wind-uplift, slsc/&lt;caseId&gt;, slsf/&lt;caseId&gt;, slsq.
+/// Σ ψ2,i Qk,i) and quasi-permanent (Σ Gk + Σ ψ2,i Qk,i) combinations. A zoned permanent case takes γG,sup on the zones its span
+/// pattern loads and γG,inf on the others, one span pattern per combination (the suffix /inf:&lt;zones&gt; names those). Only the cases
+/// holding something take part; a factor of zero is left out. Keys are stable: uls/&lt;caseId&gt;, uls/permanent, uls/wind-uplift,
+/// slsc/&lt;caseId&gt;, slsf/&lt;caseId&gt;, slsq; the ULS keys take the span suffix, the serviceability ones never do.
 /// </summary>
 public static class Combinations
 {

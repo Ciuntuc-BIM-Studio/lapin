@@ -13,7 +13,7 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
     public string? RoofCpe { get; init; }
     /// <summary>The ordered zone names of a zoned case (pattern loading, part 1 of the load arrangements); empty: not zoned.</summary>
     public IReadOnlyList<string> ZoneGroup { get; init; } = [];
-    /// <summary>A zoned case's arrangements where it leads: <see cref="LoadCases.PatternsAdjacent"/> (EN 1992-1-1 5.1.3, the default) or <see cref="LoadCases.PatternsAll"/> (every subset).</summary>
+    /// <summary>A zoned case's arrangements where it leads, and the span patterns of a zoned permanent case: <see cref="LoadCases.PatternsAdjacent"/> (EN 1992-1-1 5.1.3, the default) or <see cref="LoadCases.PatternsAll"/> (every subset).</summary>
     public string ZonePatterns { get; init; } = LoadCases.PatternsAdjacent;
     /// <summary>The cases whose loads are alternatives of one action (the arrangements of the snow, the directions of the wind): a combination takes one of them.</summary>
     public string? Exclusive => ExclusiveOverride ?? (Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null);
