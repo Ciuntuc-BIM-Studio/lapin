@@ -262,15 +262,23 @@ sealed class TransactionBuilder(ModelStore store, Func<string> newId) : IEdit
         foreach (var rid in _relationOrder)
             if (_relations[rid].After is { } r)
                 foreach (var x in r.Related)
-                    if (ids.ContainsKey(x)) (relatedBy.TryGetValue(x, out var l) ? l : relatedBy[x] = []).Add(r);
-        foreach (var id in made)
+                    if (ids.ContainsKey(x) || pool.IsMadeAgain(x)) (relatedBy.TryGetValue(x, out var l) ? l : relatedBy[x] = []).Add(r);
+        // In the order the edit touched them: an entity it makes again keeps its place among what it made.
+        foreach (var id in _entityOrder.ToList())
         {
+            if (!ids.ContainsKey(id))
+            {
+                if (pool.IsMadeAgain(id) && _entities[id].After is { } again)
+                    pool.Made(id, IdReuse.Key(again, relatedBy.GetValueOrDefault(id) ?? [], ids));
+                continue;
+            }
             var e = _entities[id].After!;
             var key = IdReuse.Key(e, relatedBy.GetValueOrDefault(id) ?? [], ids);
             var old = pool.Take(e.Class, x => store.Get(x) == null && store.GetRelation(x) == null && !given.Contains(x), key);
             if (old != null) { (map ??= new(StringComparer.Ordinal))[id] = old.Value.Id; given.Add(old.Value.Id); }
             pool.Made(old?.Id ?? id, key);
         }
+        pool.ForgetAgain();
         if (map == null) return null;
         var orders = pool.Orders;
         // Relationships first (the store indexes them by the ids they name), then the entities.
@@ -566,7 +574,7 @@ public sealed class History(ModelStore store)
             // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): what it makes takes the ids its last run's had.
             if (_open != null && Reuse is { } pool) LastRenamed = b.Reuse(pool);
         }
-        catch { b.Rollback(); LastRenamed = null; throw; }
+        catch { b.Rollback(); LastRenamed = null; Reuse?.ForgetAgain(); throw; }
         if (b.EntityChanges.Count == 0 && b.RelationChanges.Count == 0) return null;
         if (_open != null)
         {

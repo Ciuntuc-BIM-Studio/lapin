@@ -71,6 +71,19 @@ public sealed class IdReuse
     /// <summary>When (in the run's order) an entity was made and its key; null when the pool did not see it made.</summary>
     public (int At, string Key)? MadeAt(string id) => _made.TryGetValue(id, out var m) ? m : null;
 
+    readonly HashSet<string> _again = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// An entity already in the model that the edit running now makes again, keeping its id: when the edit ends it is noted as made
+    /// where it was touched among what the edit made, with the key a new one would have, so the cell's record lists it like the rest.
+    /// </summary>
+    public void MakeAgain(string id) => _again.Add(id);
+
+    public bool IsMadeAgain(string id) => _again.Contains(id);
+
+    /// <summary>Ends what <see cref="MakeAgain"/> noted: the edit it was for ended, or was rolled back.</summary>
+    public void ForgetAgain() => _again.Clear();
+
     /// <summary>
     /// What tells one made entity from another across runs: a short hash of its class, name, type and attributes, and of the
     /// relationships it is a related part of (their class and what relates it), every id this edit made read through
