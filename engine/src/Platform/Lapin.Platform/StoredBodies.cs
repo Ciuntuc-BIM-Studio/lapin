@@ -87,6 +87,13 @@ public static class StoredBodies
     /// <summary>Whether an element cuts as its stored body stands (<see cref="CutsKey"/>).</summary>
     public static bool Cuts(Entity e) => e.Attrs[CutsKey] is JsonValue v && v.TryGetValue(out bool b) && b && Has(e);
 
+    /// <summary>
+    /// Whether a stored body came from a BIM file (an IFC reference, a Fragments or BOS item), which stays where the file put it
+    /// (Copy to storeys refuses it); a mesh's (OBJ, STL, glTF, GLB, PLY, COLLADA) or a script's is the project's own to copy.
+    /// </summary>
+    public static bool FromBimFile(Entity e) =>
+        Has(e) && (ReferenceLayers.IsReference(e) || e.Attrs["fragment"] is JsonObject || e.Attrs["bos"] is JsonObject);
+
     /// <summary>An element drawn from a stored body: its own, or a shared one.</summary>
     public static bool Has(Entity e) => e.Class != SharedClass && (e.Attrs[Key] is JsonObject || e.Attrs[BodyOf] is JsonValue);
 

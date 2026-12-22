@@ -23,8 +23,7 @@ public static class ReferenceQuantities
     public const string MeasuredSet = "Lapin_BodyQuantities";
 
     /// <summary>Whether an element is measured as a reference: its body came from a file (an IFC reference, a Fragments or BOS item).</summary>
-    public static bool Applies(Entity e) =>
-        StoredBodies.Has(e) && (ReferenceLayers.IsReference(e) || e.Attrs["fragment"] is JsonObject || e.Attrs["bos"] is JsonObject);
+    public static bool Applies(Entity e) => StoredBodies.FromBimFile(e);
 
     /// <summary>The quantities in the form <see cref="Key"/> holds, from (set, name, kind, value in SI).</summary>
     public static JsonObject Write(IEnumerable<(string Set, string Name, string Kind, double Value)> quantities)

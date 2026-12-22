@@ -157,7 +157,7 @@ public static class MeshImport
 
     /// <summary>
     /// Wavefront OBJ: <c>v x y z</c>, <c>f a b c …</c> (each corner <c>v</c>, <c>v/vt</c>, <c>v//vn</c> or
-    /// <c>v/vt/vn</c>, from 1, or from the end when negative), a polygon fanned into triangles; <c>o</c> and
+    /// <c>v/vt/vn</c>, from 1, or from the end when negative), a polygon cut into triangles (<see cref="Polygon"/>); <c>o</c> and
     /// <c>g</c> start a piece. Materials (<c>usemtl</c>) name the piece's colour by a hash of their name, the
     /// .mtl file not being read.
     /// </summary>
@@ -203,13 +203,50 @@ public static class MeshImport
                         if (!local.TryGetValue(at, out var li)) { li = cur.Vertices.Count; cur.Vertices.Add(all[at]); local[at] = li; }
                         idx.Add(li);
                     }
-                    for (var k = 1; k + 1 < idx.Count; k++) cur.Triangles.Add((idx[0], idx[k], idx[k + 1]));
+                    Polygon(cur.Vertices, idx, cur.Triangles);
                     break;
                 }
             }
         }
         if (text.Contains("mtllib")) notes.Add("The OBJ's material library was not read: its pieces take a colour per material name.");
         return pieces;
+    }
+
+    /// <summary>
+    /// An OBJ face (a polygon of <paramref name="vertices"/>' corners <paramref name="idx"/>) as triangles: a triangle or a convex
+    /// polygon fanned from its first corner, as it always was; a concave one (Blender writes n-gons as they were modelled, an L,
+    /// a notched slab) ear-clipped in its own plane (Newell's normal, the kernel's <see cref="Triangulator"/>), so no triangle
+    /// lies outside it (forum topic 602, decision 4285). Wound as the face is.
+    /// </summary>
+    public static void Polygon(List<Vec3> vertices, List<int> idx, List<(int A, int B, int C)> into)
+    {
+        var n = idx.Count;
+        if (n > 3)
+        {
+            var pts = new Vec3[n];
+            for (var i = 0; i < n; i++) pts[i] = vertices[idx[i]];
+            var normal = VecMath.NewellNormal(pts);
+            var len = normal.Length;
+            if (len > 1e-18 && Concave(pts, normal * (1 / len)))
+            {
+                var tris = Triangulator.Face(vertices, [.. idx], null, normal);
+                if (tris.Count > 0) { into.AddRange(tris); return; }
+            }
+        }
+        for (var k = 1; k + 1 < n; k++) into.Add((idx[0], idx[k], idx[k + 1]));
+    }
+
+    /// <summary>Whether a polygon turns back at a corner (around its unit normal): a fan from its first corner would leave it.</summary>
+    static bool Concave(Vec3[] pts, Vec3 normal)
+    {
+        var n = pts.Length;
+        for (var i = 0; i < n; i++)
+        {
+            var e1 = pts[i] - pts[(i + n - 1) % n];
+            var e2 = pts[(i + 1) % n] - pts[i];
+            if (Vec3.Dot(Vec3.Cross(e1, e2), normal) < -1e-9 * e1.Length * e2.Length) return true;
+        }
+        return false;
     }
 
     static string HashColor(string s)

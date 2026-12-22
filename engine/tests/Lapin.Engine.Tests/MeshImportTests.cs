@@ -229,4 +229,49 @@ public class MeshImportTests
         var obj = "v 0 0 0\nv 1 0 0\nv 0 1 0\no A\nf 1 2 3\no A\nf 1 2 3\no B\nf 1 2 3\no A\nf 1 2 3\n";
         Assert.Equal(["A", "A 2", "B", "A 4"], MeshImport.Obj(Encoding.UTF8.GetBytes(obj), []).Select(p => p.Name));
     }
+
+    // Forum topic 602: Blender writes n-gons as modelled; a concave one fanned from its first corner put triangles outside it.
+    [Theory]
+    [InlineData("L", 3.0)]
+    [InlineData("notch", 1.5)]
+    public void An_OBJ_concave_face_is_cut_into_triangles_inside_it_in_its_own_plane(string shape, double area)
+    {
+        // An L whose first corner is its inner one, and a quad with one corner pushed in (an arrowhead), in a plane tilted 30°.
+        (double X, double Y)[] ring = shape == "L" ? [(2, 1), (1, 1), (1, 2), (0, 2), (0, 0), (2, 0)] : [(0.5, 1), (0, 0), (2, 1), (0, 2)];
+        var (c, s) = (Math.Cos(Math.PI / 6), Math.Sin(Math.PI / 6));
+        Vec3 At((double X, double Y) p) => new(p.X + 5, p.Y * c, p.Y * s + 1);
+        var obj = new StringBuilder("o Face\n");
+        foreach (var p in ring) { var q = At(p); obj.Append(FormattableString.Invariant($"v {q.X} {q.Y} {q.Z}\n")); }
+        obj.Append("f " + string.Join(' ', ring.Select((_, i) => i + 1)) + "\n");
+        var piece = MeshImport.Obj(Encoding.UTF8.GetBytes(obj.ToString()), []).Single();
+        Assert.Equal(ring.Length - 2, piece.Triangles.Count);
+        var normal = new Vec3(0, -s, c);
+        var total = 0.0;
+        foreach (var (a, b, k) in piece.Triangles)
+        {
+            var (pa, pb, pk) = (piece.Vertices[a], piece.Vertices[b], piece.Vertices[k]);
+            // Wound as the face (none turned over, so none overlaps another), its middle inside the polygon.
+            var signed = Vec3.Dot(Vec3.Cross(pb - pa, pk - pa), normal) / 2;
+            Assert.True(signed > 1e-9, $"a triangle turned over or flat: {signed}");
+            total += signed;
+            var mid = (pa + pb + pk) * (1.0 / 3);
+            Assert.True(Inside(ring, (mid.X - 5, (mid.Y * c + (mid.Z - 1) * s))), $"a triangle lies outside the face at {mid}");
+        }
+        Assert.Equal(area, total, 9);
+    }
+
+    [Fact]
+    public void An_OBJ_convex_quad_is_fanned_from_its_first_corner_as_before()
+    {
+        var piece = MeshImport.Obj(Encoding.UTF8.GetBytes("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\nf 1 2 3\n"), []).Single();
+        Assert.Equal(new List<(int A, int B, int C)> { (0, 1, 2), (0, 2, 3), (0, 1, 2) }, piece.Triangles);
+    }
+
+    static bool Inside((double X, double Y)[] ring, (double X, double Y) p)
+    {
+        var inside = false;
+        for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+            if ((ring[i].Y > p.Y) != (ring[j].Y > p.Y) && p.X < (ring[j].X - ring[i].X) * (p.Y - ring[i].Y) / (ring[j].Y - ring[i].Y) + ring[i].X) inside = !inside;
+        return inside;
+    }
 }

@@ -52,27 +52,41 @@ public static class StoreyMove
             var target = Spatial.Require(ctx.Model, (string?)a["storeyId"], IfcClass.BuildingStorey);
             var keep = (string?)a["keep"] ?? "storey";
             if (keep is not ("storey" or "world")) throw new CommandException("Keep the elements with the storey (storey) or where they are (world).");
-            var ids = Args.Ids(a).Distinct().ToList();
-            if (ids.Count == 0) throw new CommandException("Select what to move to another storey.");
-            // What a module drives it sends there in its own terms, or refuses (docs/overrides.md, Driven elements).
-            var driven = Driven.Before(ctx, new DrivenEdit("element.moveToStorey", ids, a) { Storeys = [target.Id] });
+            var given = Args.Ids(a).Distinct().ToList();
+            if (given.Count == 0) throw new CommandException("Select what to move to another storey.");
+            // What a module drives (its groups whole) it sends there in its own terms, or refuses (docs/overrides.md, Driven elements).
+            var driven = Driven.Before(ctx, new DrivenEdit("element.moveToStorey", given, a) { Storeys = [target.Id] });
+            // A group goes as its members (forum topic 602, decision 4284: an imported mesh's group, classed Furniture, stands on
+            // its members' storey, so it was offered and refused); the group itself stays, theirs.
+            var (ids, groups) = Groups.Expand(ctx.Model, Driven.Rest(given, driven));
             ids = Driven.Rest(ids, driven);
-            if (ids.Count == 0) return new JsonObject { ["moved"] = new JsonArray() };
+            if (ids.Count == 0)
+            {
+                if (groups.Count > 0 && driven.Handled.Count == 0) throw new CommandException("The group has nothing on a storey to move.");
+                return new JsonObject { ["moved"] = new JsonArray() };
+            }
+            var fromGroup = ids.Except(given).ToHashSet();
             var picked = ids.Select(id => ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.")).ToList();
             // A pinned element stays on its storey (decision 449).
             Pins.Refuse(picked);
             var moving = new List<Entity>();
             foreach (var e in picked)
             {
-                // A door or window goes with its wall.
+                // A door or window goes with its wall (a group's door whose wall is not in it stays with the wall).
                 if (Host(ctx.Model, e) is { } host)
                 {
-                    if (!ids.Contains(host.Id)) throw new CommandException($"„{e.Name}” moves with „{host.Name}”: move that.");
+                    if (!ids.Contains(host.Id) && !fromGroup.Contains(e.Id)) throw new CommandException($"„{e.Name}” moves with „{host.Name}”: move that.");
                     continue;
                 }
-                if (Spatial.StoreyOf(ctx.Model, e.Id) is null) throw new CommandException($"„{e.Name}” is on no storey.");
+                if (Spatial.StoreyOf(ctx.Model, e.Id) is null)
+                {
+                    // A group's member drawn on a view (a line, a text) has no storey to leave.
+                    if (fromGroup.Contains(e.Id)) continue;
+                    throw new CommandException($"„{e.Name}” is on no storey.");
+                }
                 moving.Add(e);
             }
+            if (moving.Count == 0) throw new CommandException("The group has nothing on a storey to move.");
             // What is attached to them goes with them (a void cut into a solid's face; decision 916's Move to storey, 1136).
             var taken = moving.Select(e => e.Id).ToHashSet();
             foreach (var id in ElementTransform.WithAttached(ctx, [.. taken], copy: false))
@@ -162,6 +176,10 @@ public static class StoreyMove
                             ctx.Replace(n.With(attrs: na));
                         }
                 if (Rehomed(ctx, e, from, target, keep) is { } attrs) ctx.Replace(e.With(attrs: attrs));
+                // A mesh's body (an OBJ's, a GLB's: not an IFC file's reference) lies in world coordinates: kept with the storey, it
+                // rises with the level as the rest do (decision 4284); an IFC reference stays where the file put it.
+                else if (keep == "storey" && StoredBodies.Has(e) && !StoredBodies.FromBimFile(e) && target.Num("elevation") - from.Num("elevation") is var dz && dz != 0)
+                    ctx.Services.All<IElementRise>().FirstOrDefault(x => x.Handles(e))?.Lift(ctx, e, dz);
                 Spatial.Contain(ctx, target.Id, e.Id);
                 moved.Add((JsonNode)e.Id);
             }

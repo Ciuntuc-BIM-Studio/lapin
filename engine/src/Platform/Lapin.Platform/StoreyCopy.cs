@@ -77,7 +77,8 @@ public static class StoreyCopy
                     continue;
                 }
                 if (AssemblyOf(m, e) is { } whole && chosen.Contains(whole.Id)) continue;
-                if (StoredBodies.Has(e)) throw new CommandException($"„{e.Name}” is a reference from an IFC file: it stays where the file put it.");
+                // An IFC file's reference stays where the file put it; a mesh's body (an OBJ's, a GLB's) is copied as any element (decision 4284).
+                if (StoredBodies.FromBimFile(e)) throw new CommandException($"„{e.Name}” is a reference from an IFC file: it stays where the file put it.");
                 if (Spatial.StoreyOf(m, e.Id) is null) throw new CommandException($"„{e.Name}” is on no storey.");
                 top.Add(e);
             }
