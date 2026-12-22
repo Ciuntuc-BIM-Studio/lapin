@@ -70,7 +70,8 @@ public static class RebarAnchors
     /// <summary>
     /// An anchor dragged to <paramref name="point"/> (the view's coordinates): the origin's moves the bar so that the anchor lands
     /// there; an end's sets the parameter that end runs on so that the end lands the cover inside the point (never under the
-    /// parameter's least); the start's of a shape starting at its origin moves the bar along its first segment and takes the
+    /// parameter's least), and the one that places its last leg across, when there is one (an L's upright, a U's last leg:
+    /// dropped on a corner, the end lands the cover inside both faces, issue #306); the start's of a shape starting at its origin moves the bar along its first segment and takes the
     /// same off that segment's length, so the far corner stays.
     /// </summary>
     public static (Vec2 At, RebarSpec Spec) Drag(RebarSpec s, Vec2 at, double cover, string key, Vec2 point)
@@ -83,7 +84,12 @@ public static class RebarAnchors
         {
             var u = (pts[^1] - pts[^2]).Normalized();
             var corrected = RebarShapes.Local(s, at, point) - (u * cover + Right(u) * cover);
-            return (at, RebarShapes.Apply(s, GripFor(s, pts[^1], u), corrected));
+            // Issue #306: the last leg also comes to the cover off the face it lies along, when a parameter places it (an L's
+            // upright, a U's last leg): dropped on the formwork's corner, the end lands the cover inside both faces.
+            var off = GripFor(s, pts[^1], Right(u), required: false);
+            var along = GripFor(s, pts[^1], u);
+            var next = off != null && off != along ? RebarShapes.Apply(s, off, corrected) : s;
+            return (at, RebarShapes.Apply(next, along, corrected));
         }
         if (key == Start)
         {
@@ -105,12 +111,15 @@ public static class RebarAnchors
     }
 
     /// <summary>The shape's grip that drives the coordinate of <paramref name="vertex"/> along <paramref name="u"/>'s axis.</summary>
-    static string GripFor(RebarSpec s, Vec2 vertex, Vec2 u)
+    static string GripFor(RebarSpec s, Vec2 vertex, Vec2 u) => GripFor(s, vertex, u, required: true)!;
+
+    /// <summary>As above; without <paramref name="required"/>, null when no grip drives that coordinate (a leg the origin places).</summary>
+    static string? GripFor(RebarSpec s, Vec2 vertex, Vec2 u, bool required)
     {
         var axis = Math.Abs(u.X) >= Math.Abs(u.Y) ? 'x' : 'y';
         double Along(Vec2 p) => axis == 'x' ? p.X : p.Y;
-        var grip = RebarShapes.Grips(s).FirstOrDefault(g => g.Axis == axis && Math.Abs(Along(g.At) - Along(vertex)) < 1e-9)
-            ?? throw new CommandException("That end of the bar has no parameter to set.");
-        return grip.Key;
+        var grip = RebarShapes.Grips(s).FirstOrDefault(g => g.Axis == axis && Math.Abs(Along(g.At) - Along(vertex)) < 1e-9);
+        if (grip == null && required) throw new CommandException("That end of the bar has no parameter to set.");
+        return grip?.Key;
     }
 }

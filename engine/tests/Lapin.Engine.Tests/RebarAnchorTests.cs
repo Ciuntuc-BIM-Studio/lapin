@@ -90,6 +90,57 @@ public class RebarAnchorTests
         Assert.Equal(0.05, Rebars.SpecOf(f.Model.Get(bar)!)["length"], 6);
     }
 
+    static string Shaped(Fixture f, string view, string shape, Vec2 at, double a, double b, double rotation = 0) =>
+        (string)f.Run("rebar.add", new JsonObject
+        {
+            ["viewId"] = view, ["shape"] = shape, ["at"] = new JsonArray(at.X, at.Y), ["rotation"] = rotation, ["cover"] = 0.03,
+            ["params"] = new JsonObject { ["a"] = a, ["b"] = b },
+        })!["id"]!;
+
+    [Fact]
+    public void The_L_bar_s_end_anchor_dragged_onto_the_formwork_s_corner_ends_the_bar_the_cover_inside_both_faces()
+    {
+        // Issue #306: an L at (0, 0), a = 1.2 and b = 0.4, its upright leg standing outside a wall whose corner is (1, 0.25).
+        // Its end anchor (a + c, b + c) dropped on the corner: the leg comes in to x = 1 − c and stops at y = 0.25 − c.
+        var f = F();
+        var view = Section(f);
+        var bar = Shaped(f, view, "L", new Vec2(0, 0), 1.2, 0.4);
+        f.Run("rebar.grip", new JsonObject { ["id"] = bar, ["key"] = RebarAnchors.End, ["point"] = new JsonArray(1, 0.25) });
+        var e = f.Model.Get(bar)!;
+        Assert.Equal(0.97, Rebars.SpecOf(e)["a"], 6);
+        Assert.Equal(0.22, Rebars.SpecOf(e)["b"], 6);
+        Assert.Equal(0, Rebars.At(e).X, 9);
+        Assert.Equal(0, Rebars.At(e).Y, 9);
+        // The anchor now stands on the corner it was dropped on.
+        var anchor = RebarAnchors.Anchors(Rebars.SpecOf(e), Rebars.At(e), 0.03).Single(x => x.Key == RebarAnchors.End).At;
+        Assert.Equal(1.0, anchor.X, 6);
+        Assert.Equal(0.25, anchor.Y, 6);
+    }
+
+    [Fact]
+    public void A_turned_U_bar_s_end_anchor_dragged_onto_the_formwork_s_face_brings_its_last_leg_the_cover_inside()
+    {
+        // Issue #306's C: a U turned −90° at (0, 0) (top leg to the right, down the left, back along the bottom), a = 0.6, b = 0.5.
+        // The wall's bottom face is at y = −0.3; the end anchor (b + c, −a − c) dropped straight up onto it at (0.53, −0.3):
+        // the bottom leg comes up to y = −0.27 (a = 0.27) and still ends at x = 0.5.
+        var f = F();
+        var view = Section(f);
+        var bar = Shaped(f, view, "U", new Vec2(0, 0), 0.6, 0.5, rotation: -90);
+        var before = RebarAnchors.Anchors(Rebars.SpecOf(f.Model.Get(bar)!), new Vec2(0, 0), 0.03).Single(x => x.Key == RebarAnchors.End).At;
+        Assert.Equal(0.53, before.X, 6);
+        Assert.Equal(-0.63, before.Y, 6);
+        f.Run("rebar.grip", new JsonObject { ["id"] = bar, ["key"] = RebarAnchors.End, ["point"] = new JsonArray(0.53, -0.3) });
+        var s = Rebars.SpecOf(f.Model.Get(bar)!);
+        Assert.Equal(0.27, s["a"], 6);
+        Assert.Equal(0.5, s["b"], 6);
+        // Its start anchor (the top leg's far end) keeps the old behaviour: it sets the leg's length alone.
+        f.Run("rebar.grip", new JsonObject { ["id"] = bar, ["key"] = RebarAnchors.Start, ["point"] = new JsonArray(0.83, 0.2) });
+        s = Rebars.SpecOf(f.Model.Get(bar)!);
+        Assert.Equal(0.8, s["b"], 6);
+        Assert.Equal(0.27, s["a"], 6);
+        Assert.Equal(0, Rebars.At(f.Model.Get(bar)!).Y, 9);
+    }
+
     [Fact]
     public void The_origin_anchor_dragged_onto_the_formwork_s_corner_moves_the_bar_the_cover_inside()
     {
