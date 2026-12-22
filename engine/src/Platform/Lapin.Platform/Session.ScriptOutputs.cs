@@ -42,6 +42,8 @@ public sealed partial class Session
         /// <c>material.create</c> gets the kept one back, not the refusal of a second material of the name (<see cref="TakeKeptMaterial"/>).
         /// </summary>
         public Dictionary<string, string> KeptByName { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The kept materials a cell made again (<see cref="TakeKeptMaterial"/>), each with the cell that did: that cell's output once more, so the next run asks the same of them.</summary>
+        public Dictionary<string, string> Taken { get; } = new(StringComparer.Ordinal);
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -174,7 +176,9 @@ public sealed partial class Session
             {
                 // What step (2) puts back names only what it names after that: a type the cell gave its new material no longer
                 // names it once restored, so the material is no one's.
-                var putBack = restoring.ToDictionary(r => r.Id, StringComparer.Ordinal);
+                // Two cells' records can both say they put the same element back: the last one is what the step puts back.
+                var putBack = new Dictionary<string, Entity>(StringComparer.Ordinal);
+                foreach (var r in restoring) putBack[r.Id] = r;
                 foreach (var e in _store.AnyOrder)
                     // The cells' own records name everything they made: they do not keep it.
                     if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(putBack.GetValueOrDefault(e.Id) ?? e, lookup);
@@ -197,7 +201,7 @@ public sealed partial class Session
     {
         if (run.KeptByName.Count == 0 || args["name"] is not JsonValue v || !v.TryGetValue<string>(out var given)) return null;
         var name = given.Trim();
-        if (!run.KeptByName.Remove(name, out var id) || edit.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
+        if (!run.KeptByName.TryGetValue(name, out var id) || edit.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
         var rest = (JsonObject)args.DeepClone();
         rest.Remove("name");
         if (rest.Count > 0)
@@ -205,6 +209,9 @@ public sealed partial class Session
             rest["id"] = id;
             RunIn(edit, "material.update", rest);
         }
+        // Taken only once it is given what the call said: a call that failed leaves the material for the call tried next.
+        run.KeptByName.Remove(name);
+        run.Taken[id] = run.Current;
         return new JsonObject { ["id"] = id };
     }
 
@@ -279,6 +286,8 @@ public sealed partial class Session
             if ((c.Before ?? c.After)!.Class is ScriptOutputs.Class or NotebookResults.Class) continue;
             if (c.After is not { } after) continue;
             if (ScriptOutputs.Owned(_catalog, _store, after)) continue;
+            // A kept material the cell made again is the cell's output as it was, whatever the call changed on it (added below).
+            if (run.Taken.ContainsKey(c.Id)) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {
                 created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after), run.Pool.MadeAt(c.Id)?.Key));
@@ -294,6 +303,9 @@ public sealed partial class Session
             if (ScriptOutputs.Hash(c.Before) != ScriptOutputs.Hash(after))
                 changed[CellOf(c.Id)].Add(new(c.Id, ScriptOutputs.Hash(after), ScriptOutputs.BeforeOf(c.Before)));
         }
+
+        foreach (var (id, cell) in run.Taken)
+            if (_store.Get(id) is { } taken) created[cell].Add(new(id, taken.Class, ScriptOutputs.Hash(taken), null));
 
         // In the order they were made (decision 4330): the step lists an id taken again where step (1) deleted it, so the
         // model's order, which is not the order openings, doors and windows were made in (FINDINGS.md §13).
