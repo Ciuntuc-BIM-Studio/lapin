@@ -228,6 +228,19 @@ public sealed record ResolvedMaterial(string Name, string? Hatch, double HatchSc
     /// </summary>
     public bool FilterFill { get; init; }
 
+    /// <summary>
+    /// Whether the view gave its fill colour (forum topic 581, decision 4304): a Visibility / Graphics subcategory's fill colour, a
+    /// view filter's fill or the element's own override in the view. On a solid pattern it wins over the material's hatch colour
+    /// (<see cref="SolidInk"/>); a fill kept only to be washed halftone (the band's own) does not.
+    /// </summary>
+    public bool ViewFill { get; init; }
+
+    /// <summary>
+    /// Whether the view gave its hatch colour (a view filter's or the element's own override in the view): on a solid pattern it
+    /// stays over the view's fill too (<see cref="SolidInk"/>).
+    /// </summary>
+    public bool ViewHatchColor { get; init; }
+
     /// <summary>The names of the view filters whose hatch or fill lay over it (stage 5); null: none.</summary>
     public string? Filters { get; init; }
 
@@ -237,6 +250,24 @@ public sealed record ResolvedMaterial(string Name, string? Hatch, double HatchSc
 
     /// <summary>The colour a hatch of this material is drawn in: its own over <paramref name="fallback"/>, halftone and opacity applied.</summary>
     public string HatchInk(string fallback) => Ink(HatchColor ?? fallback, Halftone, HatchOpacity);
+
+    /// <summary>
+    /// The colour a solid pattern fills with (forum topic 88, decisions 678 and 4304), one rule for the drawings' bands (Pens), the
+    /// elevations' surfaces and the 3D view's caps (Lapin.Platform's SolidFill): a fill the view gives (<paramref name="viewFill"/>:
+    /// a Visibility / Graphics category's or subcategory's fill colour, a filter's fill, an element's override) over everything
+    /// but a hatch colour the view gives itself (<see cref="ViewHatchColor"/>); else a hatch colour the material gives (its
+    /// background's for a background hatch); else its fill (<paramref name="fill"/>), else the ink (<paramref name="ink"/>: the
+    /// category's line colour, black without one). Halftone and the hatch's opacity applied as before. With no fill from the view,
+    /// exactly the rule of decision 678.
+    /// </summary>
+    public static string SolidInk(ResolvedMaterial? look, string? viewFill, string? fill, string ink, bool background = false)
+    {
+        var bg = background ? look?.Background : null;
+        if ((look?.HatchColor != null || bg?.HatchColor != null) && (viewFill == null || look!.ViewHatchColor))
+            return bg != null ? Ink(bg.HatchColor ?? ink, look!.Halftone, look.HatchOpacity) : look!.HatchInk(ink);
+        var solid = viewFill ?? fill ?? ink;
+        return look == null ? solid : Ink(solid, look.Halftone, look.HatchOpacity);
+    }
 
     /// <summary>A colour washed halfway to white when halftone, given an opacity (0–100) when below full.</summary>
     public static string Ink(string color, bool halftone, double? opacity)
