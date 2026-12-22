@@ -545,7 +545,9 @@ public sealed class CoreModule : ILapinModule
                 var name = (string?)step?["command"] ?? throw new CommandException("A step needs its command.");
                 if (name == "edit.batch") throw new CommandException("A batch cannot hold another batch.");
                 var entry = catalog.Command(name) ?? throw new CommandException($"Unknown command „{name}”.");
-                results.Add(entry.Handler(ctx, step!["args"] as JsonObject ?? [])?.DeepClone());
+                var stepArgs = step!["args"] as JsonObject ?? [];
+                var answered = ctx is CommandContext { AnsweredByRun: { } run } ? run(name, stepArgs) : null;
+                results.Add((answered ?? entry.Handler(ctx, stepArgs))?.DeepClone());
                 progress?.Invoke(BatchStage, i + 1, steps.Count);
             }
             return results;
