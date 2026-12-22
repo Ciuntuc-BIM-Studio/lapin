@@ -19568,6 +19568,7 @@ export const LT: Record<string, string> = {
   "Platforms and ditches": "Aikštelės ir grioviai",
   "Hardscapes": "Kietosios dangos",
   "Site levels": "Sklypo altitudės",
+  "Supports (analysis)": "Atramos (analizė)",
   "Hidden with": "Paslėpta kartu su",
   "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
   // The project map (docs/plan-archicad-interface.md, A4).

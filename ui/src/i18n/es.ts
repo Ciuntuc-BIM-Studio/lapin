@@ -13423,6 +13423,7 @@ export const ES: Record<string, string> = {
   "Platforms and ditches": "Plataformas y zanjas",
   "Hardscapes": "Pavimentos",
   "Site levels": "Cotas del terreno",
+  "Supports (analysis)": "Apoyos (análisis)",
   "Hidden with": "Oculto con",
   "Hide its label in plans (platform)": "Ocultar la etiqueta en planta (plataforma)",
   // The project map (docs/plan-archicad-interface.md, A4).

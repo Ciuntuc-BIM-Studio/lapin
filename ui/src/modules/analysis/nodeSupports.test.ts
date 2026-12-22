@@ -1,4 +1,4 @@
-import { supportsShown, useSupportView } from './nodeSupports';
+import { SUPPORTS_CATEGORY, supportsDrawn, supportsShown, useSupportView } from './nodeSupports';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useShownHere } from '../../viewport/cad/shown';
 import { useClip3d } from '../../viewport/section3d';
@@ -380,5 +380,17 @@ describe('the supports visibility (forum topic 602)', () => {
   it('an explicit choice overrides the automatic one', () => {
     expect(supportsShown(false, true, true)).toBe(false);
     expect(supportsShown(true, false, false)).toBe(true);
+  });
+});
+
+describe('the Supports annotation category of Visibility / Graphics (decision 4302)', () => {
+  it('is the engine\'s category key', () => {
+    expect(SUPPORTS_CATEGORY).toBe('supports');
+  });
+  it('a view that hides it draws no symbol, whatever the toggle or the automatic rule says', () => {
+    expect(supportsDrawn(supportsShown(true, false, false), true)).toBe(false);
+    expect(supportsDrawn(supportsShown(null, true, true), true)).toBe(false);
+    expect(supportsDrawn(supportsShown(true, false, false), false)).toBe(true);
+    expect(supportsDrawn(supportsShown(null, false, false), false)).toBe(false);
   });
 });

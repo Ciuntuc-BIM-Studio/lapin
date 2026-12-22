@@ -19600,6 +19600,7 @@ export const TH: Record<string, string> = {
   "Platforms and ditches": "แท่นและคูระบายน้ำ",
   "Hardscapes": "งานพื้นผิวแข็ง",
   "Site levels": "ระดับพื้นที่",
+  "Supports (analysis)": "จุดรองรับ (การวิเคราะห์)",
   "Hidden with": "ซ่อนพร้อมกับ",
   "Hide its label in plans (platform)": "ซ่อนป้ายในแปลน (แท่น)",
   // The project map (docs/plan-archicad-interface.md, A4).

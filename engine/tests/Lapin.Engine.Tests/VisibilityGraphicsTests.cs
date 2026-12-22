@@ -411,6 +411,46 @@ public class VisibilityGraphicsTests
         Assert.Null(VisibilityGraphics.AnnotationOf(new Entity("r", IfcClass.Space, "Room", []), new ViewMark("r") { Under = true }));
     }
 
+    static string[] HiddenAnnotations(Fixture f, string? view) =>
+        f.Session.Query("view.hiddenAnnotations", new JsonObject { ["id"] = view })!.AsArray().Select(x => (string)x!).ToArray();
+
+    [Fact]
+    public void The_supports_category_is_shown_by_default_and_hidden_per_view_by_its_set_or_in_3d()
+    {
+        // Decision 4302: the analysis' support symbols are an annotation category the dialog lists, shown unless a view hides it.
+        var f = F();
+        var wall = f.Wall(0, 0, 5, 0);
+        var plan = Plan(f);
+        var other = Plan(f);
+        Assert.Contains(VisibilityGraphics.Supports, VisibilityGraphics.AnnotationCategories);
+        var vis = (JsonObject)f.Session.Query("view.visibility", new JsonObject { ["id"] = plan })!;
+        Assert.Contains("supports", vis["annotations"]!.AsArray().Select(x => (string)x!));
+        // A view with no row for it (a project made before) hides nothing: no upgrade needed.
+        Assert.Empty(HiddenAnnotations(f, plan));
+        Assert.Empty(HiddenAnnotations(f, "3d"));
+        Assert.Empty(HiddenAnnotations(f, null));
+        Assert.Empty(HiddenAnnotations(f, "no-such-view"));
+        var before = Cuts(f, plan);
+        G(f, new JsonObject { ["id"] = plan, ["annotation"] = "supports", ["value"] = Hidden });
+        Assert.Equal(["supports"], HiddenAnnotations(f, plan));
+        Assert.Empty(HiddenAnnotations(f, other));
+        // The engine draws nothing of it: the plan's elements are as they were.
+        Assert.Equal(before.Keys.Order(), Cuts(f, plan).Keys.Order());
+        Assert.Contains(wall, before.Keys);
+        // With another category, each one said once, in the dialog's order.
+        G(f, new JsonObject { ["id"] = plan, ["annotation"] = "dimensions", ["value"] = Hidden });
+        Assert.Equal(["dimensions", "supports"], HiddenAnnotations(f, plan));
+        // Saved as a set, the views that take it hide it too.
+        var set = (string)f.Run("view.saveGraphicsSet", new JsonObject { ["id"] = plan, ["name"] = "No supports" })!["id"]!;
+        f.Run("view.useGraphicsSet", new JsonObject { ["id"] = other, ["setId"] = set });
+        Assert.Contains("supports", HiddenAnnotations(f, other));
+        // {3D}'s own graphics.
+        G(f, new JsonObject { ["id"] = "3d", ["annotation"] = "supports", ["value"] = Hidden });
+        Assert.Equal(["supports"], HiddenAnnotations(f, "3d"));
+        G(f, new JsonObject { ["id"] = "3d", ["annotation"] = "supports", ["value"] = null });
+        Assert.Empty(HiddenAnnotations(f, "3d"));
+    }
+
     [Fact]
     public void A_dxf_import_is_hidden_halftone_or_hidden_by_layer_in_one_view()
     {

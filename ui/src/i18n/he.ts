@@ -19698,6 +19698,7 @@ export const HE: Record<string, string> = {
   "Platforms and ditches": "מצעים ותעלות",
   "Hardscapes": "שטחים מרוצפים",
   "Site levels": "מפלסי אתר",
+  "Supports (analysis)": "תמיכות (ניתוח)",
   "Hidden with": "מוסתר יחד עם",
   "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
   // The project map (docs/plan-archicad-interface.md, A4).

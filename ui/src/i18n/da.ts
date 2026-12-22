@@ -13418,6 +13418,7 @@ export const DA: Record<string, string> = {
   "Platforms and ditches": "Plateauer og grøfter",
   "Hardscapes": "Belægninger",
   "Site levels": "Terrænkoter",
+  "Supports (analysis)": "Understøtninger (analyse)",
   "Hidden with": "Skjult sammen med",
   "Hide its label in plans (platform)": "Skjul etiketten i planer (plateau)",
   // The project map (docs/plan-archicad-interface.md, A4).

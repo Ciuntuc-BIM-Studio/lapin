@@ -1833,6 +1833,7 @@
     {"name":"view.drawing","module":"core","args":[{"name":"id","type":"str"},{"name":"storeyId","type":"str"},{"name":"underlay","type":"bool"},{"name":"temp","type":"dict"},{"name":"reveal","type":"bool"}]},
     {"name":"view.elementGraphicsOf","module":"core","args":[{"name":"id","type":"str"},{"name":"ids","type":"list"}]},
     {"name":"view.hidden3d","module":"core","args":[{"name":"id","type":"str"}]},
+    {"name":"view.hiddenAnnotations","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"view.looks3d","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"view.objectStyles","module":"core","args":[]},
     {"name":"view.planRegion","module":"core","args":[{"name":"id","type":"str"}]},

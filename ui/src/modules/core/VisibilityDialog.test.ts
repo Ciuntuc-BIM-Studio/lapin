@@ -23,6 +23,8 @@ describe('Visibility / Graphics rows', () => {
     expect(categoryName('platforms')).toBe('Platforms and ditches');
     expect(categoryName('hardscapes')).toBe('Hardscapes');
     expect(categoryName('siteLevels')).toBe('Site levels');
+    // The structural analysis' support symbols (decision 4302).
+    expect(categoryName('supports')).toBe('Supports (analysis)');
     const parents = { platforms: 'topography' };
     expect(hiddenParent(parents, { topography: { hidden: true } }, 'platforms')).toBe('topography');
     expect(hiddenParent(parents, { topography: { hidden: false } }, 'platforms')).toBeNull();

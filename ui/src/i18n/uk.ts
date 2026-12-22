@@ -19578,6 +19578,7 @@ export const UK: Record<string, string> = {
   "Platforms and ditches": "Майданчики й канави",
   "Hardscapes": "Тверді покриття",
   "Site levels": "Позначки ділянки",
+  "Supports (analysis)": "Опори (розрахунок)",
   "Hidden with": "Приховано разом із",
   "Hide its label in plans (platform)": "Приховати підпис на планах (майданчик)",
   // The project map (docs/plan-archicad-interface.md, A4).

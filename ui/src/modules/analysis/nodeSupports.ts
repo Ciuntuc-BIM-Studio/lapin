@@ -128,6 +128,47 @@ export function useSupportsShown(): boolean {
   return supportsShown(choice, tool, results);
 }
 
+/** The annotation category of Visibility / Graphics the support symbols belong to (decision 4302): shown unless a view hides it. */
+export const SUPPORTS_CATEGORY = 'supports';
+
+/** Whether a view draws the support symbols: a view whose Visibility / Graphics hides them never does, whatever the toggle says. */
+export const supportsDrawn = (shown: boolean, hiddenByView: boolean): boolean => shown && !hiddenByView;
+
+/** The annotation categories each view's graphics hide (`view.hiddenAnnotations`: its own, its set's or its style's set's), by view id. */
+interface ViewAnnotations { hidden: Record<string, readonly string[]> }
+export const useViewAnnotations = create<ViewAnnotations>(() => ({ hidden: {} }));
+
+/** A view's hidden annotation categories asked of the engine again (kept as they were when it does not answer). */
+export async function refreshViewAnnotations(viewId: string): Promise<void> {
+  const r = await query<string[]>('view.hiddenAnnotations', { id: viewId });
+  if (!Array.isArray(r)) return;
+  const had = useViewAnnotations.getState().hidden[viewId];
+  if (had && had.length === r.length && had.every((c, i) => c === r[i])) return;
+  useViewAnnotations.setState((s) => ({ hidden: { ...s.hidden, [viewId]: r } }));
+}
+
+/**
+ * Whether a view's Visibility / Graphics hides the support symbols (the Supports annotation category), asked again as the
+ * model changes (the view's graphics, its set, its style) and only while `enabled` (the symbols would otherwise show).
+ * `viewId`: a plan's, section's or elevation's view, `'3d'` or a saved 3D view's; null (a plan with no view of its own) hides nothing.
+ */
+export function useViewHidesSupports(viewId: string | null | undefined, enabled = true): boolean {
+  const nodes = useSession((s) => s.nodes);
+  const hidden = useViewAnnotations((s) => !!viewId && (s.hidden[viewId]?.includes(SUPPORTS_CATEGORY) ?? false));
+  useEffect(() => {
+    if (!enabled || !viewId) return;
+    const timer = setTimeout(() => void refreshViewAnnotations(viewId), 60);
+    return () => clearTimeout(timer);
+  }, [enabled, viewId, nodes]);
+  return enabled && hidden;
+}
+
+/** The support symbols as a view draws them: the toggle and the automatic rule (`useSupportsShown`), then the view's own graphics. */
+export function useSupportsDrawn(viewId: string | null | undefined): boolean {
+  const shown = useSupportsShown();
+  return supportsDrawn(shown, useViewHidesSupports(viewId, shown));
+}
+
 /** The ids of the Supports group's tools: the split button (its old id, so a quick slot or a key bound to the Support tool still presses it) and one tool per preset. */
 export const SUPPORT_TOOLS_ID = 'analysis.support';
 export const supportToolId = (preset: SupportPreset): string => `analysis.support.${preset}`;

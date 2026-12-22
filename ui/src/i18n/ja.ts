@@ -19933,6 +19933,7 @@ export const JA: Record<string, string> = {
   "Platforms and ditches": "プラットフォームと側溝",
   "Hardscapes": "舗装面",
   "Site levels": "敷地の高さ",
+  "Supports (analysis)": "支点（解析）",
   "Hidden with": "次と一緒に非表示",
   "Hide its label in plans (platform)": "平面図でラベルを隠す（プラットフォーム）",
   // The project map (docs/plan-archicad-interface.md, A4).

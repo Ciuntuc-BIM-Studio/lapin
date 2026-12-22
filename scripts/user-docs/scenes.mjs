@@ -13851,6 +13851,7 @@ export const scenes = [
       await t.wait(800);
       g = (await vis()).graphics;
       t.expect(g?.annotations?.dimensions?.hidden === true, 'the dimensions hidden as an annotation category');
+      t.expect(await dialog.locator('tr[data-annotation=supports]').count() === 1, 'the analysis\' supports listed as an annotation category');
       // Only this view's own annotations (issue #111): the grids, levels' marks and other views' marks left out.
       await dialog.locator('[data-own-annotations]').click();
       await t.wait(800);

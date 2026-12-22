@@ -1,13 +1,14 @@
-/** The support symbols on the views: placed supports solid, derived supports hollow with their source; clicking one selects it (a derived one selects its physical support). The Support tool shows every analysis node as a snap marker and each beam's axis (a support may stand anywhere along it). */
+/** The support symbols on the views: placed supports solid, derived supports hollow with their source; clicking one selects it (a derived one selects its physical support). A view whose Visibility / Graphics hides the Supports annotation category draws none (decision 4302); the Support tool's snap markers and axes stay, so the tool still works there. Only the screen shows them: drawings, sheets and the PDF carry no support symbol. The Support tool shows every analysis node as a snap marker and each beam's axis (a support may stand anywhere along it). */
 
 import * as THREE from 'three';
 import { useUi, select } from '../../app/store';
+import { usePaneField } from '../../app/pane';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCameraWhile } from '../../viewport/camera';
 import { useClip3d } from '../../viewport/section3d';
 import { clipAxis, clipToPlanes } from './axisClip';
-import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportsData, useSupportsShown, visibleOnStorey } from './nodeSupports';
+import { drawingAxisRuns, drawingPointsOf, isSupportTool, useShownBars, useSupportsData, useSupportsDrawn, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
 /** Where the Support tool also snaps: along a beam's axis, between its nodes (the analysis cuts the bar there). */
@@ -18,7 +19,8 @@ const isPoint = (b: { points: number[][] }) => b.points.every((p) => Math.hypot(
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
 
 export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  const show = useSupportsShown();
+  // The 3D view's Visibility / Graphics (its Supports annotation category) hides them over the toggle (decision 4302).
+  const show = useSupportsDrawn(usePaneField('view3dId') ?? '3d');
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
@@ -56,7 +58,7 @@ export function Supports3D({ camera, canvas }: { camera: React.RefObject<THREE.C
 }
 
 export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
-  const show = useSupportsShown();
+  const show = useSupportsDrawn(view.id);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const bars = useShownBars(data?.bars);
@@ -84,8 +86,8 @@ export function SupportNodesPlan({ toScreen, view }: PlanOverlayProps) {
   );
 }
 
-export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) {
-  const show = useSupportsShown();
+export function SupportNodesDrawing({ toScreen, drawing, view: { id: viewId } }: DrawingOverlayProps) {
+  const show = useSupportsDrawn(viewId);
   const tool = useUi((s) => isSupportTool(s.tool));
   const data = useSupportsData(show || tool);
   const bars = useShownBars(data?.bars);

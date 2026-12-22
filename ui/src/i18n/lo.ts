@@ -13477,6 +13477,7 @@ export const LO: Record<string, string> = {
   "Platforms and ditches": "ລານພື້ນປັບລະດັບ ແລະ ຮ່ອງ",
   "Hardscapes": "ພື້ນປູ",
   "Site levels": "ລະດັບພື້ນທີ່",
+  "Supports (analysis)": "ຈຸດຮອງຮັບ (ການວິເຄາະ)",
   "Hidden with": "ເຊື່ອງພ້ອມກັບ",
   "Hide its label in plans (platform)": "ເຊື່ອງປ້າຍໃນແຜນຜັງ (ລານພື້ນ)",
   // The project map (docs/plan-archicad-interface.md, A4).

@@ -13381,6 +13381,7 @@ export const DE: Record<string, string> = {
   "Platforms and ditches": "Plateaus und Gräben",
   "Hardscapes": "Befestigte Flächen",
   "Site levels": "Geländehöhen",
+  "Supports (analysis)": "Auflager (Analyse)",
   "Hidden with": "Ausgeblendet mit",
   "Hide its label in plans (platform)": "Beschriftung in Grundrissen ausblenden (Plateau)",
   // The project map (docs/plan-archicad-interface.md, A4).

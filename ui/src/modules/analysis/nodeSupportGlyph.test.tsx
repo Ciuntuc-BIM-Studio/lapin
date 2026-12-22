@@ -6,8 +6,8 @@ import { useSession } from '../../engine/session';
 import { SupportGlyph, selectOnPrimary, supportKindTitle } from './SupportGlyphs';
 import { SupportOption } from './SupportOption';
 import { useClip3d } from '../../viewport/section3d';
-import { SupportNodesDrawing, Supports3D } from './SupportOverlays';
-import { presetStates, supportToolId, useSupportsCache, useSupportView } from './nodeSupports';
+import { SupportNodesDrawing, SupportNodesPlan, Supports3D } from './SupportOverlays';
+import { presetStates, supportToolId, useSupportsCache, useSupportView, useViewAnnotations } from './nodeSupports';
 
 /** The support symbols and the tool bar: a placed support draws solid with its kind, a derived one dashed, and both carry the click target. */
 describe('support glyphs', () => {
@@ -122,6 +122,57 @@ describe('support glyphs', () => {
       expect(html).toContain('points="0.0,20.0 50.0,20.0"');
     } finally {
       [session.nodes, cache.data, cache.at, supportView.show, ui.tool] = saved;
+    }
+  });
+
+  it('draws no support symbol in a view whose Visibility / Graphics hides Supports, the toggle on or not; the Support tool\'s snap markers stay (decision 4302)', () => {
+    const at = [4.5, 0.5, 0.25];
+    const nodes = new Map();
+    const data = {
+      supports: [{ id: 'S1', name: 'S1', at, hostId: null, hostName: null, node: 'N', nodeAt: at, detached: false, overrides: null, kind: 'pinned', held: 3, dofs: presetStates('pinned'), springs: [null, null, null, null, null, null], compressionOnly: false }],
+      derived: [{ node: 'N', at, storeyId: 's', kind: 'fixed', source: null, name: 'PF 180×180', hostId: null }],
+      nodes: [{ node: 'N', at, storeyId: 's', placed: null }],
+      bars: [],
+    };
+    const session = useSession.getInitialState() as unknown as Record<string, unknown>;
+    const cache = useSupportsCache.getInitialState() as unknown as Record<string, unknown>;
+    const supportView = useSupportView.getInitialState() as unknown as Record<string, unknown>;
+    const ui = useUi.getInitialState() as unknown as Record<string, unknown>;
+    const views = useViewAnnotations.getInitialState() as unknown as Record<string, unknown>;
+    const saved = [session.nodes, cache.data, cache.at, supportView.show, ui.tool, views.hidden];
+    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = true; ui.tool = null;
+    const drawing = () => renderToStaticMarkup(<SupportNodesDrawing toScreen={(p) => ({ x: p.x * 10, y: p.y * 10 })} toWorld={(x, y) => ({ x, y })} scale={10} view={{ id: 'section' }}
+      drawing={{ developed: false, frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0] } }} />);
+    const plan = (id: string | null) => renderToStaticMarkup(<SupportNodesPlan toScreen={(p) => ({ x: p.x * 10, y: p.y * 10 })} toWorld={(x, y) => ({ x, y })} scale={10} rotation={0} view={{ id, storeyId: 's' }} />);
+    const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 100);
+    cam.position.set(4.5, -10, 2);
+    cam.lookAt(4.5, 0.5, 0.25);
+    cam.updateMatrixWorld();
+    const in3d = () => renderToStaticMarkup(<Supports3D camera={{ current: cam }} canvas={{ current: { getBoundingClientRect: () => ({ width: 800, height: 500 }) } as HTMLElement }} />);
+    try {
+      // Shown by every view while no view's graphics say otherwise (a project made before).
+      views.hidden = {};
+      expect(drawing()).toContain('data-support-kind="fixed"');
+      expect(plan('plan')).toContain('PF 180×180');
+      expect(in3d()).toContain('data-supports="2"');
+      // Hidden in the section, the plan and {3D}: the hidden view wins over the toggle; other views keep them.
+      views.hidden = { section: ['supports'], plan: ['dimensions', 'supports'], '3d': ['supports'] };
+      expect(drawing()).not.toContain('support-glyph');
+      expect(plan('plan')).not.toContain('PF 180×180');
+      expect(plan('other')).toContain('PF 180×180');
+      expect(plan(null)).toContain('PF 180×180');
+      expect(in3d()).not.toContain('support-glyph');
+      // Another category hidden leaves them.
+      views.hidden = { plan: ['dimensions'] };
+      expect(plan('plan')).toContain('PF 180×180');
+      // The Support tool keeps its snap markers where the view hides the symbols, so supports can still be placed.
+      views.hidden = { section: ['supports'] };
+      supportView.show = null; ui.tool = supportToolId('fixed');
+      const tool = drawing();
+      expect(tool).not.toContain('support-glyph');
+      expect(tool).toContain('r="4"');
+    } finally {
+      [session.nodes, cache.data, cache.at, supportView.show, ui.tool, views.hidden] = saved;
     }
   });
 

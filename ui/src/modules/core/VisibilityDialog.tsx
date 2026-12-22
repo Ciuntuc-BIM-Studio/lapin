@@ -104,6 +104,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   core: 'Core', finishes: 'Finishes', insulation: 'Insulation', membranes: 'Membranes', otherLayers: 'Other layers', reveals: 'Reveals',
   dimensions: 'Dimensions', texts: 'Texts', tags: 'Tags', roomTags: 'Room tags', grids: 'Grids', levels: 'Levels', sections: 'Section marks',
   elevations: 'Elevation marks', callouts: 'Callouts', refPlanes: 'Reference planes', viewBoundaries: 'View boundaries', planRegions: 'Plan regions', legends: 'Legends', symbols: 'Symbols', keys: 'North arrows and scale bars',
+  supports: 'Supports (analysis)',
   longitudinal: 'Longitudinal bars', stirrups: 'Stirrups and ties', sets: 'Rebar sets',
   lighting: 'Lighting', power: 'Power', switching: 'Switching', switchLegs: 'Switch legs',
   covering: 'Roof covering', framing: 'Roof framing',

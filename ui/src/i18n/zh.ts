@@ -13416,6 +13416,7 @@ export const ZH: Record<string, string> = {
   "Platforms and ditches": "平台与沟渠",
   "Hardscapes": "硬质铺装",
   "Site levels": "场地标高",
+  "Supports (analysis)": "支座（分析）",
   "Hidden with": "随之隐藏：",
   "Hide its label in plans (platform)": "在平面图中隐藏标签（平台）",
   // The project map (docs/plan-archicad-interface.md, A4).

@@ -19543,6 +19543,7 @@ export const EL: Record<string, string> = {
   "Platforms and ditches": "Πλατφόρμες και τάφροι",
   "Hardscapes": "Πλακόστρωτα",
   "Site levels": "Υψόμετρα εδάφους",
+  "Supports (analysis)": "Στηρίξεις (ανάλυση)",
   "Hidden with": "Κρυμμένο μαζί με",
   "Hide its label in plans (platform)": "Απόκρυψη ετικέτας στις κατόψεις (πλατφόρμα)",
   // The project map (docs/plan-archicad-interface.md, A4).

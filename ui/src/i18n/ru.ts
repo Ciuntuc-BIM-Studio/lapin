@@ -19578,6 +19578,7 @@ export const RU: Record<string, string> = {
   "Platforms and ditches": "Площадки и канавы",
   "Hardscapes": "Твёрдые покрытия",
   "Site levels": "Отметки участка",
+  "Supports (analysis)": "Опоры (расчёт)",
   "Hidden with": "Скрыто вместе с",
   "Hide its label in plans (platform)": "Скрыть подпись на планах (площадка)",
   // The project map (docs/plan-archicad-interface.md, A4).

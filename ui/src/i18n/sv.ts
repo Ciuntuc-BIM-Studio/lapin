@@ -19600,6 +19600,7 @@ export const SV: Record<string, string> = {
   "Platforms and ditches": "Platåer och diken",
   "Hardscapes": "Hårdgjorda ytor",
   "Site levels": "Marknivåer",
+  "Supports (analysis)": "Upplag (analys)",
   "Hidden with": "Dold tillsammans med",
   "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
   // The project map (docs/plan-archicad-interface.md, A4).

@@ -13377,6 +13377,7 @@ export const RO: Record<string, string> = {
   "Platforms and ditches": "Platforme și șanțuri",
   "Hardscapes": "Pavaje",
   "Site levels": "Cote de teren",
+  "Supports (analysis)": "Reazeme (analiză)",
   "Hidden with": "Ascuns împreună cu",
   "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
   // The project map (docs/plan-archicad-interface.md, A4).

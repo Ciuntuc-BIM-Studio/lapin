@@ -36,7 +36,15 @@ public sealed class VisibilityGraphics
     public static readonly string[] LinkDisplays = ["host", "custom"];
 
     /// <summary>The annotation categories, by what owns a mark (stage B).</summary>
-    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", PlanRegions.Category, "legends", "symbols", "keys", SiteLevels];
+    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", PlanRegions.Category, "legends", "symbols", "keys", SiteLevels, Supports];
+
+    /// <summary>
+    /// The structural analysis' support symbols (decision 4302): the placed supports and those it derives from the foundations
+    /// (a pad's "PF 180×180" with its ground hatch), drawn by the analysis module over the 3D, the plans, the sections and the
+    /// elevations on the screen only (no drawing, sheet or PDF carries them). Shown unless a view's graphics hide it, so a
+    /// project made before needs nothing; the interface asks <c>view.hiddenAnnotations</c>.
+    /// </summary>
+    public const string Supports = "supports";
 
     /// <summary>
     /// The site's level labels (forum topic 546): a platform's name and level, a hardscape's level, its fall and its corners'

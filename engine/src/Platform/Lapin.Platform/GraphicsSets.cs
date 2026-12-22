@@ -445,6 +445,18 @@ public static class GraphicsSets
             };
         });
 
+        // The annotation categories a view's graphics hide (its own, its set's or its style's set's): what the interface's own
+        // overlays ask (decision 4302: the analysis' support symbols). {3D}'s by "3d"; a plan with no view of its own, or a view
+        // that is gone, hides none.
+        r.Query("view.hiddenAnnotations", (q, a) =>
+        {
+            var id = (string?)a["id"];
+            var view = id == null || id == View3d ? As3dView(q.Model) : Views.Find(q.Model, id);
+            if (view == null) return new JsonArray();
+            var vg = VisibilityGraphics.Of(q.Model, view);
+            return new JsonArray(VisibilityGraphics.AnnotationCategories.Where(vg.HidesAnnotation).Select(c => (JsonNode)c).ToArray());
+        });
+
         // What the 3D view hides: the elements its categories and classes leave out.
         // What the 3D hides: {3D}'s, or a saved 3D view's (id).
         r.Query("view.hidden3d", (q, a) =>
