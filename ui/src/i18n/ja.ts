@@ -451,7 +451,7 @@ export const JA: Record<string, string> = {
   "Blocks between the ribs": "リブ間のブロック",
   "Permanent blocks": "残置ブロック",
   "No permanent blocks": "残置ブロックなし",
-  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "間隔・幅・フランジ厚がそろうと、一方向リブ付きスラブとして扱い、リブとして検討します。幅は間隔より小さく、フランジ厚はスラブ厚より小さく、リブはx方向またはy方向（0°、90°、180°）に走っている必要があります。梁・ブロック床は自らこれらを与え、ここに入れた値が優先されます。空欄：床タイプの値、なければ中実スラブ。横リブの内法間隔は任意で、空欄ならその条件は検証されません。",
+  "Spacing, width and flange together make this a ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "間隔・幅・フランジ厚がそろうと、リブ付きスラブとして扱い、リブとして検討します。幅は間隔より小さく、フランジ厚はスラブ厚より小さく、リブはx方向またはy方向（0°、90°、180°）に走っている必要があります。梁・ブロック床は自らこれらを与え、ここに入れた値が優先されます。空欄：床タイプの値、なければ中実スラブ。横リブの内法間隔は任意で、空欄ならその条件は検証されません。",
   "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "リブのスパンが空の場合: リブに沿った外形線の全長。スパン形式が空の場合: 単純支持、K = 1.0（表7.4N）。",
   "Rib directions": "リブの方向",
   "One way": "一方向",
