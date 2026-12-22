@@ -1309,7 +1309,7 @@ belt_path = rounded_loop(offset_polygon(PERIMETER, belt_cord * 0.55), 0.35, roun
 BELT = part_type("TI median belt (rope)", [{"name": "Rope", "op": "braid", "mode": "new", "plane": "xy", "points": [[0, 0], [0.01, 0], [0, 0.01]],
                                             "points3d": belt_path, "closedPath": True, "pattern": "rope", "strands": 3, "pitch": belt_pitch,
                                             "amplitude": belt_cord * 0.30, "profile": "circle", "profileWidth": belt_cord * 0.50,
-                                            "profileHeight": belt_cord * 0.50, "material": STONE}])
+                                            "profileHeight": belt_cord * 0.50, "sides": 8, "material": STONE}])
 native("studio.placePart", "Median belt (twisted rope)", M("S08", "ZONE-FACADE-LACE", "DIM-021; SRC-001; SRC-004; photo 12", "A", "median belt"),
        {"typeId": BELT, "at": [0, 0], "z": 0, "storeyId": S00}, cls="IfcCovering", predefined="MOLDING", mat=STONE)
 build("S08 median belt")
