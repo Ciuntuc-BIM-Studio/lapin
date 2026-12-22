@@ -109,6 +109,36 @@ const terrainFromLandXml: ToolDef = {
   }),
 };
 
+/**
+ * A terrain from a GNSS controller's job in RW5 (issue #293: CHC LandStar, Carlson SurvCE/SurvPC): the codes chosen go into the
+ * surface, shots less precise in height than the limit typed stay out; the job's own UTM zone places it.
+ */
+const terrainFromRw5: ToolDef = {
+  id: 'civil.rw5', label: 'Terrain from GNSS job (RW5)', icon: Crosshair,
+  run: () => void pickText('.rw5').then(async (file) => {
+    if (!file) return;
+    const job = await query<{ points: number; codes: { code: string; points: number }[]; crs?: string; ellipsoidal?: boolean; localized?: boolean }>('civil.rw5Codes', { text: file.text });
+    if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
+    let codes: string[] | undefined;
+    if (job.codes.length > 1) {
+      const answer = await promptText('Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?', '', { codes: job.codes.map((c) => `${c.code || '—'} (${c.points})`).join(', ') });
+      if (answer == null) return;
+      codes = answer.split(',').map((x) => x.trim()).filter(Boolean);
+    }
+    const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
+    if (limit == null) return;
+    const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
+    if (maxSigmaZ !== undefined && !(maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+    const storeyId = useUi.getState().storeyId;
+    const r = await execute('civil.importRw5', { text: file.text, ...(codes?.length ? { codes } : {}), ...(maxSigmaZ ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+      { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
+    if (!r) return;
+    notify(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`);
+    if (r.ellipsoidal) notify('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.');
+    if (r.unknownSystem) notify("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.");
+  }),
+};
+
 /** Where an import landed, said once: the system and how many elements. */
 const landed = (what: string, n: number) => notify(`${n} ${what} imported, in the project's coordinates (Manage → Location shows its system and survey point).`);
 
@@ -623,7 +653,7 @@ const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOut
 const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
 const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
 const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
-const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromContours]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromRw5, terrainFromContours]);
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
