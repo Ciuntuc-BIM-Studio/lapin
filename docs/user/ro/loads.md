@@ -22,13 +22,13 @@ Un caz are un **Cod**, un **Nume**, un **Tip** (Permanentă, Variabilă sau Acci
 
 ### Încărcarea pe zone (alternanță)
 
-O acțiune variabilă pe o grindă sau o placă continuă dă cele mai mari momente în câmp când unele deschideri sunt încărcate și altele nu. Ca Lapin să încerce aceste așezări, dă cazului **Zone** în rândul lui: numele zonelor separate prin virgulă, în ordinea deschiderilor (de exemplu `L, C, R`; litere, cifre, `_` sau `-`, cel mult opt).
+O acțiune variabilă, sau una permanentă pusă pe unele deschideri, pe o grindă sau o placă continuă dă cele mai mari momente în câmp când unele deschideri sunt încărcate și altele nu. Ca Lapin să încerce aceste așezări, dă cazului **Zone** în rândul lui: numele zonelor separate prin virgulă, în ordinea deschiderilor (de exemplu `L, C, R`; litere, cifre, `_` sau `-`, cel mult opt).
 
 ![Zonele lui Q-A și așezările lor în fila Cazuri](shots/loads-zones.webp)
 
 Apoi, cât timp o unealtă de încărcare e pornită, bara oferă o **Zonă** lângă caz: alege deschiderea în care stă încărcarea sau **Întreg cazul** pentru o încărcare mereu prezentă.
 
-Acolo unde cazul conduce o combinație la starea limită ultimă, Lapin face câte o combinație pentru fiecare așezare, cum recomandă SR EN 1992-1-1 5.1.3: toate zonele încărcate (păstrează combinația proprie a cazului, așa că oprirea ei înseamnă tot cea încărcată complet), zonele alternate încărcate și fiecare două zone vecine încărcate; acțiunile permanente rămân cu γG pe toate deschiderile. Cu trei zone sunt cinci combinații. Alege **Toate așezările** lângă zone pentru fiecare dintre ele (7 pentru trei zone, 255 pentru opt): fiecare se rezolvă din nou în ordinul doi sau cu reazeme doar la compresiune, așa că rularea crește cu ele. Notele spun ce așezări s-au făcut și câte.
+Acolo unde cazul conduce o combinație la starea limită ultimă, Lapin face câte o combinație pentru fiecare așezare, cum recomandă SR EN 1992-1-1 5.1.3: toate zonele încărcate (păstrează combinația proprie a cazului, așa că oprirea ei înseamnă tot cea încărcată complet), zonele alternate încărcate și fiecare două zone vecine încărcate; un caz permanent cu zone ia γG,sup (1,35) pe zonele pe care le încarcă așezarea și γG,inf (0,80 în setul es, 1,00 în en) pe celelalte, așa că fiecare model de deschideri e o combinație proprie. Cu trei zone, o acțiune variabilă are cinci așezări. Alege **Toate așezările** lângă zone pentru fiecare dintre ele (7 pentru trei zone, 255 pentru opt): fiecare se rezolvă din nou în ordinul doi sau cu reazeme doar la compresiune, așa că rularea crește cu ele. Notele spun ce așezări s-au făcut și câte.
 
 În rest, cazul încarcă **toate zonele lui**: ca acțiune însoțitoare, în 6.10a, în combinațiile caracteristice, frecvente și cvasipermanente, într-o combinație a ta, în combinațiile listate de reguli și în cele ASCE 7. O zonă fără încărcare e lăsată deoparte. În fișierul IFC fiecare zonă e un caz de încărcare separat (codul lui `Q-A:L`), așa că fiecare combinație a unei așezări numește zonele pe care le încarcă.
 
