@@ -280,6 +280,41 @@ class LongCallTests(unittest.TestCase):
         self.assertEqual((sent["method"], sent["params"]["command"], sent["params"]["args"]["label"]), ("doc.execute", "edit.batch", "Bars"))
         self.assertEqual(len(sent["params"]["args"]["steps"]), 3)
 
+    def test_progress_heard_before_the_call_has_finished_sending_is_still_the_calls_own(self):
+        # The flake of the test above (1 run in 20): the engine's first progress reached the reader before send returned.
+        from lapinbim import Lapin
+
+        def script(srv, conn):
+            id = self.call_id(srv, conn)
+            for done in (1, 2):
+                self.event(srv, conn, "progress", {"stage": "Running the batch", "done": done, "total": 2})
+            self.event(srv, conn, "heard", {})
+            srv.send(conn, TEXT, json.dumps({"id": id, "result": [{"id": "a"}, {"id": "b"}]}).encode())
+            srv.read(conn)                          # the client's close
+
+        srv = _Server(script)
+        lapin = Lapin(srv.port)
+        engine_heard = threading.Event()
+        lapin.on("heard", lambda data: engine_heard.set())
+        send = lapin._ws.send_text
+
+        def send_and_hear_the_engine_before_returning(text):
+            send(text)
+            if not engine_heard.wait(5):
+                raise AssertionError("the engine's reply to the request never reached the client")
+
+        lapin._ws.send_text = send_and_hear_the_engine_before_returning
+        seen = []
+        try:
+            with lapin.batch("Bars", progress=lambda stage, done, total: seen.append((stage, done, total))):
+                for k in range(2):
+                    lapin.execute("rebar.addBar", {"points": [[0, 0, k], [1, 0, k]]})
+        finally:
+            lapin.close()
+        srv.thread.join(5)
+        self.assertIsNone(srv.error)
+        self.assertEqual(seen, [("Running the batch", 1, 2), ("Running the batch", 2, 2)])
+
     def test_idle_waits_for_a_long_call_that_sends_its_heartbeat_and_fails_one_that_says_nothing(self):
         from lapinbim import Lapin, LapinError
 
