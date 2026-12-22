@@ -261,7 +261,14 @@ public static class DraftingResources
     static bool InUse(IModelView m, string id) =>
         m.Entities.Any(e => e.Id != id && e.Attrs.ToJsonString().Contains($"\"{id}\"", StringComparison.Ordinal)) || m.RelationsOf(id).Any()
         // A material named by its name (a door's frame, a sill, a curtain wall's glass) is in use too.
-        || m.Get(id) is { } mat && m.Entities.Any(e => e.Id != id && e.Attrs.ToJsonString().Contains(mat.Name, StringComparison.OrdinalIgnoreCase) && Names(e.Attrs, false, mat.Name));
+        || m.Get(id) is { } mat && m.Entities.Any(e => e.Id != id && NamesMaterial(e.Attrs, e.Attrs.ToJsonString(), mat.Name));
+
+    /// <summary>
+    /// Whether an entity's attributes (<paramref name="json"/> is their text, so a caller asking about many materials writes it once)
+    /// name a material by <paramref name="name"/> under a material key: a door type's frame, a window's glass, a curtain wall's panel.
+    /// </summary>
+    public static bool NamesMaterial(JsonObject attrs, string json, string name) =>
+        json.Contains(name, StringComparison.OrdinalIgnoreCase) && Names(attrs, false, name);
 
     /// <summary>Whether a JSON tree names a material by <paramref name="name"/> under a material key.</summary>
     static bool Names(JsonNode node, bool named, string name) => node switch

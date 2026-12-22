@@ -81,10 +81,14 @@ class ShellNotebookRerunTests(unittest.TestCase):
         finally:
             off()
 
+    SHARED = ("IfcMaterial", "IfcDoorType", "IfcWindowType", "IfcStairType")
+
     def state(self):
+        """The ids of what the house stands on, by class (SHARED), beside the ids of what the shell built and every class's count."""
         everything = [e for e in self.lapin.model.all() if e.type != "LapinScriptOutputs"]
         built = {e.id for e in everything if isinstance(e.attrs.get("spaceLayout"), dict)}
-        return built, Counter(e.type for e in everything)
+        shared = {c: {e.id for e in everything if e.type == c} for c in self.SHARED}
+        return built, Counter(e.type for e in everything), shared
 
     def test_the_shell_house_example_runs_all_again_with_the_same_house(self):
         path = ROOT / "python/examples/shell_house.py"
@@ -92,15 +96,24 @@ class ShellNotebookRerunTests(unittest.TestCase):
         cells = run_all_cells(text)
         self.assertIn("build", [c["id"] for c in cells])
         self.run_all(path.name, cells)
-        built, counts = self.state()
+        built, counts, shared = self.state()
         self.assertGreater(len(built), 20)
         self.assertGreater(counts["IfcDoor"], 0)
-        # Run all again: nothing refused, the same elements with the same GlobalIds, none twice, the doors and windows still there.
+        # Run all again: nothing refused, the same elements with the same GlobalIds, none twice, the doors and windows still there with
+        # the materials their types name (by name, never by id) and the types they have.
         self.run_all(path.name, cells)
-        again, counts_again = self.state()
+        again, counts_again, shared_again = self.state()
         self.assertEqual(built, again)
-        self.assertEqual(counts, counts_again)
         self.assertEqual(1, len(self.lapin.query("architecture.shells", {})["shells"]))
+        self.assertEqual({c: n for c, n in counts.items() if c != "IfcStairType"}, {c: n for c, n in counts_again.items() if c != "IfcStairType"})
+        for c in self.SHARED[:3]:
+            self.assertEqual(shared[c], shared_again[c], c)
+        # The one thing a re-run takes away is a stair type the build tried and no stair uses (decision 3959: what nothing uses is
+        # replaced, and the build, up to date, makes none again); the stair keeps the type it has.
+        self.assertTrue(shared_again["IfcStairType"] and shared_again["IfcStairType"] <= shared["IfcStairType"])
+        # After that the project holds still: a third Run all changes nothing.
+        self.run_all(path.name, cells)
+        self.assertEqual((again, counts_again, shared_again), self.state())
 
 
 if __name__ == "__main__":
