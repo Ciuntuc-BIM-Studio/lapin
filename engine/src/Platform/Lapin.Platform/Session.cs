@@ -455,7 +455,7 @@ public sealed partial class Session
         var t = Commit(LabelOf(entry, args), edit =>
         {
             var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-            r = entry.Handler(ctx, args);
+            r = _cellRun is { } cell && command == "material.create" && TakeKeptMaterial(edit, cell, args) is { } kept ? kept : entry.Handler(ctx, args);
             // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
             Driven.After(ctx, edit, command);
             // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
