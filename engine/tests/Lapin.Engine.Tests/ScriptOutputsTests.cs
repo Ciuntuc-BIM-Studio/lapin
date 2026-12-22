@@ -401,6 +401,105 @@ public sealed class ScriptOutputsTests : IDisposable
     }
 
     [Fact]
+    public void A_kept_material_made_again_is_what_a_new_one_of_the_call_would_be()
+    {
+        // material.update ignores a null colour and leaves every value the call does not name: made again, the kept material must
+        // not keep the last run's colour or texture the script no longer gives.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Cell(JsonObject call) => RunCell(f, Outputs("joinery"), () =>
+        {
+            f.Run("material.create", call);
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell(new JsonObject { ["name"] = "Custom frame", ["color"] = "#aa0000", ["texture"] = "wood" });
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var material = Materials.Find(f.Model, "Custom frame")!;
+        Assert.Equal("wood", material.Str("texture"));
+
+        Cell(new JsonObject { ["name"] = "Custom frame", ["color"] = null });
+
+        var again = f.Model.Get(material.Id)!;
+        Assert.Equal(Materials.DefaultColor("Custom frame"), again.Str("color"));
+        Assert.Null(again.Str("texture"));
+    }
+
+    [Fact]
+    public void A_batch_that_fails_after_taking_the_kept_material_leaves_it_for_the_call_tried_next()
+    {
+        // The model's rollback of the failed batch puts the material back as it was; what the run kept of it has to follow, or the
+        // next material.create of the name is refused.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Cell(bool failingBatchFirst) => RunCell(f, Outputs("joinery"), () =>
+        {
+            if (failingBatchFirst)
+                Assert.Throws<CommandException>(() => f.Run("edit.batch", new JsonObject
+                {
+                    ["steps"] = new JsonArray(Create("Custom frame", "#aa0000"), Create("Another", "red")),
+                }));
+            f.Run("material.create", new JsonObject { ["name"] = "Custom frame", ["color"] = "#aa0000" });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell(failingBatchFirst: false);
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        Cell(failingBatchFirst: true);
+
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom frame"));
+        Assert.Null(Materials.Find(f.Model, "Another"));
+    }
+
+    static JsonObject Create(string name, string color) =>
+        new() { ["command"] = "material.create", ["args"] = new JsonObject { ["name"] = name, ["color"] = color } };
+
+    [Fact]
+    public void Kept_materials_made_again_are_recorded_where_and_as_they_were_made_so_no_ids_swap_later()
+    {
+        // A batch makes Frame A, Frame B and Frame C; a type names A and C, so the second run makes those two again and B anew. Their
+        // record lists them in the order the script made them, each with the key a new one has: when A and C lose their type, the
+        // third run gives each its own id back, and not the n-th of the class.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        void Cell() => RunCell(f, Outputs("joinery"), () =>
+        {
+            f.Run("edit.batch", new JsonObject { ["steps"] = new JsonArray(Create("Frame A", "#aa0000"), Create("Frame B", "#00aa00"), Create("Frame C", "#0000aa")) });
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Frame A", ["glass"] = "Frame C" });
+        });
+        string[] names = ["Frame A", "Frame B", "Frame C"];
+        Dictionary<string, string> Ids() => names.ToDictionary(n => n, n => Materials.Find(f.Model, n)!.Id);
+        List<ScriptOutputs.Made> Made() => [.. ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "joinery")!).Created
+            .Where(m => m.Class == IfcClass.Material && names.Contains(f.Model.Get(m.Id)!.Name))];
+        Cell();
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var first = Ids();
+
+        Cell();
+
+        Assert.Equal(first, Ids());
+        var recorded = Made();
+        Assert.Equal(names, recorded.Select(m => f.Model.Get(m.Id)!.Name));
+        Assert.All(recorded, m => Assert.False(string.IsNullOrEmpty(m.Key)));
+
+        // Nothing names A and C any more (by hand), so the third run makes all three anew.
+        f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Window frame", ["glass"] = "Glass" });
+        Cell();
+
+        Assert.Equal(first, Ids());
+    }
+
+    [Fact]
     public void Two_cells_that_both_changed_an_element_to_the_same_value_put_it_back_together()
     {
         // Each cell's record says it changed the element, and nobody has changed it since the last of them: a Run all of both puts it back once.

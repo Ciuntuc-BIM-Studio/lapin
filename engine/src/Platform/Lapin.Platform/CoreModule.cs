@@ -1224,10 +1224,14 @@ public static class Materials
     public static Entity Ensure(IEdit edit, string name, string? color = null)
     {
         if (Find(edit.Model, name) is { } found) return found;
-        var m = new Entity(edit.NewId(), IfcClass.Material, name, new JsonObject { ["color"] = color ?? DefaultColor(name) });
+        var m = Fresh(edit.NewId(), name, color);
         edit.Add(m);
         return m;
     }
+
+    /// <summary>A material as <c>material.create</c> starts one: the colour given, else the one its name suggests.</summary>
+    public static Entity Fresh(string id, string name, string? color = null) =>
+        new(id, IfcClass.Material, name, new JsonObject { ["color"] = color ?? DefaultColor(name) });
 
     /// <summary>The material categories the interface offers (IfcMaterial.Category; any other text is kept as given).</summary>
     public static readonly string[] Categories = ["Structure", "Finish", "Insulation", "Membrane", "Other"];
