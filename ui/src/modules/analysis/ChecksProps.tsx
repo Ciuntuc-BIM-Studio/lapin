@@ -207,7 +207,8 @@ function RibFields({ node }: { node: NodeDto }) {
           </select>
         </dd>
       </dl>
-      <p className="muted small">Spacing, width and flange together make this a ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab&apos;s depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab. The cross ribs&apos; clear spacing is optional: empty, that condition is not verified.</p>
+      <p className="muted small">Spacing, width and flange together make this a ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab&apos;s depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab.</p>
+      {own.ribWays !== 'two' && <p className="muted small">The cross ribs&apos; clear spacing is optional: empty, that condition is not verified.</p>}
       <p className="muted small">Empty rib span: the outline&apos;s whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).</p>
       {own.ribWays === 'two' && (
         <p className="muted small">Ribs in both directions (a waffle floor): a second way of ribs runs across the first under the same flange, with the first way&apos;s spacing and width unless its own are given. Each way is checked as one-way ribs are, from Wood–Armer&apos;s moments, and the other way&apos;s ribs are its cross ribs. The first way runs along x unless the angle says 90°; the ribs along y lie one bar above those along x, and the deflection is read on the shorter span (the longer for a flat slab).</p>
