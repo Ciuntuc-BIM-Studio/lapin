@@ -44,6 +44,21 @@ public sealed partial class Session
         public Dictionary<string, string> KeptByName { get; } = new(StringComparer.OrdinalIgnoreCase);
         /// <summary>The kept materials a cell made again (<see cref="TakeKeptMaterial"/>), each with the cell that did: that cell's output once more, so the next run asks the same of them.</summary>
         public Dictionary<string, string> Taken { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>What an edit that fails must give back of <see cref="KeptByName"/> and <see cref="Taken"/>: the model's rollback does not reach them. Null when no kept material waits to be made again.</summary>
+        public (Dictionary<string, string> Kept, Dictionary<string, string> Taken)? SaveReuse() =>
+            KeptByName.Count == 0 ? null : (new(KeptByName, KeptByName.Comparer), new(Taken, Taken.Comparer));
+
+        public void RestoreReuse((Dictionary<string, string> Kept, Dictionary<string, string> Taken)? saved)
+        {
+            if (saved is not { } was) return;
+            var (kept, taken) = was;
+            KeptByName.Clear();
+            foreach (var (name, id) in kept) KeptByName[name] = id;
+            Taken.Clear();
+            foreach (var (id, cell) in taken) Taken[id] = cell;
+        }
+
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -194,7 +209,7 @@ public sealed partial class Session
 
     /// <summary>
     /// <c>material.create</c> in a replacement run, for a name step (1) kept a material under (a kept type names it): that material,
-    /// given what the command gave. A script that makes its materials with this command runs again as it did when step (1) took
+    /// made as the command makes one (<see cref="DraftingResources.Remake"/>). A script that makes its materials with this command runs again as it did when step (1) took
     /// them away; a second one of the name in the run is the refusal it always was. Null for any other call.
     /// </summary>
     JsonNode? TakeKeptMaterial(IEdit edit, CellRun run, JsonObject args)
@@ -202,16 +217,11 @@ public sealed partial class Session
         if (run.KeptByName.Count == 0 || args["name"] is not JsonValue v || !v.TryGetValue<string>(out var given)) return null;
         var name = given.Trim();
         if (!run.KeptByName.TryGetValue(name, out var id) || edit.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
-        var rest = (JsonObject)args.DeepClone();
-        rest.Remove("name");
-        if (rest.Count > 0)
-        {
-            rest["id"] = id;
-            RunIn(edit, "material.update", rest);
-        }
+        DraftingResources.Remake(new CommandContext(edit, _catalog, new QueryContext(this)), mat, name, args);
         // Taken only once it is given what the call said: a call that failed leaves the material for the call tried next.
         run.KeptByName.Remove(name);
         run.Taken[id] = run.Current;
+        run.Pool.MakeAgain(id);
         return new JsonObject { ["id"] = id };
     }
 
@@ -305,7 +315,7 @@ public sealed partial class Session
         }
 
         foreach (var (id, cell) in run.Taken)
-            if (_store.Get(id) is { } taken) created[cell].Add(new(id, taken.Class, ScriptOutputs.Hash(taken), null));
+            if (_store.Get(id) is { } taken) created[cell].Add(new(id, taken.Class, ScriptOutputs.Hash(taken), run.Pool.MadeAt(id)?.Key));
 
         // In the order they were made (decision 4330): the step lists an id taken again where step (1) deleted it, so the
         // model's order, which is not the order openings, doors and windows were made in (FINDINGS.md §13).
