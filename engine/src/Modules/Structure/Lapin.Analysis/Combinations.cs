@@ -191,7 +191,8 @@ public static class Combinations
         }
         var g = used.Where(c => c.Permanent).ToList();
         var variable = used.Where(c => c.Variable).ToList();
-        var spans = SpanPatterns(report, g);
+        // The listed combinations take the rule pack's own factors and never the span patterns, so those are built only without a list.
+        var spans = listed.Count == 0 ? SpanPatterns(report, g) : new List<SpanPattern>();
         foreach (var c in used.Where(c => !c.Permanent && !c.Variable))
             notes.Add($"„{c.Code}” is an accidental action: the accidental combination is not made yet.");
         foreach (var c in variable.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
