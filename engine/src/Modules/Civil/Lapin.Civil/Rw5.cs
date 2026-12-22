@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Lapin.Platform;
 
 namespace Lapin.Civil;
 
@@ -20,6 +21,9 @@ public static class Rw5
     /// <summary>A stored point: its name, grid easting, northing and elevation (m), its code and, when averaged, its precision.</summary>
     public sealed record Point(string Name, double E, double N, double Z, string Code, double? SigmaN, double? SigmaE, double? SigmaZ, int? Fixed, int? Readings)
     {
+        /// <summary>The position its raw <c>GPS</c> record gives (degrees), when the file holds one beside the grid coordinates.</summary>
+        public (double Lon, double Lat)? Gps { get; init; }
+
         /// <summary>The larger of the two plan standard deviations (m), when the file gave them.</summary>
         public double? SigmaH => SigmaN is { } n && SigmaE is { } e ? Math.Max(n, e) : SigmaN ?? SigmaE;
 
@@ -31,10 +35,28 @@ public static class Rw5
     /// A job: its points in file order (each name once), the system its grid is in when the header names a known one (null: not said,
     /// or moved by a localization), whether a geoid model gave the heights (false: ellipsoidal) and the job's name.
     /// </summary>
-    public sealed record Job(string? Name, IReadOnlyList<Point> Points, string? Crs, bool Localized, bool? Geoid, string Unit);
+    public sealed record Job(string? Name, IReadOnlyList<Point> Points, string? Crs, bool Localized, bool? Geoid, string Unit)
+    {
+        /// <summary>The system as the header writes it, when it names one Lapin does not place by itself (another datum, a national
+        /// grid, two systems in one file); null when it names none, or a known one.</summary>
+        public string? SystemName { get; init; }
+
+        /// <summary>Total-station shots (angles and distances) whose point has no stored coordinates: not computed, so not read.</summary>
+        public int Unreduced { get; init; }
+
+        /// <summary>The system the job can be placed on the map in: the one its grid is in, else the UTM zone (WGS 84) of its raw
+        /// GPS positions when every point has one (a localized job); null when it can only be in local coordinates.</summary>
+        public string? MapCrs => Crs ?? (Points.Count > 0 && Points.All(p => p.Gps != null)
+            ? $"EPSG:{GeoRef.UtmCode(Points[0].Gps!.Value.Lon, Points[0].Gps!.Value.Lat)}" : null);
+    }
 
     static readonly Regex Record = new(@"^(?:--)?(GS|SP),", RegexOptions.CultureInvariant);
     static readonly Regex Zone = new(@"UTM\s*zone\s*(\d{1,2})\s*([NS])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // A line naming the system: the controller's own label, or a datum or grid by name. How the points were measured says nothing
+    // about it: a GNSS job may be local, a total-station one may hang on control points of a national system.
+    static readonly Regex Labelled = new(@"^(?:--)?\s*(?:User Defined|Coordinate System|Projection|Datum)\s*:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex OtherDatum = new(@"\b(RDN\s*2008|ETR[SF]\s*\d*|ITRF\s*\d*|IGS\s*\d+|ED\s*50|NAD\s*\d+|Monte\s*Mario|Roma\s*(?:19)?40|Gauss|Boaga|Cassini|Bessel|Hayford|Pulkovo|Stereo)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Shot = new(@"^(SS|TR|FD|FR),", RegexOptions.CultureInvariant);
     static readonly Regex Stat = new(@"^--(Nor|Eas|Elv) Avg:\s*[-\d.]+\s+SD:\s*([\d.]+)", RegexOptions.CultureInvariant);
     static readonly Regex FixedRe = new(@"^--Fixed Readings:\s*(\d+)\s+of\s+(\d+)", RegexOptions.CultureInvariant);
 
@@ -49,6 +71,9 @@ public static class Rw5
         string? name = null, crs = null, unit = "m";
         var toMetres = 1.0;
         bool localized = false, wgs84 = false;
+        var systems = new List<string>();
+        var shots = new HashSet<string>(StringComparer.Ordinal);
+        var gps = new Dictionary<string, (double Lon, double Lat)>(StringComparer.Ordinal);
         bool? geoid = null;
         var order = new List<string>();
         var points = new Dictionary<string, Point>(StringComparer.Ordinal);
@@ -69,15 +94,30 @@ public static class Rw5
                 (toMetres, unit) = Field(line, "UN")?.Split('.')[0] switch { "0" => (0.3048, "ft"), "2" => (1200.0 / 3937.0, "US ft"), _ => (1.0, "m") };
                 continue;
             }
-            // The system's lines: LandStar writes them bare ("User Defined: UTM WGS 84 UTM zone 32N"), others as comments.
-            if (!Record.IsMatch(line) && points.Count == 0)
+            // The system's lines: LandStar writes them bare ("User Defined: UTM WGS 84 UTM zone 32N"), others as comments, and again
+            // at each session: a session in another system makes the file's system unsure, so none is taken for it.
+            if (!Record.IsMatch(line) && !line.StartsWith("GPS,", StringComparison.Ordinal))
             {
-                if (Zone.Match(line) is { Success: true } z && crs == null) crs = $"{z.Groups[1].Value}{char.ToUpperInvariant(z.Groups[2].Value[0])}";
-                if (line.Contains("WGS 84", StringComparison.OrdinalIgnoreCase) || line.Contains("WGS84", StringComparison.OrdinalIgnoreCase)) wgs84 = true;
+                var label = Labelled.Match(line);
+                var says = label.Success ? label.Groups[1].Value.Trim() : line.TrimStart('-').Trim();
+                var zoned = Zone.Match(line);
+                if ((label.Success && says.Length > 0 && !None(line) && !says.StartsWith("Local", StringComparison.OrdinalIgnoreCase))
+                    || (points.Count == 0 && (zoned.Success || (line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line)))))
+                    if (!systems.Contains(says, StringComparer.OrdinalIgnoreCase)) systems.Add(says);
+                if (points.Count == 0)
+                {
+                    if (zoned.Success && crs == null) crs = $"{zoned.Groups[1].Value}{char.ToUpperInvariant(zoned.Groups[2].Value[0])}";
+                    if (line.Contains("WGS 84", StringComparison.OrdinalIgnoreCase) || line.Contains("WGS84", StringComparison.OrdinalIgnoreCase)) wgs84 = true;
+                }
             }
+            if (line.StartsWith("GPS,", StringComparison.Ordinal) && Field(line.Split("--")[0], "PN") is { Length: > 0 } gp
+                && Dms(line, "LA") is { } la && Dms(line, "LN") is { } ln && Math.Abs(la) <= 90 && Math.Abs(ln) <= 180) gps[gp] = (ln, la);
+            if (Shot.IsMatch(line) && Field(line.Split("--")[0], "FP") is { Length: > 0 } fp) shots.Add(fp);
             if (line.StartsWith("--", StringComparison.Ordinal) && !Record.IsMatch(line))
             {
                 if (line.StartsWith("--Localization File:", StringComparison.OrdinalIgnoreCase)) localized |= !None(line);
+                // Grid coordinates scaled to the ground about a point are no longer the system's own.
+                if (line.StartsWith("--Scale Point", StringComparison.OrdinalIgnoreCase)) localized |= !line.Contains("not used", StringComparison.OrdinalIgnoreCase);
                 if (line.StartsWith("--Geoid Separation File:", StringComparison.OrdinalIgnoreCase)) geoid = !None(line);
                 if (last != null && Stat.Match(line) is { Success: true } s && double.TryParse(s.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var sd))
                 {
@@ -106,10 +146,40 @@ public static class Rw5
             // Any other record (GPS, G0–G3, LS, BP…) closes nothing: the statistics after a GS still belong to it.
         }
         // A UTM zone on WGS 84, the grid not moved by a localization: a system Lapin knows (EPSG:326zz north, 327zz south).
+        // Every line that names a system must agree: another datum's zone ("RDN2008 / UTM zone 32N") is not WGS 84's.
         string? system = null;
-        if (crs is { } zn && wgs84 && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
+        static string? ZoneOf(string t) => Zone.Match(t) is { Success: true } m ? $"{int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)}{char.ToUpperInvariant(m.Groups[2].Value[0])}" : null;
+        var oneSystem = !systems.Any(t => OtherDatum.IsMatch(t)) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
+        if (crs is { } zn && wgs84 && oneSystem && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
-        return new Job(name, [.. order.Select(k => points[k])], system, localized, geoid, unit);
+        var all = order.Select(k => gps.TryGetValue(k, out var g) ? points[k] with { Gps = g } : points[k]).ToList();
+        // The file's own proof: a grid that is not where its raw GPS positions fall in the system it names is a local one, whatever
+        // the header says (a base set on local coordinates). Datums differ by a metre or two at most; the middle difference counts.
+        if (system != null)
+        {
+            var off = all.Where(p => p.Gps != null).Select(p =>
+            {
+                var (x, y) = GeoRef.FromWgs84(system, p.Gps!.Value.Lon, p.Gps.Value.Lat);
+                return Math.Sqrt((x - p.E) * (x - p.E) + (y - p.N) * (y - p.N));
+            }).Order().ToList();
+            if (off.Count > 0 && off[off.Count / 2] > 5) { system = null; localized = true; }
+        }
+        return new Job(name, all, system, localized, geoid, unit)
+        {
+            SystemName = system == null && systems.Count > 0 ? string.Join("; ", systems) : null,
+            Unreduced = shots.Count(n => !points.ContainsKey(n)),
+        };
+    }
+
+    /// <summary>An angle written <c>DD.MMSSsss</c> (45.0900000 is 45° 09′ 00″), in degrees.</summary>
+    static double? Dms(string line, string prefix)
+    {
+        if (Field(line.Split("--")[0], prefix) is not { Length: > 0 } t || !decimal.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) return null;
+        var a = Math.Abs(v);
+        var d = Math.Floor(a);
+        var m = Math.Floor((a - d) * 100);
+        var sec = ((a - d) * 100 - m) * 100;
+        return m >= 60 || sec >= 60 ? null : (double)(Math.Sign(v) * (d + m / 60 + sec / 3600));
     }
 
     static bool None(string line)

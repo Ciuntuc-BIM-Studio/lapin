@@ -97,22 +97,35 @@ public static class GeoImportCommands
                 taken.Add(p);
             }
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
-            var sample = taken.Select(p => (p.E, p.N)).ToList();
-            // The system: the one asked for, else the one the job's header names. A job whose header names none (a localized
-            // grid, a system Lapin does not know) is never guessed from its numbers: its coordinates are taken as they are,
-            // in the project's system if it has one, and the result says the system is unknown.
+            // Georeferenced or in local coordinates ("map" / "local"): asked when the job can be both, else as the job is. What
+            // instrument measured it does not say: only what the file holds does. A system is never guessed from the numbers.
+            var placement = (string?)a["placement"];
+            if (placement is not (null or "map" or "local")) throw new CommandException("The placement is map or local.");
             var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
             if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
-            var crs = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
-            var unknown = crs == null;
-            var place = crs != null ? GeoImport.Placer(ctx, crs, sample) : GeoImport.PlacerAsIs(ctx, sample);
-            var pts = taken.Select(p => { var q = place(p.E, p.N); return new Vec3(q.X, q.Y, p.Z); }).ToList();
+            var grid = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
+            var crs = placement == "local" ? null : grid;
+            // A job on a local grid whose points all have their raw GPS position: placed from those, the heights the file's own.
+            var fromGps = placement == "map" && grid == null;
+            if (fromGps && (job.MapCrs == null || GeoRef.Get(job.MapCrs) == null))
+                throw new CommandException("The job names no known coordinate system and its points have no GPS positions: it can only be in local coordinates.");
+            if (fromGps) crs = job.MapCrs;
+            var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
+            // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
+            var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
+            var place = crs != null ? GeoImport.Placer(ctx, crs, where) : GeoImport.PlacerAsIs(ctx, where);
+            var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             result["leftByCode"] = byCode;
             result["leftBySigma"] = bySigma;
             if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
             if (job.Crs != null) result["fileCrs"] = job.Crs;
-            if (unknown) result["unknownSystem"] = true;
+            result["placement"] = crs != null ? "map" : "local";
+            if (fromGps) result["fromGps"] = true;
+            if (grid == null) result["unknownSystem"] = true;
+            if (grid == null && job.SystemName != null) result["fileSystem"] = job.SystemName;
+            if (asProject) result["asProject"] = true;
+            if (job.Unreduced > 0) result["unreduced"] = job.Unreduced;
             if (job.Geoid == false) result["ellipsoidal"] = true;
             if (job.Localized) result["localized"] = true;
             return result;
@@ -130,6 +143,8 @@ public static class GeoImportCommands
             })]);
             var o = new JsonObject { ["name"] = job.Name, ["points"] = job.Points.Count, ["codes"] = codes, ["unit"] = job.Unit };
             if (job.Crs != null) o["crs"] = job.Crs;
+            // It can be georeferenced as well as local: the dialog asks which.
+            if (GeoRef.Get(job.MapCrs) != null) o["mapCrs"] = job.MapCrs;
             if (job.Geoid == false) o["ellipsoidal"] = true;
             if (job.Localized) o["localized"] = true;
             return o;
