@@ -245,7 +245,7 @@ public sealed class ScriptOutputsTests : IDisposable
     {
         // A window type names its parts' materials by name (Window frame, Glass…), never by id: when the cell's window goes and the type
         // stays, because a window drawn by hand since still stands in it, its materials must stay with it, or that window loses them
-        // (the shell notebook's second Run all lost the doors' and windows' materials, decision 3959).
+        // (the shell notebook's second Run all lost the doors' and windows' materials, decision 3978).
         var f = New();
         var wall = f.Wall(0, 0, 8, 0);
         string type = "", handDrawn = "";
@@ -264,6 +264,29 @@ public sealed class ScriptOutputsTests : IDisposable
         Assert.NotNull(f.Model.Get(handDrawn));
         Assert.NotNull(f.Model.Get(type));
         Assert.Equal(materials, f.Model.OfClass(IfcClass.Material).ToDictionary(m => m.Name, m => m.Id));
+    }
+
+    [Fact]
+    public void A_material_with_an_accent_in_its_name_is_kept_with_the_type_that_names_it()
+    {
+        // The type's attributes are written to JSON text with é as \u00E9, so a search of that text for Béton finds nothing: the name
+        // is read from the decoded values (a review of the first version of this fix).
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        RunCell(f, Outputs("joinery"), () =>
+        {
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Béton" });
+        });
+        var handDrawn = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type })!["id"]!;
+        var beton = Materials.Find(f.Model, "Béton")!.Id;
+
+        RunCell(f, Outputs("joinery"), () => { });
+
+        Assert.NotNull(f.Model.Get(handDrawn));
+        Assert.Equal(beton, Materials.Find(f.Model, "Béton")?.Id);
     }
 
     [Fact]

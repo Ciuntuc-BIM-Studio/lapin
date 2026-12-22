@@ -108,7 +108,7 @@ class ShellNotebookRerunTests(unittest.TestCase):
         self.assertEqual({c: n for c, n in counts.items() if c != "IfcStairType"}, {c: n for c, n in counts_again.items() if c != "IfcStairType"})
         for c in self.SHARED[:3]:
             self.assertEqual(shared[c], shared_again[c], c)
-        # The one thing a re-run takes away is a stair type the build tried and no stair uses (decision 3959: what nothing uses is
+        # The one thing a re-run takes away is a stair type the build tried and no stair uses (decision 3978: what nothing uses is
         # replaced, and the build, up to date, makes none again); the stair keeps the type it has.
         self.assertTrue(shared_again["IfcStairType"] and shared_again["IfcStairType"] <= shared["IfcStairType"])
         # After that the project holds still: a third Run all changes nothing.
