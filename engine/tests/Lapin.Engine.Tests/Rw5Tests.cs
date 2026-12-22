@@ -226,9 +226,19 @@ public class Rw5Tests
         // Each triangle kept names the same three surveyed points as before (by position); the two on the corner are gone.
         static string Key(IEnumerable<Vec3> t) => string.Join(";", t.Select(p => $"{p.X:F3},{p.Y:F3},{p.Z:F3}").Order());
         var expected = oldFaces.Where(t => t.A != corner && t.B != corner && t.C != corner).Select(t => Key([oldPts[t.A], oldPts[t.B], oldPts[t.C]])).Order().ToList();
-        var got = Terrains.FacesOf(after).Select(t => Key([newPts[t.A], newPts[t.B], newPts[t.C]])).Order().ToList();
+        var got = Terrains.FacesOf(after).Select(t => Key([newPts[t.A], newPts[t.B], newPts[t.C]])).ToList();
         Assert.Equal(6, expected.Count);
-        Assert.Equal(expected, got);
+        Assert.All(expected, k => Assert.Contains(k, got));
+        // The ground of the triangles that went and the job's patch are covered again (the footprint grew by them), so the
+        // surface holds the new points: a height at the patch's middle and near its corner, none outside it.
+        var surface = Terrains.Of(after);
+        Assert.NotNull(surface.ElevationAt(5.0 / 3, 5.0 / 3));
+        Assert.NotNull(surface.ElevationAt(-4, -4));
+        Assert.NotNull(surface.ElevationAt(10, 10));
+        Assert.Null(surface.ElevationAt(-4, 30));
+        // And the job alone, with no system, says so even on a small local grid.
+        var g = F();
+        Assert.True((bool)((JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = job })!)["unknownSystem"]!);
     }
 
     [Fact]
