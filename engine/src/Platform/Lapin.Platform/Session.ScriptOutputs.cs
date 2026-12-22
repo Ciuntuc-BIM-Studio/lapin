@@ -148,9 +148,8 @@ public sealed partial class Session
                 foreach (var id in lookup.Keys.ToList())
                     if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
             // A material is named by its name too (a door type's frame, glass and leaf): one a kept type names is used, though no id says so.
-            string? json = null;
             foreach (var id in lookup.Keys.ToList())
-                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, json ??= e.Attrs.ToJsonString(), mat.Name))
+                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, mat.Name))
                 {
                     used.Add(id);
                     lookup.Remove(id);
