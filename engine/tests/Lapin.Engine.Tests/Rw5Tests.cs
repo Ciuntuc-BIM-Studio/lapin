@@ -206,6 +206,8 @@ public class Rw5Tests
         static string Square(double x0, double y0, double x1, double y1) => FormattableString.Invariant(
             $"JB,NMpatch\nMO,AD0,UN1\nGS,PN1,N {y0},E {x0},EL50,--GR\nGS,PN2,N {y0},E {x1},EL50,--GR\nGS,PN3,N {y1},E {x1},EL50,--GR\nGS,PN4,N {y1},E {x0},EL50,--GR");
         Assert.Throws<CommandException>(() => f.Run("civil.importRw5", new JsonObject { ["text"] = Square(-5, -5, 5, 5), ["terrainId"] = id, ["replaceInside"] = true }));
+        // Added beside it, with nothing to replace, they would have no surface under them: refused too.
+        Assert.Throws<CommandException>(() => f.Run("civil.importRw5", new JsonObject { ["text"] = Square(60, 60, 70, 70), ["terrainId"] = id }));
         Assert.Equal(before, f.Model.Get(id)!.Attrs.ToJsonString());
         // A terrain of points alone: the old points on every corner of the patch go too, one point a place, with the new height.
         var made = (string)f.Run("civil.importRw5", new JsonObject { ["text"] = Square(0, 0, 10, 10) })!["id"]!;
@@ -240,7 +242,11 @@ public class Rw5Tests
     [InlineData("User Defined: UTM WGS 84 UTM zone 32N", "WGS84/32 CM 9.0N", "EPSG:32632", null, false)]
     [InlineData("User Defined: RDN2008 UTM zone 32N", "WGS84/32 CM 9.0N", null, "RDN2008 UTM zone 32N", false)]
     [InlineData("User Defined: Monte Mario Italy 1", "--Localization File: None", null, "Monte Mario Italy 1", false)]
+    [InlineData("User Defined: GDA2020 UTM zone 55S", "WGS84/55 CM 147.0E", null, "GDA2020 UTM zone 55S", false)]
+    [InlineData("--UTM WGS 84 UTM zone 32N", "--Software Version 8", "EPSG:32632", null, false)]
+    [InlineData("Projection: UTM zone 33N", "Datum: WGS 84", "EPSG:32633", null, false)]
     // No system named, whatever the instrument: none said.
+    [InlineData("User Defined: Local", "--Software Version 8", null, null, false)]
     [InlineData("User Defined: None", "--Scale Point not used", null, null, false)]
     [InlineData("--Software Version 8", "--Geoid Separation File: None", null, null, false)]
     // Moved by a localization, or scaled to the ground: no longer the system's own coordinates.
@@ -258,6 +264,9 @@ public class Rw5Tests
         var job = Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 33N\n");
         Assert.Null(job.Crs);
         Assert.Contains("33N", job.SystemName);
+        // As a comment, or a session that says it is local: unsure as well.
+        Assert.Null(Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\n--UTM WGS 84 UTM zone 33N\n").Crs);
+        Assert.Null(Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: Local\n").Crs);
         // The same system written again at each session stays that system.
         Assert.Equal("EPSG:32632", Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 32N\n").Crs);
     }
@@ -309,6 +318,9 @@ public class Rw5Tests
         var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "local" })!;
         Assert.Equal("local", (string?)r["placement"]);
         Assert.False(r.ContainsKey("unknownSystem"));
+        // The project had no place on the map: its survey point was set, and that is said (once: the next one finds it there).
+        Assert.True((bool)r["surveyPointSet"]!);
+        Assert.False(((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "local" })!).ContainsKey("surveyPointSet"));
         Assert.Null(Location.Crs(f.Model));
         var (e, n) = GeoRef.ToMap(f.Model, new Vec2(30, 0));
         Assert.Equal((600030.0, 5000000.0), (Math.Round(e, 6), Math.Round(n, 6)));
