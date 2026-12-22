@@ -8,7 +8,8 @@
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
-import { promptText } from '../../shell/prompts';
+import { phrase, promptText } from '../../shell/prompts';
+import { ask, choiceField } from '../../shell/AskBox';
 import { BrickWall, Cloud, Combine, Globe, Landmark, TrainFrontTunnel as TunnelIcon, Crop, Hexagon, Layers, MousePointerClick, PenLine, Scissors, Building2, Crosshair, FileDown, FileUp, Fence, Image as ImageIcon, ImagePlus, Map as MapIcon, MapPin, Mountain, MoveVertical, Paintbrush, Route, Shovel, Spline, Sprout, TreeDeciduous, TrendingDown, Waves } from 'lucide-react';
 import { PlatformIcon, TerrainIcon } from '../../icons';
 import type { Grip, Grip3D, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -121,21 +122,30 @@ const terrainFromRw5: ToolDef = {
     if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
     let codes: string[] | undefined;
     if (job.codes.length > 1) {
-      const answer = await promptText('Codes in the job: {codes}.\nWhich go into the surface (comma separated; empty: all)?', '', { codes: job.codes.map((c) => `${c.code || '—'} (${c.points})`).join(', ') });
-      if (answer == null) return;
-      codes = answer.split(',').map((x) => x.trim()).filter(Boolean);
+      // One yes/no per code, the points without one included: the exact codes go to the engine, never rebuilt from typed text.
+      const yesNo = [{ value: '1', label: phrase('Yes') }, { value: '0', label: phrase('No') }];
+      const fields = job.codes.map((c, i) => choiceField(`c${i}`, `${c.code === '' ? phrase('(no code)') : c.code} (${c.points})`, '1', yesNo));
+      const picked = await ask(phrase('Terrain from GNSS job (RW5)'), fields, { message: phrase('Which codes go into the surface?') });
+      if (!picked) return;
+      const chosen = job.codes.filter((_, i) => String(picked[`c${i}`]) === '1').map((c) => c.code);
+      if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
+      codes = chosen.length < job.codes.length ? chosen : undefined;
     }
     const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
     if (limit == null) return;
     const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
-    if (maxSigmaZ !== undefined && !(maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+    // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
+    if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importRw5', { text: file.text, ...(codes?.length ? { codes } : {}), ...(maxSigmaZ ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+    const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
       { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; unknownSystem?: boolean } | null;
     if (!r) return;
-    notify(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`);
-    if (r.ellipsoidal) notify('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.');
-    if (r.unknownSystem) notify("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.");
+    // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
+    notify([
+      phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+      r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
+      r.unknownSystem ? phrase("The job names no system Lapin knows: its points keep the file's numbers. Name the system in Manage → Location.") : '',
+    ].filter(Boolean).join(' '));
   }),
 };
 
