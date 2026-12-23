@@ -13929,6 +13929,19 @@ export const ZH: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "每个轮廓的第 1 个角与下一个轮廓的第 1 个角相接，依此类推，按绘制顺序：每个轮廓需要相同数量的角（扭曲的直纹面、双曲面）。关闭：它们的点在每个轮廓长度的相同比例处相接",
   "Profiles matched (index: corner to corner)": "轮廓匹配（索引：角对角）",
   "index": "索引",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "打印颜色",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "图纸如何打印其颜色,在屏幕、打印、PDF 和 DXF 中相同:按绘制,每种颜色转为其灰度,或彩色线条和文字为黑色、填充为灰色",
+  "Greyscale": "灰度",
+  "Black lines": "黑色线条",
+  "Make default": "设为默认",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "将此图纸的打印颜色设为项目默认值,适用于保留默认值的每张图纸和新图纸",
+  "As each sheet": "按每张图纸",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "覆盖每张图纸自己的打印颜色(图纸属性),仅用于此次导出:其 PDF、合并的 PDF 和其 DXF",
+  "Print colours: as the sheet": "打印颜色:按图纸",
+  "Print colours: Colour": "打印颜色:彩色",
+  "Print colours: Greyscale": "打印颜色:灰度",
+  "Print colours: Black lines": "打印颜色:黑色线条",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

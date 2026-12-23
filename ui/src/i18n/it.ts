@@ -13897,6 +13897,19 @@ export const IT: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "L'angolo 1 di ogni profilo incontra l'angolo 1 del successivo, e così via, come disegnati: ogni profilo ha bisogno dello stesso numero di angoli (una superficie rigata svergolata, un iperboloide). Disattivato: i loro punti si incontrano alla stessa frazione della lunghezza di ogni contorno",
   "Profiles matched (index: corner to corner)": "Corrispondenza dei profili (indice: angolo ad angolo)",
   "index": "indice",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Colori di stampa",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Come il foglio stampa i suoi colori, allo stesso modo a schermo, in Stampa, nel PDF e nel DXF: come disegnati, ogni colore nel suo grigio, o linee e testi colorati in nero con i riempimenti grigi",
+  "Greyscale": "Scala di grigi",
+  "Black lines": "Linee nere",
+  "Make default": "Rendi predefinito",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Rendi i colori di stampa di questo foglio quelli predefiniti del progetto, per ogni foglio che tiene il predefinito e per i fogli nuovi",
+  "As each sheet": "Come ogni foglio",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Sopra i colori di stampa di ogni foglio (le sue proprietà), per questa esportazione: i suoi PDF, il PDF unico e i suoi DXF",
+  "Print colours: as the sheet": "Colori di stampa: come il foglio",
+  "Print colours: Colour": "Colori di stampa: colore",
+  "Print colours: Greyscale": "Colori di stampa: scala di grigi",
+  "Print colours: Black lines": "Colori di stampa: linee nere",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -13931,6 +13931,19 @@ export const DA: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hjørne 1 i hver profil møder hjørne 1 i den næste og så videre, som tegnet: hver profil skal have lige mange hjørner (en snoet regelflade, en hyperboloide). Fra: deres punkter mødes ved samme andel af hver omrids' længde",
   "Profiles matched (index: corner to corner)": "Profiler afstemt (indeks: hjørne til hjørne)",
   "index": "indeks",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Udskriftsfarver",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Hvordan arket udskriver sine farver, ens på skærmen, ved udskrivning, i PDF og i DXF: som tegnet, hver farve som sin grå, eller farvede linjer og tekster sorte med grå fyld",
+  "Greyscale": "Gråtoner",
+  "Black lines": "Sorte linjer",
+  "Make default": "Gør til standard",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Gør dette arks udskriftsfarver til projektets standard, for hvert ark der beholder standarden og for nye ark",
+  "As each sheet": "Som hvert ark",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Over hvert arks egne udskriftsfarver (arkets egenskaber), for denne eksport: dets PDF'er, den ene PDF og dets DXF'er",
+  "Print colours: as the sheet": "Udskriftsfarver: som arket",
+  "Print colours: Colour": "Udskriftsfarver: farve",
+  "Print colours: Greyscale": "Udskriftsfarver: gråtoner",
+  "Print colours: Black lines": "Udskriftsfarver: sorte linjer",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

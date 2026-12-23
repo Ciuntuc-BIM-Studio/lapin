@@ -13990,6 +13990,19 @@ export const LO: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "ມຸມ 1 ຂອງແຕ່ລະໂປຣໄຟລ໌ຕໍ່ກັບມຸມ 1 ຂອງໂປຣໄຟລ໌ຖັດໄປ ແລະ ຕໍ່ໄປເລື້ອຍໆ ຕາມທີ່ແຕ້ມ: ທຸກໂປຣໄຟລ໌ຕ້ອງມີຈຳນວນມຸມເທົ່າກັນ (ພື້ນຜິວເສັ້ນຊື່ທີ່ບິດ, ໄຮເປີໂບລອຍ). ປິດ: ຈຸດຂອງພວກມັນຕໍ່ກັນທີ່ສັດສ່ວນດຽວກັນຂອງຄວາມຍາວຂອບແຕ່ລະເສັ້ນ",
   "Profiles matched (index: corner to corner)": "ການຈັບຄູ່ໂປຣໄຟລ໌ (ດັດຊະນີ: ມຸມຕໍ່ມຸມ)",
   "index": "ດັດຊະນີ",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "ສີໃນການພິມ",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "ແຜ່ນງານພິມສີແນວໃດ ຄືກັນເທິງໜ້າຈໍ, ໃນການພິມ, ໃນ PDF ແລະ DXF: ຕາມທີ່ແຕ້ມ, ແຕ່ລະສີເປັນສີເທົາຂອງມັນ, ຫຼື ເສັ້ນແລະຂໍ້ຄວາມສີເປັນສີດຳ ພື້ນເຕີມເປັນສີເທົາ",
+  "Greyscale": "ລະດັບສີເທົາ",
+  "Black lines": "ເສັ້ນສີດຳ",
+  "Make default": "ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "ຕັ້ງສີໃນການພິມຂອງແຜ່ນງານນີ້ເປັນຄ່າເລີ່ມຕົ້ນຂອງໂຄງການ ສຳລັບທຸກແຜ່ນງານທີ່ໃຊ້ຄ່າເລີ່ມຕົ້ນ ແລະ ແຜ່ນງານໃໝ່",
+  "As each sheet": "ຕາມແຕ່ລະແຜ່ນງານ",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "ແທນສີໃນການພິມຂອງແຕ່ລະແຜ່ນງານ (ຄຸນສົມບັດຂອງມັນ) ສຳລັບການສົ່ງອອກນີ້: PDF ຂອງມັນ, PDF ລວມ ແລະ DXF ຂອງມັນ",
+  "Print colours: as the sheet": "ສີໃນການພິມ: ຕາມແຜ່ນງານ",
+  "Print colours: Colour": "ສີໃນການພິມ: ສີ",
+  "Print colours: Greyscale": "ສີໃນການພິມ: ລະດັບສີເທົາ",
+  "Print colours: Black lines": "ສີໃນການພິມ: ເສັ້ນສີດຳ",
 };
 
 /** Phrases with a number or a name in them. */

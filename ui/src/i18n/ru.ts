@@ -20091,6 +20091,19 @@ export const RU: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Угол 1 каждого профиля соединяется с углом 1 следующего и так далее, как нарисовано: у каждого профиля должно быть столько же углов (закрученная линейчатая поверхность, гиперболоид). Выкл.: их точки соединяются на одной и той же доле длины каждого контура",
   "Profiles matched (index: corner to corner)": "Сопоставление профилей (индекс: угол к углу)",
   "index": "индекс",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Цвета печати",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Как лист печатает свои цвета, одинаково на экране, при печати, в PDF и в DXF: как нарисованы, каждый цвет своим серым, или цветные линии и тексты чёрными с серыми заливками",
+  "Greyscale": "Оттенки серого",
+  "Black lines": "Чёрные линии",
+  "Make default": "Сделать по умолчанию",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Сделать цвета печати этого листа цветами проекта по умолчанию, для каждого листа, который держит значение по умолчанию, и для новых листов",
+  "As each sheet": "Как каждый лист",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Поверх цветов печати каждого листа (его свойства), для этого экспорта: его PDF, единый PDF и его DXF",
+  "Print colours: as the sheet": "Цвета печати: как лист",
+  "Print colours: Colour": "Цвета печати: цвет",
+  "Print colours: Greyscale": "Цвета печати: оттенки серого",
+  "Print colours: Black lines": "Цвета печати: чёрные линии",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

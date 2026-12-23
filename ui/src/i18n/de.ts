@@ -13894,6 +13894,19 @@ export const DE: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Ecke 1 jedes Profils trifft Ecke 1 des nächsten und so weiter, wie gezeichnet: Jedes Profil braucht gleich viele Ecken (eine verdrehte Regelfläche, ein Hyperboloid). Aus: Ihre Punkte treffen sich beim gleichen Anteil der Länge jedes Umrisses",
   "Profiles matched (index: corner to corner)": "Zuordnung der Profile (Index: Ecke zu Ecke)",
   "index": "Index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Druckfarben",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Wie der Plan seine Farben druckt, auf dem Bildschirm, beim Drucken, im PDF und im DXF gleich: wie gezeichnet, jede Farbe als ihr Grau, oder farbige Linien und Texte schwarz mit grauen Füllungen",
+  "Greyscale": "Graustufen",
+  "Black lines": "Schwarze Linien",
+  "Make default": "Als Standard",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Die Druckfarben dieses Plans zum Projektstandard machen, für jeden Plan, der den Standard behält, und für neue Pläne",
+  "As each sheet": "Wie jeder Plan",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Über den Druckfarben jedes Plans (seine Eigenschaften), für diesen Export: seine PDFs, das eine PDF und seine DXFs",
+  "Print colours: as the sheet": "Druckfarben: wie der Plan",
+  "Print colours: Colour": "Druckfarben: Farbe",
+  "Print colours: Greyscale": "Druckfarben: Graustufen",
+  "Print colours: Black lines": "Druckfarben: Schwarze Linien",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

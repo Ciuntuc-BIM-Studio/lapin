@@ -13936,6 +13936,19 @@ export const PL: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Narożnik 1 każdego profilu łączy się z narożnikiem 1 następnego i tak dalej, tak jak narysowano: każdy profil potrzebuje tylu samo narożników (skręcona powierzchnia prostokreślna, hiperboloida). Wyłączone: ich punkty spotykają się w tej samej części długości każdego obrysu",
   "Profiles matched (index: corner to corner)": "Dopasowanie profili (indeks: narożnik do narożnika)",
   "index": "indeks",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Kolory wydruku",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Jak arkusz drukuje swoje kolory, tak samo na ekranie, przy drukowaniu, w PDF i w DXF: jak narysowane, każdy kolor jako jego szarość, albo kolorowe linie i teksty na czarno z szarymi wypełnieniami",
+  "Greyscale": "Skala szarości",
+  "Black lines": "Czarne linie",
+  "Make default": "Ustaw jako domyślne",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Ustaw kolory wydruku tego arkusza jako domyślne dla projektu, dla każdego arkusza, który zachowuje domyślne, i dla nowych arkuszy",
+  "As each sheet": "Jak każdy arkusz",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Ponad kolorami wydruku każdego arkusza (jego właściwości), dla tego eksportu: jego pliki PDF, jeden PDF i jego pliki DXF",
+  "Print colours: as the sheet": "Kolory wydruku: jak arkusz",
+  "Print colours: Colour": "Kolory wydruku: kolor",
+  "Print colours: Greyscale": "Kolory wydruku: skala szarości",
+  "Print colours: Black lines": "Kolory wydruku: czarne linie",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -13936,6 +13936,19 @@ export const ES: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "La esquina 1 de cada perfil se une a la esquina 1 del siguiente, y así sucesivamente, tal como están dibujados: cada perfil necesita el mismo número de esquinas (una superficie reglada torcida, un hiperboloide). Desactivado: sus puntos se unen en la misma fracción de la longitud de cada contorno",
   "Profiles matched (index: corner to corner)": "Correspondencia de perfiles (índice: esquina a esquina)",
   "index": "índice",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Colores de impresión",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Cómo imprime la hoja sus colores, igual en pantalla, al imprimir, en el PDF y en el DXF: como se dibujan, cada color en su gris, o las líneas y textos de color en negro y los rellenos en gris",
+  "Greyscale": "Escala de grises",
+  "Black lines": "Líneas negras",
+  "Make default": "Hacer predeterminado",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Hacer que los colores de impresión de esta hoja sean los predeterminados del proyecto, para cada hoja que mantiene el predeterminado y para las hojas nuevas",
+  "As each sheet": "Como cada hoja",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Por encima de los colores de impresión de cada hoja (sus propiedades), para esta exportación: sus PDF, el PDF único y sus DXF",
+  "Print colours: as the sheet": "Colores de impresión: como la hoja",
+  "Print colours: Colour": "Colores de impresión: color",
+  "Print colours: Greyscale": "Colores de impresión: escala de grises",
+  "Print colours: Black lines": "Colores de impresión: líneas negras",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

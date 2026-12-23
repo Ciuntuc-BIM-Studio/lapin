@@ -20113,6 +20113,19 @@ export const SV: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hörn 1 i varje profil möter hörn 1 i nästa och så vidare, som de är ritade: varje profil behöver lika många hörn (en vriden regelyta, en hyperboloid). Av: deras punkter möts vid samma andel av varje konturs längd",
   "Profiles matched (index: corner to corner)": "Profiler matchade (index: hörn mot hörn)",
   "index": "index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Utskriftsfärger",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Hur bladet skriver ut sina färger, lika på skärmen, vid utskrift, i PDF och i DXF: som ritade, varje färg som sin grå, eller färgade linjer och texter svarta med grå fyllningar",
+  "Greyscale": "Gråskala",
+  "Black lines": "Svarta linjer",
+  "Make default": "Gör till standard",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Gör detta blads utskriftsfärger till projektets standard, för varje blad som behåller standarden och för nya blad",
+  "As each sheet": "Som varje blad",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Över varje blads egna utskriftsfärger (bladets egenskaper), för denna export: dess PDF:er, den enda PDF:en och dess DXF:er",
+  "Print colours: as the sheet": "Utskriftsfärger: som bladet",
+  "Print colours: Colour": "Utskriftsfärger: färg",
+  "Print colours: Greyscale": "Utskriftsfärger: gråskala",
+  "Print colours: Black lines": "Utskriftsfärger: svarta linjer",
 };
 
 /** Phrases with a number or a name in them. */

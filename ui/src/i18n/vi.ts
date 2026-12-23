@@ -20135,6 +20135,19 @@ export const VI: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Số vị trí dọc theo độ xoắn (để trống: mịn như mọi đường cong được tạo)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Nhập kích thước ở đầu cuối và số bước xoắn bằng số, hoặc =công thức.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Nhập điểm mà tiết diện xoay quanh bằng hai độ dài (u và v), hoặc để trống cả hai cho tâm của nó.",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Màu khi in",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Cách bản vẽ in màu của nó, giống nhau trên màn hình, khi In, trong PDF và DXF: như đã vẽ, mỗi màu thành màu xám của nó, hoặc đường và chữ có màu thành đen với vùng tô màu xám",
+  "Greyscale": "Thang độ xám",
+  "Black lines": "Đường đen",
+  "Make default": "Đặt làm mặc định",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Đặt màu khi in của bản vẽ này làm mặc định của dự án, cho mọi bản vẽ giữ mặc định và cho các bản vẽ mới",
+  "As each sheet": "Như từng bản vẽ",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Thay cho màu khi in của từng bản vẽ (thuộc tính của bản vẽ), cho lần xuất này: các PDF, PDF gộp và các DXF",
+  "Print colours: as the sheet": "Màu khi in: như bản vẽ",
+  "Print colours: Colour": "Màu khi in: màu",
+  "Print colours: Greyscale": "Màu khi in: thang độ xám",
+  "Print colours: Black lines": "Màu khi in: đường đen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

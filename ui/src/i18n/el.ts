@@ -20056,6 +20056,19 @@ export const EL: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Η γωνία 1 κάθε προφίλ συναντά τη γωνία 1 του επόμενου, και ούτω καθεξής, όπως σχεδιάστηκαν: κάθε προφίλ χρειάζεται τον ίδιο αριθμό γωνιών (μια στρεβλή ευθειογενής επιφάνεια, ένα υπερβολοειδές). Ανενεργό: τα σημεία τους συναντώνται στο ίδιο μέρος του μήκους κάθε περιγράμματος",
   "Profiles matched (index: corner to corner)": "Αντιστοίχιση προφίλ (δείκτης: γωνία προς γωνία)",
   "index": "δείκτης",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Χρώματα εκτύπωσης",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Πώς τυπώνει το φύλλο τα χρώματά του, το ίδιο στην οθόνη, στην εκτύπωση, στο PDF και στο DXF: όπως σχεδιάστηκαν, κάθε χρώμα στο γκρι του, ή οι χρωματιστές γραμμές και τα κείμενα μαύρα με γκρι γεμίσματα",
+  "Greyscale": "Κλίμακα του γκρι",
+  "Black lines": "Μαύρες γραμμές",
+  "Make default": "Ορισμός ως προεπιλογή",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Τα χρώματα εκτύπωσης αυτού του φύλλου ως προεπιλογή του έργου, για κάθε φύλλο που κρατά την προεπιλογή και για τα νέα φύλλα",
+  "As each sheet": "Όπως κάθε φύλλο",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Πάνω από τα χρώματα εκτύπωσης κάθε φύλλου (τις ιδιότητές του), για αυτή την εξαγωγή: τα PDF του, το ενιαίο PDF και τα DXF του",
+  "Print colours: as the sheet": "Χρώματα εκτύπωσης: όπως το φύλλο",
+  "Print colours: Colour": "Χρώματα εκτύπωσης: χρώμα",
+  "Print colours: Greyscale": "Χρώματα εκτύπωσης: κλίμακα του γκρι",
+  "Print colours: Black lines": "Χρώματα εκτύπωσης: μαύρες γραμμές",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -20213,6 +20213,19 @@ export const HE: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "פינה 1 של כל פרופיל פוגשת את פינה 1 של הבא, וכן הלאה, כפי שצוירו: לכל פרופיל צריך אותו מספר פינות (משטח ישרני מפותל, היפרבולואיד). כבוי: הנקודות שלהם נפגשות באותו חלק מאורך כל קו מתאר",
   "Profiles matched (index: corner to corner)": "התאמת הפרופילים (אינדקס: פינה לפינה)",
   "index": "אינדקס",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "צבעי הדפסה",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "איך הגיליון מדפיס את צבעיו, באותו אופן במסך, בהדפסה, ב-PDF וב-DXF: כפי שצוירו, כל צבע באפור שלו, או קווים וטקסטים צבעוניים בשחור עם מילויים אפורים",
+  "Greyscale": "גווני אפור",
+  "Black lines": "קווים שחורים",
+  "Make default": "קבע כברירת מחדל",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "קבע את צבעי ההדפסה של גיליון זה כברירת המחדל של הפרויקט, לכל גיליון ששומר על ברירת המחדל ולגיליונות חדשים",
+  "As each sheet": "כמו כל גיליון",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "מעל צבעי ההדפסה של כל גיליון (המאפיינים שלו), לייצוא זה: קובצי ה-PDF שלו, ה-PDF האחד וקובצי ה-DXF שלו",
+  "Print colours: as the sheet": "צבעי הדפסה: כמו הגיליון",
+  "Print colours: Colour": "צבעי הדפסה: צבע",
+  "Print colours: Greyscale": "צבעי הדפסה: גווני אפור",
+  "Print colours: Black lines": "צבעי הדפסה: קווים שחורים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

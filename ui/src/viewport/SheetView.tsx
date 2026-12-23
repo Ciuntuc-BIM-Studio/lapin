@@ -34,6 +34,7 @@ import { DrawingLayer } from './DrawingLayer';
 import { sheetDrawing, sheetLayers } from './sheetLayers';
 import type { PenDto } from './drawing';
 import { printSheet } from './printSheet';
+import { viewportColourItems } from '../modules/core/printColours';
 import { droppedViews, VIEW_DRAG, VIEWS_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
@@ -68,6 +69,8 @@ interface Vp {
   shape?: number[][] | null;
   /** Its title (decision 1571): where it is inserted (paper mm), its turn (degrees anticlockwise), shown or not, moved off its place. */
   title?: { x: number; y: number; angle: number; shown: boolean; moved: boolean } | null;
+  /** Its own print colours (forum topic 611); null: the sheet's. */
+  colorMode?: string | null;
 }
 interface SheetDrawing { w: number; h: number; pens: PenDto[]; frame: number[]; titleBlock: number[]; viewports: Vp[] }
 type Drag =
@@ -469,7 +472,8 @@ export function SheetView() {
             { label: vp.title.shown ? 'Hide the title' : 'Show the title', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, shown: !vp.title!.shown }) },
             ...(vp.title.moved && vp.title.shown ? [{ label: 'Title back in its place', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, reset: true }) }] : []),
           ] : [];
-          openContextOrQuad(e.clientX, e.clientY, [...titleItems, ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
+          // Its own print colours (forum topic 611): a coloured 3D view kept in colour on a grey sheet.
+          openContextOrQuad(e.clientX, e.clientY, [...titleItems, ...viewportColourItems(sheet.id, vp.id, vp.colorMode), ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);

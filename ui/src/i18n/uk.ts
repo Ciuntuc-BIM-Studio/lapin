@@ -20091,6 +20091,19 @@ export const UK: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Кут 1 кожного профілю з'єднується з кутом 1 наступного і так далі, як накреслено: кожен профіль повинен мати стільки ж кутів (закручена лінійчата поверхня, гіперболоїд). Вимк.: їхні точки з'єднуються на тій самій частці довжини кожного контуру",
   "Profiles matched (index: corner to corner)": "Зіставлення профілів (індекс: кут до кута)",
   "index": "індекс",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Кольори друку",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Як аркуш друкує свої кольори, однаково на екрані, під час друку, у PDF і в DXF: як намальовано, кожен колір своїм сірим, або кольорові лінії й тексти чорними з сірими заливками",
+  "Greyscale": "Відтінки сірого",
+  "Black lines": "Чорні лінії",
+  "Make default": "Зробити типовим",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Зробити кольори друку цього аркуша типовими для проєкту, для кожного аркуша, що тримає типові, і для нових аркушів",
+  "As each sheet": "Як кожен аркуш",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Поверх кольорів друку кожного аркуша (його властивості), для цього експорту: його PDF, єдиний PDF і його DXF",
+  "Print colours: as the sheet": "Кольори друку: як аркуш",
+  "Print colours: Colour": "Кольори друку: колір",
+  "Print colours: Greyscale": "Кольори друку: відтінки сірого",
+  "Print colours: Black lines": "Кольори друку: чорні лінії",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

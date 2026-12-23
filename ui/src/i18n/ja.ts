@@ -20446,6 +20446,19 @@ export const JA: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "各プロファイルの角1が次のプロファイルの角1と、以下同様に、描いたとおりに結ばれます。どのプロファイルも同じ数の角が必要です（ねじれた線織面、双曲面）。オフ：各輪郭の長さの同じ割合の位置にある点どうしが結ばれます",
   "Profiles matched (index: corner to corner)": "プロファイルの対応（インデックス：角と角）",
   "index": "インデックス",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "印刷の色",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "シートが色をどう印刷するか。画面、印刷、PDF、DXFで同じ:描いたまま、各色をその灰色に、または色付きの線と文字を黒、塗りを灰色に",
+  "Greyscale": "グレースケール",
+  "Black lines": "黒線",
+  "Make default": "既定にする",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "このシートの印刷の色をプロジェクトの既定にする。既定のままのシートと新しいシートに適用",
+  "As each sheet": "各シートどおり",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "各シートの印刷の色(シートのプロパティ)より優先、このエクスポートのみ:各PDF、1つのPDF、各DXF",
+  "Print colours: as the sheet": "印刷の色: シートどおり",
+  "Print colours: Colour": "印刷の色: カラー",
+  "Print colours: Greyscale": "印刷の色: グレースケール",
+  "Print colours: Black lines": "印刷の色: 黒線",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

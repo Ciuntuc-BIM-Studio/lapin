@@ -20081,6 +20081,19 @@ export const LT: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Kiekvieno profilio 1 kampas susitinka su kito 1 kampu ir taip toliau, kaip nubraižyta: kiekvienas profilis turi turėti tiek pat kampų (susukta liniuotinė paviršius, hiperboloidas). Išjungta: jų taškai susitinka ties ta pačia kiekvieno kontūro ilgio dalimi",
   "Profiles matched (index: corner to corner)": "Profilių atitikimas (indeksas: kampas į kampą)",
   "index": "indeksas",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Spausdinimo spalvos",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Kaip lapas spausdina savo spalvas, vienodai ekrane, spausdinant, PDF ir DXF: kaip nubraižyta, kiekviena spalva savo pilka, arba spalvotos linijos ir tekstai juodi su pilkais užpildais",
+  "Greyscale": "Pilkos atspalviai",
+  "Black lines": "Juodos linijos",
+  "Make default": "Padaryti numatytuoju",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Padaryti šio lapo spausdinimo spalvas projekto numatytosiomis, kiekvienam lapui, kuris laikosi numatytųjų, ir naujiems lapams",
+  "As each sheet": "Kaip kiekvienas lapas",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Virš kiekvieno lapo spausdinimo spalvų (jo savybės), šiam eksportui: jo PDF, vienas PDF ir jo DXF",
+  "Print colours: as the sheet": "Spausdinimo spalvos: kaip lapas",
+  "Print colours: Colour": "Spausdinimo spalvos: spalva",
+  "Print colours: Greyscale": "Spausdinimo spalvos: pilkos atspalviai",
+  "Print colours: Black lines": "Spausdinimo spalvos: juodos linijos",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -13890,6 +13890,19 @@ export const RO: Record<string, string> = {
   "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Colțul 1 al fiecărui profil întâlnește colțul 1 al următorului și așa mai departe, cum sunt desenate: fiecare profil are nevoie de tot atâtea colțuri (o suprafață riglată răsucită, un hiperboloid). Oprit: punctele lor se întâlnesc la aceeași fracțiune din lungimea fiecărui contur",
   "Profiles matched (index: corner to corner)": "Potrivirea profilelor (index: colț cu colț)",
   "index": "index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Culori la tipărire",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Cum tipărește planșa culorile, la fel pe ecran, la Tipărire, în PDF și în DXF: cum sunt desenate, fiecare culoare în griul ei, sau liniile și textele colorate negre, cu umpluturile gri",
+  "Greyscale": "Tonuri de gri",
+  "Black lines": "Linii negre",
+  "Make default": "Fă implicit",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Fă culorile de tipărire ale acestei planșe implicite pentru proiect, pentru fiecare planșă care păstrează implicitul și pentru planșele noi",
+  "As each sheet": "Ca fiecare planșă",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Peste culorile de tipărire ale fiecărei planșe (proprietățile planșei), pentru acest export: PDF-urile, PDF-ul unic și DXF-urile",
+  "Print colours: as the sheet": "Culori la tipărire: ca planșa",
+  "Print colours: Colour": "Culori la tipărire: color",
+  "Print colours: Greyscale": "Culori la tipărire: tonuri de gri",
+  "Print colours: Black lines": "Culori la tipărire: linii negre",
 };
 
 /** Phrases with a number or a name in them. */
