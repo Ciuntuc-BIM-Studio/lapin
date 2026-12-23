@@ -229,6 +229,8 @@ public static class Combinations
         }
         var multi = slots.Where(s => s.Count > 1).SelectMany(s => s).ToHashSet();
         var o = new List<Combination>();
+        // The keys made by Add: a set keeps the span loop from comparing each new key with every one made before it.
+        var keys = new HashSet<string>();
         // A combination of the permanent cases (each its factor gp) and the variable cases in their order: the lead's factors at its
         // place, the others chosen each its factors. Its key says the alternatives it took (those with a factor) only, so a project
         // without alternatives keeps its keys.
@@ -244,7 +246,7 @@ public static class Combinations
                     .Concat(q.Where(c => c == lead || others.Contains(c)).SelectMany(c => c == lead ? leadFactors : At(report, c, fo(c))))
                     .ToList();
                 var full = key + suffix + (span?.Suffix ?? "");
-                if (o.Any(x => x.Key == full)) continue;
+                if (!keys.Add(full)) continue;
                 o.Add(Make(full, kind, factors));
             }
         }
