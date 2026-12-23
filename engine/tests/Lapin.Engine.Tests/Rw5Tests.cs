@@ -380,4 +380,21 @@ public class Rw5Tests
         Assert.Null(Rw5.Read(mixed).MapCrs);
         Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["text"] = mixed, ["placement"] = "map" }));
     }
+
+    [Fact]
+    public void A_job_sent_as_bytes_in_the_controllers_Windows_code_page_keeps_its_accented_codes_and_bad_base64_is_refused()
+    {
+        // A controller set to Italian writes its job in Windows-1252, not UTF-8: "quota" spelled with its accent stays one code.
+        var text = "JB,NMcantiere\nMO,AD0,UN1\nGS,PN1,N 0.000,E 0.000,EL1.000,--quotà\nGS,PN2,N 0.000,E 10.000,EL1.000,--quotà\n"
+            + "GS,PN3,N 10.000,E 0.000,EL1.000,--quotà\nGS,PN4,N 5.000,E 5.000,EL9.000,--muro\n";
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        var data = Convert.ToBase64String(System.Text.Encoding.GetEncoding(1252).GetBytes(text));
+        var f = F();
+        var codes = (JsonObject)f.Session.Query("civil.rw5Codes", new JsonObject { ["data"] = data })!;
+        Assert.Contains(((JsonArray)codes["codes"]!).Select(c => (string?)c!["code"]), c => c == "quotà");
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["data"] = data, ["codes"] = new JsonArray("quotà") })!;
+        Assert.Equal(3, (int)r["points"]!);
+        Assert.Equal(1, (int)r["leftByCode"]!);
+        Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["data"] = "not base64!" }));
+    }
 }

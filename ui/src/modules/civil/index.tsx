@@ -121,9 +121,10 @@ const terrainFromRw5: ToolDef = {
     // meanwhile (while the file is read or the questions are open), the job is not put into it (review of #325).
     const projectId = () => { for (const n of useSession.getState().nodes.values()) if (n.type === 'IfcProject') return n.id; return null; };
     const startedIn = projectId();
-    void pickText('.rw5').then(async (file) => {
+    // The file's bytes, so that the engine reads a job a controller wrote in its Windows code page (an accented code) as a DXF's.
+    void pickBinary('.rw5').then(async (file) => {
       if (!file) return;
-      const job = await query<{ points: number; codes: { code: string; points: number }[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
+      const job = await query<{ points: number; codes: { code: string; points: number }[]; mapCrs?: string }>('civil.rw5Codes', { data: file.data });
       if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
       let codes: string[] | undefined;
       if (job.codes.length > 1) {
@@ -152,7 +153,7 @@ const terrainFromRw5: ToolDef = {
       if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
-      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+      const r = await execute('civil.importRw5', { data: file.data, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
         { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
           placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;

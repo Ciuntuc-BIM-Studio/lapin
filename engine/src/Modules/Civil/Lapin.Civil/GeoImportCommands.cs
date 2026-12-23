@@ -20,10 +20,14 @@ public static class GeoImportCommands
         throw new CommandException($"Which {what} file?");
     }
 
-    /// <summary>An RW5 job's text (text, or data in base64), refused when it holds no stored point.</summary>
+    /// <summary>
+    /// An RW5 job's text (text, or data in base64: UTF-8, else the Windows code page controllers write, as a DXF's bytes are read),
+    /// refused when it holds no stored point.
+    /// </summary>
     static string Rw5Text(JsonObject a)
     {
-        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)) : throw new CommandException("Which RW5 file?");
+        byte[] Bytes(string d) { try { return Convert.FromBase64String(d); } catch (FormatException) { throw new CommandException("The RW5 file's data is not base64."); } }
+        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? DxfReader.Decode(Bytes(d)) : throw new CommandException("Which RW5 file?");
         if (!Rw5.Is(t)) throw new CommandException("The file is not an RW5 job with stored points (GS or SP records).");
         return t;
     }
