@@ -104,6 +104,15 @@ public sealed record Transaction(long Seq, string Label, IReadOnlyList<Change<En
     public IEnumerable<string> TouchedIds() =>
         Entities.Select(c => c.Id).Concat(Relations.SelectMany(Concerned)).Distinct();
 
+    /// <summary>Whether <paramref name="shorter"/> is the start of <paramref name="longer"/>.</summary>
+    static bool Prefix(IReadOnlyList<string> shorter, IReadOnlyList<string> longer)
+    {
+        if (shorter.Count > longer.Count) return false;
+        for (var i = 0; i < shorter.Count; i++)
+            if (!ReferenceEquals(shorter[i], longer[i]) && !string.Equals(shorter[i], longer[i], StringComparison.Ordinal)) return false;
+        return true;
+    }
+
     public static IEnumerable<string> Concerned(Change<Relation> c)
     {
         yield return c.Id;
@@ -115,6 +124,9 @@ public sealed record Transaction(long Seq, string Label, IReadOnlyList<Change<En
             yield break;
         }
         yield return a.Relating;
+        // Elements added at its end, or taken from it (an element placed on a storey of thousands, decision 4495): those, without a set of each side.
+        if (Prefix(b.Related, a.Related)) { for (var i = b.Related.Count; i < a.Related.Count; i++) yield return a.Related[i]; yield break; }
+        if (Prefix(a.Related, b.Related)) { for (var i = a.Related.Count; i < b.Related.Count; i++) yield return b.Related[i]; yield break; }
         var before = b.Related.ToHashSet();
         var after = a.Related.ToHashSet();
         foreach (var x in after) if (!before.Contains(x)) yield return x;

@@ -20,7 +20,7 @@
 
 import * as THREE from 'three';
 import { MergeRunner, mergeParts, type MergeBatchRequest, type MergedArrays, type PartArrays } from './mergeArrays';
-import { MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions, type SizeClass } from './mergedLod';
+import { glows, MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions, type SizeClass } from './mergedLod';
 import type { LodCamera } from './lod';
 import { centreOf, ThroughBatch, type ThroughMember } from './mergedThrough';
 import { INSTANCE_FROM, instanceWanted, MergedInstances, sharedLeaf, type InstPlaced } from './mergedInstances';
@@ -544,7 +544,7 @@ export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a
   for (let i = 0; i < a.ranges.length; i += 2) ranges.push({ start: a.ranges[i], count: a.ranges[i + 1] });
   const sizeClass = Number(/#z(\d)#/.exec(key)?.[1] ?? 2) as SizeClass;
   return {
-    batch: { key, chunk, object, pristine: a.index.slice(), ownMaterial: !shared, skip: key.includes('#k#'), lines, sizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] },
+    batch: { key, chunk, object, pristine: a.index.slice(), ownMaterial: !shared, skip: key.includes('#k#'), lines, sizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3], glows: !lines && glows(first.material) },
     ranges,
   };
 }
@@ -952,7 +952,7 @@ export class MergedLayer {
       const part = pool.place(a, prev?.part ?? null, this.lod.isShown(k), members);
       const { lines } = kindOf(leaves);
       const size = g.size.get(k) ?? Infinity;
-      const batch: ChunkBatch = { key: k, chunk, part, skip: k.includes('#k#'), lines, sizeClass: Number(/#z(\d)#/.exec(k)?.[1] ?? 2) as SizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] };
+      const batch: ChunkBatch = { key: k, chunk, part, skip: k.includes('#k#'), lines, sizeClass: Number(/#z(\d)#/.exec(k)?.[1] ?? 2) as SizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3], glows: !lines && glows(leaves[0]?.material) };
       this.batches.set(k, batch);
       list.forEach((x, i) => x.rec.placed.push({ leaf: x.leaf, batch, start: members[i].start, count: members[i].count }));
     }

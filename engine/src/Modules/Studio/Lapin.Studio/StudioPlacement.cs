@@ -223,6 +223,9 @@ public sealed class StudioRise : IElementRise
 
     public bool Lift(ICommandContext ctx, Entity e, double dz)
     {
+        // A placed part goes up by its own height over its storey (its z), not by a step of its own: a step makes it a body of its
+        // own, no longer a copy of the one its part shares (an array climbing a rake drew each bulb apart; decision 4496).
+        if (PartRise.Lift(e, dz) is { } raised) { ctx.Replace(raised); return true; }
         var list = (e.Attrs["features"] as JsonArray)?.OfType<JsonObject>().Select(f => (JsonObject)f.DeepClone()).ToList() ?? [];
         var last = list.Count > 0 ? list[^1] : null;
         if (last != null && (string?)last["op"] == "move" && !Features.Off(last) && Features.P(last["by"]) is { } by && Math.Abs(by.X) < 1e-12 && Math.Abs(by.Y) < 1e-12)
@@ -311,5 +314,61 @@ public sealed class StudioAttached : IAttachedElements, ITransformFollowers
             if (m.RelationsOf(target, IfcClass.RelInterferesElements).Any(x => x.Relating == target && tools.All(x.Related.Contains))) continue;
             ctx.AddRelation(new Relation(ctx.NewId(), r.Class, target, tools, r.Attrs?.DeepClone() as JsonObject));
         }
+    }
+}
+
+/// <summary>
+/// A placed part raised or lowered (decision 4496): by its <c>z</c>, so it stays a copy of the body its part shares. Upright move steps
+/// it already has (what an earlier build gave a part moved up) are folded into its <c>z</c> too; with any other step it is left to
+/// the steps (null), since a step after it is made where the part stood.
+/// </summary>
+public static class PartRise
+{
+    /// <summary>Whether a step is an upright move (no x or y), on.</summary>
+    public static bool UprightMove(JsonNode? f, out double dz)
+    {
+        dz = 0;
+        if (f is not JsonObject o || (string?)o["op"] != "move" || Features.Off(o) || Features.P(o["by"]) is not { } by) return false;
+        if (Math.Abs(by.X) > 1e-12 || Math.Abs(by.Y) > 1e-12) return false;
+        dz = by.Z;
+        return true;
+    }
+
+    /// <summary>The placed part raised by <paramref name="dz"/> through its z, its upright move steps folded in; null when it is not a placed part or has other steps.</summary>
+    public static Entity? Lift(Entity e, double dz)
+    {
+        if (!Parts.IsInstance(e)) return null;
+        var steps = e.Attrs["features"] as JsonArray;
+        var up = 0.0;
+        foreach (var f in steps ?? [])
+        {
+            if (!UprightMove(f, out var d)) return null;
+            up += d;
+        }
+        var attrs = e.CloneAttrs();
+        attrs.Remove("features");
+        attrs["z"] = Math.Round((e.Num("z") + up + dz) * 1e9) / 1e9;
+        return e.With(attrs: attrs);
+    }
+}
+
+/// <summary>
+/// A project saved before decision 4496: a placed part raised by an array whose step climbs, or by a move up, kept the rise as an
+/// upright move step, which made it a body of its own. Opened, a placed part whose steps are all upright moves has them folded into
+/// its z (the same place, the same id and GlobalId), so it is drawn as a copy of its part's shared body again.
+/// </summary>
+public sealed class PartRiseUpgrade : IProjectUpgrade
+{
+    public (IReadOnlyList<Entity> Entities, IReadOnlyList<Relation> Relations) Upgrade(IReadOnlyList<Entity> entities, IReadOnlyList<Relation> relations)
+    {
+        List<Entity>? es = null;
+        for (var i = 0; i < entities.Count; i++)
+        {
+            var e = entities[i];
+            if (e.Attrs["features"] is not JsonArray { Count: > 0 } || PartRise.Lift(e, 0) is not { } folded) continue;
+            es ??= [.. entities];
+            es[i] = folded;
+        }
+        return (es ?? entities, relations);
     }
 }

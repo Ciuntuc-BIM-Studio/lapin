@@ -92,6 +92,17 @@ public sealed class ModelStore : IModelView
 
     static ulong VersionOf(Relation r) => (ulong)(long)_relationVersions.GetValue(r, _ => Interlocked.Increment(ref _relationVersion));
 
+    // A relationship's head (decision 4495): what an element at its related end reads of it (its relating, class and attributes), kept
+    // by a relationship that only gained or lost other related elements, so a storey's thousands do not each read as changed when one
+    // is placed on it. The same rule as what an edit touches of them (Transaction.Concerned).
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Relation, object> _headVersions = [];
+
+    static ulong HeadVersionOf(Relation r) => (ulong)(long)_headVersions.GetValue(r, _ => Interlocked.Increment(ref _relationVersion));
+
+    /// <summary>The same head: relating, class and attributes alike.</summary>
+    static bool SameHead(Relation a, Relation b) =>
+        a.Relating == b.Relating && a.Class == b.Class && System.Text.Json.Nodes.JsonNode.DeepEquals(a.Attrs, b.Attrs);
+
     /// <summary>
     /// What one thing a build read stands for right now, as a stamp that is the same exactly when the read would give the same:
     /// an entity's (or relationship's) version, 0 when it is not there; <c>rel:id</c> the relationships it takes part in; <c>class:X</c>
@@ -105,8 +116,10 @@ public sealed class ModelStore : IModelView
         {
             var id = key[4..];
             ulong a = 7, b = 7, n = 0;
-            if (_touching.TryGetValue(id, out var touching)) foreach (var r in touching) { var v = VersionOf(_relations[r]); a += Mix(v); b += Mix2(v); n++; }
-            if (_relatedIn.TryGetValue(id, out var related)) foreach (var r in related) { var v = VersionOf(_relations[r]) + (1UL << 62); a += Mix(v); b += Mix2(v); n++; }
+            // Where it is the relating end, the whole relationship (its related ones too); where only at the related end, its head.
+            if (_touching.TryGetValue(id, out var touching))
+                foreach (var r in touching) { var one = _relations[r]; var v = one.Relating == id ? VersionOf(one) : HeadVersionOf(one) + (1UL << 61); a += Mix(v); b += Mix2(v); n++; }
+            if (_relatedIn.TryGetValue(id, out var related)) foreach (var r in related) { var v = HeadVersionOf(_relations[r]) + (1UL << 62); a += Mix(v); b += Mix2(v); n++; }
             return (a, b + n);
         }
         // Its layers' extents (forum topic 89): its class's stamp with its types' (a type's extents are its elements' defaults).
@@ -118,6 +131,22 @@ public sealed class ModelStore : IModelView
             return (a + Mix(ta), b + Mix2(tb));
         }
         // An element's own cut priority: told by its class's stamp, as the class's listing.
+        // A class's members as a whole reader of them notes them (NearReads.Members, decision 4495): told by the class's stamp.
+        if (key.StartsWith("members:", StringComparison.Ordinal)) return _classStamp.GetValueOrDefault(key[8..]);
+        if (key.StartsWith("raised:", StringComparison.Ordinal)) return _classStamp.GetValueOrDefault(key[7..]);
+        // Its members' relationships (NearReads.RelMembers): the sum of each one's rel: stamp, mixed with its id.
+        if (key.StartsWith("relmembers:", StringComparison.Ordinal))
+        {
+            ulong a = 13, b = 13;
+            if (_byClass.TryGetValue(key[11..], out var ids))
+                foreach (var id in ids)
+                    if (ReadStamp("rel:" + id) is { } r)
+                    {
+                        var h = (ulong)(uint)id.GetHashCode(StringComparison.Ordinal) * 0x9E3779B97F4A7C15UL;
+                        a += Mix(r.A ^ h); b += Mix2(r.B + h);
+                    }
+            return (a, b);
+        }
         if (key.StartsWith("class:", StringComparison.Ordinal) || key.StartsWith("cut:", StringComparison.Ordinal))
             return key == "class:*" ? null : _classStamp.GetValueOrDefault(key[(key.IndexOf(':') + 1)..]);
         // The elements along an axis lying in a cell (PlaceCells), kept under the cell's own key.
@@ -238,6 +267,7 @@ public sealed class ModelStore : IModelView
         {
             if (Appended(old, r)) from = old.Related.Count;
             else Unindex(old);
+            if (!ReferenceEquals(old, r) && SameHead(old, r)) _headVersions.AddOrUpdate(r, _headVersions.GetValue(old, _ => Interlocked.Increment(ref _relationVersion)));
         }
         _relations[r.Id] = r;
         Place(r.Id, order);

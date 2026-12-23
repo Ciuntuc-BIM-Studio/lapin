@@ -45,6 +45,37 @@ public static class NearReads
     }
 
     /// <summary>
+    /// The key a build reading a class whole (at most <see cref="WholeUpTo"/> of it: an element's cutters, every one's reads taken) notes
+    /// instead of the class's listing (decision 4495): one of the class built again (added, removed, moved, ranked anew) builds again
+    /// only the readers its boxes, where it was and is, reach (<c>Session</c>), not every reader as the listing did (each bulb of a
+    /// Christmas string placed rebuilt every element ranked under it). Stamped by the class's own stamp, so such a build is still
+    /// found again on an undo: its candidates' reads are all in it, and the class as it was is its members as they were.
+    /// </summary>
+    public static string Members(string ifcClass) => MembersPrefix + ifcClass;
+
+    /// <summary>The prefix of <see cref="Members"/>.</summary>
+    public const string MembersPrefix = "members:";
+
+    /// <summary>
+    /// <see cref="Members"/> for a reader of only the class's elements ranked by their own priority or the class they are written as
+    /// (<c>cutPriority</c>, <c>exportAs</c>: a class ranked under the reader's): touched only by one of those built again, so a wall moved
+    /// builds nothing ranked over walls again, as the priorities' key <c>cut:X</c> did.
+    /// </summary>
+    public static string RaisedMembers(string ifcClass) => RaisedPrefix + ifcClass;
+
+    /// <summary>
+    /// What a class's members' relationships are (each one's <c>rel:id</c>), as one key: in the group of a class's cutters read whole, for
+    /// its stamp only (an undo finds a build again only when they are as they were); nothing touches it, the members built again do.
+    /// </summary>
+    public static string RelMembers(string ifcClass) => RelMembersPrefix + ifcClass;
+
+    /// <summary>The prefix of <see cref="RelMembers"/>.</summary>
+    public const string RelMembersPrefix = "relmembers:";
+
+    /// <summary>The prefix of <see cref="RaisedMembers"/>.</summary>
+    public const string RaisedPrefix = "raised:";
+
+    /// <summary>
     /// The class's elements for a build looking round <paramref name="box"/>: every one of them, unnoted, for the caller to
     /// sort by the place in their own attributes; it reads those it keeps through <paramref name="m"/> (<c>m.Get</c>).
     /// Outside a build it is simply the class.

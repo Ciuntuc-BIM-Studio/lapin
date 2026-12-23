@@ -16,6 +16,7 @@ public sealed class ReadGroup(HashSet<string> keys)
 
     public IReadOnlyCollection<string> Keys => keys;
     public int Count => keys.Count;
+    public bool Contains(string key) => keys.Contains(key);
 
     sealed record Stamped(long Revision, (ulong A, ulong B)? Stamp);
     Stamped? _stamp;

@@ -65,6 +65,10 @@ public static class CutPriorities
     static GeometryPart? Cut(ISolidBooleans booleans, GeometryPart part, List<Solid> mine, bool closed, IEnumerable<Entity?> by, List<string> problems)
     {
         if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is not { } cut) return null;
+        // A placed part (closed: it asked to be cut) that lost nothing (a cutter's box meets its box, not its body: a bulb 2 cm off a
+        // wall's face) is the part as it was, so it stays a copy of its shared body (decision 4497). Other elements keep manifold's
+        // output, which closes what it was given (a stair's finish is cut again by its tests and exports).
+        if (closed && Untouched(part.Solid, cut)) return part;
         if (!closed || cut.Faces.Length == 0 || Measure.OpenEdges(cut) == 0) return part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) };
         Solid? step = part.Solid;
         foreach (var t in mine)
@@ -76,6 +80,14 @@ public static class CutPriorities
         var names = string.Join(", ", by.OfType<Entity>().Select(x => $"„{x.Name}”").Distinct());
         problems.Add($"{part.Name}: cut by {(names.Length > 0 ? names : "the elements ranked over it")} it would be left open, so it is kept whole.");
         return part;
+    }
+
+    /// <summary>Whether a cut left a solid as it was: its volume the same, to a part in a billion.</summary>
+    internal static bool Untouched(Solid before, Solid after)
+    {
+        if (before.Faces.Length == 0 || after.Faces.Length == 0) return false;
+        var (a, b) = (Measure.Volume(before), Measure.Volume(after));
+        return Math.Abs(a - b) <= Math.Max(1e-12, 1e-9 * Math.Abs(a));
     }
 
     /// <summary>The cutters that took something from a part (its volume changed), added to <paramref name="cut"/> once each.</summary>

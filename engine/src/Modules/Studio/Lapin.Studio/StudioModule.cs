@@ -156,6 +156,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IProjectUpgrade>(new PartEditorUpgrade());
         // A project saved before decision 4334 keeps its placed parts cut by the cut order, as it drew them.
         r.Service<IProjectUpgrade>(new PartCutsUpgrade());
+        // Placed parts raised by an upright move step (an array climbing, decision 4496) put back on their z, copies of their shared body.
+        r.Service<IProjectUpgrade>(new PartRiseUpgrade());
         // A box's walls with its bottom and top: an assembly (IfcElementAssembly) of separate elements, without a body of its own.
         r.Class(new(Boxes.AssemblyClass, "Assembly", [], "#b9b2a6"));
         // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): a configurator's element of members, nodes and panels.
