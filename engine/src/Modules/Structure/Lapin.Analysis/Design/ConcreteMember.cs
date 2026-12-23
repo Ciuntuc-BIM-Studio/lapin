@@ -543,8 +543,10 @@ public static class ConcreteMembers
         var e0 = Math.Max(hAxis / 30, 0.020);
         var first = Math.Max(Math.Max(a02, Math.Abs(mSpan) + nEd * ei), nEd * e0);
         if (lambda <= lim || nEd <= 0) return (first, 0, false, lambda, lim, default);
-        // 5.8.4(2) reads M0Ed at the section of the largest moment (5.8.4(3)), with the imperfection as the quasi-permanent moment has it;
-        // the minimum eccentricity is a floor on the design moment, not a first-order moment, and stays out of the ratio.
+        // 5.8.4(3) reads M0Eqp/M0Ed at the section of the largest moment. This takes the largest quasi-permanent moment over the
+        // largest design moment, each wherever along the column it falls: the same ratio when both peak at one section, and a higher
+        // one (more creep, on the safe side) when they peak at different sections. The imperfection is in both; the minimum
+        // eccentricity is a floor on the design moment, not a first-order moment, and stays out of the ratio.
         var creep = ConcreteCreep.ForColumn(c.FckMpa, c.Ndp.Creep, lambda, nEd, hAxis, Math.Abs(mSpan) + nEd * ei, m0Eqp);
         var omega = asTotal * c.Fyd / (m.Ac * c.Fcd);
         var nu = 1 + omega;
@@ -559,7 +561,7 @@ public static class ConcreteMembers
     /// <summary>
     /// M0Eqp of 5.8.4(2) about the strong (Mz) and the weak (My) axis, in kN·m: in each quasi-permanent combination the largest
     /// first-order moment along the column plus the imperfection l0/400 on that combination's own axial force, and the largest of
-    /// them over the combinations. Null when the model gives none.
+    /// them over the combinations, wherever along the column each falls (see DesignMoment). Null when the model gives none.
     /// </summary>
     static (double Y, double Z)? QuasiMoments(ConcreteMember m, IReadOnlyList<ForceSet>? quasi)
     {
@@ -575,13 +577,20 @@ public static class ConcreteMembers
     }
 
     /// <summary>What the check's note says of one slender axis' creep correction (5.8.4, 5.8.8.3).</summary>
-    static string CreepNote(string axis, CreepReading r) => r.Basis switch
+    static string CreepNote(string axis, CreepReading r)
     {
-        CreepBasis.Exempt => $"About the {axis} Kφ = 1: creep is ignored by 5.8.4(4) (φ(∞,t0) = {F(r.PhiInf, "0.###")} ≤ 2, λ ≤ 75 and M0Ed/NEd ≥ h). ",
-        CreepBasis.Unknown => $"About the {axis} Kφ = 1: no quasi-permanent combination gives M0Eqp, so creep is not taken (5.8.4(2)). ",
-        _ => $"About the {axis} Kφ = {F(r.Kphi, "0.###")} = 1 + β φef with β = {F(r.Beta, "0.###")} and φef = φ(∞,t0) M0Eqp/M0Ed = {F(r.PhiInf, "0.###")} × {F(r.Ratio, "0.###")} = {F(r.PhiEf, "0.###")} "
-            + "(φ(∞,t0) is the NDP profile's creep coefficient). ",
-    };
+        switch (r.Basis)
+        {
+            case CreepBasis.Exempt:
+                return $"About the {axis} Kφ = 1: creep is ignored by 5.8.4(4) (φ(∞,t0) = {F(r.PhiInf, "0.###")} ≤ 2, λ ≤ 75 and M0Ed/NEd ≥ h). ";
+            case CreepBasis.Unknown:
+                return $"About the {axis} Kφ = 1: no quasi-permanent combination gives M0Eqp, so creep is not taken (5.8.4(2)). ";
+        }
+        var raw = 1 + r.Beta * r.PhiEf;
+        var factor = raw < 1 ? $"1, the floor of 5.37 (1 + β φef = {F(raw, "0.###")} is below 1)" : $"{F(r.Kphi, "0.###")} = 1 + β φef";
+        return $"About the {axis} Kφ = {factor} with β = {F(r.Beta, "0.###")} and φef = φ(∞,t0) M0Eqp/M0Ed = {F(r.PhiInf, "0.###")} × {F(r.Ratio, "0.###")} = {F(r.PhiEf, "0.###")} "
+            + "(φ(∞,t0) is the NDP profile's creep coefficient). ";
+    }
 
     static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need, IReadOnlyList<ForceSet>? quasi)
     {
