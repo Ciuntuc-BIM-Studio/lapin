@@ -13935,7 +13935,9 @@ export const FR: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Saisissez le point autour duquel la section tourne en deux longueurs (u et v), ou laissez les deux vides pour son milieu.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Coin à coin",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Le coin 1 de chaque profil rejoint le coin 1 du suivant, et ainsi de suite, tels que dessinés : chaque profil doit avoir autant de coins (une surface réglée torse, un hyperboloïde). Désactivé : leurs points se rejoignent à la même fraction de la longueur de chaque contour",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Auto : le coin 1 de chaque profil rejoint le coin 1 du suivant, et ainsi de suite, tels que dessinés, quand chaque profil a autant de coins ; sinon leurs points se rejoignent à la même fraction de la longueur de chaque contour",
+  "Profiles matched": "Correspondance des profils",
+  "By length": "Par longueur",
   "Profiles matched (index: corner to corner)": "Correspondance des profils (index : coin à coin)",
   "index": "index",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

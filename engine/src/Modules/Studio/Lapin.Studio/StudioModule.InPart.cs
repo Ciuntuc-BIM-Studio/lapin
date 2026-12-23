@@ -96,7 +96,7 @@ public sealed partial class StudioModule
                 if (through.Count == 0) throw new CommandException("A loft in a part goes through another of its sketches at least: name them in order.");
                 args["profiles"] = new JsonArray([.. through.Select(x => (JsonNode)x)]);
                 if (Flag(a["smooth"])) args["smooth"] = true;
-                if (Solids.MatchByIndex((string?)a["match"]) ?? throw new CommandException("A loft's match is \"index\" (corner to corner, as given) or \"length\" (the default).")) args["match"] = "index";
+                if (Solids.MatchWord(Solids.MatchOf((string?)a["match"]) ?? throw new CommandException("A loft's " + Solids.MatchProblem)) is { } match) args["match"] = match;
                 break;
             }
         }

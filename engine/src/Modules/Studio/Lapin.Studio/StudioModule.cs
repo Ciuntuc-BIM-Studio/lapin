@@ -163,6 +163,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // What its solids are exactly, for the IFC (advanced B-rep) and STEP exports (docs/plan-studio-freeform.md §9).
         r.Service<IIfcExactBodies>(new StudioExactBodies());
         r.Service<IProjectUpgrade>(new RampSolidUpgrade());
+        // A project saved before decision 4354 keeps its lofts lined up by length, as it drew them.
+        r.Service<IProjectUpgrade>(new LoftMatchUpgrade());
         r.Service<IElementPlacement>(new StudioPlacement());
         // Its voids (and a union's or an intersection's tools) go with what they work on, a group's member or one alone.
         var attached = new StudioAttached();

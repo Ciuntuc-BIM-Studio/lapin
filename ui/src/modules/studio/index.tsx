@@ -317,7 +317,8 @@ function sweep(): Step | null | Promise<Step | null> {
 /**
  * LOFT: through the closed shapes selected, in the order they were selected (each on its own view: a plan of
  * another level, a section further on); a shape selected with the role rail bends it as a guide. Enter lofts
- * straight from one profile to the next, Smooth on a curve through them; Corners toggles matching corner i to corner i as drawn.
+ * straight from one profile to the next, Smooth on a curve through them; Corners and Length choose how the profiles are lined up (corner i to corner i as drawn, or by length;
+ * neither: corner to corner when every profile has as many corners, decision 4354).
  */
 function loft(): Step | null | Promise<Step | null> {
   const where = solidWhere();
@@ -327,12 +328,16 @@ function loft(): Step | null | Promise<Step | null> {
   const rail = sel.find((id) => nodes.get(id)?.props.role === 'rail');
   const ids = sel.filter((id) => id !== rail);
   if (ids.length < 2) { cadLog('Select two closed shapes at least, one on each view (a plan of each level, or sections), in order; a line with the role rail bends it; then LOFT.'); return null; }
-  let byIndex = false;
-  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}), ...(byIndex ? { match: 'index' } : {}) })
-    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}${byIndex ? ', corner to corner' : ''}.`); return null; });
+  let match: 'index' | 'length' | null = null;
+  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}), ...(match ? { match } : {}) })
+    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}${match === 'index' ? ', corner to corner' : match === 'length' ? ', by length' : ''}.`); return null; });
   const step = (): Step => ({
-    prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth/Corners${byIndex ? ' ✓' : ''}] <straight>`, want: 'none',
-    keywords: { S: () => run(true), C: () => { byIndex = !byIndex; return step(); } }, enter: () => run(false),
+    prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth/Corners${match === 'index' ? ' ✓' : ''}/Length${match === 'length' ? ' ✓' : ''}] <straight>`, want: 'none',
+    keywords: {
+      S: () => run(true),
+      C: () => { match = match === 'index' ? null : 'index'; return step(); },
+      L: () => { match = match === 'length' ? null : 'length'; return step(); },
+    }, enter: () => run(false),
   });
   return step();
 }

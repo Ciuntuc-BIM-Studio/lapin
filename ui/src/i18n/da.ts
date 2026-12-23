@@ -13968,7 +13968,9 @@ export const DA: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punktet snittet drejer om som to længder (u og v), eller lad begge være tomme for dets midte.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Hjørne til hjørne",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hjørne 1 i hver profil møder hjørne 1 i den næste og så videre, som tegnet: hver profil skal have lige mange hjørner (en snoet regelflade, en hyperboloide). Fra: deres punkter mødes ved samme andel af hver omrids' længde",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Auto: hjørne 1 i hver profil møder hjørne 1 i den næste og så videre, som tegnet, når alle profiler har lige mange hjørner; ellers mødes deres punkter ved samme andel af hver omrids' længde",
+  "Profiles matched": "Profilernes matchning",
+  "By length": "Efter længde",
   "Profiles matched (index: corner to corner)": "Profiler afstemt (indeks: hjørne til hjørne)",
   "index": "indeks",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

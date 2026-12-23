@@ -14027,7 +14027,9 @@ export const LO: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "ພິມຈຸດທີ່ໜ້າຕັດໝູນອ້ອມເປັນຄວາມຍາວສອງຄ່າ (u ແລະ v) ຫຼື ປະຫວ່າງທັງສອງສຳລັບຈຸດກາງ.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "ມຸມຕໍ່ມຸມ",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "ມຸມ 1 ຂອງແຕ່ລະໂປຣໄຟລ໌ຕໍ່ກັບມຸມ 1 ຂອງໂປຣໄຟລ໌ຖັດໄປ ແລະ ຕໍ່ໄປເລື້ອຍໆ ຕາມທີ່ແຕ້ມ: ທຸກໂປຣໄຟລ໌ຕ້ອງມີຈຳນວນມຸມເທົ່າກັນ (ພື້ນຜິວເສັ້ນຊື່ທີ່ບິດ, ໄຮເປີໂບລອຍ). ປິດ: ຈຸດຂອງພວກມັນຕໍ່ກັນທີ່ສັດສ່ວນດຽວກັນຂອງຄວາມຍາວຂອບແຕ່ລະເສັ້ນ",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "ອັດຕະໂນມັດ: ມຸມ 1 ຂອງແຕ່ລະໂປຣໄຟລ໌ພົບກັບມຸມ 1 ຂອງອັນຕໍ່ໄປ ແລະອື່ນໆ ຕາມທີ່ແຕ້ມ ເມື່ອທຸກໂປຣໄຟລ໌ມີຈຳນວນມຸມເທົ່າກັນ; ຖ້າບໍ່ດັ່ງນັ້ນ ຈຸດຂອງພວກມັນພົບກັນທີ່ສ່ວນດຽວກັນຂອງຄວາມຍາວຂອງແຕ່ລະເສັ້ນຂອບ",
+  "Profiles matched": "ການຈັບຄູ່ໂປຣໄຟລ໌",
+  "By length": "ຕາມຄວາມຍາວ",
   "Profiles matched (index: corner to corner)": "ການຈັບຄູ່ໂປຣໄຟລ໌ (ດັດຊະນີ: ມຸມຕໍ່ມຸມ)",
   "index": "ດັດຊະນີ",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

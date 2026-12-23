@@ -13973,7 +13973,9 @@ export const PL: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Wpisz punkt, wokół którego obraca się przekrój, jako dwie długości (u i v) lub zostaw oba puste dla jego środka.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Narożnik do narożnika",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Narożnik 1 każdego profilu łączy się z narożnikiem 1 następnego i tak dalej, tak jak narysowano: każdy profil potrzebuje tylu samo narożników (skręcona powierzchnia prostokreślna, hiperboloida). Wyłączone: ich punkty spotykają się w tej samej części długości każdego obrysu",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Automatycznie: narożnik 1 każdego profilu łączy się z narożnikiem 1 następnego i tak dalej, tak jak narysowano, gdy każdy profil ma tyle samo narożników; w przeciwnym razie ich punkty spotykają się w tym samym ułamku długości każdego obrysu",
+  "Profiles matched": "Dopasowanie profili",
+  "By length": "Według długości",
   "Profiles matched (index: corner to corner)": "Dopasowanie profili (indeks: narożnik do narożnika)",
   "index": "indeks",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

@@ -13966,7 +13966,9 @@ export const ZH: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "请以两个长度（u 和 v）输入截面旋转所绕的点，或两者都留空表示其中点。",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "角对角",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "每个轮廓的第 1 个角与下一个轮廓的第 1 个角相接，依此类推，按绘制顺序：每个轮廓需要相同数量的角（扭曲的直纹面、双曲面）。关闭：它们的点在每个轮廓长度的相同比例处相接",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "自动：当每个轮廓的角数相同时，按绘制顺序，每个轮廓的角 1 对应下一个轮廓的角 1，依此类推；否则它们的点在每条轮廓长度的相同比例处相接",
+  "Profiles matched": "轮廓匹配",
+  "By length": "按长度",
   "Profiles matched (index: corner to corner)": "轮廓匹配（索引：角对角）",
   "index": "索引",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

@@ -485,11 +485,24 @@ public static class Solids
         public static readonly SweepShape Plain = new();
     }
 
-    /// <summary>How a loft's profiles are lined up: <c>length</c> (the default, <see cref="Matched"/>) or <c>index</c>, corner to corner as given (decision 4352).</summary>
-    public static readonly string[] Matches = ["length", "index"];
+    /// <summary>
+    /// How a loft's profiles are lined up (decisions 4352, 4354): <c>auto</c> (the default, none written), corner to corner when every
+    /// profile has as many corners drawn the same way round and the loft is not a smooth surface through three or more, else by length;
+    /// <c>index</c>, corner to corner as given; <c>length</c>, at the same share of each outline's length (<see cref="Matched"/>).
+    /// </summary>
+    public static readonly string[] Matches = ["auto", "index", "length"];
 
-    /// <summary>A loft's <c>match</c> read: true for <c>index</c>, false for none or <c>length</c>, null for anything else.</summary>
-    public static bool? MatchByIndex(string? match) => match switch { null or "" or "length" => false, "index" => true, _ => null };
+    /// <summary>A loft's <c>match</c> as read (decision 4354).</summary>
+    public enum LoftMatch { Auto, Index, Length }
+
+    /// <summary>A loft's <c>match</c> read: none, empty or <c>auto</c> is <see cref="LoftMatch.Auto"/>; null for anything not in <see cref="Matches"/>.</summary>
+    public static LoftMatch? MatchOf(string? match) => match switch { null or "" or "auto" => LoftMatch.Auto, "index" => LoftMatch.Index, "length" => LoftMatch.Length, _ => null };
+
+    /// <summary>A loft's <c>match</c> as kept on a body or a Studio solid: none for auto, else its word (decision 4354).</summary>
+    public static string? MatchWord(LoftMatch match) => match switch { LoftMatch.Index => "index", LoftMatch.Length => "length", _ => null };
+
+    /// <summary>The message for a <c>match</c> not in <see cref="Matches"/>.</summary>
+    public const string MatchProblem = "match is \"auto\" (the default: corner to corner when every profile has as many corners), \"index\" (corner to corner, as given) or \"length\" (at the same share of each outline's length).";
 
     /// <summary>A sweep that could not be built, and why (a side too short for its mitres…).</summary>
     public sealed record SweepResult(Solid? Solid, string? Problem);
@@ -786,16 +799,19 @@ public static class Solids
     /// kept for export; with a guide, the older Catmull–Rom stations); <paramref name="rail"/>: bent the way a guide line
     /// bends (how far the line strays from the straight line between its ends, added along the loft), so two profiles can
     /// follow an arch or a swan neck. <paramref name="exact"/>: the profiles as drawn (lines and arcs, the view's
-    /// coordinates), for the smooth surface; their polygons when not given. <paramref name="byIndex"/> (<c>match: "index"</c>, Sagrada
-    /// finding 7, decision 4352): the corners as given, corner i of each profile to corner i of the next (a ruled hyperboloid between two
-    /// rings, one turned), every profile with as many; otherwise <see cref="Matched"/> lines them up (the default). The straight loft is
+    /// coordinates), for the smooth surface; their polygons when not given. <paramref name="match"/> (Sagrada finding 7,
+    /// decisions 4352, 4354): <c>index</c>, the corners as given, corner i of each profile to corner i of the next (a ruled hyperboloid between
+    /// two rings, one turned), every profile with as many; <c>length</c>, <see cref="Matched"/> lines them up; <c>auto</c> (the default), by
+    /// index when the profiles allow it (<see cref="AutoByIndex"/>), else by length. The straight loft is
     /// laid as its ruled surface (<see cref="Ruled"/>); profiles that cross or fold back over each other are refused (<see cref="Crossing"/>),
     /// and so is a loft that comes out open (decision 4353).
     /// </summary>
     public static SweepResult LoftThrough(IReadOnlyList<IReadOnlyList<Vec2>> profiles2D, IReadOnlyList<Func<Vec2, Vec3>> world, IReadOnlyList<Vec3>? rail = null, bool smooth = false,
-        IReadOnlyList<IReadOnlyList<ExactSeg>>? exact = null, bool byIndex = false)
+        IReadOnlyList<IReadOnlyList<ExactSeg>>? exact = null, LoftMatch match = LoftMatch.Auto)
     {
         if (profiles2D.Count < 2) return new(null, "A loft needs two profiles at least.");
+        if (rail is { Count: < 2 }) rail = null;
+        var byIndex = match == LoftMatch.Index || match == LoftMatch.Auto && AutoByIndex(profiles2D, world, rail == null && smooth && profiles2D.Count > 2);
         if (byIndex && profiles2D.Select((r, i) => (r.Count, i)).FirstOrDefault(x => x.Count != profiles2D[0].Count) is { i: > 0 } odd)
             return new(null, $"Matched corner to corner, every profile of the loft needs as many corners: the first has {profiles2D[0].Count}, profile {odd.i + 1} has {odd.Count}.");
         List<List<Vec2>> m = byIndex ? [.. profiles2D.Select(r => r.ToList())] : Matched(profiles2D);
@@ -809,7 +825,6 @@ public static class Solids
                 if (Vec3.Dot(VecMath.NewellNormal(rings[i]), VecMath.NewellNormal(rings[i + 1])) < 0)
                     return new(null, $"Profile {i + 2} of the loft runs the other way round from profile {i + 1}: matched corner to corner, draw them the same way round.");
         if (Crossing(rings) is { } crossing) return new(null, crossing);
-        if (rail is { Count: < 2 }) rail = null;
         if (rail == null && smooth && !byIndex && rings.Count > 2 && SmoothLoftSurface(exact ?? [.. profiles2D.Select(ExactProfiles.FromPolygon)], world) is { } surface)
             return Kept(SkinnedBody(surface));
         if (rail != null || (smooth && rings.Count > 2))
@@ -844,6 +859,22 @@ public static class Solids
         }
         var (ruled, tol) = Ruled(OrientAll(rings, (mids[1] - mids[0]).Normalized()));
         return Kept(Loft(ruled, false, (mids[1] - mids[0]).Normalized(), (mids[^1] - mids[^2]).Normalized(), twisted: tol));
+    }
+
+    /// <summary>
+    /// Whether a loft left to its default matches corner to corner (decision 4354, the user's option B): when every profile has as many
+    /// corners, each drawn the same way round as the one before (their planes' normals, as placed, not opposed); otherwise, and for a
+    /// smooth surface through three profiles or more (skinned through the profiles as drawn and exported exactly), by length as before.
+    /// Two profiles of as many corners drawn opposite ways round are lined up by length rather than refused or turned: which corner of
+    /// the reversed one would be the first is a guess, and by length is what such a loft always made.
+    /// </summary>
+    static bool AutoByIndex(IReadOnlyList<IReadOnlyList<Vec2>> profiles2D, IReadOnlyList<Func<Vec2, Vec3>> world, bool smoothSurface)
+    {
+        if (smoothSurface || profiles2D.Any(r => r.Count != profiles2D[0].Count)) return false;
+        var normals = profiles2D.Select((r, i) => VecMath.NewellNormal([.. r.Select(world[i])])).ToList();
+        for (var i = 0; i + 1 < normals.Count; i++)
+            if (Vec3.Dot(normals[i], normals[i + 1]) < 0) return false;
+        return true;
     }
 
     /// <summary>A loft as built, or why not: never kept open (decision 4353).</summary>

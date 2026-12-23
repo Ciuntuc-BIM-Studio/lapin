@@ -20150,7 +20150,9 @@ export const TH: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "พิมพ์จุดที่หน้าตัดหมุนรอบเป็นความยาวสองค่า (u และ v) หรือเว้นว่างทั้งคู่สำหรับจุดกึ่งกลาง.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "มุมต่อมุม",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "มุม 1 ของแต่ละโปรไฟล์ต่อกับมุม 1 ของโปรไฟล์ถัดไป และต่อไปเรื่อย ๆ ตามที่วาด: ทุกโปรไฟล์ต้องมีจำนวนมุมเท่ากัน (พื้นผิวเส้นตรงที่บิด, ไฮเพอร์โบลอยด์) ปิด: จุดของโปรไฟล์จะต่อกันที่สัดส่วนเดียวกันของความยาวเส้นรอบแต่ละเส้น",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "อัตโนมัติ: มุม 1 ของแต่ละโปรไฟล์พบกับมุม 1 ของโปรไฟล์ถัดไป และต่อไปเรื่อย ๆ ตามที่วาด เมื่อทุกโปรไฟล์มีจำนวนมุมเท่ากัน มิฉะนั้นจุดของโปรไฟล์จะพบกันที่สัดส่วนเดียวกันของความยาวแต่ละเส้นขอบ",
+  "Profiles matched": "การจับคู่โปรไฟล์",
+  "By length": "ตามความยาว",
   "Profiles matched (index: corner to corner)": "การจับคู่โปรไฟล์ (ดัชนี: มุมต่อมุม)",
   "index": "ดัชนี",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

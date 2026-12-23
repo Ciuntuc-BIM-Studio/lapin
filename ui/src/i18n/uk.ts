@@ -20128,7 +20128,9 @@ export const UK: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введіть точку, навколо якої повертається переріз, двома довжинами (u і v) або залиште обидві порожніми для його середини.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Кут до кута",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Кут 1 кожного профілю з'єднується з кутом 1 наступного і так далі, як накреслено: кожен профіль повинен мати стільки ж кутів (закручена лінійчата поверхня, гіперболоїд). Вимк.: їхні точки з'єднуються на тій самій частці довжини кожного контуру",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Авто: кут 1 кожного профілю з'єднується з кутом 1 наступного і так далі, як намальовано, коли всі профілі мають однакову кількість кутів; інакше їхні точки зустрічаються на однаковій частці довжини кожного контуру",
+  "Profiles matched": "Зіставлення профілів",
+  "By length": "За довжиною",
   "Profiles matched (index: corner to corner)": "Зіставлення профілів (індекс: кут до кута)",
   "index": "індекс",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

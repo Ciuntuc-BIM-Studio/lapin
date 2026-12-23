@@ -22,7 +22,9 @@ import type { Language } from './index';
 export const VI: Record<string, string> = {
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Góc với góc",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Góc 1 của mỗi biên dạng nối với góc 1 của biên dạng kế tiếp, và cứ thế, đúng như đã vẽ: mọi biên dạng cần có cùng số góc (một mặt kẻ xoắn, một hyperboloid). Tắt: các điểm của chúng gặp nhau tại cùng một tỷ lệ chiều dài của mỗi đường bao",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Tự động: góc 1 của mỗi biên dạng gặp góc 1 của biên dạng kế tiếp, và cứ thế, như đã vẽ, khi mọi biên dạng có cùng số góc; nếu không, các điểm của chúng gặp nhau ở cùng một tỉ lệ chiều dài của mỗi đường bao",
+  "Profiles matched": "Khớp các biên dạng",
+  "By length": "Theo chiều dài",
   "Profiles matched (index: corner to corner)": "Khớp các biên dạng (index: góc với góc)",
   "index": "index",
   "Upright plane": "Mặt phẳng đứng",

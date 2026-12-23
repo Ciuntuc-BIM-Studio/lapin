@@ -13973,7 +13973,9 @@ export const ES: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Escriba el punto alrededor del cual gira la sección como dos longitudes (u y v), o deje ambas vacías para su centro.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Esquina a esquina",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "La esquina 1 de cada perfil se une a la esquina 1 del siguiente, y así sucesivamente, tal como están dibujados: cada perfil necesita el mismo número de esquinas (una superficie reglada torcida, un hiperboloide). Desactivado: sus puntos se unen en la misma fracción de la longitud de cada contorno",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Automático: la esquina 1 de cada perfil se une a la esquina 1 del siguiente, y así sucesivamente, tal como están dibujados, cuando todos los perfiles tienen las mismas esquinas; si no, sus puntos se encuentran en la misma fracción de la longitud de cada contorno",
+  "Profiles matched": "Correspondencia de perfiles",
+  "By length": "Por longitud",
   "Profiles matched (index: corner to corner)": "Correspondencia de perfiles (índice: esquina a esquina)",
   "index": "índice",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

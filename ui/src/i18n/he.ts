@@ -20250,7 +20250,9 @@ export const HE: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "הקלידו את הנקודה שסביבה החתך מסתובב כשני אורכים (u ו-v), או השאירו את שתיהן ריקות לאמצעו.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "פינה לפינה",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "פינה 1 של כל פרופיל פוגשת את פינה 1 של הבא, וכן הלאה, כפי שצוירו: לכל פרופיל צריך אותו מספר פינות (משטח ישרני מפותל, היפרבולואיד). כבוי: הנקודות שלהם נפגשות באותו חלק מאורך כל קו מתאר",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "אוטומטי: פינה 1 של כל פרופיל פוגשת את פינה 1 של הבא, וכן הלאה, כפי שצוירו, כשלכל הפרופילים אותו מספר פינות; אחרת הנקודות שלהם נפגשות באותו חלק מאורך כל קו מתאר",
+  "Profiles matched": "התאמת הפרופילים",
+  "By length": "לפי אורך",
   "Profiles matched (index: corner to corner)": "התאמת הפרופילים (אינדקס: פינה לפינה)",
   "index": "אינדקס",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

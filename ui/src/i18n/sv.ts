@@ -20150,7 +20150,9 @@ export const SV: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punkten sektionen vrids kring som två längder (u och v), eller lämna båda tomma för dess mitt.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Hörn mot hörn",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hörn 1 i varje profil möter hörn 1 i nästa och så vidare, som de är ritade: varje profil behöver lika många hörn (en vriden regelyta, en hyperboloid). Av: deras punkter möts vid samma andel av varje konturs längd",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Auto: hörn 1 i varje profil möter hörn 1 i nästa och så vidare, som de är ritade, när alla profiler har lika många hörn; annars möts deras punkter vid samma andel av varje konturs längd",
+  "Profiles matched": "Profilernas matchning",
+  "By length": "Efter längd",
   "Profiles matched (index: corner to corner)": "Profiler matchade (index: hörn mot hörn)",
   "index": "index",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

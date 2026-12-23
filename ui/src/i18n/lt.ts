@@ -20118,7 +20118,9 @@ export const LT: Record<string, string> = {
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Įrašykite tašką, apie kurį sukasi pjūvis, dviem ilgiais (u ir v) arba palikite abu tuščius jo viduriui.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Kampas į kampą",
-  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Kiekvieno profilio 1 kampas susitinka su kito 1 kampu ir taip toliau, kaip nubraižyta: kiekvienas profilis turi turėti tiek pat kampų (susukta liniuotinė paviršius, hiperboloidas). Išjungta: jų taškai susitinka ties ta pačia kiekvieno kontūro ilgio dalimi",
+  "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Automatiškai: kiekvieno profilio kampas 1 susitinka su kito kampu 1 ir taip toliau, kaip nubraižyta, kai visi profiliai turi tiek pat kampų; kitaip jų taškai susitinka ties ta pačia kiekvieno kontūro ilgio dalimi",
+  "Profiles matched": "Profilių suderinimas",
+  "By length": "Pagal ilgį",
   "Profiles matched (index: corner to corner)": "Profilių atitikimas (indeksas: kampas į kampą)",
   "index": "indeksas",
   // A sheet's print colours (forum topic 611, decisions 4360-4369).

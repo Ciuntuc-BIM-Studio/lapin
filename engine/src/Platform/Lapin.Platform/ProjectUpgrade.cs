@@ -36,4 +36,12 @@ public static class ProjectRevs
     /// </summary>
     public const string PartCutsKey = "partCutsRev";
     public const int PartCuts = 1;
+
+    /// <summary>
+    /// A project made by a build whose lofts left to their default match corner to corner when every profile has as many corners
+    /// (decision 4354): an older one's upgrade (Lapin.Studio's <c>LoftMatchUpgrade</c>) writes <c>match: "length"</c> on its lofts
+    /// without one, so they keep the shapes they had.
+    /// </summary>
+    public const string LoftMatchKey = "loftMatchRev";
+    public const int LoftMatch = 1;
 }

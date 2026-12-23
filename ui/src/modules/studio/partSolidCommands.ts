@@ -117,16 +117,17 @@ export function loftInPart(place: PartPlace): Promise<Step | null> {
   return firstProfile(place, 'first profile', m, async (src) => {
     const sketches = ownSketches(await tree(place.partId));
     const through: string[] = [];
-    let byIndex = false;
+    // How the profiles are lined up: none chosen, corner to corner when every profile has as many corners (decision 4354).
+    let match: 'index' | 'length' | null = null;
     const run = (smooth: boolean) => {
       if (!through.length) { cadLog('Name another sketch of the part at least: the loft goes through them in order.'); return next(); }
-      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, profileSketchIds: through, ...(smooth ? { smooth: true } : {}), ...(byIndex ? { match: 'index' } : {}) }, { mode, sketchId: src.sketchId })).then(made);
+      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, profileSketchIds: through, ...(smooth ? { smooth: true } : {}), ...(match ? { match } : {}) }, { mode, sketchId: src.sketchId })).then(made);
     };
     const next = (): Step => {
       const words = sketchKeywords(sketches, [...(src.sketchId ? [src.sketchId] : []), ...through]);
       return {
-        prompt: `Through the sketch [${sketchList(sketches, words)}${through.length ? `; ${through.length} so far` : ''}; Smooth; CORNERS${byIndex ? ' ✓' : ''}] <loft>`, want: 'none',
-        keywords: { ...Object.fromEntries(Object.entries(words).map(([w, id]) => [w, () => { through.push(id); return next(); }])), SMOOTH: () => run(true), SM: () => run(true), CORNERS: () => { byIndex = !byIndex; return next(); } },
+        prompt: `Through the sketch [${sketchList(sketches, words)}${through.length ? `; ${through.length} so far` : ''}; Smooth; CORNERS${match === 'index' ? ' ✓' : ''}; BYLENGTH${match === 'length' ? ' ✓' : ''}] <loft>`, want: 'none',
+        keywords: { ...Object.fromEntries(Object.entries(words).map(([w, id]) => [w, () => { through.push(id); return next(); }])), SMOOTH: () => run(true), SM: () => run(true), CORNERS: () => { match = match === 'index' ? null : 'index'; return next(); }, BYLENGTH: () => { match = match === 'length' ? null : 'length'; return next(); } },
         enter: () => run(false),
       };
     };
