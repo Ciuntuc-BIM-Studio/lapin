@@ -115,6 +115,23 @@ class NameTests(unittest.TestCase):
         self.assertIn("exterior_thickness", accept.py)
         self.assertIn("Returns:", accept.doc())
 
+    def test_the_repos_catalogue_has_the_sub_move_called_by_keyword(self):
+        path = Path(__file__).resolve().parents[2] / "engine/src/Platform/Lapin.Protocol/catalogue.json"
+        if not path.exists():
+            self.skipTest("no checkout of the repo beside the package")
+        c = Catalogue(json.loads(path.read_text(encoding="utf-8")))
+        move = c.namespaces["studio"]["move_sub"]
+        self.assertEqual(move.kind, "command")
+        self.assertEqual(move.name, "studio.moveSub")
+        self.assertEqual(move.to_args(None, {"id": "s1", "picks": [{"kind": "edge", "a": [0, 0, 1], "b": [2, 0, 1]}], "by": [0, 0, 0.5], "dry_run": True}),
+                         {"id": "s1", "picks": [{"kind": "edge", "a": [0, 0, 1], "b": [2, 0, 1]}], "by": [0, 0, 0.5], "dryRun": True})
+        self.assertIn("picks", move.notes)
+        self.assertIn("route", move.returns)
+        star = c.namespaces["studio"]["sub_star"]
+        self.assertEqual(star.kind, "query")
+        self.assertEqual(star.to_args(None, {"id": "s1", "picks": []}), {"id": "s1", "picks": []})
+        self.assertIn("vertices", c.entry("studio.subAt").args)
+
     def test_the_catalogue_names_namespaces_and_plurals_and_a_query_named_as_a_command(self):
         info = {"product": {"id": "lapin"}, "engineVersion": "0.1.5",
                 "commands": [{"name": "architecture.addWall", "label": "Wall"}, {"name": "cutOrder.reset", "label": "Reset"}, {"name": "project.location", "label": "Location"}],

@@ -213,6 +213,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // Dissociate and Re-host (decision 3802): drafts and solids let go of their plane, or hosted on another.
         RegisterHosting(r);
         RegisterSubPick(r);
+        RegisterMoveSub(r);
         RegisterFollowMe(r);
         RegisterPaths3D(r);
         RegisterEdgePaths(r);

@@ -118,8 +118,10 @@ public static class SubMove
 
         var result = SolidBuilder.Make(now, inputs, s.Tag, weld: false);
         if (result.Faces.Length != inputs.Count) return new Outcome(null, "the move would close a face up: move it less.");
-        if (Measure.OpenEdges(result) != 0) return new Outcome(null, "the move would leave the solid open.");
-        if (!(Measure.SignedVolume(result) > 1e-12)) return new Outcome(null, "the move would turn the solid inside out.");
+        // Only the faces the move touched can open the solid, turn it inside out or cross it: checked there (a big body's other
+        // faces are not walked again, docs/plan-studio-move-edges.md §7).
+        if (OpenAround(result, touched)) return new Outcome(null, "the move would leave the solid open.");
+        if (!(Volume(result) > 1e-12)) return new Outcome(null, "the move would turn the solid inside out.");
         if (Crosses(result, touched)) return new Outcome(null, "the solid would cross itself: move it less, or the other way.");
         return new Outcome(result, null, folded);
     }
@@ -365,10 +367,25 @@ public static class SubMove
     /// </summary>
     static bool Crosses(Solid s, List<bool> touched)
     {
+        // The touched faces' box: a face wholly outside it cannot meet them, and is not triangulated.
+        var (lo, hi) = (new Vec3(double.MaxValue, double.MaxValue, double.MaxValue), new Vec3(double.MinValue, double.MinValue, double.MinValue));
+        for (var fi = 0; fi < s.Faces.Length; fi++)
+        {
+            if (!touched[fi]) continue;
+            foreach (var i in s.Faces[fi].Outer) (lo, hi) = (Lo(lo, s.Vertices[i]), Hi(hi, s.Vertices[i]));
+        }
+        bool Near(Face f)
+        {
+            var (a, b) = (new Vec3(double.MaxValue, double.MaxValue, double.MaxValue), new Vec3(double.MinValue, double.MinValue, double.MinValue));
+            foreach (var i in f.Outer) (a, b) = (Lo(a, s.Vertices[i]), Hi(b, s.Vertices[i]));
+            const double g = 1e-9;
+            return !(b.X < lo.X - g || hi.X < a.X - g || b.Y < lo.Y - g || hi.Y < a.Y - g || b.Z < lo.Z - g || hi.Z < a.Z - g);
+        }
         var tris = new List<(int A, int B, int C, int Face, Vec3 Min, Vec3 Max)>();
         for (var fi = 0; fi < s.Faces.Length; fi++)
         {
             var f = s.Faces[fi];
+            if (!touched[fi] && !Near(f)) continue;
             foreach (var (a, b, c) in Triangulator.Face(s.Vertices, f.Outer, f.Holes, f.Normal))
             {
                 Vec3 p = s.Vertices[a], q = s.Vertices[b], r = s.Vertices[c];
@@ -390,6 +407,65 @@ public static class SubMove
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// Whether the faces the move touched leave the solid open: an edge of theirs not met exactly once by its reverse, nor used once
+    /// itself, among the edges of every face between the corners they use (the faces untouched were closed before and are as they were).
+    /// </summary>
+    static bool OpenAround(Solid s, List<bool> touched)
+    {
+        var corners = new HashSet<int>();
+        for (var fi = 0; fi < s.Faces.Length; fi++)
+            if (touched[fi])
+                foreach (var l in s.Faces[fi].Holes.Prepend(s.Faces[fi].Outer)) corners.UnionWith(l);
+        var uses = new Dictionary<(int, int), int>();
+        foreach (var f in s.Faces)
+            foreach (var l in f.Holes.Prepend(f.Outer))
+                for (var k = 0; k < l.Length; k++)
+                {
+                    var (a, b) = (l[k], l[(k + 1) % l.Length]);
+                    if (corners.Contains(a) && corners.Contains(b)) uses[(a, b)] = uses.GetValueOrDefault((a, b)) + 1;
+                }
+        for (var fi = 0; fi < s.Faces.Length; fi++)
+        {
+            if (!touched[fi]) continue;
+            foreach (var l in s.Faces[fi].Holes.Prepend(s.Faces[fi].Outer))
+                for (var k = 0; k < l.Length; k++)
+                {
+                    var (a, b) = (l[k], l[(k + 1) % l.Length]);
+                    if (a != b && (uses.GetValueOrDefault((a, b)) != 1 || uses.GetValueOrDefault((b, a)) != 1)) return true;
+                }
+        }
+        return false;
+    }
+
+    static Vec3 Lo(Vec3 a, Vec3 b) => new(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Min(a.Z, b.Z));
+    static Vec3 Hi(Vec3 a, Vec3 b) => new(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z));
+
+    /// <summary>
+    /// A closed solid's signed volume from its flat faces, no triangles made: each face's net area times its plane's distance from a
+    /// corner along its outward normal, over three.
+    /// </summary>
+    static double Volume(Solid s)
+    {
+        if (s.Vertices.Length == 0) return 0;
+        var o = s.Vertices[0];
+        double Area(int[] l)
+        {
+            var pts = new Vec3[l.Length];
+            for (var k = 0; k < l.Length; k++) pts[k] = s.Vertices[l[k]];
+            return VecMath.NewellNormal(pts).Length;
+        }
+        double v = 0;
+        foreach (var f in s.Faces)
+        {
+            var n = f.Normal.Normalized();
+            var net = Area(f.Outer);
+            foreach (var h in f.Holes) net -= Area(h);
+            v += Vec3.Dot(s.Vertices[f.Outer[0]] - o, n) * net;
+        }
+        return v / 3;
     }
 
     static bool EdgesThrough(Vec3[] p, int[] edges, int[] tri, Vec3[] shared)

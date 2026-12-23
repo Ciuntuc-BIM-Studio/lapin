@@ -1,6 +1,6 @@
 # Studio: moving a solid's edges and vertices in 3D, SketchUp's way
 
-Approved 23.12.2026 (decisions 4427–4438, every proposed answer of §10 taken); S1 built (decision 4447), S2 next. Forum topic 601 "Help me how to create this object as easy as in SKP":
+Approved 23.12.2026 (decisions 4427–4438, every proposed answer of §10 taken); S1 built (decision 4447), S2 built (decision 4478), S3 next. Forum topic 601 "Help me how to create this object as easy as in SKP":
 
 - **Robby** (post 1) could not select a line and move it so that a box becomes a roof; he got there (post 4) by making an object, extruding and offsetting it.
 - **benlungu** (post 3): "sometime we just need to explore ideas where simple tools like extrusion, loft, or to split a face with a line and move edge or point makes a big difference. I know that now if you create a line on to a face and use the push and pull it splits the face, but if you try to move the edge is not anymore. In the future will be good that a line drawn on face automatically cuts the face and you can move the line or point like in Robby's example."
@@ -164,6 +164,8 @@ The numbers below use one box: x 0–2, y 0–1, z 0–1 m (volume 2 m³, 6 face
 - the IFC export of the gable: an `IfcFacetedBrep` of 7 faces whose volume is 2.5 (to 1e-9), its GlobalId the solid's;
 - `StudioMoveSubPerfTests`: a 20 000-face body solid, a vertex moved, under the budget of §7;
 - `python/tests`: `move_sub` and `sub_star` called by keyword; `node scripts/command-catalogue.mjs --check`.
+
+As built (decision 4478): the step is `{op: "moveSub", picks: [{kind: "vertex", point, faces} | {kind: "edge", a, b, faces}], imprint?: [{points, normal}], by, fold?}`, its picks kept with the normals of the faces meeting there and found again on each rebuild (an imprint's ends carried along the line to the face's edge when the face grew or shrank); the result's `folded` is a count of the faces folded, not their labels; a line moved within its face slides (`route: "slide"`); `dryRun` checks and writes nothing. Corners and edges inside a curved face are told from the faces meeting under the crease angle, and in `studio.subAt` also from the exact body; an edge that is one chord of a curved edge (a cylinder's rim) is still offered for fillets but carries `moveRefused` (whole curved edges are S4). The re-find test turns the east face by a sketch change (an extrusion drawn in plan keeps its top level). Make plain body on a Studio solid with a history is not done yet: `studio.fromElement` still refuses Studio solids other than bodies (S3, with the property's button).
 
 **S3. The interface.** Vertices in the filter, Move on the chip, MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX, the shared drag factored out of `SubDEdit3D.tsx` (`viewport/subDrag.ts`), the client preview from `subStar`, the inference *In the plane of*, Alt to fold the other way, the red refusal, the step card, the gizmo on a sub-selection; the guide pages and the scene. Tests: `subPick.test.ts` (vertices win over edges within reach; a line on a face picked as a line), `subMove.test.ts` (the preview's folds equal the engine's for the S1 cases; the plane inference; typed values and the redo after release; Alt), `editMode.test.ts` unchanged; `pnpm perf:guard`; the scene.
 

@@ -78,14 +78,7 @@ public sealed partial class StudioModule
         var features = e.Attrs["features"] as JsonArray;
         if (features is { Count: > 0 })
         {
-            var (done, issues) = Features.Apply(solid, features, new Features.Context(booleans, f =>
-            {
-                var t = Json.Number(f["thickness"]) ?? 0;
-                if (t <= 1e-6) return (null, "a shell needs a thickness.");
-                var open = (string?)f["open"] ?? "none";
-                var (inner, _, why) = Base(e, m, services, new Inner(t, open is "start" or "both", open is "end" or "both"));
-                return (inner, why);
-            }));
+            var (done, issues) = Features.Apply(solid, features, StepContext(e, m, services, booleans));
             problems.AddRange(issues);
             if (done == null) return new ElementGeometry([], Diagnostics: problems.Count > 0 ? problems : ["Nothing is left of the solid."]);
             solid = done;
@@ -103,6 +96,32 @@ public sealed partial class StudioModule
         // only cuts what it is a tool of: nothing ranks over it.
         if (!IsVoid(e) && !raw && !Cutters.IsWhole(e)) parts = CutPriorities.Apply(e, m, services, parts, problems);
         return new ElementGeometry(parts, plan, plan.SelectMany(p => p.Points).ToList(), problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>What a solid's steps are done with: the booleans, and a shell's inner body (the operation again, its outline inset).</summary>
+    internal static Features.Context StepContext(Entity e, IModelView m, IServices? services, ISolidBooleans? booleans) => new(booleans, f =>
+    {
+        var t = Json.Number(f["thickness"]) ?? 0;
+        if (t <= 1e-6) return (null, "a shell needs a thickness.");
+        var open = (string?)f["open"] ?? "none";
+        var (inner, _, why) = Base(e, m, services, new Inner(t, open is "start" or "both", open is "end" or "both"));
+        return (inner, why);
+    });
+
+    /// <summary>
+    /// A Studio solid's body where its steps are done (before it is placed, uncut by priorities): its operation's body and the
+    /// first <paramref name="steps"/> of its steps on it (all of them when null); null and why when there is none.
+    /// </summary>
+    internal static (Solid? Solid, string? Problem) StepBody(Entity e, IModelView m, IServices? services, int? steps = null)
+    {
+        if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
+        var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
+        var (solid, _, problem) = Base(e, m, services, null);
+        if (solid == null) return (null, problem ?? "The solid could not be built from its sketch.");
+        if (e.Attrs["features"] is not JsonArray { Count: > 0 } all) return (solid, null);
+        var list = steps is { } k ? new JsonArray([.. all.Take(k).Select(x => x?.DeepClone())]) : all;
+        var (done, _) = Features.Apply(solid, list, StepContext(e, m, services, booleans));
+        return done == null ? (null, "Nothing is left of the solid.") : (done, null);
     }
 
     /// <summary>

@@ -1,0 +1,386 @@
+using System.Diagnostics;
+using System.Text.Json.Nodes;
+using Lapin.Architecture;
+using Lapin.Drafting;
+using Lapin.Drafting.Cad;
+using Lapin.Geometry;
+using Lapin.Ifc;
+using Lapin.Platform;
+using Lapin.Studio;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// A Studio solid's edges and vertices moved with their faces following (docs/plan-studio-move-edges.md S2, decisions 4427–4438):
+/// <c>studio.moveSub</c> as a step of a solid with a history, found again after its sketch or depth changes, or the stored body of a
+/// plain body solid rewritten; a line drawn across a face raised into a ridge and absorbed; successive moves of the same corners one
+/// step; what cannot be moved refused with where to edit it. The box is x 0–2, y 0–1, z 0–1 m (2 m³).
+/// </summary>
+public class StudioMoveSubTests
+{
+    static Fixture F() => new(new ArchitectureModule(), new DraftingModule(), new StudioModule());
+    static JsonArray J(double x, double y) => [x, y];
+    static JsonArray J3(double x, double y, double z) => [x, y, z];
+    static string Id(JsonNode? r, string key = "id") => (string)r![key]!;
+    static Solid Body(Fixture f, string id) => Assert.Single(f.Session.Geometry(id)!.Parts).Solid;
+    static double Vol(Fixture f, string id) => f.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid));
+    static JsonArray Steps(Fixture f, string id) => f.Model.Get(id)!.Attrs["features"] as JsonArray ?? [];
+
+    static JsonObject Rect(double x0, double y0, double x1, double y1) =>
+        new() { ["type"] = "polyline", ["pts"] = new JsonArray(J(x0, y0), J(x1, y0), J(x1, y1), J(x0, y1)), ["closed"] = true };
+
+    /// <summary>The 2 × 1 rectangle drawn on a plan and extruded 1 m: the box, a solid with a history.</summary>
+    static (Fixture F, string Box, string Profile) Box()
+    {
+        var f = F();
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var profile = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = Rect(0, 0, 2, 1) })!["ids"]![0]!;
+        return (f, Id(f.Run("studio.extrude", new JsonObject { ["profileId"] = profile, ["depth"] = 1 })), profile);
+    }
+
+    /// <summary>A line drawn across the box's top at x = 1, from its front edge to its back edge.</summary>
+    static string TopLine(Fixture f, string box) => Id(f.Run("studio.onFace", new JsonObject
+    {
+        ["id"] = box, ["point"] = J3(1, 0.5, 1), ["normal"] = J3(0, 0, 1), ["open"] = true, ["outline"] = new JsonArray(J3(1, 0, 1), J3(1, 1, 1)),
+    }), "sketchId");
+
+    static JsonObject Move(string id, JsonObject pick, double dx, double dy, double dz) =>
+        new() { ["id"] = id, ["picks"] = new JsonArray(pick), ["by"] = J3(dx, dy, dz) };
+    static JsonObject Line(string draft) => new() { ["kind"] = "line", ["draftId"] = draft };
+    static JsonObject Edge(double ax, double ay, double az, double bx, double by, double bz) => new() { ["kind"] = "edge", ["a"] = J3(ax, ay, az), ["b"] = J3(bx, by, bz) };
+    static JsonObject Vertex(double x, double y, double z) => new() { ["kind"] = "vertex", ["point"] = J3(x, y, z) };
+
+    static void Sound(Solid s)
+    {
+        Assert.Equal(0, Measure.OpenEdges(s));
+        for (var i = 0; i < s.Faces.Length; i++) Assert.True(Measure.FacePlanarity(s, i) < 1e-6, $"face {i} is not flat");
+    }
+
+    [Fact]
+    public void A_line_across_the_top_raised_is_a_gable_step_the_line_absorbed_and_undo_brings_both_back()
+    {
+        var (f, box, _) = Box();
+        var line = TopLine(f, box);
+        // Picked as a line, not as the face: it splits the top from edge to edge.
+        var at = (JsonObject)f.Session.Query("studio.subAt", new JsonObject { ["id"] = box, ["point"] = J3(1.01, 0.5, 1), ["normal"] = J3(0, 0, 1), ["edges"] = true })!;
+        Assert.Equal("line", (string)at["kind"]!);
+        Assert.Equal(line, (string)at["draftId"]!);
+        Assert.True((bool)at["across"]!);
+        var cls = f.Model.Get(box)!.Class;
+
+        var r = f.Run("studio.moveSub", Move(box, Line(line), 0, 0, 0.5))!;
+        Assert.Equal("step", (string)r["route"]!);
+        Assert.Equal(line, (string)r["absorbed"]![0]!);
+        Assert.Equal(2.5, Vol(f, box), 9);
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(7, s.Faces.Length);
+        Assert.Equal(1.5, s.Vertices.Max(v => v.Z), 9);
+        // The same solid (its id is its GlobalId), one step, the line gone.
+        Assert.Equal(cls, f.Model.Get(box)!.Class);
+        var step = Assert.Single(Steps(f, box))!.AsObject();
+        Assert.Equal("moveSub", (string)step["op"]!);
+        Assert.Equal("Move line 0.50 m ↑", Features.Label(step));
+        Assert.Null(f.Model.Get(line));
+
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.NotNull(f.Model.Get(line));
+        Assert.Empty(Steps(f, box));
+        f.Session.Redo();
+        Assert.Equal(2.5, Vol(f, box), 9);
+        Assert.Null(f.Model.Get(line));
+    }
+
+    [Fact]
+    public void The_gable_is_found_again_when_the_depth_changes()
+    {
+        var (f, box, _) = Box();
+        f.Run("studio.moveSub", Move(box, Line(TopLine(f, box)), 0, 0, 0.5));
+        f.Run("element.update", new JsonObject { ["id"] = box, ["attrs"] = new JsonObject { ["depth"] = 1.2 } });
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(7, s.Faces.Length);
+        Assert.Equal(1.7, s.Vertices.Max(v => v.Z), 9);
+        Assert.Equal(2.9, Vol(f, box), 9);
+        Assert.Null(f.Session.Geometry(box)!.Diagnostics);
+    }
+
+    [Fact]
+    public void A_pick_no_longer_found_after_a_sketch_change_is_a_problem_and_the_step_is_passed_over()
+    {
+        var (f, box, profile) = Box();
+        var r = f.Run("studio.moveSub", Move(box, Vertex(2, 1, 1), 0, 0, 0.5))!;
+        Assert.Equal(2 + 1.0 / 6, Vol(f, box), 9);
+        Assert.Equal(1, (int)r["folded"]!);
+        // The corner's east face turned by the sketch: no corner where faces facing east, north and up meet.
+        f.Run("drafting.updateDraft", new JsonObject
+        {
+            ["ids"] = new JsonArray(profile),
+            ["shape"] = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(J(0, 0), J(2, 0), J(2.5, 1), J(0, 1)), ["closed"] = true },
+        });
+        var g = f.Session.Geometry(box)!;
+        Assert.Equal(2.25, g.Parts.Sum(p => Measure.Volume(p.Solid)), 9);
+        var problem = Assert.Single(g.Diagnostics!);
+        Assert.Contains("Move vertex", problem);
+        Assert.Contains("(2, 1, 1) is not found", problem);
+        Assert.Single(Steps(f, box));
+    }
+
+    [Fact]
+    public void A_plain_body_solid_has_its_stored_body_rewritten_and_no_step()
+    {
+        var f = F();
+        var mesh = Id(f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcMember", ["storey"] = f.Storey, ["body"] = ExternalBodyTests.Box(2, 1, 1), ["name"] = "Block" }));
+        var solid = (string)f.Run("studio.fromElement", new JsonObject { ["ids"] = new JsonArray(mesh), ["keep"] = true })!["ids"]![0]!;
+        Assert.Equal("body", f.Model.Get(solid)!.Str("operation"));
+        var before = f.Model.Get(solid)!.Attrs[StudioModule.BodyKey]!.ToJsonString();
+
+        var r = f.Run("studio.moveSub", Move(solid, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.5))!;
+        Assert.Equal("body", (string)r["route"]!);
+        Assert.Equal(2.5, Vol(f, solid), 9);
+        var s = Body(f, solid);
+        Sound(s);
+        Assert.Equal(6, s.Faces.Length);
+        Assert.Empty(Steps(f, solid));
+        Assert.NotEqual(before, f.Model.Get(solid)!.Attrs[StudioModule.BodyKey]!.ToJsonString());
+        // A step asked for on it is a step; the body route on a solid with a history is refused.
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, solid), 9);
+        var (g, box, _) = Box();
+        var ex = Assert.ThrowsAny<Exception>(() => g.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Vertex(2, 1, 1)), ["by"] = J3(0, 0, 0.5), ["route"] = "body" }));
+        Assert.Contains("has a history", ex.Message);
+    }
+
+    [Fact]
+    public void Two_moves_of_the_same_edge_in_a_row_are_one_step_and_two_undo_steps()
+    {
+        var (f, box, _) = Box();
+        f.Run("studio.moveSub", Move(box, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.25));
+        Assert.Equal(2.25, Vol(f, box), 9);
+        // The edge where the first move left it.
+        var r = f.Run("studio.moveSub", Move(box, Edge(0, 0, 1.25, 2, 0, 1.25), 0, 0, 0.25))!;
+        Assert.True((bool)r["merged"]!);
+        var step = Assert.Single(Steps(f, box))!.AsObject();
+        Assert.Equal(0.5, (double)step["by"]![2]!, 9);
+        Assert.Equal("Move edge 0.50 m ↑", Features.Label(step));
+        Assert.Equal(2.5, Vol(f, box), 9);
+        Assert.Equal(6, Body(f, box).Faces.Length);
+
+        f.Session.Undo();
+        Assert.Equal(2.25, Vol(f, box), 9);
+        Assert.Equal(0.25, (double)Assert.Single(Steps(f, box))!["by"]![2]!, 9);
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.Empty(Steps(f, box));
+        // Another corner after it is a step of its own.
+        f.Run("studio.moveSub", Move(box, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.25));
+        f.Run("studio.moveSub", Move(box, Vertex(2, 1, 1), 0, 0, 0.25));
+        Assert.Equal(2, Steps(f, box).Count);
+    }
+
+    [Fact]
+    public void A_line_moved_within_its_face_slides_and_a_dry_run_writes_nothing()
+    {
+        var (f, box, _) = Box();
+        var line = TopLine(f, box);
+        var r = f.Run("studio.moveSub", Move(box, Line(line), 0.5, 0, 0))!;
+        Assert.Equal("slide", (string)r["route"]!);
+        Assert.Empty(Steps(f, box));
+        var shape = Assert.IsType<Lapin.Drafting.Cad.Line>(Drafts.ShapeOf(f.Model.Get(line)!));
+        var plane = RefPlanes.Of(f.Model.Get(f.Model.Get(line)!.Str("viewId")!)!);
+        Assert.Equal(1.5, plane.World(shape.A).X, 9);
+        Assert.Equal(2, Vol(f, box), 9);
+
+        var dry = f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Line(line)), ["by"] = J3(0, 0, 1), ["dryRun"] = true })!;
+        Assert.True((bool)dry["dryRun"]!);
+        Assert.Empty(Steps(f, box));
+        Assert.NotNull(f.Model.Get(line));
+        // Refused the same as the move: the corner pushed through the bottom.
+        var ex = Assert.ThrowsAny<Exception>(() => f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Vertex(2, 1, 1)), ["by"] = J3(0, 0, -1.5), ["dryRun"] = true }));
+        Assert.Contains("cross itself", ex.Message);
+        Assert.Empty(Steps(f, box));
+    }
+
+    [Fact]
+    public void Walls_SubD_thick_solids_placed_parts_and_references_are_refused_with_where_to_edit_them()
+    {
+        var f = F();
+        string Refused(string id, JsonObject pick) => Assert.ThrowsAny<Exception>(() => f.Run("studio.moveSub", Move(id, pick, 0, 0, 0.5))).Message;
+
+        var wall = f.Wall(0, 5, 4, 5, height: 3);
+        Assert.Contains("is a wall: change it with its grips", Refused(wall, Vertex(0, 5, 3)));
+
+        var subd = Id(f.Run("studio.subdCreate", new JsonObject { ["shape"] = "box", ["at"] = J3(10, 0, 0) }));
+        Assert.Contains("SubD solid: move its points, edges and faces in its cage", Refused(subd, Vertex(10, 0, 1)));
+
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var outline = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = Rect(20, 0, 24, 3) })!["ids"]![0]!;
+        var thick = Id(f.Run("studio.box", new JsonObject { ["profileId"] = outline, ["thickness"] = 0.2, ["height"] = 2 }));
+        Assert.Contains("thick solid", Refused(thick, Vertex(20, 0, 2)));
+
+        var part = Id(f.Run("studio.createPart", new JsonObject
+        {
+            ["name"] = "Block",
+            ["def"] = new JsonObject { ["bodies"] = new JsonArray(new JsonObject { ["name"] = "Body", ["plane"] = "xy", ["points"] = new JsonArray(J(0, 0), J(1, 0), J(1, 1), J(0, 1)), ["depth"] = 1 }) },
+        }));
+        var placed = Id(f.Run("studio.placePart", new JsonObject { ["typeId"] = part, ["storeyId"] = f.Storey, ["at"] = J(30, 0) }));
+        Assert.Contains("placed part: change its part in the Parts editor", Refused(placed, Vertex(31, 1, 1)));
+
+        // The query says the same, so the 3D view's chip can.
+        var star = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = wall, ["picks"] = new JsonArray(Vertex(0, 5, 3)) })!;
+        Assert.Contains("is a wall", (string)star["refused"]!);
+
+        // A reference: the gable exported to IFC and opened in another project.
+        var (g, box, _) = Box();
+        g.Run("studio.moveSub", Move(box, Line(TopLine(g, box)), 0, 0, 0.5));
+        var dir = Directory.CreateTempSubdirectory("lapin-movesub").FullName;
+        try
+        {
+            var path = Path.Combine(dir, "gable.ifc");
+            IfcExport.Write(g.Session, path, new IfcExportOptions(Geometry: "brep"));
+            var h = F();
+            IfcImport.Run(h.Session, path, null, out _);
+            var reference = h.Model.Get(box)!;
+            Assert.Null(reference.Str("operation"));
+            var why = Assert.ThrowsAny<Exception>(() => h.Run("studio.moveSub", Move(box, Vertex(0, 0, 1), 0, 0, 0.5))).Message;
+            Assert.Contains("reference from a file", why);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void The_gable_is_written_to_IFC_as_a_faceted_brep_of_its_seven_faces_and_volume()
+    {
+        var (f, box, _) = Box();
+        f.Run("studio.moveSub", Move(box, Line(TopLine(f, box)), 0, 0, 0.5));
+        var dir = Directory.CreateTempSubdirectory("lapin-movesub-ifc").FullName;
+        try
+        {
+            var path = Path.Combine(dir, "gable.ifc");
+            IfcExport.Write(f.Session, path, new IfcExportOptions(Geometry: "brep"));
+            var text = File.ReadAllText(path);
+            Assert.Contains($"'{box}'", text);
+            Assert.DoesNotContain("IFCEXTRUDEDAREASOLID", text);
+            var file = StepFile.Read(path);
+            var brep = Assert.Single(file.OfType("IFCFACETEDBREP"));
+            var faces = ((List<object?>)file.Get(brep[0])![0]!).Select(x => file.Get(x)!).ToList();
+            Assert.Equal(7, faces.Count);
+            var scale = text.Contains(".MILLI.,.METRE.") ? 1e-3 : 1;
+            double volume = 0;
+            foreach (var face in faces)
+            {
+                var bound = file.Get(((List<object?>)face[0]!)[0])!;
+                var loop = file.Get(bound[0])!;
+                var pts = ((List<object?>)loop[0]!).Select(x => (List<object?>)file.Get(x)![0]!).Select(c => new Vec3(Convert.ToDouble(c[0]), Convert.ToDouble(c[1]), Convert.ToDouble(c[2])) * scale).ToList();
+                if (bound[1] is StepEnum { Value: "F" }) pts.Reverse();
+                for (var i = 1; i + 1 < pts.Count; i++) volume += Vec3.Dot(pts[0], Vec3.Cross(pts[i], pts[i + 1])) / 6;
+            }
+            Assert.Equal(2.5, Math.Abs(volume), 9);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Vertices_are_picked_before_edges_and_not_inside_a_curved_face()
+    {
+        var (f, box, _) = Box();
+        JsonObject? At(double x, double y, double z, double nx, double ny, double nz, string id) => f.Session.Query("studio.subAt", new JsonObject
+        {
+            ["id"] = id, ["point"] = J3(x, y, z), ["normal"] = J3(nx, ny, nz), ["edges"] = true, ["vertices"] = true, ["reach"] = 0.05,
+        }) as JsonObject;
+        var v = At(1.98, 0.98, 1, 0, 0, 1, box)!;
+        Assert.Equal("vertex", (string)v["kind"]!);
+        Assert.Equal(2, (double)v["point"]![0]!, 9);
+        Assert.Equal(3, v["normals"]!.AsArray().Count);
+        Assert.Equal("edge", (string)At(1, 0.02, 1, 0, 0, 1, box)!["kind"]!);
+
+        // A cylinder: a corner on its side passes over to the face; a facet seam is not an edge to move.
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var circle = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = new JsonObject { ["type"] = "circle", ["c"] = J(10, 0), ["r"] = 1 } })!["ids"]![0]!;
+        var cyl = Id(f.Run("studio.extrude", new JsonObject { ["profileId"] = circle, ["depth"] = 1 }));
+        var side = Body(f, cyl).Faces.Select(fc => fc).First(fc => Math.Abs(fc.Normal.Normalized().Z) < 1e-6);
+        var s = Body(f, cyl);
+        var corner = s.Vertices[side.Outer[0]];
+        var n = side.Normal.Normalized();
+        var hit = At(corner.X - n.X * 1e-6, corner.Y - n.Y * 1e-6, 0.5, n.X, n.Y, n.Z, cyl)!;
+        Assert.Equal("face", (string)hit["kind"]!);
+        var top = At(corner.X * 0.999 + 10 * 0.001, corner.Y * 0.999, 1, 0, 0, 1, cyl)!;
+        Assert.NotEqual("vertex", (string)top["kind"]!);
+        var ex = Assert.ThrowsAny<Exception>(() => f.Run("studio.moveSub", Move(cyl, Vertex(corner.X, corner.Y, 1), 0, 0, 0.5)));
+        Assert.Contains("curved face", ex.Message);
+    }
+
+    [Fact]
+    public void Sub_star_gives_the_corners_and_the_faces_round_them()
+    {
+        var (f, box, _) = Box();
+        var star = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Edge(0, 0, 1, 2, 0, 1)) })!;
+        Assert.Equal(2, star["vertices"]!.AsArray().Count);
+        // The top, the front and the two ends.
+        Assert.Equal(4, star["faces"]!.AsArray().Count);
+        Assert.Equal(4, star["planes"]!.AsArray().Count);
+        Assert.Null(star["refused"]);
+        Assert.All(star["faces"]!.AsArray(), x => Assert.False((bool)x!["curved"]!));
+    }
+
+    /// <summary>A body solid of 20 000 faces: a block whose top is a 100 × 100 grid of tilted triangles with a peak in its middle (docs/plan-studio-move-edges.md §7).</summary>
+    [Fact]
+    public void A_vertex_of_a_twenty_thousand_face_body_moves_within_the_budget()
+    {
+        var f = F();
+        const int n = 100;
+        var rnd = new Random(601);
+        var pos = new List<double>();
+        var tri = new List<int>();
+        // The top grid's points (heights 1 to 1.3 m), then the four bottom corners.
+        for (var j = 0; j <= n; j++)
+            for (var i = 0; i <= n; i++) pos.AddRange([i * 0.1, j * 0.1, i == n / 2 && j == n / 2 ? 2 : 1 + rnd.NextDouble() * 0.3]);
+        int Top(int i, int j) => j * (n + 1) + i;
+        var b0 = pos.Count / 3;
+        pos.AddRange([0, 0, 0, n * 0.1, 0, 0, n * 0.1, n * 0.1, 0, 0, n * 0.1, 0]);
+        for (var j = 0; j < n; j++)
+            for (var i = 0; i < n; i++)
+            {
+                tri.AddRange([Top(i, j), Top(i + 1, j), Top(i + 1, j + 1)]);
+                tri.AddRange([Top(i, j), Top(i + 1, j + 1), Top(i, j + 1)]);
+            }
+        tri.AddRange([b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2]);
+        // The sides: fans from a bottom corner along the top's border.
+        void Side(int c0, int c1, Func<int, int> along)
+        {
+            for (var k = 0; k < n; k++) tri.AddRange([c0, along(k + 1), along(k)]);
+            tri.AddRange([c0, c1, along(n)]);
+        }
+        Side(b0, b0 + 1, k => Top(k, 0));
+        Side(b0 + 1, b0 + 2, k => Top(n, k));
+        Side(b0 + 2, b0 + 3, k => Top(n - k, n));
+        Side(b0 + 3, b0, k => Top(0, n - k));
+        var body = new JsonObject { ["positions"] = new JsonArray([.. pos.Select(v => (JsonNode)v)]), ["indices"] = new JsonArray([.. tri.Select(v => (JsonNode)v)]) };
+        var mesh = Id(f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcMember", ["storey"] = f.Storey, ["body"] = body, ["name"] = "Terrain block" }));
+        var solid = (string)f.Run("studio.fromElement", new JsonObject { ["ids"] = new JsonArray(mesh), ["keep"] = true })!["ids"]![0]!;
+        var s0 = Body(f, solid);
+        Assert.True(s0.Faces.Length >= 20_000, $"{s0.Faces.Length} faces");
+        Assert.Equal(0, Measure.OpenEdges(s0));
+        var v0 = Vol(f, solid);
+
+        // The peak in the middle of the top (its six faces steep, so it is no corner of a curved face) raised 2 cm at a time, as
+        // nudges are.
+        for (var k = 0; k < 4; k++) f.Run("studio.moveSub", Move(solid, Vertex(5, 5, 2 + 0.02 * k), 0, 0, 0.02));
+        // Six triangles of 0.005 m² in plan each, raised 8 cm at their apex.
+        Assert.Equal(v0 + 6 * 0.005 * 0.08 / 3, Vol(f, solid), 6);
+        Sound(Body(f, solid));
+        // The move's own work (its picks found, the kernel's move and every check, as the commit runs them; the dry run of §7) within
+        // the budget, best of three after a warm-up. Rebuilding and sending the element after any edit (a plain studio.place of it
+        // costs as much) is the session's, not the move's.
+        var times = new List<double>();
+        for (var k = 0; k < 4; k++)
+        {
+            var sw = Stopwatch.StartNew();
+            f.Run("studio.moveSub", new JsonObject { ["id"] = solid, ["picks"] = new JsonArray(Vertex(5, 5, 2.08)), ["by"] = J3(0, 0, 0.02), ["dryRun"] = true });
+            times.Add(sw.Elapsed.TotalMilliseconds);
+        }
+        var best = times.Skip(1).Min();
+        Assert.True(best < 50, $"the move took {best:0.0} ms (runs: {string.Join(", ", times.Select(t => t.ToString("0.0")))})");
+    }
+}
