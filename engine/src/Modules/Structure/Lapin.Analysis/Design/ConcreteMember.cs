@@ -525,10 +525,11 @@ public static class ConcreteMembers
 
     /// <summary>
     /// The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second
-    /// order M2, whose curvature takes Kφ (5.8.8.3) from the creep of the project's profile and <paramref name="m0Eqp"/>, the largest
-    /// first-order moment along the column in a quasi-permanent combination with its own imperfection (null: none given).
+    /// order M2, whose curvature takes Kφ (5.8.8.3) from the creep of the project's profile, <paramref name="m0Ed"/> and
+    /// <paramref name="m0Eqp"/>: the largest first-order moment along the column, in the design combination and in a quasi-permanent
+    /// one (null: none given), each section's imperfection l0/400 on that section's own axial force.
     /// </summary>
-    static (double M, double M2, bool Slender, double Lambda, double LambdaLim, CreepReading Creep) DesignMoment(ConcreteMember m, double nEd, double hAxis, double l0, double ma, double mb, double mSpan, double asTotal, double? m0Eqp)
+    static (double M, double M2, bool Slender, double Lambda, double LambdaLim, CreepReading Creep) DesignMoment(ConcreteMember m, double nEd, double hAxis, double l0, double ma, double mb, double mSpan, double asTotal, double m0Ed, double? m0Eqp)
     {
         var c = m.C;
         var d = hAxis - c.Edge;
@@ -545,9 +546,10 @@ public static class ConcreteMembers
         if (lambda <= lim || nEd <= 0) return (first, 0, false, lambda, lim, default);
         // 5.8.4(3) reads M0Eqp/M0Ed at the section of the largest moment. This takes the largest quasi-permanent moment over the
         // largest design moment, each wherever along the column it falls: the same ratio when both peak at one section, and a higher
-        // one (more creep, on the safe side) when they peak at different sections. The imperfection is in both; the minimum
-        // eccentricity is a floor on the design moment, not a first-order moment, and stays out of the ratio.
-        var creep = ConcreteCreep.ForColumn(c.FckMpa, c.Ndp.Creep, lambda, nEd, hAxis, Math.Abs(mSpan) + nEd * ei, m0Eqp);
+        // one (more creep, on the safe side) when they peak at different sections. Each section carries its own imperfection, so a
+        // moment never meets the imperfection of a larger axial force found elsewhere on the column, which would shrink the ratio.
+        // The minimum eccentricity is a floor on the design moment, not a first-order moment, and stays out of the ratio.
+        var creep = ConcreteCreep.ForColumn(c.FckMpa, c.Ndp.Creep, lambda, nEd, hAxis, m0Ed, m0Eqp);
         var omega = asTotal * c.Fyd / (m.Ac * c.Fcd);
         var nu = 1 + omega;
         var kr = Math.Min(1, (nu - n) / (nu - 0.4));
@@ -559,9 +561,16 @@ public static class ConcreteMembers
     }
 
     /// <summary>
-    /// M0Eqp of 5.8.4(2) about the strong (Mz) and the weak (My) axis, in kN·m: in each quasi-permanent combination the largest
-    /// first-order moment along the column plus the imperfection l0/400 on that combination's own axial force, and the largest of
-    /// them over the combinations, wherever along the column each falls (see DesignMoment). Null when the model gives none.
+    /// The first-order moment of 5.8.4 about the strong (Mz) and the weak (My) axis, in kN·m: the largest along the column of each
+    /// section's moment plus the imperfection l0/400 on that section's own axial force (see DesignMoment).
+    /// </summary>
+    static (double Y, double Z) FirstOrderMoments(ConcreteMember m, ForceSet f) =>
+        (f.Sections.Max(s => Math.Abs(s.Mz) + Math.Max(0, -s.N) * m.L0Y / 400),
+         f.Sections.Max(s => Math.Abs(s.My) + Math.Max(0, -s.N) * m.L0Z / 400));
+
+    /// <summary>
+    /// M0Eqp of 5.8.4(2): <see cref="FirstOrderMoments"/> of each quasi-permanent combination, the largest of them over the
+    /// combinations. Null when the model gives none.
     /// </summary>
     static (double Y, double Z)? QuasiMoments(ConcreteMember m, IReadOnlyList<ForceSet>? quasi)
     {
@@ -569,9 +578,8 @@ public static class ConcreteMembers
         double y = 0, z = 0;
         foreach (var q in quasi)
         {
-            var n = Math.Max(0, q.Sections.Max(s => -s.N));
-            y = Math.Max(y, q.Sections.Max(s => Math.Abs(s.Mz)) + n * m.L0Y / 400);
-            z = Math.Max(z, q.Sections.Max(s => Math.Abs(s.My)) + n * m.L0Z / 400);
+            var (qy, qz) = FirstOrderMoments(m, q);
+            (y, z) = (Math.Max(y, qy), Math.Max(z, qz));
         }
         return (y, z);
     }
@@ -603,6 +611,7 @@ public static class ConcreteMembers
         var asMin = Math.Max(0.10 * Math.Max(0, nEd) / c.Fyd, 0.002 * m.Ac);
         var asMax = 0.04 * m.Ac;
         var qp = QuasiMoments(m, quasi);
+        var (m0y, m0z) = FirstOrderMoments(m, f);
         double? found = null;
         (double U, double MY, double MZ, double MRY, double MRZ, double A, double M2Y, double M2Z, bool SY, bool SZ, double LY, double LZ, double LimY, CreepReading CY, CreepReading CZ) last = default;
         for (var k = 0; k <= 400; k++)
@@ -610,8 +619,8 @@ public static class ConcreteMembers
             var asT = Math.Max(asMin, m.Ac * 0.001 * k);
             if (asT > asMax + 1e-12) break;
             // About the strong axis (Lapin's Mz, the depth H the lever) and the weak one (My, the width B).
-            var (my, m2y, sy, ly, limy, cy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, a0.Mz, a1.Mz, spanY, asT, qp?.Y);
-            var (mz, m2z, sz, lz, _, cz) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, a0.My, a1.My, spanZ, asT, qp?.Z);
+            var (my, m2y, sy, ly, limy, cy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, a0.Mz, a1.Mz, spanY, asT, m0y, qp?.Y);
+            var (mz, m2z, sz, lz, _, cz) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, a0.My, a1.My, spanZ, asT, m0z, qp?.Z);
             var mry = ConcreteDesign.MomentResistance(nEd, m.B, m.H, c.Edge, asT, c);
             var mrz = ConcreteDesign.MomentResistance(nEd, m.H, m.B, c.Edge, asT, c);
             var nrd = m.Ac * c.Fcd + asT * c.Fyd;

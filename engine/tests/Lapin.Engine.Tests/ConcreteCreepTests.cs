@@ -218,4 +218,19 @@ public class ConcreteCreepTests
         Assert.Contains("About the strong axis Kφ = 1, the floor of 5.37 (1 + β φef = 0.884 is below 1) with β = -0.116 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.5 = 1", column.Note);
         Assert.Contains("About the weak axis Kφ = 1, the floor of 5.37 (1 + β φef = 0.884 is below 1) with β = -0.116 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.5 = 1", column.Note);
     }
+
+    [Fact]
+    public void Clause_5_8_4_3_each_section_takes_the_imperfection_of_its_own_axial_force_before_the_largest_moment_is_chosen()
+    {
+        // Review of the pull request: the same 4 m column carries 300 kN with 10 kN·m at one end and 1000 kN with no moment at the
+        // other. With l0/400 = 10 mm, M0Ed is max(10 + 3, 0 + 10) = 13 kN·m, not the 10 + 10 = 20 that pairs the largest moment with
+        // the largest force of another section. A quasi-permanent moment of 6.5 kN·m (3.5 + 3 at the 300 kN end) gives 6.5/13 = 0.5,
+        // φef = 2 × 0.5 = 1 and Kφ = 1 + 0.1921 = 1.1921, where the pairing across sections gave 0.325 and 1.1249.
+        ForceSet Ends(string key, double n0, double m0, double n1, double m1) =>
+            new(key, key, [new Section(0, -n0, 0, 0, 0, 0, m0), new Section(Length, -n1, 0, 0, 0, 0, m1)], Length);
+        var (checks, _) = ConcreteMembers.Check(Column(C30), [Ends("uls/test", 300, 10, 1000, 0)], [Ends("slsq", 300, 3.5, 300, 0)]);
+        var column = Get(checks, "concrete.column");
+        Assert.Equal(1.1921, V(column, "Kφ (strong)"), 4);
+        Assert.Contains("About the strong axis Kφ = 1.192 = 1 + β φef with β = 0.192 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.5 = 1", column.Note);
+    }
 }
