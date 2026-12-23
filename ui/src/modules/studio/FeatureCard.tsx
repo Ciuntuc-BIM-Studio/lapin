@@ -32,10 +32,10 @@ export function featureFieldKeys(node: NodeDto): string[] | null {
   // Its material first, whatever made it (forum topics 60 and 259: the field was added after this list and never shown).
   const common = ['material', 'cutPriority', 'exportAs'];
   switch (node.props.operation) {
-    case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', ...common];
+    case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', 'twist', 'scaleEnd', ...common];
     case 'sweep': return ['offset', 'place', 'placeOffset', 'twist', 'scaleEnd', 'rise', 'turns', ...common];
     case 'revolve': return ['offset', 'angle', ...common];
-    case 'loft': return ['offset', 'smooth', ...common];
+    case 'loft': return ['offset', 'smooth', 'match', ...common];
     case 'primitive': {
       const sizes: Record<string, string[]> = {
         box: ['width', 'length', 'height'], wedge: ['width', 'length', 'height'], pyramid: ['width', 'length', 'height'],

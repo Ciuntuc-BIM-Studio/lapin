@@ -25,6 +25,9 @@ describe('publish sets', () => {
     expect(sameAs(set(), { sheets: ['b', 'a'], views: ['v'], formats: { pdf: true, combined: false, dxf: false } })).toBe(false);
     expect(sameAs(set(), { sheets: ['a', 'b'], views: ['v'], formats: { pdf: true, combined: false, dxf: true } })).toBe(false);
     expect(sameAs(null, { sheets: [], views: [], formats: { pdf: true, combined: false, dxf: false } })).toBe(false);
+    // The print colours (forum topic 611): '' and none are both "as each sheet".
+    expect(sameAs(set(), { sheets: ['a', 'b'], views: ['v'], formats: { pdf: true, combined: false, dxf: false, colorMode: '' } })).toBe(true);
+    expect(sameAs(set(), { sheets: ['a', 'b'], views: ['v'], formats: { pdf: true, combined: false, dxf: false, colorMode: 'greyscale' } })).toBe(false);
   });
 
   it('name a new set with a number no set has', () => {

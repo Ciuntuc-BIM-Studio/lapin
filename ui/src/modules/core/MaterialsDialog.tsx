@@ -239,7 +239,7 @@ export function MaterialsDialog() {
       {error && <p className="error-text" role="alert">{error}</p>}
   </>);
   const headBody = (m: Material) => (<>
-      <div className="row">
+      <div className="row material-head-row">
         <label className="field-line grow"><span className="eyebrow">Name</span>
           <input key={m.id + m.name} data-field="material-name" defaultValue={m.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== m.name && update({ name: e.target.value.trim() })} /></label>
         <label className="field-line" title="What the material is in a layered element (IfcMaterial.Category). A view style without finishes leaves out the layers of finish materials; without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes."><span className="eyebrow">Category</span>

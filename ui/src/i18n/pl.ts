@@ -1767,6 +1767,21 @@ export const PL: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Każda krawędź ma w tabeli własne nachylenie: Nachylenie (okapy) {0}° nie jest używane.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Krawędzie z własnym nachyleniem: {0}; pozostałe biorą Nachylenie (okapy) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Połącz dachy",
+  "Select the roof to trim first, then click the main roof it meets.": "Najpierw zaznacz dach do przycięcia, potem kliknij dach główny, z którym się spotyka.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Połączone: zaznaczony dach jest przycięty do klikniętego dachu tam, gdzie się spotykają.",
+  "Joined by hand to": "Połączony ręcznie z",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Oddaj wybór dachu głównego wyborowi automatycznemu: wyższy priorytet cięcia, inaczej wyższy dach, inaczej większy",
+  "Valley boards: least width": "Deski koszowe: najmniejsza szerokość",
+  "Valley boards: thickness": "Deski koszowe: grubość",
+  "Valley flashing: width": "Kosz z blachy: szerokość",
+  "metal": "metal",
+  "Joined to (main roof)": "Połączony z (dach główny)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Okno dachowe, lukarna lub wcięcie pod dachem połączonym z tym jest pominięte w dachu (dach je zachowuje).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Okno dachowe, lukarna lub wcięcie częściowo pod dachem połączonym z tym jest budowane w całości.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Rynna rury spustowej leży pod dachem połączonym z tym i tam jej nie ma: przesuń rurę spustową wzdłuż rynny.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Rura spustowa, której rynna leży pod dachem połączonym z tym, jest pominięta.",
   "Ridge height": "Wysokość kalenicy",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Wysokość kalenicy nad poziomem kondygnacji, do wierzchu pokrycia: podaj ją, a nachylenie dachu zostanie z niej obliczone",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Włączone: tam, gdzie ten dach styka się z dachem głównym (wyższy priorytet cięcia, w przeciwnym razie wyższy, w przeciwnym razie większy), jest przycinany do wierzchu tamtego dachu, z koszami; dach główny nigdy nie jest cięty. Wyłączone: ten dach pozostaje cały",
@@ -13902,6 +13917,38 @@ export const PL: Record<string, string> = {
   "Add free elevation": "Dodaj elewację dowolną",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Spocznik: zamknięty obrys (prostokąt) wokół niego; stopień wewnątrz jest spocznikiem bez względu na głębokość", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Granica: dwa boki (linia bez roli liczy się jako granica). Podstopnica: od jednego boku do drugiego. Spocznik: zamknięty obrys oznacza spocznik; szeroka przerwa między dwiema podstopnicami też nim jest.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Przycinaj wstawione części",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Wstawiona część jest rysowana jako kopie jednej bryły: domyślnie elementy o wyższym priorytecie zostawiają ją w całości. Po włączeniu przycinają każdą kopię tam, gdzie się z nią spotykają, a przycięta kopia staje się osobną bryłą. Typ części lub pojedyncza kopia może we właściwościach ustalić inaczej.",
+  "Cut by elements ranked over it": "Przycinany przez elementy o wyższym priorytecie",
+  "Copies cut by elements ranked over them": "Kopie przycinane przez elementy o wyższym priorytecie",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Przekrój obraca się o ten kąt do dalszego końca, wokół swojego środka lub punktu poniżej",
+  "Turns about u": "Obraca się wokół u",
+  "Turns about v": "Obraca się wokół v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punkt, wokół którego przekrój się obraca i rośnie, na szkicu (oba puste: środek jego obrysu)",
+  "Twist steps": "Kroki skręcenia",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stacje wzdłuż skręcenia (puste: tak gęsto jak każda krzywa)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Wpisz rozmiar na końcu i kroki skręcenia jako liczby lub =formułę.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Wpisz punkt, wokół którego obraca się przekrój, jako dwie długości (u i v) lub zostaw oba puste dla jego środka.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Narożnik do narożnika",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Narożnik 1 każdego profilu łączy się z narożnikiem 1 następnego i tak dalej, tak jak narysowano: każdy profil potrzebuje tylu samo narożników (skręcona powierzchnia prostokreślna, hiperboloida). Wyłączone: ich punkty spotykają się w tej samej części długości każdego obrysu",
+  "Profiles matched (index: corner to corner)": "Dopasowanie profili (indeks: narożnik do narożnika)",
+  "index": "indeks",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Kolory wydruku",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Jak arkusz drukuje swoje kolory, tak samo na ekranie, przy drukowaniu, w PDF i w DXF: jak narysowane, każdy kolor jako jego szarość, albo kolorowe linie i teksty na czarno z szarymi wypełnieniami",
+  "Greyscale": "Skala szarości",
+  "Black lines": "Czarne linie",
+  "Make default": "Ustaw jako domyślne",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Ustaw kolory wydruku tego arkusza jako domyślne dla projektu, dla każdego arkusza, który zachowuje domyślne, i dla nowych arkuszy",
+  "As each sheet": "Jak każdy arkusz",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Ponad kolorami wydruku każdego arkusza (jego właściwości), dla tego eksportu: jego pliki PDF, jeden PDF i jego pliki DXF",
+  "Print colours: as the sheet": "Kolory wydruku: jak arkusz",
+  "Print colours: Colour": "Kolory wydruku: kolor",
+  "Print colours: Greyscale": "Kolory wydruku: skala szarości",
+  "Print colours: Black lines": "Kolory wydruku: czarne linie",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

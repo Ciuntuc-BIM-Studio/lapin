@@ -1767,6 +1767,21 @@ export const ZH: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "表中每条边都有自己的坡度：坡度（檐口）{0}° 未被使用。",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "有自己坡度的边：{0}；其余采用坡度（檐口）{1}°。",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "连接屋顶",
+  "Select the roof to trim first, then click the main roof it meets.": "先选择要裁剪的屋顶，再点击它相交的主屋顶。",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "已连接：所选屋顶在相交处按所点击的屋顶裁剪。",
+  "Joined by hand to": "手动连接到",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "把主屋顶的选择交还自动判定：裁剪优先级高者，否则较高的屋顶，否则较大的",
+  "Valley boards: least width": "天沟板：最小宽度",
+  "Valley boards: thickness": "天沟板：厚度",
+  "Valley flashing: width": "金属天沟：宽度",
+  "metal": "金属",
+  "Joined to (main roof)": "连接到（主屋顶）",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "位于与此屋顶连接的屋顶下的屋顶窗、老虎窗或开口不建入屋顶（屋顶保留它）。",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "部分位于与此屋顶连接的屋顶下的屋顶窗、老虎窗或开口按整体建造。",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "一根落水管的檐沟位于与此屋顶连接的屋顶下，那里已没有檐沟：请沿檐沟移动落水管。",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "檐沟位于与此屋顶连接的屋顶下的落水管不予建造。",
   "Ridge height": "屋脊高度",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "屋脊在楼层标高之上至屋面覆盖层顶面的高度：输入后屋顶坡度将据此计算",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "开启：此屋顶与主屋顶（切割优先级更高，否则更高，否则更大）相交处，按主屋顶顶面修剪，并形成天沟；主屋顶永不被切割。关闭：此屋顶保持完整",
@@ -13895,6 +13910,38 @@ export const ZH: Record<string, string> = {
   "Add free elevation": "添加自由立面",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "平台：围绕它的闭合轮廓（矩形）；其中的踏步无论多深都是平台", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "边界：两条侧边（无角色的线也算边界）。踢面：从一侧到另一侧。平台：闭合轮廓标记平台；两条踢面之间的大间距也是平台。",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "剪切已放置的零件",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "已放置的零件绘制为同一实体的副本：默认情况下，优先级更高的元素不会剪切它。开启后，它们会在相交处剪切每个副本，被剪切的副本将成为独立的实体。零件类型或单个副本可以在其属性中另行设置。",
+  "Cut by elements ranked over it": "被优先级更高的元素剪切",
+  "Copies cut by elements ranked over them": "副本被优先级更高的元素剪切",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "截面到远端转过此角度，绕其中点或下方的点",
+  "Turns about u": "绕 u 旋转",
+  "Turns about v": "绕 v 旋转",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "截面旋转和放大所绕的点，在草图上（两者都为空：其轮廓的中点）",
+  "Twist steps": "扭转步数",
+  "Stations along the twist (empty: as fine as every curve is made)": "沿扭转的站数（空：与每条曲线一样精细）",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "请以数字或 =公式 输入末端尺寸和扭转步数。",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "请以两个长度（u 和 v）输入截面旋转所绕的点，或两者都留空表示其中点。",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "角对角",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "每个轮廓的第 1 个角与下一个轮廓的第 1 个角相接，依此类推，按绘制顺序：每个轮廓需要相同数量的角（扭曲的直纹面、双曲面）。关闭：它们的点在每个轮廓长度的相同比例处相接",
+  "Profiles matched (index: corner to corner)": "轮廓匹配（索引：角对角）",
+  "index": "索引",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "打印颜色",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "图纸如何打印其颜色,在屏幕、打印、PDF 和 DXF 中相同:按绘制,每种颜色转为其灰度,或彩色线条和文字为黑色、填充为灰色",
+  "Greyscale": "灰度",
+  "Black lines": "黑色线条",
+  "Make default": "设为默认",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "将此图纸的打印颜色设为项目默认值,适用于保留默认值的每张图纸和新图纸",
+  "As each sheet": "按每张图纸",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "覆盖每张图纸自己的打印颜色(图纸属性),仅用于此次导出:其 PDF、合并的 PDF 和其 DXF",
+  "Print colours: as the sheet": "打印颜色:按图纸",
+  "Print colours: Colour": "打印颜色:彩色",
+  "Print colours: Greyscale": "打印颜色:灰度",
+  "Print colours: Black lines": "打印颜色:黑色线条",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -41,7 +41,8 @@ public static class ScriptOutputs
     public const int MaxSource = 300, MaxCell = 100, MaxCells = 500;
 
     /// <summary>An element the run created: its id, its class and its hash as the run left it.</summary>
-    public sealed record Made(string Id, string Class, string Hash);
+    /// <summary>An entity a run made: its id, its class when made, its hash now, and its key when made (<see cref="IdReuse.Key"/>; none in a record written before decision 4330).</summary>
+    public sealed record Made(string Id, string Class, string Hash, string? Key = null);
 
     /// <summary>An element the run changed but did not create: its hash as the run left it and what it was before (name, type, attributes).</summary>
     public sealed record Changed(string Id, string Hash, JsonObject Before);
@@ -125,7 +126,7 @@ public static class ScriptOutputs
     {
         var created = new List<Made>();
         foreach (var n in e.Attrs["created"] as JsonArray ?? [])
-            if (n is JsonArray { Count: >= 3 } a && (string?)a[0] is { } id && (string?)a[1] is { } cls) created.Add(new(id, cls, (string?)a[2] ?? ""));
+            if (n is JsonArray { Count: >= 3 } a && (string?)a[0] is { } id && (string?)a[1] is { } cls) created.Add(new(id, cls, (string?)a[2] ?? "", a.Count > 3 ? (string?)a[3] : null));
         var changes = new List<Changed>();
         foreach (var n in e.Attrs["changed"] as JsonArray ?? [])
             if (n is JsonObject o && (string?)o["id"] is { } id && o["before"] is JsonObject b) changes.Add(new(id, (string?)o["hash"] ?? "", b));
@@ -137,7 +138,7 @@ public static class ScriptOutputs
         var o = new JsonObject
         {
             ["source"] = r.Source, ["cell"] = r.Cell, ["mode"] = r.Append ? "append" : "replace",
-            ["created"] = new JsonArray([.. r.Created.Select(c => (JsonNode)new JsonArray(c.Id, c.Class, c.Hash))]),
+            ["created"] = new JsonArray([.. r.Created.Select(c => (JsonNode)(c.Key is { } k ? new JsonArray(c.Id, c.Class, c.Hash, k) : new JsonArray(c.Id, c.Class, c.Hash)))]),
             ["changed"] = new JsonArray([.. r.Changes.Select(c => (JsonNode)new JsonObject { ["id"] = c.Id, ["hash"] = c.Hash, ["before"] = c.Before.DeepClone() })]),
         };
         if (r.Sha256 != null) o["sha256"] = r.Sha256;

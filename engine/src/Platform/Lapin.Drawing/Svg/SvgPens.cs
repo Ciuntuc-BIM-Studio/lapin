@@ -31,9 +31,11 @@ public static class SvgPens
             pens.Add(pen);
             foreach (var img in pen.Images)
             {
-                if (img.Data != null || img.Corners.Length != 4 || Of(img.ImageId) is not { } d) continue;
+                // A picture greyed for its sheet's print colours (forum topic 611) is drawn from its own SVG, its vectors greyed alike.
+                var (own, mode) = PrintColours.OfId(img.ImageId);
+                if ((img.Data != null && mode == PrintColour.Colour) || img.Corners.Length != 4 || Of(own) is not { } d) continue;
                 drawn.Add(img.ImageId);
-                pens.AddRange(Pens(d, img, pen, toMm));
+                pens.AddRange(Pens(d, img, pen, toMm).Select(p => PrintColours.Recolour(p, mode)));
             }
         }
         return drawn.Count == 0 ? (page, drawn) : (page with { Pens = pens }, drawn);

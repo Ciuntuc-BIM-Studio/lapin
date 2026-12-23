@@ -106,7 +106,7 @@ using var seededIds = Environment.GetEnvironmentVariable("LAPIN_SEED_IDS") is { 
 using var recovery = new Recovery(userDir, session);
 clock.Mark("session");
 
-// The server collector's slack given back once the engine rests (decision 1206, IdleTrim.cs).
+// The collector's slack and the heap's holes given back once the engine rests (decisions 1206, 4345; IdleTrim.cs).
 using var idleTrim = IdleTrim.Enabled ? new IdleTrim() : null;
 var hub = new EngineHub(session, PackageFiles.Create(), recovery, userDir) { Extensions = new ExtensionInstaller(extensionHost, extensions), Idle = idleTrim };
 // The lapinbim package the Script panel's Python runs (docs/plan-python-scripting.md): named, else beside the modules (the app's resources/python), else the checkout's python/.

@@ -1766,6 +1766,21 @@ export const EL: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Κάθε ακμή έχει τη δική της κλίση στον πίνακα: η Κλίση (στο γείσο) {0}° δεν χρησιμοποιείται.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Ακμές με δική τους κλίση: {0}· οι υπόλοιπες παίρνουν Κλίση (στο γείσο) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Ένωση στεγών",
+  "Select the roof to trim first, then click the main roof it meets.": "Επιλέξτε πρώτα τη στέγη που κόβεται και μετά κάντε κλικ στην κύρια στέγη που συναντά.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Ενώθηκαν: η επιλεγμένη στέγη κόβεται στη στέγη που πατήσατε εκεί όπου συναντιούνται.",
+  "Joined by hand to": "Ενωμένη με το χέρι με",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Επιστροφή της επιλογής κύριας στέγης στην αυτόματη: μεγαλύτερη προτεραιότητα κοπής, αλλιώς η ψηλότερη στέγη, αλλιώς η μεγαλύτερη",
+  "Valley boards: least width": "Σανίδες λούκι: ελάχιστο πλάτος",
+  "Valley boards: thickness": "Σανίδες λούκι: πάχος",
+  "Valley flashing: width": "Μεταλλικό λούκι: πλάτος",
+  "metal": "μέταλλο",
+  "Joined to (main roof)": "Ενωμένη με (κύρια στέγη)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Ένα παράθυρο στέγης, ένας φεγγίτης ή μια εσοχή κάτω από στέγη ενωμένη με αυτήν μένει έξω από τη στέγη (η στέγη το κρατά).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Ένα παράθυρο στέγης, ένας φεγγίτης ή μια εσοχή εν μέρει κάτω από στέγη ενωμένη με αυτήν χτίζεται ολόκληρο.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Η υδρορροή ενός κατακόρυφου σωλήνα είναι κάτω από στέγη ενωμένη με αυτήν και λείπει εκεί: μετακινήστε τον σωλήνα κατά μήκος της υδρορροής.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Ένας κατακόρυφος σωλήνας του οποίου η υδρορροή είναι κάτω από στέγη ενωμένη με αυτήν μένει έξω.",
   "Ridge height": "Ύψος κορφιά",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Το ύψος του κορφιά πάνω από τη στάθμη του ορόφου, ως την πάνω όψη της επικάλυψης: δώστε ένα και η κλίση της στέγης υπολογίζεται από αυτό",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ενεργό: όπου αυτή η στέγη συναντά μια κύρια στέγη (υψηλότερη προτεραιότητα κοπής, αλλιώς ψηλότερη, αλλιώς μεγαλύτερη) κόβεται στην πάνω όψη της, με λούκια· η κύρια στέγη δεν κόβεται ποτέ. Ανενεργό: αυτή η στέγη μένει ολόκληρη",
@@ -20022,6 +20037,38 @@ export const EL: Record<string, string> = {
   "Add free elevation": "Προσθήκη ελεύθερης όψης",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Πλατύσκαλο: ένα κλειστό περίγραμμα (ορθογώνιο) γύρω του· το πάτημα μέσα του είναι πλατύσκαλο, όποιο κι αν είναι το βάθος του", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Όριο: οι δύο πλευρές (μια γραμμή χωρίς ρόλο μετρά ως όριο). Ρίχτι: από τη μία πλευρά στην άλλη. Πλατύσκαλο: ένα κλειστό περίγραμμα σημειώνει πλατύσκαλο· ένα μεγάλο κενό ανάμεσα σε δύο ρίχτια είναι επίσης πλατύσκαλο.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Αποκοπή τοποθετημένων τμημάτων",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Ένα τοποθετημένο τμήμα σχεδιάζεται ως αντίγραφα ενός σώματος: από προεπιλογή τα στοιχεία με υψηλότερη προτεραιότητα το αφήνουν ακέραιο. Με αυτό ενεργό, κόβουν κάθε αντίγραφο όπου το συναντούν, και ένα κομμένο αντίγραφο είναι δικό του σώμα. Ένας τύπος τμήματος ή ένα μεμονωμένο αντίγραφο μπορεί να ορίσει κάτι άλλο στις ιδιότητές του.",
+  "Cut by elements ranked over it": "Κόβεται από στοιχεία υψηλότερης προτεραιότητας",
+  "Copies cut by elements ranked over them": "Τα αντίγραφα κόβονται από στοιχεία υψηλότερης προτεραιότητας",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Η διατομή στρέφεται κατά αυτή τη γωνία ως το μακρινό άκρο, γύρω από το μέσο της ή το σημείο παρακάτω",
+  "Turns about u": "Στρέφεται γύρω από το u",
+  "Turns about v": "Στρέφεται γύρω από το v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Το σημείο γύρω από το οποίο η διατομή στρέφεται και μεγαλώνει, στο σκαρίφημα (και τα δύο κενά: το μέσο του περιγράμματός της)",
+  "Twist steps": "Βήματα της στρέψης",
+  "Stations along the twist (empty: as fine as every curve is made)": "Σταθμοί κατά μήκος της στρέψης (κενό: τόσο λεπτά όσο κάθε καμπύλη)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Γράψτε το μέγεθος στο άκρο και τα βήματα της στρέψης ως αριθμούς ή =τύπο.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Γράψτε το σημείο γύρω από το οποίο στρέφεται η διατομή ως δύο μήκη (u και v) ή αφήστε και τα δύο κενά για το μέσο της.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Γωνία προς γωνία",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Η γωνία 1 κάθε προφίλ συναντά τη γωνία 1 του επόμενου, και ούτω καθεξής, όπως σχεδιάστηκαν: κάθε προφίλ χρειάζεται τον ίδιο αριθμό γωνιών (μια στρεβλή ευθειογενής επιφάνεια, ένα υπερβολοειδές). Ανενεργό: τα σημεία τους συναντώνται στο ίδιο μέρος του μήκους κάθε περιγράμματος",
+  "Profiles matched (index: corner to corner)": "Αντιστοίχιση προφίλ (δείκτης: γωνία προς γωνία)",
+  "index": "δείκτης",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Χρώματα εκτύπωσης",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Πώς τυπώνει το φύλλο τα χρώματά του, το ίδιο στην οθόνη, στην εκτύπωση, στο PDF και στο DXF: όπως σχεδιάστηκαν, κάθε χρώμα στο γκρι του, ή οι χρωματιστές γραμμές και τα κείμενα μαύρα με γκρι γεμίσματα",
+  "Greyscale": "Κλίμακα του γκρι",
+  "Black lines": "Μαύρες γραμμές",
+  "Make default": "Ορισμός ως προεπιλογή",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Τα χρώματα εκτύπωσης αυτού του φύλλου ως προεπιλογή του έργου, για κάθε φύλλο που κρατά την προεπιλογή και για τα νέα φύλλα",
+  "As each sheet": "Όπως κάθε φύλλο",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Πάνω από τα χρώματα εκτύπωσης κάθε φύλλου (τις ιδιότητές του), για αυτή την εξαγωγή: τα PDF του, το ενιαίο PDF και τα DXF του",
+  "Print colours: as the sheet": "Χρώματα εκτύπωσης: όπως το φύλλο",
+  "Print colours: Colour": "Χρώματα εκτύπωσης: χρώμα",
+  "Print colours: Greyscale": "Χρώματα εκτύπωσης: κλίμακα του γκρι",
+  "Print colours: Black lines": "Χρώματα εκτύπωσης: μαύρες γραμμές",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -2733,6 +2733,7 @@ public static partial class IfcExport
                 "ridge" => new("IfcMember", "USERDEFINED", "Ridge beam"),
                 "hip" => new("IfcMember", "USERDEFINED", "Hip rafter"),
                 "valley" => new("IfcMember", "USERDEFINED", "Valley rafter"),
+                "valleyBoard" => new("IfcMember", "USERDEFINED", "Valley board"),
                 "trimmer" => new("IfcMember", "USERDEFINED", "Trimmer"),
                 _ => new("IfcMember", "MEMBER", null),
             };

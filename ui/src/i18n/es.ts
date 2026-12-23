@@ -1767,6 +1767,21 @@ export const ES: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Cada borde tiene su propia pendiente en la tabla: Pendiente (aleros) {0}° no se usa.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bordes con pendiente propia: {0}; los demás toman Pendiente (aleros) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Unir cubiertas",
+  "Select the roof to trim first, then click the main roof it meets.": "Seleccione primero la cubierta que se recorta y luego haga clic en la cubierta principal con la que se encuentra.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Unidas: la cubierta seleccionada se recorta contra la cubierta pulsada donde se encuentran.",
+  "Joined by hand to": "Unida a mano a",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Devolver la elección de la cubierta principal a la elección automática: la mayor prioridad de corte, si no la cubierta más alta, si no la mayor",
+  "Valley boards: least width": "Tablas de limahoya: anchura mínima",
+  "Valley boards: thickness": "Tablas de limahoya: espesor",
+  "Valley flashing: width": "Limahoya metálica: anchura",
+  "metal": "metal",
+  "Joined to (main roof)": "Unida a (cubierta principal)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Una ventana de cubierta, una buhardilla o un recorte bajo una cubierta unida a esta se deja fuera de la cubierta (la cubierta lo conserva).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Una ventana de cubierta, una buhardilla o un recorte en parte bajo una cubierta unida a esta se construye entero.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "El canalón de una bajante está bajo una cubierta unida a esta y ya no existe ahí: mueva la bajante a lo largo de su canalón.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Una bajante cuyo canalón está bajo una cubierta unida a esta se deja fuera.",
   "Ridge height": "Altura de la cumbrera",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "La altura de la cumbrera sobre el nivel de la planta, hasta la cara superior de la cobertura: indique una y la pendiente de la cubierta se calcula a partir de ella",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Activado: donde esta cubierta se encuentra con una cubierta principal (mayor prioridad de corte, si no más alta, si no más grande) se recorta a la cara superior de esta, con limahoyas; la cubierta principal nunca se corta. Desactivado: esta cubierta queda entera",
@@ -13902,6 +13917,38 @@ export const ES: Record<string, string> = {
   "Add free elevation": "Añadir alzado libre",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un descansillo: un contorno cerrado (un rectángulo) a su alrededor; la huella de dentro es un descansillo, sea cual sea su fondo", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Límite: los dos lados (una línea sin función cuenta como uno). Contrahuella: de un lado al otro. Descansillo: un contorno cerrado marca un descansillo; un hueco amplio entre dos contrahuellas también lo es.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Cortar piezas colocadas",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Una pieza colocada se dibuja como copias de un solo cuerpo: por defecto, los elementos de mayor prioridad la dejan entera. Con esto activado, cortan cada copia donde la encuentran, y una copia cortada es un cuerpo propio. Un tipo de pieza o una sola copia puede indicar otra cosa en sus propiedades.",
+  "Cut by elements ranked over it": "Cortado por elementos de mayor prioridad",
+  "Copies cut by elements ranked over them": "Copias cortadas por elementos de mayor prioridad",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "La sección gira este ángulo hasta el extremo, alrededor de su centro o del punto de abajo",
+  "Turns about u": "Gira alrededor de u",
+  "Turns about v": "Gira alrededor de v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "El punto alrededor del cual la sección gira y crece, en el boceto (ambos vacíos: el centro de su contorno)",
+  "Twist steps": "Pasos del giro",
+  "Stations along the twist (empty: as fine as every curve is made)": "Estaciones a lo largo del giro (vacío: tan fino como cualquier curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Escriba el tamaño al final y los pasos del giro como números, o =fórmula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Escriba el punto alrededor del cual gira la sección como dos longitudes (u y v), o deje ambas vacías para su centro.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Esquina a esquina",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "La esquina 1 de cada perfil se une a la esquina 1 del siguiente, y así sucesivamente, tal como están dibujados: cada perfil necesita el mismo número de esquinas (una superficie reglada torcida, un hiperboloide). Desactivado: sus puntos se unen en la misma fracción de la longitud de cada contorno",
+  "Profiles matched (index: corner to corner)": "Correspondencia de perfiles (índice: esquina a esquina)",
+  "index": "índice",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Colores de impresión",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Cómo imprime la hoja sus colores, igual en pantalla, al imprimir, en el PDF y en el DXF: como se dibujan, cada color en su gris, o las líneas y textos de color en negro y los rellenos en gris",
+  "Greyscale": "Escala de grises",
+  "Black lines": "Líneas negras",
+  "Make default": "Hacer predeterminado",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Hacer que los colores de impresión de esta hoja sean los predeterminados del proyecto, para cada hoja que mantiene el predeterminado y para las hojas nuevas",
+  "As each sheet": "Como cada hoja",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Por encima de los colores de impresión de cada hoja (sus propiedades), para esta exportación: sus PDF, el PDF único y sus DXF",
+  "Print colours: as the sheet": "Colores de impresión: como la hoja",
+  "Print colours: Colour": "Colores de impresión: color",
+  "Print colours: Greyscale": "Colores de impresión: escala de grises",
+  "Print colours: Black lines": "Colores de impresión: líneas negras",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

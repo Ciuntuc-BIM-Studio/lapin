@@ -272,6 +272,8 @@ public sealed record PenImage(string ImageId, Vec2[] Corners, double Opacity = 1
     {
         var o = new JsonObject { ["id"] = ImageId, ["corners"] = new JsonArray(Corners.SelectMany(p => new[] { p.X, p.Y }).Select(v => (JsonNode)Math.Round(v, 5)).ToArray()), ["opacity"] = Opacity };
         if (Data != null) { o["data"] = Convert.ToBase64String(Data); o["mime"] = Mime ?? "image/png"; }
+        // A JPEG on a sheet printing grey (forum topic 611): the screen greys it as it draws it, as the PDF does.
+        if (Export.PrintColours.GreyAsDrawn(this)) o["grey"] = true;
         return o;
     }
 }
@@ -609,10 +611,12 @@ public static class Pens
             }
             if (pattern.Solid)
             {
-                // A solid pattern is the band's fill: in its fill colour (the category's, else the material's), else in ink (forum topic 88);
-                // a hatch colour the material gives over all of them (decision 678).
-                var solid = look?.HatchColor != null || bg?.HatchColor != null ? color : ((look?.KeepsFill == true ? null : Cat(h.Class)?.FillColor) ?? h.Fill ?? category);
-                if (look != null && look.HatchColor == null && bg?.HatchColor == null) solid = ResolvedMaterial.Ink(solid, look.Halftone, look.HatchOpacity);
+                // A solid pattern is the band's fill: in its fill colour, else in ink (forum topic 88). A fill the view gives (the
+                // category's in Visibility / Graphics, else a subcategory's, a filter's or an element override's, which keep theirs)
+                // over a hatch colour the material gives (forum topic 581, decision 4304), and that over the material's fill
+                // (decision 678); a hatch colour the view gives over all of them (ResolvedMaterial.SolidInk).
+                var viewFill = look?.KeepsFill == true ? (look.ViewFill ? h.Fill : null) : Cat(h.Class)?.FillColor;
+                var solid = ResolvedMaterial.SolidInk(look, viewFill, h.Fill, category, h.Background);
                 var sp = Of($"{(h.Background ? "solidbg" : "solid")}:" + solid, h.Element, h.Class, () => new Pen(PenLayer.Hatch, null, 0, solid, null), h.Component, h.Material);
                 sp.Loops.AddRange(h.Loops);
                 if (o.NativeHatches) Native(sp, null, h.Loops);

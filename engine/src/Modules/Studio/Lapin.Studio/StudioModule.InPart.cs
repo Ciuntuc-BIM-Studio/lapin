@@ -68,6 +68,10 @@ public sealed partial class StudioModule
                 args["depth"] = a["depth"]?.DeepClone() ?? 1;
                 if (Flag(a["symmetric"])) args["symmetric"] = true;
                 if (a["taper"] != null) args["taper"] = a["taper"]!.DeepClone();
+                // Twisted and grown as in the model (decision 4349); a rise and turns are a sweep's.
+                foreach (var k in new[] { "rise", "turns" })
+                    if (a[k] != null) throw new CommandException($"An extrusion takes no {k}: that is a sweep's.");
+                foreach (var k in new[] { "twist", "scaleEnd", "twistAbout", "twistSteps" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
                 break;
             case "revolve":
                 // A line of the sketch, or its own u or v axis.
@@ -92,6 +96,7 @@ public sealed partial class StudioModule
                 if (through.Count == 0) throw new CommandException("A loft in a part goes through another of its sketches at least: name them in order.");
                 args["profiles"] = new JsonArray([.. through.Select(x => (JsonNode)x)]);
                 if (Flag(a["smooth"])) args["smooth"] = true;
+                if (Solids.MatchByIndex((string?)a["match"]) ?? throw new CommandException("A loft's match is \"index\" (corner to corner, as given) or \"length\" (the default).")) args["match"] = "index";
                 break;
             }
         }

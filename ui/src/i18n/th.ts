@@ -1767,6 +1767,21 @@ export const TH: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "ทุกขอบมีความลาดชันของตัวเองในตาราง: ความลาดชัน (ชายคา) {0}° ไม่ถูกใช้.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "ขอบที่มีความลาดชันของตัวเอง: {0}; ขอบอื่นใช้ ความลาดชัน (ชายคา) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "เชื่อมหลังคา",
+  "Select the roof to trim first, then click the main roof it meets.": "เลือกหลังคาที่จะตัดก่อน แล้วคลิกหลังคาหลักที่มันบรรจบ.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "เชื่อมแล้ว: หลังคาที่เลือกถูกตัดตามหลังคาที่คลิกตรงที่บรรจบกัน.",
+  "Joined by hand to": "เชื่อมด้วยมือกับ",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "คืนการเลือกหลังคาหลักให้การเลือกอัตโนมัติ: ลำดับการตัดสูงกว่า มิฉะนั้นหลังคาที่สูงกว่า มิฉะนั้นหลังคาที่ใหญ่กว่า",
+  "Valley boards: least width": "แผ่นไม้รางน้ำตะเข้: ความกว้างน้อยสุด",
+  "Valley boards: thickness": "แผ่นไม้รางน้ำตะเข้: ความหนา",
+  "Valley flashing: width": "รางน้ำตะเข้โลหะ: ความกว้าง",
+  "metal": "โลหะ",
+  "Joined to (main roof)": "เชื่อมกับ (หลังคาหลัก)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "หน้าต่างหลังคา ช่องหลังคา หรือช่องเจาะที่อยู่ใต้หลังคาที่เชื่อมกับหลังคานี้ถูกเว้นออกจากหลังคา (หลังคายังเก็บไว้).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "หน้าต่างหลังคา ช่องหลังคา หรือช่องเจาะที่อยู่ใต้หลังคาที่เชื่อมกับหลังคานี้บางส่วนถูกสร้างทั้งหมด.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "รางน้ำของท่อระบายน้ำฝนอยู่ใต้หลังคาที่เชื่อมกับหลังคานี้และไม่มีแล้วตรงนั้น: ย้ายท่อไปตามรางน้ำ.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "ท่อระบายน้ำฝนที่รางน้ำอยู่ใต้หลังคาที่เชื่อมกับหลังคานี้ถูกเว้นออก.",
   "Ridge height": "ความสูงสันหลังคา",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "ความสูงของสันหลังคาเหนือระดับชั้น ถึงผิวบนของวัสดุมุง: ใส่ค่าแล้วความลาดชันของหลังคาจะคำนวณจากค่านั้น",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "เปิด: ตรงที่หลังคานี้บรรจบกับหลังคาหลัก (ลำดับการตัดสูงกว่า ไม่เช่นนั้นสูงกว่า ไม่เช่นนั้นใหญ่กว่า) จะถูกตัดตามผิวบนของหลังคานั้น พร้อมรางตะเข้; หลังคาหลักไม่ถูกตัดเลย ปิด: หลังคานี้คงอยู่ครบ",
@@ -20079,6 +20094,38 @@ export const TH: Record<string, string> = {
   "Add free elevation": "เพิ่มรูปด้านอิสระ",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ชานพัก: เส้นขอบปิด (สี่เหลี่ยม) รอบชานพัก ลูกนอนที่อยู่ภายในเป็นชานพักไม่ว่าจะลึกเท่าใด", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ขอบเขต: สองด้าน (เส้นที่ไม่มีบทบาทนับเป็นขอบเขต) ลูกตั้ง: จากด้านหนึ่งไปอีกด้านหนึ่ง ชานพัก: เส้นขอบปิดใช้กำหนดชานพัก ช่องกว้างระหว่างลูกตั้งสองตัวก็เป็นชานพักเช่นกัน.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "ตัดชิ้นส่วนที่วางไว้",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "ชิ้นส่วนที่วางไว้ถูกวาดเป็นสำเนาของรูปทรงเดียว: โดยค่าเริ่มต้น องค์ประกอบที่มีลำดับสูงกว่าจะปล่อยให้ชิ้นส่วนนั้นสมบูรณ์ เมื่อเปิดตัวเลือกนี้ องค์ประกอบเหล่านั้นจะตัดแต่ละสำเนาตรงที่พบกัน และสำเนาที่ถูกตัดจะเป็นรูปทรงของตัวเอง ประเภทชิ้นส่วนหรือสำเนาเดียวสามารถกำหนดเป็นอย่างอื่นได้ในคุณสมบัติของมัน.",
+  "Cut by elements ranked over it": "ถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
+  "Copies cut by elements ranked over them": "สำเนาถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "หน้าตัดหมุนเป็นมุมนี้จนถึงปลายไกล รอบจุดกึ่งกลางหรือจุดด้านล่าง",
+  "Turns about u": "หมุนรอบ u",
+  "Turns about v": "หมุนรอบ v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "จุดที่หน้าตัดหมุนและขยายรอบ บนสเก็ตช์ (ว่างทั้งคู่: จุดกึ่งกลางของเส้นขอบ)",
+  "Twist steps": "ขั้นของการบิด",
+  "Stations along the twist (empty: as fine as every curve is made)": "สถานีตามแนวการบิด (ว่าง: ละเอียดเท่ากับเส้นโค้งทุกเส้น)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "พิมพ์ขนาดที่ปลายและขั้นของการบิดเป็นตัวเลข หรือ =สูตร.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "พิมพ์จุดที่หน้าตัดหมุนรอบเป็นความยาวสองค่า (u และ v) หรือเว้นว่างทั้งคู่สำหรับจุดกึ่งกลาง.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "มุมต่อมุม",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "มุม 1 ของแต่ละโปรไฟล์ต่อกับมุม 1 ของโปรไฟล์ถัดไป และต่อไปเรื่อย ๆ ตามที่วาด: ทุกโปรไฟล์ต้องมีจำนวนมุมเท่ากัน (พื้นผิวเส้นตรงที่บิด, ไฮเพอร์โบลอยด์) ปิด: จุดของโปรไฟล์จะต่อกันที่สัดส่วนเดียวกันของความยาวเส้นรอบแต่ละเส้น",
+  "Profiles matched (index: corner to corner)": "การจับคู่โปรไฟล์ (ดัชนี: มุมต่อมุม)",
+  "index": "ดัชนี",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "สีในการพิมพ์",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "แผ่นงานพิมพ์สีอย่างไร เหมือนกันบนหน้าจอ ในการพิมพ์ ใน PDF และ DXF: ตามที่วาด แต่ละสีเป็นสีเทาของมัน หรือเส้นและข้อความสีเป็นสีดำ พื้นเติมเป็นสีเทา",
+  "Greyscale": "ระดับสีเทา",
+  "Black lines": "เส้นสีดำ",
+  "Make default": "ตั้งเป็นค่าเริ่มต้น",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "ตั้งสีในการพิมพ์ของแผ่นงานนี้เป็นค่าเริ่มต้นของโครงการ สำหรับทุกแผ่นงานที่ใช้ค่าเริ่มต้นและแผ่นงานใหม่",
+  "As each sheet": "ตามแต่ละแผ่นงาน",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "แทนที่สีในการพิมพ์ของแต่ละแผ่นงาน (คุณสมบัติของแผ่นงาน) สำหรับการส่งออกนี้: PDF ของมัน PDF รวม และ DXF ของมัน",
+  "Print colours: as the sheet": "สีในการพิมพ์: ตามแผ่นงาน",
+  "Print colours: Colour": "สีในการพิมพ์: สี",
+  "Print colours: Greyscale": "สีในการพิมพ์: ระดับสีเทา",
+  "Print colours: Black lines": "สีในการพิมพ์: เส้นสีดำ",
 };
 
 /** Phrases with a number or a name in them. */

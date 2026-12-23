@@ -213,8 +213,9 @@ const selectedElements = (): string[] => {
 
 /**
  * EXTRUDE: pick a closed outline, then a depth. At any step a class word (SLAB, WALL…), Symmetric (both ways
- * from the sketch), Taper (the sides lean in by an angle), Cut (the solid cuts the elements selected before
- * EXTRUDE and is not drawn itself).
+ * from the sketch), Taper (the sides lean in by an angle), TWist (the section turns by the far end, about its
+ * middle) and SCale (its size at the far end), as a part's extrusion (decision 4349), Cut (the solid cuts the
+ * elements selected before EXTRUDE and is not drawn itself).
  */
 /** Where a 3D command runs (decision 3803): the model, or the part being edited (its open sketch, when one is). */
 const solidWhere = (): SolidPlace => solidPlace(editedPlacedPart(), usePartSketch.getState().viewId);
@@ -225,23 +226,27 @@ function extrude(): Step | Promise<Step | null> {
   let cls = 'PROXY';
   let symmetric = false;
   let taper = 0;
+  let twist = 0;
+  let scaleEnd = 1;
   const cut = selectedElements();
   let cutting = false;
-  const opts = () => [`class ${cls}`, symmetric ? 'symmetric' : null, taper ? `taper ${taper}°` : null, cutting ? `cuts ${cut.length}` : null].filter(Boolean).join(', ');
+  const opts = () => [`class ${cls}`, symmetric ? 'symmetric' : null, taper ? `taper ${taper}°` : null, twist ? `twist ${twist}°` : null, scaleEnd !== 1 ? `scale ${scaleEnd}` : null, cutting ? `cuts ${cut.length}` : null].filter(Boolean).join(', ');
   const kw = (next: () => Step): Record<string, () => Step> => ({
     ...Object.fromEntries(CLASSES.map((c) => [c, () => { cls = c; cadLog(`Class ${c}.`); return next(); }])),
     S: () => { symmetric = !symmetric; cadLog(symmetric ? 'Both ways from the sketch.' : 'One way from the sketch.'); return next(); },
     T: () => ({ prompt: 'Taper angle (°; positive leans in)', want: 'none', scalar: (v) => { taper = v; return next(); } }),
+    TW: () => ({ prompt: 'Twist by the far end (°)', want: 'none', scalar: (v) => { twist = v; return next(); } }),
+    SC: () => ({ prompt: 'Scale at the far end (1: as drawn)', want: 'none', scalar: (v) => { if (v > 0) scaleEnd = v; else cadLog('The scale at the end is more than 0.'); return next(); } }),
     CUT: () => {
       if (!cut.length) { cadLog('Select the elements to cut before EXTRUDE, then Cut.'); return next(); }
       cutting = !cutting; cadLog(cutting ? `It cuts the ${cut.length} element(s) selected, and is not drawn.` : 'It is a solid of its own.'); return next();
     },
   });
   const run = (profileId: string, depth: number) => execute('studio.extrude', {
-    profileId, depth, class: cls, ...(symmetric ? { symmetric: true } : {}), ...(taper ? { taper } : {}), ...(cutting ? { cut } : {}),
+    profileId, depth, class: cls, ...(symmetric ? { symmetric: true } : {}), ...(taper ? { taper } : {}), ...(twist ? { twist } : {}), ...(scaleEnd !== 1 ? { scaleEnd } : {}), ...(cutting ? { cut } : {}),
   }).then((r) => (cutting ? r : selectMade(r)));
   const pick = (): Step => ({
-    prompt: `Pick a closed outline [${opts()}; Symmetric/Taper${cut.length ? '/Cut' : ''}]`, want: 'pick', keywords: kw(pick),
+    prompt: `Pick a closed outline [${opts()}; Symmetric/Taper/TWist/SCale${cut.length ? '/Cut' : ''}]`, want: 'pick', keywords: kw(pick),
     pick: (hit) => {
       const depth = (): Step => ({
         prompt: `Depth (${unitName()}; negative: away from you) [${opts()}] <${formatLength(1)}>`, want: 'none', keywords: kw(depth),
@@ -312,7 +317,7 @@ function sweep(): Step | null | Promise<Step | null> {
 /**
  * LOFT: through the closed shapes selected, in the order they were selected (each on its own view: a plan of
  * another level, a section further on); a shape selected with the role rail bends it as a guide. Enter lofts
- * straight from one profile to the next, Smooth on a curve through them.
+ * straight from one profile to the next, Smooth on a curve through them; Corners toggles matching corner i to corner i as drawn.
  */
 function loft(): Step | null | Promise<Step | null> {
   const where = solidWhere();
@@ -322,9 +327,14 @@ function loft(): Step | null | Promise<Step | null> {
   const rail = sel.find((id) => nodes.get(id)?.props.role === 'rail');
   const ids = sel.filter((id) => id !== rail);
   if (ids.length < 2) { cadLog('Select two closed shapes at least, one on each view (a plan of each level, or sections), in order; a line with the role rail bends it; then LOFT.'); return null; }
-  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}) })
-    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}.`); return null; });
-  return { prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth] <straight>`, want: 'none', keywords: { S: () => run(true) }, enter: () => run(false) };
+  let byIndex = false;
+  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}), ...(byIndex ? { match: 'index' } : {}) })
+    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}${byIndex ? ', corner to corner' : ''}.`); return null; });
+  const step = (): Step => ({
+    prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth/Corners${byIndex ? ' ✓' : ''}] <straight>`, want: 'none',
+    keywords: { S: () => run(true), C: () => { byIndex = !byIndex; return step(); } }, enter: () => run(false),
+  });
+  return step();
 }
 registerCommand({ names: ['LOFT', 'LO'], label: 'Loft', start: loft });
 

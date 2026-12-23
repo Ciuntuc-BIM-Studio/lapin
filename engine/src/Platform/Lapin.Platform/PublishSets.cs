@@ -23,6 +23,8 @@ public static class PublishSets
         public bool Any => Pdf || Combined || Dxf;
         /// <summary>The DXF export profile the DXFs are written with (forum topic 361, decision 1520); null: the classic DXF.</summary>
         public string? DxfProfile { get; init; }
+        /// <summary>The print colours every drawing is written in, over each sheet's own (forum topic 611, decision 4364); null: as each sheet says.</summary>
+        public PrintColour? Colour { get; init; }
 
         public static Formats Of(JsonNode? n, Formats? fallback = null)
         {
@@ -30,13 +32,16 @@ public static class PublishSets
             if (n is not JsonObject o) return d;
             // "dxfProfile": a profile's id; "" or "classic": none; not given: the set's.
             var profile = o.ContainsKey("dxfProfile") ? (string?)o["dxfProfile"] is { Length: > 0 } pr && pr != "classic" ? pr : null : d.DxfProfile;
-            return new(Flag(o, "pdf") ?? d.Pdf, Flag(o, "combined") ?? d.Combined, Flag(o, "dxf") ?? d.Dxf) { DxfProfile = profile };
+            // "colorMode": colour, greyscale or blackLines; "" or "sheet": as each sheet says; not given: the set's.
+            var colour = o.ContainsKey(Sheets.ColourKey) ? Sheets.ColourArg(o[Sheets.ColourKey]) : d.Colour;
+            return new(Flag(o, "pdf") ?? d.Pdf, Flag(o, "combined") ?? d.Combined, Flag(o, "dxf") ?? d.Dxf) { DxfProfile = profile, Colour = colour };
         }
 
         public JsonObject ToJson()
         {
             var o = new JsonObject { ["pdf"] = Pdf, ["combined"] = Combined, ["dxf"] = Dxf };
             if (DxfProfile != null) o["dxfProfile"] = DxfProfile;
+            if (Colour is { } c) o[Sheets.ColourKey] = PrintColours.NameOf(c);
             return o;
         }
     }
@@ -125,15 +130,16 @@ public static class PublishSets
         foreach (var sheet in sheets)
         {
             var stem = StemOf(sheet);
-            var page = Sheets.Compose(q, sheet);
+            var page = Sheets.Compose(q, sheet, colour: f.Colour);
             pages.Add(page);
             if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images, svg: svgs)));
-            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Sheets.Dxf(q, sheet, profile: f.DxfProfile)));
+            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Sheets.Dxf(q, sheet, profile: f.DxfProfile, colour: f.Colour)));
         }
         foreach (var view in views)
         {
             var stem = FileStem(view.Name);
-            var page = ViewPages.Page(q, view);
+            // A view's own page in the colours chosen (it has none of its own: in colour otherwise).
+            var page = f.Colour is { } vc ? PrintColours.Apply(ViewPages.Page(q, view), vc, images) : ViewPages.Page(q, view);
             pages.Add(page);
             if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images, svg: svgs)));
             if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Views.Dxf(q, view, "internal", f.DxfProfile)));

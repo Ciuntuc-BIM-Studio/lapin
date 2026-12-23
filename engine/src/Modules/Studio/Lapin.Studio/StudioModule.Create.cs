@@ -12,10 +12,11 @@ public sealed partial class StudioModule
 
     /// <summary>
     /// A solid from a sketch: <c>{profileId, class?, name?, storeyId?}</c> and what its operation takes. An
-    /// extrusion: <c>depth</c>, <c>offset</c>, <c>symmetric</c>, <c>taper</c> (°), <c>upTo</c> {id, point, normal}
+    /// extrusion: <c>depth</c>, <c>offset</c>, <c>symmetric</c>, <c>taper</c> (°), <c>twist</c> (°), <c>scaleEnd</c>, <c>twistAbout</c>
+    /// [u, v], <c>twistSteps</c> (as a part's body, decision 4349), <c>upTo</c> {id, point, normal}
     /// (a face of another element it runs to), <c>cut</c> [ids] (it cuts those elements and is not drawn itself).
     /// A sweep: <c>pathId</c>, <c>endProfileId</c> or <c>railId</c>, <c>place</c>, <c>placeOffset</c>, <c>twist</c>,
-    /// <c>scaleEnd</c>, <c>rise</c>, <c>turns</c>. A loft: <c>profileIds</c>, <c>railId</c>, <c>smooth</c>. A revolution: <c>axisId</c>, <c>angle</c>.
+    /// <c>scaleEnd</c>, <c>rise</c>, <c>turns</c>. A loft: <c>profileIds</c>, <c>railId</c>, <c>smooth</c>, <c>match</c> (<c>index</c>: corner to corner as given). A revolution: <c>axisId</c>, <c>angle</c>.
     /// </summary>
     static JsonNode? Create(ICommandContext ctx, JsonObject a, string op)
     {
@@ -41,7 +42,19 @@ public sealed partial class StudioModule
                     if (Math.Abs(taper) >= 89) throw new CommandException("A taper is less than 89°.");
                     attrs["taper"] = taper;
                 }
-                if (a["upTo"] is JsonObject upTo) attrs["upTo"] = UpTo(ctx, upTo);
+                // Twisted and grown as a part's body is, by the same code (decision 4349); a rise and turns are a sweep's.
+                foreach (var k in new[] { "rise", "turns" })
+                    if (a[k] != null) throw new CommandException($"An extrusion takes no {k}: that is a sweep's (studio.sweep along a path).");
+                if (Json.Number(a["twist"]) is { } twist && Math.Abs(twist) > 1e-9) attrs["twist"] = twist;
+                if (Json.Number(a["scaleEnd"]) is { } scaleEnd && Math.Abs(scaleEnd - 1) > 1e-12) attrs["scaleEnd"] = scaleEnd;
+                if (a["twistAbout"] != null) attrs["twistAbout"] = TwistAboutArg(a["twistAbout"]);
+                if (Json.Number(a["twistSteps"]) is { } tsteps && tsteps != 0) attrs["twistSteps"] = (int)Math.Round(tsteps);
+                if (ExtrusionChangeOf(attrs).Problem is { } why) throw new CommandException(char.ToUpperInvariant(why[0]) + why[1..]);
+                if (a["upTo"] is JsonObject upTo)
+                {
+                    if (attrs["twist"] != null || attrs["scaleEnd"] != null) throw new CommandException("An extrusion up to a face is not twisted or grown: give it a depth.");
+                    attrs["upTo"] = UpTo(ctx, upTo);
+                }
                 if (a["cut"] is JsonArray cut)
                 {
                     cuts = cut.Select(x => (string?)x).OfType<string>().Distinct().ToList();
@@ -114,6 +127,7 @@ public sealed partial class StudioModule
                     attrs["rail"] = rail.Id;
                 }
                 if (Flag(a["smooth"])) attrs["smooth"] = true;
+                if (Solids.MatchByIndex((string?)a["match"]) ?? throw new CommandException("A loft's match is \"index\" (corner to corner, as given) or \"length\" (the default).")) attrs["match"] = "index";
                 break;
             }
             case "revolve":
@@ -134,6 +148,20 @@ public sealed partial class StudioModule
         foreach (var target in cuts)
             ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelInterferesElements, target, [e.Id], new JsonObject { ["interferenceType"] = "Subtract", ["name"] = "Lapin cut" }));
         return new JsonObject { ["id"] = e.Id };
+    }
+
+    /// <summary>A twist's centre as given: <c>[u, v]</c> in the sketch's coordinates (its view's).</summary>
+    static JsonArray TwistAboutArg(JsonNode? n)
+    {
+        if (n is JsonArray { Count: 2 } at && Json.Number(at[0]) is { } x && Json.Number(at[1]) is { } y && double.IsFinite(x) && double.IsFinite(y)) return new JsonArray(x, y);
+        throw new CommandException("twistAbout is the point the section turns about, [u, v] in the sketch's coordinates.");
+    }
+
+    /// <summary>How a Studio extrusion's section changes along it (decision 4349): its taper, twist, size at the end, centre and steps.</summary>
+    internal static Solids.ExtrusionChange ExtrusionChangeOf(JsonObject attrs)
+    {
+        Vec2? about = attrs["twistAbout"] is JsonArray { Count: 2 } at && Json.Number(at[0]) is { } x && Json.Number(at[1]) is { } y ? new Vec2(x, y) : null;
+        return new(Json.Number(attrs["taper"]) ?? 0, Json.Number(attrs["twist"]) ?? 0, Json.Number(attrs["scaleEnd"]) ?? 1, about, (int)Math.Round(Json.Number(attrs["twistSteps"]) ?? 0));
     }
 
     /// <summary>What an extrusion runs up to: an element's face, kept as the element and a point and normal on it (found again as the element changes).</summary>

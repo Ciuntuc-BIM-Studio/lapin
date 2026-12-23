@@ -166,6 +166,7 @@ public static class PartParams
             Cell(o, $"the origin of {name}", b["origin"] as JsonArray);
             if (b["axis"] is JsonObject axis) { Cell(o, $"the axis of {name}", axis["at"] as JsonArray); Cell(o, $"the axis of {name}", axis["dir"] as JsonArray); }
             Cell(o, $"the axis of {name}", b["axisAt"] as JsonArray);
+            Cell(o, $"the twist's centre of {name}", b["twistAbout"] as JsonArray);
             Cell(o, $"the axis of {name}", b["axisDir"] as JsonArray);
             foreach (var pr in (b["profiles"] as JsonArray ?? []).OfType<JsonObject>())
             {

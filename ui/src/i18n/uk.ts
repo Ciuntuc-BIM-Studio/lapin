@@ -1769,6 +1769,21 @@ export const UK: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Кожна кромка в таблиці має свій ухил: Ухил (звіси) {0}° не використовується.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Кромки з власним ухилом: {0}; решта беруть Ухил (звіси) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "З'єднати дахи",
+  "Select the roof to trim first, then click the main roof it meets.": "Спершу виберіть дах, який обрізається, потім клацніть головний дах, з яким він зустрічається.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "З'єднано: вибраний дах обрізається за клацнутим дахом там, де вони зустрічаються.",
+  "Joined by hand to": "З'єднаний вручну з",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Повернути вибір головного даху автоматичному: більший пріоритет обрізання, інакше вищий дах, інакше більший",
+  "Valley boards: least width": "Дошки ендови: найменша ширина",
+  "Valley boards: thickness": "Дошки ендови: товщина",
+  "Valley flashing: width": "Металева ендова: ширина",
+  "metal": "метал",
+  "Joined to (main roof)": "З'єднаний з (головний дах)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Мансардне вікно, слухове вікно чи виріз під дахом, з'єднаним з цим, лишається поза дахом (дах його зберігає).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Мансардне вікно, слухове вікно чи виріз частково під дахом, з'єднаним з цим, будується цілим.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Жолоб водостічної труби під дахом, з'єднаним з цим, і там його немає: пересуньте трубу вздовж жолоба.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Водостічна труба, чий жолоб під дахом, з'єднаним з цим, лишається поза дахом.",
   "Ridge height": "Висота гребеня",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Висота гребеня над рівнем поверху, до верху покрівельного покриття: задайте її, і ухил даху буде обчислено",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Увімкнено: де цей дах зустрічається з головним дахом (вищий пріоритет вирізання, інакше вищий, інакше більший), він підрізається по верху того даху, з ендовами; головний дах ніколи не вирізається. Вимкнено: цей дах лишається цілим",
@@ -20057,6 +20072,38 @@ export const UK: Record<string, string> = {
   "Add free elevation": "Додати вільний фасад",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Майданчик: замкнений контур (прямокутник) навколо нього; проступ усередині — майданчик, хоч би якої глибини він був", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Межа: дві сторони (лінія без ролі вважається межею). Підсходинка: від однієї сторони до іншої. Майданчик: замкнений контур позначає майданчик; широкий проміжок між двома підсходинками — теж майданчик.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Обрізати розміщені деталі",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Розміщена деталь малюється як копії одного тіла: типово елементи з вищим пріоритетом залишають її цілою. Якщо ввімкнено, вони обрізають кожну копію там, де зустрічаються з нею, і обрізана копія стає окремим тілом. Тип деталі або окрема копія може задати інше у своїх властивостях.",
+  "Cut by elements ranked over it": "Обрізається елементами з вищим пріоритетом",
+  "Copies cut by elements ranked over them": "Копії обрізаються елементами з вищим пріоритетом",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Переріз повертається на цей кут до дальнього кінця, навколо своєї середини або точки нижче",
+  "Turns about u": "Поворот навколо u",
+  "Turns about v": "Поворот навколо v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Точка, навколо якої переріз повертається і росте, на ескізі (обидві порожні: середина його контуру)",
+  "Twist steps": "Кроки закручування",
+  "Stations along the twist (empty: as fine as every curve is made)": "Станції вздовж закручування (порожньо: так само дрібно, як будь-яка крива)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Введіть розмір у кінці та кроки закручування числами або =формулою.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введіть точку, навколо якої повертається переріз, двома довжинами (u і v) або залиште обидві порожніми для його середини.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Кут до кута",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Кут 1 кожного профілю з'єднується з кутом 1 наступного і так далі, як накреслено: кожен профіль повинен мати стільки ж кутів (закручена лінійчата поверхня, гіперболоїд). Вимк.: їхні точки з'єднуються на тій самій частці довжини кожного контуру",
+  "Profiles matched (index: corner to corner)": "Зіставлення профілів (індекс: кут до кута)",
+  "index": "індекс",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Кольори друку",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Як аркуш друкує свої кольори, однаково на екрані, під час друку, у PDF і в DXF: як намальовано, кожен колір своїм сірим, або кольорові лінії й тексти чорними з сірими заливками",
+  "Greyscale": "Відтінки сірого",
+  "Black lines": "Чорні лінії",
+  "Make default": "Зробити типовим",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Зробити кольори друку цього аркуша типовими для проєкту, для кожного аркуша, що тримає типові, і для нових аркушів",
+  "As each sheet": "Як кожен аркуш",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Поверх кольорів друку кожного аркуша (його властивості), для цього експорту: його PDF, єдиний PDF і його DXF",
+  "Print colours: as the sheet": "Кольори друку: як аркуш",
+  "Print colours: Colour": "Кольори друку: колір",
+  "Print colours: Greyscale": "Кольори друку: відтінки сірого",
+  "Print colours: Black lines": "Кольори друку: чорні лінії",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

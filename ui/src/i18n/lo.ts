@@ -1767,6 +1767,21 @@ export const LO: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "ທຸກຂອບມີຄວາມຄ້ອຍຂອງຕົນໃນຕາຕະລາງ: ຄວາມຄ້ອຍ (ຊາຍຄາ) {0}° ບໍ່ໄດ້ໃຊ້.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "ຂອບທີ່ມີຄວາມຄ້ອຍຂອງຕົນ: {0}; ຂອບອື່ນໃຊ້ ຄວາມຄ້ອຍ (ຊາຍຄາ) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "ເຊື່ອມຫຼັງຄາ",
+  "Select the roof to trim first, then click the main roof it meets.": "ເລືອກຫຼັງຄາທີ່ຈະຕັດກ່ອນ ແລ້ວຄລິກຫຼັງຄາຫຼັກທີ່ມັນພົບ.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "ເຊື່ອມແລ້ວ: ຫຼັງຄາທີ່ເລືອກຖືກຕັດຕາມຫຼັງຄາທີ່ຄລິກ ບ່ອນທີ່ພວກມັນພົບກັນ.",
+  "Joined by hand to": "ເຊື່ອມດ້ວຍມືກັບ",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "ສົ່ງການເລືອກຫຼັງຄາຫຼັກຄືນໃຫ້ການເລືອກອັດຕະໂນມັດ: ລຳດັບການຕັດສູງກວ່າ ບໍ່ດັ່ງນັ້ນຫຼັງຄາທີ່ສູງກວ່າ ບໍ່ດັ່ງນັ້ນຫຼັງຄາທີ່ໃຫຍ່ກວ່າ",
+  "Valley boards: least width": "ແຜ່ນໄມ້ຮາງນ້ຳ: ຄວາມກວ້າງໜ້ອຍສຸດ",
+  "Valley boards: thickness": "ແຜ່ນໄມ້ຮາງນ້ຳ: ຄວາມໜາ",
+  "Valley flashing: width": "ຮາງນ້ຳໂລຫະ: ຄວາມກວ້າງ",
+  "metal": "ໂລຫະ",
+  "Joined to (main roof)": "ເຊື່ອມກັບ (ຫຼັງຄາຫຼັກ)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "ປ່ອງຢ້ຽມຫຼັງຄາ ຫຼື ຊ່ອງເຈາະ ທີ່ຢູ່ໃຕ້ຫຼັງຄາທີ່ເຊື່ອມກັບຫຼັງຄານີ້ ຖືກປະໄວ້ນອກຫຼັງຄາ (ຫຼັງຄາຍັງເກັບມັນໄວ້).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "ປ່ອງຢ້ຽມຫຼັງຄາ ຫຼື ຊ່ອງເຈາະ ທີ່ຢູ່ໃຕ້ຫຼັງຄາທີ່ເຊື່ອມກັບຫຼັງຄານີ້ບາງສ່ວນ ຖືກສ້າງທັງໝົດ.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "ຮາງນ້ຳຂອງທໍ່ນ້ຳຝົນຢູ່ໃຕ້ຫຼັງຄາທີ່ເຊື່ອມກັບຫຼັງຄານີ້ ແລະ ບໍ່ມີຢູ່ບ່ອນນັ້ນ: ຍ້າຍທໍ່ໄປຕາມຮາງນ້ຳ.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "ທໍ່ນ້ຳຝົນທີ່ຮາງນ້ຳຢູ່ໃຕ້ຫຼັງຄາທີ່ເຊື່ອມກັບຫຼັງຄານີ້ ຖືກປະໄວ້.",
   "Ridge height": "ຄວາມສູງສັນຫຼັງຄາ",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "ຄວາມສູງຂອງສັນຫຼັງຄາເໜືອລະດັບຊັ້ນ, ເຖິງໜ້າເທິງຂອງວັດສະດຸມຸງ: ໃສ່ຄ່າໜຶ່ງ ແລ້ວຄວາມຄ້ອຍຂອງຫຼັງຄາຈະຖືກຄິດໄລ່ຈາກມັນ",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "ເປີດ: ບ່ອນທີ່ຫຼັງຄານີ້ພົບກັບຫຼັງຄາຫຼັກ (ລຳດັບການຕັດສູງກວ່າ, ຖ້າບໍ່ດັ່ງນັ້ນສູງກວ່າ, ຖ້າບໍ່ດັ່ງນັ້ນໃຫຍ່ກວ່າ) ມັນຈະຖືກຕັດຕາມໜ້າເທິງຂອງຫຼັງຄານັ້ນ ພ້ອມຮາງນ້ຳ; ຫຼັງຄາຫຼັກບໍ່ຖືກຕັດເລີຍ. ປິດ: ຫຼັງຄານີ້ຄົງຢູ່ຄົບ",
@@ -13956,6 +13971,38 @@ export const LO: Record<string, string> = {
   "Add free elevation": "ເພີ່ມຮູບດ້ານອິດສະຫຼະ",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "ພື້ນພັກ: ເສັ້ນຂອບປິດ (ຮູບສີ່ແຈ) ອ້ອມມັນ; ຂັ້ນທີ່ຢູ່ພາຍໃນແມ່ນພື້ນພັກ, ບໍ່ວ່າຈະເລິກເທົ່າໃດ", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "ຂອບເຂດ: ສອງຂ້າງ (ເສັ້ນທີ່ບໍ່ມີບົດບາດນັບເປັນຂອບເຂດ). ລູກຕັ້ງ: ຈາກຂ້າງໜຶ່ງໄປອີກຂ້າງໜຶ່ງ. ພື້ນພັກ: ເສັ້ນຂອບປິດໝາຍພື້ນພັກ; ຊ່ອງກວ້າງລະຫວ່າງສອງລູກຕັ້ງກໍ່ເປັນພື້ນພັກເຊັ່ນກັນ.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "ຕັດຊິ້ນສ່ວນທີ່ວາງໄວ້",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "ຊິ້ນສ່ວນທີ່ວາງໄວ້ຖືກແຕ້ມເປັນສຳເນົາຂອງຮູບຊົງດຽວ: ໂດຍຄ່າເລີ່ມຕົ້ນ ອົງປະກອບທີ່ມີລຳດັບສູງກວ່າຈະປະມັນໄວ້ທັງໝົດ. ເມື່ອເປີດອັນນີ້ ພວກມັນຈະຕັດແຕ່ລະສຳເນົາບ່ອນທີ່ພົບກັນ ແລະສຳເນົາທີ່ຖືກຕັດຈະເປັນຮູບຊົງຂອງມັນເອງ. ປະເພດຊິ້ນສ່ວນ ຫຼື ສຳເນົາດຽວສາມາດກຳນົດຕ່າງອອກໄປໃນຄຸນສົມບັດຂອງມັນ.",
+  "Cut by elements ranked over it": "ຖືກຕັດໂດຍອົງປະກອບທີ່ມີລຳດັບສູງກວ່າ",
+  "Copies cut by elements ranked over them": "ສຳເນົາຖືກຕັດໂດຍອົງປະກອບທີ່ມີລຳດັບສູງກວ່າ",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "ໜ້າຕັດໝູນເປັນມຸມນີ້ຈົນຮອດປາຍໄກ ອ້ອມຈຸດກາງ ຫຼື ຈຸດດ້ານລຸ່ມ",
+  "Turns about u": "ໝູນອ້ອມ u",
+  "Turns about v": "ໝູນອ້ອມ v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "ຈຸດທີ່ໜ້າຕັດໝູນ ແລະ ຂະຫຍາຍອ້ອມ, ເທິງແບບຮ່າງ (ຫວ່າງທັງສອງ: ຈຸດກາງຂອງຂອບ)",
+  "Twist steps": "ຂັ້ນຂອງການບິດ",
+  "Stations along the twist (empty: as fine as every curve is made)": "ສະຖານີຕາມການບິດ (ຫວ່າງ: ລະອຽດເທົ່າເສັ້ນໂຄ້ງທຸກເສັ້ນ)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "ພິມຂະໜາດທີ່ປາຍ ແລະ ຂັ້ນຂອງການບິດເປັນຕົວເລກ ຫຼື =ສູດ.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "ພິມຈຸດທີ່ໜ້າຕັດໝູນອ້ອມເປັນຄວາມຍາວສອງຄ່າ (u ແລະ v) ຫຼື ປະຫວ່າງທັງສອງສຳລັບຈຸດກາງ.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "ມຸມຕໍ່ມຸມ",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "ມຸມ 1 ຂອງແຕ່ລະໂປຣໄຟລ໌ຕໍ່ກັບມຸມ 1 ຂອງໂປຣໄຟລ໌ຖັດໄປ ແລະ ຕໍ່ໄປເລື້ອຍໆ ຕາມທີ່ແຕ້ມ: ທຸກໂປຣໄຟລ໌ຕ້ອງມີຈຳນວນມຸມເທົ່າກັນ (ພື້ນຜິວເສັ້ນຊື່ທີ່ບິດ, ໄຮເປີໂບລອຍ). ປິດ: ຈຸດຂອງພວກມັນຕໍ່ກັນທີ່ສັດສ່ວນດຽວກັນຂອງຄວາມຍາວຂອບແຕ່ລະເສັ້ນ",
+  "Profiles matched (index: corner to corner)": "ການຈັບຄູ່ໂປຣໄຟລ໌ (ດັດຊະນີ: ມຸມຕໍ່ມຸມ)",
+  "index": "ດັດຊະນີ",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "ສີໃນການພິມ",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "ແຜ່ນງານພິມສີແນວໃດ ຄືກັນເທິງໜ້າຈໍ, ໃນການພິມ, ໃນ PDF ແລະ DXF: ຕາມທີ່ແຕ້ມ, ແຕ່ລະສີເປັນສີເທົາຂອງມັນ, ຫຼື ເສັ້ນແລະຂໍ້ຄວາມສີເປັນສີດຳ ພື້ນເຕີມເປັນສີເທົາ",
+  "Greyscale": "ລະດັບສີເທົາ",
+  "Black lines": "ເສັ້ນສີດຳ",
+  "Make default": "ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "ຕັ້ງສີໃນການພິມຂອງແຜ່ນງານນີ້ເປັນຄ່າເລີ່ມຕົ້ນຂອງໂຄງການ ສຳລັບທຸກແຜ່ນງານທີ່ໃຊ້ຄ່າເລີ່ມຕົ້ນ ແລະ ແຜ່ນງານໃໝ່",
+  "As each sheet": "ຕາມແຕ່ລະແຜ່ນງານ",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "ແທນສີໃນການພິມຂອງແຕ່ລະແຜ່ນງານ (ຄຸນສົມບັດຂອງມັນ) ສຳລັບການສົ່ງອອກນີ້: PDF ຂອງມັນ, PDF ລວມ ແລະ DXF ຂອງມັນ",
+  "Print colours: as the sheet": "ສີໃນການພິມ: ຕາມແຜ່ນງານ",
+  "Print colours: Colour": "ສີໃນການພິມ: ສີ",
+  "Print colours: Greyscale": "ສີໃນການພິມ: ລະດັບສີເທົາ",
+  "Print colours: Black lines": "ສີໃນການພິມ: ເສັ້ນສີດຳ",
 };
 
 /** Phrases with a number or a name in them. */

@@ -138,6 +138,15 @@ export function RoofSection({ node }: { node: NodeDto }) {
           onChange={(e) => void execute('architecture.updateRoof', { id: node.id, attrs: { meetsRoofs: e.target.checked ? null : false } })} />
         Meets other roofs
       </label>
+      {/* Joined by hand to its main roof (Join roofs, decision 4314): which one, and the pick given back. */}
+      {typeof node.props.joinTo === 'string' && (
+        <p className="muted small" data-testid="roof-joined-to">
+          {t('Joined by hand to')} {nodes.get(node.props.joinTo)?.name ?? node.props.joinTo}
+          {' '}
+          <button type="button" className="link" disabled={!node.editable} title="Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger"
+            onClick={() => void execute('architecture.joinRoofs', { roofId: node.id })}>Automatic</button>
+        </p>
+      )}
       {Array.isArray(node.props.layers) && node.props.layers.length > 0 && (
         <p className="muted small">
           Layers: {node.props.layers.length} · {lengthText((node.props.layers as { thickness?: number }[]).reduce((s, l) => s + (l.thickness ?? 0), 0))}

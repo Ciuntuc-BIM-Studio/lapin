@@ -9,6 +9,7 @@ describe('a Studio solid\'s fields', () => {
     for (const op of ['extrude', 'sweep', 'revolve', 'loft', 'primitive', 'subd', 'prism']) expect(featureFieldKeys(solid(op, { shape: 'box' }))).toContain('material');
   });
   it('still keep each operation\'s own', () => {
-    expect(featureFieldKeys(solid('extrude'))).toEqual(['depth', 'offset', 'symmetric', 'taper', 'material', 'cutPriority', 'exportAs']);
+    expect(featureFieldKeys(solid('extrude'))).toEqual(['depth', 'offset', 'symmetric', 'taper', 'twist', 'scaleEnd', 'material', 'cutPriority', 'exportAs']);
+    expect(featureFieldKeys(solid('loft'))).toEqual(['offset', 'smooth', 'match', 'material', 'cutPriority', 'exportAs']);
   });
 });

@@ -1777,6 +1777,21 @@ export const LT: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Kiekviena kraštinė lentelėje turi savo nuolydį: Nuolydis (ties karnizu) {0}° nenaudojamas.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kraštinės su savo nuolydžiu: {0}; kitos ima Nuolydis (ties karnizu) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Sujungti stogus",
+  "Select the roof to trim first, then click the main roof it meets.": "Pirmiausia pasirinkite apkarpomą stogą, tada spustelėkite pagrindinį stogą, su kuriuo jis susitinka.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Sujungta: pasirinktas stogas apkarpomas pagal spustelėtą stogą ten, kur jie susitinka.",
+  "Joined by hand to": "Sujungtas rankiniu būdu su",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Grąžinti pagrindinio stogo pasirinkimą automatiniam: didesnis pjovimo prioritetas, kitaip aukštesnis stogas, kitaip didesnis",
+  "Valley boards: least width": "Sandūros lentos: mažiausias plotis",
+  "Valley boards: thickness": "Sandūros lentos: storis",
+  "Valley flashing: width": "Metalinė sandūra: plotis",
+  "metal": "metalas",
+  "Joined to (main roof)": "Sujungtas su (pagrindiniu stogu)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Stoglangis, mansardinis langas ar įpjova po stogu, sujungtu su šiuo, paliekama už stogo ribų (stogas ją išlaiko).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Stoglangis, mansardinis langas ar įpjova iš dalies po stogu, sujungtu su šiuo, statoma visa.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Lietvamzdžio latakas yra po stogu, sujungtu su šiuo, ir ten jo nebėra: perkelkite lietvamzdį išilgai latako.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Lietvamzdis, kurio latakas yra po stogu, sujungtu su šiuo, paliekamas nuošalyje.",
   "Ridge height": "Kraigo aukštis",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Kraigo aukštis virš aukšto lygio iki dangos viršaus: įveskite jį ir stogo nuolydis bus apskaičiuotas",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Įjungta: kur šis stogas susitinka su pagrindiniu stogu (didesnis pjovimo prioritetas, kitaip aukštesnis, kitaip didesnis), jis apkerpamas pagal to stogo viršų, su sąlajomis; pagrindinis stogas niekada nekerpamas. Išjungta: šis stogas lieka visas",
@@ -20047,6 +20062,38 @@ export const LT: Record<string, string> = {
   "Add free elevation": "Pridėti laisvą fasadą",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Aikštelė: uždaras kontūras (stačiakampis) aplink ją; viduje esanti pakopa yra aikštelė, kad ir kokio gylio", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Riba: dvi pusės (linija be vaidmens laikoma riba). Pakopos aukštis: nuo vienos pusės iki kitos. Aikštelė: uždaras kontūras pažymi aikštelę; didelis tarpas tarp dviejų pakopų aukščių taip pat yra aikštelė.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Pjauti įstatytas dalis",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Įstatyta dalis braižoma kaip vieno kūno kopijos: pagal numatymą aukštesnio prioriteto elementai palieka ją sveiką. Įjungus, jie pjauna kiekvieną kopiją ten, kur ją sutinka, o nupjauta kopija tampa atskiru kūnu. Dalies tipas ar viena kopija savo savybėse gali nurodyti kitaip.",
+  "Cut by elements ranked over it": "Pjaunama aukštesnio prioriteto elementų",
+  "Copies cut by elements ranked over them": "Kopijos pjaunamos aukštesnio prioriteto elementų",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Pjūvis pasisuka šiuo kampu iki tolimojo galo, apie savo vidurį arba žemiau nurodytą tašką",
+  "Turns about u": "Sukasi apie u",
+  "Turns about v": "Sukasi apie v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Taškas, apie kurį pjūvis sukasi ir didėja, eskize (abu tušti: jo kontūro vidurys)",
+  "Twist steps": "Sukimo žingsniai",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stotys išilgai sukimo (tuščia: taip tiksliai, kaip bet kuri kreivė)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Įrašykite dydį gale ir sukimo žingsnius skaičiais arba =formule.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Įrašykite tašką, apie kurį sukasi pjūvis, dviem ilgiais (u ir v) arba palikite abu tuščius jo viduriui.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Kampas į kampą",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Kiekvieno profilio 1 kampas susitinka su kito 1 kampu ir taip toliau, kaip nubraižyta: kiekvienas profilis turi turėti tiek pat kampų (susukta liniuotinė paviršius, hiperboloidas). Išjungta: jų taškai susitinka ties ta pačia kiekvieno kontūro ilgio dalimi",
+  "Profiles matched (index: corner to corner)": "Profilių atitikimas (indeksas: kampas į kampą)",
+  "index": "indeksas",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Spausdinimo spalvos",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Kaip lapas spausdina savo spalvas, vienodai ekrane, spausdinant, PDF ir DXF: kaip nubraižyta, kiekviena spalva savo pilka, arba spalvotos linijos ir tekstai juodi su pilkais užpildais",
+  "Greyscale": "Pilkos atspalviai",
+  "Black lines": "Juodos linijos",
+  "Make default": "Padaryti numatytuoju",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Padaryti šio lapo spausdinimo spalvas projekto numatytosiomis, kiekvienam lapui, kuris laikosi numatytųjų, ir naujiems lapams",
+  "As each sheet": "Kaip kiekvienas lapas",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Virš kiekvieno lapo spausdinimo spalvų (jo savybės), šiam eksportui: jo PDF, vienas PDF ir jo DXF",
+  "Print colours: as the sheet": "Spausdinimo spalvos: kaip lapas",
+  "Print colours: Colour": "Spausdinimo spalvos: spalva",
+  "Print colours: Greyscale": "Spausdinimo spalvos: pilkos atspalviai",
+  "Print colours: Black lines": "Spausdinimo spalvos: juodos linijos",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

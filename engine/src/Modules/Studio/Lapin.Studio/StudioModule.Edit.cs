@@ -340,7 +340,7 @@ public sealed partial class StudioModule
             ctx.Replace(e.With(attrs: attrs));
             return "depth";
         }
-        if (Math.Abs(dn) > 1e-3 || Math.Abs(e.Num("taper")) > 1e-9) return null;
+        if (Math.Abs(dn) > 1e-3 || ExtrusionChangeOf(e.Attrs).Changes) return null;
         // A side: which polyline's edge lies under it (the outline's, or a hole's).
         var fn2 = new Vec2(Vec3.Dot(face.Normal, plane.Right), Vec3.Dot(face.Normal, plane.Up)).Normalized();
         var pts2 = face.Outer.Select(q => new Vec2(Vec3.Dot(q - plane.Origin, plane.Right), Vec3.Dot(q - plane.Origin, plane.Up))).ToList();

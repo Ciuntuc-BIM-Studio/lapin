@@ -71,7 +71,7 @@ A spline's points take constraints and dimensions; the curve between them does n
 A square column that turns by 90 degrees over its height and gets slightly slimmer towards the top.
 
 1. Draw the square in a sketch and press **Extrude**.
-2. Type the depth, open **More** and fill **Taper (°)** and **Twist (°)**. Taper leans the sides in by that angle (a negative angle leans them out). Twist turns the section by that angle by the far end, about its middle. Both take a value or a formula such as `=A`.
+2. Type the depth, open **More** and fill **Taper (°)** and **Twist (°)**. Taper leans the sides in by that angle (a negative angle leans them out). Twist turns the section by that angle by the far end, about its middle. Both take a value or a formula such as `=A`. **Size at the end** grows or shrinks the section by the far end (`0.5`: half as big). **Turns about u** and **Turns about v** give the point it turns and grows about, on the sketch: `0` and `0` turns a wedge drawn off the origin round it, a helicoid ramp winding round a newel. Leave both empty to turn about the middle of the outline. A twist is made as finely as every curve in Lapin, by how far its corners go round; **Twist steps** sets the number of steps yourself (fewer for a lighter model).
 
    ![Extrude with Taper and Twist under More](shots/parts-shapes-twist-form.webp)
 
@@ -90,6 +90,14 @@ A circle that climbs, with a round rail along it.
    ![Sweep with Rise and Turns under More](shots/parts-shapes-spiral-form.webp)
 
    ![The part placed in the model: a spiral rail](shots/parts-shapes-spiral.webp)
+
+### Lofts: ruled surfaces, corner to corner
+
+A straight **Loft** runs each point of a profile straight to its own on the next. A side whose corners do not lie on one plane is a warped, ruled face (a hyperbolic paraboloid between two lines leaning across each other), and Lapin lays it in pieces as fine as every curve is made, so it follows the surface; flat sides stay as they are.
+
+- **Corner to corner**, under the loft's sketches, joins corner 1 of each profile to corner 1 of the next, and so on, as they are drawn. Every profile needs as many corners, drawn the same way round. Two equal polygons, the top one turned, make a ruled hyperboloid this way. Without it, the profiles' points meet at the same share of each outline's length, counted from where a line east of its middle crosses it.
+- A profile written in the part's definition (`profiles: [{points, plane, offset}]`) stands at the body's own offset plus its `offset`: its offset is from the body's, not from the part's origin. So is a profile sketch's.
+- The profiles go one after another along the loft. A loft whose profiles cross each other or fold back over one another is refused, and Lapin says at which profile, rather than building it open.
 
 ### A free-form body
 
@@ -158,7 +166,7 @@ Each row has a **Name** (the label and, beside it, the key used in formulas), a 
 - **Formula** makes the parameter **derived**: type a formula of the other parameters (`W / 2`) and the value is worked out on every ask, never stored. Empty the formula to take it away.
 - `Slot = 400` typed in a sketch's dimension makes the parameter and binds the dimension to it, as in the steps above.
 - The **⋯** menu of a row opens the rest: **Instance** (each object may have its own value) or type (the part's value for all), **Published** (shown in the object's Properties in the model), **Measure as** (below), the key, label, description, group, minimum and maximum, kind and unit, **Move up**, **Move down** and **Delete**. The engine refuses a **Delete** while a formula or a dimension still uses the parameter, and says where.
-- **+ Parameter** adds one of the kind beside it: length, number, angle, yes/no, text or whole number. The **IFC class** above the rows is what the part is in IFC; changing it reaches the objects already placed. A part placed with a class (a window, say) is that class everywhere: in schedules and filters, the standard property sets it offers (Pset_WindowCommon), the assistant's and the MCP connection's lists, and the IFC export. A placed part standing in a wall's opening is not cut by the wall: an opening is empty, so only the wall around it cuts what it reaches. One that the cut order cuts away whole says so in its properties.
+- **+ Parameter** adds one of the kind beside it: length, number, angle, yes/no, text or whole number. The **IFC class** above the rows is what the part is in IFC; changing it reaches the objects already placed. A part placed with a class (a window, say) is that class everywhere: in schedules and filters, the standard property sets it offers (Pset_WindowCommon), the assistant's and the MCP connection's lists, and the IFC export. A placed part is drawn as copies of one body, so the cut order leaves it whole: a wall, a column, a floor or a part classed as a roof that stands in it does not cut it, and every copy stays the same body (only a cutter or an opening of its own takes something from it). To have the elements ranked over it cut it, tick **Cut by elements ranked over it** in a copy's properties, **Copies cut by elements ranked over them** on its part type, or **Cut placed parts** in **Manage → Project settings… → Cut order** for every part; a copy's own setting comes first, then its type's, then the project's. A project made before keeps its parts cut, as it drew them, with **Cut placed parts** on. A copy so cut is a body of its own, says in its properties which elements cut it, and stays closed: a cut that would leave it open is not made, and it says so. A placed part standing in a wall's opening is not cut by the wall even then: an opening is empty, so only the wall around it cuts what it reaches. One that the cut order cuts away whole says so in its properties.
 
 **The values of one object** are not edited here: select the object in the model and set them in Properties (next section). When the object being edited has a value of its own, its row says *here* and the value, with an × to let it follow the part again.
 

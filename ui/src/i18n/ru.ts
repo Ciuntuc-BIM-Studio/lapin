@@ -1769,6 +1769,21 @@ export const RU: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "У каждой кромки в таблице свой уклон: Уклон (свесы) {0}° не используется.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Кромки со своим уклоном: {0}; остальные берут Уклон (свесы) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Соединить крыши",
+  "Select the roof to trim first, then click the main roof it meets.": "Сначала выберите обрезаемую крышу, затем щёлкните главную крышу, с которой она встречается.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Соединено: выбранная крыша обрезается по указанной крыше там, где они встречаются.",
+  "Joined by hand to": "Соединена вручную с",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Вернуть выбор главной крыши автоматическому: больший приоритет обрезки, иначе более высокая крыша, иначе большая",
+  "Valley boards: least width": "Доски ендовы: наименьшая ширина",
+  "Valley boards: thickness": "Доски ендовы: толщина",
+  "Valley flashing: width": "Металлическая ендова: ширина",
+  "metal": "металл",
+  "Joined to (main roof)": "Соединена с (главная крыша)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Мансардное окно, слуховое окно или вырез под крышей, соединённой с этой, исключается из крыши (крыша его сохраняет).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Мансардное окно, слуховое окно или вырез частично под крышей, соединённой с этой, строится целиком.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Желоб водосточной трубы находится под крышей, соединённой с этой, и там его нет: передвиньте трубу вдоль желоба.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Водосточная труба, чей желоб находится под крышей, соединённой с этой, исключается.",
   "Ridge height": "Высота конька",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Высота конька над уровнем этажа, до верха кровельного покрытия: задайте её, и уклон крыши будет вычислен",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Включено: где эта крыша встречается с главной крышей (выше приоритет вырезания, иначе выше, иначе больше), она подрезается по верху той крыши, с ендовами; главная крыша никогда не вырезается. Выключено: эта крыша остаётся целой",
@@ -20057,6 +20072,38 @@ export const RU: Record<string, string> = {
   "Add free elevation": "Добавить свободный фасад",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Площадка: замкнутый контур (прямоугольник) вокруг неё; проступь внутри — площадка, какой бы глубины она ни была", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Граница: две стороны (линия без роли считается границей). Подступёнок: от одной стороны к другой. Площадка: замкнутый контур отмечает площадку; широкий промежуток между двумя подступёнками — тоже площадка.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Обрезать размещённые детали",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Размещённая деталь рисуется как копии одного тела: по умолчанию элементы с более высоким приоритетом оставляют её целой. Если включено, они обрезают каждую копию там, где встречаются с ней, и обрезанная копия становится отдельным телом. Тип детали или отдельная копия может задать иное в своих свойствах.",
+  "Cut by elements ranked over it": "Обрезается элементами с более высоким приоритетом",
+  "Copies cut by elements ranked over them": "Копии обрезаются элементами с более высоким приоритетом",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Сечение поворачивается на этот угол к дальнему концу, вокруг своей середины или точки ниже",
+  "Turns about u": "Поворот вокруг u",
+  "Turns about v": "Поворот вокруг v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Точка, вокруг которой сечение поворачивается и растёт, на эскизе (оба пусты: середина его контура)",
+  "Twist steps": "Шаги закручивания",
+  "Stations along the twist (empty: as fine as every curve is made)": "Станции вдоль закручивания (пусто: так же мелко, как любая кривая)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Введите размер в конце и шаги закручивания числами или =формулой.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введите точку, вокруг которой поворачивается сечение, двумя длинами (u и v) или оставьте обе пустыми для его середины.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Угол к углу",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Угол 1 каждого профиля соединяется с углом 1 следующего и так далее, как нарисовано: у каждого профиля должно быть столько же углов (закрученная линейчатая поверхность, гиперболоид). Выкл.: их точки соединяются на одной и той же доле длины каждого контура",
+  "Profiles matched (index: corner to corner)": "Сопоставление профилей (индекс: угол к углу)",
+  "index": "индекс",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Цвета печати",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Как лист печатает свои цвета, одинаково на экране, при печати, в PDF и в DXF: как нарисованы, каждый цвет своим серым, или цветные линии и тексты чёрными с серыми заливками",
+  "Greyscale": "Оттенки серого",
+  "Black lines": "Чёрные линии",
+  "Make default": "Сделать по умолчанию",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Сделать цвета печати этого листа цветами проекта по умолчанию, для каждого листа, который держит значение по умолчанию, и для новых листов",
+  "As each sheet": "Как каждый лист",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Поверх цветов печати каждого листа (его свойства), для этого экспорта: его PDF, единый PDF и его DXF",
+  "Print colours: as the sheet": "Цвета печати: как лист",
+  "Print colours: Colour": "Цвета печати: цвет",
+  "Print colours: Greyscale": "Цвета печати: оттенки серого",
+  "Print colours: Black lines": "Цвета печати: чёрные линии",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

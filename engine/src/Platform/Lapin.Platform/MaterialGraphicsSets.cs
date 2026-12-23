@@ -40,7 +40,7 @@ public static class MaterialGraphicsSets
         public string? Material { get; init; }
         public string? MaterialName { get; init; }
         public string? Category { get; init; }
-        internal Regex? NameRe { get; init; }
+        internal Lazy<Regex>? NameRe { get; init; }
         public required JsonObject Json { get; init; }
 
         /// <summary>How particular it is: a material's id 3, a name 2, a category 1, every material 0.</summary>
@@ -52,7 +52,7 @@ public static class MaterialGraphicsSets
             if (Category != null && !string.Equals(Category, category, StringComparison.OrdinalIgnoreCase)) return false;
             if (NameRe != null)
             {
-                try { if (!NameRe.IsMatch(folded)) return false; }
+                try { if (!NameRe.Value.IsMatch(folded)) return false; }
                 catch (RegexMatchTimeoutException) { return false; }
             }
             return true;
@@ -112,10 +112,10 @@ public static class MaterialGraphicsSets
         var category = ((string?)match["category"])?.Trim() is { Length: > 0 } c
             ? MaterialStandard.Categories.FirstOrDefault(x => x.Equals(c, StringComparison.OrdinalIgnoreCase)) ?? throw new FormatException($"{where}: „{c}” is not a category ({string.Join(", ", MaterialStandard.Categories)}).")
             : null;
-        Regex? re = null;
+        Lazy<Regex>? re = null;
         if (materialName != null)
         {
-            try { re = MaterialStandard.NameExpression(MaterialStandard.FoldText(materialName, MaterialStandard.FoldAll)); }
+            try { re = MaterialStandard.LazyNameExpression(MaterialStandard.FoldText(materialName, MaterialStandard.FoldAll)); }
             catch (ArgumentException e) { throw new FormatException($"{where}: „{materialName}” is not a valid name expression ({e.Message})."); }
         }
         var mo = new JsonObject();

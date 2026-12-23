@@ -1767,6 +1767,21 @@ export const DA: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Hver kant har sin egen hældning i tabellen: Taghældning (tagfod) {0}° bruges ikke.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kanter med egen hældning: {0}; de øvrige bruger Taghældning (tagfod) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Saml tage",
+  "Select the roof to trim first, then click the main roof it meets.": "Vælg først taget, der skal skæres, og klik derefter på hovedtaget, det møder.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Samlet: det valgte tag skæres efter det klikkede tag, hvor de mødes.",
+  "Joined by hand to": "Samlet i hånden med",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Giv valget af hovedtaget tilbage til det automatiske valg: højeste skæreprioritet, ellers det højeste tag, ellers det største",
+  "Valley boards: least width": "Skotrendebrædder: mindste bredde",
+  "Valley boards: thickness": "Skotrendebrædder: tykkelse",
+  "Valley flashing: width": "Skotrende: bredde",
+  "metal": "metal",
+  "Joined to (main roof)": "Samlet med (hovedtag)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Et ovenlysvindue, en kvist eller en tagudskæring under et tag samlet med dette udelades af taget (taget beholder det).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Et ovenlysvindue, en kvist eller en tagudskæring delvis under et tag samlet med dette bygges helt.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Et nedløbsrørs tagrende ligger under et tag samlet med dette og er væk der: flyt nedløbsrøret langs dets tagrende.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Et nedløbsrør, hvis tagrende ligger under et tag samlet med dette, udelades.",
   "Ridge height": "Kiphøjde",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Kippens højde over etagens niveau, til tagdækningens overside: angiv en, og tagets hældning beregnes ud fra den",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Til: hvor dette tag møder et hovedtag (højere skæreprioritet, ellers højere, ellers større), trimmes det til det tags overside med skotrender; hovedtaget skæres aldrig. Fra: dette tag forbliver helt",
@@ -13897,6 +13912,38 @@ export const DA: Record<string, string> = {
   "Add free elevation": "Tilføj fri facade",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "En repos: en lukket kontur (et rektangel) omkring den; trinnet indenfor er en repos, uanset dybde", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Grænse: de to sider (en linje uden rolle tæller som grænse). Stødtrin: fra den ene side til den anden. Repos: en lukket kontur markerer en repos; et stort mellemrum mellem to stødtrin er også en.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Skær placerede dele",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placeret del tegnes som kopier af ét legeme: som standard lader de elementer, der rangerer over den, den være hel. Med dette slået til skærer de hver kopi, hvor de møder den, og en skåret kopi er et legeme for sig. En deltype eller en enkelt kopi kan bestemme andet i sine egenskaber.",
+  "Cut by elements ranked over it": "Skæres af elementer rangeret over den",
+  "Copies cut by elements ranked over them": "Kopier skæres af elementer rangeret over dem",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Snittet drejer denne vinkel frem til den fjerne ende, om sin midte eller punktet nedenfor",
+  "Turns about u": "Drejer om u",
+  "Turns about v": "Drejer om v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punktet snittet drejer og vokser om, på skitsen (begge tomme: midten af dets omrids)",
+  "Twist steps": "Vridningens trin",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stationer langs vridningen (tom: lige så fint som enhver kurve)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Skriv størrelsen ved enden og vridningens trin som tal, eller =formel.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punktet snittet drejer om som to længder (u og v), eller lad begge være tomme for dets midte.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Hjørne til hjørne",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hjørne 1 i hver profil møder hjørne 1 i den næste og så videre, som tegnet: hver profil skal have lige mange hjørner (en snoet regelflade, en hyperboloide). Fra: deres punkter mødes ved samme andel af hver omrids' længde",
+  "Profiles matched (index: corner to corner)": "Profiler afstemt (indeks: hjørne til hjørne)",
+  "index": "indeks",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Udskriftsfarver",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Hvordan arket udskriver sine farver, ens på skærmen, ved udskrivning, i PDF og i DXF: som tegnet, hver farve som sin grå, eller farvede linjer og tekster sorte med grå fyld",
+  "Greyscale": "Gråtoner",
+  "Black lines": "Sorte linjer",
+  "Make default": "Gør til standard",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Gør dette arks udskriftsfarver til projektets standard, for hvert ark der beholder standarden og for nye ark",
+  "As each sheet": "Som hvert ark",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Over hvert arks egne udskriftsfarver (arkets egenskaber), for denne eksport: dets PDF'er, den ene PDF og dets DXF'er",
+  "Print colours: as the sheet": "Udskriftsfarver: som arket",
+  "Print colours: Colour": "Udskriftsfarver: farve",
+  "Print colours: Greyscale": "Udskriftsfarver: gråtoner",
+  "Print colours: Black lines": "Udskriftsfarver: sorte linjer",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

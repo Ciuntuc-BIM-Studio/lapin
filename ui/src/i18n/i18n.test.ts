@@ -11,6 +11,7 @@ import { LO, LO_PATTERNS } from './lo';
 import { LT, LT_PATTERNS } from './lt';
 import { JA, JA_PATTERNS } from './ja';
 import { HE, HE_PATTERNS } from './he';
+import { VI, VI_PATTERNS } from './vi';
 import { EL, EL_PATTERNS } from './el';
 import { SV, SV_PATTERNS } from './sv';
 import { TH, TH_PATTERNS } from './th';
@@ -36,7 +37,7 @@ describe('the Romanian interface', () => {
 describe('the start screen\'s Back button', () => {
   it('says "Back to" in every language, the project name staying as it is', () => {
     expect(translate('Back to', 'ro')).toBe('Înapoi la');
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh', 'ja', 'he'] as const) expect(translate('Back to', l), l).not.toBeNull();
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh', 'ja', 'he', 'vi'] as const) expect(translate('Back to', l), l).not.toBeNull();
   });
 });
 
@@ -58,12 +59,12 @@ describe('Spain\'s factor set, in the combinations tab and its notes (issue #120
 
   it('is in every language', () => {
     const sentence = 'Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.';
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const)
       for (const phrase of ['CTE DB SE (Spain)', 'Earth pressure', 'Water pressure', sentence, note, plain, own]) expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toBeNull();
   });
 
   it('names the set in each language inside its notes too, never „(Spain)” left in English', () => {
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const) {
       const label = translate('CTE DB SE (Spain)', l)!;
       for (const phrase of [note, own]) {
         expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).toContain(label);
@@ -98,7 +99,7 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
   it('leaves a footing\'s own name as it is when the name reads like a reason (review of the footing pull request)', () => {
     // The names are the model's: "F1 (on piles)" is a footing's name whose reason is "(not concrete)", and the note keeps it.
     const names = 'F1 (on piles) (not concrete), F2 (on springs) (on piles) ×2, F3 (not concrete) (on springs)';
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const) {
       const note = translate(notChecked(names), l)!;
       expect(note, l).toContain('F1 (on piles) (');
       expect(note, l).toContain('F2 (on springs) (');
@@ -113,7 +114,7 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
     // String.replace reads $&, $$, $` and $' in a replacement string: the translated note was put into the text as such, so a name
     // like "P$&1" came out as the whole English note in its place.
     const names = "P$&1 (on piles), P$$2 (on springs), P$'3 (not concrete), P$`4 (on piles)";
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const) {
       const note = translate(notChecked(names), l)!;
       for (const name of ['P$&1 (', 'P$$2 (', "P$'3 (", 'P$`4 (']) expect(note, `${l} ${name}`).toContain(name);
       expect(note, l).not.toContain('Footings not checked');
@@ -143,7 +144,7 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
     // The engine writes "(no fck: <material's name>)": a material named "Concrete (old)" closes its bracket before the reason's own,
     // and a footing named "A — West" reads like a title and its subtitle to the pattern that splits those.
     const names = 'A — West (no fck: Concrete (old)), B (no fck: Beton (Fundament)) ×2, C (on piles), D (a curved strip footing)';
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const) {
       const note = translate(notChecked(names), l)!;
       expect(note, l).not.toBeNull();
       expect(note, l).toContain('A — West (');
@@ -154,7 +155,7 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
   });
 
   it('puts them into every language', () => {
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const) {
       const bars = translate('10 bars · 19.6 cm² required', l);
       expect(bars, `${l} bars`).not.toBeNull();
       expect(bars, `${l} bars`).not.toMatch(/bars|required/);
@@ -224,7 +225,7 @@ describe('the Spanish interface', () => {
 
 describe('the languages', () => {
   it('are offered each named in itself, English first', () => {
-    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português (Brasil)', 'Português (Portugal)', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių', '日本語', 'עברית']);
+    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português (Brasil)', 'Português (Portugal)', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių', '日本語', 'עברית', 'Tiếng Việt']);
   });
 
   it('English is the interface as written', () => {
@@ -428,7 +429,7 @@ describe('the languages', () => {
   });
 
   // German, French, Danish, Italian, Polish, Portuguese and Lao: the same phrases and patterns as Romanian and Spanish.
-  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['lt', 'Lithuanian', LT, LT_PATTERNS], ['zh', 'Chinese', ZH, ZH_PATTERNS], ['ja', 'Japanese', JA, JA_PATTERNS], ['he', 'Hebrew', HE, HE_PATTERNS]];
+  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['lt', 'Lithuanian', LT, LT_PATTERNS], ['zh', 'Chinese', ZH, ZH_PATTERNS], ['ja', 'Japanese', JA, JA_PATTERNS], ['he', 'Hebrew', HE, HE_PATTERNS], ['vi', 'Vietnamese', VI, VI_PATTERNS]];
   const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';
   for (const [lang, name, dict, patterns] of others) {
     it(`${name} has every phrase Romanian has, and no other, each ending as the English does`, () => {
@@ -560,7 +561,7 @@ describe('a word with two meanings', () => {
 describe('a view\'s level of development (decision 404)', () => {
   it('names each level and what it adds in every language, the style\'s level too', async () => {
     const { LOD_HELP, LODS } = await import('../modules/core/viewStyles');
-    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'] as Lang[]) {
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he', 'vi'] as Lang[]) {
       expect(translate(LOD_HELP, lang)).not.toBeNull();
       for (const [, label] of LODS) expect(translate(label, lang)).not.toBeNull();
     }
@@ -576,7 +577,7 @@ describe('the Script panel’s messages (decision 489, stage 3)', () => {
     '„walls.py” came with the project „house.lapin”.',
   ];
   it('are translated in Romanian, German and Chinese', () => {
-    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'] as Lang[]) {
+    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he', 'vi'] as Lang[]) {
       for (const s of samples) expect(translate(s, lang), `${lang}: ${s}`).not.toBeNull();
     }
     expect(translate('Done in 0.12 s: one undo step.', 'ro')).toContain('0.12');
@@ -624,7 +625,7 @@ describe('a timber-frame header fitted to its core (report #150, decision 2122)'
   it('says the fitted plies and the wide header in every language', () => {
     const fit = 'Window 1: 2 plies of 45 mm (90 mm) do not fit in the 89 mm core; laid as 1. Pick a narrower header section or fewer plies.';
     const wide = 'Window 1: the 115 mm header is wider than the 89 mm core. Pick a narrower header section.';
-    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'] as Lang[]) {
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he', 'vi'] as Lang[]) {
       expect(translate(fit, lang)).toContain('Window 1');
       expect(translate(fit, lang)).toContain('89');
       expect(translate(wide, lang)).toContain('115');
@@ -637,10 +638,10 @@ describe('a timber-frame header fitted to its core (report #150, decision 2122)'
 describe('the macOS menu bar\'s words (decision 3945)', () => {
   it('are in every language, Cut, Copy and Paste with the menu meaning', () => {
     expect(translate('Hide others', 'ro')).toBe('Ascunde celelalte');
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const)
       for (const phrase of ['Services', 'Hide Lapin', 'Hide others', 'Quit Lapin', 'Use the macOS menu bar for the menus', "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.", 'Zoom'])
         expect(translate(phrase, l), `${l}: ${phrase}`).not.toBeNull();
-    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'vi', 'zh'] as const)
       for (const word of ['Cut', 'Copy', 'Paste']) expect(translate(word, l, 'menu'), `${l}: ${word}`).not.toBeNull();
     expect(translate('Cut', 'ro', 'menu')).toBe('Taie');
     expect(translate('Cut', 'ro')).toBe('Tăietură');

@@ -1767,6 +1767,21 @@ export const IT: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Ogni lato ha la sua pendenza nella tabella: Pendenza (gronde) {0}° non è usata.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Lati con pendenza propria: {0}; gli altri prendono Pendenza (gronde) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Unisci i tetti",
+  "Select the roof to trim first, then click the main roof it meets.": "Selezionate prima il tetto da tagliare, poi fate clic sul tetto principale che incontra.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Uniti: il tetto selezionato è tagliato sul tetto cliccato dove si incontrano.",
+  "Joined by hand to": "Unito a mano a",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Restituire la scelta del tetto principale alla scelta automatica: la priorità di taglio più alta, altrimenti il tetto più alto, altrimenti il più grande",
+  "Valley boards: least width": "Tavole di compluvio: larghezza minima",
+  "Valley boards: thickness": "Tavole di compluvio: spessore",
+  "Valley flashing: width": "Compluvio metallico: larghezza",
+  "metal": "metallo",
+  "Joined to (main roof)": "Unito a (tetto principale)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Una finestra da tetto, un abbaino o un taglio sotto un tetto unito a questo è lasciato fuori dal tetto (il tetto lo conserva).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Una finestra da tetto, un abbaino o un taglio in parte sotto un tetto unito a questo è costruito intero.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "La grondaia di un pluviale è sotto un tetto unito a questo e lì non c’è più: spostate il pluviale lungo la sua grondaia.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Un pluviale la cui grondaia è sotto un tetto unito a questo è lasciato fuori.",
   "Ridge height": "Altezza del colmo",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "L’altezza del colmo sopra il livello del piano, fino all’estradosso del manto: indicane una e la pendenza del tetto viene calcolata da essa",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Attivo: dove questo tetto incontra un tetto principale (priorità di taglio più alta, altrimenti più alto, altrimenti più grande) viene rifilato sull’estradosso di quello, con compluvi; il tetto principale non viene mai tagliato. Disattivo: questo tetto resta intero",
@@ -13863,6 +13878,38 @@ export const IT: Record<string, string> = {
   "Add free elevation": "Aggiungi prospetto libero",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un pianerottolo: un contorno chiuso (un rettangolo) intorno; la pedata all'interno è un pianerottolo, qualunque sia la sua profondità", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Contorno: i due lati (una linea senza ruolo conta come contorno). Alzata: da un lato all'altro. Pianerottolo: un contorno chiuso segna un pianerottolo; anche un ampio spazio tra due alzate lo è.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Taglia le parti posizionate",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Una parte posizionata è disegnata come copie di un unico corpo: per impostazione predefinita gli elementi di priorità superiore la lasciano intera. Con questa opzione attiva, tagliano ogni copia dove la incontrano, e una copia tagliata è un corpo a sé. Un tipo di parte o una singola copia può decidere diversamente nelle sue proprietà.",
+  "Cut by elements ranked over it": "Tagliato dagli elementi di priorità superiore",
+  "Copies cut by elements ranked over them": "Copie tagliate dagli elementi di priorità superiore",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "La sezione ruota di questo angolo fino all'estremità, attorno al suo centro o al punto sotto",
+  "Turns about u": "Ruota attorno a u",
+  "Turns about v": "Ruota attorno a v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Il punto attorno a cui la sezione ruota e cresce, sullo schizzo (entrambi vuoti: il centro del suo contorno)",
+  "Twist steps": "Passi della torsione",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stazioni lungo la torsione (vuoto: fine come ogni curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Scrivi la dimensione alla fine e i passi della torsione come numeri, o =formula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Scrivi il punto attorno a cui ruota la sezione come due lunghezze (u e v), o lasciale entrambe vuote per il suo centro.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Angolo ad angolo",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "L'angolo 1 di ogni profilo incontra l'angolo 1 del successivo, e così via, come disegnati: ogni profilo ha bisogno dello stesso numero di angoli (una superficie rigata svergolata, un iperboloide). Disattivato: i loro punti si incontrano alla stessa frazione della lunghezza di ogni contorno",
+  "Profiles matched (index: corner to corner)": "Corrispondenza dei profili (indice: angolo ad angolo)",
+  "index": "indice",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Colori di stampa",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Come il foglio stampa i suoi colori, allo stesso modo a schermo, in Stampa, nel PDF e nel DXF: come disegnati, ogni colore nel suo grigio, o linee e testi colorati in nero con i riempimenti grigi",
+  "Greyscale": "Scala di grigi",
+  "Black lines": "Linee nere",
+  "Make default": "Rendi predefinito",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Rendi i colori di stampa di questo foglio quelli predefiniti del progetto, per ogni foglio che tiene il predefinito e per i fogli nuovi",
+  "As each sheet": "Come ogni foglio",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Sopra i colori di stampa di ogni foglio (le sue proprietà), per questa esportazione: i suoi PDF, il PDF unico e i suoi DXF",
+  "Print colours: as the sheet": "Colori di stampa: come il foglio",
+  "Print colours: Colour": "Colori di stampa: colore",
+  "Print colours: Greyscale": "Colori di stampa: scala di grigi",
+  "Print colours: Black lines": "Colori di stampa: linee nere",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

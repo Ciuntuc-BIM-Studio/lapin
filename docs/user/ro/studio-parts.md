@@ -71,7 +71,7 @@ Punctele unui spline primesc constrângeri și cote; curba dintre ele nu. **Elip
 O coloană pătrată care se răsucește cu 90 de grade pe înălțime și se subțiază ușor spre vârf.
 
 1. Desenează pătratul într-o schiță și apasă **Extrudare**.
-2. Scrie adâncimea, deschide **Mai multe** și completează **Înclinare a laturilor (°)** și **Răsucire (°)**. Înclinarea strânge laturile cu acel unghi (un unghi negativ le desface). Răsucirea întoarce secțiunea cu acel unghi până la capătul îndepărtat, în jurul mijlocului ei. Amândouă primesc o valoare sau o formulă, ca `=A`.
+2. Scrie adâncimea, deschide **Mai multe** și completează **Înclinare a laturilor (°)** și **Răsucire (°)**. Înclinarea strânge laturile cu acel unghi (un unghi negativ le desface). Răsucirea întoarce secțiunea cu acel unghi până la capătul îndepărtat, în jurul mijlocului ei. Amândouă primesc o valoare sau o formulă, ca `=A`. **Dimensiunea la capăt** mărește sau micșorează secțiunea până la capătul îndepărtat (`0.5`: pe jumătate). **Se rotește în jurul lui u** și **Se rotește în jurul lui v** dau punctul în jurul căruia se rotește și crește, pe schiță: `0` și `0` rotește o pană desenată departe de origine în jurul ei, o rampă elicoidală care urcă în jurul unui stâlp. Lasă-le pe amândouă goale ca să se rotească în jurul mijlocului conturului. O răsucire e făcută la fel de fin ca orice curbă din Lapin, după cât de departe merg colțurile ei; **Pașii răsucirii** dau tu numărul de pași (mai puțini pentru un model mai ușor).
 
    ![Extrudare cu înclinare și răsucire sub Mai multe](shots/parts-shapes-twist-form.webp)
 
@@ -90,6 +90,14 @@ Un cerc care urcă, cu o țeavă rotundă de-a lungul lui.
    ![Măturare cu urcare și spire sub Mai multe](shots/parts-shapes-spiral-form.webp)
 
    ![Piesa plasată în model: o mână curentă în spirală](shots/parts-shapes-spiral.webp)
+
+### Lofturi: suprafețe riglate, colț cu colț
+
+Un **Loft** drept duce fiecare punct al unui profil drept la punctul lui de pe următorul. O latură ale cărei colțuri nu stau într-un plan e o față strâmbă, riglată (un paraboloid hiperbolic între două linii înclinate una față de alta), iar Lapin o așază în bucăți la fel de fine ca orice curbă, ca să urmeze suprafața; laturile plane rămân cum sunt.
+
+- **Colț cu colț**, sub schițele loftului, unește colțul 1 al fiecărui profil cu colțul 1 al următorului și așa mai departe, așa cum sunt desenate. Fiecare profil are nevoie de tot atâtea colțuri, desenate în același sens. Două poligoane egale, cel de sus rotit, dau astfel un hiperboloid riglat. Fără ea, punctele profilelor se întâlnesc la aceeași fracțiune din lungimea fiecărui contur, numărată de unde o linie spre est din mijlocul lui îl taie.
+- Un profil scris în definiția piesei (`profiles: [{points, plane, offset}]`) stă la decalajul corpului plus `offset`-ul lui: decalajul lui se măsoară de la al corpului, nu de la originea piesei. La fel și al unei schițe de profil.
+- Profilele vin unul după altul de-a lungul loftului. Un loft ale cărui profile se intersectează sau se întorc unul peste altul e refuzat, iar Lapin spune la ce profil, în loc să-l construiască deschis.
 
 ### Un corp liber
 
@@ -158,7 +166,7 @@ Fiecare rând are un **Nume** (eticheta și, lângă ea, cheia folosită în for
 - **Formula** face parametrul **derivat**: scrie o formulă a celorlalți parametri (`W / 2`) și valoarea se calculează la fiecare cerere, niciodată stocată. Golește formula ca s-o iei.
 - `Slot = 400` scris în cota unei schițe face parametrul și leagă cota de el, ca în pașii de mai sus.
 - Meniul **⋯** al rândului deschide restul: **Instanță** (fiecare obiect poate avea valoarea lui) sau tip (valoarea piesei pentru toate), **Publicat** (apare în Proprietățile obiectului în model), **Măsurat ca** (mai jos), cheia, eticheta, descrierea, grupa, minimul și maximul, felul și unitatea, **Mută în sus**, **Mută în jos** și **Șterge**. Motorul refuză **Șterge** cât timp o formulă sau o cotă mai folosește parametrul și spune unde.
-- **+ Parametru** adaugă unul de felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. **Clasa IFC** de deasupra rândurilor este ce e piesa în IFC; schimbată, ajunge la obiectele deja plasate. O piesă plasată cu o clasă (o fereastră, de exemplu) e acea clasă peste tot: în tabele și filtre, în seturile de proprietăți standard pe care le oferă (Pset_WindowCommon), în listele asistentului și ale conexiunii MCP și în exportul IFC. O piesă plasată într-un gol de perete nu e tăiată de perete: golul e gol, așa că doar peretele din jurul lui taie ce atinge. Una pe care ordinea de tăiere o taie cu totul îți spune asta în proprietățile ei.
+- **+ Parametru** adaugă unul de felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. **Clasa IFC** de deasupra rândurilor este ce e piesa în IFC; schimbată, ajunge la obiectele deja plasate. O piesă plasată cu o clasă (o fereastră, de exemplu) e acea clasă peste tot: în tabele și filtre, în seturile de proprietăți standard pe care le oferă (Pset_WindowCommon), în listele asistentului și ale conexiunii MCP și în exportul IFC. O piesă plasată se desenează ca copii ale unui singur corp, așa că ordinea de tăiere o lasă întreagă: un perete, un stâlp, un planșeu sau o piesă cu clasa de acoperiș care stă în ea nu o taie, iar fiecare copie rămâne același corp (doar un tăietor sau un gol al ei îi iau ceva). Ca elementele cu prioritate mai mare să o taie, bifează **Tăiat de elementele cu prioritate mai mare** în proprietățile unei copii, **Copii tăiate de elementele cu prioritate mai mare** la tipul piesei sau **Taie piesele plasate** în **Gestionare → Setările proiectului… → Ordinea de tăiere** pentru toate piesele; contează întâi setarea copiei, apoi a tipului, apoi a proiectului. Un proiect făcut înainte își păstrează piesele tăiate, cum le desena, cu **Taie piesele plasate** bifat. O copie tăiată astfel e un corp aparte, spune în proprietățile ei ce elemente au tăiat-o și rămâne închisă: o tăiere care ar lăsa-o deschisă nu se face și îți spune asta. O piesă plasată într-un gol de perete nu e tăiată de perete nici atunci: golul e gol, așa că doar peretele din jurul lui taie ce atinge. Una pe care ordinea de tăiere o taie cu totul îți spune asta în proprietățile ei.
 
 **Valorile unui obiect** nu se editează aici: selectează obiectul în model și setează-le în Proprietăți (secțiunea următoare). Când obiectul editat are o valoare proprie, rândul spune *here* și valoarea, cu un × ca s-o lase să urmeze din nou piesa.
 

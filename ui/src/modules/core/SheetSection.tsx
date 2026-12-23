@@ -3,6 +3,7 @@
  * its own, decision 340) and its title block fields: the usual ones, then every other {sheet.*} field its title block uses
  * (forum 90), each empty one showing greyed what prints instead (the project information's, the project's name, today's date).
  * None (blank sheet) draws the paper with no frame and no title block (decision 993, forum topic 346): the user draws their own.
+ * Its print colours (forum topic 611): the project's default, or Colour, Greyscale or Black lines of its own.
  */
 
 import { useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import { DisciplinePicker } from './DisciplinePicker';
 import { BLANK, listTitleBlocks, setSheetTitleBlock, type TbList } from './titleBlocks/titleBlocks';
 import { titleBlocksDialog } from './titleBlocks/TitleBlocksDialog';
 import { VIEW_LEVEL_MODES, viewDatumPatch } from '../../shell/levelDatum';
+import { PRINT_COLOURS, printColourLabel, projectPrintColour, setPrintColour, setProjectPrintColour, sheetPrintColour, type PrintColour } from './printColours';
 
 /** A field the sheet types for its title block: its own value, and what prints when it is left empty. */
 export interface SheetTbField { key: string; label: string; value?: string | null; otherwise?: string | null }
@@ -36,6 +38,7 @@ export function SheetSection({ node }: { node: NodeDto }) {
   }, [node.id, version]);
   const own = typeof node.props.titleBlockId === 'string' ? node.props.titleBlockId : '';
   const def = blocks?.items.find((b) => b.id === blocks.default);
+  const projectMode = projectPrintColour(useSession((s) => s.nodes));
   return (
     <dl className="fields">
       <dt title="The browser files the sheet under this discipline's set">Discipline</dt>
@@ -49,6 +52,16 @@ export function SheetSection({ node }: { node: NodeDto }) {
         </select>
         <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
           onClick={() => { titleBlocksDialog.open = (own !== BLANK && own) || blocks?.default || null; useUi.setState({ dialog: 'titleBlocks' }); }}>…</button>
+      </dd>
+      <dt title="How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey">Print colours</dt>
+      <dd className="row">
+        <select value={sheetPrintColour(node)} disabled={!node.editable} data-field="sheet-color-mode" onChange={(e) => void setPrintColour(node.id, e.target.value as PrintColour | '')}>
+          <option value="">{`${tr('Project default')} (${tr(printColourLabel(projectMode))})`}</option>
+          {PRINT_COLOURS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </select>
+        <button type="button" className="btn mini" data-field="sheet-color-mode-default" disabled={!node.editable || (sheetPrintColour(node) || projectMode) === projectMode}
+          title="Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets"
+          onClick={() => void setProjectPrintColour((sheetPrintColour(node) || projectMode) as PrintColour)}>Make default</button>
       </dd>
       <dt title="How every view placed on the sheet writes its levels: each view keeps it, and may change it again">Levels in its views</dt>
       <dd>

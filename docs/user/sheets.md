@@ -31,7 +31,7 @@ Click **+** next to **Sheets** in the project browser. To place a view, drag it 
 
 A saved **3D view** goes on a sheet the same way. It is drawn in lines, as an elevation is, from the camera the view keeps (the camera button beside it in the project browser, **Keep the camera as it is now**, saves the camera as it is). Opening the view from the project browser always takes you back to that camera, as a scene does in SketchUp, however you orbited in it since; switching tabs brings back the camera the tab had. An orthographic camera shows the whole model seen from that side, an axonometric at the view's scale (1:100 until you set another). A perspective camera shows what its field of view takes in, at its true size where the camera looks. The drawing follows the view's Visibility / Graphics, the elements hidden in it, the storeys it shows and its section box, and prints the same in the PDF. A Gaussian splat capture the view draws as splats is printed as a picture under its lines, hidden behind the model where the 3D view hides it (see [Gaussian splats](import-export.md#splats-on-sheets)). A 3D view saved without a camera is seen from the south-west, from above. Double-click it on the sheet, or click ✎, to open it in 3D with its camera.
 
-**In colour.** A 3D view's **On sheets** setting (its view settings in the properties panel) says how it is drawn: **Lines only** (as above), **Material colours** (each face filled with its material's colour, as the 3D shows it, under its lines) or **Shaded colours** (the same, darker as the faces turn from the light, which comes from your upper left). A 3D view saved from the 3D (**Save the camera as a 3D view** beside it in the project browser) takes **Shaded colours** while the 3D is shaded (with or without edges), **Lines only** in X-ray or wireframe. The sheet, its PDF and DXF print the colours. Material tags go on it too: right-click the view in the project browser, **Open as drawing (tag, sheets)**, then tag its faces (see [Material tag](drafting.md#material-tag)); the tags show on every sheet that shows the view.
+**In colour.** A 3D view's **On sheets** setting (its view settings in the properties panel) says how it is drawn: **Lines only** (as above), **Material colours** (each face filled with its material's colour, as the 3D shows it, under its lines) or **Shaded colours** (the same, darker as the faces turn from the light, which comes from your upper left). A 3D view saved from the 3D (**Save the camera as a 3D view** beside it in the project browser) takes **Shaded colours** while the 3D is shaded (with or without edges), **Lines only** in X-ray or wireframe. The sheet, its PDF and DXF print the colours, or their greys when the sheet prints in Greyscale or Black lines (see [Print colours](#print-colours)). Material tags go on it too: right-click the view in the project browser, **Open as drawing (tag, sheets)**, then tag its faces (see [Material tag](drafting.md#material-tag)); the tags show on every sheet that shows the view.
 
 ![A 3D view on a sheet in shaded colours, with its material tags](shots/material-tag-3d-sheet.webp)
 
@@ -123,6 +123,24 @@ What is drawn on the sheet prints on it, over the views, exactly as shown: in it
 
 The **PDF** and **DXF** buttons in the sheet's bar export the sheet. A PDF is ready to print or send. A DXF opens in AutoCAD and other CAD programs with its layers, lines and hatches; circles, arcs and ellipses (drafted, or the curved edges of floors and other outlines on a plan) are written as real CIRCLE, ARC and ELLIPSE entities, not short lines, and come back as curves when the DXF is imported again. **Print** sends the sheet to a printer or plotter at its own paper size, at 1:1, as vector lines: choose the plotter and the paper in the print dialog. On a smaller printer, choose fit to page. Print draws every pen at its own width on paper, as the PDF does (a 2 mm outline prints 2 mm), and **Thin lines** does not change it. On screen too, a sheet's pens follow the zoom, so a thick pen stays thicker than a thin one however far you zoom in.
 
+### Print colours
+
+A sheet prints its colours one of three ways, as Revit's and Archicad's print settings do. Choose it under **Print colours** in the sheet's properties (select the sheet, then the **2D / View** tab):
+
+- **Colour**: as drawn. This is what every sheet did before, and its PDF and DXF are exactly the same.
+- **Greyscale**: every colour turns to its grey, by how light it is. Lines, fills, hatches, texts, pictures, a 3D view in material or shaded colours, the title block and its logo all go grey. Lapin uses the ITU-R BT.601 weights (0.299 red, 0.587 green, 0.114 blue), so pure red prints as a dark grey (76 of 255) and yellow as a light one.
+- **Black lines**: coloured lines and texts print black. Fills and hatch backgrounds turn to their grey, so a solid fill never becomes a black patch, and white stays white. A line that is already grey, a halftone one for example, keeps its grey.
+
+The sheet on screen shows the colours it prints, and **Print**, the **PDF** and the **DXF** print them the same. The views themselves keep their colours: only the sheet changes, so the same detail can be in colour on one sheet and grey on another. **Project default** (the first choice) takes the project's setting. **Make default** beside it makes this sheet's choice the project's, for every sheet left on the default and for each new sheet. A project starts in **Colour**. Each change is one undo step.
+
+One view on the sheet can print differently from the rest. Right-click it on the sheet and choose **Print colours: Colour**, **Greyscale** or **Black lines**, for example to keep a rendered 3D view in colour on a grey sheet. **Print colours: as the sheet** takes it back to the sheet's setting.
+
+In DXF, a sheet in **Colour** writes its colours as before, as AutoCAD colour numbers and true colours, so a plot style that maps pens by colour still works. A sheet in **Greyscale** or **Black lines** writes the converted colours. A sheet's print colours count as how it prints, not what it shows: changing them does not mark the sheet as changed since its last issue.
+
+![A sheet with a coloured detail and a shaded 3D view, printing in Greyscale](shots/sheet-print-greyscale.webp)
+
+![The same sheet in Black lines: the detail's lines and text black, its fills and the 3D view grey](shots/sheet-print-black-lines.webp)
+
 ### Publish sets
 
 **Manage → Publish…** (Issue group) exports several sheets and views in one go. A **publish set** is a named choice of sheets and views, kept in the project: it is saved with it, and each change is one undo step.
@@ -132,6 +150,7 @@ The **PDF** and **DXF** buttons in the sheet's bar export the sheet. A PDF is re
 - **Publish set** opens a set you saved. **Save set** keeps your changes to it, **Save as new set** keeps what is ticked as a new set, and the bin deletes the set. The sheets and views stay in the project.
 - The sheets are listed by number. The views are grouped by kind: floor plans, site, sections, elevations, reference planes and 3D views. Each group has **All** and **None**.
 - Choose the formats: **Each as a PDF**, **All in one PDF** (every sheet, then every view, named after the set) and **Each as a DXF**, with its **DXF profile** (see [DXF export profiles](import-export.md#dxf-export-profiles); kept with the set). The dialog says how many files that makes.
+- **Colours** prints this export **As each sheet** (each sheet's own [print colours](#print-colours)), or overrides every sheet and view with **Colour**, **Greyscale** or **Black lines**. This covers every PDF, the single PDF and the DXFs, and the set keeps the choice. A view exported on its own has no print colours of its own, so it prints in colour unless the export says otherwise.
 - A view exported on its own gets a page as large as its drawing at its scale, with a 10 mm margin and its name and scale under it. Its crop region counts.
 - A sheet's file is named after its number and name (*A-101 Ground floor.pdf*), a view's after the view. Two files with the same name are numbered *(2)*.
 - **Export…** on the desktop writes into a folder you pick. In a browser one file comes as itself, and more than one come as a single zip named after the set.

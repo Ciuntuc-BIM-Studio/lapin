@@ -26,6 +26,8 @@ public static partial class RoofParts
         public double Length => Path is { Count: > 1 } p ? p.Zip(p.Skip(1), (x, y) => (y - x).Length).Sum() : (B - A).Length;
         public double Volume => Length * Width * Depth;
         public int Truss { get; init; } = -1;
+        /// <summary>A rafter or top chord whose foot is cut to sit on a valley board where its roof meets a main roof (decision 4310): a jack rafter.</summary>
+        public bool Jack { get; init; }
         public IReadOnlyList<Vec3>? Profile { get; init; }
         public Vec3 Side { get; init; }
         /// <summary>A level member along a curved edge (a wall plate, a purlin): its centre line through the chords, A to B (decision 741).</summary>
@@ -95,8 +97,12 @@ public static partial class RoofParts
     public static string RoleLabel(string role) => role switch
     {
         "rafter" => "Rafter", "trimmer" => "Trimmer", "purlin" => "Purlin", "ridge" => "Ridge beam", "hip" => "Hip rafter", "valley" => "Valley rafter",
-        "plate" => "Wall plate", "collar" => "Collar tie", "topChord" => "Top chord", "bottomChord" => "Bottom chord", "web" => "Web", _ => role,
+        "plate" => "Wall plate", "collar" => "Collar tie", "topChord" => "Top chord", "bottomChord" => "Bottom chord", "web" => "Web",
+        "valleyBoard" => "Valley board", _ => role,
     };
+
+    /// <summary>A member's name as its part and the cutting list give it: a jack rafter (decision 4310) by that name, else its role's.</summary>
+    public static string LabelOf(Member m) => m.Jack ? "Jack rafter" : RoleLabel(m.Role);
 
     sealed record Frame(RoofPlane Plane, List<Vec2> Plan, Vec2 D, Vec2 N, Func<Vec2, double> Z, Vec3 Normal, double Tan);
 

@@ -10,7 +10,8 @@ namespace Lapin.Engine.Tests;
 /// <summary>
 /// In-app reports #353 and #355 (decisions 4131–4132): a placed part standing in a wall's opening is not cut by the wall (an
 /// opening is a void: the wall's envelope less its openings cuts what ranks under it), one cut away whole says so; a part classed
-/// as a window is a window for the fields and standard property sets too, as the IFC export writes it.
+/// as a window is a window for the fields and standard property sets too, as the IFC export writes it. Since decision 4334 a placed
+/// part is cut by the cut order only when asked: the tests that cut one ask through the project's setting.
 /// </summary>
 public sealed class PartInOpeningTests
 {
@@ -52,7 +53,9 @@ public sealed class PartInOpeningTests
         var f = F();
         var wall = f.Wall(0, 0, 6, 0);
         f.Run("architecture.addWallOpening", new JsonObject { ["wallId"] = wall, ["along"] = 3.0, ["sill"] = 0.9, ["width"] = 1.2, ["height"] = 1.4 });
-        // 2.0 to 3.0 along: 0.4 of it (2.0 to 2.4) in the wall's masonry, 0.6 in the opening.
+        // 2.0 to 3.0 along: 0.4 of it (2.0 to 2.4) in the wall's masonry, 0.6 in the opening. Placed parts cut by the cut order only
+        // when asked (decision 4334): the project asks here.
+        f.Run("cutOrder.set", new JsonObject { ["partsCut"] = true });
         var placed = Place(f, 2.0, -0.05, 1.0);
         Assert.Equal(0.6 * 1.2 * 0.1, Vol(f, placed), 6);
     }
@@ -62,6 +65,7 @@ public sealed class PartInOpeningTests
     {
         var f = F();
         f.Wall(0, 0, 6, 0);
+        f.Run("cutOrder.set", new JsonObject { ["partsCut"] = true });
         var placed = Place(f, 2.5, -0.05, 1.0);
         Assert.Equal(0, Vol(f, placed), 9);
         Assert.Contains(f.Session.Geometry(placed)!.Diagnostics ?? [], d => d.Contains("cut order", StringComparison.OrdinalIgnoreCase));

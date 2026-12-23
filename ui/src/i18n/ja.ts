@@ -1859,6 +1859,21 @@ export const JA: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "表のすべての辺に固有の勾配があります：勾配（軒）{0}°は使われません。",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "固有の勾配を持つ辺：{0}。その他は勾配（軒）{1}°を使います。",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "屋根を結合",
+  "Select the roof to trim first, then click the main roof it meets.": "先に切り取る屋根を選び、次にそれが接する主屋根をクリックします。",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "結合しました：選んだ屋根は、接する所でクリックした屋根に合わせて切り取られます。",
+  "Joined by hand to": "手動で結合した相手",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "主屋根の選択を自動に戻す：切り取り優先度の高い方、なければ高い屋根、なければ大きい屋根",
+  "Valley boards: least width": "谷板：最小幅",
+  "Valley boards: thickness": "谷板：厚さ",
+  "Valley flashing: width": "谷どい板金：幅",
+  "metal": "金属",
+  "Joined to (main roof)": "結合先（主屋根）",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "この屋根に結合した屋根の下にある天窓・ドーマー・切り欠きは屋根から除かれます（屋根には残ります）。",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "この屋根に結合した屋根の下に一部かかる天窓・ドーマー・切り欠きはそのまま全体が作られます。",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "竪樋の軒樋がこの屋根に結合した屋根の下にあり、そこでは無くなっています：竪樋を軒樋に沿って動かしてください。",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "軒樋がこの屋根に結合した屋根の下にある竪樋は除かれます。",
   "Ridge height": "棟高",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "階のレベルから葺き材上面までの棟の高さ：入力すると屋根の勾配がそこから求められます",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "オン：この屋根が主屋根（切断優先度が高い、次に高さが高い、次に大きい）と交わる箇所では、その屋根の上面で切り詰められ、谷ができます。主屋根は切断されません。オフ：この屋根はそのまま残ります",
@@ -20412,6 +20427,38 @@ export const JA: Record<string, string> = {
   "Add free elevation": "自由立面図を追加",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "踊り場：その周りの閉じた輪郭（長方形）。内側の踏面は奥行きにかかわらず踊り場になります", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "境界：2つの側辺（役割のない線も境界とみなす）。蹴上げ：一方の側辺から他方へ。踊り場：閉じた輪郭で踊り場を示します。2つの蹴上げの間の広い間隔も踊り場です。",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "配置した部品をカット",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "配置した部品は1つのボディのコピーとして描かれます。既定では、優先度の高い要素は部品を切らずに残します。オンにすると、それらは交わる箇所で各コピーをカットし、カットされたコピーは独自のボディになります。部品タイプや個々のコピーはプロパティで別の指定ができます。",
+  "Cut by elements ranked over it": "優先度の高い要素でカット",
+  "Copies cut by elements ranked over them": "コピーを優先度の高い要素でカット",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "断面は遠い端までこの角度だけ、中点または下の点を中心に回転します",
+  "Turns about u": "u を中心に回転",
+  "Turns about v": "v を中心に回転",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "断面が回転し拡大する中心点、スケッチ上（両方空欄：輪郭の中点）",
+  "Twist steps": "ねじりのステップ",
+  "Stations along the twist (empty: as fine as every curve is made)": "ねじりに沿ったステーション（空欄：すべての曲線と同じ細かさ）",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "端の大きさとねじりのステップを数値または =数式 で入力してください。",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "断面が回転する点を 2 つの長さ（u と v）で入力するか、両方空欄にして中点にしてください。",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "角と角を対応",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "各プロファイルの角1が次のプロファイルの角1と、以下同様に、描いたとおりに結ばれます。どのプロファイルも同じ数の角が必要です（ねじれた線織面、双曲面）。オフ：各輪郭の長さの同じ割合の位置にある点どうしが結ばれます",
+  "Profiles matched (index: corner to corner)": "プロファイルの対応（インデックス：角と角）",
+  "index": "インデックス",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "印刷の色",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "シートが色をどう印刷するか。画面、印刷、PDF、DXFで同じ:描いたまま、各色をその灰色に、または色付きの線と文字を黒、塗りを灰色に",
+  "Greyscale": "グレースケール",
+  "Black lines": "黒線",
+  "Make default": "既定にする",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "このシートの印刷の色をプロジェクトの既定にする。既定のままのシートと新しいシートに適用",
+  "As each sheet": "各シートどおり",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "各シートの印刷の色(シートのプロパティ)より優先、このエクスポートのみ:各PDF、1つのPDF、各DXF",
+  "Print colours: as the sheet": "印刷の色: シートどおり",
+  "Print colours: Colour": "印刷の色: カラー",
+  "Print colours: Greyscale": "印刷の色: グレースケール",
+  "Print colours: Black lines": "印刷の色: 黒線",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

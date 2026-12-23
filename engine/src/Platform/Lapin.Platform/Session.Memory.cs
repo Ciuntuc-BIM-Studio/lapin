@@ -6,7 +6,7 @@ namespace Lapin.Platform;
 /// What the engine holds in memory, as a report (forum topic 391, decision 2345): the collector's heap, what it committed and
 /// the process's working set, the collector's kind and heaps, and the session's own share: its builds (estimated bytes, as
 /// <see cref="SessionTuning"/> counts them), what they read (the dependency sets an edit looks up), the earlier builds kept for
-/// undo. <c>Reads</c> are the builds' own (each kept by its build), <c>SharedReads</c> those of the shared sets
+/// undo, the undo steps and what they hold beyond the model (estimated, <see cref="History.HeldBytes"/>; decision 4347). <c>Reads</c> are the builds' own (each kept by its build), <c>SharedReads</c> those of the shared sets
 /// (<see cref="ReadGroup"/>, kept once however many builds read them). Shown in Help → About and carried by in-app reports (`engine` in the diagnostics); the scale guard
 /// (scripts/perf-guard.mjs) holds the heap under its budget. Nothing of the project but counts.
 /// </summary>
@@ -16,7 +16,8 @@ public sealed record MemoryReport(
     int Builds, long BuildBytes, long EarlierBytes, int ReleasedBuilds,
     long Reads, int ReadKeys, int MaxReads, string? MaxReadsClass,
     int SharedGroups, long SharedReads,
-    IReadOnlyList<ClassReads> ReadsByClass);
+    IReadOnlyList<ClassReads> ReadsByClass,
+    int UndoSteps = 0, long HistoryBytes = 0);
 
 /// <summary>A class's builds and what they read in all, the most first.</summary>
 public sealed record ClassReads(string Class, int Builds, long Reads, int MaxReads);
@@ -46,7 +47,8 @@ public sealed partial class Session
             _built.Count, _liveBytes, _earlierBytes, _releasedCount,
             reads, _readers.Count + _groupsOf.Count, max, maxClass,
             _groupMembers.Count, _groupMembers.Keys.Sum(g => (long)g.Count),
-            [.. byClass.OrderByDescending(kv => kv.Value.Reads).Take(8).Select(kv => new ClassReads(kv.Key, kv.Value.Builds, kv.Value.Reads, kv.Value.Max))]);
+            [.. byClass.OrderByDescending(kv => kv.Value.Reads).Take(8).Select(kv => new ClassReads(kv.Key, kv.Value.Builds, kv.Value.Reads, kv.Value.Max))],
+            _history.Done.Count, _history.UndoBytes);
     }
 
     /// <summary>The collector's kind: workstation, or server with its heaps (adaptive, .NET's DATAS, unless their count is set).</summary>

@@ -1767,6 +1767,21 @@ export const SV: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Varje kant har sin egen lutning i tabellen: Taklutning (takfot) {0}° används inte.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Kanter med egen lutning: {0}; de övriga tar Taklutning (takfot) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Foga ihop tak",
+  "Select the roof to trim first, then click the main roof it meets.": "Välj först taket som ska kapas och klicka sedan på huvudtaket det möter.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Ihopfogat: det valda taket kapas mot det klickade taket där de möts.",
+  "Joined by hand to": "Ihopfogat för hand med",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Lämna tillbaka valet av huvudtak till det automatiska valet: högre kapprioritet, annars det högre taket, annars det större",
+  "Valley boards: least width": "Vinkelrännans brädor: minsta bredd",
+  "Valley boards: thickness": "Vinkelrännans brädor: tjocklek",
+  "Valley flashing: width": "Vinkelränna av plåt: bredd",
+  "metal": "metall",
+  "Joined to (main roof)": "Ihopfogat med (huvudtak)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Ett takfönster, en takkupa eller ett takintag under ett tak ihopfogat med detta lämnas utanför taket (taket behåller det).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Ett takfönster, en takkupa eller ett takintag delvis under ett tak ihopfogat med detta byggs helt.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Ett stuprörs hängränna ligger under ett tak ihopfogat med detta och saknas där: flytta stupröret längs dess ränna.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Ett stuprör vars hängränna ligger under ett tak ihopfogat med detta lämnas utanför.",
   "Ridge height": "Nockhöjd",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Nockens höjd över våningens nivå, till takbeläggningens ovansida: ange en så räknas takets lutning ut från den",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "På: där detta tak möter ett huvudtak (högre skärprioritet, annars högre, annars större) trimmas det till det takets ovansida, med vinkelrännor; huvudtaket skärs aldrig. Av: detta tak förblir helt",
@@ -20079,6 +20094,38 @@ export const SV: Record<string, string> = {
   "Add free elevation": "Lägg till fri fasad",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Ett vilplan: en sluten kontur (en rektangel) runt det; steget inuti är ett vilplan, oavsett djup", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Gräns: de två sidorna (en linje utan roll räknas som gräns). Sättsteg: från den ena sidan till den andra. Vilplan: en sluten kontur markerar ett vilplan; ett stort mellanrum mellan två sättsteg är också ett.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Skär placerade delar",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placerad del ritas som kopior av en kropp: som standard lämnar element med högre prioritet den hel. Med detta på skär de varje kopia där de möter den, och en skuren kopia blir en egen kropp. En deltyp eller en enskild kopia kan ange något annat i sina egenskaper.",
+  "Cut by elements ranked over it": "Skärs av element med högre prioritet",
+  "Copies cut by elements ranked over them": "Kopior skärs av element med högre prioritet",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Sektionen vrids denna vinkel fram till bortre änden, kring sin mitt eller punkten nedan",
+  "Turns about u": "Vrids kring u",
+  "Turns about v": "Vrids kring v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punkten sektionen vrids och växer kring, på skissen (båda tomma: mitten av dess kontur)",
+  "Twist steps": "Vridningens steg",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stationer längs vridningen (tomt: lika fint som varje kurva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Skriv storleken vid änden och vridningens steg som tal, eller =formel.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punkten sektionen vrids kring som två längder (u och v), eller lämna båda tomma för dess mitt.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Hörn mot hörn",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Hörn 1 i varje profil möter hörn 1 i nästa och så vidare, som de är ritade: varje profil behöver lika många hörn (en vriden regelyta, en hyperboloid). Av: deras punkter möts vid samma andel av varje konturs längd",
+  "Profiles matched (index: corner to corner)": "Profiler matchade (index: hörn mot hörn)",
+  "index": "index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Utskriftsfärger",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Hur bladet skriver ut sina färger, lika på skärmen, vid utskrift, i PDF och i DXF: som ritade, varje färg som sin grå, eller färgade linjer och texter svarta med grå fyllningar",
+  "Greyscale": "Gråskala",
+  "Black lines": "Svarta linjer",
+  "Make default": "Gör till standard",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Gör detta blads utskriftsfärger till projektets standard, för varje blad som behåller standarden och för nya blad",
+  "As each sheet": "Som varje blad",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Över varje blads egna utskriftsfärger (bladets egenskaper), för denna export: dess PDF:er, den enda PDF:en och dess DXF:er",
+  "Print colours: as the sheet": "Utskriftsfärger: som bladet",
+  "Print colours: Colour": "Utskriftsfärger: färg",
+  "Print colours: Greyscale": "Utskriftsfärger: gråskala",
+  "Print colours: Black lines": "Utskriftsfärger: svarta linjer",
 };
 
 /** Phrases with a number or a name in them. */

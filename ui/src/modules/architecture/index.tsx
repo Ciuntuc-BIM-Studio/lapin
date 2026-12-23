@@ -845,6 +845,22 @@ const outlineHolePart: ToolDef = {
     await ctx.execute('architecture.addOutlineHole', { storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ellipses ? { ellipses } : {}), ...(id ? { id } : {}) });
   },
 };
+/**
+ * Join roofs (in-app report #366, decision 4314): the selected roof is trimmed to the roof clicked, its main roof, where they
+ * meet, whatever the automatic pick would say; one undo step. The roof's Properties give the pick back (Automatic).
+ */
+const joinRoofs: ToolDef = {
+  id: 'architecture.joinRoofs', label: 'Join roofs', icon: AttachRoofIcon,
+  gesture: { kind: 'pick', types: ['IfcRoof'] },
+  complete: async ({ entity }) => {
+    const roof = useUi.getState().selected.map((id) => useSession.getState().nodes.get(id)).find((n) => n?.type === 'IfcRoof' && n.id !== entity?.id);
+    if (!entity) return;
+    if (!roof) { notify('Select the roof to trim first, then click the main roof it meets.'); return; }
+    await execute('architecture.joinRoofs', { roofId: roof.id, mainId: entity.id });
+    if (useSession.getState().error) return;
+    notify('Joined: the selected roof is trimmed to the roof clicked where they meet.');
+  },
+};
 /** The roof configurator, on the roof selected (decision 231). */
 const roofConfigurator: ToolDef = {
   id: 'architecture.roofConfigurator', label: 'Roof configurator', icon: Settings2,
@@ -1005,7 +1021,7 @@ const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElement
  * picked last, forum topic 296), the arrow opens the variants. The tools keep their ids, letters and places in Commands… and My tools.
  */
 const wallTools: ToolDef = splitTool('architecture.wallTools', [wall, curvedWall, wallFromSolids]);
-const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator]);
+const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator, joinRoofs]);
 // Join walls with its variants (the user's answer 10.12.2026): Mitre new corners and the capture distance keep their ids.
 const joinTools: ToolDef = splitTool('architecture.joinTools', [join, mitreNew, joinCapture]);
 /** Fillet & Chamfer dropdown (forum topic 296: selecting an item makes it the active tool). */

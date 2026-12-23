@@ -1765,6 +1765,21 @@ export const RO: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Fiecare latură are panta ei în tabel: Pantă (la streașină) {0}° nu se folosește.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Laturi cu panta lor: {0}; celelalte iau Pantă (la streașină) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Îmbină acoperișurile",
+  "Select the roof to trim first, then click the main roof it meets.": "Selectați întâi acoperișul de tăiat, apoi faceți clic pe acoperișul principal pe care îl întâlnește.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Îmbinat: acoperișul selectat e tăiat după acoperișul pe care ați făcut clic, acolo unde se întâlnesc.",
+  "Joined by hand to": "Îmbinat manual cu",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Lăsați alegerea acoperișului principal pe seama alegerii automate: prioritatea de tăiere mai mare, altfel acoperișul mai înalt, altfel cel mai mare",
+  "Valley boards: least width": "Dulapi de dolie: lățimea minimă",
+  "Valley boards: thickness": "Dulapi de dolie: grosimea",
+  "Valley flashing: width": "Dolie metalică: lățimea",
+  "metal": "metal",
+  "Joined to (main roof)": "Îmbinat cu (acoperișul principal)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "O fereastră de acoperiș, o lucarnă sau o decupare aflată sub un acoperiș îmbinat cu acesta e lăsată afară din acoperiș (acoperișul o păstrează).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "O fereastră de acoperiș, o lucarnă sau o decupare aflată parțial sub un acoperiș îmbinat cu acesta e construită întreagă.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Jgheabul unui burlan e sub un acoperiș îmbinat cu acesta și lipsește acolo: mutați burlanul de-a lungul jgheabului.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Un burlan al cărui jgheab e sub un acoperiș îmbinat cu acesta e lăsat afară.",
   "Ridge height": "Înălțimea coamei",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "Înălțimea coamei peste nivelul etajului, până la fața învelitorii: dați una și panta acoperișului se calculează din ea",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Bifat: unde acest acoperiș întâlnește un acoperiș principal (prioritate de tăiere mai mare, altfel mai înalt, altfel mai mare) e tăiat după fața de sus a acestuia, cu dolii; acoperișul principal nu e tăiat niciodată. Debifat: acest acoperiș rămâne întreg",
@@ -13856,6 +13871,38 @@ export const RO: Record<string, string> = {
   "Add free elevation": "Adaugă fațadă liberă",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un podest: un contur închis (un dreptunghi) în jurul lui; treapta din interior este podest, oricât de adâncă ar fi", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limită: cele două laturi (o linie fără rol se socotește limită). Contratreaptă: de la o latură la cealaltă. Podest: un contur închis marchează un podest; un spațiu mare între două contratrepte este tot un podest.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Taie piesele plasate",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "O piesă plasată este desenată ca copii ale unui singur corp: implicit, elementele cu prioritate mai mare o lasă întreagă. Cu aceasta activă, ele taie fiecare copie acolo unde o întâlnesc, iar o copie tăiată devine un corp aparte. Un tip de piesă sau o singură copie poate decide altfel în proprietățile sale.",
+  "Cut by elements ranked over it": "Tăiat de elementele cu prioritate mai mare",
+  "Copies cut by elements ranked over them": "Copii tăiate de elementele cu prioritate mai mare",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Secțiunea se rotește cu acest unghi până la capătul îndepărtat, în jurul mijlocului ei sau al punctului de mai jos",
+  "Turns about u": "Se rotește în jurul lui u",
+  "Turns about v": "Se rotește în jurul lui v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punctul în jurul căruia secțiunea se rotește și crește, pe schiță (ambele goale: mijlocul conturului)",
+  "Twist steps": "Pașii răsucirii",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stații de-a lungul răsucirii (gol: la fel de fin ca orice curbă)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Scrie dimensiunea la capăt și pașii răsucirii ca numere sau =formulă.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Scrie punctul în jurul căruia se rotește secțiunea ca două lungimi (u și v) sau lasă-le pe amândouă goale pentru mijlocul ei.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Colț cu colț",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Colțul 1 al fiecărui profil întâlnește colțul 1 al următorului și așa mai departe, cum sunt desenate: fiecare profil are nevoie de tot atâtea colțuri (o suprafață riglată răsucită, un hiperboloid). Oprit: punctele lor se întâlnesc la aceeași fracțiune din lungimea fiecărui contur",
+  "Profiles matched (index: corner to corner)": "Potrivirea profilelor (index: colț cu colț)",
+  "index": "index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Culori la tipărire",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Cum tipărește planșa culorile, la fel pe ecran, la Tipărire, în PDF și în DXF: cum sunt desenate, fiecare culoare în griul ei, sau liniile și textele colorate negre, cu umpluturile gri",
+  "Greyscale": "Tonuri de gri",
+  "Black lines": "Linii negre",
+  "Make default": "Fă implicit",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Fă culorile de tipărire ale acestei planșe implicite pentru proiect, pentru fiecare planșă care păstrează implicitul și pentru planșele noi",
+  "As each sheet": "Ca fiecare planșă",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Peste culorile de tipărire ale fiecărei planșe (proprietățile planșei), pentru acest export: PDF-urile, PDF-ul unic și DXF-urile",
+  "Print colours: as the sheet": "Culori la tipărire: ca planșa",
+  "Print colours: Colour": "Culori la tipărire: color",
+  "Print colours: Greyscale": "Culori la tipărire: tonuri de gri",
+  "Print colours: Black lines": "Culori la tipărire: linii negre",
 };
 
 /** Phrases with a number or a name in them. */

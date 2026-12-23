@@ -1819,6 +1819,21 @@ export const HE: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "לכל קצה יש שיפוע משלו בטבלה: שיפוע (שפת הגג) {0}° אינו בשימוש.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "קצוות עם שיפוע משלהם: {0}; השאר מקבלים שיפוע (שפת הגג) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "חיבור גגות",
+  "Select the roof to trim first, then click the main roof it meets.": "בחרו תחילה את הגג שייחתך, ואז לחצו על הגג הראשי שהוא פוגש.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "חוברו: הגג הנבחר נחתך לפי הגג שנלחץ במקום שבו הם נפגשים.",
+  "Joined by hand to": "חובר ידנית אל",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "החזרת בחירת הגג הראשי לבחירה האוטומטית: עדיפות החיתוך הגבוהה, אחרת הגג הגבוה, אחרת הגדול",
+  "Valley boards: least width": "קרשי מרזב פנימי: רוחב מזערי",
+  "Valley boards: thickness": "קרשי מרזב פנימי: עובי",
+  "Valley flashing: width": "מרזב פנימי ממתכת: רוחב",
+  "metal": "מתכת",
+  "Joined to (main roof)": "חובר אל (הגג הראשי)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "חלון גג, חלון בולט או חיתוך מתחת לגג שחובר לגג זה נשאר מחוץ לגג (הגג שומר עליו).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "חלון גג, חלון בולט או חיתוך שחלקו מתחת לגג שחובר לגג זה נבנה במלואו.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "המרזב של צינור ניקוז נמצא מתחת לגג שחובר לגג זה, ואינו קיים שם: הזיזו את הצינור לאורך המרזב.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "צינור ניקוז שהמרזב שלו מתחת לגג שחובר לגג זה נשאר בחוץ.",
   "Ridge height": "גובה הרכס",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "גובה הרכס מעל מפלס הקומה, עד פני הכיסוי העליונים: הזינו גובה ושיפוע הגג יחושב ממנו",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "מופעל: היכן שגג זה פוגש גג ראשי (עדיפות חיתוך גבוהה יותר, אחרת גבוה יותר, אחרת גדול יותר) הוא נחתך לפי פניו העליונים של אותו גג, עם מרזבים פנימיים; הגג הראשי לעולם אינו נחתך. כבוי: גג זה נשאר שלם",
@@ -20179,6 +20194,38 @@ export const HE: Record<string, string> = {
   "Add free elevation": "הוספת חזית חופשית",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "משטח ביניים: קו מתאר סגור (מלבן) סביבו; השלח שבתוכו הוא משטח ביניים, יהיה עומקו אשר יהיה", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "גבול: שני הצדדים (קו ללא תפקיד נחשב גבול). רום: מצד אחד לשני. משטח ביניים: קו מתאר סגור מסמן משטח ביניים; גם מרווח רחב בין שני רומים הוא משטח ביניים.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "חיתוך חלקים ממוקמים",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "חלק ממוקם משורטט כעותקים של גוף אחד: כברירת מחדל רכיבים בעדיפות גבוהה יותר משאירים אותו שלם. כשזה מופעל, הם חותכים כל עותק במקום שבו הם פוגשים אותו, ועותק חתוך הוא גוף בפני עצמו. סוג חלק או עותק בודד יכולים לקבוע אחרת במאפיינים שלהם.",
+  "Cut by elements ranked over it": "נחתך על ידי רכיבים בעדיפות גבוהה יותר",
+  "Copies cut by elements ranked over them": "עותקים נחתכים על ידי רכיבים בעדיפות גבוהה יותר",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "החתך מסתובב בזווית זו עד הקצה הרחוק, סביב אמצעו או סביב הנקודה שלמטה",
+  "Turns about u": "מסתובב סביב u",
+  "Turns about v": "מסתובב סביב v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "הנקודה שסביבה החתך מסתובב וגדל, על הסקיצה (שתיהן ריקות: אמצע המתאר שלו)",
+  "Twist steps": "צעדי הפיתול",
+  "Stations along the twist (empty: as fine as every curve is made)": "תחנות לאורך הפיתול (ריק: עדין כמו כל עקומה)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "הקלידו את הגודל בקצה ואת צעדי הפיתול כמספרים, או =נוסחה.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "הקלידו את הנקודה שסביבה החתך מסתובב כשני אורכים (u ו-v), או השאירו את שתיהן ריקות לאמצעו.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "פינה לפינה",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "פינה 1 של כל פרופיל פוגשת את פינה 1 של הבא, וכן הלאה, כפי שצוירו: לכל פרופיל צריך אותו מספר פינות (משטח ישרני מפותל, היפרבולואיד). כבוי: הנקודות שלהם נפגשות באותו חלק מאורך כל קו מתאר",
+  "Profiles matched (index: corner to corner)": "התאמת הפרופילים (אינדקס: פינה לפינה)",
+  "index": "אינדקס",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "צבעי הדפסה",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "איך הגיליון מדפיס את צבעיו, באותו אופן במסך, בהדפסה, ב-PDF וב-DXF: כפי שצוירו, כל צבע באפור שלו, או קווים וטקסטים צבעוניים בשחור עם מילויים אפורים",
+  "Greyscale": "גווני אפור",
+  "Black lines": "קווים שחורים",
+  "Make default": "קבע כברירת מחדל",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "קבע את צבעי ההדפסה של גיליון זה כברירת המחדל של הפרויקט, לכל גיליון ששומר על ברירת המחדל ולגיליונות חדשים",
+  "As each sheet": "כמו כל גיליון",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "מעל צבעי ההדפסה של כל גיליון (המאפיינים שלו), לייצוא זה: קובצי ה-PDF שלו, ה-PDF האחד וקובצי ה-DXF שלו",
+  "Print colours: as the sheet": "צבעי הדפסה: כמו הגיליון",
+  "Print colours: Colour": "צבעי הדפסה: צבע",
+  "Print colours: Greyscale": "צבעי הדפסה: גווני אפור",
+  "Print colours: Black lines": "צבעי הדפסה: קווים שחורים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

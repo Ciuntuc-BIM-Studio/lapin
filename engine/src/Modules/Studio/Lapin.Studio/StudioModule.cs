@@ -88,11 +88,13 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("placeOffset", "Gap from the path", "length"),
                 new("symmetric", "Both ways from the sketch", "bool"),
                 new("taper", "Taper (°)", "number", Min: -89, Max: 89),
-                new("twist", "Twist along the path (°)", "number", Min: -3600, Max: 3600),
+                new("twist", "Twist (°)", "number", Min: -3600, Max: 3600),
                 new("scaleEnd", "Scale at the end", "number", Min: 0.01, Max: 100),
                 new("rise", "Rise along the path", "length"),
                 new("turns", "Turns (a rising ring)", "number", Min: 0.1, Max: 100),
                 new("smooth", "Smooth through the profiles", "bool"),
+                // A loft's profiles lined up by their length, or corner to corner as given (decision 4352).
+                new("match", "Profiles matched (index: corner to corner)", "choice", Choices: Solids.Matches),
                 // Follow Me's section kept upright all along its path (forum topic 381, decision 1177).
                 new("upright", "Keep the profile upright", "bool"),
                 new("shape", "Primitive", "choice", Choices: Solids.Primitives, ReadOnly: true),
@@ -104,6 +106,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 // A SubD solid's (decision 780): its subdivisions at most.
                 new("levels", "SubD levels (at most)", "number", Min: 1, Max: SubD.MaxLevels),
                 new("cutPriority", "Cut priority", "number", Min: 0, Max: 100),
+                // A placed part's (decision 4334): cut by the elements ranked over it (null: as its type, else the project, says).
+                new(Parts.CutByOthersKey, "Cut by elements ranked over it", "bool"),
                 new("exportAs", "Export as", "text"),
                 // Rings, boxes and wall strips (Thick).
                 new("thickness", "Thickness", "length", Min: 0.001),
@@ -121,7 +125,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             r.Cutter(cls, cls == "IfcFurnishingElement" ? 10 : 40, (e, m) => !IsVoid(e) && !IsOpenSurface(e) && Geometry(e, m, null)?.Parts is [{ } only] ? only.Solid : null);
         }
         // Its material: what its solids are made of when they name none of their own (forum topic 60).
-        r.Class(new(TypeClass, "Solid type", [new("description", "Description", "text"), new("material", "Material", "materialRef")], "#b9b2a6", Kind: "type"));
+        r.Class(new(TypeClass, "Solid type", [new("description", "Description", "text"), new("material", "Material", "materialRef"),
+            new(Parts.CutByOthersKey, "Copies cut by elements ranked over them", "bool")], "#b9b2a6", Kind: "type"));
         // Parts (decision 517): a solid type carrying a definition, placed as Studio solids; the families of the user's own
         // (docs/plan-user-extensibility.md §5.6) are parts now, their commands shortcuts onto the parts' and saved ones upgraded.
         Parts.Register(r);
@@ -143,6 +148,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // After it: every part's bodies of formula corners drawn from sketches of its own (audit S6), as the part editor edits them.
         r.Service<IProjectUpgrade>(new PartSketchUpgrade());
         r.Service<IProjectUpgrade>(new PartEditorUpgrade());
+        // A project saved before decision 4334 keeps its placed parts cut by the cut order, as it drew them.
+        r.Service<IProjectUpgrade>(new PartCutsUpgrade());
         // A box's walls with its bottom and top: an assembly (IfcElementAssembly) of separate elements, without a body of its own.
         r.Class(new(Boxes.AssemblyClass, "Assembly", [], "#b9b2a6"));
         // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): a configurator's element of members, nodes and panels.
@@ -621,8 +628,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     /// what it is. One undo step.
     /// </summary>
     /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
-    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "upTo", "angle",
-        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
+    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "twist", "scaleEnd", "rise", "turns", "twistAbout", "twistSteps", "upTo", "angle",
+        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "match", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
         "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
 
     static JsonObject Unbuilt(Entity e)

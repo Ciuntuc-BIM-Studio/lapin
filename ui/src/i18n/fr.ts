@@ -1767,6 +1767,21 @@ export const FR: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Chaque bord a sa propre pente dans le tableau : Pente (égouts) {0}° n’est pas utilisée.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bords avec leur propre pente : {0} ; les autres prennent Pente (égouts) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Joindre les toits",
+  "Select the roof to trim first, then click the main roof it meets.": "Sélectionnez d’abord le toit à couper, puis cliquez sur le toit principal qu’il rencontre.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Joint : le toit sélectionné est coupé selon le toit cliqué là où ils se rencontrent.",
+  "Joined by hand to": "Joint à la main à",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Rendre le choix du toit principal au choix automatique : la plus haute priorité de coupe, sinon le toit le plus haut, sinon le plus grand",
+  "Valley boards: least width": "Planches de noue : largeur minimale",
+  "Valley boards: thickness": "Planches de noue : épaisseur",
+  "Valley flashing: width": "Noue métallique : largeur",
+  "metal": "métal",
+  "Joined to (main roof)": "Joint à (toit principal)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Une fenêtre de toit, une lucarne ou une découpe sous un toit joint à celui-ci est laissée hors du toit (le toit la garde).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Une fenêtre de toit, une lucarne ou une découpe en partie sous un toit joint à celui-ci est construite entière.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "Le chéneau d’une descente est sous un toit joint à celui-ci et n’existe plus là : déplacez la descente le long de son chéneau.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Une descente dont le chéneau est sous un toit joint à celui-ci est laissée de côté.",
   "Ridge height": "Hauteur du faîtage",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "La hauteur du faîtage au-dessus du niveau de l’étage, jusqu’au dessus de la couverture : donnez-en une et la pente du toit en est déduite",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Activé : là où ce toit rencontre un toit principal (priorité de coupe plus élevée, sinon plus haut, sinon plus grand), il est coupé au dessus de celui-ci, avec des noues ; le toit principal n’est jamais coupé. Désactivé : ce toit reste entier",
@@ -13864,6 +13879,38 @@ export const FR: Record<string, string> = {
   "Add free elevation": "Ajouter une élévation libre",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Un palier : un contour fermé (un rectangle) autour de lui ; la marche à l'intérieur est un palier, quelle que soit sa profondeur", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limite : les deux côtés (une ligne sans rôle compte comme limite). Contremarche : d'un côté à l'autre. Palier : un contour fermé marque un palier ; un grand écart entre deux contremarches en est un aussi.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Couper les pièces placées",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Une pièce placée est dessinée comme des copies d'un seul corps : par défaut, les éléments de priorité supérieure la laissent entière. Activé, ils coupent chaque copie là où ils la rencontrent, et une copie coupée devient un corps à part. Un type de pièce ou une seule copie peut en décider autrement dans ses propriétés.",
+  "Cut by elements ranked over it": "Coupé par les éléments de priorité supérieure",
+  "Copies cut by elements ranked over them": "Copies coupées par les éléments de priorité supérieure",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "La section tourne de cet angle jusqu'à l'extrémité, autour de son milieu ou du point ci-dessous",
+  "Turns about u": "Tourne autour de u",
+  "Turns about v": "Tourne autour de v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Le point autour duquel la section tourne et grandit, sur l'esquisse (les deux vides : le milieu de son contour)",
+  "Twist steps": "Pas de la torsion",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stations le long de la torsion (vide : aussi fin que toute courbe)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Saisissez la taille à l'extrémité et les pas de la torsion en nombres, ou =formule.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Saisissez le point autour duquel la section tourne en deux longueurs (u et v), ou laissez les deux vides pour son milieu.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Coin à coin",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Le coin 1 de chaque profil rejoint le coin 1 du suivant, et ainsi de suite, tels que dessinés : chaque profil doit avoir autant de coins (une surface réglée torse, un hyperboloïde). Désactivé : leurs points se rejoignent à la même fraction de la longueur de chaque contour",
+  "Profiles matched (index: corner to corner)": "Correspondance des profils (index : coin à coin)",
+  "index": "index",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Couleurs d'impression",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Comment la feuille imprime ses couleurs, à l'écran, à l'impression, dans le PDF et le DXF de même : telles que dessinées, chaque couleur en son gris, ou les lignes et textes colorés en noir et les remplissages en gris",
+  "Greyscale": "Niveaux de gris",
+  "Black lines": "Lignes noires",
+  "Make default": "Par défaut",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Faire des couleurs d'impression de cette feuille celles du projet par défaut, pour chaque feuille qui garde le défaut et pour les nouvelles feuilles",
+  "As each sheet": "Comme chaque feuille",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Au-dessus des couleurs d'impression de chaque feuille (ses propriétés), pour cet export : ses PDF, le PDF unique et ses DXF",
+  "Print colours: as the sheet": "Couleurs d'impression : comme la feuille",
+  "Print colours: Colour": "Couleurs d'impression : couleur",
+  "Print colours: Greyscale": "Couleurs d'impression : niveaux de gris",
+  "Print colours: Black lines": "Couleurs d'impression : lignes noires",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

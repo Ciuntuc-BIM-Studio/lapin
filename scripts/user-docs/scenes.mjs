@@ -18609,6 +18609,49 @@ export const scenes = [
     },
   },
   {
+    // A sheet's print colours (forum topic 611, decisions 4360-4369): a drafting view with coloured lines, a coloured hatch and a
+    // coloured text beside a 3D view in shaded colours, on one sheet, set to Greyscale, then to Black lines; the engine draws it so.
+    id: 'sheet-print-colours',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const clad = await t.cmd('architecture.createWallType', { name: 'Brick-clad masonry 37', layers: [
+        { material: 'Facing brick', thickness: 0.1 }, { material: 'Clay block', thickness: 0.25, core: true }, { material: 'Lime render', thickness: 0.02 }] });
+      for (const [x1, y1, x2, y2] of [[0, 0, 6, 0], [6, 0, 6, 4], [6, 4, 0, 4], [0, 4, 0, 0]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2, typeId: clad.id });
+      const view3d = (await t.cmd('view.create', { kind: '3d', name: 'Axonometric', surfaces: 'shaded',
+        camera: { azimuth: Math.PI / 4, pitch: -0.55, distance: 30, target: [3, 2, 1.4], ortho: true } })).id;
+      const detail = (await t.cmd('view.create', { kind: 'drafting', name: 'Eaves detail', scale: 20 })).id;
+      const line = (a, b, color, weight = 0.5) => t.cmd('drafting.draw', { viewId: detail, color, weight, shape: { type: 'line', a, b } });
+      await line([0, 0], [3, 0], '#d62828', 0.7);
+      await line([0, 0], [0, 1.6], '#d62828', 0.7);
+      await line([0.2, 0.2], [2.8, 1.4], '#1d4ed8');
+      await line([0.2, 1.4], [2.8, 0.2], '#16a34a');
+      await t.cmd('drafting.hatch', { viewId: detail, pts: [[0.4, 0.3], [1.4, 0.3], [1.4, 0.9], [0.4, 0.9]], pattern: 'SOLID', color: '#f59e0b' });
+      await t.cmd('drafting.hatch', { viewId: detail, pts: [[1.6, 0.3], [2.6, 0.3], [2.6, 0.9], [1.6, 0.9]], pattern: 'SOLID', color: '#60a5fa' });
+      await t.cmd('drafting.addText', { viewId: detail, at: [0.4, 1.2], text: 'Insulation 150 mm',
+        rich: [{ runs: [{ t: 'Insulation 150 mm', color: '#b91c1c' }] }] });
+      const sheet = await t.cmd('sheet.create', { name: 'Details', number: 'A-601', paper: 'A3' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: detail, x: 110, y: 120 });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: view3d, x: 290, y: 130 });
+      await t.ui({ view: 'sheet', sheetId: sheet.id, selected: [sheet.id], selection: sheet.id });
+      await t.page.waitForSelector('[data-testid=sheet] .paper-sheet', { timeout: 10_000 });
+      await t.wait(1500);
+      await t.fit();
+      await propsTab(t, 'view');
+      t.expect(await t.page.locator('select[data-field=sheet-color-mode]').count() === 1, 'the sheet\'s properties have its print colours');
+      await t.page.locator('select[data-field=sheet-color-mode]').selectOption('greyscale');
+      await t.wait(1500);
+      const grey = await t.call('doc.query', { name: 'sheet.drawing', args: { id: sheet.id } });
+      t.expect(grey.colorMode === 'greyscale', 'the sheet prints in greyscale');
+      t.expect(!JSON.stringify(grey.pens).includes('#d62828'), 'no red is left on the sheet');
+      await t.shot('sheet-print-greyscale', { of: '[data-testid=sheet]', pad: 0 });
+      await t.page.locator('select[data-field=sheet-color-mode]').selectOption('blackLines');
+      await t.wait(1500);
+      await t.shot('sheet-print-black-lines', { of: '[data-testid=sheet]', pad: 0 });
+    },
+  },
+  {
     // Drafting tables (issue #71, docs/plan-drafting-tables.md): Annotate → Table on a sheet's paper, its cells typed in the
     // editor (a header, numbers, a total by a formula), two cells merged; the engine draws it on the sheet.
     id: 'drafting-table',
@@ -20622,7 +20665,7 @@ export const scenes = [
       t.expect(await t.page.getByRole('menuitem', { name: 'Forum', exact: true }).count() === 1 && await t.page.getByRole('menuitem', { name: 'Ask on the forum…' }).count() === 1, 'the help menu opens the forum and a new topic on it');
       await t.page.locator('[data-menu-sub="Language"]').click();
       await t.wait(200);
-      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português (Brasil) Português (Portugal) ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย Русский Українська Lietuvių 日本語 עברית', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Brazilian Portuguese, European Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian and Japanese');
+      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português (Brasil) Português (Portugal) ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย Русский Українська Lietuvių 日本語 עברית Tiếng Việt', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Brazilian Portuguese, European Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese, Hebrew and Vietnamese');
       await t.page.getByRole('menuitem', { name: 'About Lapin…' }).click();
       await t.wait(200);
       t.expect(await t.page.getByText('Helpware', { exact: true }).count() > 0, 'About Lapin says what helpware means');
@@ -25725,6 +25768,13 @@ export const scenes = [
       t.expect(part?.id, 'the part is made');
       const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [4, 3] });
       t.expect(placed?.id, 'the part is placed');
+      // Placed parts are cut by the cut order only when asked (decision 4334): Cut placed parts in the Cut order dialog, off in a new project.
+      await t.ui({ dialog: 'cutOrder' });
+      const cutParts = page.locator('[data-testid=cut-placed-parts]');
+      await cutParts.waitFor({ timeout: 10_000 });
+      t.expect(!(await cutParts.isChecked()), 'a new project leaves its placed parts whole (Cut placed parts off)');
+      t.expect((await t.call('doc.query', { name: 'cutOrder.partsCut', args: {} })) === false, 'the engine says the same');
+      await t.ui({ dialog: null });
       await t.cmd('studio.setPartValues', { ids: [placed.id], values: { HasShelf: 0 } });
       await t.ui({ view: '3d', selection: placed.id, selected: [placed.id], keyPlan: false });
       await t.wait(1500);

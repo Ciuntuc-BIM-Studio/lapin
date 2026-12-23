@@ -23,6 +23,7 @@ export function CutOrderDialog() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [materials, setMaterials] = useState<MaterialRow[]>([]);
   const [layers, setLayers] = useState(false);
+  const [partsCut, setPartsCut] = useState(false);
   const [mep, setMep] = useState<MepCut>(DEFAULT_MEP_CUT);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
@@ -30,12 +31,15 @@ export function CutOrderDialog() {
     void query<Row[]>('cutOrder.list').then((r) => { if (live) setRows(r ?? []); });
     void query<MaterialRow[]>('cutOrder.materials').then((r) => { if (live) setMaterials(r ?? []); });
     void query<boolean>('cutOrder.layers').then((r) => { if (live) setLayers(r === true); });
+    void query<boolean>('cutOrder.partsCut').then((r) => { if (live) setPartsCut(r === true); });
     void loadMepCut().then((r) => { if (live) setMep(r); });
     return () => { live = false; };
   }, [nodes]);
   // The MEP rule as changed, shown at once, kept in the project (one step).
   const setRule = (patch: Partial<MepCut>) => { setMep((m) => ({ ...m, ...patch })); void saveMepCut(patch); };
   const setCutLayers = (on: boolean) => { setLayers(on); void execute('cutOrder.set', { layers: on }); };
+  // Placed parts cut by the elements ranked over them (decision 4334): off unless asked.
+  const setCutParts = (on: boolean) => { setPartsCut(on); void execute('cutOrder.set', { partsCut: on }); };
   const setMaterial = (id: string, value: number | null) => void execute('cutOrder.set', { materials: { [id]: value } });
   if (!rows) return <PendingDialog title="Cut order" />;
   const sorted = [...rows].sort((a, b) => b.priority - a.priority || a.label.localeCompare(b.label));
@@ -67,6 +71,10 @@ export function CutOrderDialog() {
               })}
             </tbody>
           </table>
+          <p>
+            <label><input type="checkbox" data-testid="cut-placed-parts" style={{ width: 'auto', marginRight: 6 }} checked={partsCut} onChange={(e) => setCutParts(e.target.checked)} /> Cut placed parts</label>
+          </p>
+          <p className="muted small">A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.</p>
           <p className="eyebrow">By material</p>
           <p className="muted small">A material given a priority ranks the elements made mainly of it (a wall's or a floor's core, a beam's or a column's material) over their class: concrete over masonry, whatever the class.</p>
           <p>

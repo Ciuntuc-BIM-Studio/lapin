@@ -69,7 +69,11 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
     <details className="part-more" open={moreOpen} data-testid="part-more">
       <summary>More</summary>
       <Num label="Taper (°)" value={form.taper} field="body-taper" placeholder="0, 5, =A" hint="The sides lean in by this angle (out when negative)" onChange={(taper) => set({ taper })} />
-      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the far end, about its middle" onChange={(twist) => set({ twist })} />
+      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the far end, about its middle or the point below" onChange={(twist) => set({ twist })} />
+      <Num label="Size at the end" value={form.scaleEnd} field="body-scale-end" placeholder="1, 0.5, =K" hint="How many times bigger the section is at the end (1: the same)" onChange={(scaleEnd) => set({ scaleEnd })} />
+      <Num label="Turns about u" value={form.aboutU ?? ''} field="body-twist-about-u" placeholder="0, 1 m, =W/2" hint="The point the section turns and grows about, on the sketch (both empty: the middle of its outline)" onChange={(aboutU) => set({ aboutU })} />
+      <Num label="Turns about v" value={form.aboutV ?? ''} field="body-twist-about-v" placeholder="0, 1 m, =D/2" hint="The point the section turns and grows about, on the sketch (both empty: the middle of its outline)" onChange={(aboutV) => set({ aboutV })} />
+      <Num label="Twist steps" value={form.twistSteps ?? ''} field="body-twist-steps" placeholder="auto, 72" hint="Stations along the twist (empty: as fine as every curve is made)" onChange={(twistSteps) => set({ twistSteps })} />
     </details>
   ) : form.op === 'sweep' ? (
     <details className="part-more" open={moreOpen} data-testid="part-more">
@@ -173,6 +177,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
         </fieldset>
       )}
       {form.op === 'loft' && <label className="row part-check" title={tr('A smooth surface through three profiles or more, not straight between each two')}><input type="checkbox" checked={form.smooth} data-field="body-smooth" onChange={(e) => set({ smooth: e.target.checked })} /><span>Smooth</span></label>}
+      {form.op === 'loft' && <label className="row part-check" title={tr('Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline\'s length')}><input type="checkbox" checked={!!form.byIndex} data-field="body-match" onChange={(e) => set({ byIndex: e.target.checked })} /><span>Corner to corner</span></label>}
       <label className="row part-check" title={tr('Every closed outline inside the sketch\'s own is a hole, also one drawn later')}><input type="checkbox" checked={form.holes} data-field="body-holes" onChange={(e) => set({ holes: e.target.checked })} /><span>Holes from inner outlines</span></label>
       <label><span className="muted small">Material</span>
         <input value={form.material} list="part-materials" data-field="body-material" aria-label={tr('Material')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ material: e.target.value })} />

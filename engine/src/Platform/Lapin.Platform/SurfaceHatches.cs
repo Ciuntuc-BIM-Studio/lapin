@@ -160,7 +160,7 @@ public static class SurfaceHatches
             g = viewMaterials.Surface(p.Element, p.Class, g) ?? g;
             if (!g.FilterFill)
             {
-                if (Cat(p.Class)?.FillColor is { } cf) g = g with { Fill = cf };
+                if (Cat(p.Class)?.FillColor is { } cf) g = g with { Fill = cf, ViewFill = true };
                 else if (options.ElementColors?.GetValueOrDefault(p.Element) is { } ec) g = g with { Fill = HexColor.Mix(ec, 0.6) };
             }
             return Drawn(g);
@@ -274,11 +274,11 @@ public static class SurfaceHatches
                 void Stroke(HatchPattern pattern, bool background, string color, double? weight, double[]? dash, double scale, double angle)
                 {
                     // A solid pattern is the face's fill: in its fill colour, else in ink (forum topic 88), by the drawings' one rule
-                    // (SolidFill); an element's override colour over both.
+                    // (SolidFill: a fill the view gives over the material's hatch colour, decision 4304); an element's override colour over both.
                     if (pattern.Solid)
                     {
                         if (floors) return;
-                        var solid = elementColor ?? SolidFill.Of(g, g.Fill, category, background);
+                        var solid = elementColor ?? SolidFill.Of(g, g.Fill, category, background, g.ViewFill ? g.Fill : null);
                         var sp = Get((background ? "solidbg:" : "solid:") + solid, () => new Pen(layer, null, 0, solid, null));
                         var solidCells = cells.Select(c => (IReadOnlyList<Vec2>)c.Select(Laid).ToArray()).ToList();
                         sp.Loops.AddRange(solidCells);

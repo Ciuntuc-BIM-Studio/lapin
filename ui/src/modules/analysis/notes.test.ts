@@ -274,7 +274,7 @@ describe('the analysis\' notes and cases in every language', () => {
   }
 
   // The pattern of each note has to read the engine's numbers back out in every language the interface has, not the ten above only.
-  const ALL_LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'pt-PT', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'];
+  const ALL_LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'pt-PT', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he', 'vi'];
   for (const lang of ALL_LANGS) {
     it(`has the ribbed slab's notes in ${lang}, with the engine's numbers in them`, () => {
       for (const s of RIB_NOTES) {

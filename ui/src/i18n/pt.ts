@@ -1767,6 +1767,21 @@ export const PT: Record<string, string> = {
   // Roofs: edges' own pitches, ridge height, roofs meeting one-sided (in-app reports #366–#369, decisions 4230–4235).
   "Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.": "Cada borda tem sua própria inclinação na tabela: Inclinação (beirais) {0}° não é usada.",
   "Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.": "Bordas com inclinação própria: {0}; as demais usam Inclinação (beirais) {1}°.",
+  // Roofs: Join roofs, valley boards and flashings, what lies under a wing (decisions 4310–4316).
+  "Join roofs": "Unir telhados",
+  "Select the roof to trim first, then click the main roof it meets.": "Selecione primeiro o telhado a recortar e depois clique no telhado principal que ele encontra.",
+  "Joined: the selected roof is trimmed to the roof clicked where they meet.": "Unidos: o telhado selecionado é recortado pelo telhado clicado onde eles se encontram.",
+  "Joined by hand to": "Unido à mão a",
+  "Give the main roof back to the automatic pick: the higher cut priority, else the higher roof, else the larger": "Devolver a escolha do telhado principal à escolha automática: a maior prioridade de corte, senão o telhado mais alto, senão o maior",
+  "Valley boards: least width": "Tábuas de rincão: largura mínima",
+  "Valley boards: thickness": "Tábuas de rincão: espessura",
+  "Valley flashing: width": "Rufo de rincão: largura",
+  "metal": "metal",
+  "Joined to (main roof)": "Unido a (telhado principal)",
+  "A roof window, dormer or cut-out under a roof joined to this one is left out of the roof (the roof keeps it).": "Uma janela de telhado, uma água-furtada ou um recorte sob um telhado unido a este fica fora do telhado (o telhado o mantém).",
+  "A roof window, dormer or cut-out partly under a roof joined to this one is built whole.": "Uma janela de telhado, uma água-furtada ou um recorte em parte sob um telhado unido a este é construído inteiro.",
+  "A downpipe's gutter is under a roof joined to this one, and gone there: move the downpipe along its gutter.": "A calha de um condutor está sob um telhado unido a este e não existe mais ali: mova o condutor ao longo da calha.",
+  "A downpipe whose gutter is under a roof joined to this one is left out.": "Um condutor cuja calha está sob um telhado unido a este fica de fora.",
   "Ridge height": "Altura da cumeeira",
   "The ridge's height over the storey's level, to the covering's top: give one and the roof's pitch is worked out from it": "A altura da cumeeira acima do nível do pavimento, até a face superior da cobertura: informe uma e a inclinação do telhado é calculada a partir dela",
   "On: where this roof meets a main roof (higher cut priority, else higher, else larger) it is trimmed to that roof's top, with valleys; the main roof is never cut. Off: this roof is kept whole": "Ligado: onde este telhado encontra um telhado principal (prioridade de corte maior, senão mais alto, senão maior) ele é aparado pela face superior dele, com águas-furtadas; o telhado principal nunca é cortado. Desligado: este telhado fica inteiro",
@@ -13900,6 +13915,38 @@ export const PT: Record<string, string> = {
   "Add free elevation": "Adicionar elevação livre",
   // The stair by sketch's landings (in-app report #373).
   "A landing: a closed outline (a rectangle) round it; the tread inside is a landing, whatever its depth": "Um patamar: um contorno fechado (um retângulo) ao redor dele; o piso dentro é um patamar, qualquer que seja sua profundidade", "Boundary: the two sides (a line with no role counts as one). Riser: from one side to the other. Landing: a closed outline marks a landing; a wide gap between two risers is one too.": "Limite: os dois lados (uma linha sem função conta como limite). Espelho: de um lado ao outro. Patamar: um contorno fechado marca um patamar; um vão largo entre dois espelhos também é um.",
+  // Placed parts cut by the cut order only when asked (decision 4334).
+  "Cut placed parts": "Cortar peças posicionadas",
+  "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Uma peça posicionada é desenhada como cópias de um único corpo: por padrão, os elementos de prioridade maior a deixam inteira. Com isto ativado, eles cortam cada cópia onde a encontram, e uma cópia cortada vira um corpo próprio. Um tipo de peça ou uma única cópia pode indicar outra coisa em suas propriedades.",
+  "Cut by elements ranked over it": "Cortado por elementos de prioridade maior",
+  "Copies cut by elements ranked over them": "Cópias cortadas por elementos de prioridade maior",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "A seção gira este ângulo até a extremidade, em torno do seu centro ou do ponto abaixo",
+  "Turns about u": "Gira em torno de u",
+  "Turns about v": "Gira em torno de v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "O ponto em torno do qual a seção gira e cresce, no esboço (ambos vazios: o centro do seu contorno)",
+  "Twist steps": "Passos da torção",
+  "Stations along the twist (empty: as fine as every curve is made)": "Estações ao longo da torção (vazio: tão fino quanto qualquer curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Digite o tamanho no fim e os passos da torção como números, ou =fórmula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Digite o ponto em torno do qual a seção gira como dois comprimentos (u e v), ou deixe ambos vazios para o seu centro.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Canto a canto",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "O canto 1 de cada perfil encontra o canto 1 do seguinte, e assim por diante, como desenhados: cada perfil precisa do mesmo número de cantos (uma superfície regrada torcida, um hiperboloide). Desligado: os seus pontos encontram-se na mesma fração do comprimento de cada contorno",
+  "Profiles matched (index: corner to corner)": "Correspondência dos perfis (índice: canto a canto)",
+  "index": "índice",
+  // A sheet's print colours (forum topic 611, decisions 4360-4369).
+  "Print colours": "Cores de impressão",
+  "How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey": "Como a folha imprime suas cores, igual na tela, na impressão, no PDF e no DXF: como desenhadas, cada cor em seu cinza, ou linhas e textos coloridos em preto com preenchimentos cinza",
+  "Greyscale": "Tons de cinza",
+  "Black lines": "Linhas pretas",
+  "Make default": "Tornar padrão",
+  "Make this sheet's print colours the project's default, for every sheet that keeps the default and for new sheets": "Tornar as cores de impressão desta folha o padrão do projeto, para cada folha que mantém o padrão e para as folhas novas",
+  "As each sheet": "Como cada folha",
+  "Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs": "Acima das cores de impressão de cada folha (suas propriedades), para esta exportação: seus PDFs, o PDF único e seus DXFs",
+  "Print colours: as the sheet": "Cores de impressão: como a folha",
+  "Print colours: Colour": "Cores de impressão: cor",
+  "Print colours: Greyscale": "Cores de impressão: tons de cinza",
+  "Print colours: Black lines": "Cores de impressão: linhas pretas",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

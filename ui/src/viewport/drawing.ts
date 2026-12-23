@@ -19,7 +19,7 @@ export interface PenDto {
   loops?: number[][];
   texts?: { x: number; y: number; text: string; height: number; angle: number; anchor: string; baseline: string; bold: boolean; font: string; italic?: boolean }[];
   /** Pictures (an orthophoto): a LapinImage's id, its corners (top left, top right, bottom right, bottom left: x y …), its opacity; a point cloud's slice carries its own bytes (data, base64). */
-  images?: { id: string; corners: number[]; opacity: number; data?: string; mime?: string }[];
+  images?: { id: string; corners: number[]; opacity: number; data?: string; mime?: string; /** A JPEG on a sheet printing grey (forum topic 611), greyed as it is drawn. */ grey?: boolean }[];
   /** On a sheet: the viewport the pen draws for, so the view's pens move alone while it is dragged. */
   viewport?: string;
   /** The box the pen is clipped to: x0 y0 x1 y1 (a sheet's viewport). */

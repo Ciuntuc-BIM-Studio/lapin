@@ -16,7 +16,7 @@ public static class PartBodies
 {
     public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
-    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
+    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "twistSteps", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
     /// <summary>
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
@@ -231,7 +231,7 @@ public static class PartBodies
                 case "sweep":
                 {
                     var (line, up) = PartPaths.Of(def, b, values, name, own);
-                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1));
+                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1)) { Upright = Flag(b["upright"]) };
                     var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], line, change, up);
                     Corners(0, p => p);
                     o.Add(new(name, material, swept.Solid ?? throw new CommandException($"{name}: {swept.Problem}"), null));
@@ -239,6 +239,8 @@ public static class PartBodies
                 }
                 case "loft":
                 {
+                    // Every profile, inline ({points, plane?, offset?}) or a sketch, stands at the body's own offset plus its own: its
+                    // offset is from the body's (Sagrada finding 8). match: "index" lines them up corner to corner (decision 4352).
                     var rings = new List<IReadOnlyList<Vec2>> { outer };
                     var worlds = new List<Func<Vec2, Vec3>> { World };
                     foreach (var entry in b["profiles"] as JsonArray ?? [])
@@ -262,7 +264,8 @@ public static class PartBodies
                         rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
                         worlds.Add(q => so2 + su2 * q.X + sv2 * q.Y);
                     }
-                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]));
+                    var byIndex = Solids.MatchByIndex((string?)b["match"]) ?? throw new CommandException($"{name}: match is \"index\" (corner to corner, as given) or \"length\" (the default).");
+                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]), byIndex: byIndex);
                     Corners(0, p => p);
                     o.Add(new(name, material, lofted.Solid ?? throw new CommandException($"{name}: {lofted.Problem}"), null));
                     break;
@@ -279,28 +282,21 @@ public static class PartBodies
                     var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
                     Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
                         Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
-                    var (taper, twist) = (Number("taper"), Number("twist"));
-                    if (taper != 0 || twist != 0)
+                    var change = new Solids.ExtrusionChange(Number("taper"), Number("twist"), Number("scaleEnd", 1), TwistAbout(b, values, name), (int)Math.Round(Number("twistSteps")));
+                    if (change.Changes)
                     {
-                        if (Math.Abs(taper) >= 89) throw new CommandException($"{name}: a taper is less than 89°.");
-                        var slope = Math.Tan(taper * Math.PI / 180) * Math.Sign(depth);
-                        var mid = new Vec2((outer.Min(p => p.X) + outer.Max(p => p.X)) / 2, (outer.Min(p => p.Y) + outer.Max(p => p.Y)) / 2);
-                        // The outline at a depth: moved in by the taper (its holes out), turned about its middle by its share of the twist.
-                        IReadOnlyList<Vec2> Section(IReadOnlyList<Vec2> ring, bool hole, double s)
+                        if (change.Problem is { } why) throw new CommandException($"{name}: {why}");
+                        var taper = change.Taper;
+                        // The outline at a depth: moved in by the taper (its holes out), grown and turned about the twist's centre by their shares (decision 4348).
+                        var centre = change.Centre(outer);
+                        IReadOnlyList<Vec2> Section(IReadOnlyList<Vec2> ring, bool hole, double s) =>
+                            Solids.ChangedSection(ring, hole, s, start, depth, change, centre)
+                            ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
+                        Solid? Changing(IReadOnlyList<Vec2> ring, IReadOnlyList<IReadOnlyList<Vec2>> inner, double s0, double s1)
                         {
-                            var by = slope * (s - start) * (hole ? -1 : 1);
-                            IReadOnlyList<Vec2> r = ring;
-                            if (Math.Abs(by) > 1e-12)
-                            {
-                                r = Solids.Inset(ring, by) ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
-                                if (Polygon2.SignedArea(ring) < 0) r = [.. r.Reverse()];
-                            }
-                            var a = twist * Math.PI / 180 * (s - start) / depth;
-                            var (c, sn) = (Math.Cos(a), Math.Sin(a));
-                            return a == 0 ? r : [.. r.Select(p => new Vec2(mid.X + (p.X - mid.X) * c - (p.Y - mid.Y) * sn, mid.Y + (p.X - mid.X) * sn + (p.Y - mid.Y) * c))];
+                            var made = Solids.ExtrudeChanged(ring, inner, World, n, start, depth, s0, s1, change, centre);
+                            return made.Solid ?? throw new CommandException($"{name}: {made.Problem}");
                         }
-                        Solid? Changing(IReadOnlyList<Vec2> ring, IReadOnlyList<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
-                            Solids.ExtrudeChanging(ring, inner, (p, s) => World(p) + n * s, n, s0, s1, twist * (s1 - s0) / depth, Section);
                         var changed = Changing(outer, [.. holes], start, start + depth) ?? throw new CommandException($"{name} could not be pushed so.");
                         var e = 0;
                         foreach (var ring in holes.Prepend(outer))
@@ -371,6 +367,14 @@ public static class PartBodies
         }
         List<Vec2> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners")))];
         return ([(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])], (string?)b["plane"] ?? "xy", off, null);
+    }
+
+    /// <summary>The point a changing extrusion grows and turns about, <c>twistAbout: [u, v]</c> on its sketch (decision 4348); null: its outline's middle.</summary>
+    internal static Vec2? TwistAbout(JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        if (b["twistAbout"] == null) return null;
+        if (b["twistAbout"] is not JsonArray { Count: 2 } at) throw new CommandException($"{name}'s twistAbout is the point it turns about, [u, v] on its sketch.");
+        return new Vec2(Parts.Eval(at[0], values, $"{name}'s twistAbout"), Parts.Eval(at[1], values, $"{name}'s twistAbout"));
     }
 
     /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, an explicit {at, dir} / axisAt+axisDir, or a line of it.</summary>

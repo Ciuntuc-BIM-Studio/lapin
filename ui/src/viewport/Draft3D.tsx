@@ -210,6 +210,12 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       }
       // The command's first point with no plane named: the face under it chooses the plane (decision 3801).
       if (choosesPlane({ step, named: namedRef.current, chosen: !!useWorkPlane.getState().plane?.auto })) { void firstPoint(e); return; }
+      // A pick step that takes elements by the ray (SUBTRACT; decision 4223): the body under the click, else the pick below.
+      if (step?.want === 'pick' && step.elementsIn3d && step.element && !sketchRef.current) {
+        const ray = rayAt3({ camera, canvas, scene }, e.clientX, e.clientY);
+        const hit = ray ? hitAt(scene.current, ray) : null;
+        if (hit?.nodeId && feedElement(hit.nodeId)) return;
+      }
       // A pick (a constraint's, a dimension's) with no plane named: a sketch on the face under it is picked there (in-app report #372).
       if (step?.want === 'pick' && !namedRef.current) { void pickOverFace(e); return; }
       // Selecting for a command typed in 3D (M, CO, RO, MI with nothing selected; decision 399): the body under the click,
