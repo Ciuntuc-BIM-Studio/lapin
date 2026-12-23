@@ -67,3 +67,4 @@ In-app idea #297 (Arcwright, 12.12.2026, lapin-pro 0.1.3053): a direct modelling
 - Stage 3: done (13.12.2026, decision 3221).
 - Stage 2: done (13.12.2026, decision 3222).
 - Stage 4: described, not built (decision 3223).
+- Moving the edges and vertices this selection picks (Move on an edge, a vertex or a line across a face): proposed in `docs/plan-studio-move-edges.md` (decisions 4427–4438).
