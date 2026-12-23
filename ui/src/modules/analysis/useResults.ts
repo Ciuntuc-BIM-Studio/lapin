@@ -1,7 +1,7 @@
 /** The analysis as the interface holds it: the last run, what is shown of it (the case, the quantity, the scale) and the answers the engine gave for that. Results are derived, never saved: a change to the model makes them stale. */
 
 import { create } from 'zustand';
-import { engine, useSession } from '../../engine/session';
+import { engine, execute, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { pickArgs, pickFrom, validPick, type DiagramDto, type Pick, type Quantity, type ResultsDto, type RunDto } from './results';
 import { isReinforcement, type ContoursDto, type ShellQuantity } from './shells';
@@ -82,6 +82,12 @@ export async function runAnalysis(open = true): Promise<void> {
     set({ run: null, running: false, error: e instanceof Error ? e.message : String(e), results: null, diagram: null, contours: null, show: false });
     if (open) useUi.setState({ dialog: 'analysisResults' });
   }
+}
+
+/** Adds the standard load cases (G1, G2, Q-A, S, W) to a model that has none, then runs the analysis again so the picker lists them. */
+export async function addStandardCases(): Promise<void> {
+  await execute('analysis.defaultCases', {});
+  await runAnalysis(false);
 }
 
 export const setPick = (p: Pick | string | null): void => {

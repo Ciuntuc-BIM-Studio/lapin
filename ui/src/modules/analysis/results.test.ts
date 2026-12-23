@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  balanceText, defaultPick, deflectionSpan, footOnBase, governingDeflection, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickValue,
+  balanceText, defaultPick, deflectionSpan, footOnBase, governingDeflection, formatMm, formatValue, hatchIndices, labelIndices, ownReleases, pickArgs, placeLabels, pickChoices, pickFrom, pickGroups, pickValue,
   placeOnElement, reactionLabel, reactionVector, releasePreset, releaseValue, signColour, spanRatio, toggleRelease, validPick, FIXED, PINNED, SIGN_COLOUR,
   type FrameResultDto, type RunDto,
 } from './results';
@@ -33,6 +33,15 @@ describe('the picker', () => {
     const c = pickChoices(run([{ key: 'u1', kind: 'uls', name: '1.35 G' }, { key: 's1', kind: 'sls-quasi', name: 'G + 0.3 Q' }]));
     expect(c.map((x) => x.group)).toEqual(['Load cases', 'Load cases', 'Combinations', 'Combinations', 'Envelopes', 'Envelopes']);
     expect(pickChoices(run()).filter((x) => x.group === 'Envelopes')).toEqual([]);
+  });
+  it('draws a heading only where it has entries, in order', () => {
+    expect(pickGroups(run()).map((g) => g.group)).toEqual(['Load cases']);
+    expect(pickGroups(run([{ key: 'u1', kind: 'uls', name: '1.35 G' }])).map((g) => g.group)).toEqual(['Load cases', 'Combinations', 'Envelopes']);
+  });
+  it('has no entries and no default for a run with no load case (the card then asks for the standard cases)', () => {
+    const empty = { ...run(), cases: [], combinations: [] };
+    expect(pickGroups(empty)).toEqual([]);
+    expect(defaultPick(empty)).toBeNull();
   });
   it('keeps a pick that still exists and replaces one that does not', () => {
     expect(validPick(run(), { kind: 'case', key: 'q' })).toEqual({ kind: 'case', key: 'q' });

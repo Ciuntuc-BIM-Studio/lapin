@@ -77,15 +77,24 @@ export function defaultPick(run: RunDto): Pick | null {
   const loaded = run.cases.find((c) => c.sumLoads.some((x) => Math.abs(x) > 1e-9)) ?? run.cases[0];
   return loaded ? { kind: 'case', key: loaded.id } : null;
 }
+export const PICK_GROUPS = ['Load cases', 'Combinations', 'Envelopes'] as const;
+export type PickGroup = typeof PICK_GROUPS[number];
+export interface PickChoice { group: PickGroup; pick: Pick; label: string }
+
 /** The picker's entries in groups: the cases, then the combinations, then the envelopes (the seismic one only when the seismic parameters are given, S3). */
-export function pickChoices(run: RunDto, seismic = false): { group: 'Load cases' | 'Combinations' | 'Envelopes'; pick: Pick; label: string }[] {
-  const out: { group: 'Load cases' | 'Combinations' | 'Envelopes'; pick: Pick; label: string }[] = [];
+export function pickChoices(run: RunDto, seismic = false): PickChoice[] {
+  const out: PickChoice[] = [];
   for (const c of run.cases) out.push({ group: 'Load cases', pick: { kind: 'case', key: c.id }, label: c.code });
   for (const c of run.combinations) out.push({ group: 'Combinations', pick: { kind: 'combination', key: c.key }, label: c.name || c.key });
   if (run.combinations.some((c) => c.kind === 'uls')) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'uls' }, label: 'Ultimate limit state (envelope)' });
   if (run.combinations.some((c) => c.kind !== 'uls')) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'sls' }, label: 'Serviceability limit state (envelope)' });
   if (seismic) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'seismic' }, label: 'Seismic combination' });
   return out;
+}
+/** The picker's groups that have entries, in order: a heading with none is not drawn (a native heading cannot be picked). */
+export function pickGroups(run: RunDto, seismic = false): { group: PickGroup; choices: PickChoice[] }[] {
+  const all = pickChoices(run, seismic);
+  return PICK_GROUPS.map((group) => ({ group, choices: all.filter((c) => c.group === group) })).filter((g) => g.choices.length > 0);
 }
 /** A pick that still exists in this run (a case or combination can go between two runs); else the default. */
 export function validPick(run: RunDto, p: Pick | null, seismic = false): Pick | null {

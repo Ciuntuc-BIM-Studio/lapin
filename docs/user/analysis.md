@@ -42,6 +42,8 @@ Choose **Run analysis**. The **Analysis results** dialog opens:
 - The **largest and smallest** forces, moments, the largest displacement and deflection (with its ratio to the span, L/300) of the case, combination or envelope you pick; below them, the largest and smallest values on the **slabs and walls**, and where.
 - **Shells**: which slabs and walls are analysed as shells (**Slabs and walls**, **Slabs only**, **Walls only**, or **None**: the slabs by the 45° rule and the walls as supports), and the **Mesh** size in metres. A smaller mesh is more exact and slower; a narrow piece always gets at least four elements across it. A change is one undo step; **Run again** takes it.
 
+A model with no load case has nothing to pick: the dialog says so and offers **Add standard cases** (the cases G1, G2, Q-A, S and W of [Loads](loads.md)). Once they are added, the analysis runs again and the cases, combinations and envelopes appear in the choice of what is shown.
+
 **Run again**, **Show the diagrams** and **Close without diagrams** stay at the foot of the dialog, however far you scroll. The notes of the run (how it was made, and what to check) are folded under **Notes (n)**; those to check come first, in red.
 
 **Show the diagrams** closes the dialog and shows the results in the 3D view.
