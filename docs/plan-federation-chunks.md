@@ -1,0 +1,175 @@
+# Federation and spatial chunks: many linked models, large models in memory
+
+Approved by the user on 23.12.2026 ("da, scrie planul în docs/plan-federation-chunks.md si incepe cu 1 si 2"). Decisions 4371–4380.
+Stages S1 (measure) and S2 (links as separate models) are started here; S3–S7 are proposed.
+
+## 1. Why
+
+Two kinds of project outgrow what Lapin holds today:
+
+- **Coordination models.** An architect's model with the structure, MEP and the neighbour's building linked in: a few large models side by side, each read-only for the host, each reloaded when its author sends a new copy.
+- **A village or a district.** A 1 km radius made of a few hundred houses, each its own Lapin project (about ten types placed many times), with terrain, roads and a few thousand trees.
+
+Today both end as one model: every link is imported into the host. The host's memory is the sum of all links, each link goes through the host's undo history, a save writes every linked element again, and each edit's diff, drawing and neighbour search walk all of it. A house type placed 40 times is held 40 times.
+
+## 2. Today's state (read in the code, 23.12.2026)
+
+| What | Where | How it holds the content |
+|---|---|---|
+| IFC link | `project.importIfc {mode: "link"}` → `IfcImport.Link` (`Lapin.Ifc/IfcImport.cs`) | The file is imported as `auto`; every entity it brought gets `linkId` (`Links.Tag`); one `LapinLink` entity. All in the host's entities, relations, builds and undo. |
+| Lapin hotlink | `project.linkLapin` → `HotLinks.Link` (`Lapin.Protocol/HotLinks.cs`) | The source `.lapin` is loaded into a throw-away `Session`, placed there (`element.transform`, `Carry` for references), written as IFC with Lapin's intent, the GlobalIds re-seeded (`HotLinks.Seeded`, MD5 of `seed/id`), then `IfcImport.Link`. Same as an IFC link afterwards: in the host's entities and undo. |
+| DXF link (XREF) | `drafting.linkDxf` (`Lapin.Drafting/Cad/DxfXrefs.cs`) | **The pattern to follow.** One `LapinLink {kind: "xref"}` in the model; the content in a `Store` held outside the model keyed by the file; tiles with prefix-LOD; the plan asks for the tiles it shows (`drafting.xrefTiles {id, version, lod, tiles}`); snaps from received tiles; printed through an `IViewAnnotations` (`DxfXrefs.PrintMarks`); reload by the file's key. |
+| Point cloud | `pointcloud.link` (`Lapin.PointClouds`) | One `LapinLink {kind: "pointcloud"}`; an octree of tiles in the user's folder, the 3D view asks by camera (`pointcloud.tiles`). |
+| Editing guard | `CommandContext.EnsureEditable` | Refuses `Add`/`Replace`/`Remove` on anything with `linkId`. |
+| Visibility | `Links.Filter : IViewElementFilter` | A hidden link's elements leave every view; a halftone link draws `#9ca3af`. |
+| `.lapin` format 3 | `Lapin.Package/LapinPackage.cs`, `docs/format-lapin.md` | Zip; SHA-256 content-addressed parts; Arrow tables per module × class × storey. Unchanged parts are reused between saves. |
+| Instancing, levels of detail | `docs/plan-instancing.md` (decisions 166, 1206–1209) | `SharedMesh` + `RenderInstance` in the diff; `RenderPart.Lods`; the view merges what can merge. |
+| Memory | `Session.Memory()` (`session.memory`), decisions 4345–4347 | Builds' bytes, reads, undo steps and `History.UndoBytes`; idle trim; a byte budget for undo. |
+| Neighbour queries | `NearReads`, `PlaceReads`, `RevisionCache` | Per storey and per box; they read the host's own entities only. |
+| Drawings | `Views.Render` → `Rendered(Pens, Marks…)`; `IViewAnnotations` marks; one resolver `VisibilityGraphics` | A view is drawn from the host's entities; modules add marks. |
+
+Clash detection stays in the Atrium app (decision of 26.11.2026); this plan only makes sure a clash can name (linkId, GlobalId).
+
+## 3. Design
+
+### 3.1 A link is a separate read-only model (S2)
+
+A **linked model host** (`LinkedModels`, Lapin.Platform) holds, beside the project, one read-only model per distinct source:
+
+- A *source* is keyed by the SHA-256 of its bytes (the file's content, not its path), so the same file linked twice, or a house type placed 40 times, is held once. A link (`LapinLink`) names its source by `options.hash`, keeps its own placement (x, y, rotation, mirror, z, elevation mode) and its own `seed`.
+- The source is loaded once into a `Session` of its own (its builds, its drawings, never its undo: it is never edited). Nothing of it enters the host's entities, relations, builds, journal or undo history. Linking, reloading, placing anew and unlinking are each one undo step on the `LapinLink` entity alone.
+- **Identity.** An element of a link is named by (linkId, GlobalId). Its GlobalId is the one the import gives it today (`HotLinks.Seeded`: MD5 of `seed + "/" + source id`), worked out on demand (`LinkedModels.IdOf`), so a project upgraded from imported hotlinks keeps the ids its dimensions, tags and schedules name.
+- **3D.** The source's render is merged once per source and colour into a few batches (positions, normals, indices, and the element ranges each batch holds, for picking); every link of that source draws the same buffers under its own matrix (instancing for free). Halftone at 35 % opacity, hidden when the link is, as today.
+- **Drawings.** An `IViewAnnotations` (`LinkedModels.Marks`) draws, in a host plan of a storey, the source's own plan of the storey at the same height (±1 mm, as the import matches storeys), by the source's own `Views.Render` (so its own `VisibilityGraphics`, styles and pens: "by linked view"), mapped by the link's placement, halftone or hidden as the link says, on screen and on sheets alike. The rendered source plan is cached per source and view (a source never changes while it is held).
+- **Convert to native** still imports: the existing hotlink path (`HotLinks.Link`) brings the elements in, and the link becomes the project's own, in one undo step.
+- **IFC links** follow the same host: the IFC is read once into a chunked cache keyed by the file's hash (S2c/S3), then served as a source.
+
+### 3.2 Format 3 gains a spatial key (S3)
+
+Each Arrow table is cut by module × class × storey × **cell**. A cell is a node of an adaptive quadtree over the storey's XY extent, split until a cell holds about 2,000–5,000 elements (the size automatic, an expert override in Project settings: decision 4373). Each cell part carries its bbox, its counts and an HLOD proxy (§3.4). Content addressing reuses unchanged cells, so a save after an edit in one corner of a village writes that corner's parts only.
+
+### 3.3 A small index loaded first (S3)
+
+`index.arrow` per package: GlobalId → (cell, bbox, class, storey, a few key properties: name, type, phase, linkable classification). Opening a project or a link reads the index and the manifest; the cells come when asked. Schedules that only count or list key properties read the index.
+
+### 3.4 Three residency states per cell, one memory manager (S4)
+
+| State | Holds | Used for |
+|---|---|---|
+| Index only | the index rows | finding, counting, a far HLOD proxy |
+| Display | the cell's display meshes (from a disk mesh cache keyed by the cell's hash) | 3D, near |
+| Full | the cell's entities, built | drawings, quantities, picking, snaps, editing |
+
+A memory manager (`LinkedModels` for links first, the host in S5) keeps budgets (§6) and evicts least-recently-used cells by priority: the edit scope and selection first, then open sheets and the view in front, then camera distance. HLOD (per cell and per building) is a **derived cache, never the model**: coarse copies are for the screen only; quantities, drawings, exports and picking use the real parts (one rule: `Chords`).
+
+### 3.5 The 3D view asks for tiles (S4)
+
+By frustum and screen-space error, the concepts of OGC 3D Tiles (bounding volumes, geometric error, refinement by replace/add), written from the public specification with no dependency. Far cells draw their HLOD; near cells their meshes; a cell is never more than one request.
+
+### 3.6 Editing loads a working area and a halo (S5)
+
+The host itself becomes partial: editing loads the cells of the working area plus a halo of neighbours wide enough for joins, hosting and `NearReads`/`PlaceReads` (which go through the manager and say when they would need a cell not loaded, so it is loaded first). The riskiest stage, last.
+
+### 3.7 Drawings and schedules per cell, Atrium sync per chunk (S6)
+
+A view's drawing is cached per cell (through the one `VisibilityGraphics` resolver), so an edit redraws its cell only. Atrium syncs content-addressed cells, not whole models.
+
+### 3.8 Later: a very large link in its own engine process (S7)
+
+A link past the budget runs in an engine process of its own, serving its tiles and marks over the same protocol.
+
+## 4. Data structures and protocol
+
+### 4.1 A separate link (S2)
+
+`LapinLink` attributes, beside today's (`kind`, `file`, `path`, `visible`, `halftone`, `in3d`):
+
+```json
+{ "kind": "lapin",
+  "options": { "x": 0, "y": 0, "rotation": 0, "mirror": false, "z": 0, "elevation": "absolute",
+               "seed": "…", "modified": "…", "separate": true, "hash": "<sha256 of the source>" } }
+```
+
+- `separate: true` marks a link held by `LinkedModels`; without it a link is imported as before (old projects, and the default until S2c, decision 4376).
+- From a browser the bytes are kept by hash for the session (`LinkedModels.Keep`), as a browser XREF keeps its `key`.
+
+Engine (`Lapin.Platform/LinkedModels.cs`):
+
+- `LinkedModels.Source` — one held source: its `Session`, hash, bytes length, storeys with elevations, merged 3D batches, cached plan marks per view, estimated bytes.
+- `LinkedModels.Placement` — a link's matrix from its options.
+- `LinkedModels.IdOf(seed, sourceId)` — the GlobalId a link gives a source element.
+- `LinkedModels.Marks : IViewAnnotations` — the source's plans in host plans.
+
+Protocol:
+
+| Method | Kind | What |
+|---|---|---|
+| `project.linkLapin {…, separate: true}` | command (one undo step) | a separate link: the `LapinLink` alone |
+| `project.reloadLink {id, …}` | command | read again (same seed), or placed anew; the source re-read if its hash changed |
+| `link.unlink`, `link.update` | command | unchanged |
+| `link.convert {id}` | command | a separate hotlink is imported then made native, one step |
+| `link.models` | query | the held sources: hash, file, links using it, elements, estimated bytes |
+| `link.meshes {id}` | query | a separate link's merged batches (base64 float32/uint32), its matrix, halftone, element ranges |
+| `session.memory` | query | gains `linkedSources`, `linkedBytes` |
+
+None of the queries is a command; `link.meshes` and `link.models` are read-only and allowed to a shared session's guests as the other `doc.query` reads are (`EngineDispatcher.AllowedRemote`).
+
+### 4.2 Cells and the index (S3, proposed)
+
+Manifest part `cells.json`: `[{cell, storey, module, class, bbox:[6], count, part: sha256, hlod: sha256}]`; `index.arrow` columns `id, cell, class, storey, minx…maxz, name, type`. A disk mesh cache in the user's folder (`MeshCache/<sha256 of cell>`), as `PointClouds/<key>`.
+
+## 5. Compatibility and upgrade
+
+- **A project with imported hotlinks** (made before S2) opens as it is until S2c. S2c adds `SeparateHotLinksUpgrade : IProjectUpgrade`: for each `LapinLink {kind: "lapin"}` whose source can be found (path, relative path, beside the project), the imported entities are dropped and `separate: true` + `hash` set; their GlobalIds are kept by construction (`IdOf` = `Seeded`), and every host reference that named them (dimensions, tags, views' element overrides, schedules' picks) is rewritten to (linkId, GlobalId). A link whose source cannot be found stays imported (it still shows, nothing is lost).
+- **Format 3 without cells** (S3) is read as one cell per module × class × storey; an older build ignores `cells.json` and reads the tables as today (cells are a split of the same tables, never a different schema).
+- Each command one undo step; GlobalIds stable; `pnpm perf:guard` must pass for every stage that touches the 3D view or builds.
+
+## 6. Budgets (proposed, decision 4375)
+
+| | Default | Notes |
+|---|---|---|
+| Held sources (S2) | no limit in S2; LRU above 2 GB of estimated source bytes in S4 | a source no link names is dropped at once |
+| Display cells | 1.5 GB of meshes, or 25 % of the machine's memory | |
+| Full cells | 1 GB built, or 15 % | the edit scope never evicted |
+| Cell size | automatic, 2,000–5,000 elements | expert override (decision 4373) |
+| First frame | under 2 s for the village, HLOD first | |
+
+## 7. Tests per stage
+
+- **S1.** `FederationBenchmarkTests` (opt-in, `LAPIN_FED_BENCH=1`; `LAPIN_FED_IFC=<file.ifc>` for an IFC copy case; `LAPIN_FED_N`, `LAPIN_FED_HOUSES` for sizes): coordination and village cases, imported vs separate, printed as a table.
+- **S2.** `LinkedModelTests`: a separate link adds no entity but the `LapinLink` and one undo step whatever the source holds; memory grows by about one copy per distinct source (the same file twice is one source); reload keeps ids and takes the new content; place anew; unlink; convert to native brings the elements in under the same GlobalIds, in one step; ids by (linkId, GlobalId) equal the imported ones; the plan of the host's storey shows the source's plan, placed; hidden/halftone; `link.meshes` batches placed by the matrix. S2c: upgrade of an old project keeps references.
+- **S3.** Round trip of a celled package; an edit in one cell rewrites one part; an old package reads as one cell.
+- **S4.** Eviction order under a small budget; HLOD never used by quantities, drawings, exports or picking.
+- **S5.** Joins and hosting across a cell border with only the working area loaded give the same model as fully loaded.
+
+## 8. Baseline and results (S1, S2)
+
+Measured on the M1 Max (Debug engine in the test host unless said), `LAPIN_FED_BENCH=1 dotnet test --filter FederationBenchmarkTests`. Filled in §8.1.
+
+### 8.1 Numbers
+
+(See below; written after the runs.)
+
+## 9. Stages
+
+| Stage | What | State |
+|---|---|---|
+| S1 | Measure: coordination (N copies of a model, IFC and Lapin) and a village of linked houses | built |
+| S2 | Links as separate models | S2a built (see §10); S2b, S2c proposed |
+| S3 | Cells in format 3, the index, a disk mesh cache | proposed |
+| S4 | Memory manager, HLOD, tiles by screen-space error | proposed |
+| S5 | Partial loading of the host itself | proposed, last (decision 4374) |
+| S6 | Drawings and schedules per cell; Atrium sync per chunk | proposed |
+| S7 | A very large link in its own engine process | proposed |
+
+## 10. What S2 holds, and what is next
+
+Written after S2a lands.
+
+## 11. Open questions for the user
+
+1. Cell size automatic with an expert override (decision 4373): confirm.
+2. Partial loading of the host's own model only in S5, after links and cells (decision 4374): confirm.
+3. The plan before the stress test (decision 4372): done this way; confirm the village case's size (400 houses, 10 types) is the target.
+4. A linked plan drawn "by linked view" (the source's own plan of that storey, its own view range and styles) in S2, "by host view" (the host's cut height and graphics) later (decision 4377): or the other way?
+5. When S2c makes separate links the default, should an old project's imported hotlinks be turned separate automatically on open (decision 4378, proposed: yes, when the source is found), or only on a button in Manage → Links?
