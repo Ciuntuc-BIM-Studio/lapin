@@ -364,11 +364,20 @@ public class StudioMoveSubTests
         Assert.Equal(0, Measure.OpenEdges(s0));
         var v0 = Vol(f, solid);
 
-        // The peak in the middle of the top (its six faces steep, so it is no corner of a curved face) raised 2 cm at a time, as
-        // nudges are.
+        // Its sides, fans from a bottom corner over the top's ragged edge, fold back where the edge climbs: each is still read as
+        // one flat face (SolidFromMesh's folded fans), so the bottom corner, where two of them meet the bottom, is a corner of three
+        // faces only.
+        Assert.Equal(4, s0.Faces.Count(fc => Math.Abs(fc.Normal.Z) < 1e-9));
+        // The bottom corner at the origin lowered 5 cm, as nudges are, 1 cm at a time: the two sides it is on slide in their planes,
+        // the bottom folds at its ear (a triangle of 50 m² in plan, its apex 5 cm down); the stored body rewritten each time.
+        for (var k = 0; k < 5; k++) f.Run("studio.moveSub", Move(solid, Vertex(0, 0, -0.01 * k), 0, 0, -0.01));
+        Sound(Body(f, solid));
+        Assert.Equal(v0 + 50 * 0.05 / 3, Vol(f, solid), 6);
+        // The peak in the middle of the top (its six faces steep, so it is no corner of a curved face) raised 2 cm at a time.
+        var v1 = Vol(f, solid);
         for (var k = 0; k < 4; k++) f.Run("studio.moveSub", Move(solid, Vertex(5, 5, 2 + 0.02 * k), 0, 0, 0.02));
         // Six triangles of 0.005 m² in plan each, raised 8 cm at their apex.
-        Assert.Equal(v0 + 6 * 0.005 * 0.08 / 3, Vol(f, solid), 6);
+        Assert.Equal(v1 + 6 * 0.005 * 0.08 / 3, Vol(f, solid), 6);
         Sound(Body(f, solid));
         // The move's own work (its picks found, the kernel's move and every check, as the commit runs them; the dry run of §7) within
         // the budget, best of three after a warm-up. Rebuilding and sending the element after any edit (a plain studio.place of it
@@ -377,10 +386,11 @@ public class StudioMoveSubTests
         for (var k = 0; k < 4; k++)
         {
             var sw = Stopwatch.StartNew();
-            f.Run("studio.moveSub", new JsonObject { ["id"] = solid, ["picks"] = new JsonArray(Vertex(5, 5, 2.08)), ["by"] = J3(0, 0, 0.02), ["dryRun"] = true });
+            f.Run("studio.moveSub", new JsonObject { ["id"] = solid, ["picks"] = new JsonArray(Vertex(0, 0, -0.05)), ["by"] = J3(0, 0, -0.02), ["dryRun"] = true });
             times.Add(sw.Elapsed.TotalMilliseconds);
         }
         var best = times.Skip(1).Min();
         Assert.True(best < 50, $"the move took {best:0.0} ms (runs: {string.Join(", ", times.Select(t => t.ToString("0.0")))})");
     }
+
 }

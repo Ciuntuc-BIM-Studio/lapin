@@ -367,19 +367,24 @@ public static class SubMove
     /// </summary>
     static bool Crosses(Solid s, List<bool> touched)
     {
-        // The touched faces' box: a face wholly outside it cannot meet them, and is not triangulated.
-        var (lo, hi) = (new Vec3(double.MaxValue, double.MaxValue, double.MaxValue), new Vec3(double.MinValue, double.MinValue, double.MinValue));
+        // Each touched face's own box: a face outside all of them cannot meet them, and is not triangulated. Their union would not do:
+        // a side that runs the length of a big body (a terrain block's) makes it the whole body, and every face was walked.
+        var boxes = new List<(Vec3 Lo, Vec3 Hi)>();
         for (var fi = 0; fi < s.Faces.Length; fi++)
         {
             if (!touched[fi]) continue;
+            var (lo, hi) = (new Vec3(double.MaxValue, double.MaxValue, double.MaxValue), new Vec3(double.MinValue, double.MinValue, double.MinValue));
             foreach (var i in s.Faces[fi].Outer) (lo, hi) = (Lo(lo, s.Vertices[i]), Hi(hi, s.Vertices[i]));
+            boxes.Add((lo, hi));
         }
         bool Near(Face f)
         {
             var (a, b) = (new Vec3(double.MaxValue, double.MaxValue, double.MaxValue), new Vec3(double.MinValue, double.MinValue, double.MinValue));
             foreach (var i in f.Outer) (a, b) = (Lo(a, s.Vertices[i]), Hi(b, s.Vertices[i]));
             const double g = 1e-9;
-            return !(b.X < lo.X - g || hi.X < a.X - g || b.Y < lo.Y - g || hi.Y < a.Y - g || b.Z < lo.Z - g || hi.Z < a.Z - g);
+            foreach (var (lo, hi) in boxes)
+                if (!(b.X < lo.X - g || hi.X < a.X - g || b.Y < lo.Y - g || hi.Y < a.Y - g || b.Z < lo.Z - g || hi.Z < a.Z - g)) return true;
+            return false;
         }
         var tris = new List<(int A, int B, int C, int Face, Vec3 Min, Vec3 Max)>();
         for (var fi = 0; fi < s.Faces.Length; fi++)

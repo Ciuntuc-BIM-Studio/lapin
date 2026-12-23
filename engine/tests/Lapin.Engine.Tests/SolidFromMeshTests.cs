@@ -117,4 +117,45 @@ public class SolidFromMeshTests
         // The top's frame (9 less the 1 m² opening) all drawn; the triangle over it drawn too.
         Assert.True(top >= 8 - 1e-6, $"the top drawn is {top} m², the frame is 8 m²");
     }
+
+    /// <summary>
+    /// A U-shaped prism (x 0–3, z 0–2, the notch x 1–2 down to z 0.5; y 0–1) whose two ends are fanned from their first corner, as an
+    /// exporter fans a concave n-gon: the fan folds back over the notch, some of its triangles facing in. Each end reads back as the
+    /// one flat U it is (docs/plan-studio-move-edges.md S3: read by facing, it was pieces of both ways lying over one another, and a
+    /// corner moved on it was refused as crossing itself).
+    /// </summary>
+    [Fact]
+    public void A_flat_side_fanned_from_a_corner_over_a_notch_reads_back_as_one_face_and_its_corners_move()
+    {
+        (double X, double Z)[] u = [(0, 0), (3, 0), (3, 2), (2, 2), (2, 0.5), (1, 0.5), (1, 2), (0, 2)];
+        var v = new List<Vec3>();
+        foreach (var (x, z) in u) v.Add(new Vec3(x, 0, z));
+        foreach (var (x, z) in u) v.Add(new Vec3(x, 1, z));
+        var n = u.Length;
+        var t = new List<(int, int, int)>();
+        // The end at y 0 faces −y: the outline as listed (x, z) runs counter-clockwise seen from −y. Fanned from corner 0.
+        for (var k = 1; k + 1 < n; k++) t.Add((0, k, k + 1));
+        // The end at y 1, the other way round, fanned from its corner 0 too.
+        for (var k = 1; k + 1 < n; k++) t.Add((n, n + k + 1, n + k));
+        // The sides, a quad each.
+        for (var k = 0; k < n; k++)
+        {
+            int a = k, b = (k + 1) % n;
+            t.Add((a, b + n, b)); t.Add((a, a + n, b + n));
+        }
+        // Folded: some fan triangles face in.
+        Assert.Contains(t.Take(n - 2), x => Vec3.Cross(v[x.Item2] - v[x.Item1], v[x.Item3] - v[x.Item1]).Y > 0);
+        var s = SolidFromMesh.Build(v, t);
+        Assert.NotNull(s);
+        Assert.Equal(0, Measure.OpenEdges(s!));
+        Assert.Equal(4.5, Measure.Volume(s!), 9);
+        // The two U ends and the eight sides.
+        Assert.Equal(10, s!.Faces.Length);
+        Assert.Equal(2, s.Faces.Count(f => f.Outer.Length == 8 && Math.Abs(Math.Abs(f.Normal.Y) - 1) < 1e-9));
+        // A corner of the end lowered: the bottom folds at its ear, the end and the west side stay flat.
+        var moved = SubMove.Apply(s, [new Vec3(0, 0, 0)], new Vec3(0, 0, -0.2));
+        Assert.Null(moved.Refused);
+        Assert.Equal(0, Measure.OpenEdges(moved.Solid!));
+        Assert.Equal(11, moved.Solid!.Faces.Length);
+    }
 }
