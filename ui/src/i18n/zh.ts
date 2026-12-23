@@ -14074,6 +14074,8 @@ export const ZH: Record<string, string> = {
   "Merge their repeated values": "合并它们的重复值",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "复制明细表（其字段、筛选、排序和输入的单元格）",
   "Duplicate schedule": "复制明细表",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': '保持洞口原样（尺寸、顶部和饰面不变；类型放在其中）',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -14816,4 +14818,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `平面分区不得重叠:此分区与„${m[1]}”重叠。同一位置的两个详细程度应由详图索引处理。`],
   [/^Plan region (\d+)$/, (m) => `平面分区 ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? '门' : '窗'} ${m[2]} × ${m[3]} 放不进洞口（${m[4]} × ${m[5]}，保留其顶部）：请选择更小的类型。`],
 ];

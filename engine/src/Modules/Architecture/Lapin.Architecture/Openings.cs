@@ -131,7 +131,8 @@ public static class Openings
             var placed = Place(edit.Model, opening);
             // The door or window stays standing where it stood: its sill becomes the opening's.
             var sill = placed.FillSill;
-            CheckFits(edit.Model, wall, placed.Along, sill, w, h, opening.Id);
+            if (HoleKept(opening)) CheckInHole(edit.Model, opening, typeSpec with { Width = w, Height = h });
+            else CheckFits(edit.Model, wall, placed.Along, sill, w, h, opening.Id);
             ClearOwnHole(edit, opening);
         }
         edit.Replace(fill.With(attrs: attrs));
@@ -141,6 +142,8 @@ public static class Openings
     static void ClearOwnHole(IEdit edit, Entity opening)
     {
         if (opening.Attrs[HoleWidthKey] == null && opening.Attrs[HoleHeightKey] == null && opening.Attrs[FillOffsetKey] == null) return;
+        // A hole kept as it is (decision 4460) stays: the door or window stands inside it.
+        if (HoleKept(opening)) return;
         var attrs = opening.CloneAttrs();
         attrs["sill"] = opening.Num("sill") + opening.Num(FillOffsetKey);
         attrs.Remove(HoleWidthKey);
@@ -156,6 +159,46 @@ public static class Openings
     /// neither and is its type's size; choosing another type clears them.
     /// </summary>
     public const string HoleWidthKey = "holeWidth", HoleHeightKey = "holeHeight", FillOffsetKey = "fillOffset";
+
+    /// <summary>
+    /// An opening whose own hole a door or window fills without reshaping it (decision 4460, <c>openingToFill {keepHole: true}</c>):
+    /// its size (<see cref="HoleWidthKey"/>, <see cref="HoleHeightKey"/>), its head or outline (<c>shape</c>, <c>rise</c>, <c>profile</c>)
+    /// and its finish and lintel stay its own; the fill stands at its type's size centred on it, at its sill, inside it.
+    /// </summary>
+    public const string HoleKeptKey = "holeKept";
+
+    /// <summary>Whether a door or window fills this opening's own hole, kept as it is (<see cref="HoleKeptKey"/>).</summary>
+    public static bool HoleKept(Entity opening) => opening.Bool(HoleKeptKey);
+
+    /// <summary>
+    /// What the hole is cut by when it is not a rectangle: a kept hole's own head or outline (decision 4460), else the door's or window's
+    /// type's, else a bare opening's head; null for a rectangle (or a kept rectangular hole round a shaped door).
+    /// </summary>
+    public static JoinerySpec? HoleSpec(Placed p) =>
+        p.Fill != null && HoleKept(p.Opening) ? (p.Shape is { } kept ? BareSpec with { Shape = kept } : null)
+        : p.Spec ?? (p.Shape is { } bare ? BareSpec with { Shape = bare } : null);
+
+    /// <summary>The door's or window's type's own lintel over its opening: none of its own in a hole it keeps (the hole's is the opening's, decision 4460).</summary>
+    public static LintelRule? TypeLintel(Placed p) => p.Fill != null && HoleKept(p.Opening) ? null : p.Spec?.Lintel;
+
+    /// <summary>
+    /// A door or window of <paramref name="spec"/> standing in the kept hole of <paramref name="opening"/> (decision 4460): centred on it, at
+    /// its sill, it must lie inside the hole's outline (its head or own outline; taken in by the hole's reveal finish where it has one), to
+    /// 1 mm. Refused otherwise, saying both sizes.
+    /// </summary>
+    public static void CheckInHole(IModelView m, Entity opening, JoinerySpec spec)
+    {
+        var p = Place(m, opening);
+        var hole = BareSpec with { Width = p.Width, Height = p.Height, Shape = p.Shape };
+        var t = BareOpenings.RevealOf(opening)?.Thickness ?? 0;
+        const double tol = 0.001;
+        var room = JoineryShapes.Outline(hole, t - tol, (p.Sill > 1e-6 ? t : 0) - tol).ToArray();
+        var fill = JoineryShapes.Outline(spec, 0, 0);
+        var inner = JoineryShapes.Outline(spec, tol, tol).ToArray();
+        var clear = JoineryShapes.Outline(hole, t, p.Sill > 1e-6 ? t : 0);
+        if (fill.All(q => Polygon2.Inside([room], q)) && !clear.Any(q => Polygon2.Inside([inner], q))) return;
+        throw new CommandException($"A {(spec.IsDoor ? "door" : "window")} {spec.Width * 1000:0} × {spec.Height * 1000:0} does not fit inside the opening's hole ({p.Width * 1000:0} × {p.Height * 1000:0}, its head kept): choose a smaller type.");
+    }
 
     /// <summary>
     /// A bare opening's own outline in plan (decision 1103: a recess, a beam pocket), [[u, n], …]: along the wall from the opening's
@@ -184,7 +227,7 @@ public static class Openings
         // The wall in front of a monoblock box set into the reveal (decision 1624): only where the opening grew by it.
         var cover = spec != null && opening.NumOrNull(HoleHeightKey) == null && !JoineryShapes.Shaped(spec) && Sunshades.CoverOf(m, fill!) is { } c
             && c.BoxHeight < height - 1e-6 ? c : (MonoblockCover?)null;
-        return new Placed(opening, fill, spec, opening.Num("along"), sill - drop, width, height + drop, fill == null ? BareShape(opening) : spec?.Shape,
+        return new Placed(opening, fill, spec, opening.Num("along"), sill - drop, width, height + drop, fill == null || HoleKept(opening) ? BareShape(opening) : spec?.Shape,
             offset + drop, sillBase, drop, cover);
     }
 
@@ -480,15 +523,18 @@ public static class Openings
     /// </summary>
     public static void Resize(IEdit edit, Entity opening, double? width, double? height)
     {
-        if (FillOf(edit.Model, opening.Id) is { } fill) { SetSize(edit, fill, width, height); return; }
+        var kept = HoleKept(opening);
+        if (FillOf(edit.Model, opening.Id) is { } fill && !kept) { SetSize(edit, fill, width, height); return; }
         var wall = WallOf(edit.Model, opening.Id) ?? throw new CommandException("The opening is in no wall.");
         var p = Place(edit.Model, opening);
         var (w, h) = (width ?? p.Width, height ?? p.Height);
         CheckFits(edit.Model, wall, p.Along, p.Sill, w, h, opening.Id);
         var attrs = opening.CloneAttrs();
-        attrs["width"] = w;
-        attrs["height"] = h;
+        // A hole kept round its door or window (decision 4460) is resized itself, the door or window still inside it.
+        attrs[kept ? HoleWidthKey : "width"] = w;
+        attrs[kept ? HoleHeightKey : "height"] = h;
         edit.Replace(opening.With(attrs: attrs));
+        if (kept && FillOf(edit.Model, opening.Id) is { } inside && SpecOf(edit.Model, inside.Id) is { } spec) CheckInHole(edit.Model, edit.Model.Get(opening.Id)!, spec);
     }
 
     /// <summary>
@@ -497,10 +543,13 @@ public static class Openings
     /// </summary>
     public static void Reshape(IEdit edit, Entity opening, string? kind, double? rise, bool clearRise)
     {
-        if (FillOf(edit.Model, opening.Id) is { } fill) throw new CommandException($"„{fill.Name}” sets its opening's shape: change its type.");
+        var kept = HoleKept(opening);
+        if (FillOf(edit.Model, opening.Id) is { } fill && !kept) throw new CommandException($"„{fill.Name}” sets its opening's shape: change its type.");
         var attrs = opening.CloneAttrs();
         SetShape(attrs, kind ?? opening.Str("shape") ?? "rect", rise ?? (clearRise || kind != null && kind != opening.Str("shape") ? null : opening.NumOrNull("rise")));
         edit.Replace(opening.With(attrs: attrs));
+        // A kept hole's head (decision 4460) is its own: reshaped, the door or window must still lie inside it.
+        if (kept && FillOf(edit.Model, opening.Id) is { } inside && SpecOf(edit.Model, inside.Id) is { } spec) CheckInHole(edit.Model, edit.Model.Get(opening.Id)!, spec);
     }
 
     /// <summary>The head's kind and rise into a bare opening's attributes, checked; a rectangle keeps neither.</summary>
@@ -561,7 +610,8 @@ public static class Openings
         var sized = Sized(spec, fill);
         if (!ReferenceEquals(sized, spec) && Joinery.Problem(sized) is { } problem) throw new CommandException($"„{fill.Name}”, {sized.Width * 1000:0} × {sized.Height * 1000:0}: {problem}");
         // Where it will stand: its hole's sill raised by the offset the hole's clearing below folds into it (as SetSize checks).
-        if (OpeningOf(edit.Model, fill.Id) is { } opening && WallOf(edit.Model, opening.Id) is { } wall && Place(edit.Model, opening) is var placed)
+        if (OpeningOf(edit.Model, fill.Id) is { } kept && HoleKept(kept)) CheckInHole(edit.Model, kept, sized);
+        else if (OpeningOf(edit.Model, fill.Id) is { } opening && WallOf(edit.Model, opening.Id) is { } wall && Place(edit.Model, opening) is var placed)
             CheckFits(edit.Model, wall, placed.Along, placed.FillSill, sized.Width, sized.Height, opening.Id);
         // Another type: its opening is the door's or window's size again, the file's own hole (an imported one's) left behind.
         if (OpeningOf(edit.Model, fill.Id) is { } own) ClearOwnHole(edit, own);
@@ -613,7 +663,7 @@ public static class Openings
     /// </summary>
     static Solid? ShapedArcCutter(PathCurve c, double baseZ, double y0, double y1, Placed p)
     {
-        var shaped = p.Spec ?? (p.Shape is { } bare ? BareSpec with { Shape = bare } : null);
+        var shaped = HoleSpec(p);
         if (shaped is not { } spec || !JoineryShapes.Shaped(spec)) return null;
         var outline = JoineryShapes.Outline(spec with { Width = p.Width, Height = p.Height }, 0, 0);
         if (outline.Count < 3) return null;
@@ -771,7 +821,7 @@ public static class Openings
     public static Solid? Cutter(WallFrame f, Placed p)
     {
         // An arched or round door or window, or a bare opening with a shaped head (decision 253), takes its own outline out of the wall.
-        var shaped = p.Spec ?? (p.Shape is { } bare ? BareSpec with { Shape = bare } : null);
+        var shaped = HoleSpec(p);
         if (shaped is { } spec && JoineryShapes.Shaped(spec))
         {
             var sized = spec with { Width = p.Width, Height = p.Height };
@@ -1157,7 +1207,12 @@ public static class Openings
             _m = m;
             _arc = PathCurve.Of(wall) is { IsArc: true } c ? c : null;
             (_f, _along, _z, _sx, _sy) = (f, p.Along, f.Base + p.FillSill, sx, sy);
-            if (p.Fill is { } fe && _arc == null && !JoineryShapes.Shaped(spec) && Sunshades.MonoblockOf(m, fe) is { } mb)
+            // In a hole kept as it is (decision 4460): nothing of the type's dressing round its own outline (finishes, closures, sills,
+            // surrounds, linings, architraves, wings, shutters, boxes), which would reshape the hole or stand in its void; its threshold
+            // and grille only. The hole's faces are its own (its reveal finish, its lintel).
+            var kept = p.Fill != null && HoleKept(p.Opening);
+            if (kept) spec = spec with { Details = new JoineryDetails(Reveal: new JoineryReveal(Mode: "none"), Threshold: spec.Details?.Threshold, Grille: spec.Details?.Grille) };
+            if (!kept && p.Fill is { } fe && _arc == null && !JoineryShapes.Shaped(spec) && Sunshades.MonoblockOf(m, fe) is { } mb)
                 (_boxSide, _boxInset, _boxCovered, _boxReturn) = (mb.OnMax == (sy < 0) ? 0 : 1, mb.Inset, p.Cover != null, mb.Return);
             // A bay, bow or box window (report #60) keeps only the reveal: its sills, seat and roof are its own.
             if (revealOnly) spec = spec with { Details = new JoineryDetails(Reveal: spec.Details?.Reveal) };
@@ -1174,7 +1229,7 @@ public static class Openings
             // takes the place of the reveal's finish. A bay window keeps its own reveal, a curved wall today's skin.
             // Each edge may have its own (decision 1282): left and right (in the door's or window's frame, so they follow its hand), the
             // head, and the sill, whose bottom stays open unless one is given (a door's always does).
-            if (!revealOnly && _arc == null && !JoineryShapes.Shaped(spec))
+            if (!revealOnly && !kept && _arc == null && !JoineryShapes.Shaped(spec))
             {
                 var reveal = _d.Reveal ?? new JoineryReveal();
                 var whole = OpeningClosures.Of(m, p.Fill, wall, reveal);

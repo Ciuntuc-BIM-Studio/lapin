@@ -20201,6 +20201,8 @@ export const EL: Record<string, string> = {
   "Merge their repeated values": "Συγχώνευση των επαναλαμβανόμενων τιμών τους",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Διπλασιασμός του πίνακα (τα πεδία, το φίλτρο, η σειρά και τα πληκτρολογημένα κελιά του)",
   "Duplicate schedule": "Διπλασιασμός πίνακα",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Διατήρηση της οπής ως έχει (μέγεθος, κεφαλή και τελείωμα· ο τύπος μπαίνει μέσα της)',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -20911,4 +20913,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Οι περιοχές κάτοψης δεν επιτρέπεται να επικαλύπτονται: αυτή επικαλύπτει την „${m[1]}”. Δύο επίπεδα λεπτομέρειας στο ίδιο σημείο είναι δουλειά μιας παραπομπής λεπτομέρειας.`],
   [/^Plan region (\d+)$/, (m) => `Περιοχή κάτοψης ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Μια πόρτα' : 'Ένα παράθυρο'} ${m[2]} × ${m[3]} δεν χωράει μέσα στην οπή του ανοίγματος (${m[4]} × ${m[5]}, με την κεφαλή της): επιλέξτε μικρότερο τύπο.`],
 ];

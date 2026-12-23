@@ -20358,6 +20358,8 @@ export const HE: Record<string, string> = {
   "Merge their repeated values": "מזג את הערכים החוזרים שלהם",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "שכפל את טבלת הפריטים (השדות, המסנן, הסדר והתאים שהוקלדו)",
   "Duplicate schedule": "שכפל טבלת פריטים",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'השאר את החור כפי שהוא (גודלו, ראשו וגימורו; הסוג עומד בתוכו)',
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21098,4 +21100,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `אזורי תוכנית אינם יכולים לחפוף: זה חופף את „${m[1]}”. שתי רמות פירוט באותו מקום הן עבודתה של הפניית פרט.`],
   [/^Plan region (\d+)$/, (m) => `אזור תוכנית ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'דלת' : 'חלון'} ${m[2]} × ${m[3]} לא נכנס/ת לתוך חור הפתח (${m[4]} × ${m[5]}, ראשו נשמר): בחר סוג קטן יותר.`],
 ];

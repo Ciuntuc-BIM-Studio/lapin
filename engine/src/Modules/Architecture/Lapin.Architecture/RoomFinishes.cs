@@ -605,7 +605,7 @@ public static class RoomFinishes
     {
         var (f, p, face, arc) = x;
         if (p.Width < 1e-3 || p.Height < 1e-3) return null;
-        if (p.Spec is { } shaped ? JoineryShapes.Shaped(shaped) : p.Shape is { Kind: not "rect" }) return null;
+        if (Openings.HoleSpec(p) is { } shaped && JoineryShapes.Shaped(shaped)) return null;
         // The frame's face on the room's side: the type's frame across the wall (Y to the exterior, mapped as the joinery maps it), else the axis.
         var frame = 0.0;
         bool bottom;

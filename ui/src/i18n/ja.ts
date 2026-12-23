@@ -20591,6 +20591,8 @@ export const JA: Record<string, string> = {
   "Merge their repeated values": "それらの繰り返し値を結合",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "集計表を複製（フィールド、フィルター、並び順、入力したセル）",
   "Duplicate schedule": "集計表を複製",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': '穴をそのまま残す（サイズ、頭部、仕上げ。タイプはその内側に収まる）',
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21331,4 +21333,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `プランリージョン同士は重なってはいけません:これは„${m[1]}”と重なっています。同じ場所に2つの詳細度を持たせるのは、詳細コールアウトの役目です。`],
   [/^Plan region (\d+)$/, (m) => `プランリージョン ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ドア' : '窓'} ${m[2]} × ${m[3]} は開口の穴（${m[4]} × ${m[5]}、頭部はそのまま）の内側に収まりません。より小さいタイプを選んでください。`],
 ];

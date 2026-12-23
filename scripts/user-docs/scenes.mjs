@@ -2535,6 +2535,25 @@ export const scenes = [
       await t.page.locator('[data-action=fill-to-opening]').click();
       await t.wait(800);
       t.expect(!(await windows()).includes(window) && (await t.nodes()).find((n) => n.id === id)?.props.width === 1.2, 'the window goes, the opening of its size stays');
+      // A door in a portal (decision 4460): a pointed opening filled by a door with its hole kept as it is, the head staying pointed.
+      const portal = (await t.cmd('architecture.addWallOpening', { wallId: walls[3], along: 6.3, width: 1.4, height: 2.8, shape: 'pointed' })).id;
+      await select(t, portal);
+      await t.wait(600);
+      await t.page.locator('[data-action=opening-to-door]').click();
+      await t.page.waitForSelector('[data-dialog=wall-opening]', { timeout: 10000 });
+      t.expect(await t.page.locator('[data-field=opening-dialog-keep-hole]').count() === 1, 'the dialog offers to keep the hole as it is');
+      await t.page.locator('[data-field=opening-dialog-keep-hole]').check();
+      // The door at its type's size (900 × 2100), not fitted: the pointed head stays open over it.
+      await t.page.locator('[data-field=opening-dialog-fit]').uncheck();
+      await t.wait(300);
+      await t.shot('wall-opening-keep-hole', { of: '.dialog', pad: 0 });
+      const doors = async () => (await t.nodes()).filter((n) => n.type === 'IfcDoor').map((n) => n.id);
+      const doorsBefore = await doors();
+      await t.page.locator('[data-action=opening-change]').click();
+      await t.wait(1000);
+      const door = (await doors()).find((d) => !doorsBefore.includes(d));
+      const kept = (await t.nodes()).find((n) => n.id === portal);
+      t.expect(door && kept?.props.shape === 'pointed' && kept?.props.holeWidth === 1.4, 'a door fills the portal, whose pointed hole stays its own size');
     },
   },
   {

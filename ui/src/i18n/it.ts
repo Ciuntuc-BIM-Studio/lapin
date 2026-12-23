@@ -14042,6 +14042,8 @@ export const IT: Record<string, string> = {
   "Merge their repeated values": "Unisci i loro valori ripetuti",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplica l'abaco (i suoi campi, filtro, ordine e celle digitate)",
   "Duplicate schedule": "Duplica abaco",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Mantieni il foro così com\'è (dimensioni, testa e finitura; il tipo sta al suo interno)',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -14786,4 +14788,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Le regioni di pianta non possono sovrapporsi: questa si sovrappone a „${m[1]}”. Due livelli di dettaglio nello stesso punto sono compito di un richiamo di dettaglio.`],
   [/^Plan region (\d+)$/, (m) => `Regione di pianta ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Una porta' : 'Una finestra'} ${m[2]} × ${m[3]} non sta dentro il foro dell'apertura (${m[4]} × ${m[5]}, testa mantenuta): scegli un tipo più piccolo.`],
 ];

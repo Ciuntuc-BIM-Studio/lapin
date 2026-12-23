@@ -20258,6 +20258,8 @@ export const TH: Record<string, string> = {
   "Merge their repeated values": "ผสานค่าที่ซ้ำกันของพวกมัน",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "ทำสำเนาตารางรายการ (ฟิลด์ ตัวกรอง ลำดับ และเซลล์ที่พิมพ์)",
   "Duplicate schedule": "ทำสำเนาตารางรายการ",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'คงช่องไว้ตามเดิม (ขนาด หัว และผิว; ชนิดอยู่ภายในช่อง)',
 };
 
 /** Phrases with a number or a name in them. */
@@ -21000,4 +21002,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `ขอบเขตแปลนห้ามซ้อนทับกัน: อันนี้ซ้อนทับ „${m[1]}” ระดับรายละเอียดสองระดับในที่เดียวกันเป็นหน้าที่ของเส้นบอกรายละเอียด`],
   [/^Plan region (\d+)$/, (m) => `ขอบเขตแปลน ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ประตู' : 'หน้าต่าง'} ${m[2]} × ${m[3]} ไม่พอดีภายในช่องของช่องเปิด (${m[4]} × ${m[5]}, คงหัวไว้): เลือกชนิดที่เล็กกว่า`],
 ];

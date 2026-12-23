@@ -14076,6 +14076,8 @@ export const DA: Record<string, string> = {
   "Merge their repeated values": "Flet deres gentagne værdier",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplikér skemaet (dets felter, filter, rækkefølge og indtastede celler)",
   "Duplicate schedule": "Duplikér skema",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Behold hullet, som det er (dets størrelse, top og afslutning; typen står inde i det)',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14821,4 +14823,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Planområder må ikke overlappe: dette overlapper „${m[1]}”. To detaljeringsniveauer samme sted er en detaljehenvisnings opgave.`],
   [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'En dør' : 'Et vindue'} ${m[2]} × ${m[3]} passer ikke inden for åbningens hul (${m[4]} × ${m[5]}, toppen bevaret): vælg en mindre type.`],
 ];

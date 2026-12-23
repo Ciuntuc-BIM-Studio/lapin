@@ -14135,6 +14135,8 @@ export const LO: Record<string, string> = {
   "Merge their repeated values": "ລວມຄ່າທີ່ຊ້ຳກັນຂອງພວກມັນ",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "ສຳເນົາຕາຕະລາງລາຍການ (ຊ່ອງຂໍ້ມູນ, ຕົວກັ່ນຕອງ, ລຳດັບ ແລະ ຕາລາງທີ່ພິມ)",
   "Duplicate schedule": "ສຳເນົາຕາຕະລາງລາຍການ",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'ຮັກສາຮູໄວ້ຕາມເດີມ (ຂະໜາດ, ຫົວ ແລະ ການແຕ່ງ; ຊະນິດຢູ່ພາຍໃນ)',
 };
 
 /** Phrases with a number or a name in them. */
@@ -14878,4 +14880,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `ເຂດແຜນຜັງຕ້ອງບໍ່ຊ້ອນກັນ: ອັນນີ້ຊ້ອນກັບ „${m[1]}”. ລະດັບລາຍລະອຽດສອງລະດັບໃນບ່ອນດຽວກັນແມ່ນວຽກຂອງການອ້າງອີງລາຍລະອຽດ.`],
   [/^Plan region (\d+)$/, (m) => `ເຂດແຜນຜັງ ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ປະຕູ' : 'ປ່ອງຢ້ຽມ'} ${m[2]} × ${m[3]} ບໍ່ພໍດີພາຍໃນຮູຂອງຊ່ອງເປີດ (${m[4]} × ${m[5]}, ຮັກສາຫົວໄວ້): ເລືອກຊະນິດທີ່ນ້ອຍກວ່າ.`],
 ];

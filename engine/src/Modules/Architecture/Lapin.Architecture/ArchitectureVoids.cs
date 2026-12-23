@@ -39,7 +39,7 @@ sealed class ArchitectureVoids : IOpeningVoids
         var bands = Walls.Section(m, wall);
         if (bands.Count == 0) return null;
         var f = Openings.FrameOf(m, wall, p.Along);
-        var shaped = p.Spec ?? (p.Shape is { } bare ? JoinerySpec.DefaultWindow("Opening") with { Shape = bare } : null);
+        var shaped = Openings.HoleSpec(p);
         var isShaped = shaped is { } sp && JoineryShapes.Shaped(sp);
         Solid? solid;
         if (PathCurve.Of(wall) is { IsArc: true } c)

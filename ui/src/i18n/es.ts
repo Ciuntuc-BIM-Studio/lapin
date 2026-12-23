@@ -14081,6 +14081,8 @@ export const ES: Record<string, string> = {
   "Merge their repeated values": "Combinar sus valores repetidos",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplicar la tabla (sus campos, filtro, orden y celdas escritas)",
   "Duplicate schedule": "Duplicar tabla",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Conservar el hueco tal como está (su tamaño, su remate y su acabado; el tipo queda dentro)',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14826,4 +14828,6 @@ export const ES_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Las regiones de planta no pueden solaparse: esta se solapa con „${m[1]}”. Dos niveles de detalle en un mismo sitio son trabajo de una llamada de detalle.`],
   [/^Plan region (\d+)$/, (m) => `Región de planta ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Una puerta' : 'Una ventana'} ${m[2]} × ${m[3]} no cabe dentro del hueco de la abertura (${m[4]} × ${m[5]}, con su remate): elija un tipo más pequeño.`],
 ];

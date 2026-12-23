@@ -14043,6 +14043,8 @@ export const FR: Record<string, string> = {
   "Merge their repeated values": "Fusionner leurs valeurs répétées",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Dupliquer la nomenclature (ses champs, son filtre, son ordre et ses cellules saisies)",
   "Duplicate schedule": "Dupliquer la nomenclature",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Garder le trou tel quel (sa taille, sa tête et sa finition ; le type se place dedans)',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -14788,4 +14790,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Les zones de plan ne doivent pas se chevaucher : celle-ci chevauche „${m[1]}”. Deux niveaux de détail au même endroit, c’est le travail d’un rappel de détail.`],
   [/^Plan region (\d+)$/, (m) => `Zone de plan ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Une porte' : 'Une fenêtre'} ${m[2]} × ${m[3]} ne tient pas dans le trou de la baie (${m[4]} × ${m[5]}, sa tête conservée) : choisissez un type plus petit.`],
 ];

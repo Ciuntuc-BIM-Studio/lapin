@@ -20236,6 +20236,8 @@ export const UK: Record<string, string> = {
   "Merge their repeated values": "Об'єднувати їхні повторювані значення",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Дублювати відомість (її поля, фільтр, порядок і введені клітинки)",
   "Duplicate schedule": "Дублювати відомість",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Зберегти отвір як є (розмір, верх і оздоблення; тип стає всередину)',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20985,4 +20987,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Області плану не повинні перетинатися: ця перетинається з „${m[1]}”. Два рівні деталізації в одному місці — справа виноски вузла.`],
   [/^Plan region (\d+)$/, (m) => `Область плану ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Двері' : 'Вікно'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'не вміщуються' : 'не вміщується'} в отвір (${m[4]} × ${m[5]}, верх збережено): виберіть менший тип.`],
 ];

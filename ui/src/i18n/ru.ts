@@ -20236,6 +20236,8 @@ export const RU: Record<string, string> = {
   "Merge their repeated values": "Объединять их повторяющиеся значения",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Дублировать ведомость (её поля, фильтр, порядок и введённые ячейки)",
   "Duplicate schedule": "Дублировать ведомость",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Сохранить проём как есть (размер, верх и отделка; тип ставится внутрь)',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20983,4 +20985,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Области плана не должны пересекаться: эта пересекается с „${m[1]}”. Два уровня детализации в одном месте — дело выноски узла.`],
   [/^Plan region (\d+)$/, (m) => `Область плана ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Дверь' : 'Окно'} ${m[2]} × ${m[3]} не помещается в проём (${m[4]} × ${m[5]}, верх сохранён): выберите тип меньше.`],
 ];

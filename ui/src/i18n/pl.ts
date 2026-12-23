@@ -14081,6 +14081,8 @@ export const PL: Record<string, string> = {
   "Merge their repeated values": "Scal ich powtarzające się wartości",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplikuj zestawienie (jego pola, filtr, kolejność i wpisane komórki)",
   "Duplicate schedule": "Duplikuj zestawienie",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Zachowaj otwór bez zmian (jego wymiary, zwieńczenie i wykończenie; typ stoi wewnątrz)',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -14831,4 +14833,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Regiony rzutu nie mogą się nakładać: ten nakłada się na „${m[1]}”. Dwa poziomy szczegółowości w jednym miejscu to zadanie odnośnika szczegółu.`],
   [/^Plan region (\d+)$/, (m) => `Region rzutu ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Drzwi' : 'Okno'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'nie mieszczą' : 'nie mieści'} się w otworze (${m[4]} × ${m[5]}, zwieńczenie zachowane): wybierz mniejszy typ.`],
 ];

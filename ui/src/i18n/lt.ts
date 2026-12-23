@@ -20226,6 +20226,8 @@ export const LT: Record<string, string> = {
   "Merge their repeated values": "Sujungti jų pasikartojančias reikšmes",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Dubliuoti žiniaraštį (jo laukus, filtrą, tvarką ir įvestus langelius)",
   "Duplicate schedule": "Dubliuoti žiniaraštį",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Palikti angą kaip yra (jos dydis, viršus ir apdaila; tipas stovi jos viduje)',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -20916,4 +20918,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Plano sritys negali persidengti: ši persidengia su „${m[1]}”. Du detalumo lygiai toje pačioje vietoje yra detalės nuorodos darbas.`],
   [/^Plan region (\d+)$/, (m) => `Plano sritis ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Durys' : 'Langas'} ${m[2]} × ${m[3]} netelpa angos kiaurymėje (${m[4]} × ${m[5]}, viršus išlaikytas): pasirinkite mažesnį tipą.`],
 ];

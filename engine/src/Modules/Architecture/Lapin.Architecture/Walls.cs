@@ -1612,7 +1612,7 @@ public static partial class Walls
             var (x0, x1) = (Math.Max(From(core.From), From(core.To)), Math.Min(To(core.From), To(core.To)));
             var lintels = Lintels.ForWall(
                 openings.Select(o => new LintelOpening(o.Opening.Id, o.Along - o.Width / 2, o.Along + o.Width / 2, o.Sill, o.Sill + o.Height,
-                    o.Spec?.Lintel is { Mode: not "none" } own ? own.Resolve(m) : null, o.Spec?.Lintel is { Mode: "none" } || BareOpenings.NoLintel(o))).ToList(),
+                    Openings.TypeLintel(o) is { Mode: not "none" } own ? own.Resolve(m) : null, Openings.TypeLintel(o) is { Mode: "none" } || BareOpenings.NoLintel(o))).ToList(),
                 zones, LintelRuleOf(m, wall), (x0, x1, height));
             foreach (var l in lintels)
             {
@@ -1878,7 +1878,7 @@ public static partial class Walls
         var (x0, x1) = (-Reach(startCut, ends[0] != null), length + Reach(endCut, ends[1] != null));
         var lintels = Lintels.ForWall(
             Openings.PlacedOn(m, wall.Id).Concat(through ?? ThroughOpenings.Into(m, wall).Select(x => x.Placed).ToList()).Select(o => new LintelOpening(o.Opening.Id, o.Along - o.Width / 2 - shift, o.Along + o.Width / 2 - shift, o.Sill, o.Sill + o.Height,
-                o.Spec?.Lintel is { Mode: not "none" } own ? own.Resolve(m) : null, o.Spec?.Lintel is { Mode: "none" } || BareOpenings.NoLintel(o))).ToList(),
+                Openings.TypeLintel(o) is { Mode: not "none" } own ? own.Resolve(m) : null, Openings.TypeLintel(o) is { Mode: "none" } || BareOpenings.NoLintel(o))).ToList(),
             zones, LintelRuleOf(m, wall), (x0, x1, height));
         var pieces = new List<LintelPiece>();
         foreach (var l in lintels)

@@ -14035,6 +14035,8 @@ export const RO: Record<string, string> = {
   "Merge their repeated values": "Îmbină valorile lor repetate",
   "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplică extrasul (câmpurile, filtrul, ordinea și celulele scrise)",
   "Duplicate schedule": "Duplică extrasul",
+  // Keep the hole when an opening is filled (decision 4460).
+  'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Păstrează golul așa cum este (mărimea, capul și finisajul lui; tipul stă în interiorul lui)',
 };
 
 /** Phrases with a number or a name in them. */
@@ -14778,4 +14780,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Plan regions (decision 1661).
   [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Regiunile de plan nu se pot suprapune: aceasta se suprapune cu „${m[1]}”. Două niveluri de detaliu în același loc sunt treaba unei chemări de detaliu.`],
   [/^Plan region (\d+)$/, (m) => `Regiune de plan ${m[1]}`],
+  // A door or window that does not fit inside the hole it keeps (decision 4460).
+  [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'O ușă' : 'O fereastră'} ${m[2]} × ${m[3]} nu încape în golul deschiderii (${m[4]} × ${m[5]}, cu capul păstrat): alege un tip mai mic.`],
 ];
