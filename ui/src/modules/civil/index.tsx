@@ -20,7 +20,8 @@ import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../v
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
-import { SURVEY, downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
+import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
+import { datumOf } from './surveyPoints';
 import { TerrainSection } from './TerrainSection';
 import { FeatureLineSection } from './FeatureLineSection';
 import { profileOnLine, sectionLine } from './profileTools';
@@ -50,48 +51,17 @@ const PortalDialog = lazyPart(() => import('./PortalDialog').then((m) => m.Porta
 const TunnelDialog = lazyPart(() => import('./TunnelDialog').then((m) => m.TunnelDialog), { title: 'Tunnel lining' });
 const MapImportDialog = lazyPart(() => import('./MapImportDialog').then((m) => m.MapImportDialog), { title: 'Import from map' });
 const PlantCatalogueDialog = lazyPart(() => import('./PlantCatalogueDialog').then((m) => m.PlantCatalogueDialog), { title: 'More species' });
-
-/** The lowest surveyed elevation, rounded down to the metre: what ±0.00 defaults to. */
-function lowest(text: string): number | null {
-  let min = Infinity;
-  for (const line of text.split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#') || t.startsWith('//')) continue;
-    // ';' or tabs between the fields: the commas are decimals (a European export).
-    const f = (/[;\t]/.test(t) ? t.split(/[;\t]+/).map((x) => x.trim().replace(',', '.')) : t.split(/[\s,;]+/)).map(Number);
-    const z = f.length >= 4 && f.slice(0, 4).every(Number.isFinite) ? f[3] : f.length >= 3 && f.slice(0, 3).every(Number.isFinite) ? f[2] : NaN;
-    if (Number.isFinite(z)) min = Math.min(min, z);
-  }
-  return Number.isFinite(min) ? Math.floor(min) : null;
-}
-
-/**
- * The datum typed: empty takes the default, a value that does not read is refused (null) rather than replaced by a guess.
- * Both survey imports go through it.
- */
-export function datumOf(answer: string, dflt: number): number | null {
-  if (answer.trim() === '') return dflt;
-  const v = parseLevel(answer);
-  return v != null && Number.isFinite(v) ? v : null;
-}
+const TerrainPointsDialog = lazyPart(() => import('./TerrainPointsDialog').then((m) => m.TerrainPointsDialog), { title: 'Terrain from points' });
 
 const refuseDatum = () => notify('That elevation does not read: type a number in the project\'s unit (empty: the suggested one).');
 
-/** A terrain from a survey file: its points, and the surveyed elevation of the project's ±0.00. */
+/**
+ * A terrain from known points (in-app report #378): typed, pasted or opened from a survey file in one box, and the surveyed
+ * elevation of the project's ±0.00 (TerrainPointsDialog). It opened a file picker only before.
+ */
 const terrainFromFile: ToolDef = {
   id: 'civil.terrain', label: 'Terrain from points', icon: TerrainIcon, shortcut: 'TP',
-  run: () => void pickText(SURVEY).then(async (file) => {
-    if (!file) return;
-    const low = lowest(file.text);
-    if (low == null) { notify('No points found: one per line, x y z or number northing easting elevation.'); return; }
-    const answer = await promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', formatLength(low, levelUnit()), { unit: unitName(levelUnit()) });
-    if (answer == null) return;
-    const datum = datumOf(answer, low);
-    if (datum === null) { refuseDatum(); return; }
-    const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.addTerrain', { text: file.text, name: file.name, datum, ...(storeyId ? { storeyId } : {}) });
-    if (r) notify(`Terrain created from ${(r as { points: number }).points} points.`);
-  }),
+  run: () => useUi.setState({ dialog: 'terrainPoints' }),
 };
 
 /** Terrains from a LandXML file: each surface of it. */
@@ -738,7 +708,7 @@ const civil: LapinModule = {
   planOverlays: [ProfilePlanOverlay],
   // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
   placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
-  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog },
+  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, terrainPoints: TerrainPointsDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
 

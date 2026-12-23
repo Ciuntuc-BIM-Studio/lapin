@@ -281,7 +281,8 @@ public sealed record Tin(IReadOnlyList<Vec3> Points, IReadOnlyList<(int A, int B
         var o = new List<Vec3>();
         foreach (var raw in text.Split('\n'))
         {
-            var line = raw.Trim();
+            // A file saved with its byte order mark (Excel's "CSV UTF-8") keeps it on the first line: not a letter of a point's name.
+            var line = raw.TrimStart('\uFEFF').Trim();
             if (line.Length == 0 || line.StartsWith('#') || line.StartsWith("//")) continue;
             // ';' or tabs between the fields: the commas are decimals (a European export).
             var f = line.Contains(';') || line.Contains('\t')

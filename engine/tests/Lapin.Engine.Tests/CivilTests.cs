@@ -85,6 +85,8 @@ public class CivilTests
         // Named points, as a total station exports them; a header line stays out.
         Assert.Equal([new Vec3(634210.55, 512345.20, 245.37), new Vec3(634215, 512350, 245.9)],
             Tin.ParseSurveyPoints("Name,N,E,Z,Code\nP1,512345.20,634210.55,245.37,CORNER\nST12;512350,00;634215,00;245,90;STATION\n"));
+        // A file with its byte order mark and Windows line ends (report #378): its first point kept.
+        Assert.Equal([new Vec3(1, 2, 3), new Vec3(4, 5, 6)], Tin.ParseSurveyPoints("\uFEFF1 2 3\r\n4 5 6\r\n"));
         var tin = Tin.FromMesh([0, 0, 0, 10, 0, 0, 0, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 1], [0, 1, 2, 3, 4, 5]);
         Assert.Equal(4, tin.Points.Count);
         Assert.Equal(2, tin.Triangles.Count);
