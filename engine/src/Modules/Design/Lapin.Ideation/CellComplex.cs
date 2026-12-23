@@ -13,7 +13,7 @@ namespace Lapin.Ideation;
 /// <item>a corner lying on another cell's side, within the same 1 mm, splits that side there (a T-junction: an 8 × 4 cell under
 /// a 4 × 4 one shares 4 m with it, and the rest of its side is outline).</item>
 /// </list>
-/// The pieces are what a wall or a façade would follow; worked out on every ask, never stored. An arc side (decisions 4380–4389)
+/// The pieces are what a wall or a façade would follow; worked out on every ask, never stored. An arc side (decisions 4390–4399)
 /// is read in its chords by the one rule (<see cref="Chords"/>), each a piece marked <see cref="Piece.Curved"/>: two cells whose
 /// sides are the same arc have the same chords, so they touch along it; a cell's area is its outline's, exactly.
 /// </summary>

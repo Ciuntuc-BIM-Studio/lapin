@@ -195,7 +195,7 @@ public sealed class IdeationModule : ILapinModule
             return null;
         });
 
-        // ─── A cell's outline edited (decisions 4380–4389; CellShapes), each one undo step: {polygon, arcs, area} ───
+        // ─── A cell's outline edited (decisions 4390–4399; CellShapes), each one undo step: {polygon, arcs, area} ───
 
         // A side pushed outwards (pulled in: negative) along its normal ({id, edge, by, from?, to?}): with from and to (m along the
         // side from its start) only that part moves, making an L (a part up to a corner), a notch or a bump.

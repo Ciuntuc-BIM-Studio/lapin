@@ -1,5 +1,5 @@
 /**
- * A room's outline edited on the board, worked out on the screen while a grip is dragged (decisions 4380–4389): the same rules
+ * A room's outline edited on the board, worked out on the screen while a grip is dragged (decisions 4390–4399): the same rules
  * as the engine's `CellShapes` (Lapin.Ideation), which makes the gesture when the grip is let go, so what the drag shows is what
  * the board gets. Outlines run anticlockwise, with a rise per side (ArcOutline's: positive to the left of the way it runs, so
  * inwards); a side's sagitta is its bulge outwards, the rise turned round.

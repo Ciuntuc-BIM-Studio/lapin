@@ -8263,7 +8263,7 @@ export const scenes = [
   },
   {
     // The ideation board (the open module ideation, PR #278 rebuilt; docs/user/ideation.md): Architecture → Ideation board opens
-    // the board beside the plan; the living room drawn with the Room tool by clicks (its corners, the first again to close); the
+    // the board beside the plan; the living room drawn with the Room tool as a rectangle by two clicks (decision 4390); the
     // kitchen, a bedroom in a T under nothing and a terrace, a decision card and two connectors added as the view's own commands do;
     // a room selected with its fields; Build shell, the plan with the shell's walls and rooms.
     id: 'ideation',
@@ -8282,9 +8282,10 @@ export const scenes = [
       const box = await svg.boundingBox();
       const [scale, ox, oy] = (await svg.getAttribute('data-frame')).split(' ').map(Number);
       const at = (x, y) => [box.x + ox + scale * x, box.y + oy - scale * y];
+      // The Room tool draws a rectangle by default (decision 4390): two opposite corners.
       await page.locator('[data-ideation-tool=cell]').click();
-      for (const [x, y] of [[0, 0], [5, 0], [5, 4], [0, 4], [0, 0]]) { const [px, py] = at(x, y); await page.mouse.click(px, py); await t.wait(150); }
-      await t.until(async () => (await cells()).length === 1, 'the room drawn by its corners');
+      for (const [x, y] of [[0, 0], [5, 4]]) { const [px, py] = at(x, y); await page.mouse.move(px, py, { steps: 3 }); await page.mouse.click(px, py); await t.wait(150); }
+      await t.until(async () => (await cells()).length === 1, 'the room drawn by two corners');
       const id = (await board()).id;
       const living = (await cells())[0].id;
       await t.cmd('ideation.updateCell', { id: living, name: 'Living', function: 'Living' });
@@ -8314,6 +8315,71 @@ export const scenes = [
       await t.wait(800);
       await t.fit();
       await t.shot('ideation-shell', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
+    // A room's shape on the ideation board (decisions 4390–4399; docs/user/ideation.md, Changing a room's shape): a 6 × 4
+    // rectangle typed (6000,4000 Enter after the first corner); its east side dragged out with 1250 typed (exactly 7.25 m); an L
+    // by an Alt-drag of the top side's part to the nearer corner; the south side made an arc of 1 m; the room selected with its
+    // grips and temporary dimensions.
+    id: 'ideation-shapes',
+    touches: ['ideation'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      await t.tool('ideation.board');
+      await page.waitForSelector('[data-testid=ideation-view] [data-ideation-board]', { timeout: 30_000 });
+      await t.wait(800);
+      const cells = async () => (await t.nodes()).filter((n) => n.type === 'LapinIdeationCell');
+      const read = async () => {
+        const id = (await t.nodes()).find((n) => n.type === 'LapinIdeation').id;
+        return page.evaluate(async (bid) => { const { query } = await import('/src/engine/session.ts'); return query('ideation.read', { id: bid }); }, id);
+      };
+      const svg = page.locator('.ideation-svg');
+      const frame = async () => {
+        const box = await svg.boundingBox();
+        const [scale, ox, oy] = (await svg.getAttribute('data-frame')).split(' ').map(Number);
+        return (x, y) => [box.x + ox + scale * x, box.y + oy - scale * y];
+      };
+      let at = await frame();
+      await page.locator('[data-ideation-tool=cell]').click();
+      { const [px, py] = at(0, 0); await page.mouse.move(px, py); await page.mouse.click(px, py); }
+      await page.keyboard.type('6000,4000');
+      await page.keyboard.press('Enter');
+      await t.until(async () => (await cells()).length === 1, 'the rectangle typed 6000,4000');
+      await page.locator('[data-ideation-tool=select]').click();
+      await page.locator('.ideation-bar button[title="Fit the board"]').click();
+      await t.wait(500);
+      at = await frame();
+      const room = (await cells())[0].id;
+      { const [px, py] = at(3, 2); await page.mouse.click(px, py); }
+      await page.waitForSelector('[data-side]', { state: 'attached' });
+      // The east side pushed: dragged out and 1250 typed, Enter.
+      { const [px, py] = at(6, 2); await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px + 30, py, { steps: 5 }); }
+      await page.keyboard.type('1250');
+      await page.keyboard.press('Enter');
+      await page.mouse.up();
+      await t.until(async () => { const c = (await read()).cells[0]; return Math.abs(Math.max(...c.polygon.map((p) => p[0])) - 7.25) < 1e-9; }, 'the east side exactly 7.25 m from the west one');
+      // An L: the top side's part from x 2 to the corner at x 0, Alt-dragged 1 m up (typed).
+      at = await frame();
+      { const [px, py] = at(1.5, 4); await page.mouse.move(px, py); await page.keyboard.down('Alt'); await page.mouse.down(); await page.mouse.move(px, py - 30, { steps: 5 }); }
+      await page.keyboard.type('1000');
+      await page.keyboard.press('Enter');
+      await page.mouse.up();
+      await page.keyboard.up('Alt');
+      await t.until(async () => (await read()).cells[0].polygon.length === 6, 'an L of six corners');
+      // The south side made an arc bulging 1 m out, as Make an arc then its grip would.
+      const c = (await read()).cells[0];
+      const south = c.polygon.findIndex((p, i) => { const q = c.polygon[(i + 1) % c.polygon.length]; return Math.abs(p[1]) < 1e-9 && Math.abs(q[1]) < 1e-9; });
+      await t.cmd('ideation.setArc', { id: room, edge: south, sagitta: 1 });
+      await t.wait(400);
+      await page.locator('.ideation-bar button[title="Fit the board"]').click();
+      await t.wait(500);
+      at = await frame();
+      { const [px, py] = at(4, 2); await page.mouse.click(px, py); }
+      await page.waitForSelector('[data-ideation-arc]', { state: 'attached' });
+      t.expect(await page.locator('.temp-dim').count() >= 6, 'the sides\' temporary dimensions');
+      await t.shot('ideation-shape', { of: '[data-testid=ideation-view]', pad: 0 });
     },
   },
   {

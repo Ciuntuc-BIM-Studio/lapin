@@ -77,7 +77,7 @@ export function rectCorners(a: Pt, b: Pt): Pt[] {
   return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
 }
 
-// A room's outline edited (decisions 4380–4389): the engine's commands, one undo step each (shapes.ts shows them while dragging).
+// A room's outline edited (decisions 4390–4399): the engine's commands, one undo step each (shapes.ts shows them while dragging).
 export const pushEdge = (id: string, edge: number, by: number, part?: [number, number]): Promise<unknown> =>
   execute('ideation.pushEdge', { id, edge, by, ...(part ? { from: part[0], to: part[1] } : {}) });
 export const splitEdge = (id: string, edge: number, at: number): Promise<unknown> => execute('ideation.splitEdge', { id, edge, at });

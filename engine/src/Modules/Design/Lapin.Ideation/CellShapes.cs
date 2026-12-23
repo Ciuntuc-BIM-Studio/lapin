@@ -5,7 +5,7 @@ using Lapin.Platform;
 namespace Lapin.Ideation;
 
 /// <summary>
-/// A room's outline edited as Arcol's and Hypar's sketches are (decisions 4380–4389): a side pushed or pulled along its normal,
+/// A room's outline edited as Arcol's and Hypar's sketches are (decisions 4390–4399): a side pushed or pulled along its normal,
 /// a part of a side pushed (an L, a notch or a bump), a side split, a corner moved (keeping an orthogonal corner square), a side
 /// made an arc and back, a corner removed. Pure: an outline in, an outline out, refused with a message when it would cross
 /// itself or vanish. Outlines are counter-clockwise (as <see cref="ArcOutline.Check"/> makes them) with a rise per side

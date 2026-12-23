@@ -13,7 +13,7 @@ namespace Lapin.Ideation;
 /// <item><see cref="Class"/>: the board, <c>{storeyId?, log, logLimit?, logEntries?, logSeq?, shellId?, shellNeeds?}</c>.</item>
 /// <item><see cref="CellClass"/>: a room sketched as a polygon, <c>{ideationId, key, polygon: [[x, y], …], arcs?, function, status,
 /// color, roomConfig}</c>; <c>key</c> is the room's id in the shell's programme, so a cell built again keeps its room. <c>arcs</c>
-/// (decisions 4380–4389) is a rise per side as <see cref="ArcOutline"/> keeps them, absent when every side is straight, so a board
+/// (decisions 4390–4399) is a rise per side as <see cref="ArcOutline"/> keeps them, absent when every side is straight, so a board
 /// saved before reads unchanged; a cell edited since is kept anticlockwise.</item>
 /// <item><see cref="NoteClass"/>: a sticky note, a decision card or a logic node, <c>{ideationId, kind, text, at: [x, y], status,
 /// color, tags, linkedCellIds}</c>.</item>

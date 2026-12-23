@@ -20,13 +20,29 @@ Uneltele din bară:
 
 - **Selectează și mută**: un clic selectează un element, iar o tragere îl mută. O tragere pe o parte goală a tablei o deplasează, iar rotița mărește sau micșorează. <kbd>Delete</kbd> șterge ce e selectat.
 - **Panoramare**: tragi ca să muți tabla.
-- **Încăpere**: dai clic în colțurile încăperii, apoi din nou în primul colț, dublu clic sau <kbd>Enter</kbd> ca s-o închizi. <kbd>Backspace</kbd> ia înapoi ultimul colț, iar <kbd>Esc</kbd> renunță la încăpere. Colțurile se prind de grila de 10 cm și de colțurile încăperilor deja desenate, așa că încăperile se întâlnesc exact.
+- **Încăpere**: desenează implicit un **Dreptunghi**. Dai clic într-un colț și apoi în cel opus, sau tragi de la unul la celălalt. După primul colț poți scrie în schimb lățimea și adâncimea, ca la uneltele de desen: `4000,3000` și <kbd>Enter</kbd> (în unitatea proiectului, aici milimetri; virgula trece la adâncime, la fel <kbd>Tab</kbd>). Lista de lângă unealtă trece pe **Poligon**: dai clic în colțuri, apoi din nou în primul colț, dublu clic sau <kbd>Enter</kbd> ca s-o închizi. O lungime scrisă în timp ce desenezi un poligon (`3500` <kbd>Enter</kbd>) face latura exact atât de lungă, în direcția cursorului. <kbd>Backspace</kbd> ia înapoi ultimul colț, iar <kbd>Esc</kbd> renunță la încăpere. Colțurile se prind de grila de 10 cm și de colțurile încăperilor deja desenate, așa că încăperile se întâlnesc exact. Cât desenezi, dimensiunile apar lângă încăpere ca cote temporare și în caseta de lângă cursor.
 - **Notă**, **Decizie** și **Pas**: un clic unde vrei cartonașul.
 - **Conectează**: un clic pe două încăperi sau note. Lista de lângă unealtă spune ce înseamnă săgeata: **Alăturat de**, **Ușă între**, **Depinde de** sau **Decizie**. Un conector leagă doar două elemente de pe aceeași tablă.
 
 Încăperile care se ating au o latură comună. Latura comună se desenează subțire, iar conturul gros. Încăperile ale căror colțuri sunt la cel mult un milimetru una de alta se socotesc lipite, chiar și când una se oprește de-a lungul laturii alteia, ca într-un T. Două încăperi care se suprapun sunt arătate sub câmpurile tablei, ca să le desenezi una lângă alta.
 
 Fiecare gest e un pas pe care **Anulează** îl ia înapoi. Când ștergi o încăpere sau o notă, pleacă și conectorii ei. **Șterge tabla** o șterge cu tot ce e pe ea, iar anvelopa construită din ea rămâne.
+
+## Schimbi forma unei încăperi
+
+Selectează o încăpere cu **Selectează și mută** ca să-i vezi mânerele: o bandă de-a lungul fiecărei laturi, un punct în fiecare colț și, pe o latură în arc, un romb la mijloc. Gestul fiecărui mâner e un pas pe care **Anulează** îl ia înapoi. Cât tragi de un mâner, laturile încăperii își arată lungimile ca cote temporare, o latură împinsă arată cât e de departe de latura din fața ei, iar caseta de lângă cursor arată distanța cu care s-a mutat. Scrie o valoare în timp ce tragi și apasă <kbd>Enter</kbd> ca s-o muți exact cu atât, în unitatea proiectului (`1250` sau `1.25m`). <kbd>Tab</kbd> ține mânerul, așa că urmează cursorul fără buton: dai clic ca să-l lași, sau scrii o valoare și apeși <kbd>Enter</kbd>. <kbd>Esc</kbd> lasă încăperea cum era.
+
+- **Împingi sau tragi o latură**: tragi de o latură. Se mută drept în afară sau înăuntru, iar laturile vecine se lungesc pe direcția lor, așa că un dreptunghi rămâne dreptunghi și o încăpere ortogonală rămâne ortogonală și închisă. Latura se prinde de grila de 10 cm și de colțurile celorlalte încăperi.
+- **Un L, o retragere sau un ieșind**: ții <kbd>Alt</kbd> cât tragi de o latură. Se mută doar partea de la cursor la colțul mai apropiat, ceea ce face un L. Ca să muți o parte din mijloc, dai dublu clic pe latură ca s-o împarți acolo (un colț pe latură, care așteaptă), o mai împarți o dată și tragi de partea dintre cele două împărțiri: în afară face un ieșind, înăuntru o retragere. **Împarte latura aici** din meniul de clic dreapta al laturii face același lucru.
+- **Muți un colț**: tragi de un colț. Un colț drept rămâne drept: amândouă laturile lui se mută paralel cu ele însele. Ține <kbd>Shift</kbd> ca să muți colțul liber. Dublu clic pe un colț, sau clic dreapta pe el și **Elimină colțul**, îl scoate.
+- **Laturi în arc**: clic dreapta pe o latură și **Fă un arc**. Trage de rombul din mijloc ca să stabilești cât se bombează (săgeata), în afară sau înăuntru, sau scrie valoarea. **Fă-o dreaptă** din același meniu o readuce dreaptă. O latură în arc se împinge întreagă și nu se poate împărți.
+- **Scrii lungimea unei laturi**: cu încăperea selectată, dai clic pe cota temporară a unei laturi și scrii o lungime nouă. Capătul laturii se mută, iar latura de după se mută cu el, rămânând în unghi drept. Pe o latură în arc, cota e săgeata ei.
+
+După fiecare schimbare, colțurile rămase pe aceeași linie cu laturile lor și laturile fără lungime sunt scoase, așa că nu rămân colțuri inutile. O împărțire făcută de tine rămâne până tragi de una din părțile ei. O schimbare care ar face încăperea să se intersecteze sau să dispară e refuzată, iar mesajul spune de ce.
+
+Aria unei încăperi cu laturi în arc se calculează exact. Două încăperi ale căror laturi sunt același arc se ating de-a lungul lui.
+
+![O încăpere schimbată din mânere: o latură împinsă, un L, o latură în arc, cotele temporare ale laturilor](shots/ideation-shape.webp)
 
 ## Câmpurile unei încăperi
 
@@ -49,6 +65,8 @@ Ce trece de la o încăpere: numele, funcțiunea, aria țintă și, când le-a p
 
 Încăperile trebuie să facă un singur contur: încăperile despărțite sau suprapuse sunt refuzate cu un mesaj. O curte lăsată în mijlocul încăperilor e umplută de corp și rămâne nealocată. Desenează-o ca încăpere exterioară.
 
+O latură în arc pe contur ajunge în anvelopă în bucăți drepte scurte, la cel mult 1 mm de arc, așa că pereții ei sunt bucăți drepte de-a lungul arcului. Deocamdată corpul anvelopei are doar laturi drepte. O latură comună a două încăperi nu poate fi arc când construiești, pentru că liniile anvelopei dintre încăperi sunt drepte. **Construiește anvelopa** spune care sunt încăperile. Fă latura dreaptă întâi, sau ține arcele pe contur.
+
 ![Anvelopa construită din tablă: pereții și încăperile ei în plan](shots/ideation-shell.webp)
 
 ## Jurnalul
@@ -60,3 +78,11 @@ Jurnalul păstrează cele mai noi 500 de intrări. Cele vechi pleacă singure, i
 ## Pentru asistent și scripturi
 
 **Copiază rezumatul** copiază tabla ca un text scurt (încăperi, arii, cine se învecinează cu cine, note, decizii, conectori și jurnalul când e pornit), ca să-l lipești unui asistent. Același rezumat și toate comenzile tablei (`ideation.create`, `ideation.addCell`, `ideation.connect`, `ideation.buildShell`…) sunt în catalogul de comenzi pe care îl folosesc asistentul, scripturile Python și [MCP](mcp.md).
+
+Forma unei încăperi are comenzile ei, fiecare un pas de anulare. Primesc `id`-ul încăperii, iar laturile și colțurile se numără în sens trigonometric de la primul colț pe care îl dă `ideation.read`:
+
+- `ideation.addCell` primește `rect: [x, y, lățime, adâncime]` în loc de `polygon`, și `arcs`, câte o săgeată pentru fiecare latură (pozitivă la stânga sensului laturii, ca la planșee);
+- `ideation.pushEdge {edge, by, from?, to?}` împinge o latură cu `by` metri (pozitiv în afară). Cu `from` și `to` (metri de-a lungul laturii) împinge doar acea parte;
+- `ideation.splitEdge {edge, at}`, `ideation.moveCorner {corner, to | by, free?}` și `ideation.removeCorner {corner}`;
+- `ideation.setArc {edge, sagitta}` pune bombarea spre exterior în metri, iar `0` face latura dreaptă;
+- `ideation.setSideLength {edge, length}` face ce face o cotă temporară scrisă.

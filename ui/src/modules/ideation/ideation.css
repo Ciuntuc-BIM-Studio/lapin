@@ -47,7 +47,7 @@
 .ideation-delete { margin-top: auto; align-self: flex-start; }
 .ideation-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 16px; text-align: center; }
 @media (max-width: 700px) { .ideation-side { width: 200px; } }
-/* A selected room's grips (decisions 4382–4385): a band along each side, a dot on each corner, a diamond on an arc's middle. */
+/* A selected room's grips (decisions 4392–4395): a band along each side, a dot on each corner, a diamond on an arc's middle. */
 .ideation-side-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: move; pointer-events: stroke; }
 .ideation-side-hit:hover, .ideation-side-hit.on { stroke: var(--accent); stroke-opacity: 0.25; }
 .ideation-corner-grip { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; cursor: crosshair; }

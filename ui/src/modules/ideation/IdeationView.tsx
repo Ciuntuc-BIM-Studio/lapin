@@ -23,12 +23,12 @@ import { t as tr } from '../../i18n';
 import './ideation.css';
 
 type Tool = 'select' | 'pan' | 'cell' | 'note' | 'decision' | 'logicNode' | 'connect';
-/** How the Room tool draws (decisions 4380–4381): a rectangle by two corners by default, or a polygon by its corners. */
+/** How the Room tool draws (decisions 4390–4391): a rectangle by two corners by default, or a polygon by its corners. */
 type RoomShape = 'rect' | 'polygon';
 /** The live box's owner while the board draws or drags a grip. */
 const OWNER = 'ideation';
 
-/** A grip of the selected room being dragged (decisions 4382–4385). `base` is where the live box measures from (metres). */
+/** A grip of the selected room being dragged (decisions 4392–4395). `base` is where the live box measures from (metres). */
 type Edit =
   | { kind: 'push'; cell: string; side: number; part?: [number, number]; base: Pt; normal: Pt; o: Outline }
   | { kind: 'corner'; cell: string; corner: number; base: Pt; o: Outline }
@@ -573,7 +573,7 @@ export function IdeationView() {
   );
 }
 
-/** The selected room's grips (decisions 4382–4385): a band along each side to push it, a dot on each corner, a diamond on an arc's middle. */
+/** The selected room's grips (decisions 4392–4395): a band along each side to push it, a dot on each corner, a diamond on an arc's middle. */
 function Grips({ o, S, editing }: { o: Outline; S: (p: Pt) => Pt; editing: Edit | null }) {
   return (
     <g className={`ideation-grips${editing ? ' editing' : ''}`}>
@@ -600,7 +600,7 @@ function along2(S: (p: Pt) => Pt, a: Pt, b: Pt, n: Pt): Shown['pt'] {
   return (t, out) => ({ x: A[0] + (B[0] - A[0]) * t + N[0]! * out, y: A[1] + (B[1] - A[1]) * t + N[1]! * out });
 }
 
-/** A room's sides as temporary dimensions (decision 4385): a straight side's length (typed: its end moves), an arc's sagitta (typed: its bulge). */
+/** A room's sides as temporary dimensions (decision 4395): a straight side's length (typed: its end moves), an arc's sagitta (typed: its bulge). */
 function sideDims(o: Outline, S: (p: Pt) => Pt, cell: string, editable: boolean): Shown[] {
   const out: Shown[] = [];
   o.c.forEach((_, i) => {

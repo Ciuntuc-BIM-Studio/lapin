@@ -24,7 +24,7 @@ namespace Lapin.Ideation;
 /// <item>the <b>needs</b>: a connector of kind adjacency between two cells is <c>a ~ b</c>, of kind flow <c>a door b</c>;
 /// <c>roomConfig.facade</c> is <c>a facade S</c>.</item>
 /// </list>
-/// An arc side on the outline (decisions 4380–4389) goes into the body in its chords by the one rule (the Shell's body is a part
+/// An arc side on the outline (decisions 4390–4399) goes into the body in its chords by the one rule (the Shell's body is a part
 /// sketched with straight sides), so its walls are short straight pieces along the arc; a side two cells share that is an arc is
 /// refused with a message, the Shell's lines being straight.
 /// The shell made is remembered on the board (<c>shellId</c>): built again, the same shell is rewritten (its style, rules, attic,
@@ -49,7 +49,7 @@ public static class IdeationShell
             var (oa, ob, area) = complex.Overlaps[0];
             throw new CommandException($"„{complex.Cells[oa].Entity.Name}” and „{complex.Cells[ob].Entity.Name}” overlap ({area:0.##} m²): draw them side by side, touching.");
         }
-        // A side two cells share that is an arc (decision 4386): the Shell's lines are straight across its body, so it is said, not
+        // A side two cells share that is an arc (decision 4396): the Shell's lines are straight across its body, so it is said, not
         // cut into a fan of lines. An arc on the outline goes, in its chords by the one rule, into the body.
         if (complex.Partitions.FirstOrDefault(p => p.Curved) is { } bentSide)
         {

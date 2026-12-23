@@ -11,7 +11,7 @@ using Xunit;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// A room's outline on the ideation board edited as Arcol's and Hypar's sketches are (decisions 4380–4389): rectangles by
+/// A room's outline on the ideation board edited as Arcol's and Hypar's sketches are (decisions 4390–4399): rectangles by
 /// default, a side pushed, a part of a side pushed into an L or a bump, a side split, a corner moved square, a side made an arc
 /// (its area exact, shared arcs touching), a corner removed, a side's length typed; each one undo step, junk corners merged.
 /// </summary>

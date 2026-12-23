@@ -20,13 +20,29 @@ The bar's tools:
 
 - **Select and move**: click an item to select it and drag it to move it. A drag on an empty part of the board pans it, and the wheel zooms. <kbd>Delete</kbd> removes what is selected.
 - **Pan**: drag to move the board.
-- **Room**: click the corners of a room, then click the first corner again, double-click or press <kbd>Enter</kbd> to close it. <kbd>Backspace</kbd> takes the last corner back, and <kbd>Esc</kbd> drops the room. Corners snap to the 10 cm grid and to the corners of the rooms already drawn, so rooms meet exactly.
+- **Room**: draws a **Rectangle** by default. Click one corner and then the opposite one, or drag from one to the other. After the first corner you can type the width and the depth instead, as in the drafting tools: `4000,3000` and <kbd>Enter</kbd> (in the project's unit, here millimetres; a comma goes on to the depth, <kbd>Tab</kbd> too). The list beside the tool switches to **Polygon**: click the corners, then click the first corner again, double-click or press <kbd>Enter</kbd> to close it. A length typed while drawing a polygon (`3500` <kbd>Enter</kbd>) makes that side exactly as long, in the direction of the pointer. <kbd>Backspace</kbd> takes the last corner back, and <kbd>Esc</kbd> drops the room. Corners snap to the 10 cm grid and to the corners of the rooms already drawn, so rooms meet exactly. While you draw, the sizes show beside the room as temporary dimensions and in the box at the pointer.
 - **Note**, **Decision** and **Step**: click where the card goes.
 - **Connect**: click two rooms or notes. The list beside the tool sets what the arrow means: **Next to**, **Door between**, **Depends on** or **Decision**. A connector joins two items of the same board only.
 
 Rooms that touch share a side. A side that is shared is drawn thin and the outline is drawn thick. Rooms whose corners are within a millimetre of each other count as touching, even when one stops along another's side, as in a T. Two rooms that overlap are listed under the board's fields, to be drawn side by side.
 
 Each gesture is one step that **Undo** takes back. Removing a room or a note also removes its connectors. **Delete board** removes the board and everything on it, and the shell built from it stays.
+
+## Changing a room's shape
+
+Select a room with **Select and move** to see its grips: a band along each side, a dot on each corner and, on a side that is an arc, a diamond at its middle. Each grip's gesture is one step that **Undo** takes back. While a grip is dragged, the room's sides show their lengths as temporary dimensions, a pushed side shows how far it is from the side across from it, and the box at the pointer shows the distance moved. Type a value while dragging and press <kbd>Enter</kbd> to move it by exactly that much, in the project's unit (`1250`, or `1.25m`). <kbd>Tab</kbd> holds the grip, so it follows the pointer without the button: click to put it down, or type a value and press <kbd>Enter</kbd>. <kbd>Esc</kbd> leaves the room as it was.
+
+- **Push or pull a side**: drag a side. It moves straight out or in, and the sides next to it stretch along their own lines, so a rectangle stays a rectangle and an orthogonal room stays orthogonal and closed. The side snaps to the 10 cm grid and to the other rooms' corners.
+- **An L, a notch or a bump**: hold <kbd>Alt</kbd> while you drag a side. Only the part from the pointer to the nearer corner moves, which makes an L. To move a part in the middle, double-click the side to split it there (a corner on the side, waiting), split it again, and drag the part between the two splits: out makes a bump, in makes a notch. **Split the side here** in the side's right-click menu does the same.
+- **Move a corner**: drag a corner. A square corner stays square: both of its sides move parallel to themselves. Hold <kbd>Shift</kbd> to move the corner freely. Double-click a corner, or right-click it and choose **Remove the corner**, to take it away.
+- **Arc sides**: right-click a side and choose **Make an arc**. Drag the diamond at its middle to set how far it bulges (its sagitta), out or in, or type the value. **Make it straight** in the same menu turns it back. An arc side is pushed whole and cannot be split.
+- **Type a side's length**: with the room selected, click a side's temporary dimension and type a new length. The side's end moves, and the side after it moves with it, staying square. On an arc side the dimension is its sagitta.
+
+After each change, corners left on one line with their sides, and sides of no length, are taken away, so no junk corners stay. A split you made yourself stays until you drag one of its parts. A change that would make the room cross itself or vanish is refused, and the message says why.
+
+The area of a room with arc sides is worked out exactly. Two rooms whose sides are the same arc count as touching along it.
+
+![A room changed by its grips: a side pushed, an L, an arc side, the temporary dimensions of its sides](shots/ideation-shape.webp)
 
 ## A room's fields
 
@@ -49,6 +65,8 @@ What carries over from a room: its name, function, the target area, and a minimu
 
 The rooms must make one outline: rooms apart from each other, or overlapping, are refused with a message. A courtyard left inside the rooms is filled by the body and stays unassigned. Draw it as an outdoor room.
 
+An arc side on the outline goes to the Shell in short straight pieces, no more than 1 mm off the arc, so its walls are straight pieces along the arc. The Shell's body has straight sides only for now. A side that two rooms share cannot be an arc when you build, because the Shell's lines between rooms are straight. **Build shell** says which rooms these are. Make that side straight first, or keep arcs on the outline.
+
 ![The shell built from the board: its walls and rooms in the plan](shots/ideation-shell.webp)
 
 ## The log
@@ -60,3 +78,11 @@ The log keeps the newest 500 entries. Older ones drop off by themselves, and **C
 ## For the assistant and scripts
 
 **Copy summary** copies the board as a short text (rooms, areas, who touches whom, notes, decisions, connectors, and the log when it is on), to paste to an assistant. The same summary and every command of the board (`ideation.create`, `ideation.addCell`, `ideation.connect`, `ideation.buildShell`…) are in the command catalogue that the assistant, Python scripts and [MCP](mcp.md) use.
+
+A room's shape has its own commands, one undo step each. They take the room's `id`, and sides and corners are counted anticlockwise from the first corner that `ideation.read` gives:
+
+- `ideation.addCell` takes `rect: [x, y, width, depth]` in place of `polygon`, and `arcs`, a rise for each side (positive to the left of the way the side runs, as for floors);
+- `ideation.pushEdge {edge, by, from?, to?}` pushes a side by `by` metres (outwards positive). With `from` and `to` (metres along the side) it pushes only that part;
+- `ideation.splitEdge {edge, at}`, `ideation.moveCorner {corner, to | by, free?}` and `ideation.removeCorner {corner}`;
+- `ideation.setArc {edge, sagitta}` sets the outward bulge in metres, and `0` makes the side straight;
+- `ideation.setSideLength {edge, length}` does what typing a temporary dimension does.
