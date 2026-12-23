@@ -299,9 +299,10 @@ public static class DraftingResources
     /// <summary>
     /// What <c>material.create</c> makes of <paramref name="args"/> for the material <paramref name="kept"/>, which a notebook's re-run
     /// keeps (a kept type names it): a new material of the name, with the kept one's id. Nothing an earlier run gave it stays unless
-    /// the call gives it again, and an image only its maps used goes with them, as it would have with the material deleted.
+    /// the call gives it again, and an image only its maps used goes with them when <paramref name="mayDrop"/> lets it (one the cells
+    /// made, not one the project had apart from them, which the material's deletion would have left too).
     /// </summary>
-    public static Entity Remake(ICommandContext ctx, Entity kept, string name, JsonObject args)
+    public static Entity Remake(ICommandContext ctx, Entity kept, string name, JsonObject args, Func<string, bool> mayDrop)
     {
         var fresh = Materials.Fresh(kept.Id, name, (string?)args["color"]);
         var rest = (JsonObject)args.DeepClone();
@@ -309,7 +310,7 @@ public static class DraftingResources
         var made = rest.Count > 0 ? Updated(ctx, fresh, rest) : fresh;
         ctx.Replace(made);
         foreach (var key in Images.MaterialKeys)
-            if (kept.Str(key) is { } had && !Images.MaterialKeys.Any(k => made.Str(k) == had)) Images.DropIfUnused(ctx, had, kept.Id);
+            if (kept.Str(key) is { } had && mayDrop(had) && !Images.MaterialKeys.Any(k => made.Str(k) == had)) Images.DropIfUnused(ctx, had, kept.Id);
         if (MaterialGraphics.JoinsOf(kept) != MaterialGraphics.JoinsOf(made)) Rejoin(ctx, made.Id, MaterialGraphics.JoinsOf(made));
         return made;
     }

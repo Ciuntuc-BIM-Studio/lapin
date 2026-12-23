@@ -583,6 +583,93 @@ public sealed class ScriptOutputsTests : IDisposable
     }
 
     [Fact]
+    public void A_cell_making_a_material_again_gets_the_one_a_kept_type_names_by_its_id()
+    {
+        // A wall type's layer set names its material by id: a wall drawn by hand since with the cell's type keeps the type, its layer
+        // set and the material, and the cell's material.create of that name gets it back, not the refusal of a second one.
+        var f = New();
+        string type = "";
+        void Cell(string color) => RunCell(f, Outputs("types"), () =>
+        {
+            f.Run("material.create", new JsonObject { ["name"] = "Custom brick", ["color"] = color });
+            type = (string)f.Run("architecture.createWallType", new JsonObject
+            {
+                ["name"] = "Brick 25",
+                ["layers"] = new JsonArray(new JsonObject { ["material"] = "Custom brick", ["thickness"] = 0.25, ["core"] = true }),
+            })!["id"]!;
+        });
+        Cell("#aa0000");
+        var handDrawn = f.Wall(0, 0, 6, 0, typeId: type);
+        var material = Materials.Find(f.Model, "Custom brick")!.Id;
+
+        Cell("#00aa00");
+
+        Assert.NotNull(f.Model.Get(handDrawn));
+        Assert.Equal(material, Materials.Find(f.Model, "Custom brick")!.Id);
+        Assert.Equal(1, f.Model.OfClass(IfcClass.Material).Count(m => m.Name == "Custom brick"));
+        Assert.Equal("#00aa00", Materials.ColorOf(f.Model, material), ignoreCase: true);
+    }
+
+    [Fact]
+    public void A_kept_type_another_cell_put_back_keeps_only_what_it_names_once_put_back()
+    {
+        // Cell x made a window type (kept: a window drawn by hand since stands in it); cell y gave it a new frame material. A Run all
+        // that lists y first queues the type's restoration before x's record makes it a candidate: the type, kept, must count by the
+        // values step (2) gives it back, or y's material stays, no one's and no cell's.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        string type = "";
+        RunCell(f, Outputs("x"), () =>
+        {
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+        });
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var before = f.Model.Get(type)!.Attrs.ToJsonString();
+        RunCell(f, Outputs("y"), () => f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Temporary frame" }));
+        Assert.NotNull(Materials.Find(f.Model, "Temporary frame"));
+
+        f.Session.Connection = Kernel;
+        try
+        {
+            f.Session.BeginCells("notebook", new JsonObject { ["source"] = Project, ["cells"] = new JsonArray("y", "x") }, out _);
+            f.Session.Commit();
+        }
+        finally { f.Session.Connection = null; }
+
+        Assert.NotNull(f.Model.Get(type));
+        Assert.Equal(before, f.Model.Get(type)!.Attrs.ToJsonString());
+        Assert.Null(Materials.Find(f.Model, "Temporary frame"));
+    }
+
+    [Fact]
+    public void A_kept_material_made_again_without_its_image_leaves_an_image_the_project_had_apart_from_the_cell()
+    {
+        // The image was imported by hand, not by the cell: the material's deletion would have left it, so its remaking must too.
+        var f = New();
+        var wall = f.Wall(0, 0, 8, 0);
+        const string onePixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+        var image = (string)f.Run("image.add", new JsonObject { ["name"] = "oak.png", ["mime"] = "image/png", ["data"] = onePixel })!["id"]!;
+        string type = "";
+        void Cell(JsonObject call) => RunCell(f, Outputs("joinery"), () =>
+        {
+            f.Run("material.create", call);
+            var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+            type = f.Model.RelatingOf(window, IfcClass.RelDefinesByType)!.Id;
+            f.Run("architecture.joineryMaterials", new JsonObject { ["kind"] = "window", ["frame"] = "Custom frame" });
+        });
+        Cell(new JsonObject { ["name"] = "Custom frame", ["textureImage"] = image });
+        f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 6, ["typeId"] = type });
+        var material = Materials.Find(f.Model, "Custom frame")!.Id;
+
+        Cell(new JsonObject { ["name"] = "Custom frame" });
+
+        Assert.Equal(material, Materials.Find(f.Model, "Custom frame")!.Id);
+        Assert.Null(f.Model.Get(material)!.Str("textureImage"));
+        Assert.NotNull(f.Model.Get(image));
+    }
+
+    [Fact]
     public void A_material_nothing_names_by_id_or_by_name_is_still_replaced_with_the_cell()
     {
         var f = New();
