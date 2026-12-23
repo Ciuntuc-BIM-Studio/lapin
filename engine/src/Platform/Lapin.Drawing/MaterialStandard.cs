@@ -30,7 +30,8 @@ public sealed class StandardRule
     public string? Category { get; init; }
     /// <summary>The rule as written (its kinds' fields as given), for the file and what a standard sets.</summary>
     public required JsonObject Json { get; init; }
-    internal Regex? Re { get; init; }
+    /// <summary>Its names as one expression, compiled when first matched (<see cref="MaterialStandard.LazyNameExpression"/>).</summary>
+    internal Lazy<Regex>? Re { get; init; }
 
     /// <summary>Whether it says how a cut (or a plan) draws: section, plan or membrane.</summary>
     public bool SetsCut => Section != null || Plan != null || Membrane != null;
@@ -151,11 +152,23 @@ public sealed class MaterialStandard
         catch (NotSupportedException) { return new Regex(pattern, options, TimeSpan.FromMilliseconds(50)); }
     }
 
+    /// <summary>
+    /// <see cref="NameExpression"/> checked now (an invalid one throws as it would) and compiled when first matched. Each
+    /// non-backtracking expression keeps its own tables of character classes folded by case, about 570 KB: the six built-in
+    /// standards' 203 rules held about 140 MB of them from the first material drawn, though a project matches by one standard
+    /// (decision 4346). The check reads the expression with the backtracking engine, which keeps nothing.
+    /// </summary>
+    public static Lazy<Regex> LazyNameExpression(string pattern)
+    {
+        _ = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
+        return new Lazy<Regex>(() => NameExpression(pattern), LazyThreadSafetyMode.ExecutionAndPublication);
+    }
+
     bool Matches(StandardRule r, string folded, string? category)
     {
         if (r.Match.Category is { } c && !string.Equals(c, category, StringComparison.OrdinalIgnoreCase)) return false;
         if (r.Re == null) return r.Match.Category != null;
-        try { return r.Re.IsMatch(folded); }
+        try { return r.Re.Value.IsMatch(folded); }
         catch (RegexMatchTimeoutException) { return false; }
     }
 
@@ -279,12 +292,12 @@ public sealed class MaterialStandard
         var category = ((string?)match["category"])?.Trim() is { Length: > 0 } c ? Categories.FirstOrDefault(x => x.Equals(c, StringComparison.OrdinalIgnoreCase)) ?? throw new FormatException($"Rule {index}: „{c}” is not a category ({string.Join(", ", Categories)}).") : null;
         if (category != null) mo["category"] = category;
         if (names.Count == 0 && category == null) throw new FormatException($"Rule {index} matches nothing: give it names or a category.");
-        Regex? re = null;
+        Lazy<Regex>? re = null;
         if (names.Count > 0)
         {
             // One expression: any of its names (each folded as names are), as Lapin's first table wrote its alternatives.
             var alternatives = names.Values.SelectMany(w => w).Select(w => "(?:" + FoldText(w, fold) + ")");
-            try { re = NameExpression(string.Join("|", alternatives)); }
+            try { re = LazyNameExpression(string.Join("|", alternatives)); }
             catch (ArgumentException e) { throw new FormatException($"Rule {index}: a name is not a valid expression ({e.Message})."); }
         }
         var json = new JsonObject { ["match"] = mo };

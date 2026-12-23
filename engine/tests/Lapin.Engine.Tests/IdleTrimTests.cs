@@ -21,6 +21,23 @@ public class IdleTrimTests
         Assert.False(IdleTrim.Wanted(rested, 4096 * MB, 1000 * MB, 900 * MB));
     }
 
+    /// <summary>
+    /// Decision 4345: the holes inside the heap and what it grew since the last trim count as slack (the workstation collector leaves the large object heap's where they
+    /// are: 250 to 390 MB of a 400 MB live heap Run all after Run all of a notebook), and the trim runs on either collector.
+    /// </summary>
+    [Fact]
+    public void The_heaps_holes_count_as_slack_on_either_collector()
+    {
+        var rested = IdleTrim.IdleAfter + TimeSpan.FromSeconds(1);
+        Assert.False(IdleTrim.Wanted(rested, 0, 4096 * MB, 1000 * MB, 900 * MB));
+        Assert.True(IdleTrim.Wanted(rested, 0, 4096 * MB, 1000 * MB, 900 * MB, fragmented: 300 * MB));
+        Assert.False(IdleTrim.Wanted(rested, 1, 4096 * MB, 1000 * MB, 900 * MB, fragmented: 300 * MB));
+        // The heap grew 400 MB since the last trim (a Run all's dead objects): given back too.
+        Assert.True(IdleTrim.Wanted(rested, 0, 4096 * MB, 780 * MB, 770 * MB, fragmented: 10 * MB, grownSinceTrim: 400 * MB));
+        Assert.False(IdleTrim.Wanted(rested, 0, 4096 * MB, 780 * MB, 770 * MB, fragmented: 10 * MB, grownSinceTrim: 100 * MB));
+        Assert.Equal(Environment.GetEnvironmentVariable("LAPIN_IDLE_TRIM") != "0", IdleTrim.Enabled);
+    }
+
     [Fact]
     public void Never_while_a_call_runs_however_long()
     {

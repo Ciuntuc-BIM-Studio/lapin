@@ -116,6 +116,42 @@ public sealed class UndoHistoryTests
         Assert.Equal(3, f.Session.History.UndoStepsOf(History.Me).Count);
     }
 
+    /// <summary>
+    /// Decision 4347: past the history's byte budget the oldest steps go, as by the steps limit, the last one always kept; a step
+    /// that only adds costs nothing (what it put in is the model), one that replaces or removes costs what it took out.
+    /// </summary>
+    [Fact]
+    public void Past_the_byte_budget_the_oldest_steps_go_and_the_last_stays()
+    {
+        var f = new Fixture();
+        var h = f.Session.History;
+        Assert.Equal(History.DefaultByteBudget, h.ByteBudget);
+        var walls = Enumerable.Range(0, 6).Select(i => f.Wall(i, 0, i + 0.5, 0)).ToList();
+        var added = h.Done[^1];
+        foreach (var w in walls) f.Run("element.rename", new JsonObject { ["id"] = w, ["name"] = "Renamed " + w });
+        var renamed = h.Done[^1];
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray([.. walls.Select(w => (JsonNode)w)]) });
+        var deleted = h.Done[^1];
+        Assert.True(History.HeldBytes(deleted) > History.HeldBytes(renamed));
+        Assert.True(History.HeldBytes(deleted) > History.HeldBytes(added));
+        var steps = h.UndoStepsOf(History.Me).Count;
+        // A budget below the last step alone keeps that step only.
+        h.ByteBudget = 1;
+        Assert.Single(h.UndoStepsOf(History.Me));
+        Assert.Same(deleted, h.Done[^1]);
+        f.Session.Undo();
+        Assert.All(walls, w => Assert.NotNull(f.Model.Get(w)));
+        Assert.False(h.CanUndo);
+        Assert.True(h.Dirty);
+        f.Session.Redo();
+        // Room for every step again: new ones are kept, the dropped stay dropped.
+        h.ByteBudget = 0;
+        f.Wall(20, 0, 21, 0);
+        Assert.Equal(2, h.UndoStepsOf(History.Me).Count);
+        Assert.True(steps > 2);
+        Assert.True(h.UndoBytes > 0);
+    }
+
     [Fact]
     public void Lowering_the_limit_drops_the_oldest_steps_at_once()
     {

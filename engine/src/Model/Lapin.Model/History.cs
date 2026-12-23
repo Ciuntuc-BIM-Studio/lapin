@@ -450,13 +450,87 @@ public sealed class History(ModelStore store)
     /// <summary>The sequence number of the last transaction dropped by the limit: what <see cref="Dirty"/> compares once every one kept is undone.</summary>
     long _floor;
 
+    /// <summary>
+    /// What the steps undo keeps may hold beyond the model, in estimated bytes (<see cref="HeldBytes(Transaction)"/>, decision 4347):
+    /// past it the oldest steps are dropped as <see cref="Limit"/> drops them, the last one always kept. A step holds what it took
+    /// out of the model, so a notebook's Run all holds the whole of the last run's elements: Sagrada Família's about 8 MB by this
+    /// estimate (15 MB of heap measured, with the bodies cached for its replaced part definitions), and run after run the history
+    /// grew with no end while the steps limit is 0, its default. 0: no budget. Only a history one author edits is trimmed, as by
+    /// the limit.
+    /// </summary>
+    public long ByteBudget
+    {
+        get => _byteBudget;
+        set { _byteBudget = Math.Max(0, value); Trim(); }
+    }
+
+    /// <summary>The budget a history starts with: 64 MB of the states its steps took out (seven Run alls of Sagrada Família, about twenty of Trei Ierarhi, thousands of ordinary edits).</summary>
+    public const long DefaultByteBudget = 64L << 20;
+
+    long _byteBudget = DefaultByteBudget;
+
+    /// <summary>The estimated bytes the steps undo keeps hold beyond the model (<see cref="HeldBytes(Transaction)"/> summed).</summary>
+    public long UndoBytes => _undo.Sum(HeldBytes);
+
     void Trim()
     {
-        if (_limit <= 0 || _authors.Count > 1) return;
-        var over = _undo.Count - _limit;
+        if (_authors.Count > 1) return;
+        var over = _limit > 0 ? _undo.Count - _limit : 0;
+        if (_byteBudget > 0 && _undo.Count > 1)
+        {
+            long held = 0;
+            var keep = 0;
+            for (var i = _undo.Count - 1; i >= 0; i--)
+            {
+                held += HeldBytes(_undo[i]);
+                if (keep > 0 && held > _byteBudget) break;
+                keep++;
+            }
+            over = Math.Max(over, _undo.Count - keep);
+        }
         if (over <= 0) return;
         _floor = _undo[over - 1].Seq;
         _undo.RemoveRange(0, over);
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Transaction, System.Runtime.CompilerServices.StrongBox<long>> _held = [];
+
+    /// <summary>
+    /// What a step holds beyond the model, estimated once per step: the states it took out (each change's before, its attributes
+    /// unless the after shares them); what it put in is the model's, or the next step's before. A new element costs nothing, a
+    /// replaced one its old attributes, a removed one all of it.
+    /// </summary>
+    public static long HeldBytes(Transaction t) => _held.GetValue(t, x =>
+    {
+        long bytes = 96;
+        foreach (var c in x.Entities)
+            if (c.Before is { } b) bytes += 120 + (ReferenceEquals(b.Attrs, c.After?.Attrs) ? 0 : JsonBytes(b.Attrs));
+        foreach (var c in x.Relations)
+            if (c.Before is { } r) bytes += 120 + r.Related.Count * 8L + (r.Attrs is { } a && !ReferenceEquals(a, c.After?.Attrs) ? JsonBytes(a) : 0);
+        return new(bytes);
+    }).Value;
+
+    /// <summary>A JSON tree's size in the heap, roughly (measured against System.Text.Json.Nodes: an object's entry and key, a value's box, a string's characters).</summary>
+    public static long JsonBytes(JsonNode? n)
+    {
+        switch (n)
+        {
+            case null: return 0;
+            case JsonObject o:
+            {
+                long bytes = 96;
+                foreach (var (k, v) in o) bytes += 48 + 2L * k.Length + JsonBytes(v);
+                return bytes;
+            }
+            case JsonArray a:
+            {
+                long bytes = 72;
+                foreach (var v in a) bytes += 8 + JsonBytes(v);
+                return bytes;
+            }
+            default:
+                return n is JsonValue jv && jv.TryGetValue<string>(out var str) ? 56 + 2L * str.Length : 40;
+        }
     }
 
     /// <summary>
