@@ -22953,6 +22953,120 @@ export const scenes = [
     },
   },
   {
+    // Moving edges and vertices (docs/plan-studio-move-edges.md S3, forum topic 601): a line drawn across a 6 × 4 × 3 m box's top,
+    // picked as a line and raised 2 m by a typed value (the gable house), a corner of a second block slid with the In the plane of
+    // inference (that side lit and kept flat), and a corner pushed through the bottom refused, the chip saying why.
+    id: 'studio-move-edges',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const rect = (x0, y0, x1, y1) => ({ type: 'polyline', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true });
+      const draw = async (viewId, shape) => (await t.cmd('drafting.draw', { viewId, shape })).ids[0];
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const look = async (target, azimuth, pitch, distance) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(800);
+      };
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const hover = async (p) => {
+        const q = await screen(p);
+        t.expect(!!q, `the point ${JSON.stringify(p)} is in view`);
+        await page.mouse.move(q.x - 25, q.y - 15);
+        await page.mouse.move(q.x, q.y, { steps: 6 });
+        await t.wait(900);
+        return q;
+      };
+      const house = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(0, 0, 6, 4)), depth: 3 })).id;
+      const line = (await t.cmd('studio.onFace', { id: house, point: [3, 2, 3], normal: [0, 0, 1], open: true, outline: [[3, 0, 3], [3, 4, 3]] })).sketchId;
+      const block = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(9, 0, 12, 3)), depth: 2 })).id;
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await look({ x: 3, y: 2, z: 2 }, -Math.PI / 2 + 0.6, -0.45, 16);
+
+      // The filter: Edges and the new Vertices on.
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      t.expect(await page.locator('[data-subpick=filter] [data-mode=vertices]').count() === 1, 'the filter has Vertices');
+      for (const mode of ['edges', 'vertices']) {
+        const b = page.locator(`[data-subpick=filter] [data-mode=${mode}]`);
+        if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
+      }
+      // The line across the top lights as a line, and is picked with Move on its chip.
+      const q = await hover({ x: 3, y: 1.3, z: 3 });
+      t.expect(await page.locator('[data-subpick=shapes] [data-subpick-kind=line]').count() === 1, 'the line across the top lights as a line');
+      await page.mouse.click(q.x, q.y);
+      await t.wait(500);
+      t.expect(await page.locator('[data-subpick=picked] [data-subpick=move]').count() === 1, 'the chip of the line offers Move');
+      await page.locator('[data-subpick=picked] [data-subpick=move]').click();
+      await t.wait(900);
+      t.expect(await page.locator('[data-submove=chip]').count() === 1, 'Move begins: the chip says what moves');
+      await page.mouse.move(q.x, q.y - 60, { steps: 6 });
+      await t.wait(300);
+      await t.keys('ArrowUp');
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await page.keyboard.type(await length(2));
+      await t.wait(700);
+      t.expect(await page.locator('[data-submove=preview] .submove-face').count() >= 4, 'the faces round the line follow live');
+      await t.keys('Enter');
+      await t.wait(1500);
+      const raised = (await t.nodes()).find((n) => n.id === house);
+      t.expect(Array.isArray(raised?.props.features) && raised.props.features.some((f) => f.op === 'moveSub'), 'the move is a step of the box');
+      t.expect(!(await t.nodes()).some((n) => n.id === line), 'the line is taken into the solid');
+      // The step card in the box's properties.
+      await t.ui({ selection: house, selected: [house] });
+      await t.wait(900);
+      t.expect(await page.locator('[data-step=moveSub]').count() === 1, 'the step card shows the move with its distance');
+      await t.ui({ selection: null, selected: [] });
+      await look({ x: 3, y: 2, z: 2.5 }, -Math.PI / 2 + 0.7, -0.35, 14);
+      await t.shot('studio-move-line', { of: '[data-testid=view3d]', pad: 0 });
+
+      // A corner of the second block, seen from the east, dragged up and out on its east side (In the plane of it): that side lit and
+      // kept flat, the top and the north side folding; the click makes it.
+      await look({ x: 11, y: 1.5, z: 1 }, Math.PI - 0.5, -0.4, 11);
+      // Just inside the top at the corner: the corner, within a few pixels, wins over the face and its edges.
+      const c = await hover({ x: 11.96, y: 2.96, z: 2 });
+      t.expect(await page.locator('[data-subpick=shapes] [data-subpick-kind=vertex]').count() === 1, 'the corner lights as a dot, before its edges');
+      await page.mouse.click(c.x, c.y);
+      await t.wait(500);
+      await page.locator('[data-subpick=picked] [data-subpick=move]').click();
+      await t.wait(900);
+      const to = await screen({ x: 12, y: 3.5, z: 2.6 });
+      await page.mouse.move(to.x, to.y, { steps: 10 });
+      await t.wait(900);
+      t.expect(await page.locator('[data-submove=in-plane]').count() === 1, 'In the plane of the east side is inferred');
+      t.expect(await page.locator('[data-submove=kept]').count() >= 1, 'the side kept flat is lit');
+      await t.shot('studio-move-vertex', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.click(to.x, to.y);
+      await t.wait(1500);
+      const slid = (await t.nodes()).find((n) => n.id === block);
+      t.expect(Array.isArray(slid?.props.features) && slid.props.features.length === 1, 'the corner slid is one step of the block');
+
+      // A corner pushed 3 m down, through the bottom: refused before the click, the preview red and the chip saying why.
+      const d = await hover({ x: 9.04, y: 0.04, z: 2 });
+      await page.mouse.click(d.x, d.y);
+      await t.wait(500);
+      await page.locator('[data-subpick=picked] [data-subpick=move]').click();
+      await t.wait(900);
+      await page.mouse.move(d.x, d.y - 50, { steps: 6 });
+      await t.keys('ArrowUp');
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await page.keyboard.type(await length(-3));
+      await t.wait(900);
+      t.expect(await page.locator('[data-submove=refused]').count() === 1, 'the move through the bottom is refused, the chip says why');
+      t.expect(await page.locator('[data-submove=preview] .submove-face.refused').count() >= 1, 'the preview turns red');
+      await t.shot('studio-move-refused', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+      await t.keys('Escape');
+      await t.wait(300);
+      t.expect(await page.locator('[data-submove=chip]').count() === 0, 'Esc leaves the move, nothing changed');
+      await page.locator('[data-subpick=close]').click();
+    },
+  },
+  {
     // ↑ or Z off the level (in-app report #359): after a rectangle's first corner on the level, ↑ stands the plane up there, so the
     // rectangle is drawn upright and pushed into a solid; and a horizontal constraint picked in 3D on a line Studio left on a face
     // (in-app report #372: it said "Nothing drafted there"), its glyph drawn on the face while the tool runs.

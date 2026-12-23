@@ -3,7 +3,8 @@
  * 3222): while a mode of the selection filter is on (or Ctrl/⌘ is held, when the user chose Ctrl's hover) and no tool
  * runs, what lies under the cursor is lit (an edge within a few pixels, else the face or the region of it, else a closed
  * region of the outlines drawn on the work plane) and a click picks it instead of the object. The filter's bar and the
- * chip of what is picked (with Push/Pull and DME on a face or a region, Fillet and Chamfer on a Studio solid's edge) stand
+ * chip of what is picked (with Push/Pull and DME on a face or a region, Fillet and Chamfer on a Studio solid's edge, Move on an
+ * edge, a corner or a line across a face: docs/plan-studio-move-edges.md S3) stand
  * over the view only while the filter is open, so the view is as it always was until it is.
  */
 
@@ -18,7 +19,8 @@ import { useCameraWhile, useCamera } from '../../viewport/camera';
 import { useAxisDrag } from '../../viewport/axisDrag';
 import { workPlaneView } from '../../viewport/workPlane';
 import { useWorkPlane } from '../../viewport/sketch/sketch3d';
-import { closeFilter, edgeReach, samePick, setFilter, subLabel, useSubPick, wanted, type SubPick } from '../../viewport/subPick';
+import { closeFilter, edgeReach, movable, pickOf, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, type SubAtAnswer, type SubPick } from '../../viewport/subPick';
+import { beginSubMove, useSubMove } from './subMoveStore';
 import { edgeStep, faceDrag, regionDrag, type RegionDto } from './directTools';
 
 type Pt = { x: number; y: number };
@@ -28,13 +30,14 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
   const tool = useUi((s) => s.tool);
   const view = useUi((s) => s.view);
   const dragging = useAxisDrag((s) => !!s.spec);
+  const moving = useSubMove((s) => !!s.job);
   // Drawn again as the camera moves only while it shows something (forum topic 391, decision 4250: idle, each overlay was drawn
   // again on every moving frame, garbage the collector paused panning for).
   useCameraWhile(view === '3d' && (!!picked || !!hover));
   const [ctrl, setCtrl] = useState(false);
   const ask = useRef(0);
   const want = wanted(filter, ctrl);
-  const live = view === '3d' && !tool && !dragging && !!want;
+  const live = view === '3d' && !tool && !dragging && !moving && !!want;
 
   // Ctrl/⌘ held, for Ctrl's hover.
   useEffect(() => {
@@ -74,16 +77,22 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       return Math.hypot((a.x - b.x) * r.width / 2, (a.y - b.y) * r.height / 2);
     };
     const look = async (x: number, y: number): Promise<SubPick | null> => {
-      const probe = useCamera.getState().api?.probe?.(x, y);
+      let probe = useCamera.getState().api?.probe?.(x, y);
       if (!probe) return null;
-      const node = probe.hit ? useSession.getState().nodes.get(probe.hit.nodeId) : undefined;
-      if (probe.hit?.normal && node && node.type !== 'IfcAnnotation' && (want.faces || want.edges)) {
-        const r = await query<{ kind: 'edge' | 'face'; a?: number[]; b?: number[]; normal: number[]; length?: number; outline?: number[][]; side?: string; region?: boolean } | null>('studio.subAt', {
-          id: node.id, point: probe.hit.point, normal: probe.hit.normal, edges: want.edges, faces: want.faces, reach: edgeReach(pxPerMetre(probe.hit.point)),
+      let node = probe.hit ? useSession.getState().nodes.get(probe.hit.nodeId) : undefined;
+      // A line drawn on a solid's face lies over it: the face under it is looked at (the line is picked from the face, studio.subAt).
+      if (node?.type === 'IfcAnnotation' && (want.faces || want.edges || want.vertices)) {
+        const under = useCamera.getState().api?.probe?.(x, y, { skipAnnotations: true });
+        const solid = under?.hit ? useSession.getState().nodes.get(under.hit.nodeId) : undefined;
+        if (under && solid && solid.type !== 'IfcAnnotation') { probe = under; node = solid; }
+      }
+      if (probe.hit?.normal && node && node.type !== 'IfcAnnotation' && (want.faces || want.edges || want.vertices)) {
+        // Corners first (a few pixels further than edges), then edges and lines across the face, then the face (studio.subAt's order).
+        const px = pxPerMetre(probe.hit.point);
+        const r = await query<SubAtAnswer | null>('studio.subAt', {
+          id: node.id, point: probe.hit.point, normal: probe.hit.normal, edges: want.edges, faces: want.faces, vertices: want.vertices, reach: edgeReach(px), vertexReach: vertexReach(px),
         }).catch(() => null);
-        if (r?.kind === 'edge' && r.a && r.b) return { kind: 'edge', id: node.id, name: node.name, point: probe.hit.point, normal: r.normal, a: r.a, b: r.b, length: r.length ?? 0 };
-        if (r?.kind === 'face' && r.outline) return { kind: 'face', id: node.id, name: node.name, point: probe.hit.point, normal: r.normal, outline: r.outline, side: r.side ?? 'face', region: r.region };
-        return null;
+        return pickOf(r, node, { point: probe.hit.point, normal: probe.hit.normal });
       }
       if (!want.boundaries || (probe.hit && node && node.type !== 'IfcAnnotation')) return null;
       const ui = useUi.getState();
@@ -112,6 +121,8 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       const lit = useSubPick.getState().hover;
       if (!lit) { useSubPick.setState({ picked: null }); return; }
       e.stopPropagation();
+      // MOVEEDGE / MOVEVERTEX waiting: the move begins on what is picked.
+      if (useSubPick.getState().moveNext && movable(lit)) { useSubPick.setState({ picked: lit, moveNext: false }); void beginSubMove(lit); return; }
       useSubPick.setState({ picked: lit });
     };
     window.addEventListener('pointermove', onMove, true);
@@ -124,7 +135,7 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
     };
-  }, [live, want?.faces, want?.edges, want?.boundaries, camera, canvas]);
+  }, [live, want?.faces, want?.edges, want?.vertices, want?.boundaries, camera, canvas]);
 
   if (view !== '3d') return null;
   const rect = canvas.current?.getBoundingClientRect();
@@ -142,7 +153,8 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     return s.map((q, i) => `${i ? 'L' : 'M'}${q!.x.toFixed(1)},${q!.y.toFixed(1)}`).join(' ') + (close ? ' Z' : '');
   };
   const drawn = (p: SubPick, cls: string, key: string) => {
-    if (p.kind === 'edge') { const d = path([p.a, p.b], false); return d ? <path key={key} d={d} className={`subpick-edge ${cls}`} /> : null; }
+    if (p.kind === 'edge' || p.kind === 'line') { const d = path(p.kind === 'line' ? p.points : [p.a, p.b], false); return d ? <path key={key} d={d} className={`subpick-edge ${cls}`} data-subpick-kind={p.kind} /> : null; }
+    if (p.kind === 'vertex') { const q = toScreen(p.point); return q ? <circle key={key} cx={q.x} cy={q.y} r={cls === 'picked' ? 6 : 5} className={`subpick-vertex ${cls}`} data-subpick-kind="vertex" /> : null; }
     const d = [p.outline, ...(p.kind === 'boundary' ? p.holes : [])].map((l) => path(l, true)).filter(Boolean).join(' ');
     return d ? <path key={key} d={d} fillRule="evenodd" className={`subpick-face ${cls}`} /> : null;
   };
@@ -157,6 +169,7 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
           <span>Select</span>
           <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
           <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
+          <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
           <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
           <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
           <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
@@ -164,10 +177,15 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       )}
       {picked && (
         <div className="subpick-chip mode-chip" data-subpick="picked">
-          <span>{picked.kind === 'edge' ? 'Edge' : picked.kind === 'face' ? 'Face' : 'Region'}</span>
+          <span>{CHIP[picked.kind]}</span>
           <span className="mode-hint">{subLabel(picked, area, formatLength)}</span>
-          {picked.kind !== 'edge' && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
-          {picked.kind !== 'edge' && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
+          {movable(picked) && (
+            <button type="button" data-subpick="move" className={picked.moveRefused || (picked.kind === 'line' && !picked.across) ? 'refused' : undefined}
+              title={picked.moveRefused ?? (picked.kind === 'line' && !picked.across ? 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.' : 'Move it, the faces round it following (M)')}
+              onClick={() => void beginSubMove(picked)}>Move</button>
+          )}
+          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
+          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
           {picked.kind === 'edge' && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
           {picked.kind === 'edge' && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
           <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null })}><X size={12} /></button>
@@ -176,6 +194,9 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     </>
   );
 }
+
+/** What the chip calls what is picked. */
+const CHIP: Record<SubPick['kind'], string> = { face: 'Face', edge: 'Edge', vertex: 'Vertex', line: 'Line across the face', boundary: 'Region' };
 
 /** Push/Pull or DME on what was picked: the drag at once, on the face (or its region) or on the closed region. */
 function start(p: SubPick, mode: 'pushPull' | 'dme'): void {

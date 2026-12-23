@@ -138,7 +138,7 @@ These tools work on the faces and edges of the body as it is built now. The face
 
 ![Push/Pull inside a region of the level: a rectangle split by a line, the larger part pulled up into a new solid](shots/direct-region.webp)
 
-**Faces, edges and boundaries as a selection.** **Select faces and edges** (in **Modify**) opens the selection filter, a bar over the 3D view with three modes, each on or off by itself: **Faces**, **Edges** and **Boundaries**. With a mode on and no tool running, what it takes lights up under the mouse instead of the whole object: an edge within a few pixels of the cursor, else the face (or the region of it, where lines split it), else a closed region of the outlines drawn on the level. A click picks it, and a chip names it with what you can do: **Push/Pull** and **Extrude new solid (DME)** on a face or a region (the arrow stands on it at once), **Fillet edge** and **Chamfer edge** on a Studio solid's edge. <kbd>Esc</kbd> lets it go. Turn the modes off, or close the bar, and a click selects whole objects again. **Ctrl picks faces and edges** in the bar makes <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) do it for a moment: with the modes off, hold it over the model to light the face or edge under the cursor, and click to pick it; let go, and the hover is the object again. It is off until you switch it on, because <kbd>Ctrl</kbd>-click otherwise adds to the selection or takes from it. The bar and its choices are kept on this computer.
+**Faces, edges and boundaries as a selection.** **Select faces and edges** (in **Modify**) opens the selection filter, a bar over the 3D view with four modes, each on or off by itself: **Faces**, **Edges**, **Vertices** and **Boundaries**. With a mode on and no tool running, what it takes lights up under the mouse instead of the whole object: an edge within a few pixels of the cursor, else the face (or the region of it, where lines split it), else a closed region of the outlines drawn on the level. A click picks it, and a chip names it with what you can do: **Push/Pull** and **Extrude new solid (DME)** on a face or a region (the arrow stands on it at once), **Fillet edge** and **Chamfer edge** on a Studio solid's edge, **Move** on an edge, a corner or a line across a face ([Moving edges and vertices](#moving-edges-and-vertices)). <kbd>Esc</kbd> lets it go. Turn the modes off, or close the bar, and a click selects whole objects again. **Ctrl picks faces and edges** in the bar makes <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) do it for a moment: with the modes off, hold it over the model to light the face or edge under the cursor, and click to pick it; let go, and the hover is the object again. It is off until you switch it on, because <kbd>Ctrl</kbd>-click otherwise adds to the selection or takes from it. The bar and its choices are kept on this computer.
 
 ![The selection filter over the 3D view: Faces on, the block's top face picked, its chip offering Push/Pull and DME](shots/direct-select-faces.webp)
 
@@ -202,6 +202,35 @@ The two arcs each do one thing, sketch or no sketch: **2-point arc** (KA) is Ske
 - **SketchUp shortcuts** switches SketchUp's one-letter keys on in the 3D view, for this computer: <kbd>L</kbd> line, <kbd>R</kbd> rectangle, <kbd>C</kbd> circle, <kbd>A</kbd> arc, <kbd>P</kbd> push/pull, <kbd>F</kbd> offset, <kbd>T</kbd> tape measure, <kbd>M</kbd> move, <kbd>E</kbd> erase, <kbd>Space</kbd> select. They are off by default because they would take the place of Lapin's two-letter shortcuts that start with those letters in the 3D view; the two-letter shortcuts and the command line work as before everywhere else.
 
 ![A guide line at a typed distance from the block's edge, and a cornice swept round the top with Follow Me](shots/studio-sketch-follow.webp)
+
+## Moving edges and vertices
+
+Pick an edge, a corner or a line drawn across a face of a Studio solid and move it: the faces round it follow, as in SketchUp. A box becomes a gable house when you raise a line drawn across its top; a block changes shape when you drag one of its corners.
+
+![A line drawn across the top of a box, raised 2 m: the ridge of a gable house, its end faces gables](shots/studio-move-line.webp)
+
+**Picking.** **Select faces and edges** (**Studio → Modify**) opens the selection filter; switch **Edges** or **Vertices** on (or both). Over a Studio solid, a corner within a few pixels of the cursor lights as a dot, else an edge as a thick line, else the face. A line drawn across a face from edge to edge is picked as a line: it splits the face, so it lights as an edge would. Click to pick; the chip names it (**Vertex**, **Edge**, **Line across the face**) and has **Move**. **Move** is grey when what you picked cannot be moved, and its tip says why.
+
+**Moving.** **Move** on the chip, **MOVE** (<kbd>M</kbd>) with an edge or a corner picked, or **MOVEEDGE** / **MOVEVERTEX** (Rhino's **MoveEdge** and **MoveVertex**: with nothing picked they open the filter, and the move begins as soon as you pick). The move starts from the pick; the faces round it follow the pointer, and a click ends it. As when moving the points of a SubD cage:
+
+- <kbd>→</kbd> holds the red axis, <kbd>←</kbd> the green one, <kbd>↑</kbd> the blue one; the same key lets go. <kbd>Tab</kbd> holds the move without the button.
+- A distance typed and <kbd>Enter</kbd> goes along the way the pointer points; `dx,dy,dz` is the move itself. After the click, a distance typed and <kbd>Enter</kbd> makes the same move that long instead, still one undo step.
+- The model's snaps (ends, middles, edges, the axes) work as for **Move**, and one more: **In the plane of** a neighbouring face. Over a side you see more face-on than the level, the corner is dragged on that side's plane, up and down as on it; near a side's plane, the point is brought into it. Either way the side lights magenta and stays flat; between two such faces, the point runs along the line where they meet.
+- The faces are drawn as they will be while you move; a face that has to fold shows its fold line dashed. <kbd>Alt</kbd> (<kbd>⌥</kbd> on a Mac) folds it along the other diagonal.
+
+**What stays flat and what folds.** A face stays one flat face whenever the move keeps it flat: a box's top edge raised straight up leaves the top one sloping face and the two ends flat. A face that cannot stay flat is folded, never warped: one corner moved off it cuts off the triangle at that corner, two (an edge) fold the strip between them along one diagonal. Fold lines are real edges of the solid: they cut in sections, count in quantities and go to IFC.
+
+**A line across a face.** Draw a line across the top of a box, from edge to edge (Studio's **Line**), pick it and move it up: the line becomes the ridge, the top folds into two roof slopes and the end faces become gables. The line is taken into the solid (it is no longer a drawn line; **Undo** brings both back). Moved within the face's own plane, it only slides there and splits the face anew. A line that stops short of the face's edges moves nothing.
+
+![A corner of a block dragged up and out on its side with the In the plane of inference: that side lit and kept flat, the top and the side it leaves folded](shots/studio-move-vertex.webp)
+
+**What is refused.** A move that would break the solid is refused, the preview turns red and the chip says why before you click: a corner brought onto another, a face closed up, turned over or crossing itself, the solid crossing itself (a corner pushed through the bottom). Nothing is changed.
+
+![A corner pushed through the bottom of the block: the preview red, and the chip saying why](shots/studio-move-refused.webp)
+
+**Steps and plain bodies.** On a Studio solid with a history (an extrusion, a sweep, a loft, a primitive…), a move is a step, **Move edge**, **Move vertex** or **Move line** with its distance: change the sketch or the depth and it is done again on the new body (a box made 20 cm deeper keeps its gable, the ridge 20 cm higher). In the step's card you change its distance or its `x`, `y`, `z`; moves of the same corners one after the other are one step. **Make plain body**, in the solid's properties, keeps its body as it is now and drops its sketch and steps (its id, material and layer stay; one undo step): its moves then change the body itself.
+
+**What is not moved this way.** Walls, slabs, roofs, stairs, beams, columns and the other native elements are changed with their grips, their profile or their properties; **Make a Studio solid** of one to edit its body freely. A SubD solid's points, edges and faces are moved in its cage (<kbd>Tab</kbd>). Ring, Box and Wall strip keep their own tools, a placed part is changed in the Parts editor, and references from a file are never edited. Corners and edges inside a curved face (a cylinder's facets) are not offered: a curve's pieces are the chord rule's.
 
 ## The steps
 

@@ -42,6 +42,7 @@ import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
 import { faceDrag, faceOrRegion, regionDrag } from './directTools';
 import { SubPick3D } from './SubPick3D';
+import { SubMove3D } from './SubMove3D';
 import { setFilter } from '../../viewport/subPick';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
@@ -479,7 +480,7 @@ const selectFilter: ToolDef = {
   run: () => {
     useUi.setState({ view: '3d', tool: null });
     setFilter({ open: true });
-    notify('Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.');
+    notify('Faces, edges, vertices and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.');
   },
 };
 
@@ -1061,7 +1062,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D, EdgePick3D],
+  overlays3d: [SubPick3D, SubMove3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D, EdgePick3D],
   // The 3D view's gizmo (in-app idea #322, forum topic 541): a Studio solid turns about any axis and scales, each a step of
   // its own (`rotate`, `scale`; given in the model, `world`), all the selected solids in the one step.
   gizmo3d: {

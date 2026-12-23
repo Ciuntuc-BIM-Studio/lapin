@@ -1156,7 +1156,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     /** The view's own pick at a point of the screen, set once picking is set up below (the camera api's probe). */
     let probeAt: CameraApi['probe'] | null = null;
     const api: CameraApi = {
-      probe: (x, y) => probeAt?.(x, y) ?? { hit: null, ray: { origin: [0, 0, 0], dir: [0, 0, -1] } },
+      probe: (x, y, o) => probeAt?.(x, y, o) ?? { hit: null, ray: { origin: [0, 0, 0], dir: [0, 0, -1] } },
       orbitTo: (part, animate = true) => flyTo({ ...pose(), ...part }, animate),
       lookAt: (p) => { const at = cam.position; flyTo(poseOf({ x: at.x, y: at.y, z: at.z }, p), false); },
       moveTo: (p) => { const cur = pose(); const dx = p.x - cam.position.x, dy = p.y - cam.position.y; flyTo({ ...cur, target: { x: cur.target.x + dx, y: cur.target.y + dy, z: cur.target.z } }, false); },
@@ -2225,10 +2225,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
     };
-    probeAt = (x, y) => {
+    probeAt = (x, y, o) => {
       rayAt(x, y);
-      // What a placement stands on: the ground, not a platform's unseen face laid over it (issue #306).
-      const h = pickAt((hit) => !hit.object.userData.over);
+      // What a placement stands on: the ground, not a platform's unseen face laid over it (issue #306); with skipAnnotations, the
+      // face under a line drawn on it (docs/plan-studio-move-edges.md S3).
+      const nodes = o?.skipAnnotations ? useSession.getState().nodes : null;
+      const h = pickAt((hit) => !hit.object.userData.over && !(nodes && nodes.get(nodeOfHit(hit) ?? '')?.type === 'IfcAnnotation'));
       const id = nodeOfHit(h);
       return { hit: h && id ? { nodeId: id, ...faceHit(h) } : null, ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() } };
     };

@@ -334,6 +334,26 @@
    ]
   },
   {
+   "command": "MOVEEDGE",
+   "label": "Move edge or vertex",
+   "autocad": [
+    "MOVEEDGE",
+    "MOVEVERTEX"
+   ],
+   "rhino": [
+    "MoveEdge",
+    "MoveVertex"
+   ],
+   "where": "the 3D view, a part's edit mode",
+   "prompts": [
+    "Pick an edge, a vertex or a line across a face",
+    "Specify the second point"
+   ],
+   "engine": [
+    "studio.moveSub"
+   ]
+  },
+  {
    "command": "ROTATE",
    "label": "Rotate",
    "autocad": [

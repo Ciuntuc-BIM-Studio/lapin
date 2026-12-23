@@ -14,6 +14,7 @@ import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
 import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
+import { movable, setFilter as setSubFilter, subMoveHook, useSubPick } from '../subPick';
 import { sketchPlaneOpen } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
 import { ucsOf, useLocation } from '../../app/location';
@@ -936,10 +937,28 @@ export function frameArg(at: Vec2): { frame?: ViewFrame } {
 }
 
 function moveOrCopy(copy: boolean): Step | null | void | Promise<Step | null | void> {
+  // An edge, a corner or a line across a face picked in 3D: MOVE moves it, the faces round it following (docs/plan-studio-move-edges.md S3).
+  const sub = useSubPick.getState().picked;
+  if (!copy && in3dModel() && movable(sub) && subMoveHook.start) { void subMoveHook.start(sub); return null; }
   // In the 3D view, a move in 3D snapped to the bodies (docs/plan-3d-modelling.md, report #104): Move3D.tsx takes it.
   // A sketch's work plane open, or only drafted shapes selected: the plane's own move (decision 375).
   if (in3dModel()) return withSelection((ids) => { if (!draftsOnly(ids)) { beginMove3d(ids, copy); return null; } return moveOnPlane(copy, ids); });
   return withSelection((ids) => moveOnPlane(copy, ids));
+}
+
+/**
+ * MOVEEDGE / MOVEVERTEX (Rhino's MoveEdge, decision 4436): what is picked moved at once; else the selection filter opened with Edges
+ * and Vertices on, and the move begun as soon as one is picked.
+ */
+function moveSub(): null {
+  const sub = useSubPick.getState().picked;
+  if (movable(sub) && subMoveHook.start) { void subMoveHook.start(sub); return null; }
+  useUi.setState({ view: '3d', tool: null });
+  const f = useSubPick.getState().filter;
+  setSubFilter({ open: true, edges: true, vertices: true, faces: f.faces, boundaries: f.boundaries });
+  useSubPick.setState({ moveNext: true });
+  notify('Pick an edge, a vertex or a line across a face: it moves at once.');
+  return null;
 }
 
 /** Whether a move is the 3D view's own: in 3D, no sketch's work plane open. */
@@ -1610,6 +1629,7 @@ export const COMMANDS: CommandDef[] = [
   { names: ['POLYGON', 'POL'], label: 'Polygon', start: polygon },
   { names: ['MOVE', 'M', 'MV'], label: 'Move', start: () => moveOrCopy(false) },
   { names: ['COPY', 'CO', 'CP'], label: 'Copy', start: () => moveOrCopy(true) },
+  { names: ['MOVEEDGE', 'MOVEVERTEX'], label: 'Move edge or vertex', start: moveSub },
   { names: ['ROTATE', 'RO'], label: 'Rotate', start: () => rotate() },
   // The ribbon's Rotate: the same command, starting in the Reference flow (hinge, reference point, target point).
   { names: ['ROTATEREF'], label: 'Rotate', start: () => rotate('reference') },

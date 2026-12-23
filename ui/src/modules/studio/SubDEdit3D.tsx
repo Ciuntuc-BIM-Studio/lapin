@@ -17,9 +17,9 @@ import { useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
 import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { formatLength, parseLength } from '../../viewport/liveInput';
-import { moveTarget } from '../../viewport/moveIn3d';
+import { dragTarget, redoneBy } from '../../viewport/subDrag';
 import { insideView, projector, snapAt, rayAt, type ViewRefs } from '../../viewport/scene3d';
-import { arrowLock3, segNearRay, type Snapped3 } from '../../viewport/snap3d';
+import { arrowLock3, segNearRay } from '../../viewport/snap3d';
 import {
   anchorOf, dragBy, edgeClasses, edgeKey, edgeOf, moves, opProblem, pick, pickAt, pointsOf, previewPoints, SHARPNESS, type Lens, type Picked, type PickMode,
 } from './subdModel';
@@ -71,13 +71,8 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
   const dragText = st.drag?.text ?? '';
   const targetOf = (): Vec3 | null => {
     const s = useSubD.getState();
-    if (!s.drag) return null;
-    const { base, at, text, lock } = s.drag;
-    // A distance typed with an axis held goes along that axis even when the cursor's inferred point lies on the base (the drag is
-    // then a zero length, and the typed value would have no direction and move nothing).
-    const flat = !at || Math.hypot(at.point.x - base.x, at.point.y - base.y, at.point.z - base.z) < 1e-9;
-    const along = lock && text && flat ? { point: { x: base.x + (lock.axis === 'red' ? 1 : 0), y: base.y + (lock.axis === 'green' ? 1 : 0), z: base.z + (lock.axis === 'blue' ? 1 : 0) }, kind: at?.kind ?? 'axis' } as unknown as Snapped3 : at;
-    return moveTarget(base, along, text, lock, false, (x) => parseLength(x));
+    // The drag shared with a solid's own edges and vertices moved (viewport/subDrag.ts).
+    return s.drag ? dragTarget(s.drag, (x) => parseLength(x)) : null;
   };
   // A typed distance and Enter, then the button let go, both finish the drag: the second must not move the points again.
   const finishing = useRef(false);
@@ -119,9 +114,7 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
       set: (text) => useSubD.setState((s) => (s.after ? { after: { ...s.after, text } } : {})),
       enter: () => {
         const a = useSubD.getState().after;
-        if (!a?.text.trim()) return;
-        const along = { point: a.by, kind: 'axis' } as unknown as Snapped3;
-        const to = moveTarget({ x: 0, y: 0, z: 0 }, along, a.text, null, false, (x) => parseLength(x));
+        const to = a ? redoneBy(a.by, a.text, (x) => parseLength(x)) : null;
         if (to && moves(to)) void redoMoveAs(to);
       },
     });

@@ -4651,6 +4651,17 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .subpick-face.hover { fill-opacity: 0.12; stroke-dasharray: 5 3; }
 .subpick-edge { fill: none; stroke: var(--accent, #b5532d); stroke-width: 4; stroke-linecap: round; }
 .subpick-edge.hover { stroke-width: 3; stroke-opacity: 0.7; }
+.subpick-vertex { fill: var(--accent, #b5532d); stroke: var(--panel, #fff); stroke-width: 1.5; }
+.subpick-vertex.hover { fill-opacity: 0.7; }
+.subpick-chip button.refused { opacity: 0.5; }
+/* A solid's edges and vertices moved (docs/plan-studio-move-edges.md S3): the faces round the pick as they will be, fold lines dashed, red when refused. */
+.submove-overlay { pointer-events: none; }
+.submove-face { fill: var(--accent, #b5532d); fill-opacity: 0.16; stroke: var(--accent, #b5532d); stroke-width: 1.5; }
+.submove-face.kept { fill: #c23cc2; fill-opacity: 0.22; stroke: #c23cc2; stroke-width: 2; }
+.submove-face.refused { fill: #d33a2c; fill-opacity: 0.22; stroke: #d33a2c; }
+.submove-fold { stroke: var(--accent, #b5532d); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.submove-chip { flex-wrap: wrap; }
+.submove-chip.refused { border-color: #d33a2c; }
 .sl-lit { fill: rgba(230, 126, 34, 0.18); stroke: #e67e22; stroke-width: 3; }
 .sl-panel .nb-layout-checks { max-height: 260px; min-width: 0; }
 

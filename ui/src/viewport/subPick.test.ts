@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FILTER_OFF, closeFilter, edgeReach, readFilter, samePick, setFilter, subLabel, useSubPick, wanted, type SubPick } from './subPick';
+import { FILTER_OFF, closeFilter, edgeReach, movable, pickOf, readFilter, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, type SubPick } from './subPick';
 
 /** The 3D view's selection filter: faces, edges and boundaries (in-app idea #297, decision 3222). */
 describe('the selection filter', () => {
   beforeEach(() => useSubPick.setState({ filter: { ...FILTER_OFF }, hover: null, picked: null }));
 
   it('reads what this computer kept, anything else all off', () => {
-    expect(readFilter({ faces: true, edges: 'yes', ctrl: true })).toEqual({ faces: true, edges: false, boundaries: false, ctrl: true, open: false });
+    expect(readFilter({ faces: true, edges: 'yes', ctrl: true })).toEqual({ faces: true, edges: false, vertices: false, boundaries: false, ctrl: true, open: false });
+    expect(readFilter({ vertices: true }).vertices).toBe(true);
     expect(readFilter(null)).toEqual(FILTER_OFF);
     expect(readFilter('garbage')).toEqual(FILTER_OFF);
   });
@@ -16,9 +17,10 @@ describe('the selection filter', () => {
     // Ctrl-click keeps adding to the selection unless Ctrl's hover is chosen.
     expect(wanted(FILTER_OFF, true)).toBeNull();
     expect(wanted({ ...FILTER_OFF, ctrl: true }, false)).toBeNull();
-    expect(wanted({ ...FILTER_OFF, ctrl: true }, true)).toEqual({ faces: true, edges: true, boundaries: false });
-    expect(wanted({ ...FILTER_OFF, edges: true }, false)).toEqual({ faces: false, edges: true, boundaries: false });
-    expect(wanted({ ...FILTER_OFF, faces: true, boundaries: true }, true)).toEqual({ faces: true, edges: false, boundaries: true });
+    expect(wanted({ ...FILTER_OFF, ctrl: true }, true)).toEqual({ faces: true, edges: true, vertices: true, boundaries: false });
+    expect(wanted({ ...FILTER_OFF, edges: true }, false)).toEqual({ faces: false, edges: true, vertices: false, boundaries: false });
+    expect(wanted({ ...FILTER_OFF, vertices: true }, false)).toEqual({ faces: false, edges: false, vertices: true, boundaries: false });
+    expect(wanted({ ...FILTER_OFF, faces: true, boundaries: true }, true)).toEqual({ faces: true, edges: false, vertices: false, boundaries: true });
   });
 
   it('closed, every mode goes off with what was picked, Ctrl\'s choice kept', () => {
@@ -41,5 +43,30 @@ describe('the selection filter', () => {
     expect(samePick(face, { ...face, point: [0.5, 0.5, 1] })).toBe(true);
     expect(samePick(face, edge)).toBe(false);
     expect(samePick(null, null)).toBe(true);
+  });
+});
+
+/** Corners and lines across a face (docs/plan-studio-move-edges.md S3). */
+describe('corners and lines picked', () => {
+  const node = { id: 'b', name: 'Box 1' };
+  const hit = { point: [1.01, 0.5, 1], normal: [0, 0, 1] };
+
+  it('takes corners a few pixels further than edges, so a corner wins where both are near', () => {
+    expect(vertexReach(200)).toBeCloseTo(0.06, 9);
+    expect(vertexReach(200)).toBeGreaterThan(edgeReach(200));
+  });
+
+  it('makes a vertex of the engine\'s corner and a line of a line drawn across the face, each named', () => {
+    const v = pickOf({ kind: 'vertex', point: [2, 1, 1], normals: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], normal: [0, 0, 1] }, node, hit);
+    expect(v).toMatchObject({ kind: 'vertex', point: [2, 1, 1], name: 'Box 1' });
+    expect(movable(v)).toBe(true);
+    const l = pickOf({ kind: 'line', draftId: 'd1', a: [1, 0, 1], b: [1, 1, 1], points: [[1, 0, 1], [1, 1, 1]], across: true, normal: [0, 0, 1], length: 1 }, node, hit);
+    expect(l).toMatchObject({ kind: 'line', draftId: 'd1', across: true });
+    expect(subLabel(l!, undefined, (m) => `${m} m`)).toBe('Box 1 · 1 m');
+    expect(samePick(v, l)).toBe(false);
+    expect(samePick(l, { ...l!, point: [1, 0.2, 1] } as SubPick)).toBe(true);
+    // A face is no move's; a corner the engine refuses carries why.
+    expect(movable(pickOf({ kind: 'face', outline: [[0, 0, 1]], normal: [0, 0, 1] }, node, hit))).toBe(false);
+    expect(pickOf({ kind: 'edge', a: [0, 0, 1], b: [2, 0, 1], normal: [0, 0, 1], moveRefused: 'a wall' }, node, hit)).toMatchObject({ moveRefused: 'a wall' });
   });
 });

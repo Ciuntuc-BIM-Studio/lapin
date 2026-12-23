@@ -14,6 +14,8 @@ Rhino's names are **aliases** beside AutoCAD's: they never replace a word you al
 
 **Push/Pull** answers the word **PushPull** (and is the Studio tab's <kbd>PU</kbd>). **Booleans** take the selection: with Studio solids selected, **BooleanUnion**, **BooleanDifference** and **BooleanIntersection** (or **UNION**, **SUBTRACT**, **INTERSECT**) make the live boolean of Studio, with the first solid as the target; with drafted shapes selected, in a view, they add, subtract and intersect the shapes.
 
+**MOVE** in the 3D view with an edge, a corner or a line across a face picked (**Select faces and edges**) moves it, the faces round it following; **MOVEEDGE** and **MOVEVERTEX** (Rhino's **MoveEdge** and **MoveVertex**) do the same, and with nothing picked they open the filter and move what you pick next ([Moving edges and vertices](studio.md#moving-edges-and-vertices)).
+
 ## Help on the command line
 
 Type **HELP** and press <kbd>Enter</kbd>: it asks which command, and you type its word (any of its words, Rhino's too, such as `Sweep1`) and press <kbd>Enter</kbd>. It then writes the command's words, where it runs and what it asks, one prompt after the other. <kbd>Enter</kbd> with no word lists every command with its words. `?loft` does it in one go. The words are the same ones the command line suggests as you type: the suggestion for a command shows its other words, and the key of its button.

@@ -14,6 +14,8 @@ Numele din Rhino sunt **sinonime** alături de cele din AutoCAD: nu înlocuiesc 
 
 **Push/Pull** răspunde cuvântului **PushPull** (și este <kbd>PU</kbd> din fila Studio). **Booleenele** iau selecția: cu solide Studio selectate, **BooleanUnion**, **BooleanDifference** și **BooleanIntersection** (sau **UNION**, **SUBTRACT**, **INTERSECT**) fac operația booleană vie din Studio, primul solid fiind ținta; cu forme desenate selectate, într-o vedere, le adună, le scad și le intersectează.
 
+**MOVE** în vederea 3D, cu o muchie, un colț sau o linie de-a curmezișul unei fețe aleasă (**Selectează fețe și muchii**), o mută, cu fețele din jur după ea; **MOVEEDGE** și **MOVEVERTEX** (**MoveEdge** și **MoveVertex** din Rhino) fac la fel, iar fără nimic ales deschid filtrul și mută ce alegi apoi ([Mutarea muchiilor și vârfurilor](studio.md#mutarea-muchiilor-și-vârfurilor)).
+
 ## Ajutor pe linia de comandă
 
 Scrie **HELP** și apasă <kbd>Enter</kbd>: te întreabă ce comandă, iar tu scrii cuvântul ei (oricare dintre cuvintele ei, și cele din Rhino, ca `Sweep1`) și apeși <kbd>Enter</kbd>. Scrie apoi cuvintele comenzii, unde merge și ce cere, întrebare după întrebare. <kbd>Enter</kbd> fără niciun cuvânt arată toate comenzile cu cuvintele lor. `?loft` o face dintr-o dată. Cuvintele sunt aceleași pe care le sugerează linia de comandă în timp ce scrii: sugestia unei comenzi arată celelalte cuvinte ale ei și tasta butonului ei.
