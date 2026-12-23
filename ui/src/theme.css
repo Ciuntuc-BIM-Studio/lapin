@@ -4856,11 +4856,16 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .view-area:has(.view-zoom) .sel-card:not(.task-drag, .analysis-card, .sim-card) { bottom: 52px; }
 /* The Selection toolbar (forum topic 606) is lifted above Zoom the same way, and the 3D view's lights readout and Render button rise above the toolbar when it is there (the toolbar is about 38px high). */
 .view-area:has(.view-zoom) .sel-mini-bar { bottom: 52px; }
-.view-area:has(.view-zoom):has(.cad-line.floating) .sel-mini-bar { bottom: 84px; }
+.view-area:has(.view-zoom):has(.cad-line.floating) .sel-mini-bar { bottom: calc(var(--cad-line-h, 32px) + 52px); }
 .view-area:has(.sel-mini-bar) .lights-budget { bottom: 96px; }
 .view-area:has(.sel-mini-bar) .render-button { bottom: 124px; }
-.view-area:has(.sel-mini-bar):has(.cad-line.floating) .lights-budget { bottom: 128px; }
-.view-area:has(.sel-mini-bar):has(.cad-line.floating) .render-button { bottom: 156px; }
+.view-area:has(.sel-mini-bar):has(.cad-line.floating) .lights-budget { bottom: calc(var(--cad-line-h, 32px) + 96px); }
+.view-area:has(.sel-mini-bar):has(.cad-line.floating) .render-button { bottom: calc(var(--cad-line-h, 32px) + 124px); }
+/* The 3D view's command line floats along its bottom edge, a strip of its own (forum topic 606, Jason: "Zoom and Fit sit in the middle of what
+   appears to be another toolbar"): Zoom stands above it, as above a docked line, and the lights' readout and the Render button rise with it.
+   (The line publishes its height as --cad-line-h on the view's area, so Zoom's own rule puts it above however many lines it shows.) */
+.view-area:has(.view-zoom):has(.cad-line.floating):not(:has(.sel-mini-bar)) .lights-budget { bottom: calc(var(--cad-line-h, 32px) + 44px); }
+.view-area:has(.view-zoom):has(.cad-line.floating):not(:has(.sel-mini-bar)) .render-button { bottom: calc(var(--cad-line-h, 32px) + 72px); }
 /* Placed and derived support symbols on the plan, sections and 3D view. */
 .support-glyph text { font: 600 11px/1 system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .support-glyph.selected line, .support-glyph.selected polyline, .support-glyph.selected circle { stroke-width: 2.6; }

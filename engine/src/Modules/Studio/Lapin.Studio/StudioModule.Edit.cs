@@ -144,10 +144,28 @@ public sealed partial class StudioModule
     static JsonNode PushStudio(ICommandContext ctx, Entity e, BrepFace face, Vec3 p, double d)
     {
         var op = e.Str("operation")!;
-        // A prism (an extruded region, a pushed or pulled face): its ends change its depth, a side moves its outline's
-        // edge under it, as the preview shows (forum topic 597: a side face pulled used to make the prism taller).
-        if (op == "prism" && PrismPush(ctx, e, face, d) is { } how0) return new JsonObject { ["how"] = how0, ["id"] = e.Id };
-        if (op == "extrude" && Parametric(ctx, e, face, d) is { } how) return new JsonObject { ["how"] = how, ["id"] = e.Id };
+        // A prism or an extrusion turned, moved or mirrored by its steps (the 3D view's gizmo, Rotate 3D: a region tilted 30°
+        // about X or Y, forum topic 597): the face is taken back to where the sketch made it, so its own numbers change and the
+        // turn stays a step after them. A turn among other steps (a fillet before it): a step of its own, at the face picked.
+        var (moved, back) = op is "prism" or "extrude" ? RigidSteps(e) : (false, null);
+        var own = back is { } b ? b(face) : face;
+        if (!moved || back != null)
+        {
+            // A prism (an extruded region, a pushed or pulled face): its ends change its depth, a side moves its outline's
+            // edge under it, as the preview shows (forum topic 597: a side face pulled used to make the prism taller).
+            var how = op == "prism" ? PrismPush(ctx, e, own, d) : op == "extrude" ? Parametric(ctx, e, own, d) : null;
+            if (how != null)
+            {
+                // The steps were all moves, turns or mirrors, none on the face: they stay as they were.
+                if (back != null && ctx.Model.Get(e.Id) is { } now && e.Attrs["features"] is JsonArray steps)
+                {
+                    var attrs = now.CloneAttrs();
+                    attrs["features"] = steps.DeepClone();
+                    ctx.Replace(now.With(attrs: attrs));
+                }
+                return new JsonObject { ["how"] = how, ["id"] = e.Id };
+            }
+        }
         var list = Features0(e);
         var on = p - face.Normal * Vec3.Dot(p - face.Outer[0], face.Normal);
         var normal = face.Normal;
@@ -161,6 +179,47 @@ public sealed partial class StudioModule
         list.Add(new JsonObject { ["op"] = "pushPull", ["point"] = Features.J(on), ["normal"] = Features.J(normal), ["distance"] = d });
         WriteFeatures(ctx, e, list);
         return new JsonObject { ["how"] = "step", ["id"] = e.Id };
+    }
+
+    /// <summary>
+    /// Whether a solid's steps (those on) move, turn or reshape it whole (a move, a rotation, a mirror, a scale, a deform, a
+    /// flow), and, when every step on is a move, a rotation or a mirror, the map taking a face of the body as it stands back
+    /// to where its sketch made it (the steps undone in reverse: a move back, a turn back, a mirror again).
+    /// </summary>
+    internal static (bool Moved, Func<BrepFace, BrepFace>? Back) RigidSteps(Entity e)
+    {
+        var steps = (e.Attrs["features"] as JsonArray)?.OfType<JsonObject>().Where(f => !Features.Off(f)).ToList() ?? [];
+        var moved = steps.Any(f => (string?)f["op"] is "move" or "rotate" or "mirror" or "scale" or "deform" or "flow");
+        if (!moved || steps.Any(f => (string?)f["op"] is not ("move" or "rotate" or "mirror"))) return (moved, null);
+        var undo = new List<(Func<Vec3, Vec3> Point, Func<Vec3, Vec3> Dir)>();
+        foreach (var f in Enumerable.Reverse(steps))
+            switch ((string?)f["op"])
+            {
+                case "move":
+                {
+                    var by = Features.P(f["by"]) ?? Vec3.Zero;
+                    undo.Add((q => q - by, v => v));
+                    break;
+                }
+                case "rotate":
+                {
+                    var c = Features.P(f["centre"]) ?? Vec3.Zero;
+                    var ax = Features.P(f["axis"]) is { } a && a.Length > 1e-9 ? a.Normalized() : Vec3.UnitZ;
+                    var t = -(Json.Number(f["angle"]) ?? 0) * Math.PI / 180;
+                    undo.Add((q => Features.Turn(q, c, ax, t), v => Features.Turn(v, Vec3.Zero, ax, t)));
+                    break;
+                }
+                default:
+                {
+                    if (Features.P(f["point"]) is not { } at || Features.P(f["normal"]) is not { } n0 || n0.Length < 1e-9) break;
+                    var n = n0.Normalized();
+                    undo.Add((q => q - n * (2 * Vec3.Dot(q - at, n)), v => v - n * (2 * Vec3.Dot(v, n))));
+                    break;
+                }
+            }
+        Vec3 P(Vec3 q) { foreach (var u in undo) q = u.Point(q); return q; }
+        Vec3 D(Vec3 v) { foreach (var u in undo) v = u.Dir(v); return v.Normalized(); }
+        return (true, face => new BrepFace([.. face.Outer.Select(P)], [.. face.Holes.Select(h => (IReadOnlyList<Vec3>)[.. h.Select(P)])], D(face.Normal)));
     }
 
     /// <summary>

@@ -180,6 +180,21 @@ public static class SolidFromMesh
             // rounding was larger than a speck's area, a triangle a hundred nanometres across where two strands of a long braid
             // meet (decision 4297), and the speck, read as a hole of no outer, was dropped with its three edges left open.
             for (int i = 0; i < loops.Count; i++) { area[i] = LocalArea(flat[i]); (area[i] > 0 ? outers : holes).Add(i); }
+            // The loops must hold what the triangles cover. Where they do not (coplanar triangles lying over one another, as a
+            // modeller's boolean leaves them, so an edge two of them run the same way is read once; a boundary that does not
+            // close and was dropped), the face read from them is not the triangles' surface: triangulated again it bridged the
+            // openings beside it (forum topic 602, a GLB from Blender). The group's triangles are then faces of their own, drawn
+            // as the file has them.
+            var covered = 0.0;
+            foreach (var t in group) covered += normals[t].Length / 2;
+            var loopsArea = 0.0;
+            for (int i = 0; i < loops.Count; i++) loopsArea += area[i];
+            if (Math.Abs(loopsArea - covered) > 1e-12 + 1e-6 * covered)
+            {
+                foreach (var t in group)
+                    if (normals[t].Length > 1e-20) faces.Add(new FaceInput([tris[t].A, tris[t].B, tris[t].C], [], normals[t].Normalized()));
+                continue;
+            }
             // Each hole belongs to the innermost outer round it: the smallest that holds a point just inside it.
             // Smallest first, each outer's box tried before its polygon: a face of thousands of holes (a grating,
             // a mesh exported whole) was every outer against every hole against every outer again.

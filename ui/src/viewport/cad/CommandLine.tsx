@@ -134,18 +134,21 @@ function LogLines({ history, px }: { history: string[]; px: number }) {
   return <div ref={box} className="cad-history cad-log" data-testid="command-log" style={{ height: px }} tabIndex={-1}>{lines.map((l, i) => <div key={i}>{l || ' '}</div>)}</div>;
 }
 
-/** A docked line publishes its height as `--cad-line-h` on its pane, so overlays at the pane's bottom (the Zoom control) stand above it (report #379). */
-function useDockedLineHeight(ref: { current: HTMLDivElement | null }, on: boolean): void {
+/**
+ * A line publishes its height as `--cad-line-h` so overlays at the view's bottom (the Zoom control) stand above it: a docked line on its
+ * pane (report #379), the line floating over the 3D view on that view's area, as tall as its history makes it (forum topic 606).
+ */
+function useLineHeight(ref: { current: HTMLDivElement | null }, on: boolean, floating = false): void {
   useEffect(() => {
     const el = ref.current;
-    const pane = el?.parentElement;
+    const pane = floating ? el?.closest<HTMLElement>('.view-area') : el?.parentElement;
     if (!on || !el || !pane) return;
     const set = () => pane.style.setProperty('--cad-line-h', `${Math.round(el.getBoundingClientRect().height)}px`);
     set();
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set);
     ro?.observe(el);
     return () => { ro?.disconnect(); pane.style.removeProperty('--cad-line-h'); };
-  }, [ref, on]);
+  }, [ref, on, floating]);
 }
 
 /** The command line under a 2D view (when it has a line of its own). */
@@ -155,12 +158,14 @@ export function CommandLine({ floating }: { floating?: boolean } = {}) {
   const own = useInterface((s) => s.parts.commandLine === 'own');
   const px = useCmdHeight((s) => s.px);
   const line = useRef<HTMLDivElement>(null);
-  useDockedLineHeight(line, own && !floating);
+  useLineHeight(line, own && !floating);
+  const floatLine = useRef<HTMLDivElement>(null);
+  useLineHeight(floatLine, own && !!floating, true);
   if (!own) return null;
   // Over the 3D view the line keeps its two lines; under a 2D view the log has the height the user gave it.
   if (floating) {
     return (
-      <div className="cad-line floating" data-testid="command-line">
+      <div className="cad-line floating" data-testid="command-line" ref={floatLine}>
         <div className="cad-history">{history.slice(-2).map((l, i) => <div key={i}>{l || ' '}</div>)}</div>
         <CadPrompt />
       </div>

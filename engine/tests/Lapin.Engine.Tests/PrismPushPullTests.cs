@@ -125,4 +125,80 @@ public class PrismPushPullTests
         Assert.Equal(b2.Max.X + 0.3, b3.Max.X, 6);
         Assert.Equal(b2.Min.X, b3.Min.X, 6); Assert.Equal(b2.Max.Z, b3.Max.Z, 6);
     }
+    /// <summary>A rotation step about an axis through a point (the 3D view's gizmo, or Rotate 3D).</summary>
+    static void Turn(Fixture f, string id, Vec3 centre, Vec3 axis, double degrees) => f.Run("studio.addFeature", new JsonObject
+    {
+        ["id"] = id, ["feature"] = new JsonObject { ["op"] = "rotate", ["centre"] = J3(centre.X, centre.Y, centre.Z), ["axis"] = J3(axis.X, axis.Y, axis.Z), ["angle"] = degrees, ["world"] = true },
+    });
+
+    static List<Vec3> Verts(Fixture f, string id) => f.Session.Geometry(id)!.Parts.SelectMany(p => p.Solid.Vertices).ToList();
+
+    /// <summary>
+    /// Forum topic 597, Goe's question: a region turned 30° about X or about Y (tilted, not only turned in plan) still has its
+    /// faces pushed and pulled along their own normals: its tilted top and base change its depth, a side moves that side, as
+    /// the preview shows, and the solid stays a region with its turn (one undo step each).
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0, 0, 30)]
+    [InlineData(0, 1, 0, 30)]
+    [InlineData(1, 0, 0, -30)]
+    [InlineData(0, 1, 0, 90)]
+    [InlineData(1, 0, 0, 90)]
+    [InlineData(1, 1, 0, 45)]
+    public void A_region_tilted_about_x_or_y_has_its_faces_pushed_along_their_own_normals(double ax, double ay, double az, double degrees)
+    {
+        var f = F();
+        var box = Region(f, [new(0, 0, 0), new(2, 0, 0), new(2, 1, 0), new(0, 1, 0)], 1);
+        var axis = new Vec3(ax, ay, az).Normalized();
+        var centre = new Vec3(0.3, 0.2, 0.1);
+        Turn(f, box, centre, axis, degrees);
+        var t = degrees * Math.PI / 180;
+        Vec3 W(Vec3 q) => Features.Turn(q, centre, axis, t);
+        Vec3 N(Vec3 n) => Features.Turn(n, Vec3.Zero, axis, t);
+        Assert.Equal(2, Vol(f, box), 6);
+        // Each face of the 2 × 1 × 1 box, picked where it is now: its middle and its normal, turned.
+        void Push(Vec3 mid, Vec3 n, double d, double vol)
+        {
+            var r = f.Run("studio.pushPull", Pick(box, W(mid), N(n), d))!;
+            Assert.NotEqual("step", (string)r["how"]!);
+            Assert.Equal(vol, Vol(f, box), 6);
+        }
+        Push(new(1, 0.5, 1), Vec3.UnitZ, 0.5, 3);             // the top: 1.5 high
+        Push(new(2, 0.5, 0.75), new Vec3(1, 0, 0), 0.5, 3.75);       // the east side: 2.5 long
+        Push(new(1.25, 1, 0.75), new Vec3(0, 1, 0), -0.25, 2.8125);  // the north side pushed in: 0.75 wide
+        Push(new(1.25, 0.375, 0), -Vec3.UnitZ, 0.25, 3.28125); // the base pulled down: 1.75 high
+        // Every corner of the box is where the preview put it: the box 2.5 × 0.75 × 1.75 from (0, 0, -0.25), turned.
+        var want = new List<Vec3>();
+        foreach (var x in new[] { 0, 2.5 }) foreach (var y in new[] { 0, 0.75 }) foreach (var z in new[] { -0.25, 1.5 }) want.Add(W(new Vec3(x, y, z)));
+        var got = Verts(f, box);
+        foreach (var w in want) Assert.Contains(got, v => (v - w).Length < 1e-6);
+        Assert.All(got, v => Assert.Contains(want, w => (v - w).Length < 1e-6));
+        // The turn is still its own step, and each push was one undo step.
+        var steps = (JsonArray)f.Model.Get(box)!.Attrs["features"]!;
+        Assert.Single(steps);
+        for (var i = 0; i < 4; i++) f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 6);
+    }
+
+    [Fact]
+    public void A_pulled_faces_prism_tilted_about_x_still_moves_its_end_by_its_depth()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 4, 0);
+        var wb = f.Bounds(wall);
+        var pulled = Id(f.Run("studio.pushPull", Pick(wall, new Vec3(2, wb.Min.Y, 1), -new Vec3(0, 1, 0), 0.5)));
+        var v0 = Vol(f, pulled);
+        var depth0 = f.Model.Get(pulled)!.Num("depth");
+        var pb = f.Bounds(pulled);
+        var centre = new Vec3(0, pb.Min.Y, 0);
+        Turn(f, pulled, centre, new Vec3(1, 0, 0), 30);
+        var t = Math.PI / 6;
+        // Its far end, tilted, pulled 0.25 further: deeper by a half, along the tilted normal.
+        var mid = new Vec3((pb.Min.X + pb.Max.X) / 2, pb.Min.Y, (pb.Min.Z + pb.Max.Z) / 2);
+        var r = f.Run("studio.pushPull", Pick(pulled, Features.Turn(mid, centre, new Vec3(1, 0, 0), t), Features.Turn(-new Vec3(0, 1, 0), Vec3.Zero, new Vec3(1, 0, 0), t), 0.25))!;
+        Assert.Equal("depth", (string)r["how"]!);
+        Assert.Equal(depth0 + 0.25, f.Model.Get(pulled)!.Num("depth"), 6);
+        Assert.Equal(1.5, Vol(f, pulled) / v0, 3);
+        Assert.Single((JsonArray)f.Model.Get(pulled)!.Attrs["features"]!);
+    }
 }
