@@ -711,7 +711,9 @@ public sealed partial class StudioModule
         foreach (var id in Args.Ids(a))
         {
             var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
-            if (e.Str("operation") != null && e.Str("operation") != "body") throw new CommandException($"„{e.Name}” is a Studio solid already.");
+            var op = e.Str("operation");
+            // A Studio solid with a history made a plain body (Make plain body, docs/plan-studio-move-edges.md §4.1).
+            if (op != null && op != "body") { made.Add((JsonNode)MakePlain(ctx, e, keep)); continue; }
             // A program's body is changed by the program; a solid made beside it (keep) is the user's own.
             if (!keep && ExternalBodies.IsOwned(e)) throw new CommandException(ExternalBodies.Refused);
             var parts = ctx.Query.Geometry(e.Id)?.Parts ?? [];
@@ -720,6 +722,38 @@ public sealed partial class StudioModule
             made.Add((JsonNode)MakeSolid(ctx, e, Joined(e, parts, ctx.Services.Get<ISolidBooleans>()), keep));
         }
         return new JsonObject { ["ids"] = made };
+    }
+
+    /// <summary>
+    /// Make plain body (docs/plan-studio-move-edges.md §4.1, S3): a Studio solid with a history (an extrusion, a sweep, a loft, a
+    /// primitive, a prism, a SubD…) baked into a <c>body</c> solid of its body as built now, its steps done: what it was built from
+    /// (its sketch, depth, sizes, steps, placement) dropped, its id (its GlobalId), name, class, material, layer, type, property sets
+    /// and relationships kept; the sketch it was drawn from removed when no other solid is made from it. Refused for what keeps its
+    /// own tools (a thick solid, a placed part), one that only cuts, and one other solids still cut, unite or intersect (Apply
+    /// operation first). One undo step for all of them.
+    /// </summary>
+    static string MakePlain(ICommandContext ctx, Entity e, bool keep)
+    {
+        var op = e.Str("operation")!;
+        if (Thick.Is(op) || op == Thick.BoxSlab) throw new CommandException($"„{e.Name}” is a thick solid: it keeps its own tools (its outline, thickness and height).");
+        if (Parts.IsInstance(e)) throw new CommandException($"„{e.Name}” is a placed part: change its part in the Parts editor, or explode it first.");
+        if (IsVoid(e)) throw new CommandException($"„{e.Name}” only cuts: there is no body of it to keep.");
+        if (Rels(ctx.Model).Any(x => x.Relating == e.Id))
+            throw new CommandException($"„{e.Name}” has operations working on it: apply them first (Apply operation), or remove them.");
+        var built = ctx.Query.Geometry(e.Id);
+        var parts = built?.Parts ?? [];
+        if (parts.Count == 0 || parts.All(p => p.Solid.Faces.Length == 0))
+            throw new CommandException($"„{e.Name}” has no body to keep{(built?.Diagnostics is { Count: > 0 } d ? $": {d[0]}" : ".")}");
+        var sketch = !keep && StudioPlacement.FromSketch(e) ? StudioPlacement.SketchIds(ctx.Model, e).ToList() : [];
+        // Where it is a tool of another (it cuts, unites or is intersected with something), it stays one.
+        var asTool = keep ? [] : Rels(ctx.Model).Where(x => x.Relating != e.Id && x.Related.Contains(e.Id)).ToList();
+        foreach (var x in asTool) ctx.RemoveRelation(x.Id);
+        var id = MakeSolid(ctx, e.With(attrs: Unbuilt(e)), Joined(e, parts, ctx.Services.Get<ISolidBooleans>()), keep);
+        foreach (var x in asTool) if (ctx.Model.Get(x.Relating) != null) ctx.AddRelation(x with { Id = ctx.NewId() });
+        // The sketch it was made from, when no other solid is made from it: it would show again on its view.
+        var used = Classes.SelectMany(ctx.Model.OfClass).Where(StudioPlacement.FromSketch).SelectMany(x => StudioPlacement.SketchIds(ctx.Model, x)).ToHashSet();
+        foreach (var d in sketch.Distinct()) if (!used.Contains(d) && ctx.Model.Get(d) is { Class: IfcClass.Annotation }) ctx.Remove(d);
+        return id;
     }
 
     /// <summary>

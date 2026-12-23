@@ -639,7 +639,10 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
     static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "twist", "scaleEnd", "rise", "turns", "twistAbout", "twistSteps", "upTo", "angle",
         "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "match", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
-        "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
+        "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands",
+        // Where a solid drawn off the plan was put (its body is baked where it stands), a Follow Me's profile placing, its library
+        // profile, its path's edges (decision 4478's Make plain body: none of it is read by a body).
+        "placed", ProfileAtKey, ProfileTurnKey, ProfileMirrorKey, ProfileShiftXKey, ProfileShiftYKey, LibraryKey, PathRefKey];
 
     static JsonObject Unbuilt(Entity e)
     {
