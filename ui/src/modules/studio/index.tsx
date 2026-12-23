@@ -54,6 +54,7 @@ import { Board3D } from './Board3D';
 import { SubDCard } from './SubDCard';
 import { SubDEdit3D } from './SubDEdit3D';
 import { SweepPath3D, followMeTool, path3dTool } from './followMe';
+import { EdgePick3D } from './edgePick3d';
 import { Path3D } from '../../viewport/Path3D';
 import { enterCage, registerSubDEditMode } from './subdStore';
 import { isSubD } from './subdModel';
@@ -297,11 +298,11 @@ function sweep(): Step | null | Promise<Step | null> {
   const length = (key: string, prompt: string, path: { id: string }): Step => ({ prompt, want: 'none', value: (v) => { shape[key] = v; return pickProfile(path); } });
   const extras = () => Object.entries(shape).map(([k, v]) => `${k} ${k === 'rise' ? lengthText(v) : v}`).join(', ');
   const pickProfile = (path: { id: string }): Step => ({
-    prompt: `Pick the closed profile [Centre/Right/Left/Outside/Inside: ${place}; gap ${lengthText(gap)}; End profile${endId ? ' ✓' : ''}; RAil${railId ? ' ✓' : ''}; TWist/SCale/RIse/TUrns${extras() ? ': ' + extras() : ''}]`, want: 'pick',
+    prompt: `Pick the closed profile [Centre/Right/Left/Outside/Inside: ${place}; gap ${lengthText(gap)}; End profile${endId ? ' ✓' : ''}; RAil${railId ? ' ✓' : ''}; TWist/SCale/RIse/TUrns${extras() ? ': ' + extras() : ''}]`, want: 'pick', draftsIn3d: true,
     keywords: {
       ...Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, () => { place = v; return pickProfile(path); }])),
-      E: () => ({ prompt: 'Pick the profile it ends with', want: 'pick', pick: (h) => { endId = h.id; railId = null; return pickProfile(path); } }),
-      RA: () => ({ prompt: 'Pick the second rail', want: 'pick', pick: (h) => { railId = h.id; endId = null; return pickProfile(path); } }),
+      E: () => ({ prompt: 'Pick the profile it ends with', want: 'pick', draftsIn3d: true, pick: (h) => { endId = h.id; railId = null; return pickProfile(path); } }),
+      RA: () => ({ prompt: 'Pick the second rail', want: 'pick', draftsIn3d: true, pick: (h) => { railId = h.id; endId = null; return pickProfile(path); } }),
       TW: () => number('twist', 'Twist by the end of the path (°)', path),
       SC: () => number('scaleEnd', 'Scale at the end (1: as drawn)', path),
       RI: () => length('rise', `Rise by the end of the path (${unitName()})`, path),
@@ -311,7 +312,7 @@ function sweep(): Step | null | Promise<Step | null> {
     pick: (profile) => run(path, profile),
   });
   // Edges of other elements clicked in 3D (decision 3803): the sweep follows them, or Copy sweeps along a 3D path of its own.
-  return { prompt: 'Pick the path (a line, polyline, arc or circle) [Edges: of an element, in 3D]', want: 'pick', keywords: { E: () => sweepAlongEdges(selectMade), EDGES: () => sweepAlongEdges(selectMade) }, pick: (path) => pickProfile(path) };
+  return { prompt: 'Pick the path (a line, polyline, arc or circle) [Edges: of an element, in 3D]', want: 'pick', draftsIn3d: true, keywords: { E: () => sweepAlongEdges(selectMade), EDGES: () => sweepAlongEdges(selectMade) }, pick: (path) => pickProfile(path) };
 }
 
 /**
@@ -348,9 +349,9 @@ function revolve(): Step | Promise<Step | null> {
   const where = solidWhere();
   if (where.kind === 'part') return revolveInPart(where);
   return {
-    prompt: 'Pick the closed profile', want: 'pick',
+    prompt: 'Pick the closed profile', want: 'pick', draftsIn3d: true,
     pick: (profile) => ({
-      prompt: 'Pick the axis (a line)', want: 'pick',
+      prompt: 'Pick the axis (a line)', want: 'pick', draftsIn3d: true,
       pick: (axis) => ({
         prompt: 'Angle (degrees) <360>', want: 'none',
         scalar: async (a) => { selectMade(await execute('studio.revolve', { profileId: profile.id, axisId: axis.id, angle: a })); return null; },
@@ -1060,7 +1061,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
+  overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D, EdgePick3D],
   // The 3D view's gizmo (in-app idea #322, forum topic 541): a Studio solid turns about any axis and scales, each a step of
   // its own (`rotate`, `scale`; given in the model, `world`), all the selected solids in the one step.
   gizmo3d: {

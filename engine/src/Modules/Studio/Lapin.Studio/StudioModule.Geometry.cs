@@ -337,7 +337,9 @@ public sealed partial class StudioModule
                 if (e.Attrs[PathRefKey] is JsonArray && Placed(e) is { } xf) path = [.. path.Select(q => Unplaced(xf, q))];
                 var follow = AlongEdges(e, path);
                 List<Vec3> Wf(IReadOnlyList<Vec2> l) => [.. W(l).Select(follow)];
-                var fm = Solids.FollowMe(Wf(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)Wf(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
+                // A profile that did not stand at the path's start, slid or placed there (forum topic 613).
+                var (fo, fh) = ProfileOnPath(e, path, outer2, holes2, Wf) ?? (Wf(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)Wf(h)).ToList());
+                var fm = Solids.FollowMe(fo, fh, path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
                 return (fm.Solid, null, fm.Problem);
             }
             case "loft":

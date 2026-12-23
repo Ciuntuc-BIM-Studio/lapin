@@ -18365,6 +18365,13 @@ export const HE: Record<string, string> = {
   "Hide the path": "הסתר את המסלול",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "המסלול אינו משורטט לא בתוכניות ולא ב-3D; בחירת הגוף מציגה אותו",
   "Keep the profile upright": "שמור על הפרופיל זקוף",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "פרופיל בתחילת המסלול",
+  "Profile turned (°)": "פרופיל מסובב (°)",
+  "Profile mirrored": "פרופיל משוקף",
+  "Profile moved across": "פרופיל מוזז לרוחב",
+  "Profile moved up": "פרופיל מוזז למעלה",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "קו המסלול אינו עובר דרך הפרופיל: לא ניתן להחליק אותו לאורך המסלול עד תחילתו.",
   "The section's up stays the world's up all along the path: it never twists": "כיוון מעלה של החתך נשאר כיוון מעלה של העולם לאורך כל המסלול: הוא אינו מתפתל",
   "A face picked": "נבחר פנים",
   "A closed sketch picked": "נבחר סקיצה סגורה",

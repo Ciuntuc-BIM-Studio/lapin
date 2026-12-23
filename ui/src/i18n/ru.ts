@@ -18343,6 +18343,13 @@ export const RU: Record<string, string> = {
   "Hide the path": "Скрыть траекторию",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Траектория не рисуется ни на планах, ни в 3D; при выделении тела она показывается",
   "Keep the profile upright": "Держать профиль вертикально",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Профиль в начале пути",
+  "Profile turned (°)": "Профиль повёрнут (°)",
+  "Profile mirrored": "Профиль отражён",
+  "Profile moved across": "Профиль сдвинут поперёк",
+  "Profile moved up": "Профиль сдвинут вверх",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Линия пути не проходит через профиль: его нельзя сдвинуть вдоль пути к его началу.",
   "The section's up stays the world's up all along the path: it never twists": "Верх сечения остаётся верхом мира на всей траектории: оно никогда не закручивается",
   "A face picked": "Выбранная грань",
   "A closed sketch picked": "Выбранный замкнутый эскиз",

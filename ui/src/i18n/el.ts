@@ -18309,6 +18309,13 @@ export const EL: Record<string, string> = {
   "Hide the path": "Απόκρυψη διαδρομής",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Η διαδρομή δεν σχεδιάζεται ούτε σε κατόψεις ούτε σε 3D· η επιλογή του στερεού τη δείχνει",
   "Keep the profile upright": "Διατήρηση προφίλ όρθιου",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Προφίλ στην αρχή της διαδρομής",
+  "Profile turned (°)": "Προφίλ περιστραμμένο (°)",
+  "Profile mirrored": "Προφίλ κατοπτρισμένο",
+  "Profile moved across": "Προφίλ μετακινημένο εγκάρσια",
+  "Profile moved up": "Προφίλ μετακινημένο προς τα πάνω",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Η γραμμή της διαδρομής δεν περνά από το προφίλ: δεν μπορεί να ολισθήσει κατά μήκος της ως την αρχή της.",
   "The section's up stays the world's up all along the path: it never twists": "Το πάνω της τομής μένει το πάνω του κόσμου σε όλη τη διαδρομή: δεν στρίβει ποτέ",
   "A face picked": "Μια επιλεγμένη έδρα",
   "A closed sketch picked": "Ένα επιλεγμένο κλειστό σκαρίφημα",

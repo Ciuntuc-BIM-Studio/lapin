@@ -18365,6 +18365,13 @@ export const SV: Record<string, string> = {
   "Hide the path": "Dölj banan",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Banan ritas varken i planer eller i 3D; när solidkroppen markeras visas den",
   "Keep the profile upright": "Håll profilen upprätt",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Profil vid banans början",
+  "Profile turned (°)": "Profil vriden (°)",
+  "Profile mirrored": "Profil speglad",
+  "Profile moved across": "Profil flyttad på tvären",
+  "Profile moved up": "Profil flyttad uppåt",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Banans linje går inte genom profilen: den kan inte skjutas längs banan till dess början.",
   "The section's up stays the world's up all along the path: it never twists": "Sektionens upp förblir världens upp längs hela banan: den vrids aldrig",
   "A face picked": "En vald yta",
   "A closed sketch picked": "En vald sluten skiss",

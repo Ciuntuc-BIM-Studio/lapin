@@ -18333,6 +18333,13 @@ export const LT: Record<string, string> = {
   "Hide the path": "Slėpti trajektoriją",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Trajektorija nebraižoma nei planuose, nei 3D; pasirinkus kietąjį kūną ji rodoma",
   "Keep the profile upright": "Laikyti profilį statmenai",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Profilis kelio pradžioje",
+  "Profile turned (°)": "Profilis pasuktas (°)",
+  "Profile mirrored": "Profilis atspindėtas",
+  "Profile moved across": "Profilis perkeltas skersai",
+  "Profile moved up": "Profilis perkeltas aukštyn",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Kelio linija neina per profilį: jo negalima nustumti kelio linija iki jo pradžios.",
   "The section's up stays the world's up all along the path: it never twists": "Pjūvio viršus visoje trajektorijoje lieka pasaulio viršumi: jis niekada nepasisuka",
   "A face picked": "Pasirinktas paviršius",
   "A closed sketch picked": "Pasirinktas uždaras eskizas",

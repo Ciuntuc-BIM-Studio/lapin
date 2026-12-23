@@ -12189,6 +12189,13 @@ export const PL: Record<string, string> = {
   "Hide the path": "Ukryj ścieżkę",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Ścieżka nie jest rysowana ani w rzutach, ani w 3D; zaznaczenie bryły ją pokazuje",
   "Keep the profile upright": "Trzymaj profil pionowo",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Profil na początku ścieżki",
+  "Profile turned (°)": "Profil obrócony (°)",
+  "Profile mirrored": "Profil odbity",
+  "Profile moved across": "Profil przesunięty w poprzek",
+  "Profile moved up": "Profil przesunięty w górę",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Linia ścieżki nie przechodzi przez profil: nie można go przesunąć wzdłuż niej do jej początku.",
   "The section's up stays the world's up all along the path: it never twists": "Góra przekroju pozostaje górą świata na całej ścieżce: nigdy się nie skręca",
   "A face picked": "Wybrana ściana",
   "A closed sketch picked": "Wybrany zamknięty szkic",

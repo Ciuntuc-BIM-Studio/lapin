@@ -12243,6 +12243,13 @@ export const LO: Record<string, string> = {
   "Hide the path": "ເຊື່ອງເສັ້ນທາງ",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "ເສັ້ນທາງບໍ່ຖືກແຕ້ມທັງໃນແຜນຜັງ ແລະ 3D; ເລືອກວັດຖຸທຶບເພື່ອສະແດງ",
   "Keep the profile upright": "ຮັກສາໂປຣໄຟລ໌ໃຫ້ຕັ້ງຊື່",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "ໂປຣໄຟລ໌ຢູ່ຈຸດເລີ່ມຂອງເສັ້ນທາງ",
+  "Profile turned (°)": "ໂປຣໄຟລ໌ໝູນ (°)",
+  "Profile mirrored": "ໂປຣໄຟລ໌ສະທ້ອນ",
+  "Profile moved across": "ໂປຣໄຟລ໌ຍ້າຍຂວາງ",
+  "Profile moved up": "ໂປຣໄຟລ໌ຍ້າຍຂຶ້ນ",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "ເສັ້ນຂອງເສັ້ນທາງບໍ່ຜ່ານໂປຣໄຟລ໌: ບໍ່ສາມາດເລື່ອນມັນໄປຕາມເສັ້ນທາງຫາຈຸດເລີ່ມໄດ້.",
   "The section's up stays the world's up all along the path: it never twists": "ດ້ານເທິງຂອງໜ້າຕັດຍັງເປັນດ້ານເທິງຂອງໂລກຕະຫຼອດເສັ້ນທາງ: ບໍ່ບິດເລີຍ",
   "A face picked": "ໜ້າທີ່ເລືອກ",
   "A closed sketch picked": "ພາບຮ່າງປິດທີ່ເລືອກ",

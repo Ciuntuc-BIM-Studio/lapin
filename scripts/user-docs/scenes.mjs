@@ -26086,19 +26086,25 @@ export const scenes = [
       await t.wait(900);
       const said = await page.locator('[data-testid=command-line]').innerText();
       t.expect(/Edge 1/.test(said), `the command line names the edge picked (${said.replace(/\s+/g, ' ').slice(-160)})`);
+      // Forum topic 613: the edge picked is drawn strong, and the one a click would take is lit under the cursor.
+      await t.until(async () => (await page.locator('[data-studio=edge-pick] [data-edge-picked]').count()) === 1, 'the edge picked is drawn strong');
+      const east = await screen({ x: 5.92, y: 2, z: topZ });
+      await page.mouse.move(east.x, east.y, { steps: 6 });
+      await t.until(async () => (await page.locator('[data-studio=edge-pick] [data-edge-hover]').count()) === 1, 'the edge under the cursor is lit');
+      await t.wait(300);
+      await t.shot('studio-sweep-edges-picking', { of: '[data-testid=view3d]', pad: 0 });
       await page.keyboard.press('Enter');
       await t.wait(400);
-      // The profile is picked on its plane: the plane is the work plane while it is picked.
-      await page.evaluate(async (id) => (await import('/src/viewport/sketch/sketch3d.ts')).setWorkPlane({ planeId: id, name: 'Nosing' }), plane);
-      await t.wait(500);
-      const pp = await screen({ x: 0, y: 0.1, z: topZ });
+      // The profile picked in 3D where it was drawn, with no work plane chosen first (forum topic 613): lit under the cursor.
+      const pp = await screen({ x: 0, y: 0.2, z: topZ + 0.05 });
       await page.mouse.move(pp.x, pp.y, { steps: 6 });
+      await t.until(async () => (await page.evaluate(async () => (await import('/src/viewport/tagTarget.ts')).useTagHover.getState().element)) === profile, 'the profile under the cursor is lit');
       await page.mouse.click(pp.x, pp.y);
-      await t.wait(1500);
+      await t.until(async () => (await nodes()).some((n) => Array.isArray(n.props.pathRef)), 'the profile clicked in 3D is swept along the edge');
       const swept = (await nodes()).find((n) => Array.isArray(n.props.pathRef));
       t.expect(swept, 'the sweep keeps the edges it runs along');
       t.expect(swept?.props.profile === profile, 'it sweeps the profile picked');
-      await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).clearWorkPlane());
+      t.expect((await page.locator('[data-studio=edge-pick]').count()) === 0, 'the edges are no longer drawn once it is made');
       await t.ui({ selection: swept.id, selected: [swept.id] });
       await t.wait(1200);
       await t.shot('studio-sweep-edges', { of: '[data-testid=view3d]', pad: 0 });
@@ -26110,6 +26116,33 @@ export const scenes = [
       await t.ui({ selection: null, selected: [] });
       await t.wait(1000);
       await t.shot('studio-sweep-edges-follow', { of: '[data-testid=view3d]', pad: 0 });
+
+      // A coping drawn in a section across the middle of the north edge (forum topic 613): slid along the edge to its start, it runs
+      // the whole edge, where the section shows it, not from the section on.
+      const mid = (await t.cmd('view.create', { kind: 'plane', name: 'Across', points: [[4, 0, 0], [4, 1, 0], [4, 0, 1]] })).id;
+      const coping = (await t.cmd('drafting.draw', { viewId: mid, shape: { type: 'polyline', pts: [[3.85, topZ], [4.05, topZ], [4.05, topZ + 0.15], [3.85, topZ + 0.15]], closed: true } })).ids[0];
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('SWEEP');
+      await page.keyboard.press('Enter');
+      await t.wait(300);
+      await page.keyboard.type('E');
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      const north = await screen({ x: 6, y: 3.94, z: topZ });
+      await page.mouse.move(north.x, north.y, { steps: 6 });
+      await page.mouse.click(north.x, north.y);
+      await t.until(async () => (await page.locator('[data-studio=edge-pick] [data-edge-picked]').count()) === 1, 'the north edge is picked');
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      const cp = await screen({ x: 4, y: 4.05, z: topZ + 0.075 });
+      await page.mouse.move(cp.x, cp.y, { steps: 6 });
+      await page.mouse.click(cp.x, cp.y);
+      await t.until(async () => (await nodes()).some((n) => n.props.profile === coping), 'the coping is swept');
+      const run = (await nodes()).find((n) => n.props.profile === coping);
+      t.expect(run.props.profileAt === 'slid', `the coping drawn across the middle is slid to the start (${run.props.profileAt})`);
+      await t.ui({ selection: run.id, selected: [run.id] });
+      await t.wait(1000);
+      await t.shot('studio-sweep-edges-slid', { of: '[data-testid=view3d]', pad: 0 });
 
       // The Parts editor: a placed part, a new sketch of it, a rectangle on it, EXTRUDE typed: the same prompt, with the part's keywords.
       const def = { sketches: [], bodies: [{ name: 'Base', plane: 'xy', points: [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], depth: 0.05 }] };

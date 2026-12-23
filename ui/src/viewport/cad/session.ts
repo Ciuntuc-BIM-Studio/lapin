@@ -130,6 +130,11 @@ export interface Step {
   pickInViews?: boolean;
   /** A pick step that takes the element under the click in the 3D view by the ray (SUBTRACT's target and cutters), through `element`; with none under it, the click is a pick on the work plane as before. */
   elementsIn3d?: boolean;
+  /**
+   * A pick step that takes a drafted shape clicked in the 3D view on whatever plane it was drawn (a section's, a reference plane's,
+   * a plan's), lit under the cursor first, not only one on the work plane (SWEEP's path and profile, REVOLVE's; forum topic 613).
+   */
+  draftsIn3d?: boolean;
   /** A pick step whose point matters (SPLITELEMENT's cut): the cursor snaps as for a point, the marker shows, and `pickElement` / `pick` get the snapped point; the element is still the one under the raw cursor. */
   snap?: boolean;
   /** A pick step on the drafted shapes' own curves (the constraint tools): the cursor is the pointer's own, no snap takes it to a centre far off the curve it is on. */
@@ -1824,6 +1829,21 @@ export const feedPoint = (p: Vec2, typed?: { length?: number; angle?: number }, 
 export function feedElement(id: string): boolean {
   if (!useCad.getState().step?.element) return false;
   void serial(async () => { const step = useCad.getState().step; if (step?.element) await advance(step.element(id)); })();
+  return true;
+}
+
+/** A drafted shape clicked in the 3D view while a pick step takes one there (`draftsIn3d`): true when it took it. */
+export function feedPick(id: string): boolean {
+  const step = useCad.getState().step;
+  const n = useSession.getState().nodes.get(id);
+  const shape = n?.props.shape ? fromJson(n.props.shape as Record<string, unknown>) : null;
+  if (step?.want !== 'pick' || !step.pick || !shape) return false;
+  void serial(async () => {
+    const s = useCad.getState();
+    if (s.step?.want !== 'pick' || !s.step.pick) return;
+    log(answered(s));
+    await advance(s.step.pick({ id, shape }, { x: 0, y: 0 }));
+  })();
   return true;
 }
 

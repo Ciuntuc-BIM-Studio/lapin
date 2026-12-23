@@ -12182,6 +12182,13 @@ export const ZH: Record<string, string> = {
   "Hide the path": "隐藏路径",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "路径在平面图和 3D 中都不绘制；选中实体时显示",
   "Keep the profile upright": "保持轮廓竖直",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "路径起点处的轮廓",
+  "Profile turned (°)": "轮廓旋转 (°)",
+  "Profile mirrored": "轮廓镜像",
+  "Profile moved across": "轮廓横向移动",
+  "Profile moved up": "轮廓向上移动",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "路径的线不穿过轮廓：无法沿路径将其滑到起点。",
   "The section's up stays the world's up all along the path: it never twists": "截面的上方在整条路径上始终是世界的上方：永不扭转",
   "A face picked": "拾取的面",
   "A closed sketch picked": "拾取的闭合草图",

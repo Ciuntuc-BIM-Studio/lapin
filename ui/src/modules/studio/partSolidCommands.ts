@@ -7,15 +7,16 @@
  */
 
 import { notify, useUi } from '../../app/store';
-import { execute, query } from '../../engine/session';
+import { execute, query, useSession } from '../../engine/session';
 import { formatLength, lengthText, unitName } from '../../engine/unitsStore';
 import { cadLog, type Step } from '../../viewport/cad/session';
 import { ownSketches } from './partsEditorModel';
 import type { PartTree } from './partTreeModel';
 import {
   MODE_KEYWORDS, edgeSweepArgs, modePrompt, partBooleanArgs, placeArgs, selectedBodies, sketchKeywords, sketchList,
-  type BodyModeWord, type EdgeClick, type SolidPlace,
+  type BodyModeWord, type EdgeClick, type EdgeSweepPlacing, type SolidPlace,
 } from './solidPlace';
+import { beginEdgePick, edgeSeg, endEdgePick, useEdgePick } from './edgePick3d';
 
 type PartPlace = Extract<SolidPlace, { kind: 'part' }>;
 
@@ -150,30 +151,81 @@ export function booleanInPart(partId: string, op: 'union' | 'subtract' | 'inters
 }
 
 /**
- * SWEEP along edges of other elements: each edge clicked in 3D (on a face, near its edge), Enter ends; then the closed profile,
- * swept from where it stands. Live by default (the sweep follows the element), Copy a 3D path of its own.
+ * SWEEP along edges of other elements: each edge clicked in 3D (on a face, near its edge), lit under the cursor first and drawn
+ * strong once picked (edgePick3d.tsx, forum topic 613), Enter ends; then the closed profile, picked in 3D on whatever plane it was
+ * drawn, or a library profile by name (PRofile). A drafted profile standing at the path's start is swept from there; one drawn
+ * elsewhere is slid along the path to its start when the path's line runs through it, else placed square at the start (Drawn,
+ * SLid, SQuare choose); Turn, MIrror, ACross and UP turn and move it there. Live by default (the sweep follows the element), Copy
+ * a 3D path of its own.
  */
 export function sweepAlongEdges(selectMade: (r: unknown) => unknown): Step {
   const edges: EdgeClick[] = [];
   let copy = false;
+  const o: EdgeSweepPlacing = {};
+  let libraryName = '';
+  const run = async (profileId: string | null): Promise<null> => {
+    try { selectMade(await execute('studio.sweep', edgeSweepArgs(profileId, edges, copy, o))); } finally { endEdgePick(); }
+    return null;
+  };
+  const opts = () => [
+    `Copy: ${copy ? 'a 3D path of its own' : 'off, it follows the element'}`,
+    `PRofile${libraryName ? `: ${libraryName}` : ' from the library'}`,
+    ...(libraryName ? [] : [`Drawn/SLid/SQuare: ${o.at ?? 'auto'}`]),
+    `Turn ${o.turn ?? 0}°`, `MIrror${o.mirror ? ' ✓' : ''}`, `ACross ${lengthText(o.across ?? 0)}`, `UP ${lengthText(o.up ?? 0)}`,
+  ].join('; ');
+  const toggle = (f: () => void) => () => { f(); return profile(); };
+  const library = (): Step => ({
+    prompt: 'Profile from the library: a project profile\'s name or a steel section (IPE 200); Enter: none', want: 'text',
+    text: (name) => {
+      const n = name.trim();
+      if (!n) { o.library = null; libraryName = ''; return profile(); }
+      const own = [...useSession.getState().nodes.values()].find((x) => x.type === 'LapinProfile' && x.name.toLowerCase() === n.toLowerCase());
+      o.library = own ? { profileId: own.id } : { section: n };
+      libraryName = own?.name ?? n;
+      return profile();
+    },
+    enter: () => { o.library = null; libraryName = ''; return profile(); },
+  });
   const profile = (): Step => ({
-    prompt: `Pick the closed profile [Copy: ${copy ? 'a 3D path of its own' : 'off, it follows the element'}]`, want: 'pick',
-    keywords: { C: () => { copy = !copy; return profile(); }, COPY: () => { copy = !copy; return profile(); } },
-    pick: async (hit) => { selectMade(await execute('studio.sweep', edgeSweepArgs(hit.id, edges, copy))); return null; },
+    prompt: libraryName ? `Enter to sweep ${libraryName} along the ${edges.length} edge(s) [${opts()}]` : `Pick the closed profile [${opts()}]`,
+    want: 'pick', draftsIn3d: true,
+    keywords: {
+      C: toggle(() => { copy = !copy; }), COPY: toggle(() => { copy = !copy; }),
+      PR: library, PROFILE: library,
+      D: toggle(() => { o.at = 'drawn'; }), SL: toggle(() => { o.at = 'slid'; }), SQ: toggle(() => { o.at = 'square'; }),
+      T: () => ({ prompt: 'Turn the profile by (°)', want: 'none', scalar: (v) => { o.turn = v; return profile(); } }),
+      MI: toggle(() => { o.mirror = !o.mirror; }),
+      AC: () => ({ prompt: `Move the profile across the path by (${unitName()}; to its left)`, want: 'none', value: (v) => { o.across = v; return profile(); } }),
+      UP: () => ({ prompt: `Move the profile up by (${unitName()})`, want: 'none', value: (v) => { o.up = v; return profile(); } }),
+    },
+    ...(libraryName ? { enter: () => run(null) } : {}),
+    pick: (hit) => run(hit.id),
+    escape: endEdgePick,
   });
   const more = (): Step => ({
     prompt: `Click an edge of the path in the 3D view (on a face, near the edge) [Undo]${edges.length ? ` <${edges.length} edge(s): profile>` : ''}`, want: 'none',
-    keywords: { U: () => { edges.pop(); return more(); }, UNDO: () => { edges.pop(); return more(); } },
+    keywords: {
+      U: () => { edges.pop(); useEdgePick.setState((s) => ({ picked: s.picked.slice(0, -1) })); return more(); },
+      UNDO: () => { edges.pop(); useEdgePick.setState((s) => ({ picked: s.picked.slice(0, -1) })); return more(); },
+    },
     model: async (hit) => {
       if (!hit.id || !hit.normal) { cadLog('Click on a face of an element, near the edge.'); return more(); }
       const click: EdgeClick = { id: hit.id, point: hit.point, normal: hit.normal };
       const found = await query<{ length?: number; element?: string } | null>('studio.edgeAt', { id: hit.id, point: [hit.point.x, hit.point.y, hit.point.z], normal: [hit.normal.x, hit.normal.y, hit.normal.z] });
       if (!found?.length) { cadLog('There is no edge there.'); return more(); }
       edges.push(click);
+      const seg = edgeSeg(found);
+      if (seg) useEdgePick.setState((s) => ({ picked: [...s.picked, seg] }));
       cadLog(`Edge ${edges.length}: ${lengthText(found.length)}${found.element ? `, ${found.element}` : ''}.`);
       return more();
     },
-    enter: () => (edges.length ? profile() : more()),
+    enter: () => {
+      if (!edges.length) return more();
+      useEdgePick.setState({ hovering: false, hover: null });
+      return profile();
+    },
+    escape: endEdgePick,
   });
+  beginEdgePick();
   return more();
 }

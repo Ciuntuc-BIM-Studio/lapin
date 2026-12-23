@@ -138,7 +138,9 @@ public sealed partial class StudioModule
         var mid = loop.Select(plane.World).Aggregate(Vec3.Zero, (acc, q) => acc + q) * (1.0 / loop.Count);
         var attrs = e.CloneAttrs();
         var open = (path[^1] - path[0]).Length > 1e-6;
-        if (open && (path[^1] - mid).Length < (path[0] - mid).Length) { path.Reverse(); attrs[PathReversedKey] = true; }
+        // A profile slid or placed to the start (forum topic 613): the way PlaceProfile chose.
+        if (e.Str(ProfileAtKey) is "slid" or "square") { if (Flag(e.Attrs[PathReversedKey])) path.Reverse(); }
+        else if (open && (path[^1] - mid).Length < (path[0] - mid).Length) { path.Reverse(); attrs[PathReversedKey] = true; }
         attrs[PathStartKey] = V(path[0]);
         attrs[PathDirKey] = V((path[1] - path[0]).Normalized());
         ctx.Replace(e.With(attrs: attrs));
@@ -302,25 +304,35 @@ public sealed partial class StudioModule
     }
 
     /// <summary>
-    /// <c>studio.sweep {profileId, pathRef: [{id, a, b} | {id, point, normal}], copy?, upright?, class?, name?}</c>: a closed profile
-    /// swept from where it stands along edges of other elements: live (the sweep keeps them and follows), or with <c>copy</c> along a
-    /// 3D path made of them. Null when no edges are given (a drafted path: the sweep of before).
+    /// <c>studio.sweep {profileId | profile: {catalog, params} | {profileId} | {section} | {rings}, pathRef: [{id, a, b} | {id, point,
+    /// normal}], copy?, upright?, profileAt?, profileTurn?, profileMirror?, profileShiftX?, profileShiftY?, class?, name?}</c>: a closed
+    /// profile swept along edges of other elements, from where it stands, or slid or placed at the start when it does not stand there
+    /// (<see cref="ProfileAtKey"/>, forum topic 613); a ready-made one placed square at the start: live (the sweep keeps them and
+    /// follows), or with <c>copy</c> along a 3D path made of them. Null when no edges are given (a drafted path: the sweep of before).
     /// </summary>
     static JsonNode? EdgeSweep(ICommandContext ctx, JsonObject a)
     {
         if (a["pathRef"] is not JsonArray given) return null;
         var refs = EdgeRefs(ctx, given);
-        var args = new JsonObject { ["profileId"] = a["profileId"]?.DeepClone(), ["class"] = a["class"]?.DeepClone(), ["name"] = a["name"]?.DeepClone() };
-        if (a["storeyId"] != null) args["storeyId"] = a["storeyId"]!.DeepClone();
-        args[PathRefKey] = refs;
-        var r = Create(ctx, args, "followMe")!.AsObject();
+        JsonObject r;
+        // A ready-made profile (forum topic 613): a project profile, the catalogue's, a steel section, rings; placed square at the start.
+        if (a["profile"] is JsonObject pr && (pr["catalog"] ?? pr["profileId"] ?? pr["section"] ?? pr["rings"]) != null)
+            r = LibraryFollowMe(ctx, pr, null, a, refs);
+        else
+        {
+            var args = new JsonObject { ["profileId"] = a["profileId"]?.DeepClone(), ["class"] = a["class"]?.DeepClone(), ["name"] = a["name"]?.DeepClone() };
+            if (a["storeyId"] != null) args["storeyId"] = a["storeyId"]!.DeepClone();
+            args[PathRefKey] = refs;
+            r = Create(ctx, args, "followMe")!.AsObject();
+        }
         var made = ctx.Model.Get((string)r["id"]!)!;
-        if (Flag(a["upright"]))
         {
             var attrs = made.CloneAttrs();
-            attrs["upright"] = true;
+            if (Flag(a["upright"])) attrs["upright"] = true;
+            ProfileOptions(attrs, a);
             ctx.Replace(made.With(attrs: attrs));
         }
+        if (made.Attrs[LibraryKey] == null) PlaceProfile(ctx, ctx.Model.Get(made.Id)!, (string?)a[ProfileAtKey]);
         Anchor(ctx, ctx.Model.Get(made.Id)!);
         // A copy: the same sweep let go of the edges at once, along a 3D path of its own where they are now.
         if (Flag(a["copy"]) && LetGoOfEdges(ctx, ctx.Model.Get(made.Id)!)) r["pathId"] = ctx.Model.Get(made.Id)!.Str("guide");

@@ -18342,6 +18342,13 @@ export const VI: Record<string, string> = {
   "Hide the path": "Ẩn đường dẫn",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Đường dẫn không được vẽ trên mặt bằng lẫn trong 3D; chọn khối đặc sẽ hiện nó",
   "Keep the profile upright": "Giữ biên dạng thẳng đứng",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Biên dạng ở đầu đường dẫn",
+  "Profile turned (°)": "Biên dạng xoay (°)",
+  "Profile mirrored": "Biên dạng lấy đối xứng",
+  "Profile moved across": "Biên dạng dời ngang",
+  "Profile moved up": "Biên dạng dời lên",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Đường của đường dẫn không đi qua biên dạng: không thể trượt nó dọc theo đường dẫn về điểm đầu.",
   "The section's up stays the world's up all along the path: it never twists": "Chiều lên của mặt cắt luôn là chiều lên của thế giới dọc theo đường dẫn: nó không bao giờ xoắn",
   "A face picked": "Đã chọn một mặt",
   "A closed sketch picked": "Đã chọn một phác thảo kín",

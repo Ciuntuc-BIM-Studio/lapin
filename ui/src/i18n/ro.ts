@@ -12143,6 +12143,13 @@ export const RO: Record<string, string> = {
   "Hide the path": "Ascunde calea",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Calea nu se desenează nici în planuri, nici în 3D; selectarea solidului o arată",
   "Keep the profile upright": "Păstrează profilul drept",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Profilul la începutul traseului",
+  "Profile turned (°)": "Profil rotit (°)",
+  "Profile mirrored": "Profil în oglindă",
+  "Profile moved across": "Profil mutat transversal",
+  "Profile moved up": "Profil mutat în sus",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Linia traseului nu trece prin profil: nu poate fi alunecat de-a lungul lui până la început.",
   "The section's up stays the world's up all along the path: it never twists": "Susul secțiunii rămâne susul lumii de-a lungul întregii căi: nu se răsucește niciodată",
   "A face picked": "O față aleasă",
   "A closed sketch picked": "O schiță închisă aleasă",

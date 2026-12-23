@@ -35,6 +35,8 @@ export function featureFieldKeys(node: NodeDto): string[] | null {
     case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', 'twist', 'scaleEnd', ...common];
     case 'sweep': return ['offset', 'place', 'placeOffset', 'twist', 'scaleEnd', 'rise', 'turns', ...common];
     case 'revolve': return ['offset', 'angle', ...common];
+    // Follow Me: upright, and where its profile is put on the path and how (forum topic 613); a face's stands on its path.
+    case 'followMe': return ['upright', ...(node.props.libraryProfile || node.props.profileAt ? ['profileAt', 'profileTurn', 'profileMirror', 'profileShiftX', 'profileShiftY'].filter((k) => k !== 'profileAt' || !node.props.libraryProfile) : []), ...common];
     case 'loft': return ['offset', 'smooth', 'match', ...common];
     case 'primitive': {
       const sizes: Record<string, string[]> = {

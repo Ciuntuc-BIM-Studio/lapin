@@ -97,6 +97,12 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("match", "Profiles matched (index: corner to corner)", "choice", Choices: Solids.Matches),
                 // Follow Me's section kept upright all along its path (forum topic 381, decision 1177).
                 new("upright", "Keep the profile upright", "bool"),
+                // Where a Follow Me profile is taken to its path's start, and how it is turned, mirrored and moved there (forum topic 613).
+                new(ProfileAtKey, "Profile at the path's start", "choice", Choices: ProfileAts),
+                new(ProfileTurnKey, "Profile turned (°)", "number", Min: -360, Max: 360),
+                new(ProfileMirrorKey, "Profile mirrored", "bool"),
+                new(ProfileShiftXKey, "Profile moved across", "length"),
+                new(ProfileShiftYKey, "Profile moved up", "length"),
                 new("shape", "Primitive", "choice", Choices: Solids.Primitives, ReadOnly: true),
                 new("width", "Width", "length", Min: 0),
                 new("length", "Length", "length", Min: 0),

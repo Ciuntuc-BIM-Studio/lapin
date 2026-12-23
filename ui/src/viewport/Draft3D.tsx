@@ -20,14 +20,14 @@ import * as THREE from 'three';
 import type { Vec2 } from '../platform/module';
 import { notify, select, useUi } from '../app/store';
 import { pickTarget } from '../platform/groups';
-import { hitAt, rayAt as rayAt3 } from './scene3d';
+import { hitAt, lineworkAt, rayAt as rayAt3 } from './scene3d';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { useCameraWhile, type Vec3 } from './camera';
 import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
 import { CadOverlay } from './cad/canvas';
 import { CommandLine } from './cad/CommandLine';
-import { cancel, feedElement, feedModel, feedPoint, useCad } from './cad/session';
+import { cancel, feedElement, feedModel, feedPick, feedPoint, useCad } from './cad/session';
 import { useTagHover } from './tagTarget';
 import { nearestOnShape, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toPlane, toWorld, workPlaneView } from './workPlane';
@@ -141,7 +141,12 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if (sa && sb) { const px = Math.hypot(sb.x - sa.x, sb.y - sa.y); if (px > 1e-6 && Math.abs(px - scaleRef.current) / scaleRef.current > 0.05) setScale(px); }
       return p;
     };
-    let hoverFrame = 0, faceFrame = 0, faceAt = '';
+    let hoverFrame = 0, faceFrame = 0, faceAt = '', draftFrame = 0;
+    /** A drafted shape under the cursor, on whatever plane it was drawn (forum topic 613: SWEEP's profile picked in 3D). */
+    const draftAt = (cx: number, cy: number): string | null => {
+      const nodes = useSession.getState().nodes;
+      return lineworkAt({ camera, canvas, scene }, cx, cy, (id) => { const n = nodes.get(id); return n?.type === 'IfcAnnotation' && !!n.props.shape; });
+    };
     /** What the cursor meets in the model: the element's triangle, or nothing. */
     const modelHit = (cx: number, cy: number): Hit | null => {
       const ray = rayAt3({ camera, canvas, scene }, cx, cy);
@@ -172,6 +177,15 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
           hoverFrame = 0;
           const ray = rayAt3({ camera, canvas, scene }, cx, cy);
           const id = (ray ? hitAt(scene.current, ray)?.nodeId : null) ?? null;
+          if (useTagHover.getState().element !== id) useTagHover.setState({ element: id });
+        });
+      }
+      // The drafted shape a pick taking them in 3D would take, lit under the cursor (forum topic 613).
+      if (step?.want === 'pick' && step.draftsIn3d && !draftFrame) {
+        const [cx, cy] = [e.clientX, e.clientY];
+        draftFrame = requestAnimationFrame(() => {
+          draftFrame = 0;
+          const id = useCad.getState().step?.draftsIn3d ? draftAt(cx, cy) : null;
           if (useTagHover.getState().element !== id) useTagHover.setState({ element: id });
         });
       }
@@ -215,6 +229,11 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
         const ray = rayAt3({ camera, canvas, scene }, e.clientX, e.clientY);
         const hit = ray ? hitAt(scene.current, ray) : null;
         if (hit?.nodeId && feedElement(hit.nodeId)) return;
+      }
+      // A pick that takes drafted shapes in 3D (SWEEP's profile, forum topic 613): the shape under the click, on whatever plane it lies.
+      if (step?.want === 'pick' && step.draftsIn3d) {
+        const id = draftAt(e.clientX, e.clientY);
+        if (id && feedPick(id)) { useTagHover.setState({ element: null }); return; }
       }
       // A pick (a constraint's, a dimension's) with no plane named: a sketch on the face under it is picked there (in-app report #372).
       if (step?.want === 'pick' && !namedRef.current) { void pickOverFace(e); return; }
@@ -328,12 +347,16 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     window.addEventListener('pointerup', onUp, true);
     return () => {
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      if (draftFrame) cancelAnimationFrame(draftFrame);
       if (faceFrame) cancelAnimationFrame(faceFrame);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
     };
   }, [active, frame, camera, canvas, scene, acquire]);
+  // The drafted shape lit for a pick taking them in 3D, let go when the step ends (forum topic 613).
+  const draftsStep = useCad((s) => !!s.step?.draftsIn3d);
+  useEffect(() => { if (!draftsStep) return; return () => { useTagHover.setState({ element: null }); }; }, [draftsStep]);
 
   // The sketch's work plane with no command running: the board's rule (sketch/board.ts boardKey). Enter finishes it; Esc lets
   // the selection go first, then leaves the board keeping its work (Studio's sketch: the lines stay; a part's: written back).

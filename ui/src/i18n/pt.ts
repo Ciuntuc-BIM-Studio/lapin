@@ -12187,6 +12187,13 @@ export const PT: Record<string, string> = {
   "Hide the path": "Ocultar o caminho",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "O caminho não é desenhado nem em planta nem em 3D; selecionar o sólido mostra-o",
   "Keep the profile upright": "Manter o perfil direito",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Perfil no início do caminho",
+  "Profile turned (°)": "Perfil girado (°)",
+  "Profile mirrored": "Perfil espelhado",
+  "Profile moved across": "Perfil deslocado na transversal",
+  "Profile moved up": "Perfil deslocado para cima",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "A linha do caminho não passa pelo perfil: ele não pode ser deslizado ao longo do caminho até o início.",
   "The section's up stays the world's up all along the path: it never twists": "O cima da secção continua a ser o cima do mundo ao longo de todo o caminho: nunca torce",
   "A face picked": "Uma face escolhida",
   "A closed sketch picked": "Um esboço fechado escolhido",

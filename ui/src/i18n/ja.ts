@@ -18542,6 +18542,13 @@ export const JA: Record<string, string> = {
   "Hide the path": "経路を非表示",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "経路は平面にも3Dにも描画されない。ソリッドを選択すると表示される",
   "Keep the profile upright": "プロファイルを直立に保つ",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "パスの始点のプロファイル",
+  "Profile turned (°)": "プロファイルの回転 (°)",
+  "Profile mirrored": "プロファイルを反転",
+  "Profile moved across": "プロファイルを横に移動",
+  "Profile moved up": "プロファイルを上に移動",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "パスの線がプロファイルを通りません。パスに沿って始点までスライドできません。",
   "The section's up stays the world's up all along the path: it never twists": "断面の上方向は経路全体で世界の上方向のまま：ねじれない",
   "A face picked": "面を選択済み",
   "A closed sketch picked": "閉じたスケッチを選択済み",

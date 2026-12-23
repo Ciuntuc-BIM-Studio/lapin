@@ -12184,6 +12184,13 @@ export const DA: Record<string, string> = {
   "Hide the path": "Skjul stien",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "Stien tegnes hverken i planer eller i 3D; når legemet vælges, vises den",
   "Keep the profile upright": "Hold profilet opret",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "Profil ved stiens start",
+  "Profile turned (°)": "Profil drejet (°)",
+  "Profile mirrored": "Profil spejlet",
+  "Profile moved across": "Profil flyttet på tværs",
+  "Profile moved up": "Profil flyttet op",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "Stiens linje går ikke gennem profilet: det kan ikke skubbes langs stien til dens start.",
   "The section's up stays the world's up all along the path: it never twists": "Snittets op forbliver verdens op langs hele stien: det vrides aldrig",
   "A face picked": "En valgt flade",
   "A closed sketch picked": "En valgt lukket skitse",

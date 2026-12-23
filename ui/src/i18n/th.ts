@@ -18365,6 +18365,13 @@ export const TH: Record<string, string> = {
   "Hide the path": "ซ่อนเส้นทาง",
   "The path is drawn neither in plans nor in 3D; selecting the solid shows it": "เส้นทางไม่ถูกวาดทั้งในแปลนและ 3D; เลือกทรงตันเพื่อแสดง",
   "Keep the profile upright": "รักษาโปรไฟล์ให้ตั้งตรง",
+  // Follow Me's profile on its path (forum topic 613).
+  "Profile at the path's start": "โปรไฟล์ที่จุดเริ่มของเส้นทาง",
+  "Profile turned (°)": "โปรไฟล์หมุน (°)",
+  "Profile mirrored": "โปรไฟล์กลับด้าน",
+  "Profile moved across": "โปรไฟล์เลื่อนตามขวาง",
+  "Profile moved up": "โปรไฟล์เลื่อนขึ้น",
+  "The path's line does not go through the profile: it cannot be slid along it to its start.": "เส้นของเส้นทางไม่ผ่านโปรไฟล์: ไม่สามารถเลื่อนโปรไฟล์ไปตามเส้นทางถึงจุดเริ่มได้.",
   "The section's up stays the world's up all along the path: it never twists": "ด้านบนของหน้าตัดคงเป็นด้านบนของโลกตลอดเส้นทาง: ไม่บิดเลย",
   "A face picked": "ผิวที่เลือก",
   "A closed sketch picked": "ภาพร่างปิดที่เลือก",
