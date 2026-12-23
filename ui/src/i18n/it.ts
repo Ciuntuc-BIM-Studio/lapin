@@ -13883,6 +13883,15 @@ export const IT: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Una parte posizionata è disegnata come copie di un unico corpo: per impostazione predefinita gli elementi di priorità superiore la lasciano intera. Con questa opzione attiva, tagliano ogni copia dove la incontrano, e una copia tagliata è un corpo a sé. Un tipo di parte o una singola copia può decidere diversamente nelle sue proprietà.",
   "Cut by elements ranked over it": "Tagliato dagli elementi di priorità superiore",
   "Copies cut by elements ranked over them": "Copie tagliate dagli elementi di priorità superiore",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "La sezione ruota di questo angolo fino all'estremità, attorno al suo centro o al punto sotto",
+  "Turns about u": "Ruota attorno a u",
+  "Turns about v": "Ruota attorno a v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Il punto attorno a cui la sezione ruota e cresce, sullo schizzo (entrambi vuoti: il centro del suo contorno)",
+  "Twist steps": "Passi della torsione",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stazioni lungo la torsione (vuoto: fine come ogni curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Scrivi la dimensione alla fine e i passi della torsione come numeri, o =formula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Scrivi il punto attorno a cui ruota la sezione come due lunghezze (u e v), o lasciale entrambe vuote per il suo centro.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

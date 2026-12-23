@@ -13917,6 +13917,15 @@ export const DA: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placeret del tegnes som kopier af ét legeme: som standard lader de elementer, der rangerer over den, den være hel. Med dette slået til skærer de hver kopi, hvor de møder den, og en skåret kopi er et legeme for sig. En deltype eller en enkelt kopi kan bestemme andet i sine egenskaber.",
   "Cut by elements ranked over it": "Skæres af elementer rangeret over den",
   "Copies cut by elements ranked over them": "Kopier skæres af elementer rangeret over dem",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Snittet drejer denne vinkel frem til den fjerne ende, om sin midte eller punktet nedenfor",
+  "Turns about u": "Drejer om u",
+  "Turns about v": "Drejer om v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punktet snittet drejer og vokser om, på skitsen (begge tomme: midten af dets omrids)",
+  "Twist steps": "Vridningens trin",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stationer langs vridningen (tom: lige så fint som enhver kurve)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Skriv størrelsen ved enden og vridningens trin som tal, eller =formel.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punktet snittet drejer om som to længder (u og v), eller lad begge være tomme for dets midte.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

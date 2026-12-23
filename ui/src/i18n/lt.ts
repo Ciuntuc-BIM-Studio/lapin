@@ -20067,6 +20067,15 @@ export const LT: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Įstatyta dalis braižoma kaip vieno kūno kopijos: pagal numatymą aukštesnio prioriteto elementai palieka ją sveiką. Įjungus, jie pjauna kiekvieną kopiją ten, kur ją sutinka, o nupjauta kopija tampa atskiru kūnu. Dalies tipas ar viena kopija savo savybėse gali nurodyti kitaip.",
   "Cut by elements ranked over it": "Pjaunama aukštesnio prioriteto elementų",
   "Copies cut by elements ranked over them": "Kopijos pjaunamos aukštesnio prioriteto elementų",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Pjūvis pasisuka šiuo kampu iki tolimojo galo, apie savo vidurį arba žemiau nurodytą tašką",
+  "Turns about u": "Sukasi apie u",
+  "Turns about v": "Sukasi apie v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Taškas, apie kurį pjūvis sukasi ir didėja, eskize (abu tušti: jo kontūro vidurys)",
+  "Twist steps": "Sukimo žingsniai",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stotys išilgai sukimo (tuščia: taip tiksliai, kaip bet kuri kreivė)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Įrašykite dydį gale ir sukimo žingsnius skaičiais arba =formule.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Įrašykite tašką, apie kurį sukasi pjūvis, dviem ilgiais (u ir v) arba palikite abu tuščius jo viduriui.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

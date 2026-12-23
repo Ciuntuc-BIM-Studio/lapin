@@ -35,6 +35,8 @@ export interface BodyInfo {
   /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1573). */
   grain?: string | number[]; partType?: string;
   taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
+  /** An extrusion's twist centre on its sketch ([u, v]) and its own count of stations (decision 4348). */
+  twistAbout?: Cell[]; twistSteps?: Cell;
   /** A free-form body's (`op: 'subd'`) own fields. */
   thickness?: Cell; offset?: Cell[]; side?: string; levels?: number; stretch?: ({ by: string; from: number } | null)[];
 }
@@ -50,6 +52,8 @@ export interface BodyForm {
   pathSketch: string; pathShape: string; profiles: string[]; holes: boolean; material: string; name: string;
   /** The special shapes: taper and twist in degrees, the sweep's end size (a factor), rise and turns, a smooth loft; every number a value or `=formula`, empty for none. */
   taper: string; twist: string; scaleEnd: string; rise: string; turns: string; smooth: boolean;
+  /** An extrusion's twist centre (u, v lengths on its sketch, both empty: the outline's middle) and its stations (empty: by the chord rule). */
+  aboutU?: string; aboutV?: string; twistSteps?: string;
   /** A sweep's path: a sketch (and the sketches it goes on through), or rows of x, y, z in the part's space. */
   pathKind: 'sketch' | 'points'; pathMore: string[]; points: string[][]; radius: string; pathSmooth: boolean;
   /** A board's grain ('' none: along the longest side; 'direction': a drawn one, kept as it is) and part type (decision 1573). */
@@ -87,6 +91,7 @@ export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) 
     angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: typeof b.axis === 'object' ? '' : b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
     profiles: (b.profiles ?? []).filter((p): p is string => typeof p === 'string'), holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
     taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),
+    aboutU: cellOf(b.twistAbout?.[0], 'length', length), aboutV: cellOf(b.twistAbout?.[1], 'length', length), twistSteps: cellOf(b.twistSteps, 'number', length),
     rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth,
     pathKind: b.path?.points ? 'points' : 'sketch', pathMore: b.path?.more ?? [], points: (b.path?.points ?? []).map((r) => [0, 1, 2].map((i) => cellOf(r[i], 'length', length))),
     radius: cellOf(b.path?.radius, 'length', length), pathSmooth: !!b.path?.smooth,
@@ -98,7 +103,7 @@ export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) 
 
 /** Whether the fields kept folded under "More" hold something (then they open by themselves). */
 export function moreHolds(f: BodyForm): boolean {
-  if (f.op === 'extrude') return !!(f.taper.trim() || f.twist.trim());
+  if (f.op === 'extrude') return !!(f.taper.trim() || f.twist.trim() || f.scaleEnd.trim() || f.aboutU?.trim() || f.aboutV?.trim() || f.twistSteps?.trim());
   if (f.op === 'sweep') return !!(f.twist.trim() || f.scaleEnd.trim() || f.rise.trim() || f.turns.trim());
   return false;
 }
@@ -159,6 +164,9 @@ function moreProblem(f: BodyForm, length: Length): string | null {
   const bad = (text: string, read: (t: string) => unknown) => !!text.trim() && read(text) == null;
   if ((f.op === 'extrude' || f.op === 'sweep') && (bad(f.taper, angleInput) || bad(f.twist, angleInput))) return 'Type the taper and the twist in degrees, or =formula.';
   if (f.op === 'sweep' && (bad(f.scaleEnd, plainInput) || bad(f.turns, plainInput))) return 'Type the size at the end and the turns as numbers, or =formula.';
+  if (f.op === 'extrude' && (bad(f.scaleEnd, plainInput) || bad(f.twistSteps ?? '', plainInput))) return 'Type the size at the end and the twist\'s steps as numbers, or =formula.';
+  if (f.op === 'extrude' && (bad(f.aboutU ?? '', (t) => depthInput(t, length)) || bad(f.aboutV ?? '', (t) => depthInput(t, length)) || !(f.aboutU ?? '').trim() !== !(f.aboutV ?? '').trim()))
+    return 'Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.';
   if (f.op === 'sweep' && bad(f.rise, (t) => depthInput(t, length))) return 'Type the rise as a length, or =formula.';
   return null;
 }
@@ -188,7 +196,13 @@ export function profilesOf(f: BodyForm): (string | InlineProfile)[] {
 /** The fields of a form that depend on its tool, read into the engine's names. Null for what the tool does not take. */
 function toolFields(f: BodyForm, length: Length): Record<string, unknown> {
   switch (f.op) {
-    case 'extrude': return { depth: depthInput(f.depth, length), symmetric: f.symmetric, taper: angleInput(f.taper), twist: angleInput(f.twist) };
+    case 'extrude': {
+      const [u, v] = [depthInput(f.aboutU ?? '', length), depthInput(f.aboutV ?? '', length)];
+      return {
+        depth: depthInput(f.depth, length), symmetric: f.symmetric, taper: angleInput(f.taper), twist: angleInput(f.twist), scaleEnd: plainInput(f.scaleEnd),
+        twistAbout: u != null && v != null ? [u, v] : null, twistSteps: plainInput(f.twistSteps ?? ''),
+      };
+    }
     case 'revolve': return { angle: angleInput(f.angle) ?? 360, axis: f.axis || f.keptAxis || 'u' };
     case 'sweep': return { path: pathOf(f, length), twist: angleInput(f.twist), scaleEnd: plainInput(f.scaleEnd), rise: depthInput(f.rise, length), turns: plainInput(f.turns) };
     case 'loft': return { profiles: profilesOf(f), smooth: f.smooth || null };
@@ -196,7 +210,7 @@ function toolFields(f: BodyForm, length: Length): Record<string, unknown> {
 }
 
 /** The numbers a body may leave out: sent only when given, and cleared with null on an existing body. */
-const OPTIONAL = ['taper', 'twist', 'scaleEnd', 'rise', 'turns', 'smooth'];
+const OPTIONAL = ['taper', 'twist', 'scaleEnd', 'twistAbout', 'twistSteps', 'rise', 'turns', 'smooth'];
 
 /** `studio.addPartBody`'s arguments for a form, or the sentence why not. */
 export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly TreeSketch[], length: Length): { args: Record<string, unknown> } | { problem: string } {
@@ -233,6 +247,7 @@ export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, 
     depth: original.depth ?? null, symmetric: !!original.symmetric, angle: original.angle ?? (f.op === 'revolve' ? 360 : null), axis: original.axis ?? 'u',
     path: canonPath(original.path), profiles: original.profiles ?? [],
     taper: original.taper ?? null, twist: original.twist ?? null, scaleEnd: original.scaleEnd ?? null, rise: original.rise ?? null, turns: original.turns ?? null, smooth: original.smooth ? true : null,
+    twistAbout: original.twistAbout ?? null, twistSteps: original.twistSteps ?? null,
   };
   const changes: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(wanted)) if (!same(v, had[k])) changes[k] = v;

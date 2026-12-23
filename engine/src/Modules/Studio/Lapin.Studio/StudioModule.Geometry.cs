@@ -264,6 +264,13 @@ public sealed partial class StudioModule
                     s1 -= sg * (inner.OpenEnd ? -Past : inner.By);
                     if (Math.Sign(s1 - s0) != sg) return (null, null, "the walls are thicker than the solid is deep.");
                 }
+                // Twisted or grown (decision 4349): the part's own code, about the outline's middle as drawn unless given.
+                var change = ExtrusionChangeOf(e.Attrs);
+                if (Math.Abs(change.Twist) > 1e-12 || Math.Abs(change.ScaleEnd - 1) > 1e-12)
+                {
+                    var made = Solids.ExtrudeChanged(outer2, holes2, p => plane.World(p) + shift, n, start, depth, s0, s1, change, change.Centre(outline.Loop));
+                    return (made.Solid, null, made.Problem);
+                }
                 var taper = e.Num("taper");
                 if (Math.Abs(taper) > 1e-9)
                 {

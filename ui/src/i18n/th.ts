@@ -20099,6 +20099,15 @@ export const TH: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "ชิ้นส่วนที่วางไว้ถูกวาดเป็นสำเนาของรูปทรงเดียว: โดยค่าเริ่มต้น องค์ประกอบที่มีลำดับสูงกว่าจะปล่อยให้ชิ้นส่วนนั้นสมบูรณ์ เมื่อเปิดตัวเลือกนี้ องค์ประกอบเหล่านั้นจะตัดแต่ละสำเนาตรงที่พบกัน และสำเนาที่ถูกตัดจะเป็นรูปทรงของตัวเอง ประเภทชิ้นส่วนหรือสำเนาเดียวสามารถกำหนดเป็นอย่างอื่นได้ในคุณสมบัติของมัน.",
   "Cut by elements ranked over it": "ถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
   "Copies cut by elements ranked over them": "สำเนาถูกตัดโดยองค์ประกอบที่มีลำดับสูงกว่า",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "หน้าตัดหมุนเป็นมุมนี้จนถึงปลายไกล รอบจุดกึ่งกลางหรือจุดด้านล่าง",
+  "Turns about u": "หมุนรอบ u",
+  "Turns about v": "หมุนรอบ v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "จุดที่หน้าตัดหมุนและขยายรอบ บนสเก็ตช์ (ว่างทั้งคู่: จุดกึ่งกลางของเส้นขอบ)",
+  "Twist steps": "ขั้นของการบิด",
+  "Stations along the twist (empty: as fine as every curve is made)": "สถานีตามแนวการบิด (ว่าง: ละเอียดเท่ากับเส้นโค้งทุกเส้น)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "พิมพ์ขนาดที่ปลายและขั้นของการบิดเป็นตัวเลข หรือ =สูตร.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "พิมพ์จุดที่หน้าตัดหมุนรอบเป็นความยาวสองค่า (u และ v) หรือเว้นว่างทั้งคู่สำหรับจุดกึ่งกลาง.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -155,10 +155,16 @@ public static partial class PartSketches
     /// <summary>How a body is made and what it does to those before it, as given (a null clears): the fields added by the Parts editor.</summary>
     static void Fields(JsonObject body, JsonObject a, IReadOnlyDictionary<string, double> defaults, string name)
     {
-        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "offset" })
+        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "offset", "twistAbout" })
             if (a.ContainsKey(key)) { if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key); }
         foreach (var key in PartBodies.BodyNumbers)
             if (a.ContainsKey(key)) { if (a[key] == null) body.Remove(key); else body[key] = Formula(a[key], defaults, $"„{name}”'s {key}"); }
+        // A twist's centre (decision 4348): [u, v] on the sketch, each a number or a formula.
+        if (body["twistAbout"] is { } about)
+        {
+            if (about is not JsonArray { Count: 2 } at) throw new CommandException($"„{name}”'s twistAbout is the point it turns about, [u, v] on its sketch.");
+            body["twistAbout"] = new JsonArray(Formula(at[0], defaults, $"„{name}”'s twistAbout"), Formula(at[1], defaults, $"„{name}”'s twistAbout"));
+        }
         // A board's grain and part type (decision 1573).
         StudioBoards.BodyFields(body, a);
         // A panel's face, alignment, shift, limits and insets (decision 3181).

@@ -124,6 +124,7 @@ public sealed partial class StudioModule
     {
         if (e.Attrs["upTo"] is JsonObject) return (null, "an extrusion up to a face is written as its facets.");
         if (Math.Abs(e.Num("taper")) > 1e-9) return (null, "a tapered extrusion is written as its facets.");
+        if (ExtrusionChangeOf(e.Attrs).Changes) return (null, "a twisted or grown extrusion is written as its facets.");
         if (m.Get(e.Str("profile") ?? "") is not { } profile || PlaneOfSketch(m, services, profile).Plane is not { } plane) return (null, "its sketch is gone.");
         var depth = e.NumOrNull("depth") ?? 1;
         var start = Flag(e.Attrs["symmetric"]) ? -depth / 2 : 0.0;

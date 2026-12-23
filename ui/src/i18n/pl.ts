@@ -13922,6 +13922,15 @@ export const PL: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Wstawiona część jest rysowana jako kopie jednej bryły: domyślnie elementy o wyższym priorytecie zostawiają ją w całości. Po włączeniu przycinają każdą kopię tam, gdzie się z nią spotykają, a przycięta kopia staje się osobną bryłą. Typ części lub pojedyncza kopia może we właściwościach ustalić inaczej.",
   "Cut by elements ranked over it": "Przycinany przez elementy o wyższym priorytecie",
   "Copies cut by elements ranked over them": "Kopie przycinane przez elementy o wyższym priorytecie",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Przekrój obraca się o ten kąt do dalszego końca, wokół swojego środka lub punktu poniżej",
+  "Turns about u": "Obraca się wokół u",
+  "Turns about v": "Obraca się wokół v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punkt, wokół którego przekrój się obraca i rośnie, na szkicu (oba puste: środek jego obrysu)",
+  "Twist steps": "Kroki skręcenia",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stacje wzdłuż skręcenia (puste: tak gęsto jak każda krzywa)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Wpisz rozmiar na końcu i kroki skręcenia jako liczby lub =formułę.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Wpisz punkt, wokół którego obraca się przekrój, jako dwie długości (u i v) lub zostaw oba puste dla jego środka.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

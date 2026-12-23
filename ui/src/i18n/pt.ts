@@ -13920,6 +13920,15 @@ export const PT: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Uma peça posicionada é desenhada como cópias de um único corpo: por padrão, os elementos de prioridade maior a deixam inteira. Com isto ativado, eles cortam cada cópia onde a encontram, e uma cópia cortada vira um corpo próprio. Um tipo de peça ou uma única cópia pode indicar outra coisa em suas propriedades.",
   "Cut by elements ranked over it": "Cortado por elementos de prioridade maior",
   "Copies cut by elements ranked over them": "Cópias cortadas por elementos de prioridade maior",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "A seção gira este ângulo até a extremidade, em torno do seu centro ou do ponto abaixo",
+  "Turns about u": "Gira em torno de u",
+  "Turns about v": "Gira em torno de v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "O ponto em torno do qual a seção gira e cresce, no esboço (ambos vazios: o centro do seu contorno)",
+  "Twist steps": "Passos da torção",
+  "Stations along the twist (empty: as fine as every curve is made)": "Estações ao longo da torção (vazio: tão fino quanto qualquer curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Digite o tamanho no fim e os passos da torção como números, ou =fórmula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Digite o ponto em torno do qual a seção gira como dois comprimentos (u e v), ou deixe ambos vazios para o seu centro.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

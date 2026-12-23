@@ -20099,6 +20099,15 @@ export const SV: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "En placerad del ritas som kopior av en kropp: som standard lämnar element med högre prioritet den hel. Med detta på skär de varje kopia där de möter den, och en skuren kopia blir en egen kropp. En deltyp eller en enskild kopia kan ange något annat i sina egenskaper.",
   "Cut by elements ranked over it": "Skärs av element med högre prioritet",
   "Copies cut by elements ranked over them": "Kopior skärs av element med högre prioritet",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Sektionen vrids denna vinkel fram till bortre änden, kring sin mitt eller punkten nedan",
+  "Turns about u": "Vrids kring u",
+  "Turns about v": "Vrids kring v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punkten sektionen vrids och växer kring, på skissen (båda tomma: mitten av dess kontur)",
+  "Twist steps": "Vridningens steg",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stationer längs vridningen (tomt: lika fint som varje kurva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Skriv storleken vid änden och vridningens steg som tal, eller =formel.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Skriv punkten sektionen vrids kring som två längder (u och v), eller lämna båda tomma för dess mitt.",
 };
 
 /** Phrases with a number or a name in them. */

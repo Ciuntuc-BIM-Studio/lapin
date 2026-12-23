@@ -13922,6 +13922,15 @@ export const ES: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Una pieza colocada se dibuja como copias de un solo cuerpo: por defecto, los elementos de mayor prioridad la dejan entera. Con esto activado, cortan cada copia donde la encuentran, y una copia cortada es un cuerpo propio. Un tipo de pieza o una sola copia puede indicar otra cosa en sus propiedades.",
   "Cut by elements ranked over it": "Cortado por elementos de mayor prioridad",
   "Copies cut by elements ranked over them": "Copias cortadas por elementos de mayor prioridad",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "La sección gira este ángulo hasta el extremo, alrededor de su centro o del punto de abajo",
+  "Turns about u": "Gira alrededor de u",
+  "Turns about v": "Gira alrededor de v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "El punto alrededor del cual la sección gira y crece, en el boceto (ambos vacíos: el centro de su contorno)",
+  "Twist steps": "Pasos del giro",
+  "Stations along the twist (empty: as fine as every curve is made)": "Estaciones a lo largo del giro (vacío: tan fino como cualquier curva)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Escriba el tamaño al final y los pasos del giro como números, o =fórmula.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Escriba el punto alrededor del cual gira la sección como dos longitudes (u y v), o deje ambas vacías para su centro.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

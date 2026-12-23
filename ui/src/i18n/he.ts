@@ -20199,6 +20199,15 @@ export const HE: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "חלק ממוקם משורטט כעותקים של גוף אחד: כברירת מחדל רכיבים בעדיפות גבוהה יותר משאירים אותו שלם. כשזה מופעל, הם חותכים כל עותק במקום שבו הם פוגשים אותו, ועותק חתוך הוא גוף בפני עצמו. סוג חלק או עותק בודד יכולים לקבוע אחרת במאפיינים שלהם.",
   "Cut by elements ranked over it": "נחתך על ידי רכיבים בעדיפות גבוהה יותר",
   "Copies cut by elements ranked over them": "עותקים נחתכים על ידי רכיבים בעדיפות גבוהה יותר",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "החתך מסתובב בזווית זו עד הקצה הרחוק, סביב אמצעו או סביב הנקודה שלמטה",
+  "Turns about u": "מסתובב סביב u",
+  "Turns about v": "מסתובב סביב v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "הנקודה שסביבה החתך מסתובב וגדל, על הסקיצה (שתיהן ריקות: אמצע המתאר שלו)",
+  "Twist steps": "צעדי הפיתול",
+  "Stations along the twist (empty: as fine as every curve is made)": "תחנות לאורך הפיתול (ריק: עדין כמו כל עקומה)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "הקלידו את הגודל בקצה ואת צעדי הפיתול כמספרים, או =נוסחה.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "הקלידו את הנקודה שסביבה החתך מסתובב כשני אורכים (u ו-v), או השאירו את שתיהן ריקות לאמצעו.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

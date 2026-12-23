@@ -27,6 +27,15 @@ public static class Solids
             T.Add((a, b, m)); T.Add((b, c, m)); T.Add((c, d, m)); T.Add((d, a, m));
         }
 
+        /// <summary>
+        /// A quad of a twisted extrusion: two triangles while its twist (the corners' a − b + c − d, how far the diagonal split strays
+        /// from its bilinear face, a quarter of it) stays within <paramref name="tolerance"/>, else four round its middle (a sixteenth).
+        /// </summary>
+        public void Twisted(int a, int b, int c, int d, double tolerance)
+        {
+            if ((V[a] - V[b] + V[c] - V[d]).Length / 4 <= tolerance) Quad(a, b, c, d); else Warped(a, b, c, d);
+        }
+
         public void Cap(int[] outer, int[][] holes, Vec3 normal, bool flip)
         {
             var all = outer.Concat(holes.SelectMany(h => h)).ToList();
@@ -68,7 +77,7 @@ public static class Solids
     /// revolution's steps), joined side by side; capped at both ends unless
     /// the last ring closes back on the first.
     /// </summary>
-    static Solid? Loft(List<List<IReadOnlyList<Vec3>>> stations, bool closed, Vec3 startDir, Vec3 endDir, bool centred = false)
+    static Solid? Loft(List<List<IReadOnlyList<Vec3>>> stations, bool closed, Vec3 startDir, Vec3 endDir, bool centred = false, double twisted = 0)
     {
         var mesh = new Mesh();
         var ids = stations.Select(st => st.Select(mesh.Add).ToList()).ToList();
@@ -80,7 +89,8 @@ public static class Solids
                 for (var k = 0; k < a[r].Length; k++)
                 {
                     var k2 = (k + 1) % a[r].Length;
-                    if (centred) mesh.Warped(a[r][k], a[r][k2], b[r][k2], b[r][k]);
+                    if (twisted > 0) mesh.Twisted(a[r][k], a[r][k2], b[r][k2], b[r][k], twisted);
+                    else if (centred) mesh.Warped(a[r][k], a[r][k2], b[r][k2], b[r][k]);
                     else mesh.Quad(a[r][k], a[r][k2], b[r][k2], b[r][k]);
                 }
         }
@@ -909,26 +919,121 @@ public static class Solids
     }
 
     /// <summary>
-    /// An extrusion whose section changes as it goes (a part's, decision 1104): at the depth s its outline is <paramref name="section"/>(ring, hole, s),
-    /// corner by corner, from <paramref name="s0"/> to <paramref name="s1"/>, turning by <paramref name="twist"/> degrees.
+    /// How an extrusion's section changes along its depth, a part's body and a Studio solid alike (decisions 1104, 4348): its
+    /// sides lean in by <see cref="Taper"/> degrees, it grows to <see cref="ScaleEnd"/> times its size by the far end and turns by
+    /// <see cref="Twist"/> degrees, both about <see cref="About"/> (in the sketch's own coordinates; null: the middle of the
+    /// outline's box, as before). <see cref="Steps"/> above 0 gives a twist that many stations instead of the chord rule's.
     /// </summary>
-    public static Solid? ExtrudeChanging(IReadOnlyList<Vec2> outer, IReadOnlyList<IReadOnlyList<Vec2>> holes, Func<Vec2, double, Vec3> world, Vec3 normal,
-        double s0, double s1, double twist, Func<IReadOnlyList<Vec2>, bool, double, IReadOnlyList<Vec2>> section)
+    public sealed record ExtrusionChange(double Taper = 0, double Twist = 0, double ScaleEnd = 1, Vec2? About = null, int Steps = 0)
     {
+        public bool Changes => Math.Abs(Taper) > 1e-12 || Math.Abs(Twist) > 1e-12 || Math.Abs(ScaleEnd - 1) > 1e-12;
+
+        /// <summary>Why these numbers make no extrusion (null when they do).</summary>
+        public string? Problem => Math.Abs(Taper) >= 89 ? "a taper is less than 89°."
+            : !(ScaleEnd > 1e-6) ? "the size at the end is more than 0."
+            : Steps is < 0 or > MaxTwistStations ? $"the twist's steps are between 1 and {MaxTwistStations} (0: by the chord rule)."
+            : null;
+
+        /// <summary>The point the section grows and turns about: <see cref="About"/>, or the middle of <paramref name="outer"/>'s box.</summary>
+        public Vec2 Centre(IReadOnlyList<Vec2> outer) => About ?? new Vec2((outer.Min(p => p.X) + outer.Max(p => p.X)) / 2, (outer.Min(p => p.Y) + outer.Max(p => p.Y)) / 2);
+    }
+
+    /// <summary>The most stations a twisted extrusion takes.</summary>
+    public const int MaxTwistStations = 720;
+
+    /// <summary>
+    /// A twisted extrusion's stations by the one rule for curves (<see cref="Chords"/>, decision 4350): each corner of the section
+    /// runs on a helix about the twist's centre, whose plan is an arc of its distance from it; the farthest corner's arc decides the
+    /// step, so its chords between two stations stray no more than <see cref="Chords.Tolerance"/>. <paramref name="steps"/> above 0
+    /// is the user's own count.
+    /// </summary>
+    public static int TwistStations(double degrees, double radius, int steps = 0)
+    {
+        if (Math.Abs(degrees) < 1e-12) return 1;
+        return Math.Clamp(steps > 0 ? steps : Chords.Count(radius, Math.Abs(degrees) * Math.PI / 180), 1, MaxTwistStations);
+    }
+
+    /// <summary>
+    /// In how many pieces a side of <paramref name="length"/> is laid between two stations <paramref name="stepDeg"/> apart, so the
+    /// faces between them stray no more than <see cref="Chords.Tolerance"/> from the surface the side rules between the stations.
+    /// That surface's twist is the side turned by the step (2 sin(Δθ/2) times its length); a piece split in two triangles strays a
+    /// quarter of its share, one laid as four round its middle a sixteenth: whichever takes fewer triangles (the four on a tie: fewer corners for the ends; decision 4350).
+    /// </summary>
+    public static int TwistSidePieces(double length, double stepDeg)
+    {
+        var d = 2 * Math.Sin(Math.Abs(stepDeg) * Math.PI / 360) * length;
+        var flat = (int)Math.Ceiling(d / (4 * Chords.Tolerance) - 1e-9);
+        var warped = (int)Math.Ceiling(d / (16 * Chords.Tolerance) - 1e-9);
+        return Math.Clamp(2 * flat < 4 * warped && flat <= 64 ? flat : warped, 1, 64);
+    }
+
+    /// <summary>
+    /// The section of a changing extrusion at the depth <paramref name="s"/> (from <paramref name="start"/>, over <paramref name="depth"/>):
+    /// moved in by the taper (a hole out), grown and turned about <paramref name="centre"/> by their shares. Null when the taper
+    /// is too steep for the outline there (its sides would meet).
+    /// </summary>
+    public static IReadOnlyList<Vec2>? ChangedSection(IReadOnlyList<Vec2> ring, bool hole, double s, double start, double depth, ExtrusionChange c, Vec2 centre)
+    {
+        var f = (s - start) / depth;
+        var by = Math.Tan(c.Taper * Math.PI / 180) * Math.Sign(depth) * (s - start) * (hole ? -1 : 1);
+        IReadOnlyList<Vec2> r = ring;
+        if (Math.Abs(by) > 1e-12)
+        {
+            if (Inset(ring, by) is not { } inset) return null;
+            r = Polygon2.SignedArea(ring) < 0 ? [.. inset.Reverse()] : inset;
+        }
+        var k = 1 + (c.ScaleEnd - 1) * f;
+        var a = c.Twist * Math.PI / 180 * f;
+        if (Math.Abs(k - 1) < 1e-15 && a == 0) return r;
+        var (cs, sn) = (Math.Cos(a) * k, Math.Sin(a) * k);
+        return [.. r.Select(p => new Vec2(centre.X + (p.X - centre.X) * cs - (p.Y - centre.Y) * sn, centre.Y + (p.X - centre.X) * sn + (p.Y - centre.Y) * cs))];
+    }
+
+    /// <summary>
+    /// An extrusion whose section changes as it goes (<see cref="ExtrusionChange"/>): the outline (and holes) in the sketch's own
+    /// coordinates, placed by <paramref name="world"/>, pushed along <paramref name="normal"/> from <paramref name="s0"/> to
+    /// <paramref name="s1"/>; the change runs from <paramref name="start"/> over <paramref name="depth"/> (a shell's inner body is
+    /// a part of that run). <paramref name="centre"/> is where it turns, the outer outline's when the body is a shell's inside.
+    /// One code for a part's body and a Studio solid.
+    /// </summary>
+    public static SweepResult ExtrudeChanged(IReadOnlyList<Vec2> outer, IReadOnlyList<IReadOnlyList<Vec2>> holes, Func<Vec2, Vec3> world, Vec3 normal,
+        double start, double depth, double s0, double s1, ExtrusionChange c, Vec2 centre)
+    {
+        if (c.Problem is { } why) return new(null, char.ToUpperInvariant(why[0]) + why[1..]);
+        var rings = holes.Prepend(outer).ToList();
+        IReadOnlyList<Vec2>? Section(int i, double s) => ChangedSection(rings[i], i > 0, s, start, depth, c, centre);
+        var ends = new List<(IReadOnlyList<Vec2> A, IReadOnlyList<Vec2> B)>();
+        for (var i = 0; i < rings.Count; i++)
+        {
+            if (Section(i, s0) is not { } a || Section(i, s1) is not { } b) return new(null, "The taper is too steep for its outline over this depth: its sides would meet.");
+            ends.Add((a, b));
+        }
+        var turn = c.Twist * (s1 - s0) / depth;
+        var radius = ends.SelectMany(e => e.A.Concat(e.B)).Max(p => (p - centre).Length);
+        var steps = TwistStations(turn, radius, c.Steps > 0 ? Math.Max(1, (int)Math.Round(c.Steps * Math.Abs((s1 - s0) / depth))) : 0);
+        var stepDeg = turn / steps;
+        int[] Pieces(int i) => [.. Enumerable.Range(0, rings[i].Count).Select(k =>
+        {
+            var (a, b) = ends[i];
+            var len = Math.Max((a[(k + 1) % a.Count] - a[k]).Length, (b[(k + 1) % b.Count] - b[k]).Length);
+            return steps == 1 && Math.Abs(turn) < 1e-12 ? 1 : TwistSidePieces(len, stepDeg);
+        })];
+        var pieces = Enumerable.Range(0, rings.Count).Select(Pieces).ToList();
         var dir = normal * Math.Sign(s1 - s0);
-        var steps = TwistSteps(twist);
-        int[] Pieces(IReadOnlyList<Vec2> r) => TwistPieces([.. r.Select((p, i) => (r[(i + 1) % r.Count] - p).Length)], twist, Math.Abs(s1 - s0));
-        var pieces = holes.Prepend(outer).Select(Pieces).ToList();
         var stations = new List<List<IReadOnlyList<Vec3>>>();
         for (var k = 0; k <= steps; k++)
         {
             var s = s0 + (s1 - s0) * k / steps;
-            List<Vec3> At(IReadOnlyList<Vec2> r, bool hole, int i) => InPieces([.. section(r, hole, s).Select(p => world(p, s))], pieces[i]);
-            var rings = new List<IReadOnlyList<Vec3>> { Orient(At(outer, false, 0), dir, false) };
-            rings.AddRange(holes.Select((h, i) => Orient(At(h, true, i + 1), dir, true)));
-            stations.Add(rings);
+            var st = new List<IReadOnlyList<Vec3>>();
+            for (var i = 0; i < rings.Count; i++)
+            {
+                if (Section(i, s) is not { } sec) return new(null, "The taper is too steep for its outline over this depth: its sides would meet.");
+                st.Add(Orient(InPieces([.. sec.Select(p => world(p) + normal * s)], pieces[i]), dir, i > 0));
+            }
+            stations.Add(st);
         }
-        return Loft(stations, false, dir, dir);
+        var solid = Loft(stations, false, dir, dir, twisted: Chords.Tolerance);
+        return new(solid, solid == null ? "The changing extrusion could not be built." : null);
     }
 
     /// <summary>

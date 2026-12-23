@@ -20077,6 +20077,15 @@ export const UK: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Розміщена деталь малюється як копії одного тіла: типово елементи з вищим пріоритетом залишають її цілою. Якщо ввімкнено, вони обрізають кожну копію там, де зустрічаються з нею, і обрізана копія стає окремим тілом. Тип деталі або окрема копія може задати інше у своїх властивостях.",
   "Cut by elements ranked over it": "Обрізається елементами з вищим пріоритетом",
   "Copies cut by elements ranked over them": "Копії обрізаються елементами з вищим пріоритетом",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Переріз повертається на цей кут до дальнього кінця, навколо своєї середини або точки нижче",
+  "Turns about u": "Поворот навколо u",
+  "Turns about v": "Поворот навколо v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Точка, навколо якої переріз повертається і росте, на ескізі (обидві порожні: середина його контуру)",
+  "Twist steps": "Кроки закручування",
+  "Stations along the twist (empty: as fine as every curve is made)": "Станції вздовж закручування (порожньо: так само дрібно, як будь-яка крива)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Введіть розмір у кінці та кроки закручування числами або =формулою.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введіть точку, навколо якої повертається переріз, двома довжинами (u і v) або залиште обидві порожніми для його середини.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

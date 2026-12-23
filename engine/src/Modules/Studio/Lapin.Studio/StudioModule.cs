@@ -88,7 +88,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("placeOffset", "Gap from the path", "length"),
                 new("symmetric", "Both ways from the sketch", "bool"),
                 new("taper", "Taper (°)", "number", Min: -89, Max: 89),
-                new("twist", "Twist along the path (°)", "number", Min: -3600, Max: 3600),
+                new("twist", "Twist (°)", "number", Min: -3600, Max: 3600),
                 new("scaleEnd", "Scale at the end", "number", Min: 0.01, Max: 100),
                 new("rise", "Rise along the path", "length"),
                 new("turns", "Turns (a rising ring)", "number", Min: 0.1, Max: 100),
@@ -626,7 +626,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     /// what it is. One undo step.
     /// </summary>
     /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
-    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "upTo", "angle",
+    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "twist", "scaleEnd", "rise", "turns", "twistAbout", "twistSteps", "upTo", "angle",
         "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
         "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
 

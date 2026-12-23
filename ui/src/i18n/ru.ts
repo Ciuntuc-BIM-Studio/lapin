@@ -20077,6 +20077,15 @@ export const RU: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Размещённая деталь рисуется как копии одного тела: по умолчанию элементы с более высоким приоритетом оставляют её целой. Если включено, они обрезают каждую копию там, где встречаются с ней, и обрезанная копия становится отдельным телом. Тип детали или отдельная копия может задать иное в своих свойствах.",
   "Cut by elements ranked over it": "Обрезается элементами с более высоким приоритетом",
   "Copies cut by elements ranked over them": "Копии обрезаются элементами с более высоким приоритетом",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Сечение поворачивается на этот угол к дальнему концу, вокруг своей середины или точки ниже",
+  "Turns about u": "Поворот вокруг u",
+  "Turns about v": "Поворот вокруг v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Точка, вокруг которой сечение поворачивается и растёт, на эскизе (оба пусты: середина его контура)",
+  "Twist steps": "Шаги закручивания",
+  "Stations along the twist (empty: as fine as every curve is made)": "Станции вдоль закручивания (пусто: так же мелко, как любая кривая)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Введите размер в конце и шаги закручивания числами или =формулой.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введите точку, вокруг которой поворачивается сечение, двумя длинами (u и v) или оставьте обе пустыми для его середины.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

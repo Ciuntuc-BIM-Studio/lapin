@@ -71,7 +71,7 @@ Punctele unui spline primesc constrângeri și cote; curba dintre ele nu. **Elip
 O coloană pătrată care se răsucește cu 90 de grade pe înălțime și se subțiază ușor spre vârf.
 
 1. Desenează pătratul într-o schiță și apasă **Extrudare**.
-2. Scrie adâncimea, deschide **Mai multe** și completează **Înclinare a laturilor (°)** și **Răsucire (°)**. Înclinarea strânge laturile cu acel unghi (un unghi negativ le desface). Răsucirea întoarce secțiunea cu acel unghi până la capătul îndepărtat, în jurul mijlocului ei. Amândouă primesc o valoare sau o formulă, ca `=A`.
+2. Scrie adâncimea, deschide **Mai multe** și completează **Înclinare a laturilor (°)** și **Răsucire (°)**. Înclinarea strânge laturile cu acel unghi (un unghi negativ le desface). Răsucirea întoarce secțiunea cu acel unghi până la capătul îndepărtat, în jurul mijlocului ei. Amândouă primesc o valoare sau o formulă, ca `=A`. **Dimensiunea la capăt** mărește sau micșorează secțiunea până la capătul îndepărtat (`0.5`: pe jumătate). **Se rotește în jurul lui u** și **Se rotește în jurul lui v** dau punctul în jurul căruia se rotește și crește, pe schiță: `0` și `0` rotește o pană desenată departe de origine în jurul ei, o rampă elicoidală care urcă în jurul unui stâlp. Lasă-le pe amândouă goale ca să se rotească în jurul mijlocului conturului. O răsucire e făcută la fel de fin ca orice curbă din Lapin, după cât de departe merg colțurile ei; **Pașii răsucirii** dau tu numărul de pași (mai puțini pentru un model mai ușor).
 
    ![Extrudare cu înclinare și răsucire sub Mai multe](shots/parts-shapes-twist-form.webp)
 

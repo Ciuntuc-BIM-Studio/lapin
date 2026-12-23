@@ -20042,6 +20042,15 @@ export const EL: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "Ένα τοποθετημένο τμήμα σχεδιάζεται ως αντίγραφα ενός σώματος: από προεπιλογή τα στοιχεία με υψηλότερη προτεραιότητα το αφήνουν ακέραιο. Με αυτό ενεργό, κόβουν κάθε αντίγραφο όπου το συναντούν, και ένα κομμένο αντίγραφο είναι δικό του σώμα. Ένας τύπος τμήματος ή ένα μεμονωμένο αντίγραφο μπορεί να ορίσει κάτι άλλο στις ιδιότητές του.",
   "Cut by elements ranked over it": "Κόβεται από στοιχεία υψηλότερης προτεραιότητας",
   "Copies cut by elements ranked over them": "Τα αντίγραφα κόβονται από στοιχεία υψηλότερης προτεραιότητας",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Η διατομή στρέφεται κατά αυτή τη γωνία ως το μακρινό άκρο, γύρω από το μέσο της ή το σημείο παρακάτω",
+  "Turns about u": "Στρέφεται γύρω από το u",
+  "Turns about v": "Στρέφεται γύρω από το v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Το σημείο γύρω από το οποίο η διατομή στρέφεται και μεγαλώνει, στο σκαρίφημα (και τα δύο κενά: το μέσο του περιγράμματός της)",
+  "Twist steps": "Βήματα της στρέψης",
+  "Stations along the twist (empty: as fine as every curve is made)": "Σταθμοί κατά μήκος της στρέψης (κενό: τόσο λεπτά όσο κάθε καμπύλη)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Γράψτε το μέγεθος στο άκρο και τα βήματα της στρέψης ως αριθμούς ή =τύπο.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Γράψτε το σημείο γύρω από το οποίο στρέφεται η διατομή ως δύο μήκη (u και v) ή αφήστε και τα δύο κενά για το μέσο της.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

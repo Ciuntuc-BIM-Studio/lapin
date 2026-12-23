@@ -13876,6 +13876,15 @@ export const RO: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "O piesă plasată este desenată ca copii ale unui singur corp: implicit, elementele cu prioritate mai mare o lasă întreagă. Cu aceasta activă, ele taie fiecare copie acolo unde o întâlnesc, iar o copie tăiată devine un corp aparte. Un tip de piesă sau o singură copie poate decide altfel în proprietățile sale.",
   "Cut by elements ranked over it": "Tăiat de elementele cu prioritate mai mare",
   "Copies cut by elements ranked over them": "Copii tăiate de elementele cu prioritate mai mare",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "Secțiunea se rotește cu acest unghi până la capătul îndepărtat, în jurul mijlocului ei sau al punctului de mai jos",
+  "Turns about u": "Se rotește în jurul lui u",
+  "Turns about v": "Se rotește în jurul lui v",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "Punctul în jurul căruia secțiunea se rotește și crește, pe schiță (ambele goale: mijlocul conturului)",
+  "Twist steps": "Pașii răsucirii",
+  "Stations along the twist (empty: as fine as every curve is made)": "Stații de-a lungul răsucirii (gol: la fel de fin ca orice curbă)",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "Scrie dimensiunea la capăt și pașii răsucirii ca numere sau =formulă.",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Scrie punctul în jurul căruia se rotește secțiunea ca două lungimi (u și v) sau lasă-le pe amândouă goale pentru mijlocul ei.",
 };
 
 /** Phrases with a number or a name in them. */

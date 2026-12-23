@@ -13915,6 +13915,15 @@ export const ZH: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "已放置的零件绘制为同一实体的副本：默认情况下，优先级更高的元素不会剪切它。开启后，它们会在相交处剪切每个副本，被剪切的副本将成为独立的实体。零件类型或单个副本可以在其属性中另行设置。",
   "Cut by elements ranked over it": "被优先级更高的元素剪切",
   "Copies cut by elements ranked over them": "副本被优先级更高的元素剪切",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "截面到远端转过此角度，绕其中点或下方的点",
+  "Turns about u": "绕 u 旋转",
+  "Turns about v": "绕 v 旋转",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "截面旋转和放大所绕的点，在草图上（两者都为空：其轮廓的中点）",
+  "Twist steps": "扭转步数",
+  "Stations along the twist (empty: as fine as every curve is made)": "沿扭转的站数（空：与每条曲线一样精细）",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "请以数字或 =公式 输入末端尺寸和扭转步数。",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "请以两个长度（u 和 v）输入截面旋转所绕的点，或两者都留空表示其中点。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

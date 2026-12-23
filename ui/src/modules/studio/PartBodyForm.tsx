@@ -69,7 +69,11 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
     <details className="part-more" open={moreOpen} data-testid="part-more">
       <summary>More</summary>
       <Num label="Taper (°)" value={form.taper} field="body-taper" placeholder="0, 5, =A" hint="The sides lean in by this angle (out when negative)" onChange={(taper) => set({ taper })} />
-      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the far end, about its middle" onChange={(twist) => set({ twist })} />
+      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the far end, about its middle or the point below" onChange={(twist) => set({ twist })} />
+      <Num label="Size at the end" value={form.scaleEnd} field="body-scale-end" placeholder="1, 0.5, =K" hint="How many times bigger the section is at the end (1: the same)" onChange={(scaleEnd) => set({ scaleEnd })} />
+      <Num label="Turns about u" value={form.aboutU ?? ''} field="body-twist-about-u" placeholder="0, 1 m, =W/2" hint="The point the section turns and grows about, on the sketch (both empty: the middle of its outline)" onChange={(aboutU) => set({ aboutU })} />
+      <Num label="Turns about v" value={form.aboutV ?? ''} field="body-twist-about-v" placeholder="0, 1 m, =D/2" hint="The point the section turns and grows about, on the sketch (both empty: the middle of its outline)" onChange={(aboutV) => set({ aboutV })} />
+      <Num label="Twist steps" value={form.twistSteps ?? ''} field="body-twist-steps" placeholder="auto, 72" hint="Stations along the twist (empty: as fine as every curve is made)" onChange={(twistSteps) => set({ twistSteps })} />
     </details>
   ) : form.op === 'sweep' ? (
     <details className="part-more" open={moreOpen} data-testid="part-more">

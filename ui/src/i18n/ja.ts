@@ -20432,6 +20432,15 @@ export const JA: Record<string, string> = {
   "A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.": "配置した部品は1つのボディのコピーとして描かれます。既定では、優先度の高い要素は部品を切らずに残します。オンにすると、それらは交わる箇所で各コピーをカットし、カットされたコピーは独自のボディになります。部品タイプや個々のコピーはプロパティで別の指定ができます。",
   "Cut by elements ranked over it": "優先度の高い要素でカット",
   "Copies cut by elements ranked over them": "コピーを優先度の高い要素でカット",
+  // Twisted extrusions: the centre, the size at the end and the steps (decisions 4348-4350).
+  "The section turns by this angle by the far end, about its middle or the point below": "断面は遠い端までこの角度だけ、中点または下の点を中心に回転します",
+  "Turns about u": "u を中心に回転",
+  "Turns about v": "v を中心に回転",
+  "The point the section turns and grows about, on the sketch (both empty: the middle of its outline)": "断面が回転し拡大する中心点、スケッチ上（両方空欄：輪郭の中点）",
+  "Twist steps": "ねじりのステップ",
+  "Stations along the twist (empty: as fine as every curve is made)": "ねじりに沿ったステーション（空欄：すべての曲線と同じ細かさ）",
+  "Type the size at the end and the twist's steps as numbers, or =formula.": "端の大きさとねじりのステップを数値または =数式 で入力してください。",
+  "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "断面が回転する点を 2 つの長さ（u と v）で入力するか、両方空欄にして中点にしてください。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

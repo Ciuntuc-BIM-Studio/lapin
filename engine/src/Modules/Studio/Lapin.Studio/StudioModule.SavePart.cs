@@ -311,6 +311,7 @@ public sealed partial class StudioModule
         IEnumerable<(string Id, Shape Shape)> drafts;
         string? viewId = null, outlineId, axisId = null;
         var depth = 0.0;
+        Vec2? twistCentre = null;
         var notes = new List<string>();
         switch (op)
         {
@@ -332,6 +333,7 @@ public sealed partial class StudioModule
                 drafts = used.Select(id => m.Get(id)).OfType<Entity>().Select(d => (d.Id, Drafts.ShapeOf(d)!)).Where(x => x.Item2 != null).ToList();
                 outlineId = outline.Ids[0];
                 depth = s.NumOrNull("depth") ?? 1;
+                twistCentre = ExtrusionChangeOf(s.Attrs).Centre(outline.Loop);
                 break;
             }
             case "primitive" when s.Str("shape") is "box" or "cylinder":
@@ -370,6 +372,17 @@ public sealed partial class StudioModule
             body["depth"] = N(on.Sign * depth);
             if (Flag(s.Attrs["symmetric"])) body["symmetric"] = true;
             if (Math.Abs(s.Num("taper")) > 1e-9) body["taper"] = N(s.Num("taper"));
+            // Twisted or grown (decision 4349): about the same point, given always (the part's outline's box is another once turned), the
+            // turn the other way round when the part's sketch is the solid's mirrored.
+            var change = ExtrusionChangeOf(s.Attrs);
+            if (twistCentre is { } tc && (Math.Abs(change.Twist) > 1e-12 || Math.Abs(change.ScaleEnd - 1) > 1e-12))
+            {
+                if (Math.Abs(change.Twist) > 1e-12) body["twist"] = N(map.Mirrored ? -change.Twist : change.Twist);
+                if (Math.Abs(change.ScaleEnd - 1) > 1e-12) body["scaleEnd"] = N(change.ScaleEnd);
+                var at = map.Point(tc);
+                body["twistAbout"] = new JsonArray(N(at.X), N(at.Y));
+                if (change.Steps > 0) body["twistSteps"] = change.Steps;
+            }
         }
         var steps = ((s.Attrs["features"] as JsonArray)?.OfType<JsonObject>() ?? []).Select(f => StepTo(f, Point, Dir)).ToList();
         return new Recipe(sketch, body, steps, notes);
@@ -630,7 +643,7 @@ public sealed partial class StudioModule
             var ids = new List<string>();
             var op = (string?)b["op"] ?? "extrude";
             var parametric = b["sketch"] != null && op is "extrude" or "revolve" && pieces.Count == 1 && !mirror
-                && !new[] { "stretch", "side", "levels", "twist", "rotate", "scale", "steps", "axisAt", "axisDir" }.Any(k => b[k] != null) && b["axis"] is not JsonObject;
+                && !new[] { "stretch", "side", "levels", "twist", "scaleEnd", "twistAbout", "rotate", "scale", "steps", "axisAt", "axisDir" }.Any(k => b[k] != null) && b["axis"] is not JsonObject;
             if (parametric)
             {
                 try

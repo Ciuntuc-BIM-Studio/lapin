@@ -71,7 +71,7 @@ A spline's points take constraints and dimensions; the curve between them does n
 A square column that turns by 90 degrees over its height and gets slightly slimmer towards the top.
 
 1. Draw the square in a sketch and press **Extrude**.
-2. Type the depth, open **More** and fill **Taper (°)** and **Twist (°)**. Taper leans the sides in by that angle (a negative angle leans them out). Twist turns the section by that angle by the far end, about its middle. Both take a value or a formula such as `=A`.
+2. Type the depth, open **More** and fill **Taper (°)** and **Twist (°)**. Taper leans the sides in by that angle (a negative angle leans them out). Twist turns the section by that angle by the far end, about its middle. Both take a value or a formula such as `=A`. **Size at the end** grows or shrinks the section by the far end (`0.5`: half as big). **Turns about u** and **Turns about v** give the point it turns and grows about, on the sketch: `0` and `0` turns a wedge drawn off the origin round it, a helicoid ramp winding round a newel. Leave both empty to turn about the middle of the outline. A twist is made as finely as every curve in Lapin, by how far its corners go round; **Twist steps** sets the number of steps yourself (fewer for a lighter model).
 
    ![Extrude with Taper and Twist under More](shots/parts-shapes-twist-form.webp)
 
