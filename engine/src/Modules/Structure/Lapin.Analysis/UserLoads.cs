@@ -134,6 +134,9 @@ public static class UserLoads
         var storey = Spatial.Require(ctx.Model, (string?)a["storeyId"], IfcClass.BuildingStorey);
         var value = Json.Number(a["value"]) ?? throw new CommandException("A load needs its value.");
         attrs["value"] = CheckValue(value);
+        // catalogue z: the load's height in metres above its storey (storeyId), not an elevation of the project; 0 (the default) is the
+        // catalogue z: storey's floor. A level beam at the default placement has its axis at the storey's height less half its depth.
+        // catalogue z: A load with nothing under it within reach is left out of a run (analysis.run's notes name it; decision 4388).
         var z = Json.Number(a["z"]) ?? 0;
         if (!double.IsFinite(z) || Math.Abs(z) > 1000) throw new CommandException("A load's height above its storey is a number of metres.");
         attrs["z"] = z;
