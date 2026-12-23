@@ -177,6 +177,22 @@ public class BraidRingCapTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Faces_doubled_on_the_same_indices_stay_one_body_when_an_edge_of_no_length_is_collapsed()
+    {
+        // Review of the pull request for decision 4345: an octahedron whose eight triangles are given twice on the same
+        // indices, and a ninth (0, 6, 2) with corner 6 at corner 0's place. Every edge then has four triangles that ran
+        // between the same two raw vertices, so no pairing of them is the boolean's; the doubled faces read as one body, as
+        // before the collapse split any vertex, not as two shells on one another.
+        var v = new List<Vec3> { new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0), new(0, 0, 1), new(0, 0, -1), new(1, 0, 0) };
+        (int A, int B, int C)[] octahedron = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)];
+        var t = new List<(int A, int B, int C)>([.. octahedron, .. octahedron, (0, 6, 2)]);
+        var s = SolidFromMesh.Build(v, t)!;
+        Assert.Equal(0, Measure.OpenEdges(s));
+        Assert.Equal(8, s.Faces.Length);
+        Assert.Equal(4.0 / 3, Measure.Volume(s), 12);
+    }
+
+    [Fact]
     public void A_triangle_a_hundred_nanometres_across_metres_from_the_origin_is_triangulated_as_itself()
     {
         // The speck where the finer belt's strands 1 and 2 meet, kept as a face, went to manifold as no triangle at all (the ears'
