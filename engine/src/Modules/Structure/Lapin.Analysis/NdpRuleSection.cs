@@ -75,7 +75,7 @@ public sealed class NdpRuleSection : IRuleSection
         new("kt", 0.2, 0.8, "7.3.4's load-duration factor kt"),
         new("deflectionLimit", 100, 1000, "7.4.1(4)'s span/deflection limit"),
         new("betaLong", 0.1, 1.0, "7.4.3(3)'s β for sustained loads"),
-        new("creep", 0.0, 10.0, "the creep coefficient φ(∞,t0) of 7.4.3(5)"),
+        new("creep", 0.0, 10.0, "the creep coefficient φ(∞,t0) of 7.4.3(5) and of a column's Kφ (5.8.4)"),
         new("sigmaCpK1", 0.0, 0.5, "k1 of 6.2.2(1), σcp's coefficient in VRd,c"),
         new("alphaCt", 0.5, 1.5, "αct of 3.1.6(2)P, fctd's coefficient"),
         new("flangeShearK", 0.0, 1.0, "k of 6.2.4(6), the web–flange junction's k fctd"),

@@ -18,12 +18,12 @@ namespace Lapin.Engine.Tests;
 /// strengths. The book's z axis is Lapin's strong axis (its <c>Mz</c>, with the buckling length <c>L0Y</c>), the section being
 /// square, so each test says which it reads. Three things the book does are not what Lapin makes, and a test records each where
 /// it arises: Lapin takes λlim with C = 0.7 where the book has C = 1.7 − rm (so it finds the column slender about y, which the
-/// book does not), takes the creep factor Kφ as 1, and adds the nominal second-order moment M2 to the largest first-order
-/// moment along the bar, which here is the end moment, where 5.8.8.2(1) takes max(M02, M0Ed + M2, M01 + 0.5 M2); it also takes the
-/// imperfection about both axes where the book takes it about one (5.8.9(2)). Five things have no check at all, and a skipped
-/// test names each gap and holds the book's figures: the cover from its minimum covers (5.4.1), the fire resistance (5.4.2, by
-/// Method A, Method B and Annex C), the effective length from the restraint flexibilities (5.4.3, Exp. 5.15), the creep factor
-/// (5.4.5) and the column's links (5.4.10).
+/// book does not), takes φ(∞, t0) from the project's profile (2.0 recommended) where the book reads 2.4 off Figure 3.1a, and adds
+/// the nominal second-order moment M2 to the largest first-order moment along the bar, which here is the end moment, where
+/// 5.8.8.2(1) takes max(M02, M0Ed + M2, M01 + 0.5 M2); it also takes the imperfection about both axes where the book takes it
+/// about one (5.8.9(2)). Four things have no check at all, and a skipped test names each gap and holds the book's figures: the
+/// cover from its minimum covers (5.4.1), the fire resistance (5.4.2, by Method A, Method B and Annex C), the effective length
+/// from the restraint flexibilities (5.4.3, Exp. 5.15) and the column's links (5.4.10).
 /// </para>
 /// <para>
 /// The Spanish values that bear on the block are the Código Estructural's Anejo 19 (BOE 190, 10.8.2021) and Anejo 20 (fire). It
@@ -61,8 +61,8 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
 
     static ConcreteMember Member(ConcreteValues c) => new(H, H, Length, true, c, L0Z, L0Y);
 
-    static (List<Check> Checks, Required Need) Design(ConcreteValues c, double n = NEd, double mz = Mz, double my = My) =>
-        ConcreteMembers.Check(Member(c), [Forces(n, mz, my)]);
+    static (List<Check> Checks, Required Need) Design(ConcreteValues c, double n = NEd, double mz = Mz, double my = My, double? quasiShare = null) =>
+        ConcreteMembers.Check(Member(c), [Forces(n, mz, my)], quasiShare is { } q ? [Forces(n * q, mz * q, my * q)] : null);
 
     static Check Get(List<Check> cs, string key) => cs.Single(c => c.Key == key);
     static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
@@ -263,7 +263,8 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         // max(159.5, 124.1, 14.2) = 159.5 kN·m: M2 does not govern. About y (§5.4.6, pages 163-164): M02y = 114.5 + 13.4 = 127.9,
         // M2 = 0 (not slender), MEdy = 127.9; the imperfection is taken in one direction only (5.8.9(2), page 163 footnote).
         // Lapin's loop of trial steel ends at the 4 % cap, As = 4900 mm² (the next test): ω = 1.023, Kr = (2.023 − 0.876)/(2.023 −
-        // 0.4) = 0.7068, 1/r = Kr εyd/(0.45 d) = 0.7068 × 0.0021739/(0.45 × 0.291) = 0.011733 m⁻¹ with Kφ = 1, so M2 = 1824.1 × 0.011733
+        // 0.4) = 0.7068, 1/r = Kr εyd/(0.45 d) = 0.7068 × 0.0021739/(0.45 × 0.291) = 0.011733 m⁻¹ with Kφ = 1 (no quasi-permanent
+        // combination is given, so φef cannot be worked), so M2 = 1824.1 × 0.011733
         // × 2.965²/10 = 18.8 kN·m about z and 14.7 about y (l0 = 2.62 m). Its design moments are M02 + M2: 146.1 + 13.5 + 18.8 =
         // 178.4 kN·m about z, and about y 114.5 + 11.9 + 14.7 = 141.1 (the imperfection in both directions): 12 % and 10 % over the
         // book's. That is Lapin's rule of adding M2 to the largest first-order moment along the bar, at the end here, where M2 is nil.
@@ -293,16 +294,41 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         Assert.Equal(36.482, V(check, "Mz,Ed (weak)"), 3);
     }
 
-    [Fact(Skip = GapCreep)]
+    [Fact]
     public void Section_5_4_5_pages_162_163_the_creep_factor_Kh_is_1_50_from_beta_and_the_effective_creep_ratio()
     {
         // §5.4.5, printed pages 162-163 (5.8.8.3, Exp. 5.37): Kh = 1 + β φef with β = 0.35 + fck/200 − λ/150 = 0.35 + 0.15 − 0.195
         // = 0.305, φef = φ(∞, t0) M0Eqp/M0Ed = 2.4 × 108.1/159.5 and Kh = 1 + 0.305 × 2.4 × 0.678 = 1.50 (1.496). M0Eqp = (Gk + ψ2
         // Qk)/(γG Gk + ψ0 γQ Qk) × Mz + ei NEd; the book's ratio is 100.1/154.5 = 0.648 with Gk = 63.3 and Qk = 46.0, the loads of
-        // §4.2 named the other way round (there gk = 46.0 and qk = 63.3, so 96.64/157.05 = 0.615). Lapin's column check takes
-        // Kφ = 1 (its note says creep is not taken), so its M2 is the book's without Kh.
-        Assert.Equal(0.305, CreepBeta(30, 29.3), 3);
-        Assert.Equal(1.50, CreepFactor(30, 29.3, 2.4, 108.1, 159.5), 2);
+        // §4.2 named the other way round (there gk = 46.0 and qk = 63.3, so 96.64/157.05 = 0.615).
+        Assert.Equal(0.3047, ConcreteCreep.Beta(30, 29.3), 4);
+        var phiEf = ConcreteCreep.EffectiveCreep(2.4, 108.1, 159.5);
+        Assert.Equal(1.6266, phiEf, 4);
+        Assert.Equal(1.496, ConcreteCreep.Kphi(30, 29.3, phiEf), 3);
+    }
+
+    [Fact]
+    public void Section_5_4_5_pages_162_163_Lapins_creep_factor_from_the_quasi_permanent_combination_is_the_books_to_two_percent()
+    {
+        // The book's φ(∞, t0) = 2.4 is read off Figure 3.1a for 350 mm, C30/37 and t0 = 15 days (the profile's default 2.0 would
+        // give a Kφ of 1.39). With it and a quasi-permanent combination the book's 100.1/154.5 = 0.648 of the design loads, Lapin
+        // reads M0Eqp/M0Ed = 0.648 about each axis: its imperfection moment is also that share, ei times the quasi-permanent axial
+        // force, where the book adds ei NEd, so its M0Eqp is 103.4 kN·m against the book's 108.1 and the ratio 0.648 against 0.678.
+        // About z, λ = 29.35 gives β = 0.3044, φef = 2.4 × 0.648 = 1.555 and Kφ = 1.4733, the book's 1.496 less 1.5 %; about y,
+        // λ = 25.93 gives β = 0.3271 and Kφ = 1.5087. With Kr = 0.7068 at the 4 % cap the second-order moment is 18.82 × 1.4733 =
+        // 27.72 kN·m about z, the book's 28.4 less 2.4 % (its Kv is 0.71 for the 5180 mm² it assumed), and 14.69 × 1.5087 = 22.16
+        // about y.
+        var c = Bars(C30Uk with { Ndp = C30Uk.Ndp with { Creep = 2.4 } });
+        var check = Get(Design(c, quasiShare: 100.1 / 154.5).Checks, "concrete.column");
+        Assert.Equal(1.4733, V(check, "Kφ (strong)"), 4);
+        Assert.Equal(1.5087, V(check, "Kφ (weak)"), 4);
+        Assert.Equal(27.72, V(check, "M2 (strong)"), 2);
+        Assert.Equal(22.16, V(check, "M2 (weak)"), 2);
+        Assert.InRange(V(check, "Kφ (strong)") / 1.496, 0.984, 0.986);
+        Assert.InRange(V(check, "M2 (strong)") / 28.4, 0.975, 0.977);
+        // The profile's own creep coefficient, 2.0, gives β φef = 0.3044 × 2.0 × 0.648 = 0.3944: Kφ = 1.3944.
+        var recommended = Get(Design(Bars(C30Uk), quasiShare: 100.1 / 154.5).Checks, "concrete.column");
+        Assert.Equal(1.3944, V(recommended, "Kφ (strong)"), 4);
     }
 
     // ── 5.4.7 and 5.4.8, the charts and the biaxial check (pages 164-165) ──
@@ -423,8 +449,6 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         + "Method B, Table 5.2b; Annex C) or Anejo 20 of the Código Estructural, or takes the load level n and the eccentricity of a fire design (Ec2SpainGuideFireResistanceTests names the same gap).";
     const string GapEffectiveLength = "Gap: the engine takes a column's buckling length from the user, from k L or from the structure's αcr; it does not compute Exp. (5.15)'s l0 "
         + "from the flexibilities of the restraints at the two ends (k1 and k2) of the beams meeting it.";
-    const string GapCreep = "Gap: Lapin's nominal-curvature check takes Kφ = 1: it has no β, no final creep coefficient φ(∞, t0) and no effective creep ratio φef from the quasi-permanent "
-        + "moment, so the book's Kh = 1.50 has nothing to read (the check's own note says creep is not taken).";
     const string GapLinks = "Gap: the engine designs no column links (diameter, spacing, the 0.6 reduction near slabs and at laps): it designs the stirrups' Asw/s for shear only "
         + "(Ec2SpainGuideDetailingTests names the same gap).";
 
@@ -449,12 +473,6 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
 
     /// <summary>Exp. 5.15: the effective length (mm) of a braced column from its clear height and the flexibilities k1 and k2 of its end restraints.</summary>
     static double EffectiveLength(double l, double k1, double k2) => throw Missing("the effective length of 5.8.3.2(3)");
-
-    /// <summary>5.8.8.3 (5.37): β = 0.35 + fck/200 − λ/150, with fck in MPa.</summary>
-    static double CreepBeta(double fck, double lambda) => throw Missing("the creep factor of 5.8.8.3");
-
-    /// <summary>5.8.8.3 (5.37): Kφ = 1 + β φef with φef = φ(∞, t0) M0Eqp/M0Ed.</summary>
-    static double CreepFactor(double fck, double lambda, double phiInf, double m0Eqp, double m0Ed) => throw Missing("the creep factor of 5.8.8.3");
 
     /// <summary>9.5.3(1): the least diameter (mm) of a column's links: 6 mm or a quarter of the largest bar.</summary>
     static double ColumnLinkDiameter(double largestBar) => throw Missing("the link diameter of 9.5.3(1)");
