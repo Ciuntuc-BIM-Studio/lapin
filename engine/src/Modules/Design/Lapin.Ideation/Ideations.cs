@@ -10,7 +10,8 @@ namespace Lapin.Ideation;
 /// project, never elements: nothing of them is drawn in 3D or in plan, nothing goes to IFC; what the board builds (a shell, its
 /// walls and rooms) does.
 /// <list type="bullet">
-/// <item><see cref="Class"/>: the board, <c>{storeyId?, log, logLimit?, logEntries?, logSeq?, shellId?, shellNeeds?}</c>.</item>
+/// <item><see cref="Class"/>: the board, <c>{storeyId?, levels?, log, logLimit?, logEntries?, logSeq?, shellId?, shellNeeds?}</c>;
+/// <c>levels</c> the storeys it sketches (<see cref="IdeationLevels"/>), an item's own <c>storeyId</c> its level.</item>
 /// <item><see cref="CellClass"/>: a room sketched as a polygon, <c>{ideationId, key, polygon: [[x, y], …], arcs?, function, status,
 /// color, roomConfig}</c>; <c>key</c> is the room's id in the shell's programme, so a cell built again keeps its room. <c>arcs</c>
 /// (decisions 4390–4399) is a rise per side as <see cref="ArcOutline"/> keeps them, absent when every side is straight, so a board
@@ -143,6 +144,9 @@ public static class Ideations
     /// <summary>A board's cells, notes and connectors as the interface draws them, with each cell's area and centroid worked out.</summary>
     public static JsonObject Read(IModelView m, Entity board)
     {
+        var levels = IdeationLevels.Of(m, board);
+        var primary = IdeationLevels.Primary(m, board);
+        var complexes = IdeationLevels.Complexes(m, board, levels);
         var cells = new JsonArray();
         foreach (var c in Items(m, board.Id, CellClass))
         {
@@ -151,6 +155,7 @@ public static class Ideations
             cells.Add((JsonNode)new JsonObject
             {
                 ["id"] = c.Id, ["name"] = c.Name, ["key"] = c.Str("key"), ["function"] = c.Str("function") ?? "Room", ["status"] = c.Str("status") ?? "draft",
+                ["storeyId"] = IdeationLevels.LevelOf(c, primary),
                 ["color"] = c.Str("color"), ["polygon"] = PolyJson(shape.Corners),
                 ["arcs"] = new JsonArray([.. shape.Rises.Select(r => (JsonNode)Math.Round(r, 6))]),
                 ["area"] = Math.Round(shape.Area, 3), ["centroid"] = Pt(Centroid(pts)),
@@ -161,7 +166,7 @@ public static class Ideations
         foreach (var n in Items(m, board.Id, NoteClass))
             notes.Add((JsonNode)new JsonObject
             {
-                ["id"] = n.Id, ["title"] = n.Name, ["kind"] = n.Str("kind") ?? "note", ["text"] = n.Str("text") ?? "", ["status"] = n.Str("status") ?? "open",
+                ["id"] = n.Id, ["title"] = n.Name, ["kind"] = n.Str("kind") ?? "note", ["storeyId"] = IdeationLevels.LevelOf(n, primary), ["text"] = n.Str("text") ?? "", ["status"] = n.Str("status") ?? "open",
                 ["color"] = n.Str("color"), ["at"] = n.Attrs["at"]?.DeepClone() ?? new JsonArray(0, 0),
                 ["tags"] = n.Attrs["tags"]?.DeepClone() ?? new JsonArray(), ["linkedCellIds"] = n.Attrs["linkedCellIds"]?.DeepClone() ?? new JsonArray(),
             });
@@ -176,8 +181,9 @@ public static class Ideations
         {
             ["id"] = board.Id, ["name"] = board.Name, ["storeyId"] = board.Str("storeyId"), ["log"] = IdeationLog.On(board),
             ["shellId"] = board.Str("shellId") is { } s && m.Get(s) != null ? s : null,
+            ["levels"] = IdeationLevels.ToJson(m, board, levels, complexes),
             ["cells"] = cells, ["notes"] = notes, ["links"] = links,
-            ["complex"] = CellComplex.Of(m, board.Id).ToJson(),
+            ["complex"] = IdeationLevels.ComplexJson(levels, complexes),
         };
     }
 }

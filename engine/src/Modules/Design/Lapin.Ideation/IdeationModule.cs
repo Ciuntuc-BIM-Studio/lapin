@@ -45,7 +45,14 @@ public sealed class IdeationModule : ILapinModule
 
         // The cell complex alone ({id}): outline, partitions, adjacencies (T-junctions split, 1 mm), overlaps, rooms. Read only:
         // ideation.buildShell is what makes the shell.
-        r.Query("analyze", (q, a) => CellComplex.Of(q.Model, Ideations.Board(q.Model, (string?)a["id"]).Id).ToJson());
+        r.Query("analyze", (q, a) =>
+        {
+            var board = Ideations.Board(q.Model, (string?)a["id"]);
+            var levels = IdeationLevels.Of(q.Model, board);
+            var all = IdeationLevels.ComplexJson(levels, IdeationLevels.Complexes(q.Model, board, levels));
+            all["levels"] = IdeationLevels.ToJson(q.Model, board, levels, IdeationLevels.Complexes(q.Model, board, levels));
+            return all;
+        });
 
         // For the assistant and MCP ({id, includeLog?: true}): the board as data and Markdown.
         r.Query("context", (q, a) => IdeationContext.Of(q.Model, Ideations.Board(q.Model, (string?)a["id"]), Ideations.Bool(a["includeLog"], true)));
@@ -87,9 +94,18 @@ public sealed class IdeationModule : ILapinModule
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : board.Name;
             if (a.ContainsKey("storeyId"))
             {
+                // With levels, the board's own storey's level moves to the storey given (its rooms with it).
+                var levels = IdeationLevels.Of(ctx.Model, board);
+                var was = IdeationLevels.Primary(ctx.Model, board);
                 if ((string?)a["storeyId"] is { Length: > 0 } sid)
-                    attrs["storeyId"] = ctx.Model.Get(sid) is { Class: IfcClass.BuildingStorey } ? sid : throw new CommandException("There is no such storey.");
-                else attrs.Remove("storeyId");
+                {
+                    if (ctx.Model.Get(sid) is not { Class: IfcClass.BuildingStorey }) throw new CommandException("There is no such storey.");
+                    if (sid != was && levels.Any(l => l.Id == sid)) throw new CommandException("That storey is another level of the board.");
+                    attrs["storeyId"] = sid;
+                    if (board.Attrs["levels"] is JsonArray)
+                        IdeationLevels.Write(attrs, levels.Select(l => l.Id == was ? l with { Storey = ctx.Model.Get(sid)! } : l with { SameAs = l.SameAs == was ? sid : l.SameAs }), sid);
+                }
+                else if (board.Attrs["levels"] is not JsonArray) attrs.Remove("storeyId");
             }
             IdeationLog.Add(ctx, board, attrs, "update", null, (string?)a["decision"], name != board.Name ? $"Renamed {board.Name} → {name}" : "Changed the board");
             ctx.Replace(board.With(name: name, attrs: attrs));
@@ -137,6 +153,95 @@ public sealed class IdeationModule : ILapinModule
         // Build shell ({id}): the cells as the Shell's body and rooms, built, one undo step (IdeationShell).
         r.Command("buildShell", "Build shell from ideation board", (ctx, a) => IdeationShell.Build(ctx, Ideations.Board(ctx.Model, (string?)a["id"])));
 
+        // ─── Levels (decisions 4410–4419; IdeationLevels), each one undo step ───
+
+        // A level added ({id, storeyId? | name?, elevation?, height?, sameAs?, copyFrom?}): an existing storey, else a new one (the
+        // project's storey.create: above the highest unless an elevation is given); sameAs links it to a level (a typical floor),
+        // copyFrom duplicates a level's rooms onto it. {storeyId, copied}.
+        r.Command("addLevel", "Add ideation board level", (ctx, a) =>
+        {
+            var board = Ideations.Board(ctx.Model, (string?)a["id"]);
+            var levels = IdeationLevels.Of(ctx.Model, board);
+            var primary = IdeationLevels.Primary(ctx.Model, board);
+            string storeyId;
+            if ((string?)a["storeyId"] is { Length: > 0 } given)
+            {
+                if (ctx.Model.Get(given) is not { Class: IfcClass.BuildingStorey }) throw new CommandException("There is no such storey.");
+                if (levels.Any(l => l.Id == given)) throw new CommandException("That storey is a level of the board already.");
+                storeyId = given;
+            }
+            else
+            {
+                var make = (ctx.Services as ModuleCatalog)?.Command("storey.create") ?? throw new CommandException("Storeys are not made here.");
+                var args = new JsonObject();
+                foreach (var k in new[] { "name", "elevation", "height" }) if (a[k] is { } v) args[k] = v.DeepClone();
+                storeyId = (string?)make.Handler(ctx, args)?["id"] ?? throw new CommandException("The storey was not made.");
+            }
+            var sameAs = (string?)a["sameAs"] is { Length: > 0 } sa ? IdeationLevels.Find(levels, sa).Id : null;
+            var copyFrom = (string?)a["copyFrom"] is { Length: > 0 } cf ? IdeationLevels.Source(levels, IdeationLevels.Find(levels, cf).Id) : null;
+            if (sameAs != null && copyFrom != null) throw new CommandException("A level is the same as another, or a copy of one: not both.");
+            var st = ctx.Model.Get(storeyId)!;
+            var next = levels.Append(new IdeationLevels.Level(st, sameAs)).ToList();
+            var b = ctx.Model.Get(board.Id)!;
+            var attrs = b.CloneAttrs();
+            IdeationLevels.Write(attrs, next, primary);
+            ctx.Replace(b.With(attrs: attrs));
+            var copied = copyFrom != null ? IdeationLevels.CopyRooms(ctx, b, copyFrom, storeyId) : [];
+            IdeationLog.Write(ctx, ctx.Model.Get(board.Id)!, "addLevel", null, (string?)a["decision"], sameAs != null ? $"Added {st.Name}, the same as {ctx.Model.Get(sameAs)?.Name}" : copyFrom != null ? $"Added {st.Name}, a copy of {ctx.Model.Get(copyFrom)?.Name}" : $"Added {st.Name}");
+            return new JsonObject { ["storeyId"] = storeyId, ["copied"] = copied.Count };
+        });
+
+        // A level linked to another ({id, storeyId, sameAs}: its rooms become that level's, a typical floor), or made independent
+        // ({id, storeyId, sameAs: null}: the rooms it shows copied onto it). A level with rooms of its own is not linked.
+        r.Command("setLevel", "Link ideation board level", (ctx, a) =>
+        {
+            var board = Ideations.Board(ctx.Model, (string?)a["id"]);
+            var levels = IdeationLevels.Of(ctx.Model, board);
+            var level = IdeationLevels.Find(levels, (string?)a["storeyId"]);
+            var primary = IdeationLevels.Primary(ctx.Model, board);
+            var to = (string?)a["sameAs"] is { Length: > 0 } sa ? IdeationLevels.Find(levels, sa).Id : null;
+            if (to == level.SameAs) return new JsonObject { ["copied"] = 0 };
+            if (to != null)
+            {
+                if (IdeationLevels.Source(levels, to) == level.Id) throw new CommandException($"{ctx.Model.Get(to)?.Name} follows {level.Storey.Name}: a level cannot follow itself.");
+                if (IdeationLevels.OwnCells(ctx.Model, board, level.Id).Any()) throw new CommandException($"{level.Storey.Name} has rooms of its own: remove them, or remove the level and add it as the same as another.");
+            }
+            var copyFrom = to == null ? IdeationLevels.Source(levels, level.Id) : null;
+            var next = levels.Select(l => l.Id == level.Id ? l with { SameAs = to } : l).ToList();
+            var attrs = board.CloneAttrs();
+            IdeationLevels.Write(attrs, next, primary);
+            ctx.Replace(board.With(attrs: attrs));
+            var copied = copyFrom != null ? IdeationLevels.CopyRooms(ctx, ctx.Model.Get(board.Id)!, copyFrom, level.Id) : [];
+            IdeationLog.Write(ctx, ctx.Model.Get(board.Id)!, "setLevel", null, (string?)a["decision"], to != null ? $"{level.Storey.Name} is the same as {ctx.Model.Get(to)?.Name}" : $"{level.Storey.Name} made independent");
+            return new JsonObject { ["copied"] = copied.Count };
+        });
+
+        // A level taken off the board ({id, storeyId}) with its rooms and notes; the storey stays in the project. The board's own
+        // storey's level goes only when another is left (that one becomes the board's), and a level another follows is not removed.
+        r.Command("removeLevel", "Remove ideation board level", (ctx, a) =>
+        {
+            var board = Ideations.Board(ctx.Model, (string?)a["id"]);
+            var levels = IdeationLevels.Of(ctx.Model, board);
+            var level = IdeationLevels.Find(levels, (string?)a["storeyId"]);
+            if (levels.Count == 1) throw new CommandException("A board keeps one level at least.");
+            if (levels.FirstOrDefault(l => l.SameAs == level.Id) is { } follower)
+                throw new CommandException($"{follower.Storey.Name} is the same as {level.Storey.Name}: make it independent first.");
+            var primary = IdeationLevels.Primary(ctx.Model, board);
+            var items = IdeationLevels.OwnCells(ctx.Model, board, level.Id)
+                .Concat(Ideations.Items(ctx.Model, board.Id, Ideations.NoteClass).Where(n => IdeationLevels.LevelOf(n, primary) == level.Id)).ToList();
+            var next = levels.Where(l => l.Id != level.Id).ToList();
+            var newPrimary = level.Id == primary ? next[0].Id : primary;
+            // The items that named no level were on the board's own storey: named so now, before it moves.
+            if (newPrimary != primary)
+                foreach (var e in Ideations.Items(ctx.Model, board.Id, Ideations.CellClass).Concat(Ideations.Items(ctx.Model, board.Id, Ideations.NoteClass)).ToList())
+                    if (e.Str("storeyId") == null && !items.Contains(e)) { var at = e.CloneAttrs(); at["storeyId"] = primary; ctx.Replace(e.With(attrs: at)); }
+            if (items.Count > 0) Remove(ctx, items, (string?)a["reason"]);
+            var attrs = ctx.Model.Get(board.Id)!.CloneAttrs();
+            IdeationLevels.Write(attrs, next, newPrimary);
+            ctx.Replace(ctx.Model.Get(board.Id)!.With(attrs: attrs));
+            return new JsonObject { ["removed"] = items.Count };
+        });
+
         // ─── Cells ───────────────────────────────────────────────────────
 
         // A cell ({ideationId, polygon: [[x, y], …] | rect: [x, y, width, depth], arcs?, name?, function?, color?, roomConfig?,
@@ -148,6 +253,7 @@ public sealed class IdeationModule : ILapinModule
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"Room {Ideations.Items(ctx.Model, board.Id, Ideations.CellClass).Count() + 1}";
             var function = ((string?)a["function"])?.Trim() is { Length: > 0 } f ? f : "Room";
             var key = Ideations.NextKey(ctx.Model, board.Id);
+            var level = LevelArg(ctx.Model, board, a);
             var attrs = new JsonObject
             {
                 [Ideations.BoardKey] = board.Id, ["key"] = key, ["function"] = function,
@@ -155,6 +261,7 @@ public sealed class IdeationModule : ILapinModule
                 ["roomConfig"] = a["roomConfig"] is JsonObject rc ? rc.DeepClone() : new JsonObject(),
             };
             Ideations.Write(attrs, shape);
+            if (level != null) attrs["storeyId"] = level;
             var e = new Entity(ctx.NewId(), Ideations.CellClass, name, attrs);
             ctx.Add(e);
             var area = shape.Area;
@@ -249,6 +356,7 @@ public sealed class IdeationModule : ILapinModule
                 ["tags"] = a["tags"] is JsonArray tg ? tg.DeepClone() : new JsonArray(),
                 ["linkedCellIds"] = a["linkedCellIds"] is JsonArray lc ? new JsonArray([.. lc.Select(x => (string?)x).Where(x => ctx.Model.Get(x ?? "") is { Class: Ideations.CellClass } c && c.Str(Ideations.BoardKey) == board.Id).Select(x => (JsonNode)x!)]) : new JsonArray(),
             };
+            if (LevelArg(ctx.Model, board, a) is { } nl) attrs["storeyId"] = nl;
             var e = new Entity(ctx.NewId(), Ideations.NoteClass, title, attrs);
             ctx.Add(e);
             IdeationLog.Write(ctx, board, "addNote", e, (string?)a["decision"], $"Added a {kind}: {title}");
@@ -326,6 +434,18 @@ public sealed class IdeationModule : ILapinModule
             var removed = Remove(ctx, items, (string?)a["reason"]);
             return new JsonObject { ["removed"] = new JsonArray([.. removed.Select(x => (JsonNode)x)]) };
         });
+    }
+
+    /// <summary>
+    /// The level a new room or note goes on ({storeyId?}: a level of the board; a linked one's rooms are its source's, so a room
+    /// drawn there goes to the source); null for the board's own storey (kept without a level, as before levels).
+    /// </summary>
+    static string? LevelArg(IModelView m, Entity board, JsonObject a)
+    {
+        if ((string?)a["storeyId"] is not { Length: > 0 } sid) return null;
+        var levels = IdeationLevels.Of(m, board);
+        var at = IdeationLevels.Source(levels, IdeationLevels.Find(levels, sid).Id);
+        return at == IdeationLevels.Primary(m, board) ? null : at;
     }
 
     static int Index(JsonObject a, string key) =>
