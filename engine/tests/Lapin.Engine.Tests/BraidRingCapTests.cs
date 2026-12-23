@@ -33,7 +33,9 @@ public class BraidRingCapTests(ITestOutputHelper output)
         Assert.Equal(want.X, got.X, 9);
         Assert.Equal(want.Y, got.Y, 9);
         Assert.Equal(want.Z, got.Z, 9);
-        Assert.Equal(want.Vol, got.Vol, 15);
+        // A volume is a sum of signed terms far larger than itself, so it carries each platform's last digits: the golden numbers
+        // are macOS's and Linux's first strand differs from them by 3e-16 of 4.6e-4, which pinned to 15 decimals failed the Linux build.
+        Assert.Equal(want.Vol, got.Vol, 1e-12);
     }
 
     [Fact]
@@ -142,6 +144,35 @@ public class BraidRingCapTests(ITestOutputHelper output)
             Assert.Equal(6, s.Vertices.Length);
             Assert.Equal(8, s.Faces.Length);
             Assert.Equal(4.0 / 3, Measure.Volume(s), 12);
+        }
+    }
+
+    [Fact]
+    public void Two_bodies_touching_over_an_edge_and_joined_by_an_edge_of_no_length_read_back_as_two_closed_bodies()
+    {
+        // Two tetrahedra on the edge 0–1 (the z axis from 0 to 1), the first in the wedge 0° to 60° round it, the second in the
+        // wedge 60° to 120°, so a face of each lies on the half-plane at 60°. One surface joins them: corner 0 is two vertices, 0
+        // and 6, at one place, with two triangles of no area (0, 6, 3) and (0, 5, 6) between. Collapsing that edge left the edge
+        // 0–1 on four triangles, two of them on one half-plane, which the angle round the edge could not pair. This is the finer
+        // belt's 8-sided union on Linux x64 (BraidClosedTests), small.
+        var h = Math.Sqrt(3) / 2;
+        var v = new List<Vec3>
+        {
+            new(0, 0, 0), new(0, 0, 1), new(1, 0, 0.5), new(0.5, h, 0.5), new(0.35, 0.7 * h, 0.5), new(-0.35, 0.7 * h, 0.5), new(0, 0, 0),
+        };
+        var t = new List<(int A, int B, int C)>
+        {
+            (0, 3, 2), (0, 2, 1), (0, 1, 5), (6, 5, 4), (6, 4, 1), (6, 1, 3), (1, 2, 3), (1, 4, 5), (0, 6, 3), (0, 5, 6),
+        };
+        // A tetrahedron on the z axis from 0 to 1 and two corners at height ½, radii a and b, an angle apart: a·b·sin(angle) / 6.
+        var want = (1 * 1 + 0.7 * 0.7) * h / 6;
+        foreach (var weld in new[] { true, false })
+        {
+            var s = SolidFromMesh.Build(v, t, weld: weld)!;
+            Assert.Equal(0, Measure.OpenEdges(s));
+            Assert.True(Topology.IsManifold(s), string.Join("; ", Topology.Validate(s).Select(d => d.Message)));
+            Assert.Equal(8, s.Faces.Length);
+            Assert.Equal(want, Measure.Volume(s), 12);
         }
     }
 

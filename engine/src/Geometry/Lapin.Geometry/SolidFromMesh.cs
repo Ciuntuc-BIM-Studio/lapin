@@ -93,9 +93,9 @@ public static class SolidFromMesh
         // such edge (the usual case) is read as before, by the same steps.
         if (CollapseZeroEdges(vertices, triangles) is { } collapsed)
         {
-            var c = Build(vertices, collapsed, tag, angleTol, distTol, weld, split);
+            var c = Build(collapsed.V, collapsed.T, tag, angleTol, distTol, weld, split);
             if (c != null && Measure.OpenEdges(c) == 0) return c;
-            if (weld && Build(vertices, collapsed, tag, angleTol, distTol, weld: false, split) is { } unwelded && Measure.OpenEdges(unwelded) == 0) return unwelded;
+            if (weld && Build(collapsed.V, collapsed.T, tag, angleTol, distTol, weld: false, split) is { } unwelded && Measure.OpenEdges(unwelded) == 0) return unwelded;
         }
         var s = AsIs(vertices, triangles, tag, angleTol, distTol, weld);
         if (!split || s == null || !SharedEdges(s) || Apart(vertices, triangles) is not { } apart) return s;
@@ -332,10 +332,13 @@ public static class SolidFromMesh
     }
 
     /// <summary>
-    /// The triangles with every edge of no length collapsed (its two corners one vertex, the lower index) and the triangles left
-    /// with two corners alike dropped; null when there is no such edge.
+    /// The mesh with every edge of no length collapsed (its two corners one vertex, the lower index) and the triangles left with
+    /// two corners alike dropped; null when there is no such edge. A collapse joins the two corners' neighbours, so a neighbour
+    /// the two had in common (besides the two the edge's own triangles name) ends up twice in the new vertex's link and the edge
+    /// to it on four triangles (the finer belt's union on x64, whose strands cross at a point); the vertices are then split
+    /// (<see cref="SplitSharedEdges"/>) and the mesh returned has more of them, some at one place.
     /// </summary>
-    static (int A, int B, int C)[]? CollapseZeroEdges(IReadOnlyList<Vec3> v, IReadOnlyList<(int A, int B, int C)> triangles)
+    static (IReadOnlyList<Vec3> V, (int A, int B, int C)[] T)? CollapseZeroEdges(IReadOnlyList<Vec3> v, IReadOnlyList<(int A, int B, int C)> triangles)
     {
         int[]? root = null;
         int Find(int i) { while (root![i] != i) i = root[i] = root[root[i]]; return i; }
@@ -353,13 +356,80 @@ public static class SolidFromMesh
         }
         if (root == null) return null;
         var o = new List<(int A, int B, int C)>(triangles.Count);
+        var source = new List<int>(triangles.Count);
         for (int i = 0; i < triangles.Count; i++)
         {
             var t = triangles[i];
             var (a, b, c) = (Find(t.A), Find(t.B), Find(t.C));
-            if (a != b && b != c && c != a) o.Add((a, b, c));
+            if (a != b && b != c && c != a) { o.Add((a, b, c)); source.Add(i); }
         }
-        return [.. o];
+        var kept = o.ToArray();
+        return SplitSharedEdges(v, kept, source, triangles) ?? (v, kept);
+    }
+
+    /// <summary>
+    /// The collapsed <paramref name="tris"/> with the vertices split where the collapse left an edge on four triangles, two
+    /// running each way. Those four are the edge of two umbrellas that were round the collapsed edge's two corners, each umbrella
+    /// holding one running each way (<paramref name="raw"/>, <paramref name="source"/> each triangle's, say which); joined across
+    /// the edge with a triangle of the other umbrella, the corners round the shared vertex fall in two groups, as they do at
+    /// a vertex whose link is a figure of eight, and each group is a vertex. Null when no edge has four, or when some edge has
+    /// another count, or four that do not pair that way.
+    /// </summary>
+    static (IReadOnlyList<Vec3> V, (int A, int B, int C)[] T)? SplitSharedEdges(IReadOnlyList<Vec3> v, (int A, int B, int C)[] tris,
+        List<int> source, IReadOnlyList<(int A, int B, int C)> raw)
+    {
+        var byEdge = new Dictionary<long, List<int>>(tris.Length * 2, EdgeKeys.Comparer);
+        for (int i = 0; i < tris.Length; i++)
+            for (int e = 0; e < 3; e++)
+            {
+                var k = Undirected(Edge(tris[i], e));
+                if (!byEdge.TryGetValue(k, out var l)) byEdge[k] = l = new List<int>(2);
+                l.Add(3 * i + e);
+            }
+        var four = false;
+        foreach (var l in byEdge.Values)
+        {
+            if (l.Count == 4) four = true;
+            else if (l.Count != 2) return null;
+        }
+        if (!four) return null;
+        var root = new int[3 * tris.Length];
+        for (int i = 0; i < root.Length; i++) root[i] = i;
+        int Find(int x) { while (root[x] != x) x = root[x] = root[root[x]]; return x; }
+        void Union(int x, int y) { x = Find(x); y = Find(y); if (x != y) root[x] = y; }
+        // The corner of a triangle's edge te (3 × triangle + edge): its start (k 0) or its end (k 1).
+        int Corner(int te, int k) => te - te % 3 + (te % 3 + k) % 3;
+        int At(int c) { var t = tris[c / 3]; return (c % 3) switch { 0 => t.A, 1 => t.B, _ => t.C }; }
+        int RawAt(int c) { var t = raw[source[c / 3]]; return (c % 3) switch { 0 => t.A, 1 => t.B, _ => t.C }; }
+        // One running lo to hi joined to one running hi to lo: their lo corners are one vertex, and their hi corners.
+        void Pair(int fwd, int back) { Union(Corner(fwd, 0), Corner(back, 1)); Union(Corner(fwd, 1), Corner(back, 0)); }
+        // Two edges that were one edge of the mesh before the collapse, one each way.
+        bool Were(int fwd, int back) => RawAt(fwd) == RawAt(Corner(back, 1)) && RawAt(Corner(fwd, 1)) == RawAt(back);
+        foreach (var (key, list) in byEdge)
+        {
+            int lo = From(key);
+            var (fwd, back) = (new List<int>(2), new List<int>(2));
+            foreach (var te in list) (At(te) == lo ? fwd : back).Add(te);
+            if (fwd.Count != back.Count) return null;
+            if (list.Count == 2) { Pair(fwd[0], back[0]); continue; }
+            if (Were(fwd[0], back[0]) && Were(fwd[1], back[1])) { Pair(fwd[0], back[1]); Pair(fwd[1], back[0]); }
+            else if (Were(fwd[0], back[1]) && Were(fwd[1], back[0])) { Pair(fwd[0], back[0]); Pair(fwd[1], back[1]); }
+            else return null;
+        }
+        var outV = new List<Vec3>(v);
+        var vertexOf = new Dictionary<int, int>();
+        var kept = new HashSet<int>();
+        int Of(int c)
+        {
+            var r = Find(c);
+            if (vertexOf.TryGetValue(r, out var n)) return n;
+            var at = At(c);
+            if (kept.Add(at)) n = at; else { n = outV.Count; outV.Add(v[at]); }
+            return vertexOf[r] = n;
+        }
+        var outT = new (int A, int B, int C)[tris.Length];
+        for (int i = 0; i < tris.Length; i++) outT[i] = (Of(3 * i), Of(3 * i + 1), Of(3 * i + 2));
+        return (outV, outT);
     }
 
     /// <summary>
