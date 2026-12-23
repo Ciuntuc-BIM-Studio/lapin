@@ -852,7 +852,7 @@ Sursele: textul CR 0-2012 trimis la notificare (ugir.ro, aprilie 2012: §6.4.3.2
 `expression: "6.10"` (implicit, ca azi) sau `"6.10ab"`. Cu 6.10ab, în locul fiecărei combinații 6.10 cu principal:
 - **6.10a** (o dată pentru fiecare alegere a alternativelor): Σ γG,sup Gk + Σ γQ ψ0,i Qk,i, cheia `uls/6.10a` (+ alternativele alese, ca la §9.9);
 - **6.10b** (pentru fiecare principal): Σ ξ γG,sup Gk + γQ Qk,1 + Σ γQ ψ0,i Qk,i, ξ = 0,85 recomandat (`xi`, 0,5–1), cheia `uls/<principal>` (aceeași ca la 6.10, deci ce e dezactivat rămâne).
-`uls/permanent` (γG,sup G) și ridicarea (γG,inf G + γQ W) rămân. Cu cazuri permanente cu zone, `uls/permanent` și combinațiile 6.10, 6.10a și 6.10b se fac o dată pentru fiecare model de deschideri, cu sufixul cheii `/inf:…` care numește zonele cu factor favorabil (`/inf:L+R`; cu mai multe cazuri zonate, fiecare zonă își poartă și cazul); ridicarea vântului nu are modele, și nici un set cu listă. Cu setul `cr0`, 6.10ab rămâne la alegerea utilizatorului; nota spune că CR 0 nu le are.
+`uls/permanent` (γG,sup G) și ridicarea (γG,inf G + γQ W) rămân. Cu cazuri permanente cu zone, `uls/permanent` și combinațiile 6.10, 6.10a și 6.10b se fac o dată pentru fiecare model de deschideri, cu sufixul cheii `/inf:…` care numește zonele cu factor favorabil, fiecare cu cazul ei (`/inf:G1:L+G1:R`); peste `MaxSpanPatterns` = 256 de modele în total, cazurile zonate nu au modele, iar o notă spune asta; ridicarea vântului nu are modele, și nici un set cu listă. Cu setul `cr0`, 6.10ab rămâne la alegerea utilizatorului; nota spune că CR 0 nu le are.
 
 ### 13.3 Combinațiile utilizatorului
 
