@@ -63,6 +63,19 @@ File → Link Lapin project… (`project.linkLapin`, `Lapin.Protocol/HotLinks.cs
 - **În browser.** Pagina nu ține calea fișierului: recitirea și reașezarea cer fișierul din nou (`data`).
 - **Editarea sursei.** Open separately o deschide ca proiect în altă fereastră (`openStartupFile`, care înainte o trata ca IFC); editarea din interiorul gazdei nu se face, pentru că ar însemna două proiecte deschise într-o sesiune.
 
+## Hotlink ținut separat (docs/plan-federation-chunks.md, S2a; deciziile 4376, 4379, 4380)
+
+`project.linkLapin {…, separate: true}` (deocamdată doar cerut explicit: Python, MCP; meniul leagă încă prin import): sursa se citește o dată într-un model doar pentru citire, al ei, ținut de motor lângă proiect (`Lapin.Platform/LinkedModels.cs`), iar în proiect intră doar `LapinLink`, cu `options.separate` și `options.hash` (SHA-256 al conținutului sursei) pe lângă așezare și `seed`. Nimic din sursă nu intră în entitățile, relațiile, construcțiile sau istoricul de anulare ale proiectului: legarea, recitirea, reașezarea și ștergerea sunt fiecare un pas de anulare pe legătură.
+
+- **O dată pe conținut.** Același fișier legat de 40 de ori (un tip de casă) se ține o dată; fiecare legătură are așezarea și `seed`-ul ei. O sursă pe care nu o mai numește nicio legătură (după recitire, după Unlink) se eliberează; un Undo o recitește din fișier.
+- **3D.** `link.meshes {id}`: randarea sursei unită pe culori (poziții, normale, indici, muchii, în base64) și intervalele elementelor (pentru alegere după (linkId, GlobalId)), plus matricea legăturii; vederea 3D cere o dată pe sursă și desenează fiecare legătură cu aceleași geometrii sub matricea ei (`ui/src/viewport/linkedModels3d.ts`), în halftone la 35 %, ascunsă când legătura e ascunsă.
+- **Planuri.** Un plan al unui nivel arată planul sursei al nivelului de la aceeași cotă (±1 mm, ridicarea legăturii socotită), desenat de sursă cu resolverul ei (planul ei salvat al nivelului, altfel planul nivelului tăiat la înălțimea vederii gazdei), fără marcajele ei (axe, niveluri, etichete), mutat, rotit și oglindit ca legătura, gri în halftone, nimic când e ascunsă sau rândul planului o ascunde; pe ecran și pe planșe la fel (`LinkedModels.PlanMarks`, un `IViewAnnotations`). Planurile sursei se țin în cache (sursa nu se schimbă cât e ținută).
+- **GlobalId-uri.** Un element al legăturii e numit (linkId, GlobalId), iar GlobalId-ul e cel pe care i l-ar da importul (`LinkedModels.IdOf(seed, id)` = `HotLinks.Seeded`).
+- **Convert to native** importă sursa ca hotlink-urile de azi, sub același `seed` (deci aceleași id-uri), și face elementele native, legătura ștearsă: un pas de anulare.
+- **Găsirea sursei** după deschiderea proiectului: calea, apoi `relPath` față de proiect, apoi un fișier cu același nume lângă proiect; din browser octeții rămân în sesiune.
+- `link.models`: sursele ținute (hash, fișier, legăturile care le folosesc, elemente, octeți estimați); `session.memory` are `linkedSources` și `linkedBytes`.
+- Lipsesc (S2b, S2c): alegerea, snap-ul și etichetele pe elementele legăturii după (linkId, GlobalId), proprietățile lor, secțiunile și fațadele (acum doar planurile), legăturile IFC ținute separat, `IProjectUpgrade` care face separate hotlink-urile importate și opțiunea din dialogul File → Link Lapin project….
+
 ## Rămase
 
 - Poziționarea unei legături (translație/rotație a unui IFC legat) și legături imbricate.

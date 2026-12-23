@@ -588,6 +588,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     public Action<JsonObject>? Progress { get; set; }
 
     readonly object _progressLock = new();
+    // The reader of linked projects held apart (docs/plan-federation-chunks.md, S2), in this session's catalogue and product.
+    readonly bool _linkedReady = HotLinks.Install(session);
     string? _progressStage;
     long _progressAt;
 
@@ -1098,6 +1100,14 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.execute":
             {
                 var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");
+                // A Lapin link held apart made native (docs/plan-federation-chunks.md, S2): its source imported under its seed, one step.
+                if (command == "link.convert" && session.Model.Get((string?)p["args"]?["id"] ?? "") is { Class: Links.Class } held && LinkedModels.IsSeparate(held))
+                {
+                    var source = LinkedModels.Of(held, session.Path) ?? throw new CommandException("This link's project cannot be found: choose it again before converting it.");
+                    var bytes = LinkedModels.BytesOf(held, session.Path) ?? throw new CommandException("This link's project cannot be read here: choose it again before converting it.");
+                    var converted = HotLinks.ConvertSeparate(session, held, bytes, out var convertedDiff);
+                    return (new JsonObject { ["converted"] = converted.Elements, ["hash"] = source.Hash }, convertedDiff);
+                }
                 var diff = session.Execute(command, p["args"] as JsonObject ?? [], out var result);
                 return (result?.DeepClone(), diff);
             }
@@ -1719,8 +1729,15 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 ReportProgress("Reading the project", 0, 0);
                 var (bytes, name, path, _) = IfcBytes(p);
                 // Its height (forum topic 394, decision 1221): its altitude kept unless asked otherwise (`elevation: "fixed"` with `z`).
-                var r = HotLinks.Link(session, bytes, name, path, new HotLinks.Placing(Json.Number(p["x"]) ?? 0, Json.Number(p["y"]) ?? 0, Json.Number(p["rotation"]) ?? 0, (bool?)p["mirror"] ?? false,
-                    Json.Number(p["z"]) ?? 0, HotLinks.Placing.ModeOf((string?)p["elevation"]) ?? (p["z"] != null ? HotLinks.Placing.Fixed : HotLinks.Placing.Absolute)), out var linked);
+                var placing = new HotLinks.Placing(Json.Number(p["x"]) ?? 0, Json.Number(p["y"]) ?? 0, Json.Number(p["rotation"]) ?? 0, (bool?)p["mirror"] ?? false,
+                    Json.Number(p["z"]) ?? 0, HotLinks.Placing.ModeOf((string?)p["elevation"]) ?? (p["z"] != null ? HotLinks.Placing.Fixed : HotLinks.Placing.Absolute));
+                // Held apart, never in the project's entities or undo (docs/plan-federation-chunks.md, S2; decision 4376): asked for until S2c.
+                if ((bool?)p["separate"] == true)
+                {
+                    var held = HotLinks.LinkSeparate(session, bytes, name, path, placing, out var heldDiff);
+                    return (held, heldDiff);
+                }
+                var r = HotLinks.Link(session, bytes, name, path, placing, out var linked);
                 return (r.ToJson(), linked);
             }
             case "library.projectTypes":
@@ -1751,6 +1768,11 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     var from = (string?)p["data"] is { } data ? Convert.FromBase64String(data)
                         : link.Str("path") is { } known && File.Exists(HostFiles.Check(known)) ? File.ReadAllBytes(known)
                         : throw new CommandException("This link's file cannot be read here: choose it again.");
+                    if (LinkedModels.IsSeparate(link))
+                    {
+                        var heldAgain = HotLinks.LinkSeparate(session, from, link.Str("file") ?? link.Name, link.Str("path"), place, out var heldDiff, link.Id);
+                        return (heldAgain, heldDiff);
+                    }
                     var moved = HotLinks.Link(session, from, link.Str("file") ?? link.Name, link.Str("path"), place, out var movedDiff, link.Id);
                     return (moved.ToJson(), movedDiff);
                 }
@@ -1763,6 +1785,11 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     if (link.Str("viewId") is { } v) args["viewId"] = v;
                     var d = session.Execute("drafting.importDxf", args, out var dr);
                     return (dr, d);
+                }
+                if (link.Str("kind") == HotLinks.Kind && LinkedModels.IsSeparate(link))
+                {
+                    var heldAgain = HotLinks.LinkSeparate(session, File.ReadAllBytes(path), Path.GetFileName(path), path, HotLinks.Placing.Of(link.Attrs["options"] as JsonObject), out var heldDiff, link.Id);
+                    return (heldAgain, heldDiff);
                 }
                 if (link.Str("kind") == HotLinks.Kind)
                 {

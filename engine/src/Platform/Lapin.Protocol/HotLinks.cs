@@ -69,6 +69,94 @@ public static class HotLinks
         return r with { Notes = [.. r.Notes, .. HeightNotes(place, source, host, z)] };
     }
 
+    /// <summary>
+    /// What reads a source's bytes into a read-only session of its own for <see cref="LinkedModels"/>: the package checked, its own
+    /// links made part of it as <see cref="OwnAll"/> does for an import, loaded in the catalogue and product of <paramref name="host"/>.
+    /// </summary>
+    public static Session Source(ModuleCatalog catalog, ProductManifest product, byte[] bytes)
+    {
+        using var input = new MemoryStream(bytes, writable: false);
+        if (LegacyPackage.Is(input)) throw new CommandException("This is an old Lapin project: open it and save it again before linking it.");
+        input.Position = 0;
+        PackageContent content;
+        try { content = LapinPackage.Read(input); }
+        catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException or KeyNotFoundException) { throw new CommandException($"This is not a Lapin project: {e.Message}"); }
+        var source = new Session(catalog, product);
+        var (entities, relations) = OwnAll(content);
+        // Its load builds and renders it all: that render is what its 3D is merged from (never built twice).
+        LinkedModels.Loaded(source, source.Load(entities, relations, null, content.Classes));
+        return source;
+    }
+
+    /// <summary>The protocol's reader of linked sources installed (once a session is known: its catalogue and product).</summary>
+    public static bool Install(Session session)
+    {
+        LinkedModels.Loader ??= b => Source(session.Catalog, session.Product, b);
+        return true;
+    }
+
+    /// <summary>
+    /// A link held apart (docs/plan-federation-chunks.md, S2; decision 4376): the source read once into <see cref="LinkedModels"/>,
+    /// the project given only its <c>LapinLink</c> (its placement, seed, the source's hash), one undo step however large the source;
+    /// with <paramref name="existing"/>, that link read again or placed anew under the same seed (so the same GlobalIds).
+    /// </summary>
+    public static JsonObject LinkSeparate(Session session, byte[] bytes, string name, string? path, Placing place, out Diff diff, string? existing = null)
+    {
+        Install(session);
+        var old = existing == null ? null : Links.Require(session.Model, existing);
+        var seed = (string?)(old?.Attrs["options"] as JsonObject)?["seed"] is { Length: > 0 } kept ? kept : Guid.NewGuid().ToString("N");
+        session.Progress?.Invoke("Reading the project", 0, 0);
+        var source = LinkedModels.Hold(bytes, name, b => Source(session.Catalog, session.Product, b), keep: path == null);
+        var host = Location.Base(session.Model).Elevation;
+        var z = Raise(place, source.Altitude, host);
+        var options = (place with { Z = z }).ToJson(seed, path != null && File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null);
+        options[LinkedModels.SeparateKey] = true;
+        options[LinkedModels.HashKey] = source.Hash;
+        string? linkId = null;
+        var was = old == null ? null : LinkedModels.HashOfLink(old);
+        diff = session.Edit(old != null ? $"Reload {name}" : $"Link {name}", edit =>
+        {
+            if (old != null)
+            {
+                var a = old.CloneAttrs();
+                a["options"] = options;
+                if (path != null) a["path"] = path;
+                edit.Replace(old.With(attrs: a));
+                linkId = old.Id;
+            }
+            else linkId = Links.Create(edit, Kind, name, path, options).Id;
+        });
+        // A source no link names any more (the one read before a reload) let go.
+        if (was != source.Hash) LinkedModels.Release(session.Model, was);
+        var notes = new JsonArray([.. HeightNotes(place, source.Altitude, host, z).Select(n => (JsonNode)n), $"Linked as {linkId}, held apart: {source.Elements} elements on {source.Storeys.Count} storeys."]);
+        return new JsonObject { ["linkId"] = linkId, ["separate"] = true, ["hash"] = source.Hash, ["elements"] = source.Elements, ["storeys"] = source.Storeys.Count, ["notes"] = notes };
+    }
+
+    /// <summary>
+    /// A link held apart made the project's own (Convert to native): its source imported as a hotlink is today, under the same seed
+    /// (so the GlobalIds its references name), and its elements made native, the link gone: one undo step.
+    /// </summary>
+    public static IfcImportResult ConvertSeparate(Session session, Entity link, byte[] bytes, out Diff diff)
+    {
+        var place = Placing.Of(link.Attrs["options"] as JsonObject);
+        var seed = LinkedModels.SeedOf(link) ?? Guid.NewGuid().ToString("N");
+        var (placed, _, _) = Placed(session, bytes, place, Location.Base(session.Model).Elevation);
+        var ifc = Seeded(placed, seed);
+        var r = IfcImport.Link(session, StepFile.Read(ifc), link.Str("file") ?? link.Name, link.Str("path"), new IfcImportOptions("auto"), out diff, link.Id, Kind, null,
+            after: (edit, l) =>
+            {
+                foreach (var e in Links.ElementsOf(edit.Model, l.Id).ToList())
+                {
+                    var attrs = e.CloneAttrs();
+                    attrs.Remove(Links.Key);
+                    edit.Replace(e.With(attrs: attrs));
+                }
+                edit.Remove(l.Id);
+            }, label: $"Convert {link.Name} to native");
+        LinkedModels.Release(session.Model, LinkedModels.HashOfLink(link));
+        return r;
+    }
+
     /// <summary>What the link's height says: raised to keep its altitude, or why it could not.</summary>
     static IEnumerable<string> HeightNotes(Placing place, double source, double host, double z)
     {

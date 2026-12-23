@@ -157,11 +157,12 @@ public static partial class IfcImport
     }
 
     /// <summary>A read IFC file as a link (the survey read it already).</summary>
-    public static IfcImportResult Link(Session session, StepFile file, string name, string? path, IfcImportOptions? options, out Diff diff, string? existing = null, string kind = "ifc", JsonObject? linkOptions = null)
+    public static IfcImportResult Link(Session session, StepFile file, string name, string? path, IfcImportOptions? options, out Diff diff, string? existing = null, string kind = "ifc", JsonObject? linkOptions = null,
+        Action<IEdit, Entity>? after = null, string? label = null)
     {
         var reader = new Reader(session, file, options ?? new IfcImportOptions()) { ReadProcesses = false, Linking = true };
         string? linkId = null;
-        diff = session.Edit(existing != null ? $"Reload {name}" : $"Link {name}", edit =>
+        diff = session.Edit(label ?? (existing != null ? $"Reload {name}" : $"Link {name}"), edit =>
         {
             Entity link;
             if (existing != null)
@@ -175,6 +176,8 @@ public static partial class IfcImport
             reader.Apply(edit);
             Links.Tag(edit, link.Id, edit.Model.Entities.Select(e => e.Id).Where(id => !before.Contains(id)).ToList());
             linkId = link.Id;
+            // What the caller does with it in the same step (a link held apart made native: its tags and the link gone).
+            after?.Invoke(edit, edit.Model.Get(link.Id)!);
         });
         reader.Measure(session);
         var r = reader.Result();

@@ -136,6 +136,7 @@ import { resetTemporary, temporaryOn, useTemporary } from './temporary';
 import { place, placedBox } from '../engine/instances';
 import { fineShown, useFineBodies } from './fineBodies';
 import { disposeUnderlays, sameSources, underlayGroup, underlaySources, type UnderlayBatch } from './underlays3d';
+import { LinkedModelsLayer, linksKey, separateLinks, type LinkMeshes } from './linkedModels3d';
 import { PointCloudLayer, type Hierarchy, type Tile } from './pointClouds3d';
 import { SplatLayer, underlayLines, type SplatPage } from './splats3d';
 import { openCrop, startCalibrate } from '../modules/core/cloudCalibrate';
@@ -815,6 +816,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const vegAsked = useRef(new WeakSet<RenderItem>());
   /** The point clouds linked, streamed by the camera (pointClouds3d.ts). */
   const cloudLayer = useRef<PointCloudLayer | null>(null);
+  // Linked projects held apart (docs/plan-federation-chunks.md, S2): their sources' 3D, shared by every link of one.
+  const linkedLayer = useRef<LinkedModelsLayer | null>(null);
   /** The Gaussian splat clouds linked, drawn by Lapin's own renderer (splats3d.ts). */
   const splatLayer = useRef<SplatLayer | null>(null);
   const cloudKeyRef = useRef('[]');
@@ -1556,6 +1559,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     s.userData.pointClouds = clouds;
     cloudLayer.current = clouds;
     clouds.sync(JSON.parse(cloudKeyRef.current));
+    const linked = new LinkedModelsLayer((id) => query<LinkMeshes>('link.meshes', { id }), () => invalidate.current());
+    s.add(linked.group);
+    linkedLayer.current = linked;
+    void linked.sync(separateLinks(useSession.getState().nodes));
     // Gaussian splats (docs/plan-gaussian-splats.md): the splat links drawn as splats, their Gaussians asked for page by page.
     const splats = new SplatLayer({
       status: (id) => query('pointcloud.status', { id }),
@@ -3124,6 +3131,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       window.removeEventListener('blur', onWalkBlur);
       clouds.dispose();
       cloudLayer.current = null;
+      linked.dispose();
+      linkedLayer.current = null;
       splats.dispose();
       splatLayer.current = null;
       // The elements, the lights, the ground grid and the grid's axes.
@@ -3574,6 +3583,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const g = scene.current?.getObjectByName('cad-underlays');
     if (g) { g.visible = dxf3d; invalidate.current(); }
   }, [dxf3d]);
+
+  // Linked projects held apart, placed again when a link changes (moved, shown, halftone, read again).
+  const linkedKey = linksKey(separateLinks(nodes));
+  useEffect(() => { void linkedLayer.current?.sync(separateLinks(useSession.getState().nodes)); }, [linkedKey]);
 
   // The clouds as their links and the 3D view's graphics say (its Point clouds tab, its set's or its style's: the engine resolves them).
   const [cloudRows, setCloudRows] = useState<Record<string, ViewCloud>>({});

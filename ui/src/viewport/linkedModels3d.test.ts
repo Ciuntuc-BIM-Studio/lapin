@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import type { NodeDto } from '../engine/protocol';
+import { LinkedModelsLayer, linksKey, matrixOf, placement, separateLinks, type LinkMeshes } from './linkedModels3d';
+
+const b64 = (a: Float32Array | Uint32Array) => Buffer.from(new Uint8Array(a.buffer)).toString('base64');
+
+const link = (id: string, options: Record<string, unknown>, props: Record<string, unknown> = {}): NodeDto =>
+  ({ id, type: 'LapinLink', name: id, parentId: null, px: 0, py: 0, props: { kind: 'lapin', options, ...props } }) as unknown as NodeDto;
+
+const meshes = (id: string): LinkMeshes => ({
+  id, hash: 'h', visible: true, halftone: false, matrix: [],
+  batches: [{
+    color: '#cc8844', vertices: 3, triangles: 1,
+    positions: b64(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0])), normals: b64(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1])),
+    indices: b64(new Uint32Array([0, 1, 2])), edges: b64(new Float32Array([0, 0, 0, 1, 0, 0])), elements: [['w1', 0, 3]],
+  }],
+});
+
+describe('linked models held apart in 3D', () => {
+  it('finds only the links held apart, with their placement', () => {
+    const nodes = new Map<string, NodeDto>([
+      ['a', link('a', { separate: true, hash: 'h', x: 10, y: 5, rotation: 90 })],
+      ['b', link('b', { x: 1 })],
+    ]);
+    const ls = separateLinks(nodes);
+    expect(ls.map((l) => l.id)).toEqual(['a']);
+    expect(ls[0].matrix.map((v) => Math.round(v * 1e9) / 1e9)).toEqual([0, 1, 0, -1, 0, 0, 0, 0, 1, 10, 5, 0]);
+    expect(linksKey(ls)).toContain('"h"');
+  });
+
+  it('mirrors before turning, as the engine does', () => {
+    const m = matrixOf(placement({ mirror: true, x: 2 }));
+    const p = new THREE.Vector3(1, 0, 0).applyMatrix4(m);
+    expect([p.x, p.y, p.z]).toEqual([1, 0, 0]);
+  });
+
+  it('asks once per source and shares its geometry between links', async () => {
+    let asked = 0;
+    const layer = new LinkedModelsLayer(async (id) => { asked++; return meshes(id); }, () => undefined);
+    const nodes = new Map<string, NodeDto>([
+      ['a', link('a', { separate: true, hash: 'h' })],
+      ['b', link('b', { separate: true, hash: 'h', x: 30 }, { halftone: true })],
+    ]);
+    await layer.sync(separateLinks(nodes));
+    expect(asked).toBe(1);
+    expect(layer.group.children.length).toBe(2);
+    const [a, b] = layer.group.children.map((c) => c.children[0] as THREE.Mesh);
+    expect(a.geometry).toBe(b.geometry);
+    expect((b.material as THREE.Material).opacity).toBe(0.35);
+    expect(layer.group.children[1].matrix.elements[12]).toBe(30);
+    layer.dispose();
+  });
+});

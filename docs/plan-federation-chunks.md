@@ -1,6 +1,6 @@
 # Federation and spatial chunks: many linked models, large models in memory
 
-Approved by the user on 23.12.2026 ("da, scrie planul în docs/plan-federation-chunks.md si incepe cu 1 si 2"). Decisions 4371–4380.
+Approved by the user on 23.12.2026 ("da, scrie planul în docs/plan-federation-chunks.md si incepe cu 1 si 2"). Decisions 4371–4380 and 4461 (S1 and S2a built).
 Stages S1 (measure) and S2 (links as separate models) are started here; S3–S7 are proposed.
 
 ## 1. Why
@@ -144,18 +144,32 @@ Manifest part `cells.json`: `[{cell, storey, module, class, bbox:[6], count, par
 
 ## 8. Baseline and results (S1, S2)
 
-Measured on the M1 Max (Debug engine in the test host unless said), `LAPIN_FED_BENCH=1 dotnet test --filter FederationBenchmarkTests`. Filled in §8.1.
+Measured on 23.12.2026 on the M1 Max, Debug engine in the test host, `LAPIN_FED_BENCH=1 LAPIN_FED_N=8 LAPIN_FED_HOUSES=400 dotnet test --filter FederationBenchmarkTests` (`LAPIN_FED_MODES=apart` for the separate cases alone). The building is 6 storeys of 8 × 8 rooms, a wall and a door each side, a slab a storey (≈ 3,500 elements a copy); the village 400 houses of ten types (4–6 walls, a door, two windows, a floor) on a spiral of 1 km radius, on a flat terrain 2.1 km square; the trees were left out (the planting refused the density first asked, fixed afterwards in the bench, not yet re-run). `modele/Bloc-P-4.ifc` was not in the checkout, so the IFC case (`LAPIN_FED_IFC`) was not run.
 
-### 8.1 Numbers
+"Imported" is today's hotlink (the source exported as IFC and imported into the host); "apart" is S2a (`project.linkLapin {separate: true}`). "Heap" is the managed heap over a fresh session's after a full collection; "3D first frame, engine" is the host's snapshot plus, apart, each source's merged batches once; "3D sent" what both weigh on the wire.
 
-(See below; written after the runs.)
+| Case | Mode | Links | Host entities | Link (s) | Heap after linking (MB) | Heap after 3D (MB) | Undo (KB) | Save (s) | Save (KB) | 3D first frame, engine (s) | 3D sent (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| coordination, 8 × building | imported (before) | 8 | 27,811 | 961.0 | 1,397 | 1,195 | 416 | 0.57 | 3,537 | 169.0 | 149 |
+| coordination, 8 × building | apart (S2a) | 8 | 12 | 6.8 | 116 | 369 | 0 | 0.02 | 5 | 0.28 | 35 |
+| village, 400 houses | imported (before) | 400 | 10,508 | 1,931.7 | 350 | 167 | 8,069 | 0.12 | 1,193 | 17.4 | 61 |
+| village, 400 houses | apart (S2a) | 400 | 414 | 0.3 | 68 | 70 | 39 | 0.01 | 39 | 4.6 | 26 |
+
+What the numbers say:
+
+- **Linking** is 140× (coordination) and 6,000× (village) faster: an imported hotlink exports its source as IFC and imports it, each copy again, and every import walks a host that grows with each link; apart, a source is read once and each further link is one entity.
+- **Memory** grows by one copy per distinct source: 369 MB for the building linked eight times, the same as linked twice (measured with 2 and 8 links), against 1,195 MB imported for eight. One source held apart still costs more than one imported copy (≈ 150 MB): its session keeps its builds and the render its load made, and the merged 3D (25 MB) is built from that render; finding what else the source keeps after its batches are merged (≈ 250 MB that a heap dump did not attribute) is S4's first task.
+- **Undo** holds nothing of a link apart (39 KB for 400 links: the link entities), against 8 MB imported.
+- **Saving** writes the link entities only (39 KB for the village against 1.2 MB).
+- **3D:** the engine's share of the first frame falls from 169 s to 0.28 s (the source's load render is merged, never built again), and the wire from 149 MB to 35 MB, the same batches drawn under each link's matrix. The village's 4.6 s is the host's own terrain (2.1 km square), not the houses.
+- The imported rows were measured before the separate source reused its load's render and before the frame was measured in a method of its own, so their "after 3D" column may count a few tens of MB of the measurement itself; the separate rows are the final code's.
 
 ## 9. Stages
 
 | Stage | What | State |
 |---|---|---|
 | S1 | Measure: coordination (N copies of a model, IFC and Lapin) and a village of linked houses | built |
-| S2 | Links as separate models | S2a built (see §10); S2b, S2c proposed |
+| S2 | Links as separate models | S2a built (see §10); S2b, S2c next |
 | S3 | Cells in format 3, the index, a disk mesh cache | proposed |
 | S4 | Memory manager, HLOD, tiles by screen-space error | proposed |
 | S5 | Partial loading of the host itself | proposed, last (decision 4374) |
@@ -164,7 +178,17 @@ Measured on the M1 Max (Debug engine in the test host unless said), `LAPIN_FED_B
 
 ## 10. What S2 holds, and what is next
 
-Written after S2a lands.
+**S2a, built (23.12.2026).**
+
+- `Lapin.Platform/LinkedModels.cs`: the linked model host. Sources keyed by SHA-256, held once, let go when no link of the project names them (after a reload took another, an unlink; an undo reads them again from the file). `Source` (its session, storeys, altitude, elements, estimated bytes), `Placement` (mirror, turn, move, raise; the 12-number matrix), `IdOf` (the import's seeded GlobalId), `Batches` (the source's load render merged by colour, packed arrays kept, JSON made when asked), `PlanMarks : IViewAnnotations` (the source's plan of the storey at the same height, by its own `Views.Render`, placed, halftone, hidden; cached per source and view), `Report`, `MeshesOf`; queries `link.models` and `link.meshes`. `Links.ToJson` counts a separate link's source; `link.unlink` lets its source go; `session.memory` gains `LinkedSources` and `LinkedBytes`.
+- `Lapin.Protocol/HotLinks.cs`: `Source` (a package read into a read-only session, its own links made part of it as an import does), `Install` (the reader for sources found after a project opens), `LinkSeparate` (link, reload, place anew: one step on the link entity), `ConvertSeparate` (imported under the link's seed and made native in one step, through a new `after` hook of `IfcImport.Link`).
+- `EngineDispatcher`: `project.linkLapin {separate: true}`; `project.reloadLink` reads a separate link again or places it anew; `link.convert` of a separate link goes through `ConvertSeparate`.
+- `ui/src/viewport/linkedModels3d.ts` and `Viewport3D.tsx`: the 3D view asks `link.meshes` once per source and draws every link of it with the same geometries under its matrix (from the link's options, as the engine places it), halftone at 35 %, hidden as the link is; not picked.
+- Tests: `LinkedModelTests` (9: only the link and one undo step; the same file ten times held once, a second source a second copy; the ids an import gives; reload under the same seed, the old source let go; convert to native in one step under the same ids, undone back to the link; unlink lets the source go and undo finds it again; a plan shows the source's plan placed, halftone grey, hidden none; the 3D merged by colour under the link's matrix; a saved project finds its link again by its file), `linkedModels3d.test.ts` (3), `FederationBenchmarkTests` (opt-in).
+
+**S2b, next.** Selecting, snapping and tags on a link's elements by (linkId, GlobalId): picking through the batches' element ranges, the element's properties read from the source; dimensions and tags that name (linkId, GlobalId); sections and elevations (a section through a link draws the source's section, placed); schedules that list linked elements; Visibility / Graphics per link in a view; File → Link Lapin project… with a "held apart" choice (strings in every language), the guide's links page and its scene.
+
+**S2c.** Separate links the default; `SeparateHotLinksUpgrade : IProjectUpgrade` (decision 4378); IFC links held apart, read once into a cache keyed by the file's hash; nested links held as their own sources rather than flattened.
 
 ## 11. Open questions for the user
 

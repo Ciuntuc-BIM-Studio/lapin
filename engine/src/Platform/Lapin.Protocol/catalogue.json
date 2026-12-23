@@ -1588,6 +1588,8 @@
     {"name":"light.profiles","module":"core","args":[]},
     {"name":"light.sources","module":"core","args":[]},
     {"name":"link.list","module":"core","args":[]},
+    {"name":"link.meshes","module":"core","args":[{"name":"id","type":"str"}]},
+    {"name":"link.models","module":"core","args":[]},
     {"name":"markRules.list","module":"core","args":[]},
     {"name":"markRules.preview","module":"core","args":[{"name":"category","type":"str"},{"name":"rule"}]},
     {"name":"marks.list","module":"core","args":[]},

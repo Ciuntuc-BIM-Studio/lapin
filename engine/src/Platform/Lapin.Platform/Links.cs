@@ -72,8 +72,10 @@ public static class Links
     {
         ["id"] = link.Id, ["name"] = link.Name, ["kind"] = link.Str("kind"), ["file"] = link.Str("file"), ["path"] = link.Str("path"),
         ["visible"] = Visible(link), ["halftone"] = IsHalftone(link), ["in3d"] = In3d(link), ["viewId"] = link.Str("viewId"), ["linkedAt"] = link.Str("linkedAt"),
-        // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted).
-        ["elements"] = ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null), ["storeys"] = ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
+        // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted); a link held apart, its source's.
+        ["elements"] = LinkedModels.IsSeparate(link) ? LinkedModels.Of(link)?.Elements ?? 0 : ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null),
+        ["storeys"] = LinkedModels.IsSeparate(link) ? LinkedModels.Of(link)?.Storeys.Count ?? 0 : ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
+        ["separate"] = LinkedModels.IsSeparate(link) ? true : null,
     };
 
     /// <summary>A hidden link's elements stay out of every view; a halftone link's draw grey.</summary>
@@ -113,6 +115,8 @@ public static class Links
             var link = Require(ctx.Model, (string?)a["id"]);
             var n = RemoveElements(ctx, link.Id);
             ctx.Remove(link.Id);
+            // A link held apart: its source let go once no link names it (it is read again if the unlink is undone).
+            if (LinkedModels.IsSeparate(link)) LinkedModels.Release(ctx.Model, LinkedModels.HashOfLink(link));
             return new JsonObject { ["removed"] = n };
         });
 

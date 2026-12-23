@@ -187,6 +187,7 @@ public sealed class CoreModule : ILapinModule
         StoreyCopy.Register(r);
         Clips.Register(r);
         Links.Register(r);
+        LinkedModels.Register(r);
         // Send to renderer (docs/plan-render-bridge.md R2): the render links, the files Twinmotion and D5 reload.
         RenderLinks.Register(r);
         // Point clouds linked, indexed outside the model, streamed to the views (docs/point-clouds.md).
