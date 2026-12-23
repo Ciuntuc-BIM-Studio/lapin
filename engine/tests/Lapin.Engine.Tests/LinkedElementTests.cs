@@ -84,26 +84,79 @@ public class LinkedElementTests
         File.Delete(path);
     }
 
+    /// <summary>The linked elements' pick marks a view gives near a point, in a box or by their keys (link.pickNear).</summary>
+    static List<ViewMark> Picks(Fixture host, string viewId, LinkedModels.PickAsk ask) =>
+        LinkedModels.PicksIn(host.Session.Reader, Views.Find(host.Model, viewId)!, ask);
+
+    /// <summary>Every linked element's pick mark in a view: a box over everything.</summary>
+    static List<ViewMark> AllPicks(Fixture host, string viewId) =>
+        Picks(host, viewId, new LinkedModels.PickAsk(Box: (new Vec2(-1e6, -1e6), new Vec2(1e6, 1e6))));
+
     [Fact]
-    public void A_plan_picks_and_snaps_a_linked_element_by_its_key()
+    public void A_plan_sends_no_pick_marks_for_a_link_and_gives_them_near_the_cursor()
     {
         var (path, bytes, source) = Source();
         var host = new Fixture(new ArchitectureModule());
         var link = Separate(host, bytes, path, new HotLinks.Placing(10, 5, 0));
-        var r = Render(host, "plan:" + host.Storey);
-        var picks = r.Marks.Where(m => m.Pick && m.Owner?.StartsWith(link.Id + "#", StringComparison.Ordinal) == true).ToList();
-        Assert.Subset(picks.Select(m => m.Owner!).ToHashSet(), WallKeys(link, source));
-        // Each placed: within the walls' box moved by (10, 5).
-        foreach (var mk in picks.Where(m => WallKeys(link, source).Contains(m.Owner!)))
+        var plan = "plan:" + host.Storey;
+        var r = Render(host, plan);
+        // The drawing holds no mark of a linked element (decision 4490): the message does not grow with the link.
+        Assert.DoesNotContain(r.Marks, m => m.Owner?.StartsWith(link.Id + "#", StringComparison.Ordinal) == true);
+        var drawing = Views.DrawingOf(host.Session.Reader, Views.Find(host.Model, plan)!, r);
+        Assert.DoesNotContain(drawing["marks"]!.AsArray(), m => ((string?)m!["id"])?.StartsWith(link.Id + "#", StringComparison.Ordinal) == true);
+        // Where the link lies, for the interface's framing: its box, placed.
+        var box = drawing["links"]!.AsArray().OfType<JsonObject>().Single(l => (string)l["id"]! == link.Id)["box"]!.AsArray().Select(v => (double)v!).ToArray();
+        Assert.InRange(box[0], 9.5, 10.1);
+        Assert.InRange(box[1], 4.5, 5.1);
+        Assert.InRange(box[2], 13.9, 14.5);
+        Assert.InRange(box[3], 7.9, 8.5);
+        // Its lines are drawn on the snapped layers all the same: the object snaps take them from the pens.
+        Assert.Contains(r.Pens.Where(p => p.Layer == "CUT").SelectMany(p => p.Segments), s => s.A.X is > 9.5 and < 14.5 && s.A.Y is > 4.5 and < 8.5);
+        // Near the first wall (0,0)–(4,0) placed at (10,5)–(14,5): its key, placed, with what it is.
+        var near = Picks(host, plan, new LinkedModels.PickAsk(At: new Vec2(12, 5), Radius: 0.3));
+        Assert.NotEmpty(near);
+        Assert.All(near, m => Assert.True(m.Pick));
+        Assert.Contains(near, m => WallKeys(link, source).Contains(m.Owner!));
+        foreach (var mk in near.Where(m => WallKeys(link, source).Contains(m.Owner!)))
         {
             Assert.NotEmpty(mk.Lines);
             Assert.All(mk.Lines, l => Assert.InRange(l.A.X, 9.5, 14.5));
             Assert.Equal(IfcClass.Wall, (string?)mk.Data?["linked"]?["type"]);
+            Assert.Equal(link.Id, (string?)mk.Data?["linked"]?["link"]);
         }
-        // The interface takes them: their segments in the drawing's marks.
-        var drawing = Views.DrawingOf(host.Session.Reader, Views.Find(host.Model, "plan:" + host.Storey)!, r);
-        var ids = drawing["marks"]!.AsArray().Select(m => (string)m!["id"]!).ToHashSet();
-        Assert.Subset(ids, WallKeys(link, source));
+        // Only what is near: the second wall (4,0)–(4,3), at x = 14, is not within 0.3 m of (12, 5) but is of (14, 6.5).
+        var second = WallKeys(link, source).Single(k => Picks(host, plan, new LinkedModels.PickAsk(At: new Vec2(14, 6.5), Radius: 0.3)).Any(m => m.Owner == k));
+        Assert.DoesNotContain(near, m => m.Owner == second);
+        // Nothing far from the link.
+        Assert.Empty(Picks(host, plan, new LinkedModels.PickAsk(At: new Vec2(100, 100), Radius: 1)));
+        // A box over the link takes every wall; by their keys, just those (the selection's, the tags' targets).
+        Assert.Subset(Picks(host, plan, new LinkedModels.PickAsk(Box: (new Vec2(9, 4), new Vec2(15, 9)))).Select(m => m.Owner!).ToHashSet(), WallKeys(link, source));
+        var byKey = Picks(host, plan, new LinkedModels.PickAsk(Ids: [second, "nolink#x", link.Id + "#0000000000000000000000"]));
+        Assert.Equal([second], byKey.Select(m => m.Owner!).Distinct());
+        // The query the interface asks: the same marks as the drawing's were, as JSON.
+        var o = (JsonObject)host.Session.Query("link.pickNear", new JsonObject { ["view"] = plan, ["at"] = new JsonArray(12, 5), ["radius"] = 0.3 })!;
+        var json = o["marks"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(near.Select(m => m.Owner!).Order(), json.Select(m => (string)m["id"]!).Order());
+        Assert.All(json, m => { Assert.True((bool)m["pick"]!); Assert.True(m["segments"]!.AsArray().Count >= 4); Assert.NotNull(m["data"]?["linked"]); });
+        Assert.Throws<CommandException>(() => host.Session.Query("link.pickNear", new JsonObject { ["view"] = "no-such-view", ["at"] = new JsonArray(0, 0) }));
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void A_source_view_is_indexed_once_for_every_ask()
+    {
+        var (path, bytes, _) = Source();
+        var host = new Fixture(new ArchitectureModule());
+        var link = Separate(host, bytes, path, new HotLinks.Placing(10, 5, 0));
+        var s = LinkedModels.Of(link)!;
+        var drawn = LinkedModels.PlanOf(s, s.Storeys[0].Id, Views.DefaultCut, 100);
+        var index = drawn.Index;
+        Assert.Same(index, LinkedModels.PlanOf(s, s.Storeys[0].Id, Views.DefaultCut, 100).Index);
+        // Asked near many points: the same index, and each ask looks at the cells round the point, not at every element.
+        for (var i = 0; i < 50; i++) Picks(host, "plan:" + host.Storey, new LinkedModels.PickAsk(At: new Vec2(10 + i * 0.1, 5), Radius: 0.2));
+        Assert.Same(index, LinkedModels.PlanOf(s, s.Storeys[0].Id, Views.DefaultCut, 100).Index);
+        Assert.True(index.Count > 0);
+        Assert.True(index.Near(new Vec2(-50, -50), new Vec2(-49, -49)).Count == 0);
         File.Delete(path);
     }
 
@@ -120,10 +173,12 @@ public class LinkedElementTests
         var link = Separate(apart, bytes, path, at);
         JsonObject Section() => new() { ["kind"] = "section", ["start"] = new JsonArray(0, 2), ["end"] = new JsonArray(20, 12), ["scale"] = 50 };
         var a = Render(imported, (string)imported.Run("view.create", Section())!["id"]!);
-        var b = Render(apart, (string)apart.Run("view.create", Section())!["id"]!);
+        var sectionB = (string)apart.Run("view.create", Section())!["id"]!;
+        var b = Render(apart, sectionB);
         var own = imported.Model.OfClass(IfcClass.Wall).Select(w => w.Id).ToHashSet();
         var mine = a.Marks.Where(m => m.Pick && own.Contains(m.Owner ?? "")).ToList();
-        var theirs = b.Marks.Where(m => m.Pick && WallKeys(link, source).Contains(m.Owner ?? "")).ToList();
+        var theirs = AllPicks(apart, sectionB).Where(m => WallKeys(link, source).Contains(m.Owner ?? "")).ToList();
+        Assert.DoesNotContain(b.Marks, m => m.Owner?.StartsWith(link.Id + "#", StringComparison.Ordinal) == true);
         Assert.NotEmpty(mine);
         Assert.Equal(mine.Count, theirs.Count);
         Near(BoundsOf(theirs), BoundsOf(mine));
@@ -151,7 +206,7 @@ public class LinkedElementTests
         var b = Render(apart, ib);
         var own = imported.Model.OfClass(IfcClass.Wall).Where(w => w.Str(Links.Key) != null).Select(w => w.Id).ToHashSet();
         var mine = a.Marks.Where(m => m.Pick && own.Contains(m.Owner ?? "")).ToList();
-        var theirs = b.Marks.Where(m => m.Pick && WallKeys(link, source).Contains(m.Owner ?? "")).ToList();
+        var theirs = AllPicks(apart, ib).Where(m => WallKeys(link, source).Contains(m.Owner ?? "")).ToList();
         Assert.NotEmpty(theirs);
         // Compared along the model's own axes: the imported model is wider, so its elevation's origin is elsewhere.
         static (Vec2, Vec2) World((Vec2 Min, Vec2 Max) b, ViewFrame f) { var o = new Vec2(Vec3.Dot(f.Origin, f.Right), f.Origin.Z); return (b.Min + o, b.Max + o); }
@@ -167,7 +222,7 @@ public class LinkedElementTests
         var link = Separate(host, bytes, path, new HotLinks.Placing(10, 5, 0));
         var plan = "plan:" + host.Storey;
         var view = (string)host.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = host.Storey })!["id"]!;
-        List<ViewMark> Linked() => Render(host, view).Marks.Where(m => m.Owner == null && m.Lines.Count > 0 || m.Owner?.StartsWith(link.Id + "#", StringComparison.Ordinal) == true).ToList();
+        List<ViewMark> Linked() => [.. Render(host, view).Marks.Where(m => m.Owner == null && m.Lines.Count > 0), .. AllPicks(host, view)];
         Assert.NotEmpty(Linked());
         // Halftone here: grey; the plan of the level, untouched by this view's row, keeps its colours.
         host.Run("view.graphics", new JsonObject { ["id"] = view, ["link"] = link.Id, ["value"] = new JsonObject { ["halftone"] = true } });

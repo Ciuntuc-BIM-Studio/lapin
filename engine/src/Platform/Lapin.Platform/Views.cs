@@ -1797,6 +1797,8 @@ public static class Views
             }).ToArray()),
         };
         if (r.Bounds is { } b) o["bounds"] = new JsonArray(b.Min.X, b.Min.Y, b.Max.X, b.Max.Y);
+        // The links held apart it shows, by their boxes (decision 4490: their elements' pick marks are asked near the cursor instead).
+        if (LinkedModels.BoxesIn(q, view, r.Frame) is { } linkBoxes) o["links"] = linkBoxes;
         if (r.Fit is { } fb && fb != r.Bounds) o["fit"] = new JsonArray(fb.Min.X, fb.Min.Y, fb.Max.X, fb.Max.Y);
         if (r.Kind == "plan") o["problems"] = new JsonArray(r.RangeProblems.Select(x => (JsonNode)x).ToArray());
         if (r.LineworkOrphans is { Count: > 0 } lo) o["lineworkOrphans"] = new JsonArray(lo.Select(x => (JsonNode)x).ToArray());

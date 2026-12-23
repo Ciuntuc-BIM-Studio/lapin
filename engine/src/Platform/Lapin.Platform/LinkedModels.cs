@@ -372,7 +372,100 @@ public static class LinkedModels
     /// the source's drawing coordinates, and each element's pick mark (owner: the source's id; its lines on the PICK layer, its
     /// cut and filled loops in its data), what the project's views place under each link's key.
     /// </summary>
-    public sealed record Drawn(IReadOnlyList<ViewMark> Drawing, IReadOnlyList<ViewMark> Picks);
+    public sealed record Drawn(IReadOnlyList<ViewMark> Drawing, IReadOnlyList<ViewMark> Picks)
+    {
+        PickIndex? index;
+
+        /// <summary>Its pick marks indexed by where they lie (built once, when first asked: decision 4490).</summary>
+        public PickIndex Index => LazyInitializer.EnsureInitialized(ref index, () => new PickIndex(Picks));
+    }
+
+    /// <summary>
+    /// A source drawing's pick marks on a grid of cells (its own coordinates), so a pick near the cursor or in a box looks at the
+    /// cells round it rather than at every element (decision 4490: linked elements are picked only near the cursor); and by the
+    /// source's element, for the marks of the elements selected or tagged.
+    /// </summary>
+    public sealed class PickIndex
+    {
+        readonly IReadOnlyList<ViewMark> picks;
+        readonly (Vec2 Min, Vec2 Max)[] boxes;
+        readonly Dictionary<(int X, int Y), List<int>> cells = [];
+        /// <summary>The marks too large for the cells (a slab over the whole storey): looked at by every ask.</summary>
+        readonly List<int> large = [];
+        readonly Dictionary<string, List<int>> byOwner = new(StringComparer.Ordinal);
+        readonly double size;
+        const int MaxCells = 1024;
+
+        public PickIndex(IReadOnlyList<ViewMark> picks)
+        {
+            this.picks = picks;
+            boxes = new (Vec2, Vec2)[picks.Count];
+            double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+            for (var i = 0; i < picks.Count; i++)
+            {
+                var b = BoxOf(picks[i]);
+                boxes[i] = b;
+                if (b.Min.X > b.Max.X) continue;
+                x0 = Math.Min(x0, b.Min.X); y0 = Math.Min(y0, b.Min.Y); x1 = Math.Max(x1, b.Max.X); y1 = Math.Max(y1, b.Max.Y);
+                if (picks[i].Owner is { } o) { if (!byOwner.TryGetValue(o, out var l)) byOwner[o] = l = []; l.Add(i); }
+            }
+            if (x0 <= x1) Extent = (new Vec2(x0, y0), new Vec2(x1, y1));
+            // About a few marks a cell: the drawing's area shared among its marks.
+            var area = x0 > x1 ? 1 : Math.Max(1e-6, (x1 - x0) * (y1 - y0));
+            size = Math.Max(0.5, Math.Sqrt(area / Math.Max(1, picks.Count)) * 2);
+            for (var i = 0; i < boxes.Length; i++)
+            {
+                var (lo, hi) = boxes[i];
+                if (lo.X > hi.X) continue;
+                var (a, b) = (Cell(lo), Cell(hi));
+                if ((long)(b.X - a.X + 1) * (b.Y - a.Y + 1) > MaxCells) { large.Add(i); continue; }
+                for (var x = a.X; x <= b.X; x++)
+                    for (var y = a.Y; y <= b.Y; y++)
+                    {
+                        if (!cells.TryGetValue((x, y), out var l)) cells[(x, y)] = l = [];
+                        l.Add(i);
+                    }
+            }
+        }
+
+        (int X, int Y) Cell(Vec2 p) => ((int)Math.Floor(Math.Clamp(p.X / size, -1e9, 1e9)), (int)Math.Floor(Math.Clamp(p.Y / size, -1e9, 1e9)));
+
+        static (Vec2 Min, Vec2 Max) BoxOf(ViewMark m)
+        {
+            double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+            void Add(double x, double y) { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); }
+            foreach (var (a, b, _, _, _, _) in m.Lines) { Add(a.X, a.Y); Add(b.X, b.Y); }
+            if (m.Data?["loops"] is JsonArray loops)
+                foreach (var l in loops.OfType<JsonArray>())
+                    for (var i = 0; i + 1 < l.Count; i += 2) Add(Json.Number(l[i]) ?? 0, Json.Number(l[i + 1]) ?? 0);
+            return (new Vec2(x0, y0), new Vec2(x1, y1));
+        }
+
+        public int Count => picks.Count;
+        public ViewMark this[int i] => picks[i];
+        /// <summary>Where its marks lie, in the source's drawing coordinates; null when it has none.</summary>
+        public (Vec2 Min, Vec2 Max)? Extent { get; }
+
+        /// <summary>The marks whose box meets the box from <paramref name="lo"/> to <paramref name="hi"/>, in the drawing's order.</summary>
+        public List<int> Near(Vec2 lo, Vec2 hi)
+        {
+            var found = new HashSet<int>(large);
+            var (a, b) = (Cell(lo), Cell(hi));
+            if ((long)(b.X - a.X + 1) * (b.Y - a.Y + 1) > cells.Count)
+                // A box over more cells than the drawing fills (a selection box over everything): the filled cells themselves.
+                foreach (var ((x, y), l) in cells) { if (x >= a.X && x <= b.X && y >= a.Y && y <= b.Y) found.UnionWith(l); }
+            else
+                for (var x = a.X; x <= b.X; x++)
+                    for (var y = a.Y; y <= b.Y; y++)
+                        if (cells.TryGetValue((x, y), out var l)) found.UnionWith(l);
+            var o = found.Where(i => boxes[i].Min.X <= hi.X && boxes[i].Max.X >= lo.X && boxes[i].Min.Y <= hi.Y && boxes[i].Max.Y >= lo.Y).ToList();
+            o.Sort();
+            return o;
+        }
+
+        /// <summary>The marks of the source's element <paramref name="sourceId"/>.</summary>
+        public IReadOnlyList<int> Of(string sourceId) => byOwner.TryGetValue(sourceId, out var l) ? l : [];
+    }
 
     static Drawn DrawnOf(Source s, string key, Func<Entity> view) => s.Drawings.GetOrAdd(key, _ =>
     {
@@ -528,55 +621,174 @@ public static class LinkedModels
     }
 
     /// <summary>
-    /// A project's plans, sections and elevations show its separate links (docs/plan-federation-chunks.md, S2a–S2b): a plan of a
-    /// storey the source's plan of the storey at the same height, a plain section or an elevation the source's section along the
-    /// view's frame (with the project's cut), placed, on screen and on sheets alike; each element pickable and snapped to by its
-    /// key. A link hidden (Manage → Links, the plan's own row, the view's Visibility / Graphics row) none; a halftone one in the
-    /// halftone grey; a view's custom row its categories and classes over the source's graphics.
+    /// A separate link as a view shows it: its source's drawing of the view, the link's map from the source's drawing into the
+    /// view's and back (a plan's placement, a section's flip and height), a text's angle, and its grey when halftone.
+    /// </summary>
+    public sealed record Shown(Entity Link, Source Source, Drawn Drawn, Func<Vec2, Vec2> Map, Func<Vec2, Vec2> Unmap, Func<double, double> Angle, string? Grey);
+
+    /// <summary>
+    /// The separate links a plan, a plain section or an elevation shows (docs/plan-federation-chunks.md, S2a–S2b): a plan of a
+    /// storey the source's plan of the storey at the same height, a section or an elevation the source's section along the view's
+    /// frame (with the project's cut). A link hidden (Manage → Links, the plan's own row, the view's Visibility / Graphics row) is
+    /// not; a view's custom row lays its categories and classes over the source's graphics.
+    /// </summary>
+    public static IEnumerable<Shown> ShownIn(IModelView model, Entity view, string kind, ViewFrame frame, double scale, string? projectPath)
+    {
+        if (kind is not ("plan" or "section" or "elevation")) yield break;
+        var links = Links.All(model).Where(IsSeparate).ToList();
+        if (links.Count == 0) yield break;
+        // A section across an element, or developed along a path, is not drawn through links (yet): its frame is not one plane's.
+        if (kind == "section" && (SectionPaths.Developed(view) || SectionPaths.Points(view).Count < 2)) yield break;
+        Entity? storey = null;
+        if (kind == "plan" && (view.Str("storeyId") is not { } storeyId || (storey = model.Get(storeyId)) == null)) yield break;
+        var vg = VisibilityGraphics.Of(model, view);
+        var cut = view.NumOrNull("cutHeight") ?? Views.DefaultCut;
+        foreach (var link in links)
+        {
+            var row = vg.LinkRow(link.Id);
+            if (!Links.Visible(link) || ViewReferences.UseOf(view, link.Id) is { Visible: false } || row?["hidden"] is JsonValue h && h.TryGetValue<bool>(out var hid) && hid) continue;
+            if (Of(link, projectPath) is not { } s) continue;
+            var at = Placement.Of(link);
+            var grey = Links.IsHalftone(link) || row?["halftone"] is JsonValue ht && ht.TryGetValue<bool>(out var half) && half ? vg.HalftoneColor : null;
+            var overlay = Overlay(row);
+            if (kind == "plan")
+            {
+                if (StoreyAt(s, storey!.Num("elevation"), at.Z) is not { } own) continue;
+                yield return new Shown(link, s, PlanOf(s, own, cut, scale, overlay), at.Map, at.Unmap, at.Angle, grey);
+            }
+            else
+            {
+                if (SectionOf(s, at, frame, kind, view.NumOrNull("depth"), scale, overlay) is not var (d, flip)) continue;
+                var dy = at.Z - frame.Origin.Z;
+                Func<Vec2, Vec2> map = flip ? p => new Vec2(-p.X, p.Y + dy) : p => new Vec2(p.X, p.Y + dy);
+                Func<Vec2, Vec2> unmap = flip ? p => new Vec2(-p.X, p.Y - dy) : p => new Vec2(p.X, p.Y - dy);
+                yield return new Shown(link, s, d, map, unmap, a => a, grey);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A project's plans, sections and elevations show its separate links (<see cref="ShownIn"/>), placed, on screen and on sheets
+    /// alike; halftone ones in the halftone grey. Their elements' pick marks are not sent with the drawing (decision 4490: one a
+    /// linked element made the drawing grow with every link): the interface asks for those near the cursor (<see cref="PicksIn"/>).
     /// </summary>
     public sealed class PlanMarks : IViewAnnotations
     {
         public IEnumerable<ViewMark> Marks(ViewContext c)
         {
-            if (c.Kind is not ("plan" or "section" or "elevation")) yield break;
-            var links = Links.All(c.Model).Where(IsSeparate).ToList();
-            if (links.Count == 0) yield break;
-            // A section across an element, or developed along a path, is not drawn through links (yet): its frame is not one plane's.
-            if (c.Kind == "section" && (SectionPaths.Developed(c.View) || SectionPaths.Points(c.View).Count < 2)) yield break;
-            Entity? storey = null;
-            if (c.Kind == "plan" && (c.View.Str("storeyId") is not { } storeyId || (storey = c.Model.Get(storeyId)) == null)) yield break;
-            var vg = VisibilityGraphics.Of(c.Model, c.View);
-            var cut = c.View.NumOrNull("cutHeight") ?? Views.DefaultCut;
-            foreach (var link in links)
-            {
-                var row = vg.LinkRow(link.Id);
-                if (!Links.Visible(link) || ViewReferences.UseOf(c.View, link.Id) is { Visible: false } || row?["hidden"] is JsonValue h && h.TryGetValue<bool>(out var hid) && hid) continue;
-                if (Of(link, c.Query?.ProjectPath) is not { } s) continue;
-                var at = Placement.Of(link);
-                var grey = Links.IsHalftone(link) || row?["halftone"] is JsonValue ht && ht.TryGetValue<bool>(out var half) && half ? vg.HalftoneColor : null;
-                var overlay = Overlay(row);
-                Drawn drawn;
-                Func<Vec2, Vec2> map;
-                Func<double, double> angle;
-                if (c.Kind == "plan")
-                {
-                    if (StoreyAt(s, storey!.Num("elevation"), at.Z) is not { } own) continue;
-                    drawn = PlanOf(s, own, cut, c.Scale, overlay);
-                    map = at.Map;
-                    angle = at.Angle;
-                }
-                else
-                {
-                    if (SectionOf(s, at, c.Frame, c.Kind, c.View.NumOrNull("depth"), c.Scale, overlay) is not var (d, flip)) continue;
-                    drawn = d;
-                    var dy = at.Z - c.Frame.Origin.Z;
-                    map = flip ? p => new Vec2(-p.X, p.Y + dy) : p => new Vec2(p.X, p.Y + dy);
-                    angle = a => a;
-                }
-                if (drawn.Drawing.Count > 0) yield return Placed(drawn.Drawing, map, angle, grey);
-                foreach (var pick in PlacedPicks(s, link, drawn.Picks, map)) yield return pick;
-            }
+            foreach (var x in ShownIn(c.Model, c.View, c.Kind, c.Frame, c.Scale, c.Query?.ProjectPath))
+                if (x.Drawn.Drawing.Count > 0) yield return Placed(x.Drawn.Drawing, x.Map, x.Angle, x.Grey);
         }
+    }
+
+    /// <summary>
+    /// What the interface asks a view for of its linked elements (decision 4490): those near a point (within a radius, in the view's
+    /// drawing coordinates), those whose box meets a box (a selection box's), or those named by their keys (the selection's, the
+    /// tags' targets); one of the three.
+    /// </summary>
+    public sealed record PickAsk(Vec2? At = null, double Radius = 0.5, (Vec2 Min, Vec2 Max)? Box = null, IReadOnlyCollection<string>? Ids = null);
+
+    /// <summary>
+    /// The pick marks of a view's linked elements an ask names (<see cref="PickAsk"/>), placed as the drawing places the links:
+    /// each under its key (linkId#GlobalId), its lines and cut loops, its class and name. Found through each source drawing's
+    /// <see cref="PickIndex"/>, built once: an ask looks at the cells round it, never at every element.
+    /// </summary>
+    public static List<ViewMark> PicksIn(IQueryContext q, Entity view, PickAsk ask)
+    {
+        var kind = view.Str("kind") ?? "plan";
+        var o = new List<ViewMark>();
+        if (kind is not ("plan" or "section" or "elevation") || !Links.All(q.Model).Any(IsSeparate)) return o;
+        ViewFrame frame = default!;
+        if (kind != "plan") { if (FrameOf(q, view) is not { } f) return o; frame = f; }
+        var scale = view.NumOrNull("scale") ?? 100;
+        // Keys by link: the GlobalIds asked of each.
+        var wanted = ask.Ids?.Select(Split).OfType<(string LinkId, string GlobalId)>().GroupBy(k => k.LinkId).ToDictionary(g => g.Key, g => g.Select(k => k.GlobalId).ToList());
+        foreach (var x in ShownIn(q.Model, view, kind, frame, scale, q.ProjectPath))
+        {
+            var index = x.Drawn.Index;
+            IEnumerable<int> found;
+            if (wanted != null)
+            {
+                if (!wanted.TryGetValue(x.Link.Id, out var gids) || SeedOf(x.Link) is not { } seed) continue;
+                var ids = IdsOf(x.Source, seed);
+                found = gids.SelectMany(g => ids.Sources.TryGetValue(g, out var sid) ? index.Of(sid) : []).Distinct().Order();
+            }
+            else if (ask.At is { } at)
+            {
+                var c = x.Unmap(at);
+                var r = Math.Max(0, ask.Radius);
+                found = index.Near(new Vec2(c.X - r, c.Y - r), new Vec2(c.X + r, c.Y + r));
+            }
+            else if (ask.Box is var (lo, hi))
+            {
+                // The box's corners in the source's coordinates (turned, it may be mirrored): the box round them.
+                var pts = new[] { lo, new Vec2(hi.X, lo.Y), hi, new Vec2(lo.X, hi.Y) }.Select(x.Unmap).ToList();
+                found = index.Near(new Vec2(pts.Min(p => p.X), pts.Min(p => p.Y)), new Vec2(pts.Max(p => p.X), pts.Max(p => p.Y)));
+            }
+            else continue;
+            o.AddRange(PlacedPicks(x.Source, x.Link, [.. found.Select(i => index[i])], x.Map));
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// Where each link a view shows lies in it (its elements' box, placed): what the interface frames with the rest (fit, the
+    /// model's frame), now that no pick mark of a linked element comes with the drawing.
+    /// </summary>
+    public static JsonArray? BoxesIn(IQueryContext q, Entity view, ViewFrame? frame)
+    {
+        var kind = view.Str("kind") ?? "plan";
+        if (kind is not ("plan" or "section" or "elevation") || (kind != "plan" && frame == null) || !Links.All(q.Model).Any(IsSeparate)) return null;
+        var o = new JsonArray();
+        foreach (var x in ShownIn(q.Model, view, kind, frame!, view.NumOrNull("scale") ?? 100, q.ProjectPath))
+        {
+            if (x.Drawn.Index.Extent is not var (lo, hi)) continue;
+            var pts = new[] { lo, new Vec2(hi.X, lo.Y), hi, new Vec2(lo.X, hi.Y) }.Select(x.Map).ToList();
+            o.Add((JsonNode)new JsonObject
+            {
+                ["id"] = x.Link.Id,
+                ["box"] = new JsonArray([.. new[] { pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y) }.Select(v => (JsonNode)Math.Round(v, 4))]),
+            });
+        }
+        return o.Count > 0 ? o : null;
+    }
+
+    /// <summary>The pick marks for the interface, as the drawing's marks are written (id, segments, data, pick).</summary>
+    public static JsonObject PicksJson(IEnumerable<ViewMark> marks) => new()
+    {
+        ["marks"] = new JsonArray([.. marks.Select(x => (JsonNode)new JsonObject
+        {
+            ["id"] = x.Owner,
+            ["segments"] = new JsonArray([.. x.Lines.SelectMany(l => new[] { l.A.X, l.A.Y, l.B.X, l.B.Y }).Select(v => (JsonNode)Math.Round(v, 5))]),
+            ["data"] = x.Data?.DeepClone(),
+            ["pick"] = true,
+        })]),
+    };
+
+    /// <summary>A section's or an elevation's frame, worked out once a model revision (an elevation's reads the model's extent).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, Tuple<long, ViewFrame?>> frames = new();
+
+    static ViewFrame? FrameOf(IQueryContext q, Entity view)
+    {
+        var rev = q.Model.Revision;
+        if (frames.TryGetValue(view, out var hit) && hit.Item1 == rev) return hit.Item2;
+        var spec = view.Str("kind") == "elevation" ? Views.SpecOf(q, view) : Views.Spec(q.Model, view, [], q.Services).Spec;
+        frames.AddOrUpdate(view, Tuple.Create(rev, spec?.Frame));
+        return spec?.Frame;
+    }
+
+    static JsonArray? Arr(JsonNode? n) => n as JsonArray;
+
+    static Vec2? Pt(JsonNode? n) => n is JsonArray a && a.Count >= 2 && Json.Number(a[0]) is { } x && Json.Number(a[1]) is { } y ? new Vec2(x, y) : null;
+
+    /// <summary>The ask of <c>link.pickNear</c>: <c>at</c> with <c>radius</c>, a <c>box</c> [x0, y0, x1, y1], or <c>ids</c>.</summary>
+    static PickAsk AskOf(JsonObject a)
+    {
+        if (Arr(a["ids"]) is { } ids) return new PickAsk(Ids: [.. ids.Select(v => (string?)v).OfType<string>()]);
+        if (Arr(a["box"]) is { Count: >= 4 } b && b.Select(v => Json.Number(v)).ToArray() is [double x0, double y0, double x1, double y1, ..])
+            return new PickAsk(Box: (new Vec2(Math.Min(x0, x1), Math.Min(y0, y1)), new Vec2(Math.Max(x0, x1), Math.Max(y0, y1))));
+        if (Pt(a["at"]) is { } at) return new PickAsk(At: at, Radius: Math.Clamp(Json.Number(a["radius"]) ?? 0.5, 0, 1000));
+        throw new CommandException("Ask for the linked elements near a point (at, radius), in a box or by their keys (ids).");
     }
 
     // ------------------------------------------------------------ reports
@@ -616,6 +828,8 @@ public static class LinkedModels
         r.Service<IViewAnnotations>(new PlanMarks());
         r.Query("link.models", (q, _) => Report(q.Model));
         r.Query("link.meshes", (q, a) => MeshesOf(q.Model, Links.Require(q.Model, (string?)a["id"]), q.ProjectPath));
+        // A view's linked elements near the cursor, in a box or by their keys (decision 4490): the drawing sends none of their pick marks.
+        r.Query("link.pickNear", (q, a) => PicksJson(PicksIn(q, Views.Find(q.Model, (string?)a["view"] ?? (string?)a["id"] ?? "") ?? throw new CommandException("There is no such view."), AskOf(a))));
         // A linked element's properties, read-only, by its key (linkId#GlobalId): the Properties panel's, a script's.
         r.Query("link.element", (q, a) => ElementJson(ElementOf(q.Model, (string?)a["id"], q.ProjectPath)
             ?? throw new CommandException("There is no such linked element: its link is gone, held elsewhere, or its project no longer has it.")));

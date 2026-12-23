@@ -19599,12 +19599,26 @@ export const scenes = [
       await t.wait(1500);
       const held = (await t.nodes()).filter((n) => n.type === 'LapinLink' && n.props.options?.separate === true);
       t.expect(held.length === 1 && (await t.nodes()).filter((n) => n.type === 'IfcWall').length === 10, 'held apart: its link alone, none of its walls in the project');
-      const keyed = [];
+      // Its elements' pick marks are not in the drawing (decision 4490): the plan asks for those near the cursor, or in a box (here its own).
+      const keyed = [], inDrawing = [];
       for (const st of (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey')) {
-        const plan = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${st.id}` } });
-        keyed.push(...(plan.marks ?? []).filter((m) => m.id.startsWith(`${held[0].id}#`)).map((m) => m.data?.linked?.type));
+        const view = `plan:${st.id}`;
+        const plan = await t.call('doc.query', { name: 'view.drawing', args: { id: view } });
+        inDrawing.push(...(plan.marks ?? []).filter((m) => m.id.startsWith(`${held[0].id}#`)));
+        const box = (plan.links ?? []).find((l) => l.id === held[0].id)?.box;
+        if (!box) continue;
+        const near = await t.call('doc.query', { name: 'link.pickNear', args: { view, box } });
+        keyed.push(...(near.marks ?? []).filter((m) => m.id.startsWith(`${held[0].id}#`)).map((m) => m.data?.linked?.type));
+        // Near one of its walls' lines: that wall, and nothing from far away.
+        const wall = (near.marks ?? []).find((m) => m.data?.linked?.type === 'IfcWall' && m.segments.length >= 4);
+        if (wall) {
+          const at = [(wall.segments[0] + wall.segments[2]) / 2, (wall.segments[1] + wall.segments[3]) / 2];
+          const one = await t.call('doc.query', { name: 'link.pickNear', args: { view, at, radius: 0.2 } });
+          t.expect((one.marks ?? []).some((m) => m.id === wall.id) && (one.marks ?? []).length < (near.marks ?? []).length, `near a point only what is near it (${(one.marks ?? []).length} of ${(near.marks ?? []).length})`);
+        }
       }
-      t.expect(keyed.includes('IfcWall'), `its walls picked in the plans by their keys, linkId#GlobalId (${keyed.length} keyed marks: ${[...new Set(keyed)].join(', ')})`);
+      t.expect(inDrawing.length === 0, `the plan's drawing carries no pick mark of a linked element (${inDrawing.length})`);
+      t.expect(keyed.includes('IfcWall'), `its walls picked in the plans by their keys, linkId#GlobalId, asked near the cursor (${keyed.length} keyed marks: ${[...new Set(keyed)].join(', ')})`);
     },
   },
   {

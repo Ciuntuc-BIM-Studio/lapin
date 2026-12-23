@@ -59,6 +59,7 @@ import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import { clearLiveRise, inModel, setLiveRise, toolFrameAt, viewFrameAt } from './viewFrame';
 import { markIds, markOwner, markSelected } from './planPick';
+import { isLinkedKey, useLinkedPicks, withLinked } from './linkedPicks';
 import { inScope } from '../platform/scope';
 import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
 import { MeasureMarks } from '../modules/core/MeasureMarks';
@@ -66,7 +67,7 @@ import { cycledId, cycleOpen, clearCycle, setCycleSource, usePickCycle, withFirs
 import { markPaths } from './markPaths';
 import { holdRefresh } from './tabHold';
 import { autoholdOn, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
-import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type SelectDrag } from './selectDrag';
+import { boxOutcome, dragTo, regionBox, regionTestOf, SelectRegion, useLassoKey, type SelectDrag } from './selectDrag';
 import { MarqueeShape } from './MarqueeOverlay';
 import type { RegionTest } from './selectBox';
 import { useGripEditor } from './GripLayer';
@@ -190,6 +191,10 @@ export function DrawingView() {
   useEffect(() => { if (!view && drawing?.bounds) fitModel(); }, [drawing, view, fitModel]);
 
   const v = view ?? { cx: 0, cy: 0, scale: 40 };
+  // The elements of links held apart: their pick marks asked near the cursor and for the selection and the tags' targets (decision 4490).
+  const linked = useLinkedPicks(id, drawing, nodes, v.scale, useMemo(() => [...selected, ...targetList], [selected, targetList]));
+  /** The drawing's marks with the linked ones near the cursor: what the plain selection and the tag tool pick from (decision 4491). */
+  const linkedMarks = useMemo(() => withLinked(drawing?.marks, linked.marks), [drawing, linked.marks]);
   const host: ZoomHost = {
     fitAll: fit,
     fitModel,
@@ -226,26 +231,42 @@ export function DrawingView() {
   const cycleKey = useRef(`drawing-cycle:${Math.random().toString(36).slice(2)}`).current;
   const rawHover = useRef<Vec2 | null>(null);
   const cycleSource = useRef<CycleSource | null>(null);
-  const pickAny = useLeanCallback((p: Vec2): string | null => {
+  /** `withLinks`: a linked element too (the plain selection's and the tag tool's: decision 4491, never another tool's). */
+  const pickAny = useLeanCallback((p: Vec2, withLinks = false): string | null => {
     const lit = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / v.scale);
     // In an edit scope (a wall's profile sketched, a group edited) only its own are picked; the rest stays to snap to (forum topic 392).
-    return lit && markOwner(lit, nodes) && inScope(lit, nodes) ? lit : pickDrawing(p, 6 / v.scale, drawing?.marks, nodes, (n) => inScope(n.id, nodes));
-  }, [drawing, nodes, v.scale, cycleKey]);
+    return lit && markOwner(lit, nodes) && inScope(lit, nodes) && (withLinks || !isLinkedKey(lit, nodes)) ? lit : pickDrawing(p, 6 / v.scale, withLinks ? linkedMarks : drawing?.marks, nodes, (n) => inScope(n.id, nodes));
+  }, [drawing, linkedMarks, nodes, v.scale, cycleKey]);
+  /** Whether what the cursor is over now may be a linked element: nothing runs, or the step running takes them (the tag tool's). */
+  const linksNow = () => { const step = useCad.getState().step; return !tool?.gesture && (!step || !!step.linked); };
 
   /** The annotations and drafted shapes a box takes, added to the selection with shift (or while a command asks for a selection). */
   const selectBox = (b: SelectDrag, e: React.PointerEvent): 'click' | 'done' => {
-    const ids = pickRegion(markIds(regionTestOf(b, toWorld), nodes, drawing?.marks).filter((x) => inScope(x, nodes)));
+    const takes = regionTestOf(b, toWorld);
+    const ids = pickRegion(markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes)));
     const outcome = boxOutcome(b, ids.length);
     if (outcome === 'click') return 'click';
+    const step = useCad.getState().step;
+    const mode = step ? 'add' : regionMode(currentNavStyle(), modsOf(e));
+    // The plain selection's box takes linked elements too, asked of the engine for the box (decision 4490): added when they come.
+    if (linked.held && !step && !tool?.gesture) {
+      const [lo, hi] = regionBox(b, toWorld);
+      void linked.inBox(lo, hi).then((marks) => {
+        const more = pickRegion(markIds(takes, nodes, marks)).filter((x) => isLinkedKey(x, nodes) && inScope(x, nodes));
+        if (!more.length) return;
+        const next = regionSelection(useUi.getState().selected, more, mode === 'replace' && outcome !== 'keep' ? 'add' : mode);
+        useUi.setState({ selected: next, selection: next[next.length - 1] ?? null });
+      });
+    }
     if (outcome === 'keep') return 'done';
-    const next = regionSelection(useUi.getState().selected, ids, useCad.getState().step ? 'add' : regionMode(currentNavStyle(), modsOf(e)));
+    const next = regionSelection(useUi.getState().selected, ids, mode);
     useUi.setState({ selected: next, selection: next[next.length - 1] ?? null });
     return 'done';
   };
 
   /** Everything selectable a region takes in this view (a window or crossing polygon, a marquee). */
   const viewInRegion = (takes: RegionTest) => markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes));
-  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, extra: backdropShapes, scale: v.scale, pickAny, inRegion: viewInRegion });
+  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, extra: backdropShapes, scale: v.scale, pickAny: (p, o) => pickAny(p, !!o?.linked), inRegion: viewInRegion });
 
   /** The inset view the points all fall in, with its mapping into its source (host → source: centre + (p − at) / factor); null when none. */
   const insetUnder = useLeanCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
@@ -470,7 +491,11 @@ export function DrawingView() {
   cycleSource.current = {
     key: cycleKey,
     at: () => rawHover.current,
-    ids: (p) => (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), []) ? [] : withFirst(pickDrawing(p, 6 / v.scale, drawing?.marks, nodes, (n) => inScope(n.id, nodes)), pickDrawingAll(p, 6 / v.scale, drawing?.marks, nodes).filter((x) => inScope(x, nodes)))),
+    ids: (p) => {
+      if (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), [])) return [];
+      const marks = linksNow() ? linkedMarks : drawing?.marks;
+      return withFirst(pickDrawing(p, 6 / v.scale, marks, nodes, (n) => inScope(n.id, nodes)), pickDrawingAll(p, 6 / v.scale, marks, nodes).filter((x) => inScope(x, nodes)));
+    },
     tol: () => 3 / v.scale,
     // Tab held, then let go (tabHold.ts): what is lit is taken as the click does.
     take: () => {
@@ -478,13 +503,13 @@ export function DrawingView() {
       if (!raw) return;
       const step = useCad.getState().step;
       if (step) { void feedPoint(raw); return; }
-      pickByMods(pickAny(raw), { shift: false, ctrl: false, alt: false }, currentNavStyle(), clickAddsNow());
+      pickByMods(pickAny(raw, true), { shift: false, ctrl: false, alt: false }, currentNavStyle(), clickAddsNow());
     },
   };
   const cycle = usePickCycle((c) => c.cycle);
   useEffect(() => {
     if (!cycle || cycle.key !== cycleKey) return;
-    const lit = pickAny(cycle.at);
+    const lit = pickAny(cycle.at, linksNow());
     const target = lit ? pickTarget(lit) ?? lit : null;
     setHoverId((cur) => (cur === target ? cur : target));
   }, [cycle, cycleKey, pickAny]);
@@ -625,6 +650,7 @@ export function DrawingView() {
           }
           const here = at(e);
           rawHover.current = here.raw;
+          linked.near(here.raw);
           setCycleSource(cycleSource.current);
           { const c = usePickCycle.getState().cycle; if (c && !cycledId(c, cycleKey, here.raw, 3 / v.scale)) clearCycle(); }
           holdRefresh();
@@ -635,10 +661,10 @@ export function DrawingView() {
             const g = tool?.gesture;
             const selecting = !!g && selectingGesture(g, pts.length);
             const idle = useHighlight.getState().preselect && (!g || selecting) && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
-            const id = idle ? (selecting && g && 'types' in g ? pickFor(here.raw, g.types)?.id ?? null : pickAny(here.raw)) : null;
+            const id = idle ? (selecting && g && 'types' in g ? pickFor(here.raw, g.types)?.id ?? null : pickAny(here.raw, linksNow())) : null;
             setHoverId((cur) => (cur === id ? cur : id));
           }
-          trackTagHover(here.raw, { pickElement: pickAny, pickTag: (q) => { const t = pickDrawing(q, 6 / v.scale, drawing?.marks, nodes, (n) => n.props.predefinedType === 'TAG'); return t ?? null; }, anyTags, busy: !!tool?.gesture || !!d });
+          trackTagHover(here.raw, { pickElement: (q) => pickAny(q, true), pickTag: (q) => { const t = pickDrawing(q, 6 / v.scale, drawing?.marks, nodes, (n) => n.props.predefinedType === 'TAG'); return t ?? null; }, anyTags, busy: !!tool?.gesture || !!d });
         }}
         onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) { carryEnd(); clearLiveRise(); } }}
         onPointerUp={(e) => {
@@ -657,7 +683,7 @@ export function DrawingView() {
             const raw = toWorld(d.x - r.left, d.y - r.top);
             const step = useCad.getState().step;
             if (step) { void feedPoint(raw); return; }
-            pickByMods(pickAny(raw), modsOf(e), currentNavStyle(), clickAddsNow());
+            pickByMods(pickAny(raw, true), modsOf(e), currentNavStyle(), clickAddsNow());
             return;
           }
           if (d?.moved && e.button === 0 && d.carry && d.base) {
@@ -699,7 +725,7 @@ export function DrawingView() {
           if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : where, undefined, step.snap ? where : undefined); acquire(where); return; }
           if (gestureClick(where, raw, taken?.typed)) return;
           // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
-          const hitId = pickAny(raw);
+          const hitId = pickAny(raw, true);
           if (hitId && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && useUi.getState().selected.includes(hitId) && editor.paletteAt(raw)) return;
           pickByMods(hitId, modsOf(e), currentNavStyle(), clickAddsNow());
         }}
@@ -717,13 +743,13 @@ export function DrawingView() {
         <rect width="100%" height="100%" className="paper" />
         {backdrop && <g className="plan-underlay reference-backdrop" aria-label="Backdrop" style={{ opacity: 0.35, filter: 'grayscale(1)' }} pointerEvents="none"><DrawingLayer drawing={backdrop} toScreen={toScreen} pxPerMetre={v.scale} onDark={onDark} screen={size} /></g>}
         {drawing && <DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={v.scale} onDark={onDark} screen={size} />}
-        {markPaths((drawing?.marks ?? []).filter((m) => targets.size > 0 && markSelected(m.id, targetList) && !markSelected(m.id, shown)), 'tag', toScreen).map((p) => (
+        {markPaths((linkedMarks ?? []).filter((m) => targets.size > 0 && markSelected(m.id, targetList) && !markSelected(m.id, shown)), 'tag', toScreen).map((p) => (
           <path key={p.key} className="plan-mark tag-target" d={p.d} />
         ))}
-        {hoverId && !markSelected(hoverId, shown) && markPaths((drawing?.marks ?? []).filter((m) => m.id === hoverId || markSelected(m.id, [hoverId])), 'hover', toScreen).map((p) => (
+        {hoverId && !markSelected(hoverId, shown) && markPaths((linkedMarks ?? []).filter((m) => m.id === hoverId || markSelected(m.id, [hoverId])), 'hover', toScreen).map((p) => (
           <path key={p.key} className="plan-mark plan-hover-mark" aria-hidden="true" d={p.d} />
         ))}
-        {markPaths((drawing?.marks ?? []).filter((m) => markSelected(m.id, shown)), 'sel', toScreen).map((p) => (
+        {markPaths((linkedMarks ?? []).filter((m) => markSelected(m.id, shown)), 'sel', toScreen).map((p) => (
           <path key={p.key} className="plan-mark selected" d={p.d} />
         ))}
         {datum && <DatumMark at={toScreen(datum)} to={pts.length === 0 && hover ? toScreen(hover.point) : null} />}

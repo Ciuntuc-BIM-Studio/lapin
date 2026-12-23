@@ -18,6 +18,7 @@ import type { Grip, GripView, Vec2 } from '../../platform/module';
 import { execute, query, useSession } from '../../engine/session';
 import { cadHost, cadLog, type Step } from '../../viewport/cad/session';
 import { frontView } from '../../viewport/frontView';
+import { isLinkedKey } from '../../viewport/linkedPicks';
 import { openStandards } from '../core/standardsTab';
 import { Cell } from '../../shell/cells';
 import { pt } from '../../viewport/gripKit';
@@ -296,8 +297,8 @@ export function tagCommand(): Step {
       ...(text ? { text } : {}),
       // A window's sill (decision 736): the one chosen, else the one the click landed on.
       ...(p.source === 'element' || p.source === 'parameter' || p.source === 'text' ? tagPartArgs(p.part, cls, click) : {}),
-      // A material key: the face clicked, whose material it reads (its leader points there).
-      ...((p.source === 'materialKey' || p.source === 'materialTag') && click ? { pick: [click.x, click.y] } : {}),
+      // A material key: the face clicked, whose material it reads (its leader points there); a linked element: where it was clicked, its leader's end.
+      ...((p.source === 'materialKey' || p.source === 'materialTag' || isLinkedKey(id, useSession.getState().nodes)) && click ? { pick: [click.x, click.y] } : {}),
       // A material tag (decision 1197): its words in a box, as Revit's, not a key's circle.
       ...(p.source === 'materialTag' ? { frame: 'box' } : {}),
       ...(p.leader ? {} : { leader: false }),
@@ -306,10 +307,13 @@ export function tagCommand(): Step {
   };
   const pick = (): Step => ({
     prompt: `Click the ${useTagPrefs.getState().source === 'room' ? 'room' : ['materialKey', 'materialTag'].includes(useTagPrefs.getState().source) ? 'face whose material' : 'element'} to tag [${useTagPrefs.getState().source === 'text' ? 'free text' : shows()}: ELEMENT/ROOM/PARAMETER/MATERIAL/MATERIALTAG/MATERIALKEY/KEYNOTE/TEXT · MARK/NAME/CLASS/TYPE/FIELD/LEADER ${useTagPrefs.getState().leader ? 'on' : 'off'}]`, want: 'select',
+    // The one tool that takes the elements of links held apart (decision 4491): the view offers and lights them while it waits.
+    linked: true,
     keywords: words(),
     point: async (p) => {
-      const id = cadHost()?.pickAny(p);
-      if (!id || id.includes('#')) return pick();
+      const id = cadHost()?.pickAny(p, { linked: true });
+      // A part of an owner (a grid's axis) is not tagged; a linked element (linkId#GlobalId) is.
+      if (!id || (id.includes('#') && !isLinkedKey(id, useSession.getState().nodes))) return pick();
       // A room tag tags rooms only: a click on a wall waits for the room.
       if (useTagPrefs.getState().source === 'room' && useSession.getState().nodes.get(id)?.type !== 'IfcSpace') { cadLog('Click inside a room.'); return pick(); }
       // An elbow leader (decision 331): the click after the element is the knee, the text beside it.

@@ -49,9 +49,10 @@ export function markOwner(id: string, nodes: Map<string, NodeDto>): { owner: Nod
 }
 
 /**
- * A linked element's pick mark (docs/plan-federation-chunks.md, S2b): a link held apart draws its source's elements under their
- * keys (`linkId#GlobalId`), their class and name in the mark's data; as a node the plan's selection, tools and Properties take
- * (read-only, in no store of the project's). Null for any other mark.
+ * A linked element's pick mark (docs/plan-federation-chunks.md, S2b): a link held apart picks its source's elements under their
+ * keys (`linkId#GlobalId`), their class and name in the mark's data, asked of the engine near the cursor (`link.pickNear`,
+ * decision 4490); as a node the plain selection, the tag tool and Properties take (read-only, in no store of the project's),
+ * never another tool (decision 4491). Null for any other mark.
  */
 export function linkedNodeOf(m: Mark): NodeDto | null {
   const l = m.data?.linked as { type?: unknown; name?: unknown; link?: unknown } | undefined;
@@ -160,8 +161,9 @@ export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes
     const drawn = new Set(items.filter(drawsInPlan).map((r) => r.nodeId));
     for (const m of marks) {
       if (!m.pick || !near(p, m.segments, tol)) continue;
+      // A linked element only for the plain selection (and the tag tool, which picks as it does): a tool taking classes never gets one (decision 4491).
       const linked = linkedNodeOf(m);
-      if (linked) { if (takes(linked)) return linked; continue; }
+      if (linked) { if (!types) return linked; continue; }
       const e = markOwner(m.id, nodes)?.owner;
       if (e && !drawn.has(e.id) && takes(e)) return e;
     }

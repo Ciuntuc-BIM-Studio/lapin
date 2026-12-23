@@ -57,8 +57,8 @@ export interface CadHost {
   pickDrafts?(p: Vec2): { id: string; shape: Shape; d: number }[];
   /** A level's line under a point in a section or an elevation (a storey's): the storey and the line's height in the view. */
   pickLevel?(p: Vec2): { id: string; y: number } | null;
-  /** Anything selectable under a point (a drafted shape, an annotation, an element). */
-  pickAny(p: Vec2): string | null;
+  /** Anything selectable under a point (a drafted shape, an annotation, an element); `linked`: a linked element too (the tag tool's only, decision 4491). */
+  pickAny(p: Vec2, o?: { linked?: boolean }): string | null;
   /** A model element under a point, drafting and annotations left out (the one Tab chose first). */
   pickModel?(p: Vec2): string | null;
   /** A drafted shape's geometry, for previews. */
@@ -127,6 +127,8 @@ export interface Step {
   rect?: string;
   /** The element under the cursor is lit while the step waits for one (Match properties' targets, decision 490). */
   hover?: boolean;
+  /** A step that takes the elements of links held apart (the tag tool's, decision 4491): its view offers and lights them; no other step does. */
+  linked?: boolean;
   /** A pick step that takes elements in a section or an elevation too, by their drawn lines (ALIGN), not in a plan only. */
   pickInViews?: boolean;
   /** A pick step that takes the element under the click in the 3D view by the ray (SUBTRACT's target and cutters), through `element`; with none under it, the click is a pick on the work plane as before. */
@@ -166,7 +168,7 @@ export function pickUnder(step: Step, host: CadHost, p: Vec2): { element: string
   const model = canElement && step.elementsFirst ? host.pickModel?.(p) ?? null : null;
   const wanted = model && step.elementsFirst!(model) ? model : null;
   const hit = wanted ? null : host.pickDraft(p);
-  const element = wanted ?? (!hit && canElement ? host.pickAny(p) : null);
+  const element = wanted ?? (!hit && canElement ? host.pickAny(p, { linked: step.linked }) : null);
   if (element) return { element };
   return hit ? { hit } : null;
 }

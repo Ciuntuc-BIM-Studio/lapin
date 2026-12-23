@@ -108,6 +108,8 @@ export interface DrawingDto {
   /** What a section or an elevation is framed on when opened or fitted: the model and the annotations near it (a level far under a track's section left out); none: `bounds`. */
   fit?: [number, number, number, number];
   problem?: string;
+  /** The links held apart the view shows, by their boxes: framed with the rest, their elements' pick marks asked near the cursor (decision 4490). */
+  links?: { id: string; box: [number, number, number, number] }[];
   /** Annotations a click selects: their entity, segments and snap points. */
   marks?: { id: string; segments: number[]; snaps?: number[]; data?: Record<string, unknown>; hit?: { solid: boolean; loops: number[][] } }[];
   problems?: string[];

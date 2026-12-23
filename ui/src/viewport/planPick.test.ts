@@ -203,8 +203,9 @@ describe('a link held apart in a plan', () => {
     expect(hit?.type).toBe('IfcWall');
     expect(hit?.editable).toBe(false);
     expect(pickAllAt(P(12, 0.01), 0.05, [wall], withLink, [linked])).toEqual(['L#GID']);
-    // A tool that takes walls takes it; one that takes slabs does not.
-    expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['IfcWall'])?.id).toBe('L#GID');
+    // A tool never takes it, not one that takes walls, nor one that takes anything (decision 4491).
+    expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['IfcWall'])).toBeNull();
+    expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['*'])).toBeNull();
     expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['IfcSlab'])).toBeNull();
     expect(linkedNodeOf({ id: 'g#A', segments: [] })).toBeNull();
   });

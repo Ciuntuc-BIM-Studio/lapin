@@ -255,8 +255,8 @@ export function useCadCanvas(o: {
   extra?: Shape[];
   /** Pixels per metre. */
   scale: number;
-  /** Anything selectable under a point (the view's own picking). */
-  pickAny: (p: Vec2) => string | null;
+  /** Anything selectable under a point (the view's own picking); `linked`: a linked element too (the tag tool's, decision 4491). */
+  pickAny: (p: Vec2, o?: { linked?: boolean }) => string | null;
   /** A model element under a point, drafting and annotations left out. */
   pickModel?: (p: Vec2) => string | null;
   /** An element's outline in this view (a plan's modelling lines), for previews and the move's ghost. */
@@ -337,7 +337,7 @@ export function useCadCanvas(o: {
         for (const [id, list] of drafts) for (const s of list) { const d = nearestOnShape(s, p).dist; if (d <= tol) out.push({ id, shape: s, d }); }
         return out.sort((a, b) => a.d - b.d);
       },
-      pickAny: (p) => pickRef.current(p),
+      pickAny: (p, o) => pickRef.current(p, o),
       pickModel: (p) => pickModelRef.current?.(p) ?? null,
       pickLevel: (p) => levelLineAt(p, 8 / scaleRef.current, marks),
       shapeOf: (id) => drafts.get(id)?.[0] ?? null,

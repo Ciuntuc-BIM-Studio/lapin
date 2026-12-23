@@ -102,8 +102,35 @@ public class FederationBenchmarkTests(ITestOutputHelper output)
         var after = (Heap() - baseHeap) >> 20;
         var row = new Row(name, separate ? "apart" : "imported", places.Count, host.Model.Entities.Count(), linkS, heap, mem.HistoryBytes >> 10, saveS, saveKb, frameS, wire >> 20, after);
         Say($"| {row.Case} | {row.Mode} | {row.Links} | {row.Entities:N0} | {row.LinkS:0.0} | {row.HeapMb:N0} | {row.HeapAfterMb:N0} | {row.HistoryKb:N0} | {row.SaveS:0.00} | {row.SaveKb:N0} | {row.FrameS:0.00} | {row.FrameMb:N0} |");
+        // The plan of the host's first level as the interface gets it (view.drawing): its size and marks, drawn cold (the sources'
+        // plans made) and again (cached); held apart, a pick near a point too (link.pickNear, decision 4490).
+        if (separate) PlanMessage(name, host);
         GC.KeepAlive(host);
         return row;
+    }
+
+    void PlanMessage(string name, Fixture host)
+    {
+        var view = Views.Find(host.Model, "plan:" + host.Storey)!;
+        var sw = Stopwatch.StartNew();
+        var cold = Views.Drawing(host.Session.Reader, view);
+        var coldS = sw.Elapsed.TotalSeconds;
+        sw.Restart();
+        var json = Views.Drawing(host.Session.Reader, view).ToJsonString();
+        var warmS = sw.Elapsed.TotalSeconds;
+        var marks = cold["marks"]!.AsArray();
+        var keyed = marks.Count(m => ((string?)m!["id"])?.Contains('#') == true);
+        Say($"plan message, {name}: {json.Length / 1024.0:N0} KB, {marks.Count:N0} marks ({keyed:N0} of linked elements), drawn in {coldS:0.00} s cold, {warmS:0.00} s again");
+        try
+        {
+            sw.Restart();
+            var near = host.Session.Query("link.pickNear", new JsonObject { ["view"] = view.Id, ["at"] = new JsonArray(2.5, 0.1), ["radius"] = 1.0 })!.ToJsonString();
+            var nearS = sw.Elapsed.TotalSeconds;
+            sw.Restart();
+            for (var i = 0; i < 100; i++) host.Session.Query("link.pickNear", new JsonObject { ["view"] = view.Id, ["at"] = new JsonArray(2.5 + i * 0.37, 0.1 + i * 0.11), ["radius"] = 1.0 });
+            Say($"pick near a point, {name}: {near.Length / 1024.0:N1} KB, first {nearS * 1000:0.0} ms, then {sw.Elapsed.TotalMilliseconds / 100:0.00} ms an ask");
+        }
+        catch (Exception e) when (e is CommandException or KeyNotFoundException or InvalidOperationException) { Say($"pick near a point: not asked ({e.Message})"); }
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
