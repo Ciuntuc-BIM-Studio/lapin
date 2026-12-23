@@ -11,8 +11,10 @@ namespace Lapin.Ideation;
 /// walls and rooms) does.
 /// <list type="bullet">
 /// <item><see cref="Class"/>: the board, <c>{storeyId?, log, logLimit?, logEntries?, logSeq?, shellId?, shellNeeds?}</c>.</item>
-/// <item><see cref="CellClass"/>: a room sketched as a polygon, <c>{ideationId, key, polygon: [[x, y], …], function, status, color,
-/// roomConfig}</c>; <c>key</c> is the room's id in the shell's programme, so a cell built again keeps its room.</item>
+/// <item><see cref="CellClass"/>: a room sketched as a polygon, <c>{ideationId, key, polygon: [[x, y], …], arcs?, function, status,
+/// color, roomConfig}</c>; <c>key</c> is the room's id in the shell's programme, so a cell built again keeps its room. <c>arcs</c>
+/// (decisions 4380–4389) is a rise per side as <see cref="ArcOutline"/> keeps them, absent when every side is straight, so a board
+/// saved before reads unchanged; a cell edited since is kept anticlockwise.</item>
 /// <item><see cref="NoteClass"/>: a sticky note, a decision card or a logic node, <c>{ideationId, kind, text, at: [x, y], status,
 /// color, tags, linkedCellIds}</c>.</item>
 /// <item><see cref="LinkClass"/>: a connector between two items of the same board, <c>{ideationId, fromId, toId, kind, label,
@@ -48,6 +50,51 @@ public static class Ideations
     /// <summary>A cell's polygon as stored.</summary>
     public static List<Vec2> Polygon(Entity cell) =>
         (cell.Attrs["polygon"] as JsonArray)?.Select(Args.TryPoint).OfType<Vec2>().ToList() ?? [];
+
+    /// <summary>A cell's outline, anticlockwise, with its sides' rises (none straight: all 0); as stored when it cannot be checked.</summary>
+    public static CellShapes.Outline Shape(Entity cell)
+    {
+        var pts = Polygon(cell);
+        var rises = ArcOutline.Rises(cell.Attrs[ArcOutline.Key], pts.Count);
+        try { return CellShapes.Of(pts, rises); }
+        catch (CommandException) { return new(pts, rises ?? new double[pts.Count]); }
+    }
+
+    /// <summary>A cell's outline as drawn and measured: each arc in chords by the one rule (<see cref="Chords"/>).</summary>
+    public static List<Vec2> Points(CellShapes.Outline o) => ArcOutline.Points(o.Corners, o.Rises);
+
+    /// <summary>An outline written into a cell's attributes: its corners and, when a side is an arc, the rises.</summary>
+    public static void Write(JsonObject attrs, CellShapes.Outline o)
+    {
+        attrs["polygon"] = PolyJson(o.Corners);
+        ArcOutline.Write(attrs, o.Rises);
+    }
+
+    /// <summary>
+    /// An outline as a command gives it: <c>polygon</c> (three corners at least, a closing corner equal to the first dropped) and
+    /// <c>arcs</c> (a rise per side, ArcOutline's convention), or <c>rect: [x, y, width, depth]</c>; made anticlockwise, with an area.
+    /// </summary>
+    public static CellShapes.Outline ParseShape(JsonObject a, double[]? was = null)
+    {
+        List<Vec2> pts;
+        if (a["rect"] is JsonArray { Count: 4 } rc && rc.Select(Json.Number).ToList() is var v && v.All(x => x is { } d && double.IsFinite(d)))
+        {
+            var (x, y, w, d) = (v[0]!.Value, v[1]!.Value, v[2]!.Value, v[3]!.Value);
+            if (!(Math.Abs(w) >= 0.01 && Math.Abs(d) >= 0.01)) throw new CommandException("A rectangle's width and depth are a centimetre at least.");
+            pts = [new(x, y), new(x + w, y), new(x + w, y + d), new(x, y + d)];
+        }
+        else
+        {
+            if (a["polygon"] is not JsonArray arr) throw new CommandException("A cell is a polygon: [[x, y], …], three corners at least (or rect: [x, y, width, depth]).");
+            pts = new List<Vec2>(arr.Count);
+            foreach (var item in arr) pts.Add(Args.TryPoint(item) ?? throw new CommandException("Each corner of a cell is [x, y], in metres."));
+        }
+        var rises = ArcOutline.RisesArg(a["arcs"], pts.Count, was);
+        if (rises == null) ParsePolygon(PolyJson(pts));
+        var o = CellShapes.Of(pts, rises);
+        if (o.Area < 0.01) throw new CommandException("A cell has an area: its corners are on one line.");
+        return o;
+    }
 
     /// <summary>A polygon as a command gives it: three corners at least, a closing corner equal to the first dropped, an area.</summary>
     public static List<Vec2> ParsePolygon(JsonNode? node)
@@ -99,11 +146,14 @@ public static class Ideations
         var cells = new JsonArray();
         foreach (var c in Items(m, board.Id, CellClass))
         {
-            var pts = Polygon(c);
+            var shape = Shape(c);
+            var pts = Points(shape);
             cells.Add((JsonNode)new JsonObject
             {
                 ["id"] = c.Id, ["name"] = c.Name, ["key"] = c.Str("key"), ["function"] = c.Str("function") ?? "Room", ["status"] = c.Str("status") ?? "draft",
-                ["color"] = c.Str("color"), ["polygon"] = PolyJson(pts), ["area"] = Math.Round(Area(pts), 3), ["centroid"] = Pt(Centroid(pts)),
+                ["color"] = c.Str("color"), ["polygon"] = PolyJson(shape.Corners),
+                ["arcs"] = new JsonArray([.. shape.Rises.Select(r => (JsonNode)Math.Round(r, 6))]),
+                ["area"] = Math.Round(shape.Area, 3), ["centroid"] = Pt(Centroid(pts)),
                 ["roomConfig"] = c.Attrs["roomConfig"]?.DeepClone() ?? new JsonObject(),
             });
         }

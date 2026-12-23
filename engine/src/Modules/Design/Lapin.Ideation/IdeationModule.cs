@@ -139,28 +139,31 @@ public sealed class IdeationModule : ILapinModule
 
         // ─── Cells ───────────────────────────────────────────────────────
 
-        // A cell ({ideationId, polygon: [[x, y], …], name?, function?, color?, roomConfig?, decision?}): {id, key, area}.
+        // A cell ({ideationId, polygon: [[x, y], …] | rect: [x, y, width, depth], arcs?, name?, function?, color?, roomConfig?,
+        // decision?}): {id, key, area}. arcs: a rise per side (ArcOutline's), the outline kept anticlockwise.
         r.Command("addCell", "Add ideation cell", (ctx, a) =>
         {
             var board = Ideations.Board(ctx.Model, (string?)a["ideationId"]);
-            var poly = Ideations.ParsePolygon(a["polygon"]);
+            var shape = Ideations.ParseShape(a);
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"Room {Ideations.Items(ctx.Model, board.Id, Ideations.CellClass).Count() + 1}";
             var function = ((string?)a["function"])?.Trim() is { Length: > 0 } f ? f : "Room";
             var key = Ideations.NextKey(ctx.Model, board.Id);
             var attrs = new JsonObject
             {
-                [Ideations.BoardKey] = board.Id, ["key"] = key, ["function"] = function, ["polygon"] = Ideations.PolyJson(poly),
+                [Ideations.BoardKey] = board.Id, ["key"] = key, ["function"] = function,
                 ["color"] = (string?)a["color"] ?? "#d8e9ff", ["status"] = "draft",
                 ["roomConfig"] = a["roomConfig"] is JsonObject rc ? rc.DeepClone() : new JsonObject(),
             };
+            Ideations.Write(attrs, shape);
             var e = new Entity(ctx.NewId(), Ideations.CellClass, name, attrs);
             ctx.Add(e);
-            var area = Ideations.Area(poly);
+            var area = shape.Area;
             IdeationLog.Write(ctx, board, "addCell", e, (string?)a["decision"], $"Added {name} ({function}, {area:0.##} m²)");
             return new JsonObject { ["id"] = e.Id, ["key"] = key, ["area"] = Math.Round(area, 3) };
         });
 
-        // A cell changed ({id, name?, function?, polygon?, status?, color?, roomConfig?, decision?}).
+        // A cell changed ({id, name?, function?, polygon? | rect?, arcs?, status?, color?, roomConfig?, decision?}); arcs alone bends
+        // the sides of the outline it has.
         r.Command("updateCell", "Edit ideation cell", (ctx, a) =>
         {
             var cell = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Ideations.CellClass } c ? c : throw new CommandException("There is no such cell.");
@@ -169,11 +172,13 @@ public sealed class IdeationModule : ILapinModule
             var name = cell.Name;
             if (((string?)a["name"])?.Trim() is { Length: > 0 } nn && nn != cell.Name) { changes["name"] = new JsonObject { ["from"] = cell.Name, ["to"] = nn }; name = nn; }
             if (((string?)a["function"])?.Trim() is { Length: > 0 } fn && fn != cell.Str("function")) { changes["function"] = new JsonObject { ["from"] = cell.Str("function"), ["to"] = fn }; attrs["function"] = fn; }
-            if (a["polygon"] != null)
+            if (a["polygon"] != null || a["rect"] != null || a["arcs"] != null)
             {
-                var poly = Ideations.ParsePolygon(a["polygon"]);
-                changes["area"] = new JsonObject { ["from"] = Math.Round(Ideations.Area(Ideations.Polygon(cell)), 3), ["to"] = Math.Round(Ideations.Area(poly), 3) };
-                attrs["polygon"] = Ideations.PolyJson(poly);
+                var was = Ideations.Shape(cell);
+                var given = a["polygon"] != null || a["rect"] != null ? a : new JsonObject { ["polygon"] = Ideations.PolyJson(was.Corners), ["arcs"] = a["arcs"]?.DeepClone() };
+                var shape = Ideations.ParseShape(given, ArcOutline.Rises(cell.Attrs[ArcOutline.Key], Ideations.Polygon(cell).Count));
+                changes["area"] = new JsonObject { ["from"] = Math.Round(was.Area, 3), ["to"] = Math.Round(shape.Area, 3) };
+                Ideations.Write(attrs, shape);
             }
             if ((string?)a["status"] is { Length: > 0 } st)
             {
@@ -189,6 +194,42 @@ public sealed class IdeationModule : ILapinModule
                 IdeationLog.Write(ctx, board, "updateCell", next, (string?)a["decision"], $"Changed {name}", changes);
             return null;
         });
+
+        // ─── A cell's outline edited (decisions 4380–4389; CellShapes), each one undo step: {polygon, arcs, area} ───
+
+        // A side pushed outwards (pulled in: negative) along its normal ({id, edge, by, from?, to?}): with from and to (m along the
+        // side from its start) only that part moves, making an L (a part up to a corner), a notch or a bump.
+        r.Command("pushEdge", "Push a room's side", (ctx, a) => EditShape(ctx, a, "pushEdge", o =>
+            CellShapes.Push(o, Index(a, "edge"), Json.Number(a["by"]) ?? throw new CommandException("How far: by, in metres (outwards positive)."), Json.Number(a["from"]), Json.Number(a["to"])),
+            o => $"Pushed side {Index(a, "edge")} by {Json.Number(a["by"]):0.###} m"));
+
+        // A side split ({id, edge, at}: m from its start): a corner on it, so a part of it can be pushed.
+        r.Command("splitEdge", "Split a room's side", (ctx, a) => EditShape(ctx, a, "splitEdge", o =>
+            CellShapes.Split(o, Index(a, "edge"), Json.Number(a["at"]) ?? throw new CommandException("Where: at, in metres from the side's start.")),
+            _ => $"Split side {Index(a, "edge")}"));
+
+        // A corner moved ({id, corner, to: [x, y] | by: [dx, dy], free?}): a square corner stays square unless free.
+        r.Command("moveCorner", "Move a room's corner", (ctx, a) => EditShape(ctx, a, "moveCorner", o =>
+        {
+            var k = Index(a, "corner");
+            if (k < 0 || k >= o.Count) throw new CommandException($"The room has corners 0 to {o.Count - 1}.");
+            var to = Args.TryPoint(a["to"]) ?? (Args.TryPoint(a["by"]) is { } by ? o.Corners[k] + by : throw new CommandException("Where: to: [x, y] or by: [dx, dy], in metres."));
+            return CellShapes.MoveCorner(o, k, to, Ideations.Bool(a["free"], false));
+        }, _ => $"Moved corner {Index(a, "corner")}"));
+
+        // A side made an arc ({id, edge, sagitta}: its bulge outwards in metres, inwards negative, 0 straight; a half circle at most).
+        r.Command("setArc", "Make a room's side an arc", (ctx, a) => EditShape(ctx, a, "setArc", o =>
+            CellShapes.SetArc(o, Index(a, "edge"), Json.Number(a["sagitta"]) ?? throw new CommandException("How much: sagitta, in metres (0: straight).")),
+            _ => Json.Number(a["sagitta"]) is 0d ? $"Made side {Index(a, "edge")} straight" : $"Made side {Index(a, "edge")} an arc"));
+
+        // A corner removed ({id, corner}): its two sides become one straight side.
+        r.Command("removeCorner", "Remove a room's corner", (ctx, a) => EditShape(ctx, a, "removeCorner", o => CellShapes.RemoveCorner(o, Index(a, "corner")),
+            _ => $"Removed corner {Index(a, "corner")}"));
+
+        // A side given its length ({id, edge, length}, m): its end moves along it, the side after it pushed (a temporary dimension typed).
+        r.Command("setSideLength", "Set a room's side length", (ctx, a) => EditShape(ctx, a, "setSideLength", o =>
+            CellShapes.SetLength(o, Index(a, "edge"), Json.Number(a["length"]) ?? throw new CommandException("How long: length, in metres.")),
+            _ => $"Side {Index(a, "edge")} made {Json.Number(a["length"]):0.###} m"));
 
         // ─── Notes ───────────────────────────────────────────────────────
 
@@ -285,6 +326,29 @@ public sealed class IdeationModule : ILapinModule
             var removed = Remove(ctx, items, (string?)a["reason"]);
             return new JsonObject { ["removed"] = new JsonArray([.. removed.Select(x => (JsonNode)x)]) };
         });
+    }
+
+    static int Index(JsonObject a, string key) =>
+        Json.Number(a[key]) is { } v && v == Math.Floor(v) && v >= 0 ? (int)v : throw new CommandException($"Which one: {key}, a number from 0.");
+
+    /// <summary>A cell's outline changed by <paramref name="edit"/>, written back anticlockwise, logged: {polygon, arcs, area}.</summary>
+    static JsonObject EditShape(ICommandContext ctx, JsonObject a, string action, Func<CellShapes.Outline, CellShapes.Outline> edit, Func<CellShapes.Outline, string> summary)
+    {
+        var cell = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Ideations.CellClass } c ? c : throw new CommandException("There is no such cell.");
+        var was = Ideations.Shape(cell);
+        var now = edit(was);
+        var attrs = cell.CloneAttrs();
+        Ideations.Write(attrs, now);
+        var next = cell.With(attrs: attrs);
+        ctx.Replace(next);
+        if (cell.Str(Ideations.BoardKey) is { } bid && ctx.Model.Get(bid) is { Class: Ideations.Class } board)
+            IdeationLog.Write(ctx, board, action, next, (string?)a["decision"], $"{cell.Name}: {summary(now)}",
+                new JsonObject { ["area"] = new JsonObject { ["from"] = Math.Round(was.Area, 3), ["to"] = Math.Round(now.Area, 3) } });
+        return new JsonObject
+        {
+            ["polygon"] = Ideations.PolyJson(now.Corners), ["arcs"] = new JsonArray([.. now.Rises.Select(r => (JsonNode)Math.Round(r, 6))]),
+            ["area"] = Math.Round(now.Area, 4),
+        };
     }
 
     /// <summary>Items removed with the connectors ending on them, a log entry each on its board (when the log is on).</summary>

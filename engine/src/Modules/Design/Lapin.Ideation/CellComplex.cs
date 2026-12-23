@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
+using Lapin.Platform;
 
 namespace Lapin.Ideation;
 
@@ -12,7 +13,9 @@ namespace Lapin.Ideation;
 /// <item>a corner lying on another cell's side, within the same 1 mm, splits that side there (a T-junction: an 8 × 4 cell under
 /// a 4 × 4 one shares 4 m with it, and the rest of its side is outline).</item>
 /// </list>
-/// The pieces are what a wall or a façade would follow; worked out on every ask, never stored.
+/// The pieces are what a wall or a façade would follow; worked out on every ask, never stored. An arc side (decisions 4380–4389)
+/// is read in its chords by the one rule (<see cref="Chords"/>), each a piece marked <see cref="Piece.Curved"/>: two cells whose
+/// sides are the same arc have the same chords, so they touch along it; a cell's area is its outline's, exactly.
 /// </summary>
 public sealed class CellComplex
 {
@@ -22,6 +25,8 @@ public sealed class CellComplex
     public sealed record Cell(Entity Entity, List<Vec2> Points, double Area);
     public sealed record Piece(Vec2 A, Vec2 B, List<int> Owners)
     {
+        /// <summary>A chord of an arc side (of one of its owners).</summary>
+        public bool Curved { get; init; }
         public double Length => (B - A).Length;
     }
 
@@ -47,25 +52,34 @@ public sealed class CellComplex
             return reps.Count - 1;
         }
         var rings = new List<List<int>>();
+        var bent = new List<List<bool>>();
         foreach (var e in cells)
         {
+            var shape = Ideations.Shape(e);
+            var edgeOf = new List<int>();
+            var raw = ArcOutline.Points(shape.Corners, shape.Rises, edgeOf);
             var ring = new List<int>();
-            foreach (var p in Ideations.Polygon(e))
+            var curved = new List<bool>();
+            for (var k = 0; k < raw.Count; k++)
             {
-                var r = Rep(p);
-                if (ring.Count == 0 || ring[^1] != r) ring.Add(r);
+                var r = Rep(raw[k]);
+                var arc = Math.Abs(shape.Rises[edgeOf[k]]) > 1e-9;
+                if (ring.Count == 0 || ring[^1] != r) { ring.Add(r); curved.Add(arc); }
+                else curved[^1] = arc;
             }
-            while (ring.Count > 1 && ring[0] == ring[^1]) ring.RemoveAt(ring.Count - 1);
+            while (ring.Count > 1 && ring[0] == ring[^1]) { ring.RemoveAt(ring.Count - 1); curved.RemoveAt(curved.Count - 1); }
             if (ring.Count < 3) continue;
             var pts = ring.Select(i => reps[i]).ToList();
-            var area = Ideations.Area(pts);
+            var area = shape.Area;
             if (area < 1e-6) continue;
             o.Cells.Add(new Cell(e, pts, area));
             rings.Add(ring);
+            bent.Add(curved);
         }
 
         // Each side split at every corner lying on it (the T-junctions), then the pieces by the cells that have them.
         var owners = new Dictionary<(int, int), List<int>>();
+        var arcs = new HashSet<(int, int)>();
         var order = new List<(int, int)>();
         for (var c = 0; c < rings.Count; c++)
         {
@@ -97,6 +111,7 @@ public sealed class CellComplex
                     if (key.Item1 == key.Item2) continue;
                     if (!owners.TryGetValue(key, out var list)) { owners[key] = list = []; order.Add(key); }
                     if (!list.Contains(c)) list.Add(c);
+                    if (bent[c][i]) arcs.Add(key);
                 }
             }
         }
@@ -104,7 +119,7 @@ public sealed class CellComplex
         foreach (var key in order)
         {
             var list = owners[key];
-            var piece = new Piece(reps[key.Item1], reps[key.Item2], list);
+            var piece = new Piece(reps[key.Item1], reps[key.Item2], list) { Curved = arcs.Contains(key) };
             if (list.Count == 1) { o.Outline.Add(piece); continue; }
             o.Partitions.Add(piece);
             for (var i = 0; i < list.Count; i++)
@@ -144,6 +159,7 @@ public sealed class CellComplex
     {
         ["a"] = Ideations.Pt(p.A), ["b"] = Ideations.Pt(p.B), ["length"] = Math.Round(p.Length, 4),
         ["cells"] = new JsonArray([.. p.Owners.Select(i => (JsonNode)Cells[i].Entity.Id)]),
+        ["arc"] = p.Curved,
     };
 
     public JsonObject ToJson() => new()
