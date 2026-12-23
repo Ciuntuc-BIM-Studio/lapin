@@ -21,7 +21,7 @@ public sealed record GridRow(string Key, bool Manual, List<string> Cells, HashSe
 public sealed record CellSpan(int Row, int Column, int Rows);
 
 /// <summary>
-/// Repeated values merged (forum topic 121, decision 4455): in each merged column, left to right, consecutive rows with the same
+/// Repeated values merged (forum topic 121, decision 4462): in each merged column, left to right, consecutive rows with the same
 /// text are one cell spanning them; a run never crosses a row that cannot merge (a totals or subtotals line, the schedule's own
 /// rows, a group's heading) nor a boundary of a merged column to its left (nested as an outline: apartment 1 of one storey and
 /// apartment 1 of the next stay two cells). Columns that do not merge do not break the runs to their right. An empty cell is

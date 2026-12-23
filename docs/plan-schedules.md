@@ -1,6 +1,6 @@
 # Schedules: what they do, and what could come next
 
-Asked on the forum, topic 121 "Schedule tables overhaul" (Rychlas, 16.11.2026; benlungu, 19.12.2026: "schedules are still too limited for real projects"). Rychlas listed six things: duplicate schedules, choose what they contain, sort by several fields, merge cells where a column repeats the same value (his right-hand table), filters with several rules, and splitting a schedule into smaller tables. Four already existed in field schedules; the other two were built on 23.12.2026 (decisions 4455–4457). The rest of this page compares Lapin's schedules with Revit's and Archicad's and ranks what Lapin still lacks. None of the ideas below is built; the user picks.
+Asked on the forum, topic 121 "Schedule tables overhaul" (Rychlas, 16.11.2026; benlungu, 19.12.2026: "schedules are still too limited for real projects"). Rychlas listed six things: duplicate schedules, choose what they contain, sort by several fields, merge cells where a column repeats the same value (his right-hand table), filters with several rules, and splitting a schedule into smaller tables. Four already existed in field schedules; the other two were built on 23.12.2026 (decisions 4462–4464). The rest of this page compares Lapin's schedules with Revit's and Archicad's and ranks what Lapin still lacks. None of the ideas below is built; the user picks.
 
 ## What exists (23.12.2026)
 
@@ -8,16 +8,16 @@ Field schedules (`FieldSchedule.cs`, `FieldScheduleOptions`; guide `docs/user/sc
 
 | Rychlas's point | Where it is |
 |---|---|
-| 1. Duplicate | **Built 23.12.2026** (decision 4456): `architecture.duplicateSchedule {id, name?}`, the copy button on a schedule's row in the project browser and its right-click menu. Every kind of schedule. |
+| 1. Duplicate | **Built 23.12.2026** (decision 4463): `architecture.duplicateSchedule {id, name?}`, the copy button on a schedule's row in the project browser and its right-click menu. Every kind of schedule. |
 | 2. Choose what it contains | Columns of any field or formula, with heading, aggregate, unit, decimals, format, level format; own columns and rows; cells typed over. |
 | 3. Sort by several fields | **Sort by**: a list of fields, each ascending or descending (up to 8); a column clicked in the table editor sorts by it. |
-| 4. Merge repeated values | **Built 23.12.2026** (decision 4455): `merge` on a column, `mergeGroups` for the grouping columns. |
+| 4. Merge repeated values | **Built 23.12.2026** (decision 4462): `merge` on a column, `mergeGroups` for the grouping columns. |
 | 5. Filters with several rules | **Which elements**: kinds, types, storeys, materials, groups, phases, then rules on any field (is, contains, starts with, greater, between, one of, exists…), all or any, groups of rules inside. |
 | 6. Smaller tables | A duplicate with a rule each (K1, K2, K1 and Alpha/Beta). Joinery schedules also have *tables* (parts) of their own. A schedule split into tables by a field is idea 5 below. |
 
 Also there: group by several fields, subtotals by fields (after the rows), totals and count, every instance or grouped, parts as rows (plants, timber, steel, rebar), templates (`.lapinschedule`, shipped ones), charts, design options per schedule, text wrap, office field names (aliases), on sheets, PDF, DXF, CSV, XLSX.
 
-## How the merge works (decision 4455)
+## How the merge works (decision 4462)
 
 - A column with `merge: true` (and the grouping columns with `mergeGroups: true`) writes a value repeated on consecutive rows once, in one cell spanning them, its text in the middle of their height and aligned as the column is.
 - **Nested as an outline:** a column merges only inside the merged columns to its left. Apartment 1 of K1 and apartment 1 of K2 are two cells, as in Rychlas's table. A column that does not merge does not split the ones to its right (two rooms of different numbers can share one merged *Finish* cell). This is how Excel's outline and Revit's grouped headers read; the alternative (every column to the left splits a merge) was set aside because a per-row column such as *Room* would forbid any merge to its right.
@@ -50,4 +50,4 @@ Proposed order if the user wants them: 1 and 2 together (one release), then 4, t
 
 ## Decisions
 
-Built (23.12.2026): 4455 (merged values, the nesting rule), 4456 (duplicating a schedule), 4457 (the merges in the editor, sheets, PDF, DXF, XLSX; the CSV keeps every value). Proposed: 4458–4470, one per idea above, in its order.
+Built (23.12.2026): 4462 (merged values, the nesting rule), 4463 (duplicating a schedule), 4464 (the merges in the editor, sheets, PDF, DXF, XLSX; the CSV keeps every value). Proposed: 4465–4477, one per idea above, in its order.
