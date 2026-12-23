@@ -153,7 +153,8 @@ function CombinationRow({ c, cases }: { c: CombinationDto; cases: LoadCaseDto[] 
       </tr>
       {user && editing && (
         <tr><td /><td colSpan={4}>
-          <FactorForm cases={cases} initial={factorTexts(c.factors)} actionLabel="Save" testPrefix={`combo-${c.key}`}
+          {/* Keyed by the factors: a draft opened before the combination changed (another row of it, a moving load's position) starts again from what it is now. */}
+          <FactorForm key={JSON.stringify(c.factors)} cases={cases} initial={factorTexts(c.factors)} actionLabel="Save" testPrefix={`combo-${c.key}`}
             onSubmit={(texts) => { const f = factorsPayload(texts); if (!f) return; void execute('analysis.updateCombination', { id: c.id, factors: f }).then(() => { if (!useSession.getState().error) setEditing(false); }); }} />
         </td></tr>
       )}
