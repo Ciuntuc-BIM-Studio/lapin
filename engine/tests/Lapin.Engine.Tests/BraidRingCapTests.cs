@@ -179,7 +179,7 @@ public class BraidRingCapTests(ITestOutputHelper output)
     [Fact]
     public void Faces_doubled_on_the_same_indices_stay_one_body_when_an_edge_of_no_length_is_collapsed()
     {
-        // Review of the pull request for decision 4345: an octahedron whose eight triangles are given twice on the same
+        // Review of the pull request for decision 4389: an octahedron whose eight triangles are given twice on the same
         // indices, and a ninth (0, 6, 2) with corner 6 at corner 0's place. Every edge then has four triangles that ran
         // between the same two raw vertices, so no pairing of them is the boolean's; the doubled faces read as one body, as
         // before the collapse split any vertex, not as two shells on one another.
