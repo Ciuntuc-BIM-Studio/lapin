@@ -173,7 +173,7 @@ Bara uneltei alege **Stratul**, **Direcția**, **Diametrul** și **Distanța** c
 
 **Direcție.** Setul unei plăci merge pe x, pe y sau sub un unghi în plan; al unui perete, orizontal sau vertical.
 
-**Distanță sau număr.** Barele se așază la o distanță (de la 30 mm la 2 m) sau într-un număr, repartizate pe gazdă. **Acoperirea** e cea din setări, dacă setul nu o are pe a lui. Golurile din placă opresc barele la marginea golului, fiecare cu acoperirea ei.
+**Distanță sau număr.** Barele se așază la o distanță (de la 30 mm la 2 m) sau într-un număr, repartizate pe gazdă. **Acoperirea** e cea din setări, dacă setul nu o are pe a lui. Golurile din placă opresc barele la marginea golului, fiecare cu acoperirea ei. Setul unui perete stă în peretele așa cum e de fapt: un colț tăiat cu Studio (**Schiță pe față**, împins până la capăt), o crestătură sau un capăt înclinat opresc fiecare bară la acoperire în interiorul feței pe care o întâlnește, măsurată perpendicular pe fața aceea, deci o bară care întâlnește un capăt înclinat e cu atât mai scurtă cu cât stă mai sus; setul urmează tăietura când e făcută, schimbată sau anulată, în desene, în extras și în **Bare în 3D** deopotrivă.
 
 **Picioare.** O lungime în **Picioare** îndoaie capetele barei în gazdă, ceea ce o face bară în U.
 

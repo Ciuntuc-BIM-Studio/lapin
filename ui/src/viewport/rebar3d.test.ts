@@ -76,4 +76,33 @@ describe('the bars in 3D', () => {
     column.set('c1', node('c1', 'IfcColumn', { x: 2, y: 3 }));
     expect(rebarKey(column)).not.toBe(key);
   });
+
+  it('are asked again when a set, the wall it lies in or that wall\'s built body changes (issue #307)', () => {
+    const nodes = new Map<string, NodeDto>([
+      ['w1', node('w1', 'IfcWall', { x1: 0 })],
+      ['w2', node('w2', 'IfcWall', { x1: 9 })],
+    ]);
+    const render = new Map<string, object>([['w1', { parts: [] }], ['w2', { parts: [] }]]);
+    const bare = rebarKey(nodes, null, render);
+    // A set laid on w1: asked again.
+    const withSet = new Map(nodes);
+    withSet.set('s1', node('s1', 'LapinRebarSet', { host: 'w1', layer: 'E1' }));
+    const key = rebarKey(withSet, null, render);
+    expect(key).not.toBe(bare);
+    expect(rebarKey(withSet, null, render)).toBe(key);
+    // Its host's properties changing: asked again.
+    const moved = new Map(withSet);
+    moved.set('w1', node('w1', 'IfcWall', { x1: 1 }));
+    expect(rebarKey(moved, null, render)).not.toBe(key);
+    // A Studio push/pull cutting the host leaves the wall's node as it was; the engine sends the wall's render again: asked again.
+    const cut = new Map(render);
+    cut.set('w1', { parts: ['cut'] });
+    expect(rebarKey(withSet, null, cut)).not.toBe(key);
+    // A wall with no set, its node or its body changing, changes nothing.
+    const other = new Map(withSet);
+    other.set('w2', node('w2', 'IfcWall', { x1: 8 }));
+    const otherRender = new Map(render);
+    otherRender.set('w2', { parts: ['cut'] });
+    expect(rebarKey(other, null, otherRender)).toBe(key);
+  });
 });

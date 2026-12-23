@@ -2,7 +2,9 @@
  * The bars in 3D (docs/plan-rebar.md, decisions 221 and 402): the 3D view asks
  * the engine for `rebar.bodies` with its id (hexagonal tubes along every bar in
  * space, grouped by colour) after it mounts and after every diff that touches
- * beams, columns, bars, their types or the view's graphics, a pause of 300 ms
+ * beams, columns, bars, their types, a rebar set, the element a set lies in or
+ * its built body (cut by a Studio push/pull, issue #307), or the view's
+ * graphics, a pause of 300 ms
  * after the last, and draws one mesh per colour in the group `rebar-3d`. They
  * show under the view's Rebar category (Visibility / Graphics): off in every
  * 3D view until shown (decision 403); View → Bars in 3D and
@@ -26,24 +28,42 @@ export const REBAR_GROUP = 'rebar-3d';
 export const MAX_TRIANGLES = 2_000_000;
 export const TRUNCATED_NOTICE = 'The bars in 3D are too many: only the first 2,000,000 triangles are drawn.';
 
-/** The nodes whose change moves a bar in space: the elements with bars, the bars drawn, and the types the stirrups and column bars are set on. */
-const WATCHED = new Set(['IfcBeam', 'IfcColumn', 'IfcBeamType', 'IfcColumnType', 'LapinRebar', 'LapinRebarRun']);
+/** The nodes whose change moves a bar in space: the elements with bars, the bars drawn, the sets, and the types the stirrups and column bars are set on. */
+const WATCHED = new Set(['IfcBeam', 'IfcColumn', 'IfcPile', 'IfcBeamType', 'IfcColumnType', 'LapinRebar', 'LapinRebarRun', 'LapinRebarSet']);
 
-/** What the bars in space depend on, as one string: the same string, nothing to ask again. The 3D view's graphics too (the project's {3D}, its styles and sets, or a saved 3D view). */
-export function rebarKey(nodes: ReadonlyMap<string, NodeDto>, view3dId: string | null = null): string {
+/** A serial for each render item seen: the engine sends an element's render again whenever its built body changes. */
+const renderSerials = new WeakMap<object, number>();
+let nextSerial = 0;
+function renderSerial(item: object | undefined): number | null {
+  if (!item) return null;
+  let n = renderSerials.get(item);
+  if (n === undefined) { n = ++nextSerial; renderSerials.set(item, n); }
+  return n;
+}
+
+/**
+ * What the bars in space depend on, as one string: the same string, nothing to ask again. The 3D view's graphics too (the project's
+ * {3D}, its styles and sets, or a saved 3D view). A set's bars lie in its host's real body (issue #307), so the wall, slab or footing
+ * a set lies in counts by its properties and by its built body (its render, sent again when a Studio push/pull, an opening or any
+ * cut changes it); a wall with no set does not.
+ */
+export function rebarKey(nodes: ReadonlyMap<string, NodeDto>, view3dId: string | null = null, render?: ReadonlyMap<string, object>): string {
   const o: unknown[] = [];
+  const hosts = new Set<string>();
   for (const n of nodes.values()) {
     if (WATCHED.has(n.type)) o.push([n.id, n.props]);
     else if (n.type === 'IfcProject') o.push(['project', n.props.view3d ?? null, n.props.viewStyles ?? null, n.props.graphicsSets ?? null]);
+    if (n.type === 'LapinRebarSet' && typeof n.props.host === 'string') hosts.add(n.props.host);
   }
+  for (const id of [...hosts].sort()) o.push(['host', id, nodes.get(id)?.props ?? null, renderSerial(render?.get(id))]);
   if (view3dId) o.push(['view', nodes.get(view3dId)?.props ?? null]);
   return JSON.stringify(o);
 }
 
-/** The key worked out once for a map of nodes (the store calls its selector on every change, the nodes' map changes only with a diff). */
-let lastKey: { nodes: ReadonlyMap<string, NodeDto>; view: string | null; key: string } | null = null;
-function cachedKey(nodes: ReadonlyMap<string, NodeDto>, view: string | null): string {
-  if (lastKey?.nodes !== nodes || lastKey.view !== view) lastKey = { nodes, view, key: rebarKey(nodes, view) };
+/** The key worked out once for a session's nodes and render (the store calls its selector on every change, the maps change only with a diff). */
+let lastKey: { nodes: ReadonlyMap<string, NodeDto>; render: ReadonlyMap<string, object>; view: string | null; key: string } | null = null;
+function cachedKey(nodes: ReadonlyMap<string, NodeDto>, render: ReadonlyMap<string, object>, view: string | null): string {
+  if (lastKey?.nodes !== nodes || lastKey.render !== render || lastKey.view !== view) lastKey = { nodes, render, view, key: rebarKey(nodes, view, render) };
   return lastKey.key;
 }
 
@@ -113,7 +133,7 @@ export function removeRebar(scene: THREE.Scene): void {
  */
 export function useRebar3d(scene: MutableRefObject<THREE.Scene | null>, invalidate: MutableRefObject<() => void>): void {
   const view3dId = useUi((s) => s.view3dId);
-  const key = useSession((s) => cachedKey(s.nodes, view3dId));
+  const key = useSession((s) => cachedKey(s.nodes, s.render, view3dId));
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {

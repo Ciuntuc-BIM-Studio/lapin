@@ -173,7 +173,7 @@ The tool's bar chooses the **Layer**, the **Direction**, the **Diameter** and th
 
 **Direction.** A slab's set runs along x, along y or at an angle in plan; a wall's horizontal or vertical.
 
-**Spacing or count.** Bars are laid at a spacing (30 mm to 2 m) or as a count, spread over the host. The **cover** is the settings' unless the set has its own. Openings in the slab stop the bars at the opening's edge, each with the cover.
+**Spacing or count.** Bars are laid at a spacing (30 mm to 2 m) or as a count, spread over the host. The **cover** is the settings' unless the set has its own. Openings in the slab stop the bars at the opening's edge, each with the cover. A wall's set lies in the wall as it really is: a corner cut off with Studio (**Sketch on face**, pushed through), a notch or a slanted end stops each bar the cover inside the face it meets, measured square to that face, so a bar meeting a slanted end is shorter the higher it lies; the set follows when the cut is made, changed or undone, in drawings, the schedule and **Bars in 3D** alike.
 
 **Legs.** A length in **Legs** turns the bar's ends into the host, which makes it a U bar.
 
