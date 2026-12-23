@@ -247,5 +247,19 @@ public class CombinationPerSpanPermanentTests
         Assert.Contains(notes, n => n.Contains($"over the {Combinations.MaxSpanPatterns} allowed"));
         Assert.DoesNotContain(keys, k => k.Contains("/inf:"));
         Assert.Contains("uls/permanent", keys);
+        // Each zoned case's own note says it has no patterns, not that it takes γG,inf zone by zone.
+        Assert.Contains(notes, n => n.StartsWith("„G1” has zones") && n.Contains("with no span patterns"));
+        Assert.DoesNotContain(notes, n => n.Contains("zone by zone"));
+    }
+
+    [Fact]
+    public void A_zoned_permanent_case_s_note_counts_its_own_patterns_and_names_its_zones_individual_actions()
+    {
+        var (f, _, _, _, _) = Cantilever("en");
+        var notes = f.Session.Query("analysis.combinations", [])!["notes"]!.AsArray().Select(n => (string)n!).ToList();
+        // L, C, R by EN 1992-1-1 5.1.3's arrangements: all, alternate (L+R, C), adjacent (L+C, C+R) at γG,sup, and all at γG,inf.
+        var note = Assert.Single(notes, n => n.StartsWith("„G1” takes γG,sup or γG,inf zone by zone"));
+        Assert.Contains("6.4.3.1(4)", note);
+        Assert.Contains("6 patterns of its own, 6 with", note);
     }
 }
