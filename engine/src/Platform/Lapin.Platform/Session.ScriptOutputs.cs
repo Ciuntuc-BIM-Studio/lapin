@@ -42,6 +42,8 @@ public sealed partial class Session
         /// <c>material.create</c> gets the kept one back, not the refusal of a second material of the name (<see cref="TakeKeptMaterial"/>).
         /// </summary>
         public Dictionary<string, string> KeptByName { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The outputs of the cells' last runs that step (1) found still in the model.</summary>
+        public HashSet<string> Recorded { get; } = new(StringComparer.Ordinal);
         /// <summary>The kept materials a cell made again (<see cref="TakeKeptMaterial"/>), each with the cell that did: that cell's output once more, so the next run asks the same of them.</summary>
         public Dictionary<string, string> Taken { get; } = new(StringComparer.Ordinal);
 
@@ -171,13 +173,15 @@ public sealed partial class Session
                     if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
             // A material is named by its name too (a door type's frame, glass and leaf): one a kept type names is used, though no id says so.
             foreach (var id in lookup.Keys.ToList())
-                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, mat.Name))
-                {
-                    used.Add(id);
-                    lookup.Remove(id);
-                    run.KeptByName[mat.Name] = id;
-                }
+                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, mat.Name)) { used.Add(id); lookup.Remove(id); }
         }
+        // What step (2) puts back names only what it names after that: a type the cell gave its new material no longer
+        // names it once restored, so the material is no one's. Two cells' records can both say they put the same element back:
+        // the last one is what the step puts back. The same holds for a kept output that a record puts back (Run all, a cell
+        // that changed a type another cell made).
+        var putBack = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        foreach (var r in restoring) putBack[r.Id] = r;
+        Entity AsPutBack(Entity e) => putBack.GetValueOrDefault(e.Id) ?? e;
         var first = true;
         for (var before = -1; before != used.Count;)
         {
@@ -189,19 +193,21 @@ public sealed partial class Session
             if (lookup.Count == 0) break;
             if (first)
             {
-                // What step (2) puts back names only what it names after that: a type the cell gave its new material no longer
-                // names it once restored, so the material is no one's.
-                // Two cells' records can both say they put the same element back: the last one is what the step puts back.
-                var putBack = new Dictionary<string, Entity>(StringComparer.Ordinal);
-                foreach (var r in restoring) putBack[r.Id] = r;
                 foreach (var e in _store.AnyOrder)
                     // The cells' own records name everything they made: they do not keep it.
-                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(putBack.GetValueOrDefault(e.Id) ?? e, lookup);
+                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(AsPutBack(e), lookup);
                 first = false;
             }
             foreach (var id in used.ToList())
-                if (edit.Model.Get(id) is { } kept) Named(kept, lookup);
+                if (edit.Model.Get(id) is { } kept) Named(AsPutBack(kept), lookup);
         }
+        // A kept material a cell makes again with material.create gets that material back (TakeKeptMaterial), whether a kept type
+        // names it by its name or by its id (a layer set of a wall type a wall drawn since uses): not the refusal of a second one.
+        foreach (var id in used)
+            if (edit.Model.Get(id) is { Class: IfcClass.Material } mat) run.KeptByName[mat.Name] = id;
+        // What the cells' records list and step (1) kept: an image among them that a material made again no longer uses may go with
+        // it; one the project had apart from the cells stays (DraftingResources.Remake).
+        run.Recorded.UnionWith(rest);
         var free = rest.Where(id => !used.Contains(id)).ToList();
         if (free.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. free.Select(x => (JsonNode)x)]) });
         return elements.Count;
@@ -212,12 +218,12 @@ public sealed partial class Session
     /// made as the command makes one (<see cref="DraftingResources.Remake"/>). A script that makes its materials with this command runs again as it did when step (1) took
     /// them away; a second one of the name in the run is the refusal it always was. Null for any other call.
     /// </summary>
-    JsonNode? TakeKeptMaterial(IEdit edit, CellRun run, JsonObject args)
+    JsonNode? TakeKeptMaterial(ICommandContext ctx, CellRun run, JsonObject args)
     {
         if (run.KeptByName.Count == 0 || args["name"] is not JsonValue v || !v.TryGetValue<string>(out var given)) return null;
         var name = given.Trim();
-        if (!run.KeptByName.TryGetValue(name, out var id) || edit.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
-        DraftingResources.Remake(new CommandContext(edit, _catalog, new QueryContext(this)), mat, name, args);
+        if (!run.KeptByName.TryGetValue(name, out var id) || ctx.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
+        DraftingResources.Remake(ctx, mat, name, args, run.Recorded.Contains);
         // Taken only once it is given what the call said: a call that failed leaves the material for the call tried next.
         run.KeptByName.Remove(name);
         run.Taken[id] = run.Current;

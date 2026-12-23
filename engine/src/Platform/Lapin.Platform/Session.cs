@@ -453,14 +453,15 @@ public sealed partial class Session
         // What a link brought in is read-only, except to the link commands and to the imports that make links.
         var allowLinked = command.StartsWith("link.", StringComparison.Ordinal) || command.EndsWith(".importDxf", StringComparison.Ordinal);
         var run = _cellRun;
-        var t = Commit(LabelOf(entry, args), edit =>
+        // A kept material a cell makes again is taken by the call, but the model's rollback of a failed edit does not give it back.
+        var reuse = run?.SaveReuse();
+        Transaction? t;
+        try
         {
-            // A kept material a cell makes again is taken by the call, but the model's rollback of a failed edit does not give it back.
-            var reuse = run?.SaveReuse();
-            try
+            t = Commit(LabelOf(entry, args), edit =>
             {
                 var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-                if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(edit, run, a) : null;
+                if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
                 r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
                 // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
                 Driven.After(ctx, edit, command);
@@ -471,13 +472,13 @@ public sealed partial class Session
                 TypeDefaults.Settle(edit);
                 // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
                 Components.Settle(ctx, edit);
-            }
-            catch
-            {
-                run?.RestoreReuse(reuse);
-                throw;
-            }
-        }, author);
+            }, author);
+        }
+        catch
+        {
+            run?.RestoreReuse(reuse);
+            throw;
+        }
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): the ids its new elements took are the ones the script reads back.
         result = t != null && t.Seq == 0 ? AfterReuse(r, t) : r;
         if (t == null) return Empty();

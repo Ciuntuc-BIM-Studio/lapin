@@ -77,7 +77,14 @@ public sealed class IdReuse
     /// An entity already in the model that the edit running now makes again, keeping its id: when the edit ends it is noted as made
     /// where it was touched among what the edit made, with the key a new one would have, so the cell's record lists it like the rest.
     /// </summary>
-    public void MakeAgain(string id) => _again.Add(id);
+    public void MakeAgain(string id)
+    {
+        _again.Add(id);
+        // Its id is taken for good: a later entity of its class must not get it, should the cell delete it after.
+        foreach (var c in _byClass.Values)
+            foreach (var s in c.All)
+                if (!s.Gone && s.Id == id) { s.Gone = true; _left--; }
+    }
 
     public bool IsMadeAgain(string id) => _again.Contains(id);
 
