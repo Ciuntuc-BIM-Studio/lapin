@@ -6,7 +6,7 @@
 // name that address; ciuntucbimstudio.ro/downloads/ serves the same folders for good (the
 // apps installed before the move look for their update there). Other editions keep
 // ciuntucbimstudio.ro. LAPIN_UPDATE_HOST=old forces the old address for every edition.
-//   node scripts/publish-update.mjs <product> <file or folder>… [--notes "what changed"] [--update-only]
+//   node scripts/publish-update.mjs <product or product file> <file or folder>… [--notes "what changed"] [--update-only]
 // e.g. node scripts/publish-update.mjs lapin build/lapin/bundle build/lapin-linux "windows builds"
 // What a folder holds is found by its names (Tauri's): <name>_<version>_….dmg and
 // .app.tar.gz (macOS), -setup.exe and -portable.zip (Windows), .AppImage, .deb and .rpm (Linux x64 and arm64).
@@ -36,9 +36,14 @@ const notesArg = notesAt >= 0 ? args.splice(notesAt, 2)[1] : null;
 const updateOnlyAt = args.indexOf('--update-only');
 const updateOnly = updateOnlyAt >= 0;
 if (updateOnly) args.splice(updateOnlyAt, 1);
-const [productId, ...inputs] = args;
-if (!productId || inputs.length === 0) { console.error('Usage: node scripts/publish-update.mjs <product> <file or folder>… [--notes "…"]'); process.exit(1); }
-const product = JSON.parse(readFileSync(join(root, 'products', `${productId}.json`), 'utf8'));
+const [productArg, ...inputs] = args;
+if (!productArg || inputs.length === 0) { console.error('Usage: node scripts/publish-update.mjs <product> <file or folder>… [--notes "…"]'); process.exit(1); }
+// A product of this repository by its id, or a product file given by its path (an edition kept in a sibling repository,
+// as build-product.mjs takes it): the folders on the site are named by the id the file gives.
+const productFile = productArg.endsWith('.json') ? resolve(root, productArg) : join(root, 'products', `${productArg}.json`);
+if (!existsSync(productFile)) { console.error(`No product file ${productFile}.`); process.exit(1); }
+const product = JSON.parse(readFileSync(productFile, 'utf8'));
+const productId = product.id ?? productArg;
 const site = resolve(process.env.LAPIN_SITE_DIR ?? join(root, '../ciuntucbimstudio-site'));
 const upload = join(site, 'deploy/upload-downloads.sh');
 // Where an edition's updates are found: lapinbim.com for the public editions (nginx there serves only these), else the old site.
