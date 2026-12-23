@@ -237,7 +237,12 @@ public static class Parts
             }
             var plane = (string?)bo["plane"] ?? "xy";
             if (!Planes.Contains(plane)) throw new CommandException($"A body's plane is {string.Join(", ", Planes)}.");
-            if (bo["points"] is not JsonArray { Count: >= 3 } pts || pts.Any(p => p is not JsonArray { Count: 2 })) throw new CommandException("A body's outline has three corners at least, each [x, y].");
+            // A corner's third number bends the side after it into an arc (the Trei Ierarhi finding 11, decision 4457).
+            const string corners = "each [x, y], or [x, y, bulge] for an arc to the next corner (the bulge a number: tan of a quarter of the arc's turn, positive anticlockwise; 1 a half circle)";
+            if (bo["points"] is not JsonArray { Count: >= 2 } pts || pts.Any(p => !PartBodies.CornerReads(p)) || pts.Count < 3 && !pts.Any(PartBodies.Bent))
+                throw new CommandException($"A body's outline has three corners at least (two when a side is an arc), {corners}.");
+            foreach (var hole in bo["holes"] as JsonArray ?? [])
+                if (hole is not JsonArray hp || hp.Any(p => !PartBodies.CornerReads(p))) throw new CommandException($"A body's holes are lists of corners, {corners}.");
             bodies.Add((JsonNode)bo.DeepClone());
         }
         // Native elements the part holds (audit S6, PartMembers): a part of members only needs no body of its own.
@@ -528,6 +533,8 @@ public static class Parts
     public static JsonNode? Create(ICommandContext ctx, JsonObject a, string fallbackName)
     {
         PartBodies.Use(ctx.Services);
+        // catalogue def: The part's definition: {params, bodies, sketches?, features?, sizes?, ifcClass?, description?}. A body drawn by its own corners is {name?, plane: "xy" | "xz" | "yz", points: [[x, y]…], holes?: [[[x, y]…]…], depth, offset?, mode?, op?, material?, when?}; a corner [x, y, bulge] bends the side to the next corner into an arc (the bulge: tan of a quarter of its turn, positive anticlockwise; 1 a half circle; two corners of bulge 1 a circle). A hole touching or crossing its outline is taken out of it (a notch). A body's key that no body reads is refused, naming the nearest known one.
+        PartKeys.Refuse(a["def"], null);
         var def = Check(a["def"]);
         if (Constrains(a)) def = Sketched(def);
         var e = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : fallbackName, new JsonObject { ["def"] = def });
@@ -1047,7 +1054,13 @@ public static class Parts
             return Tree(q.Model, q.Services, e);
         });
         r.Command("createPart", "New part", (ctx, a) => Create(ctx, a, "Part"));
-        r.Command("updatePart", "Change part", (ctx, a) => Update(ctx, a, Require(ctx.Model, (string?)a["id"], withDef: false)));
+        r.Command("updatePart", "Change part", (ctx, a) =>
+        {
+            var e = Require(ctx.Model, (string?)a["id"], withDef: false);
+            // A key the part already had is kept (a part of another build); a new one nobody reads is refused (the Trei Ierarhi finding 12).
+            if (a["def"] != null) PartKeys.Refuse(a["def"], DefOf(e));
+            return Update(ctx, a, e);
+        });
         r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false)));
         // A part placed: {typeId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
         // into: a placed part's id, or "auto": the part placed is inserted into that one's assembly, or the one its point falls in

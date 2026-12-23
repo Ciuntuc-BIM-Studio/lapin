@@ -1089,6 +1089,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // A roof over the outline drawn (the wall line, at the top of its storey), in a style (default: the catalogue's first).
         r.Command("addRoof", "Roof", (ctx, a) =>
         {
+            // catalogue storeyId: The storey whose walls the roof covers. Its wall plate stands on that storey's top (its elevation plus its height, 3 m when the height is unset), not on its elevation: put a roof on the top floor (not on the level above it), set that storey's height to the gap to the next, and raise or lower the roof from there with its eaveOffset (architecture.updateRoof, attrs).
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var (contour, arcs) = Slabs.OutlineArg(a["arcs"], Points(a), null, "A roof");
             // A project's own style (decision 233) over the catalogue's first, or one of the catalogue's.
@@ -1309,16 +1310,37 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // An opening alone in a wall, nothing filling it (decision 247): {wallId, x, y | along, width?, height?, sill?, shape?, rise?};
         // its head (decision 253) "rect", "segmental", "elliptical", "pointed" (two arcs meeting at the apex, decision 4369), "round"
         // (a semicircle), "radiused" (rise: the corner radius) or "circle".
-        // Of its own outline (audit S4): {wallId, profile: [[along, up]…] (along the wall from its start, up from its base, as an
-        // elevation reads it), arcs?}: its bounds its place and size, the outline cut through the wall.
+        // Of its own outline (audit S4): {wallId, profile: [[x, y]…], arcs?, profileIn?}: its bounds its place and size, the outline cut
+        // through the wall (the Trei Ierarhi finding 10, decision 4456).
         r.Command("addWallOpening", "Opening", (ctx, a) =>
         {
+            // catalogue profile: The opening's own outline, [[x, y]…] in metres, its corners in order. With profileIn "wall" (the default) x is along the wall from its start and y up from its base, as an elevation reads it; with profileIn "opening" x is across from the opening's middle (the along given) and y up from its sill (the sill given), as the opening stores it and gives it back.
+            // catalogue profileIn: "wall" (the default) or "opening": what the profile's corners are measured from (see profile); with "opening", along (or x, y) and sill place it.
+            // catalogue returns: {id, along, sill, width, height, profile} for an opening of its own outline (its profile relative to the opening, as stored), else {id}
             var wall = Spatial.Require(ctx.Model, (string?)a["wallId"], IfcClass.Wall);
             if (a["profile"] is JsonArray profile)
             {
                 if (PathCurve.Of(wall).IsArc) throw new CommandException("An opening of its own outline goes in a straight wall.");
                 var pts = Args.StoredPoints(profile);
-                return new JsonObject { ["id"] = Openings.AddOutlined(ctx, wall, pts, ArcOutline.RisesArg(a["arcs"], pts.Count)).Id };
+                switch ((string?)a["profileIn"] ?? "wall")
+                {
+                    case "wall": break;
+                    case "opening":
+                    {
+                        var at = Json.Number(a["along"]) ?? (a["x"] != null || a["y"] != null ? Openings.AlongOf(wall, new Vec2(Json.Number(a["x"]) ?? 0, Json.Number(a["y"]) ?? 0))
+                            : throw new CommandException("An outline measured from the opening needs where the opening stands: along (or x, y), and its sill."));
+                        var sill = Json.Number(a["sill"]) ?? 0;
+                        pts = [.. pts.Select(p => new Vec2(p.X + at, p.Y + sill))];
+                        break;
+                    }
+                    default: throw new CommandException("An outline's profileIn is \"wall\" (along the wall from its start, up from its base) or \"opening\" (across from the opening's middle, up from its sill).");
+                }
+                var made = Openings.AddOutlined(ctx, wall, pts, ArcOutline.RisesArg(a["arcs"], pts.Count));
+                return new JsonObject
+                {
+                    ["id"] = made.Id, ["along"] = made.Num("along"), ["sill"] = made.Num("sill"), ["width"] = made.Num("width"), ["height"] = made.Num("height"),
+                    ["profile"] = made.Attrs["profile"]?.DeepClone(),
+                };
             }
             var along = Json.Number(a["along"]) ?? Openings.AlongOf(wall, new Vec2(Json.Number(a["x"]) ?? 0, Json.Number(a["y"]) ?? 0));
             // sillFrom (forum topic 192): "structural" | "finished", else the project's default.

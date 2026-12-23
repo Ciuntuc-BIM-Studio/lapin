@@ -188,7 +188,7 @@ The floor's quantities gain, per layer, its **Average thickness** (its volume ov
 
 ## Roofs
 
-Choose **Architecture → Roof** (<kbd>RF</kbd>) and click the outline of the walls under it. Lapin builds the roof over that outline, at the top of its level.
+Choose **Architecture → Roof** (<kbd>RF</kbd>) and click the outline of the walls under it. Lapin builds the roof over that outline, at the top of its level: its wall plate stands on the storey's **top level** (the storey's elevation plus its height, 3000 mm when the height was never set), not on the storey's own elevation, so draw a roof on the storey whose walls it covers (the top floor), not on the level above, and give that storey its real height. **Wall plate over the storey's top** in the roof's Properties raises or lowers it from there.
 
 ![A house with a gable roof in the 3D view](shots/house-3d.webp)
 

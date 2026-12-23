@@ -246,7 +246,9 @@ public static partial class PartSketches
             void Outline(string shapeId, JsonArray corners)
             {
                 var pts = corners.OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners"))).ToList();
-                shapes.Add((JsonNode)ShapeJson(shapeId, new Polyline(pts, true)));
+                // A corner's arc to the next (its bulge, decision 4457) stays an arc side of the polyline.
+                var bulges = corners.OfType<JsonArray>().Select(p => p.Count > 2 ? Json.Number(p[2]) ?? 0 : 0).ToList();
+                shapes.Add((JsonNode)ShapeJson(shapeId, new Polyline(pts, true, bulges)));
                 var k = 0;
                 foreach (var p in corners.OfType<JsonArray>())
                 {
@@ -272,7 +274,7 @@ public static partial class PartSketches
             var h = 0;
             foreach (var hole in (b["holes"] as JsonArray ?? []).OfType<JsonArray>())
             {
-                if (hole.Count < 3) continue;
+                if (hole.Count < 3 && !hole.Any(PartBodies.Bent)) continue;
                 var hid = $"hole{++h}";
                 Outline(hid, hole);
                 holes.Add((JsonNode)hid);

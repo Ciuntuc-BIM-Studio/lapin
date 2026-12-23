@@ -186,7 +186,7 @@ Cantitățile plăcii primesc, pe fiecare strat, **grosimea medie** (volumul pe 
 
 ## Acoperișuri
 
-Alege **Arhitectură → Acoperiș** (<kbd>RF</kbd>) și dă clic pe conturul pereților de dedesubt. Lapin construiește acoperișul peste acel contur, la partea de sus a nivelului.
+Alege **Arhitectură → Acoperiș** (<kbd>RF</kbd>) și dă clic pe conturul pereților de dedesubt. Lapin construiește acoperișul peste acel contur, la partea de sus a nivelului: cosoroaba lui stă pe **cota superioară** a nivelului (cota nivelului plus înălțimea lui, 3000 mm când înălțimea nu a fost dată niciodată), nu pe cota nivelului, așa că desenează acoperișul pe nivelul ai cărui pereți îi acoperă (ultimul etaj), nu pe nivelul de deasupra, și dă acelui nivel înălțimea lui reală. **Cosoroaba peste nivel** din Proprietățile acoperișului îl ridică sau îl coboară de acolo.
 
 ![O casă cu acoperiș în două ape, în vederea 3D](shots/house-3d.webp)
 
