@@ -1,6 +1,6 @@
 # Studio: moving a solid's edges and vertices in 3D, SketchUp's way
 
-Approved 23.12.2026 (decisions 4427–4438, every proposed answer of §10 taken); S1 in progress. Forum topic 601 "Help me how to create this object as easy as in SKP":
+Approved 23.12.2026 (decisions 4427–4438, every proposed answer of §10 taken); S1 built (decision 4447), S2 next. Forum topic 601 "Help me how to create this object as easy as in SKP":
 
 - **Robby** (post 1) could not select a line and move it so that a box becomes a roof; he got there (post 4) by making an object, extruding and offsetting it.
 - **benlungu** (post 3): "sometime we just need to explore ideas where simple tools like extrusion, loft, or to split a face with a line and move edge or point makes a big difference. I know that now if you create a line on to a face and use the push and pull it splits the face, but if you try to move the edge is not anymore. In the future will be good that a line drawn on face automatically cuts the face and you can move the line or point like in Robby's example."
@@ -145,11 +145,11 @@ Each stage is a commit with its tests, its strings in every language of `ui/src/
 
 The numbers below use one box: x 0–2, y 0–1, z 0–1 m (volume 2 m³, 6 faces).
 
-**S1. The kernel move (`Lapin.Geometry/SubMove.cs`, no Studio).** `SubMove.Apply(Solid, moves, imprint, fold)` → the moved solid or a refusal with its reason; `SubMove.Imprint(Solid, face, segments)`; the ear and diagonal folds; the checks of §3.3. Tests `SubMoveTests`:
+**S1. The kernel move (`Lapin.Geometry/SubMove.cs`, no Studio).** `SubMove.Apply(Solid, moves, imprint, fold)` → the moved solid or a refusal with its reason; `SubMove.Imprint(Solid, chains)` (each chain a line or polyline of points lying on one face, its ends on the face's edge; the face found from the points); the ear and diagonal folds; the checks of §3.3. Tests `SubMoveTests`:
 - the top edge at y 0 raised 0.5: 6 faces, all flat, volume 2.5, closed;
 - the corner (2, 1, 1) raised 0.5: the top folded at the ear, 7 faces, volume 2 + 1/6 ≈ 2.1667; with `fold: other` 2 + 1/3 ≈ 2.3333; the sides x 2 and y 1 stay one face each (the corner moved within their planes);
 - the line x = 1 across the top imprinted and raised 0.5: the gable, 7 faces (two slopes, two pentagons), volume 2.5;
-- the corner slid within the top's plane (0.3 along x): no fold, 6 faces;
+- the corner slid 0.3 along x, within the top's plane and the back's: those two stay one face each and the side it leaves (x 2) folds at its ear, 7 faces, volume 2.05 (corrected when built: a corner where three faces meet cannot slide in all three planes);
 - refused: the top edge lowered 1.0 (the front face closed up), the corner lowered 1.5 (through the bottom: crossing), the corner dropped on (2, 0, 1) (two vertices on one point, S1 refuses), each with its message; the solid given back unchanged;
 - a concave L-shaped face with its inner corner raised: the fan rule, every piece flat, closed;
 - a cylinder's top circle moved 0.3 sideways rigidly: its side facets still flat, its facet count unchanged (the chord rule untouched).
