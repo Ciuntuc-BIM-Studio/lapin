@@ -8,7 +8,8 @@
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
-import { promptText } from '../../shell/prompts';
+import { phrase, promptText } from '../../shell/prompts';
+import { ask, choiceField } from '../../shell/AskBox';
 import { BrickWall, Cloud, Combine, Globe, Landmark, TrainFrontTunnel as TunnelIcon, Crop, Hexagon, Layers, MousePointerClick, PenLine, Scissors, Building2, Crosshair, FileDown, FileUp, Fence, Image as ImageIcon, ImagePlus, Map as MapIcon, MapPin, Mountain, MoveVertical, Paintbrush, Route, Shovel, Spline, Sprout, TreeDeciduous, TrendingDown, Waves } from 'lucide-react';
 import { PlatformIcon, TerrainIcon } from '../../icons';
 import type { Grip, Grip3D, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -77,6 +78,70 @@ const terrainFromLandXml: ToolDef = {
     const r = await execute('civil.importLandXml', { text: file.text, datum, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) notify(`${r.ids.length} terrain(s) from ${file.name}.`);
   }),
+};
+
+/**
+ * A terrain from a GNSS controller's job in RW5 (issue #293: CHC LandStar, Carlson SurvCE/SurvPC): the codes chosen go into the
+ * surface, shots less precise in height than the limit typed stay out; the job's own UTM zone places it.
+ */
+const terrainFromRw5: ToolDef = {
+  id: 'civil.rw5', label: 'Terrain from GNSS job (RW5)', icon: Crosshair,
+  run: () => {
+    // The project the import was started in (its IfcProject's GlobalId), taken before the file is read: if another is opened
+    // meanwhile (while the file is read or the questions are open), the job is not put into it (review of #325).
+    const projectId = () => { for (const n of useSession.getState().nodes.values()) if (n.type === 'IfcProject') return n.id; return null; };
+    const startedIn = projectId();
+    void pickText('.rw5').then(async (file) => {
+      if (!file) return;
+      const job = await query<{ points: number; codes: { code: string; points: number }[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
+      if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
+      let codes: string[] | undefined;
+      if (job.codes.length > 1) {
+        // One yes/no per code, the points without one included: the exact codes go to the engine, never rebuilt from typed text.
+        const yesNo = [{ value: '1', label: phrase('Yes') }, { value: '0', label: phrase('No') }];
+        const fields = job.codes.map((c, i) => choiceField(`c${i}`, `${c.code === '' ? phrase('(no code)') : c.code} (${c.points})`, '1', yesNo));
+        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), fields, { message: phrase('Which codes go into the surface?') });
+        if (!picked) return;
+        const chosen = job.codes.filter((_, i) => String(picked[`c${i}`]) === '1').map((c) => c.code);
+        if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
+        codes = chosen.length < job.codes.length ? chosen : undefined;
+      }
+      // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
+      let placement: string | undefined;
+      if (job.mapCrs) {
+        const where = [{ value: 'map', label: `${phrase('Georeferenced')} (${job.mapCrs})` }, { value: 'local', label: phrase('Local coordinates') }];
+        const way = await ask(phrase('Terrain from GNSS job (RW5)'), [choiceField('placement', phrase('Coordinates'), 'map', where)],
+          { message: phrase('Do you want the survey georeferenced or in local coordinates?') });
+        if (!way) return;
+        placement = String(way.placement);
+      }
+      const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
+      if (limit == null) return;
+      const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
+      // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
+      if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+      if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
+      const storeyId = useUi.getState().storeyId;
+      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
+      if (!r) return;
+      // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
+      notify([
+        phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+        r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
+        // Where it was put and why, from what the file says: never deduced from the instrument.
+        r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
+          : r.asProject ? phrase("Its numbers were read as the project's map coordinates: check that the survey is in the same system.")
+            : phrase("In local coordinates: the points keep the file's numbers, with no coordinate system."),
+        r.surveyPointSet ? phrase("The project had no place on the map: its survey point was set at the first point.") : '',
+        r.fromGps ? phrase("Placed from the file's GPS positions; the heights are the file's.") : '',
+        r.localized ? phrase("The job's grid is a local one (a localization, a scale point or a base on local coordinates).")
+          : r.fileSystem ? phrase(`The file names the system “${r.fileSystem}”, which Lapin does not know.`) : '',
+        r.unreduced ? phrase(`Total-station shots with only angles and distances, not computed and left out: ${r.unreduced}.`) : '',
+      ].filter(Boolean).join(' '));
+    });
+  },
 };
 
 /** Where an import landed, said once: the system and how many elements. */
@@ -593,7 +658,7 @@ const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOut
 const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
 const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
 const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
-const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromContours]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromRw5, terrainFromContours]);
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);

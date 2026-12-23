@@ -20,6 +20,14 @@ public static class GeoImportCommands
         throw new CommandException($"Which {what} file?");
     }
 
+    /// <summary>An RW5 job's text (text, or data in base64), refused when it holds no stored point.</summary>
+    static string Rw5Text(JsonObject a)
+    {
+        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)) : throw new CommandException("Which RW5 file?");
+        if (!Rw5.Is(t)) throw new CommandException("The file is not an RW5 job with stored points (GS or SP records).");
+        return t;
+    }
+
     /// <summary>The surveyed elevation of ±0.00: the one given, else the first terrain's, else the lowest height rounded down to the metre.</summary>
     static double Datum(ICommandContext ctx, JsonObject a, IEnumerable<double> zs) =>
         Json.Number(a["datum"]) ?? ctx.Model.OfClass(IfcClass.GeographicElement).FirstOrDefault(Terrains.IsTerrain)?.NumOrNull("datum")
@@ -62,6 +70,99 @@ public static class GeoImportCommands
         {
             var doc = DxfReader.Read(Text(a, "DXF"));
             return new JsonArray([.. GeoImport.DxfSurveyLayers(doc).Select(x => (JsonNode)new JsonObject { ["layer"] = x.Layer, ["points"] = x.Points })]);
+        });
+
+        // A GNSS controller's job in RW5 (issue #293): its stored points in the system its header names, the codes chosen
+        // (codes: none given, all) and the shots precise enough (maxSigmaZ, m) in the surface; the others are counted, not taken.
+        r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
+            HashSet<string>? codes = a["codes"] switch
+            {
+                null => null,
+                JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
+                _ => throw new CommandException("The codes to take are a list of texts."),
+            };
+            // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
+            double? maxSigmaZ = a["maxSigmaZ"] is null ? null
+                : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+            var byCode = 0;
+            var bySigma = new JsonArray();
+            var taken = new List<Rw5.Point>();
+            foreach (var p in job.Points)
+            {
+                if (codes != null && !codes.Contains(p.Code)) { byCode++; continue; }
+                if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { bySigma.Add((JsonNode)p.Name); continue; }
+                taken.Add(p);
+            }
+            if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
+            // Georeferenced or in local coordinates ("map" / "local"): asked when the job can be both, else as the job is. What
+            // instrument measured it does not say: only what the file holds does. A system is never guessed from the numbers.
+            var placement = (string?)a["placement"];
+            if (placement is not (null or "map" or "local")) throw new CommandException("The placement is map or local.");
+            var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
+            if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
+            var grid = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
+            var crs = placement == "local" ? null : grid;
+            // A job on a local grid whose points all have their raw GPS position: placed from those, the heights the file's own.
+            var fromGps = placement == "map" && grid == null;
+            if (fromGps && (job.MapCrs == null || GeoRef.Get(job.MapCrs) == null))
+                throw new CommandException("The job names no known coordinate system and its points have no GPS positions: it can only be in local coordinates.");
+            if (fromGps) crs = job.MapCrs;
+            var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
+            // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
+            var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
+            // Such numbers in a project with no place on the map give it one: its survey point, on the first point. Said too.
+            var anchors = crs == null && GeoRef.LooksLikeMap(where) && !GeoRef.Georeferenced(ctx.Model);
+            // A surface that keeps its file's triangles does not cover points added to it: the survey is a terrain of its own there.
+            if ((string?)a["terrainId"] is { } onto && ctx.Model.Get(onto) is { } t1 && Terrains.IsTerrain(t1) && Terrains.FacesOf(t1).Count > 0)
+                throw new CommandException(KeepsTriangles);
+            // A project whose survey point has no system (a local job set it): its numbers are this system's when they lie where the job
+            // does, and it is given the system; elsewhere they are another grid's, and the two cannot be put together.
+            if (crs != null && Location.Crs(ctx.Model) == null && GeoRef.Georeferenced(ctx.Model))
+            {
+                var (e0, n0) = GeoRef.ToMap(ctx.Model, new Vec2(0, 0));
+                if (Math.Abs(e0 - where[0].X) > 100000 || Math.Abs(n0 - where[0].Y) > 100000)
+                    throw new CommandException("The project is on a local grid of its own: set its coordinate system in Manage → Location, or import the job in local coordinates.");
+                Location.Georeference(ctx, crs, e0, n0);
+            }
+            var place = crs != null ? GeoImport.Placer(ctx, crs, where) : GeoImport.PlacerAsIs(ctx, where);
+            var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
+            var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
+            result["leftByCode"] = byCode;
+            result["leftBySigma"] = bySigma;
+            if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
+            if (job.Crs != null) result["fileCrs"] = job.Crs;
+            result["placement"] = crs != null ? "map" : "local";
+            if (fromGps) result["fromGps"] = true;
+            if (grid == null) result["unknownSystem"] = true;
+            if (grid == null && job.SystemName != null) result["fileSystem"] = job.SystemName;
+            if (asProject) result["asProject"] = true;
+            if (anchors) result["surveyPointSet"] = true;
+            if (job.Unreduced > 0) result["unreduced"] = job.Unreduced;
+            if (job.Geoid == false) result["ellipsoidal"] = true;
+            if (job.Localized) result["localized"] = true;
+            return result;
+        });
+
+        // An RW5 job before importing it: its codes with how many points each, its system, and whether its heights are ellipsoidal.
+        r.Query("rw5Codes", (q, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            var codes = new JsonArray([.. job.Points.GroupBy(p => p.Code, StringComparer.Ordinal).Select(g => (JsonNode)new JsonObject
+            {
+                ["code"] = g.Key,
+                ["points"] = g.Count(),
+                ["worstSigmaZ"] = g.Max(p => p.SigmaZ) is { } w ? Math.Round(w, 4) : null,
+            })]);
+            var o = new JsonObject { ["name"] = job.Name, ["points"] = job.Points.Count, ["codes"] = codes, ["unit"] = job.Unit };
+            if (job.Crs != null) o["crs"] = job.Crs;
+            // It can be georeferenced as well as local: the dialog asks which.
+            if (GeoRef.Get(job.MapCrs) != null) o["mapCrs"] = job.MapCrs;
+            if (job.Geoid == false) o["ellipsoidal"] = true;
+            if (job.Localized) o["localized"] = true;
+            return o;
         });
 
         // GeoJSON: areas (one alone: the parcel), lines, points; a parcel also outlines the terrain's parcel when it has none.
@@ -346,6 +447,8 @@ public static class GeoImportCommands
         throw new CommandException("Give elevations as heights (number[]) or heightsF32 (base64 float32).");
     }
 
+    const string KeepsTriangles = "This terrain keeps the triangles of the file it came from: its points cannot be replaced. Import the survey as a new terrain.";
+
     static JsonObject Terrain(ICommandContext ctx, JsonObject a, List<Vec3> pts, string name)
     {
         if (!Tin.Spans(pts)) throw new CommandException("The points lie in a line: no terrain.");
@@ -358,10 +461,19 @@ public static class GeoImportCommands
             if (replaceInside && pts.Count >= 3)
             {
                 var hull = Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList();
-                if (hull.Count >= 3) existing = existing.Where(p => !Polygon2.Contains(hull, p.Xy)).ToList();
+                // One where a new point stands goes too, on the patch's edge as well: the new height counts. Others on the edge stay.
+                static (long, long) At(Vec3 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6));
+                var taken = pts.Select(At).ToHashSet();
+                var kept = hull.Count >= 3 ? existing.Where(p => !Polygon2.Contains(hull, p.Xy) && !taken.Contains(At(p))).ToList() : existing;
+                // A surface that keeps its file's triangles names its points by index: taking some out would leave the triangles on
+                // other points, or holes. The survey goes in as a terrain of its own there (#293, step 4).
+                if (kept.Count < existing.Count && Terrains.FacesOf(t0).Count > 0)
+                    throw new CommandException(KeepsTriangles);
+                existing = kept;
             }
             var all = existing.Concat(pts).ToList();
             attrs["points"] = Terrains.PointsJson(all);
+            Cage.Prune(attrs, all);
             ctx.Replace(t0.With(attrs: attrs));
             return new JsonObject { ["id"] = t0.Id, ["points"] = pts.Count, ["totalPoints"] = all.Count };
         }

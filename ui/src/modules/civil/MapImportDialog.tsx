@@ -156,6 +156,7 @@ export function MapImportDialog() {
         setStatus('Downloading elevation tiles…');
         const dem = await fetchTerrariumGrid(bounds, 256);
         setStatus('Building 3D terrain…');
+        useSession.setState({ error: null }); // an error found after this is this import's own
         const r = await execute('civil.importDem', {
           width: dem.width,
           height: dem.height,
@@ -168,6 +169,8 @@ export function MapImportDialog() {
           ...(refineId ? { terrainId: refineId, replaceInside: true } : {}),
           ...(storeyId ? { storeyId } : {}),
         }) as { points?: number } | null;
+        // Refused (a terrain that keeps its file's triangles): the reason is shown, and nothing else goes in over the old ground.
+        if (!r && useSession.getState().error) return;
         terrainPts = r?.points ?? 0;
       }
       if (wantOrtho) {
