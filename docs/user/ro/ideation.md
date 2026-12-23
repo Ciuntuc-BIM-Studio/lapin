@@ -69,6 +69,21 @@ O latură în arc pe contur ajunge în anvelopă în bucăți drepte scurte, la 
 
 ![Anvelopa construită din tablă: pereții și încăperile ei în plan](shots/ideation-shell.webp)
 
+## Nivelurile
+
+O tablă poate schița mai multe niveluri ale casei. Fiecare **nivel** al tablei e un nivel al proiectului. O tablă nouă are un singur nivel, **Nivelul** din câmpurile tablei, iar o tablă făcută înainte de niveluri rămâne așa.
+
+- Lista din bară alege nivelul pe care desenezi. Încăperile, notele și deciziile merg pe acel nivel. **+** de lângă ea adaugă un nivel: **Nivel nou deasupra** (nivelul proiectului de imediat deasupra celui mai înalt nivel al tablei, sau un nivel nou peste cel mai înalt), **Duplică acest nivel** (un nivel nou deasupra cu o copie a încăperilor, ca să le schimbi separat), **La fel ca acest nivel** (un nivel nou deasupra care arată aceleași încăperi) sau unul din nivelurile proiectului care nu e încă pe tablă.
+- Nivelul de dedesubt apare estompat sub cel pe care desenezi, iar colțurile se prind și de el, așa că schițezi etajul peste parter. Lista de lângă arată sub el alt nivel, sau nimic.
+- **Toate nivelurile alăturate** (ultima intrare din listă, sau butonul de lângă) așază planul fiecărui nivel lângă celelalte, cel mai de jos în stânga, fiecare cu numele și aria lui. Acolo poți selecta, muta și remodela încăperi, iar un conector între două niveluri se desenează de la un plan la celălalt. Ca să desenezi o încăpere sau o notă nouă, alege întâi un nivel.
+- Câmpurile **Niveluri** de lângă tablă arată aria fiecărui nivel și totalul. Pentru nivelul pe care desenezi: **Numele**, **Cota** și **Înălțimea** nivelului (schimbă nivelul proiectului), **La fel ca** și **Elimină nivelul**. Eliminarea unui nivel îi scoate încăperile și notele de pe tablă. Nivelul rămâne în proiect.
+
+**La fel sau diferit.** Un nivel **La fel ca** altul e un nivel curent: nu are încăperi proprii și arată încăperile celuilalt nivel. Editezi oricare din ele și se schimbă amândouă, iar o încăpere desenată pe el merge în planul comun. Încăperile lui se desenează punctat. **Fă-l independent** copiază încăperile pe nivel, așa că de acum se schimbă separat. **Duplică acest nivel** îl face independent de la început. Un nivel care are încăperi proprii nu poate fi făcut la fel ca altul: scoate-i întâi încăperile, sau adaugă un nivel nou care e la fel.
+
+**Construiește anvelopa** construiește fiecare nivel în nivelul lui, într-un singur pas de anulare. Corpul anvelopei merge de la cel mai de jos nivel până în vârful celui mai înalt. Fiecare nivel își ia conturul, liniile și încăperile, iar un nivel curent construiește aceleași încăperi pe fiecare din nivelurile lui. Construite din nou, încăperile își păstrează ID-urile. Fiecare nivel se verifică separat: încăperile se pot suprapune peste nivelul de dedesubt, dar nu între ele pe același nivel. Nivelurile trebuie să stea unul peste altul în plan, ca o singură clădire. Un conector între încăperi de pe niveluri diferite rămâne pe tablă, dar nu devine o cerință a anvelopei.
+
+![Două niveluri ale unei table alăturate: parterul și etajul, fiecare cu numele și aria lui](shots/ideation-levels.webp)
+
 ## Jurnalul
 
 **Păstrează un jurnal al autorilor și deciziilor** e oprit pe orice tablă nouă. Pornit, tabla ține minte cine a făcut ce și când: cine a adăugat, a schimbat, a mutat, a legat sau a șters un element, cu textul deciziei dat de un script. Autorul e cel care rulează Lapin: numele de utilizator al calculatorului tău sau, într-o [sesiune comună](sharing.md), invitatul care a făcut schimbarea. Nimeni nu-l poate scrie în locul altcuiva. **Numele și orele se păstrează în fișierul proiectului**, așa că pornește-l doar când cei care lucrează la proiect sunt de acord.
@@ -86,3 +101,5 @@ Forma unei încăperi are comenzile ei, fiecare un pas de anulare. Primesc `id`-
 - `ideation.splitEdge {edge, at}`, `ideation.moveCorner {corner, to | by, free?}` și `ideation.removeCorner {corner}`;
 - `ideation.setArc {edge, sagitta}` pune bombarea spre exterior în metri, iar `0` face latura dreaptă;
 - `ideation.setSideLength {edge, length}` face ce face o cotă temporară scrisă.
+
+Nivelurile au comenzile lor: `ideation.addLevel {storeyId? | name?, height?, sameAs?, copyFrom?}`, `ideation.setLevel {storeyId, sameAs}` (`null` îl face independent) și `ideation.removeLevel {storeyId}`. `ideation.addCell` și `ideation.addNote` primesc `storeyId`-ul unui nivel, iar `ideation.read` dă aria fiecărui nivel.

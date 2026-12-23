@@ -69,6 +69,21 @@ An arc side on the outline goes to the Shell in short straight pieces, no more t
 
 ![The shell built from the board: its walls and rooms in the plan](shots/ideation-shell.webp)
 
+## Levels
+
+One board can sketch several storeys of the house. Each **level** of the board is a storey of the project. A new board has one level, its **Level** in the board's fields, and a board made before levels existed stays that way.
+
+- The list in the bar picks the level you draw on. Rooms, notes and decisions go on that level. **+** beside it adds a level: **New level above** (the project's storey just above the highest level, or a new storey over the highest), **Duplicate this level** (a new storey above with a copy of its rooms, to change on its own), **Same as this level** (a new storey above that shows the same rooms), or one of the project's storeys that is not on the board yet.
+- The level below shows faded under the one you draw on, and corners snap to it too, so you sketch the upper floor over the ground floor. The list next to it shows another level under it, or nothing.
+- **All levels side by side** (the list's last entry, or the button beside it) lays every level's plan out next to the others, lowest on the left, each with its name and area. You can select, move and reshape rooms there, and a connector between two levels is drawn from one plan to the other. To draw a new room or note, pick a level first.
+- The **Levels** fields beside the board list each level's area and the total. For the level you draw on: its storey's **Name**, **Elevation** and **Height** (they change the project's storey), **Same as** and **Remove level**. Removing a level removes its rooms and notes from the board. The storey stays in the project.
+
+**Alike or different.** A level that is **Same as** another is a typical floor: it has no rooms of its own and shows the other level's rooms. Edit either level and both change, and a room drawn on it goes to the shared layout. Its rooms are drawn dashed. **Make independent** copies the rooms onto the level, so from then on they change on their own. **Duplicate this level** starts it independent. A level that has rooms of its own cannot be made the same as another: remove its rooms first, or add a new level that is the same.
+
+**Build shell** builds every level into its storey, in one undo step. The shell's body reaches from the lowest level to the top of the highest. Each storey takes its level's outline, its lines and its rooms, and a typical floor builds the same rooms on each of its storeys. Built again, the rooms keep their IDs. Each level is checked alone: rooms may overlap the level below, but not each other on one level. The levels must stand over each other in plan, as one building. A connector between rooms on different levels is kept on the board but is not a requirement of the Shell.
+
+![Two levels of a board side by side: the ground floor and the first floor, each with its name and area](shots/ideation-levels.webp)
+
 ## The log
 
 **Keep a log of authors and decisions** is off on every new board. Turned on, the board keeps who did what and when: who added, changed, moved, connected or removed an item, with the decision text a script gives. The author is the person running Lapin: your computer's user name, or in a [shared session](sharing.md) the guest who made the change. Nobody can type it in for someone else. **The names and times are stored in the project's file**, so turn it on only when the people working on the project agree.
@@ -86,3 +101,5 @@ A room's shape has its own commands, one undo step each. They take the room's `i
 - `ideation.splitEdge {edge, at}`, `ideation.moveCorner {corner, to | by, free?}` and `ideation.removeCorner {corner}`;
 - `ideation.setArc {edge, sagitta}` sets the outward bulge in metres, and `0` makes the side straight;
 - `ideation.setSideLength {edge, length}` does what typing a temporary dimension does.
+
+The levels have theirs: `ideation.addLevel {storeyId? | name?, height?, sameAs?, copyFrom?}`, `ideation.setLevel {storeyId, sameAs}` (`null` makes it independent) and `ideation.removeLevel {storeyId}`. `ideation.addCell` and `ideation.addNote` take a level's `storeyId`, and `ideation.read` gives each level's area.

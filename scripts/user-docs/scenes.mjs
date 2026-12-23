@@ -8383,6 +8383,39 @@ export const scenes = [
     },
   },
   {
+    // An ideation board's levels (decisions 4410–4419; docs/user/ideation.md, Levels): a ground floor 10 × 8 of two rooms, a
+    // first floor added above with two rooms of 10 × 6 drawn over the ground floor's ghost, then both levels side by side.
+    id: 'ideation-levels',
+    touches: ['ideation'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      await t.tool('ideation.board');
+      await page.waitForSelector('[data-testid=ideation-view] [data-ideation-board]', { timeout: 30_000 });
+      await t.wait(800);
+      const board = (await t.nodes()).find((n) => n.type === 'LapinIdeation').id;
+      await t.cmd('ideation.addCell', { ideationId: board, name: 'Living', function: 'Living', rect: [0, 0, 6, 8] });
+      await t.cmd('ideation.addCell', { ideationId: board, name: 'Kitchen', function: 'Kitchen', rect: [6, 0, 4, 8], color: '#e3f2dc' });
+      // A level above, from the bar's + (New level above).
+      await page.locator('[data-ideation-add-level]').click();
+      await page.getByText('New level above', { exact: true }).click();
+      // The project's First floor, just over the board's ground floor, becomes its level above.
+      const first = (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey' && n.name === 'First floor').id;
+      await t.until(async () => (await page.locator('[data-ideation-level] option').count()) >= 2, 'the first floor a level of the board');
+      await t.cmd('ideation.addCell', { ideationId: board, name: 'Bedroom', function: 'Bedroom', rect: [0, 0, 6, 6], storeyId: first });
+      await t.cmd('ideation.addCell', { ideationId: board, name: 'Bath', function: 'Bathroom', rect: [6, 0, 4, 6], storeyId: first, color: '#dbeafe' });
+      await page.locator('.ideation-bar button[title="Fit the board"]').click();
+      await t.wait(500);
+      t.expect(await page.locator('[data-ideation-ghost]').count() === 2, 'the ground floor faded under the first floor');
+      await page.locator('[data-ideation-all-levels]').click();
+      await t.wait(400);
+      await page.locator('.ideation-bar button[title="Fit the board"]').click();
+      await t.wait(500);
+      t.expect(await page.locator('[data-level-layer]').count() === 2, 'both levels side by side');
+      await t.shot('ideation-levels', { of: '[data-testid=ideation-view]', pad: 0 });
+    },
+  },
+  {
     // The building shell (docs/plan-shell-volume.md, stages 3–7; docs/plan-shell-simple.md): a 12 × 9 body over a grid of axes, the new
     // project's storeys; its edit mode with the contextual Shell tab; in Rooms (decision 3847) lines drawn with their references (an
     // axis and an offset, a T stopping at another line), dragged by their offset, detached with Alt and bound to an axis again; areas
