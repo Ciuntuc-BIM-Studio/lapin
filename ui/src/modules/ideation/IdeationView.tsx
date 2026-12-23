@@ -6,12 +6,12 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowRightLeft, Building2, ClipboardCopy, Hand, Maximize, MousePointer2, Pentagon, Plus, Square, StickyNote, Trash2, Workflow, Gavel } from 'lucide-react';
+import { ArrowRightLeft, Building2, ClipboardCopy, Columns3, Hand, Layers, Maximize, MousePointer2, Pentagon, Plus, Square, StickyNote, Trash2, Workflow, Gavel } from 'lucide-react';
 import { useSession } from '../../engine/session';
 import {
-  addCell, addNote, buildShell, clearLog, connect, copyContext, deleteBoard, fit, GRID, moveCorner, moveItems, NOTE_H, NOTE_W, newBoard, openBoard, projectBoards, pushEdge,
+  addCell, addLevel, addNote, ALL_LEVELS, buildShell, linkLevel, removeLevel, setLevelShown, updateStorey, clearLog, connect, copyContext, deleteBoard, fit, GRID, moveCorner, moveItems, NOTE_H, NOTE_W, newBoard, openBoard, projectBoards, pushEdge,
   readBoard, readLog, rectCorners, removeCorner, removeItems, setArc, setLog, setSideLength, snapPoint, splitEdge, toModel, toScreen, updateBoard, updateCell, updateNote, useIdeation,
-  type Frame, type IdeationNote, type IdeationRead, type LogEntry, type Pt,
+  type Frame, type IdeationLevel, type IdeationNote, type IdeationRead, type LogEntry, type Pt,
 } from './store';
 import { along, area, moveCorner as previewCorner, outlineOf, outlinePath, partToNearerEnd, sidePath, push as previewPush, setArc as previewArc, ShapeError, side, sideMiddle, squareCorner, type Outline } from './shapes';
 import { liveBegin, liveCommit, liveCursor, liveEnd, liveFields, liveLock, livePoint, liveTaken, liveToggleMode, liveTyped, useLive } from '../../viewport/liveInput';
@@ -19,6 +19,7 @@ import { LiveBox } from '../../viewport/LiveBox';
 import { Marks, type Shown } from '../../viewport/TempDimMarks';
 import { openContextMenu } from '../../shell/ContextMenu';
 import { usePrefs } from '../../app/prefs';
+import { notify } from '../../app/store';
 import { t as tr } from '../../i18n';
 import './ideation.css';
 
@@ -56,6 +57,7 @@ export function IdeationView() {
   const nodes = useSession((s) => s.nodes);
   const version = useSession((s) => s.version);
   const boardId = useIdeation((s) => s.boardId);
+  const levelPick = useIdeation((s) => s.level);
   const boards = useMemo(() => projectBoards(nodes), [nodes]);
   const id = boardId && boards.some((b) => b.id === boardId) ? boardId : boards[0]?.id ?? null;
 
@@ -76,6 +78,10 @@ export function IdeationView() {
   const [edit, setEdit] = useState<(Edit & { x: number; y: number; moved: boolean; held: boolean }) | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [shift, setShift] = useState(false);
+  /** What shows faded under the level drawn on (decision 4412): the level below, another level, or nothing. */
+  const [ghostPick, setGhostPick] = useState<string>('below');
+  /** The level a room was picked on, in the side-by-side view (its grips drawn there). */
+  const [pickedLevel, setPickedLevel] = useState<string | null>(null);
   const live = useLive();
   const dynamicInput = usePrefs((p) => p.dynamicInput);
   /** The last press on a grip, for a double-click on it (split a side, remove a corner). */
@@ -100,11 +106,40 @@ export function IdeationView() {
     return () => ro.disconnect();
   }, []);
 
-  const corners = useMemo<Pt[]>(() => board?.cells.flatMap((c) => c.polygon) ?? [], [board]);
+  // The board's levels (decisions 4410–4419): the one drawn on, or all side by side; a linked level shows its source's rooms.
+  const levels: IdeationLevel[] = board?.levels ?? [];
+  const primaryLevel = levels.find((l) => l.primary)?.storeyId ?? board?.storeyId ?? null;
+  const allMode = levelPick === ALL_LEVELS && levels.length > 1;
+  const active = levelPick && levelPick !== ALL_LEVELS && levels.some((l) => l.storeyId === levelPick) ? levelPick : primaryLevel;
+  const sourceOf = (sid: string | null): string | null => {
+    let at = sid;
+    const seen = new Set<string>();
+    while (at && !seen.has(at)) { seen.add(at); const next = levels.find((l) => l.storeyId === at)?.sameAs; if (!next) break; at = next; }
+    return at;
+  };
+  const levelOf = (item: { storeyId?: string }): string | null => item.storeyId ?? primaryLevel;
+  const cellsOn = (sid: string | null) => board?.cells.filter((c) => levels.length === 0 || levelOf(c) === sourceOf(sid)) ?? [];
+  const notesOn = (sid: string | null) => board?.notes.filter((n) => levels.length === 0 || levelOf(n) === sid) ?? [];
+  const activeIndex = levels.findIndex((l) => l.storeyId === active);
+  const ghostLevel = allMode || !active || ghostPick === 'none' ? null
+    : ghostPick === 'below' ? (activeIndex > 0 ? levels[activeIndex - 1]!.storeyId : null)
+    : ghostPick !== active && levels.some((l) => l.storeyId === ghostPick) ? ghostPick : null;
+  const ghostCells = ghostLevel && sourceOf(ghostLevel) !== sourceOf(active) ? cellsOn(ghostLevel) : [];
+  // Corners snap to the rooms of the level drawn on and to those shown under it.
+  const corners: Pt[] = [...cellsOn(active), ...ghostCells].flatMap((c) => c.polygon);
+  // Side by side: each level's plan beside the one before, as wide as the widest, three metres apart.
+  const allPts = board?.cells.flatMap((c) => c.polygon) ?? [];
+  const spanX = allPts.length ? Math.max(...allPts.map((p) => p[0])) - Math.min(...allPts.map((p) => p[0])) : 10;
+  const topY = allPts.length ? Math.max(...allPts.map((p) => p[1])) : 0;
+  const leftX = allPts.length ? Math.min(...allPts.map((p) => p[0])) : 0;
+  const stride = spanX + 3;
+  const dxOf = (sid: string | null): number => (allMode ? Math.max(0, levels.findIndex((l) => l.storeyId === sid)) * stride : 0);
+  const shownLevels: (string | null)[] = allMode ? levels.map((l) => l.storeyId) : [active];
   const fitAll = useCallback(() => {
-    const pts = [...corners, ...(board?.notes.flatMap((n) => [n.at, [n.at[0] + NOTE_W, n.at[1] + NOTE_H] as Pt]) ?? [])];
+    const own = allMode ? allPts.flatMap((p) => levels.map((_, i) => [p[0] + i * stride, p[1]] as Pt)) : corners;
+    const pts = [...own, ...(board?.notes.flatMap((n) => [n.at, [n.at[0] + NOTE_W, n.at[1] + NOTE_H] as Pt]) ?? [])];
     setFrame(fit(pts, size.w, size.h));
-  }, [corners, board, size]);
+  }, [corners, board, size, allMode, stride]);
   // The first view of a board fits it.
   const fitted = useRef<string | null>(null);
   useEffect(() => { if (board && fitted.current !== board.id && size.w > 0) { fitted.current = board.id; fitAll(); } }, [board, size, fitAll]);
@@ -115,14 +150,19 @@ export function IdeationView() {
     return toModel(f, e.clientX - r.left, e.clientY - r.top);
   };
   const reach = 12 / f.scale;
+  /** The level whose room is picked: where its grips are drawn and measured. */
+  const gripLevel = allMode ? pickedLevel ?? active : active;
+  /** The pointer in the picked level's own metres (the side-by-side view shifts each level). */
+  const localOn = (e: { clientX: number; clientY: number }): Pt => { const p = local(e); return [p[0] - dxOf(gripLevel), p[1]]; };
 
   const finishCell = useCallback(async () => {
     liveEnd(OWNER);
     if (!id || draft.length < 3) { setDraft([]); return; }
-    await addCell(id, draft);
+    await addCell(id, draft, undefined, levels.length > 1 ? active : null);
     setDraft([]);
   }, [id, draft]);
 
+  const notifyLevel = () => notify('Pick a level to draw on: side by side, the levels are for looking and reshaping.');
   const cancel = () => { setDraft([]); setConnectFrom(null); setDrag(null); setRectFrom(null); setEdit(null); liveEnd(OWNER); };
   // The live box is the board's while it is open: left to the others when it goes.
   useEffect(() => () => liveEnd(OWNER), []);
@@ -134,7 +174,7 @@ export function IdeationView() {
     setRectFrom(null);
     liveEnd(OWNER);
     if (!id || !from || Math.abs(p[0] - from[0]) < 0.01 || Math.abs(p[1] - from[1]) < 0.01) return;
-    void addCell(id, rectCorners(from, p));
+    void addCell(id, rectCorners(from, p), undefined, levels.length > 1 ? active : null);
   };
   act.current.corner = (p: Pt) => {
     const q: Pt = [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4];
@@ -196,7 +236,7 @@ export function IdeationView() {
 
   const cellOf = (cid: string) => board?.cells.find((c) => c.id === cid) ?? null;
   /** The other rooms' corners, for snapping (the selected room's own left out while it is edited). */
-  const othersCorners = (except: string | null): Pt[] => board?.cells.filter((c) => c.id !== except).flatMap((c) => c.polygon) ?? [];
+  const othersCorners = (except: string | null): Pt[] => [...cellsOn(gripLevel), ...ghostCells].filter((c) => c.id !== except).flatMap((c) => c.polygon);
 
   /** Where along side i a split at `p` goes: the point taken to the 10 cm grid or to another room's corner, then onto the side. */
   const splitAt = (o: Outline, i: number, p: Pt, cell: string): number => Math.round(along(o, i, snapPoint(p, othersCorners(cell), reach)).t * 1e4) / 1e4;
@@ -270,10 +310,10 @@ export function IdeationView() {
     box.current?.focus();
     const p = local(e);
     // A grip held (Tab while dragging): this click puts it here.
-    if (edit?.held && e.button === 0) { const l = useLive.getState(); act.current.grip(liveTyped(l) ? pt(livePoint(l)!) : gripCursor(edit, p)); return; }
+    if (edit?.held && e.button === 0) { const l = useLive.getState(); act.current.grip(liveTyped(l) ? pt(livePoint(l)!) : gripCursor(edit, localOn(e))); return; }
     if (e.button === 0 && tool === 'select') {
       const grip = (e.target as Element).closest('[data-side], [data-corner], [data-arc]');
-      if (grip && startGrip(e, grip, p)) return;
+      if (grip && startGrip(e, grip, localOn(e))) return;
     }
     const item = itemAt(e.target);
     if (e.button === 1 || tool === 'pan' || (tool === 'select' && !item && e.button === 0)) {
@@ -283,6 +323,7 @@ export function IdeationView() {
       return;
     }
     if (e.button !== 0 || !id) return;
+    if (allMode && (tool === 'cell' || tool === 'note' || tool === 'decision' || tool === 'logicNode')) { notifyLevel(); return; }
     if (tool === 'cell' && roomShape === 'rect') {
       const q = snapPoint(p, corners, reach);
       const taken = rectFrom ? liveTaken(v2(q), [OWNER]) : null;
@@ -303,7 +344,7 @@ export function IdeationView() {
       return;
     }
     if (tool === 'note' || tool === 'decision' || tool === 'logicNode') {
-      void addNote(id, snapPoint(p, [], 0), tool);
+      void addNote(id, snapPoint(p, [], 0), tool, levels.length > 1 ? active : null);
       setTool('select');
       return;
     }
@@ -316,6 +357,7 @@ export function IdeationView() {
     }
     if (tool === 'select' && item) {
       setSelected(item);
+      setPickedLevel((e.target as Element).closest('[data-level-layer]')?.getAttribute('data-level-layer') ?? null);
       const isLink = board?.links.some((l) => l.id === item);
       if (!isLink) { setDrag({ id: item, from: p, by: [0, 0] }); (e.target as Element).setPointerCapture?.(e.pointerId); }
     }
@@ -330,7 +372,7 @@ export function IdeationView() {
     if (e.shiftKey !== shift) setShift(e.shiftKey);
     if (edit) {
       if (!edit.moved && Math.hypot(e.clientX - edit.x, e.clientY - edit.y) > 4) setEdit({ ...edit, moved: true });
-      liveCursor(v2(gripCursor(edit, p)));
+      liveCursor(v2(gripCursor(edit, localOn(e))));
       return;
     }
     if (drag) {
@@ -378,7 +420,7 @@ export function IdeationView() {
     if (!g || !c) return;
     e.preventDefault();
     const o = cellOutline(c);
-    const p = local(e);
+    const p = localOn(e);
     if (g.hasAttribute('data-corner')) {
       const k = Number(g.getAttribute('data-corner'));
       openContextMenu(e.clientX, e.clientY, [{ label: 'Remove the corner', onSelect: () => void removeCorner(c.id, k), disabled: o.c.length <= 3 }]);
@@ -413,11 +455,27 @@ export function IdeationView() {
   }
 
   const offset = (itemId: string): Pt => (drag && drag.id === itemId ? drag.by : [0, 0]);
+  /** The level (its rooms' source) an item is on, for a connector between levels. */
+  const itemLevel = (itemId: string): string | null => {
+    const c = board?.cells.find((x) => x.id === itemId);
+    if (c) return sourceOf(levelOf(c));
+    const n = board?.notes.find((x) => x.id === itemId);
+    return n ? levelOf(n) : null;
+  };
+  /** Where a connector ends on an item: on the level it is drawn on (side by side: its own level's place); null when not shown. */
   const centre = (itemId: string): Pt | null => {
     const c = board?.cells.find((x) => x.id === itemId);
-    if (c) { const o = offset(c.id); return [c.centroid[0] + o[0], c.centroid[1] + o[1]]; }
+    if (c) {
+      if (!allMode && levels.length > 1 && levelOf(c) !== sourceOf(active)) return null;
+      const o = offset(c.id);
+      return [c.centroid[0] + o[0] + dxOf(levelOf(c)), c.centroid[1] + o[1]];
+    }
     const n = board?.notes.find((x) => x.id === itemId);
-    if (n) { const o = offset(n.id); return [n.at[0] + NOTE_W / 2 + o[0], n.at[1] + NOTE_H / 2 + o[1]]; }
+    if (n) {
+      if (!allMode && levels.length > 1 && levelOf(n) !== active) return null;
+      const o = offset(n.id);
+      return [n.at[0] + NOTE_W / 2 + o[0] + dxOf(levelOf(n)), n.at[1] + NOTE_H / 2 + o[1]];
+    }
     return null;
   };
   const S = (p: Pt) => toScreen(f, p);
@@ -435,7 +493,7 @@ export function IdeationView() {
     const at = livePoint(live);
     return at ? rectCorners(rectFrom.at, pt(at)) : null;
   })() : null;
-  const selCell = selected && tool === 'select' && !drag ? board?.cells.find((c) => c.id === selected) ?? null : null;
+  const selCell = selected && tool === 'select' && !drag ? cellsOn(gripLevel).find((c) => c.id === selected) ?? null : null;
   const selOutline = selCell ? cellOutline(selCell) : null;
   const shownOutline = edit && preview ? preview.o : selOutline;
   const dims: Shown[] = [];
@@ -474,9 +532,10 @@ export function IdeationView() {
           {boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
         <button type="button" className="icon" title="New ideation board" onClick={() => void newBoard().then((b) => { if (b) { fitted.current = null; openBoard(b); } })}><Plus size={15} /></button>
+        <LevelBar board={board} active={active} allMode={allMode} ghostPick={ghostPick} setGhostPick={setGhostPick} onLevel={() => { cancel(); fitted.current = null; }} />
         <span className="ideation-sep" />
         {tools.map(([t, label, icon]) => (
-          <button key={t} type="button" className={`icon${tool === t ? ' on' : ''}`} title={label} aria-pressed={tool === t} data-ideation-tool={t}
+          <button key={t} type="button" className={`icon${tool === t ? ' on' : ''}`} title={label} aria-pressed={tool === t} data-ideation-tool={t} disabled={allMode && (t === 'cell' || t === 'note' || t === 'decision' || t === 'logicNode')}
             onClick={() => { cancel(); setTool(t); }}>{icon}</button>
         ))}
         {tool === 'cell' && (
@@ -509,21 +568,36 @@ export function IdeationView() {
               <marker id="ideation-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="ideation-arrow" /></marker>
             </defs>
             <Grid f={f} w={size.w} h={size.h} step={gridStep} />
-            {board?.cells.map((c) => {
-              const o = offset(c.id);
-              const [cx, cy] = S([c.centroid[0] + o[0], c.centroid[1] + o[1]]);
-              const shape = edit?.cell === c.id && preview ? preview.o : cellOutline(c);
-              const shown = edit?.cell === c.id && preview && !preview.error ? area(preview.o) : c.area;
+            {shownLevels.map((L) => {
+              const src = sourceOf(L);
+              const lv = levels.find((x) => x.storeyId === L);
+              const here = L === gripLevel;
               return (
-                <g key={c.id} data-item={c.id} className={`ideation-cell${selected === c.id ? ' on' : ''}${connectFrom === c.id ? ' from' : ''}${edit?.cell === c.id ? ' editing' : ''}${edit?.cell === c.id && preview?.error ? ' refused' : ''}`}>
-                  <path d={outlinePath(shape, (p) => S([p[0] + o[0], p[1] + o[1]]))} style={{ fill: c.color ?? undefined }} />
-                  <text x={cx} y={cy - 4} className="ideation-cell-name" data-no-i18n="">{c.name}</text>
-                  <text x={cx} y={cy + 12} className="ideation-cell-area" data-no-i18n="">{`${shown.toFixed(1)} m²`}</text>
+                <g key={L ?? 'board'} data-level-layer={L ?? undefined} transform={allMode ? `translate(${(dxOf(L) * f.scale).toFixed(1)} 0)` : undefined}>
+                  {allMode && lv && (() => { const [x, y] = S([leftX, topY + 1]); return <text x={x} y={y} className="ideation-level-name" data-no-i18n="">{lv.sameAs ? `${lv.name} = ${levels.find((x) => x.storeyId === lv.sameAs)?.name ?? ''}` : lv.name}{` · ${lv.area.toFixed(1)} m²`}</text>; })()}
+                  {ghostCells.map((c) => <path key={`g${c.id}`} d={outlinePath(cellOutline(c), S)} className="ideation-ghost" data-ideation-ghost />)}
+                  {cellsOn(L).map((c) => {
+                    const o = offset(c.id);
+                    const [cx, cy] = S([c.centroid[0] + o[0], c.centroid[1] + o[1]]);
+                    const editing = here && edit?.cell === c.id;
+                    const shape = editing && preview ? preview.o : cellOutline(c);
+                    const shown = editing && preview && !preview.error ? area(preview.o) : c.area;
+                    return (
+                      <g key={c.id} data-item={c.id} className={`ideation-cell${selected === c.id ? ' on' : ''}${connectFrom === c.id ? ' from' : ''}${editing ? ' editing' : ''}${editing && preview?.error ? ' refused' : ''}${src !== L ? ' linked' : ''}`}>
+                        <path d={outlinePath(shape, (p) => S([p[0] + o[0], p[1] + o[1]]))} style={{ fill: c.color ?? undefined }} />
+                        <text x={cx} y={cy - 4} className="ideation-cell-name" data-no-i18n="">{c.name}</text>
+                        <text x={cx} y={cy + 12} className="ideation-cell-area" data-no-i18n="">{`${shown.toFixed(1)} m²`}</text>
+                      </g>
+                    );
+                  })}
+                  {!drag && !edit && board?.complex.outline.filter((g) => !g.storeyId || g.storeyId === src).map((g, i) => <path key={`o${i}`} d={path([g.a, g.b])} className="ideation-outline" />)}
+                  {!drag && !edit && board?.complex.partitions.filter((g) => !g.storeyId || g.storeyId === src).map((g, i) => <path key={`p${i}`} d={path([g.a, g.b])} className="ideation-partition" />)}
+                  {notesOn(L).map((n) => <Note key={n.id} n={n} f={f} o={offset(n.id)} on={selected === n.id} from={connectFrom === n.id} />)}
+                  {here && selCell && shownOutline && <Grips o={shownOutline} S={S} editing={edit} />}
+                  {here && <Marks items={dims} live={!edit && !!selCell} />}
                 </g>
               );
             })}
-            {!drag && !edit && board?.complex.outline.map((s, i) => <path key={`o${i}`} d={path([s.a, s.b])} className="ideation-outline" />)}
-            {!drag && !edit && board?.complex.partitions.map((s, i) => <path key={`p${i}`} d={path([s.a, s.b])} className="ideation-partition" />)}
             {board?.links.map((l) => {
               const a = centre(l.fromId);
               const b = centre(l.toId);
@@ -531,14 +605,13 @@ export function IdeationView() {
               const [ax, ay] = S(a);
               const [bx, by] = S(b);
               return (
-                <g key={l.id} data-item={l.id} className={`ideation-link kind-${l.kind}${selected === l.id ? ' on' : ''}`}>
+                <g key={l.id} data-item={l.id} className={`ideation-link kind-${l.kind}${selected === l.id ? ' on' : ''}${itemLevel(l.fromId) !== itemLevel(l.toId) ? ' across' : ''}`}>
                   <line x1={ax} y1={ay} x2={bx} y2={by} className="ideation-link-hit" />
                   <line x1={ax} y1={ay} x2={bx} y2={by} markerEnd={l.directed ? 'url(#ideation-arrow)' : undefined} />
                   {l.label && <text x={(ax + bx) / 2} y={(ay + by) / 2 - 6} data-no-i18n="">{l.label}</text>}
                 </g>
               );
             })}
-            {board?.notes.map((n) => <Note key={n.id} n={n} f={f} o={offset(n.id)} on={selected === n.id} from={connectFrom === n.id} />)}
             {draft.length > 0 && (
               <g className="ideation-draft">
                 <path d={path(hover ? [...draft, hover] : draft)} />
@@ -547,10 +620,8 @@ export function IdeationView() {
             )}
             {tool === 'cell' && hover && (() => { const [x, y] = S(hover); return <circle cx={x} cy={y} r={4} className="ideation-hover" />; })()}
             {rectPreview && <g className="ideation-draft"><path d={`${path(rectPreview)} Z`} /></g>}
-            {selCell && shownOutline && <Grips o={shownOutline} S={S} editing={edit} />}
-            <Marks items={dims} live={!edit && !!selCell} />
           </svg>
-          {live.owner === OWNER && <LiveBox toScreen={(p) => { const [x, y] = S([p.x, p.y]); return { x, y }; }} />}
+          {live.owner === OWNER && <LiveBox toScreen={(p) => { const [x, y] = S([p.x + dxOf(gripLevel), p.y]); return { x, y }; }} />}
           {edit && preview?.error && <p className="ideation-refused error-text small" data-ideation-refused>{preview.error}</p>}
           {hintText && (!board || board.cells.length > 0 || draft.length > 0 || rectFrom) && <p className="ideation-hint muted small" data-ideation-hint>{hintText}</p>}
           {board && board.cells.length === 0 && board.notes.length === 0 && draft.length === 0 && !rectFrom && (
@@ -559,11 +630,12 @@ export function IdeationView() {
         </div>
         <aside className="ideation-side">
           <BoardFields board={board} />
+          {board && <LevelFields board={board} active={active} allMode={allMode} />}
           {sel && 'polygon' in sel && <CellFields key={sel.id} cell={sel} />}
           {sel && 'at' in sel && <NoteFields key={sel.id} note={sel} />}
           {sel && 'fromId' in sel && <p className="muted small">A connector: delete it with Delete.</p>}
-          {board && board.complex.overlaps.length > 0 && (
-            <p className="error-text small">{board.complex.overlaps.map((o) => `${o.aName} / ${o.bName}`).join(', ')}: overlapping rooms, draw them side by side.</p>
+          {board && board.complex.overlaps.some((o) => allMode || !o.storeyId || o.storeyId === sourceOf(active)) && (
+            <p className="error-text small">{board.complex.overlaps.filter((o) => allMode || !o.storeyId || o.storeyId === sourceOf(active)).map((o) => `${o.aName} / ${o.bName}`).join(', ')}: overlapping rooms, draw them side by side.</p>
           )}
           {board?.log && <LogList entries={log} onClear={() => void clearLog(board.id)} />}
           {board && <button type="button" className="btn ideation-delete" onClick={() => void deleteBoard(board.id)}><Trash2 size={14} />Delete board</button>}
@@ -657,6 +729,88 @@ function segDim(a: Pt, b: Pt, S: (p: Pt) => Pt, key: string): Shown {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const n: Pt = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
   return { key, row: 0, a: 0, b: 1, steps: 1, value: Math.hypot(b[0] - a[0], b[1] - a[1]), pt: along2(S, a, b, n), data: {}, readOnly: true, commit: async () => {} };
+}
+
+/**
+ * The board's levels in its bar (decisions 4410–4413): the level drawn on, or all side by side; a new level (a new storey above,
+ * a copy of this one, the same as this one, or a storey of the project not on the board yet); what shows faded under it.
+ */
+function LevelBar({ board, active, allMode, ghostPick, setGhostPick, onLevel }: { board: IdeationRead | null; active: string | null; allMode: boolean; ghostPick: string; setGhostPick: (v: string) => void; onLevel: () => void }) {
+  const nodes = useSession((s) => s.nodes);
+  if (!board) return null;
+  const levels = board.levels ?? [];
+  const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && !levels.some((l) => l.storeyId === n.id)).sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0));
+  const top = Math.max(...levels.map((l) => l.elevation), -Infinity);
+  const next = storeys.find((n) => Number(n.props.elevation ?? 0) > top + 1e-6);
+  const add = async (o: Parameters<typeof addLevel>[1]) => {
+    const r = await addLevel(board.id, o);
+    if (r?.storeyId) { onLevel(); setLevelShown(r.storeyId); }
+  };
+  const menu = (e: React.MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    openContextMenu(r.left, r.bottom, [
+      // The project's storey just over the board's highest level when it is not on the board yet, else a new storey over the highest.
+      next ? { label: 'New level above', onSelect: () => void add({ storeyId: next.id }) } : { label: 'New level above', hint: 'A new storey over the highest, empty', onSelect: () => void add({}) },
+      { label: 'Duplicate this level', hint: 'A new storey above with a copy of its rooms, to change on its own', disabled: !active, onSelect: () => void add({ copyFrom: active! }) },
+      { label: 'Same as this level', hint: 'A new storey above showing the same rooms: edit either, both change', disabled: !active, onSelect: () => void add({ sameAs: active! }) },
+      ...(storeys.length ? [{ label: 'Existing storeys', heading: true, onSelect: () => {} }] : []),
+      ...storeys.map((n) => ({ label: n.name, raw: true, onSelect: () => void add({ storeyId: n.id }) })),
+    ]);
+  };
+  return (
+    <>
+      <span className="ideation-sep" />
+      <Layers size={14} className="muted" aria-hidden />
+      <select className="mini-select" value={allMode ? ALL_LEVELS : active ?? ''} aria-label="Level" data-ideation-level
+        onChange={(e) => { onLevel(); setLevelShown(e.target.value); }}>
+        {levels.map((l) => <option key={l.storeyId} value={l.storeyId} data-no-i18n="">{l.sameAs ? `${l.name} (= ${levels.find((x) => x.storeyId === l.sameAs)?.name ?? ''})` : l.name}</option>)}
+        {levels.length > 1 && <option value={ALL_LEVELS}>All levels side by side</option>}
+      </select>
+      <button type="button" className="icon" title="Add a level" data-ideation-add-level onClick={menu}><Plus size={15} /></button>
+      {levels.length > 1 && !allMode && (
+        <select className="mini-select" value={ghostPick} aria-label="Shown under it" title="What shows faded under the level you draw on; corners snap to it too" data-ideation-ghost-pick onChange={(e) => setGhostPick(e.target.value)}>
+          <option value="below">Level below under it</option>
+          <option value="none">Nothing under it</option>
+          {levels.filter((l) => l.storeyId !== active).map((l) => <option key={l.storeyId} value={l.storeyId} data-no-i18n="">{`${tr('Under it:')} ${l.name}`}</option>)}
+        </select>
+      )}
+      {levels.length > 1 && <button type="button" className={`icon${allMode ? ' on' : ''}`} title="All levels side by side" data-ideation-all-levels onClick={() => { onLevel(); setLevelShown(allMode ? active : ALL_LEVELS); }}><Columns3 size={15} /></button>}
+    </>
+  );
+}
+
+/** The level drawn on, in the side panel (decisions 4410–4415): its storey's name, elevation and height, its link, the areas. */
+function LevelFields({ board, active, allMode }: { board: IdeationRead; active: string | null; allMode: boolean }) {
+  const levels = board.levels ?? [];
+  const level = levels.find((l) => l.storeyId === active);
+  if (!level || (levels.length < 2 && !allMode)) return levels.length === 1 ? null : null;
+  const total = levels.reduce((s, l) => s + l.area, 0);
+  return (
+    <section className="ideation-fields" data-ideation-level-fields>
+      <h4>Levels</h4>
+      <ul className="ideation-levels">
+        {[...levels].reverse().map((l) => (
+          <li key={l.storeyId} className={l.storeyId === active ? 'on' : undefined}>
+            <button type="button" className="link" onClick={() => setLevelShown(l.storeyId)} data-no-i18n="">{l.name}</button>
+            <span className="muted small" data-no-i18n="">{`${l.area.toFixed(1)} m²`}</span>
+          </li>
+        ))}
+        <li><strong>Total</strong><span className="small" data-no-i18n="">{`${total.toFixed(1)} m²`}</span></li>
+      </ul>
+      {!allMode && <>
+        <label>Name<input key={level.storeyId + level.name} defaultValue={level.name} data-no-i18n="" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== level.name) void updateStorey(level.storeyId, { name: v }); }} /></label>
+        <label>Elevation (m)<input type="number" step={0.05} key={`e${level.storeyId}${level.elevation}`} defaultValue={level.elevation} onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && Math.abs(v - level.elevation) > 1e-9) void updateStorey(level.storeyId, { elevation: v }); }} /></label>
+        <label>Height (m)<input type="number" step={0.05} min={1} key={`h${level.storeyId}${level.height}`} defaultValue={level.height} onBlur={(e) => { const v = Number(e.target.value); if (v > 0 && Math.abs(v - level.height) > 1e-9) void updateStorey(level.storeyId, { height: v }); }} /></label>
+        <label>Same as<select value={level.sameAs ?? ''} data-ideation-same-as onChange={(e) => void linkLevel(board.id, level.storeyId, e.target.value || null)}>
+          <option value="">Its own rooms</option>
+          {levels.filter((l) => l.storeyId !== level.storeyId).map((l) => <option key={l.storeyId} value={l.storeyId} data-no-i18n="">{l.name}</option>)}
+        </select></label>
+        {level.sameAs && <button type="button" className="btn" data-ideation-independent title="Copy the rooms it shows onto it, to change on their own" onClick={() => void linkLevel(board.id, level.storeyId, null)}>Make independent</button>}
+        <button type="button" className="btn" data-ideation-remove-level disabled={levels.length < 2} title="Take the level off the board with its rooms and notes; the storey stays in the project"
+          onClick={() => void removeLevel(board.id, level.storeyId).then(() => setLevelShown(null))}><Trash2 size={14} />Remove level</button>
+      </>}
+    </section>
+  );
 }
 
 function Grid({ f, w, h, step }: { f: Frame; w: number; h: number; step: number }) {

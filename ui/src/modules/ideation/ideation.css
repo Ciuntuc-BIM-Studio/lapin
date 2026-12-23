@@ -57,3 +57,11 @@
 .ideation-cell.editing path { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 3; }
 .ideation-cell.refused path { stroke: var(--danger, #dc2626); }
 .ideation-refused { position: absolute; left: 12px; top: 8px; margin: 0; pointer-events: none; }
+/* Levels (decisions 4410–4415): the level below faded under the one drawn on; each level's name side by side; a linked level's rooms dashed. */
+.ideation-ghost { fill: var(--ink-muted); fill-opacity: 0.08; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
+.ideation-level-name { fill: var(--ink); font-size: 13px; font-weight: 600; pointer-events: none; }
+.ideation-cell.linked path { stroke-dasharray: 7 3; }
+.ideation-link.across line:not(.ideation-link-hit) { stroke-dasharray: 2 3; }
+.ideation-levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ideation-levels li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; }
+.ideation-levels li.on button { font-weight: 600; }

@@ -14,22 +14,28 @@ export const VIEW_KIND = 'ideation';
 
 export type Pt = [number, number];
 
-export interface IdeationCell { id: string; name: string; key: string | null; function: string; status: string; color: string | null; polygon: Pt[]; arcs?: number[]; area: number; centroid: Pt; roomConfig: Record<string, unknown> }
-export interface IdeationNote { id: string; title: string; kind: 'note' | 'decision' | 'logicNode'; text: string; status: string; color: string | null; at: Pt }
+export interface IdeationCell { id: string; name: string; key: string | null; function: string; status: string; storeyId?: string; color: string | null; polygon: Pt[]; arcs?: number[]; area: number; centroid: Pt; roomConfig: Record<string, unknown> }
+export interface IdeationNote { id: string; title: string; kind: 'note' | 'decision' | 'logicNode'; text: string; status: string; storeyId?: string; color: string | null; at: Pt }
 export interface IdeationLink { id: string; fromId: string; toId: string; kind: string; label: string; directed: boolean }
-export interface Segment { a: Pt; b: Pt; length: number; cells: string[]; arc?: boolean }
+export interface Segment { a: Pt; b: Pt; length: number; cells: string[]; arc?: boolean; storeyId?: string }
+/** A level of the board (decisions 4410–4419): a storey of the project; `sameAs` the level whose rooms it shows (a typical floor). */
+export interface IdeationLevel { storeyId: string; name: string; elevation: number; height: number; sameAs: string | null; primary: boolean; cells: number; area: number }
 export interface IdeationRead {
-  id: string; name: string; storeyId: string | null; log: boolean; shellId: string | null;
+  id: string; name: string; storeyId: string | null; log: boolean; shellId: string | null; levels?: IdeationLevel[];
   cells: IdeationCell[]; notes: IdeationNote[]; links: IdeationLink[];
-  complex: { cellCount: number; totalArea: number; outline: Segment[]; partitions: Segment[]; adjacencies: { a: string; b: string; aName: string; bName: string; sharedLength: number }[]; overlaps: { a: string; b: string; aName: string; bName: string; area: number }[] };
+  complex: { cellCount: number; totalArea: number; outline: Segment[]; partitions: Segment[]; adjacencies: { a: string; b: string; aName: string; bName: string; sharedLength: number }[]; overlaps: { a: string; b: string; aName: string; bName: string; area: number; storeyId?: string }[] };
 }
 export interface LogEntry { seq: number; at: string; author: string; action: string; itemId?: string; itemName?: string; decision?: string; summary?: string }
 
 interface IdeationState {
   boardId: string | null;
+  /** The level drawn on (a storey's id), or "all": every level side by side; null: the board's own. */
+  level: string | null;
 }
 
-export const useIdeation = create<IdeationState>(() => ({ boardId: null }));
+export const useIdeation = create<IdeationState>(() => ({ boardId: null, level: null }));
+export const ALL_LEVELS = 'all';
+export const setLevelShown = (level: string | null): void => useIdeation.setState({ level });
 
 /** The project's boards, by name. */
 export function projectBoards(nodes: Map<string, { id: string; type: string; name: string }>): { id: string; name: string }[] {
@@ -37,7 +43,7 @@ export function projectBoards(nodes: Map<string, { id: string; type: string; nam
 }
 
 /** The board shown in the view: the one asked, else the first, else none. */
-export function openBoard(id: string | null): void { useIdeation.setState({ boardId: id }); }
+export function openBoard(id: string | null): void { useIdeation.setState({ boardId: id, level: null }); }
 
 /** The view opened beside the model (as the Graphs panel is), on a board: the one given, the open one, the first, or a new one. */
 export async function openPanel(id?: string | null): Promise<void> {
@@ -68,8 +74,8 @@ export async function newBoard(name?: string): Promise<string | null> {
 export const readBoard = (id: string): Promise<IdeationRead | null> => query<IdeationRead>('ideation.read', { id });
 export const readLog = (id: string): Promise<{ log: boolean; entries: LogEntry[] } | null> => query('ideation.log', { id });
 
-export const addCell = (ideationId: string, polygon: Pt[], name?: string): Promise<unknown> =>
-  execute('ideation.addCell', { ideationId, polygon, ...(name ? { name } : {}) });
+export const addCell = (ideationId: string, polygon: Pt[], name?: string, storeyId?: string | null): Promise<unknown> =>
+  execute('ideation.addCell', { ideationId, polygon, ...(name ? { name } : {}), ...(storeyId ? { storeyId } : {}) });
 /** A rectangle's corners from two opposite corners, anticlockwise. */
 export function rectCorners(a: Pt, b: Pt): Pt[] {
   const [x1, x2] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
@@ -86,8 +92,15 @@ export const setArc = (id: string, edge: number, sagitta: number): Promise<unkno
 export const removeCorner = (id: string, corner: number): Promise<unknown> => execute('ideation.removeCorner', { id, corner });
 export const setSideLength = (id: string, edge: number, length: number): Promise<unknown> => execute('ideation.setSideLength', { id, edge, length });
 
-export const addNote = (ideationId: string, at: Pt, kind: IdeationNote['kind']): Promise<unknown> =>
-  execute('ideation.addNote', { ideationId, at, kind });
+export const addNote = (ideationId: string, at: Pt, kind: IdeationNote['kind'], storeyId?: string | null): Promise<unknown> =>
+  execute('ideation.addNote', { ideationId, at, kind, ...(storeyId ? { storeyId } : {}) });
+
+// The board's levels (decisions 4410–4419), one undo step each; a level's name, elevation and height are its storey's (storey.update).
+export const addLevel = (id: string, o: { storeyId?: string; name?: string; height?: number; sameAs?: string; copyFrom?: string }): Promise<{ storeyId?: string } | null> =>
+  execute('ideation.addLevel', { id, ...o }) as Promise<{ storeyId?: string } | null>;
+export const linkLevel = (id: string, storeyId: string, sameAs: string | null): Promise<unknown> => execute('ideation.setLevel', { id, storeyId, sameAs });
+export const removeLevel = (id: string, storeyId: string): Promise<unknown> => execute('ideation.removeLevel', { id, storeyId });
+export const updateStorey = (id: string, change: { name?: string; elevation?: number; height?: number }): Promise<unknown> => execute('storey.update', { id, ...change });
 export const connect = (fromId: string, toId: string, kind: string): Promise<unknown> => execute('ideation.connect', { fromId, toId, kind });
 export const moveItems = (ids: string[], by: Pt): Promise<unknown> => execute('ideation.move', { ids, by });
 export const removeItems = (ids: string[]): Promise<unknown> => execute('ideation.removeItem', { ids });
