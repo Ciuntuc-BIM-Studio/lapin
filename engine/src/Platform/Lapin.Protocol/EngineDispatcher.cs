@@ -840,6 +840,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         return new JsonObject { ["path"] = path, ["bytes"] = bytes.Length };
     }
 
+    /// <summary>The most memory <c>doc.undoLimit</c> lets the undo history hold, in MB (a terabyte: past it, no limit is meant).</summary>
+    public const double MaxUndoBudgetMb = 1 << 20;
+
     /// <summary>
     /// What a guest may call (null), else why not. A list of what is let
     /// through, not of what is kept out: a method added later is refused from
@@ -1126,10 +1129,19 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.redo": return (null, session.Redo(session.Author, StepCount()));
             // The caller's own undo and redo steps by name, most recent first ({max}, default 100): {undo: [{label, at}], redo, undoCount, redoCount, limit}.
             case "doc.history": return (UndoHistory(), null);
-            // How many steps undo keeps (Preferences → General → Undo; 0: every one, the default): {limit} sets it; the host's alone.
+            // How many steps undo keeps (Preferences → General → Undo; 0: every one, the default): {limit} sets it; and the memory
+            // they may hold, {budgetMb} (decision 4347: 64 MB by default, 0 for no limit); the host's alone. Both are answered.
             case "doc.undoLimit":
-                if (p["limit"] is JsonValue lv) session.History.Limit = lv.TryGetValue<int>(out var limit) && limit >= 0 ? limit : throw new CommandException("The limit is a whole number of steps, 0 for none.");
-                return (new JsonObject { ["limit"] = session.History.Limit }, null);
+            {
+                var limit = 0;
+                if (p["limit"] is JsonValue lv && !(lv.TryGetValue<int>(out limit) && limit >= 0)) throw new CommandException("The limit is a whole number of steps, 0 for none.");
+                var budget = Json.Number(p["budgetMb"]);
+                if (p["budgetMb"] != null && !(budget is { } b && b >= 0 && b <= MaxUndoBudgetMb && !double.IsNaN(b)))
+                    throw new CommandException($"The undo history's memory is a number of megabytes up to {MaxUndoBudgetMb}, 0 for no limit.");
+                if (p["limit"] is JsonValue) session.History.Limit = limit;
+                if (budget is { } megabytes) session.History.ByteBudget = (long)Math.Round(megabytes * (1 << 20));
+                return (new JsonObject { ["limit"] = session.History.Limit, ["budgetMb"] = session.History.ByteBudget / (double)(1 << 20) }, null);
+            }
             case "doc.query":
                 return (session.Query((string?)p["name"] ?? throw new CommandException("The query is missing."), p["args"] as JsonObject ?? [])?.DeepClone(), null);
             case "view.caps": return (session.Caps(ClipPlanes(p["planes"]), drawing: (string?)p["style"] == "drawing", scale: Json.Number(p["scale"]) is { } sc && sc > 0 ? sc : 50, layers: ViewStyles.LayersOf(p["layers"]), fine: p["fine"] is JsonValue fv && fv.TryGetValue<bool>(out var fb) && fb,

@@ -243,6 +243,9 @@ export const UK: Record<string, string> = {
   "Click a step to undo it and every step after it": "Клацніть крок, щоб скасувати його й усі кроки після нього",
   "Click a step to redo it and every step before it": "Клацніть крок, щоб повторити його й усі кроки перед ним",
   "Undo steps kept": "Збережені кроки скасування",
+  "Undo memory kept": "Пам'ять для скасування",
+  "No limit": "Без обмеження",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "Типово 64 МБ: понад це найстаріші кроки відкидаються, як за обмеженням кроків, останній завжди зберігається, тож запуск блокнота знову і знову не заповнює пам'ять. Порожньо або 0: без обмеження.",
   "All (no limit)": "Усі (без обмеження)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Типово всі: будь-яку зміну від відкриття проєкту можна скасувати. Обмеження відкидає найстаріші кроки понад нього й звільняє зайняту ними пам'ять; зміни лишаються в моделі. Стрілка поруч зі «Скасувати» та «Повторити» показує кроки за назвами: клацання по одному бере його й усі кроки над ним у списку разом. Спільний сеанс зберігає всі кроки.",
   // Drafting views (forum topic 548, decision 3874).

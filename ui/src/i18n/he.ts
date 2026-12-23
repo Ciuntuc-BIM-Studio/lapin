@@ -257,6 +257,9 @@ export const HE: Record<string, string> = {
   "Click a step to undo it and every step after it": "לחצו על שלב כדי לבטל אותו ואת כל השלבים שאחריו",
   "Click a step to redo it and every step before it": "לחצו על שלב כדי לבצע אותו מחדש ואת כל השלבים שלפניו",
   "Undo steps kept": "שלבי ביטול שנשמרים",
+  "Undo memory kept": "זיכרון ביטול שנשמר",
+  "No limit": "ללא הגבלה",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB כברירת מחדל: מעבר לכך הצעדים הישנים ביותר מושלכים כמו במגבלת הצעדים, האחרון נשמר תמיד, כך שהרצת מחברת שוב ושוב לא ממלאת את הזיכרון. ריק או 0: ללא הגבלה.",
   "All (no limit)": "הכול (ללא הגבלה)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "הכול כברירת מחדל: כל שינוי מאז פתיחת הפרויקט ניתן לביטול. מגבלה משליכה את השלבים הישנים ביותר שמעבר לה ומשחררת את הזיכרון שהם תופסים; השינויים נשארים במודל. החץ שליד ביטול וביצוע מחדש מציג את השלבים לפי שמם: לחיצה על אחד לוקחת אותו ואת כל השלבים שמעליו ברשימה בבת אחת. הפעלה משותפת שומרת את כל השלבים.",
   // Drafting views (forum topic 548, decision 3874).

@@ -243,6 +243,9 @@ export const FR: Record<string, string> = {
   "Click a step to undo it and every step after it": "Cliquez sur une étape pour l'annuler avec toutes celles qui la suivent",
   "Click a step to redo it and every step before it": "Cliquez sur une étape pour la rétablir avec toutes celles qui la précèdent",
   "Undo steps kept": "Étapes d'annulation conservées",
+  "Undo memory kept": "Mémoire d'annulation conservée",
+  "No limit": "Sans limite",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 Mo par défaut : au-delà, les étapes les plus anciennes sont abandonnées comme par la limite d'étapes, la plus récente toujours gardée, si bien qu'exécuter un notebook encore et encore ne remplit pas la mémoire. Vide ou 0 : sans limite.",
   "All (no limit)": "Toutes (sans limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Toutes par défaut : toute modification depuis l'ouverture du projet peut être annulée. Une limite abandonne les étapes les plus anciennes au-delà et libère la mémoire qu'elles occupent ; les modifications restent dans le modèle. La flèche à côté d'Annuler et Rétablir liste les étapes par nom : un clic sur l'une prend celle-ci et toutes les étapes au-dessus d'elle dans la liste en une fois. Une session partagée conserve toutes les étapes.",
   // Drafting views (forum topic 548, decision 3874).

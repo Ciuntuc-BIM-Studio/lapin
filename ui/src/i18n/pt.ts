@@ -243,6 +243,9 @@ export const PT: Record<string, string> = {
   "Click a step to undo it and every step after it": "Clique em um passo para desfazê-lo junto com todos os posteriores",
   "Click a step to redo it and every step before it": "Clique em um passo para refazê-lo junto com todos os anteriores",
   "Undo steps kept": "Passos de desfazer mantidos",
+  "Undo memory kept": "Memória de desfazer mantida",
+  "No limit": "Sem limite",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB por padrão: acima disso os passos mais antigos são descartados como pelo limite de passos, o mais recente sempre mantido, então executar um notebook de novo e de novo não enche a memória. Vazio ou 0: sem limite.",
   "All (no limit)": "Todos (sem limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Todos por padrão: qualquer alteração desde que o projeto foi aberto pode ser desfeita. Um limite descarta os passos mais antigos além dele e libera a memória que ocupam; as alterações permanecem no modelo. A seta ao lado de Desfazer e Refazer lista os passos pelo nome: um clique em um leva esse passo e todos os que estão acima dele na lista de uma vez. Uma sessão compartilhada mantém todos os passos.",
   // Drafting views (forum topic 548, decision 3874).

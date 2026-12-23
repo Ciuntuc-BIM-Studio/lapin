@@ -243,6 +243,9 @@ export const DE: Record<string, string> = {
   "Click a step to undo it and every step after it": "Klicken Sie auf einen Schritt, um ihn und alle späteren rückgängig zu machen",
   "Click a step to redo it and every step before it": "Klicken Sie auf einen Schritt, um ihn und alle früheren wiederherzustellen",
   "Undo steps kept": "Behaltene Rückgängig-Schritte",
+  "Undo memory kept": "Behaltener Speicher fürs Rückgängigmachen",
+  "No limit": "Keine Grenze",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "Standardmäßig 64 MB: darüber werden die ältesten Schritte verworfen wie bei der Schrittgrenze, der jüngste immer behalten, sodass ein immer wieder ausgeführtes Notebook den Speicher nicht füllt. Leer oder 0: keine Grenze.",
   "All (no limit)": "Alle (ohne Grenze)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Standardmäßig alle: Jede Änderung seit dem Öffnen des Projekts kann rückgängig gemacht werden. Eine Grenze verwirft die ältesten Schritte darüber hinaus und gibt ihren Speicher frei; die Änderungen bleiben im Modell. Der Pfeil neben Rückgängig und Wiederherstellen listet die Schritte nach Namen: Ein Klick auf einen nimmt ihn und alle Schritte darüber in der Liste auf einmal. Eine geteilte Sitzung behält alle Schritte.",
   // Drafting views (forum topic 548, decision 3874).

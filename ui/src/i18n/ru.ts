@@ -243,6 +243,9 @@ export const RU: Record<string, string> = {
   "Click a step to undo it and every step after it": "Щёлкните шаг, чтобы отменить его и все шаги после него",
   "Click a step to redo it and every step before it": "Щёлкните шаг, чтобы повторить его и все шаги перед ним",
   "Undo steps kept": "Сохраняемые шаги отмены",
+  "Undo memory kept": "Память для отмены",
+  "No limit": "Без ограничения",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "По умолчанию 64 МБ: сверх этого самые старые шаги отбрасываются, как при ограничении шагов, последний всегда сохраняется, так что повторный запуск блокнота снова и снова не заполняет память. Пусто или 0: без ограничения.",
   "All (no limit)": "Все (без ограничения)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "По умолчанию все: любое изменение с момента открытия проекта можно отменить. Ограничение отбрасывает самые старые шаги сверх него и освобождает занятую ими память; изменения остаются в модели. Стрелка рядом с «Отменить» и «Повторить» показывает шаги по названиям: щелчок по одному берёт его и все шаги над ним в списке сразу. Совместный сеанс сохраняет все шаги.",
   // Drafting views (forum topic 548, decision 3874).

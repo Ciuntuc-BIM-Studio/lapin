@@ -243,6 +243,9 @@ export const DA: Record<string, string> = {
   "Click a step to undo it and every step after it": "Klik på et trin for at fortryde det og alle trin efter det",
   "Click a step to redo it and every step before it": "Klik på et trin for at annullere fortryd for det og alle trin før det",
   "Undo steps kept": "Fortrydelsestrin der gemmes",
+  "Undo memory kept": "Hukommelse til fortryd",
+  "No limit": "Ingen grænse",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB som standard: ud over den droppes de ældste trin som ved tringrænsen, det seneste beholdes altid, så en notesbog kørt igen og igen ikke fylder hukommelsen. Tom eller 0: ingen grænse.",
   "All (no limit)": "Alle (ingen grænse)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Alle som standard: enhver ændring siden projektet blev åbnet kan fortrydes. En grænse fjerner de ældste trin ud over den og frigør den hukommelse, de bruger; ændringerne bliver i modellen. Pilen ved Fortryd og Annuller fortryd viser trinene ved navn: et klik på ét tager det og alle trin over det i listen på én gang. En delt session gemmer alle trin.",
   // Drafting views (forum topic 548, decision 3874).

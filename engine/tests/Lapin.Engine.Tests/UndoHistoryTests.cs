@@ -237,6 +237,21 @@ public sealed class UndoHistoryTests
         Assert.Equal(50, f.Session.History.Limit);
         Assert.Equal(50, (int)Call(d, "doc.undoLimit")["limit"]!);
         Assert.Equal(0, (int)Call(d, "doc.undoLimit", new JsonObject { ["limit"] = 0 })["limit"]!);
+
+        // The memory the steps may hold (decision 4347, in Preferences since 23.12.2026): 64 MB unless told, 0 for no limit, in MB.
+        Assert.Equal(64, (double)Call(d, "doc.undoLimit")["budgetMb"]!);
+        var set = Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = 256 });
+        Assert.Equal(256, (double)set["budgetMb"]!);
+        Assert.Equal(256L << 20, f.Session.History.ByteBudget);
+        Assert.Equal(0, (int)set["limit"]!);
+        Assert.Equal(0, (double)Call(d, "doc.undoLimit", new JsonObject { ["limit"] = 20, ["budgetMb"] = 0 })["budgetMb"]!);
+        Assert.Equal(0, f.Session.History.ByteBudget);
+        Assert.Equal(20, f.Session.History.Limit);
+        Assert.Throws<InvalidOperationException>(() => Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = -1 }));
+        Assert.Throws<InvalidOperationException>(() => Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = "lots" }));
+        Assert.Equal(0, f.Session.History.ByteBudget);
+        Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = 64 });
+        Assert.Equal(History.DefaultByteBudget, f.Session.History.ByteBudget);
     }
 
     [Fact]
@@ -246,5 +261,6 @@ public sealed class UndoHistoryTests
         Assert.Null(EngineDispatcher.AllowedRemote("doc.undo", new JsonObject { ["count"] = 3 }, "editor"));
         Assert.NotNull(EngineDispatcher.AllowedRemote("doc.undo", new JsonObject { ["count"] = 3 }, "viewer"));
         Assert.Equal("Only the host can do that.", EngineDispatcher.AllowedRemote("doc.undoLimit", new JsonObject { ["limit"] = 5 }, "editor"));
+        Assert.Equal("Only the host can do that.", EngineDispatcher.AllowedRemote("doc.undoLimit", new JsonObject { ["budgetMb"] = 0 }, "editor"));
     }
 }

@@ -243,6 +243,9 @@ export const PL: Record<string, string> = {
   "Click a step to undo it and every step after it": "Kliknij krok, aby cofnąć go razem ze wszystkimi późniejszymi",
   "Click a step to redo it and every step before it": "Kliknij krok, aby ponowić go razem ze wszystkimi wcześniejszymi",
   "Undo steps kept": "Zachowywane kroki cofania",
+  "Undo memory kept": "Pamięć cofania",
+  "No limit": "Bez limitu",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "Domyślnie 64 MB: powyżej najstarsze kroki są porzucane jak przy limicie kroków, najnowszy zawsze zostaje, więc uruchamianie notatnika raz po raz nie zapełnia pamięci. Puste lub 0: bez limitu.",
   "All (no limit)": "Wszystkie (bez limitu)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Domyślnie wszystkie: każdą zmianę od otwarcia projektu można cofnąć. Limit odrzuca najstarsze kroki ponad niego i zwalnia zajmowaną przez nie pamięć; zmiany pozostają w modelu. Strzałka obok Cofnij i Ponów wyświetla kroki według nazwy: kliknięcie jednego obejmuje go i wszystkie kroki nad nim na liście naraz. Sesja współdzielona zachowuje wszystkie kroki.",
   // Drafting views (forum topic 548, decision 3874).

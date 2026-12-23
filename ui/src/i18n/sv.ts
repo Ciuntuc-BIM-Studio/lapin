@@ -241,6 +241,9 @@ export const SV: Record<string, string> = {
   "Click a step to undo it and every step after it": "Klicka på ett steg för att ångra det och alla steg efter det",
   "Click a step to redo it and every step before it": "Klicka på ett steg för att göra om det och alla steg före det",
   "Undo steps kept": "Ångrasteg som sparas",
+  "Undo memory kept": "Minne för ångra",
+  "No limit": "Ingen gräns",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB som standard: över det släpps de äldsta stegen som vid stegsgränsen, det senaste behålls alltid, så att en anteckningsbok som körs om och om igen inte fyller minnet. Tomt eller 0: ingen gräns.",
   "All (no limit)": "Alla (ingen gräns)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Alla som standard: varje ändring sedan projektet öppnades kan ångras. En gräns tar bort de äldsta stegen utöver den och frigör minnet de använder; ändringarna stannar i modellen. Pilen bredvid Ångra och Gör om listar stegen med namn: ett klick på ett tar det och alla steg ovanför det i listan på en gång. En delad session sparar alla steg.",
   // Drafting views (forum topic 548, decision 3874).

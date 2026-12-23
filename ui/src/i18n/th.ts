@@ -241,6 +241,9 @@ export const TH: Record<string, string> = {
   "Click a step to undo it and every step after it": "คลิกขั้นตอนหนึ่งเพื่อเลิกทำขั้นตอนนั้นและทุกขั้นตอนหลังจากนั้น",
   "Click a step to redo it and every step before it": "คลิกขั้นตอนหนึ่งเพื่อทำซ้ำขั้นตอนนั้นและทุกขั้นตอนก่อนหน้า",
   "Undo steps kept": "จำนวนขั้นตอนเลิกทำที่เก็บไว้",
+  "Undo memory kept": "หน่วยความจำการเลิกทำที่เก็บไว้",
+  "No limit": "ไม่จำกัด",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "ค่าเริ่มต้น 64 MB: เกินกว่านั้นขั้นตอนที่เก่าที่สุดจะถูกทิ้งเหมือนขีดจำกัดจำนวนขั้นตอน ขั้นตอนล่าสุดเก็บไว้เสมอ ดังนั้นการรันโน้ตบุ๊กซ้ำแล้วซ้ำอีกจะไม่ทำให้หน่วยความจำเต็ม ว่างหรือ 0: ไม่จำกัด.",
   "All (no limit)": "ทั้งหมด (ไม่จำกัด)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "ทั้งหมดเป็นค่าเริ่มต้น: ทุกการเปลี่ยนแปลงตั้งแต่เปิดโครงการสามารถเลิกทำได้ ขีดจำกัดจะทิ้งขั้นตอนที่เก่าที่สุดที่เกินและคืนหน่วยความจำที่ใช้อยู่ การเปลี่ยนแปลงยังคงอยู่ในแบบจำลอง ลูกศรข้างเลิกทำและทำซ้ำแสดงขั้นตอนตามชื่อ: คลิกที่หนึ่งรายการจะทำขั้นตอนนั้นและทุกขั้นตอนที่อยู่เหนือในรายการพร้อมกัน เซสชันที่แชร์จะเก็บทุกขั้นตอน.",
   // Drafting views (forum topic 548, decision 3874).

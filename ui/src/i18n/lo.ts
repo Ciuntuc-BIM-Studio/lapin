@@ -243,6 +243,9 @@ export const LO: Record<string, string> = {
   "Click a step to undo it and every step after it": "ຄລິກຂັ້ນຕອນໜຶ່ງເພື່ອຍົກເລີກມັນ ແລະ ທຸກຂັ້ນຕອນຫຼັງຈາກມັນ",
   "Click a step to redo it and every step before it": "ຄລິກຂັ້ນຕອນໜຶ່ງເພື່ອເຮັດມັນຄືນ ແລະ ທຸກຂັ້ນຕອນກ່ອນມັນ",
   "Undo steps kept": "ຈຳນວນຂັ້ນຕອນຍົກເລີກທີ່ເກັບໄວ້",
+  "Undo memory kept": "ໜ່ວຍຄວາມຈຳຍົກເລີກທີ່ເກັບໄວ້",
+  "No limit": "ບໍ່ຈຳກັດ",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB ໂດຍຄ່າເລີ່ມຕົ້ນ: ເກີນນັ້ນ ຂັ້ນຕອນທີ່ເກົ່າທີ່ສຸດຈະຖືກປະຖິ້ມຄືກັບຂີດຈຳກັດຂັ້ນຕອນ, ຂັ້ນຕອນລ່າສຸດເກັບໄວ້ສະເໝີ, ສະນັ້ນການແລ່ນ notebook ຊ້ຳແລ້ວຊ້ຳອີກຈະບໍ່ເຮັດໃຫ້ໜ່ວຍຄວາມຈຳເຕັມ. ວ່າງ ຫຼື 0: ບໍ່ຈຳກັດ.",
   "All (no limit)": "ທັງໝົດ (ບໍ່ຈຳກັດ)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "ທັງໝົດເປັນຄ່າເລີ່ມຕົ້ນ: ທຸກການປ່ຽນແປງນັບແຕ່ເປີດໂຄງການສາມາດຍົກເລີກໄດ້. ຂີດຈຳກັດຈະຖິ້ມຂັ້ນຕອນທີ່ເກົ່າທີ່ສຸດທີ່ເກີນມັນ ແລະ ປົດປ່ອຍໜ່ວຍຄວາມຈຳທີ່ພວກມັນໃຊ້; ການປ່ຽນແປງຍັງຢູ່ໃນແບບຈຳລອງ. ລູກສອນຂ້າງ ຍົກເລີກ ແລະ ເຮັດຄືນ ສະແດງຂັ້ນຕອນຕາມຊື່: ຄລິກອັນໜຶ່ງຈະເອົາມັນ ແລະ ທຸກຂັ້ນຕອນທີ່ຢູ່ເທິງມັນໃນລາຍການພ້ອມກັນ. ເຊດຊັນທີ່ແບ່ງປັນເກັບທຸກຂັ້ນຕອນໄວ້.",
   // Drafting views (forum topic 548, decision 3874).

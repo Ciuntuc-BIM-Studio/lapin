@@ -243,6 +243,9 @@ export const ES: Record<string, string> = {
   "Click a step to undo it and every step after it": "Haz clic en un paso para deshacerlo junto con todos los posteriores",
   "Click a step to redo it and every step before it": "Haz clic en un paso para rehacerlo junto con todos los anteriores",
   "Undo steps kept": "Pasos de deshacer guardados",
+  "Undo memory kept": "Memoria de deshacer conservada",
+  "No limit": "Sin límite",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB por defecto: por encima se descartan los pasos más antiguos, como con el límite de pasos, y el más reciente se conserva siempre, así que ejecutar un cuaderno una y otra vez no llena la memoria. Vacío o 0: sin límite.",
   "All (no limit)": "Todos (sin límite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Todos por defecto: cualquier cambio desde que se abrió el proyecto se puede deshacer. Un límite descarta los pasos más antiguos que lo superan y libera la memoria que ocupan; los cambios se quedan en el modelo. La flecha junto a Deshacer y Rehacer lista los pasos por nombre: un clic en uno toma ese paso y todos los que están por encima en la lista a la vez. Una sesión compartida guarda todos los pasos.",
   // Drafting views (forum topic 548, decision 3874).

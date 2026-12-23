@@ -241,6 +241,9 @@ export const EL: Record<string, string> = {
   "Click a step to undo it and every step after it": "Κάντε κλικ σε ένα βήμα για να το αναιρέσετε μαζί με όλα τα επόμενα",
   "Click a step to redo it and every step before it": "Κάντε κλικ σε ένα βήμα για να το επαναλάβετε μαζί με όλα τα προηγούμενα",
   "Undo steps kept": "Βήματα αναίρεσης που διατηρούνται",
+  "Undo memory kept": "Μνήμη αναίρεσης που διατηρείται",
+  "No limit": "Χωρίς όριο",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB από προεπιλογή: πέρα από αυτά τα παλαιότερα βήματα απορρίπτονται όπως με το όριο βημάτων, το πιο πρόσφατο κρατιέται πάντα, ώστε η εκτέλεση ενός σημειωματάριου ξανά και ξανά να μη γεμίζει τη μνήμη. Κενό ή 0: χωρίς όριο.",
   "All (no limit)": "Όλα (χωρίς όριο)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Όλα από προεπιλογή: κάθε αλλαγή από το άνοιγμα του έργου μπορεί να αναιρεθεί. Ένα όριο απορρίπτει τα παλαιότερα βήματα πέρα από αυτό και ελευθερώνει τη μνήμη που καταλαμβάνουν· οι αλλαγές μένουν στο μοντέλο. Το βέλος δίπλα στην Αναίρεση και την Επανάληψη απαριθμεί τα βήματα με το όνομά τους: ένα κλικ σε ένα παίρνει αυτό και όλα τα βήματα πάνω από αυτό στη λίστα μαζί. Μια κοινόχρηστη συνεδρία διατηρεί όλα τα βήματα.",
   // Drafting views (forum topic 548, decision 3874).

@@ -243,6 +243,9 @@ export const PT_PT: Record<string, string> = {
   "Click a step to undo it and every step after it": "Clique numa operação para a anular juntamente com todas as posteriores.",
   "Click a step to redo it and every step before it": "Clique numa operação para a refazer juntamente com todas as anteriores.",
   "Undo steps kept": "Operações de anulação conservadas",
+  "Undo memory kept": "Memória de anular mantida",
+  "No limit": "Sem limite",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB por predefinição: acima disso os passos mais antigos são descartados como pelo limite de passos, o mais recente sempre mantido, pelo que executar um notebook vezes sem conta não enche a memória. Vazio ou 0: sem limite.",
   "All (no limit)": "Todas (sem limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Por predefinição, todas: qualquer alteração desde a abertura do projecto pode ser anulada. Um limite elimina do histórico as operações mais antigas que o excedam e liberta a memória ocupada; as alterações permanecem no modelo. A seta junto de Anular e Refazer apresenta as operações por nome: clique numa operação para a executar juntamente com todas as que estiverem acima na lista. Uma sessão partilhada conserva todas as operações.",
   // Drafting views (forum topic 548, decision 3874).

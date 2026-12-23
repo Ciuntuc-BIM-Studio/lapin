@@ -203,6 +203,11 @@ export interface Prefs {
    */
   undoSteps: number;
   /**
+   * How much memory the steps undo keeps may hold, MB (decision 4347, confirmed by the user 23.12.2026): past it the oldest are
+   * dropped as by the steps limit, the last always kept; 64 by default; 0, no limit (as the steps limit's 0). Sent with it.
+   */
+  undoMemoryMb: number;
+  /**
    * A level moved (its elevation or height typed, its mark moved in a section or an elevation) reviewed in 3D before it is made
    * (forum topic 404, viewport/impactReview.ts): `auto` when it would remove something, leave a problem or reshape many elements;
    * `always` whenever it touches anything; `off` never.
@@ -230,6 +235,17 @@ export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
 export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
 /** The undo step limits Preferences offers (0: every step, the default). */
 export const UNDO_STEPS: readonly number[] = [0, 20, 50, 100, 200, 500, 1000];
+/** The undo history's memory by default, MB (the engine's History.DefaultByteBudget). */
+export const UNDO_MEMORY_DEFAULT = 64;
+/** The most Preferences takes, MB (a terabyte, the engine's too). */
+export const UNDO_MEMORY_MAX = 1_048_576;
+/** A memory kept or typed, as whole MB: empty or 0 is no limit, a number in range rounded, anything else the default. */
+export function undoMemoryOf(v: unknown): number {
+  if (v === '' || v === null) return 0;
+  const n = typeof v === 'string' ? Number(v.trim().replace(',', '.')) : v;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > UNDO_MEMORY_MAX) return UNDO_MEMORY_DEFAULT;
+  return Math.round(n);
+}
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
@@ -289,6 +305,7 @@ export const DEFAULT_PREFS: Prefs = {
   shareLanPort: 47830,
   autosaveMinutes: 0,
   undoSteps: 0,
+  undoMemoryMb: UNDO_MEMORY_DEFAULT,
   reviewLevelMoves: 'auto',
   uiTextSize: UI_TEXT_DEFAULT,
 };
@@ -380,6 +397,7 @@ export function readPrefs(stored: unknown): Prefs {
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
     undoSteps: pick(o.undoSteps, UNDO_STEPS, d.undoSteps),
+    undoMemoryMb: o.undoMemoryMb === undefined ? d.undoMemoryMb : undoMemoryOf(o.undoMemoryMb),
     reviewLevelMoves: pick(o.reviewLevelMoves, REVIEW_MODES, d.reviewLevelMoves),
     uiTextSize: clampUiTextSize(o.uiTextSize),
     openingAlong: {

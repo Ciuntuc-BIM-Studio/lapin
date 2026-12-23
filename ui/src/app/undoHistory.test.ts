@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { readHistory, stepsText, undoLimitOf } from './undoHistory';
-import { DEFAULT_PREFS, readPrefs, UNDO_STEPS } from './prefs';
+import { readHistory, stepsText, undoBudgetOf, undoLimitOf } from './undoHistory';
+import { DEFAULT_PREFS, readPrefs, UNDO_MEMORY_DEFAULT, UNDO_STEPS, undoMemoryOf } from './prefs';
 import { MENUS } from '../shell/menus';
 
 /** The Undo and Redo lists and the undo steps kept (forum topic 555, decision 3872). */
@@ -29,6 +29,28 @@ describe('the undo history', () => {
     expect(undoLimitOf(200)).toBe(200);
     expect(undoLimitOf(-1)).toBe(0);
     expect(undoLimitOf('x')).toBe(0);
+  });
+
+  it('keeps 64 MB of memory for undo by default, empty or 0 for no limit (decision 4347)', () => {
+    expect(DEFAULT_PREFS.undoMemoryMb).toBe(64);
+    expect(UNDO_MEMORY_DEFAULT).toBe(64);
+    expect(readPrefs({}).undoMemoryMb).toBe(64);
+    expect(readPrefs({ undoMemoryMb: 256 }).undoMemoryMb).toBe(256);
+    expect(readPrefs({ undoMemoryMb: 0 }).undoMemoryMb).toBe(0);
+    expect(readPrefs({ undoMemoryMb: -5 }).undoMemoryMb).toBe(64);
+    expect(readPrefs({ undoMemoryMb: 'lots' }).undoMemoryMb).toBe(64);
+    expect(undoMemoryOf('')).toBe(0);
+    expect(undoMemoryOf('128,4')).toBe(128);
+    expect(undoMemoryOf(2_000_000)).toBe(64);
+    expect(undoBudgetOf(undefined)).toBe(64);
+    expect(undoBudgetOf(0)).toBe(0);
+  });
+
+  it('has the memory beside the steps in Preferences, sent to the engine with them', () => {
+    const dialog = readFileSync(new URL('../shell/PreferencesDialog.tsx', import.meta.url), 'utf8');
+    expect(dialog.indexOf('prefs-undo-memory')).toBeGreaterThan(dialog.indexOf('prefs-undo-steps'));
+    const sender = readFileSync(new URL('./undoHistory.ts', import.meta.url), 'utf8');
+    expect(sender).toContain("engine.call('doc.undoLimit', { limit, budgetMb })");
   });
 
   it('is in Edit beside Undo and Redo, for a guest who edits too', () => {

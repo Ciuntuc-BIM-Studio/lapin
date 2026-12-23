@@ -243,6 +243,9 @@ export const IT: Record<string, string> = {
   "Click a step to undo it and every step after it": "Fai clic su un passo per annullarlo insieme a tutti quelli successivi",
   "Click a step to redo it and every step before it": "Fai clic su un passo per ripristinarlo insieme a tutti quelli precedenti",
   "Undo steps kept": "Passi di annullamento conservati",
+  "Undo memory kept": "Memoria di annullamento conservata",
+  "No limit": "Nessun limite",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB per impostazione predefinita: oltre, i passi più vecchi vengono scartati come con il limite di passi, il più recente sempre conservato, così eseguire un notebook più e più volte non riempie la memoria. Vuoto o 0: nessun limite.",
   "All (no limit)": "Tutti (nessun limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Tutti per impostazione predefinita: ogni modifica dall'apertura del progetto può essere annullata. Un limite scarta i passi più vecchi oltre di esso e libera la memoria che occupano; le modifiche restano nel modello. La freccia accanto ad Annulla e Ripristina elenca i passi per nome: un clic su uno prende quel passo e tutti quelli sopra di esso nell'elenco in una volta. Una sessione condivisa conserva tutti i passi.",
   // Drafting views (forum topic 548, decision 3874).

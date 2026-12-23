@@ -20,7 +20,7 @@ import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import type { ReviewMode } from '../viewport/impactReview';
-import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, UNDO_STEPS, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
+import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, UNDO_STEPS, UNDO_MEMORY_MAX, undoMemoryOf, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
@@ -311,6 +311,9 @@ export function PreferencesDialog() {
                 {UNDO_STEPS.map((n) => <option key={n} value={n}>{n === 0 ? 'All (no limit)' : `${n}`}</option>)}
               </select></label>
               <p className="muted small">All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.</p>
+              <label className="row small">Undo memory kept <NumberField value={p.undoMemoryMb > 0 ? p.undoMemoryMb : null} min={0} max={UNDO_MEMORY_MAX} integer suffix="MB" placeholder="No limit" testId="prefs-undo-memory"
+                onCommit={(v) => setPrefs({ undoMemoryMb: undoMemoryOf(v ?? 0) })} /></label>
+              <p className="muted small">64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.</p>
               <h4 data-pref="level-review">Level changes</h4>
               <label className="row small">Review in 3D before a level moves <select value={p.reviewLevelMoves} data-field="prefs-level-review" onChange={(e) => setPrefs({ reviewLevelMoves: e.target.value as ReviewMode })}>
                 <option value="auto">When it removes, breaks or reshapes many elements</option>

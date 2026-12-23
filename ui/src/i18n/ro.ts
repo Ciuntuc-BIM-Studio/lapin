@@ -241,6 +241,9 @@ export const RO: Record<string, string> = {
   "Click a step to undo it and every step after it": "Dă clic pe un pas pentru a-l anula, împreună cu toți pașii de după el",
   "Click a step to redo it and every step before it": "Dă clic pe un pas pentru a-l reface, împreună cu toți pașii dinaintea lui",
   "Undo steps kept": "Pași de anulare păstrați",
+  "Undo memory kept": "Memorie de anulare păstrată",
+  "No limit": "Fără limită",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "64 MB, implicit: peste ea pașii cei mai vechi sunt renunțați ca la limita de pași, cel mai recent păstrat mereu, așa că rularea unui notebook iar și iar nu umple memoria. Gol sau 0: fără limită.",
   "All (no limit)": "Toți (fără limită)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Toți, implicit: orice schimbare de la deschiderea proiectului poate fi anulată. O limită renunță la pașii cei mai vechi de peste ea și eliberează memoria pe care o țin; schimbările rămân în model. Săgeata de lângă Anulează și Refă listează pașii după nume: un clic pe unul îl ia pe el și toți pașii de deasupra lui din listă deodată. O sesiune partajată păstrează toți pașii.",
   // Drafting views (forum topic 548, decision 3874).

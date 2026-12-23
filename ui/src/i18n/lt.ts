@@ -251,6 +251,9 @@ export const LT: Record<string, string> = {
   "Click a step to undo it and every step after it": "Spustelėkite žingsnį, kad atšauktumėte jį ir visus po jo",
   "Click a step to redo it and every step before it": "Spustelėkite žingsnį, kad pakartotumėte jį ir visus prieš jį",
   "Undo steps kept": "Išsaugomi atšaukimo žingsniai",
+  "Undo memory kept": "Atšaukimo atmintis",
+  "No limit": "Be ribos",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "Pagal numatymą 64 MB: viršijus seniausi žingsniai atmetami kaip pagal žingsnių ribą, naujausias visada paliekamas, todėl vis iš naujo paleidžiamas užrašų knygelė neužpildo atminties. Tuščia arba 0: be ribos.",
   "All (no limit)": "Visi (be ribos)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Numatyta – visi: bet kurį pakeitimą nuo projekto atidarymo galima atšaukti. Riba atmeta seniausius žingsnius virš jos ir atlaisvina jų užimamą atmintį; pakeitimai lieka modelyje. Rodyklė šalia Atšaukti ir Pakartoti išvardija žingsnius pagal pavadinimą: spustelėjus vieną, iš karto imamas jis ir visi virš jo sąraše esantys žingsniai. Bendra sesija išsaugo visus žingsnius.",
   // Drafting views (forum topic 548, decision 3874).

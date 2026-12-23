@@ -243,6 +243,9 @@ export const ZH: Record<string, string> = {
   "Click a step to undo it and every step after it": "单击某一步骤，撤销它及其后的所有步骤",
   "Click a step to redo it and every step before it": "单击某一步骤，重做它及其前的所有步骤",
   "Undo steps kept": "保留的撤销步数",
+  "Undo memory kept": "撤销保留的内存",
+  "No limit": "无限制",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "默认 64 MB：超过后最旧的步骤会像步数限制那样被丢弃，最近的一步始终保留，因此反复运行笔记本不会占满内存。留空或 0：无限制。",
   "All (no limit)": "全部（不限）",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "默认全部：自项目打开以来的每项更改都可撤销。设置上限后，超出的最早步骤会被丢弃并释放其占用的内存；更改仍保留在模型中。撤销和重做旁的箭头按名称列出步骤：单击其中一项，会一次完成该步骤及列表中其上方的所有步骤。共享会话保留所有步骤。",
   // Drafting views (forum topic 548, decision 3874).

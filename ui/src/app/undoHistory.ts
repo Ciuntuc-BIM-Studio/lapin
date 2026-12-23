@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { usePrefs } from './prefs';
+import { UNDO_MEMORY_DEFAULT, undoMemoryOf, usePrefs } from './prefs';
 
 /** One step as the engine lists it (doc.history). */
 export interface HistoryStep { label: string; at?: string }
@@ -51,26 +51,31 @@ export const closeUndoMenu = () => useUndoMenu.setState({ open: null });
 /** The limit to send the engine: the preference, as a whole number of steps (0: none). */
 export const undoLimitOf = (steps: unknown): number => (typeof steps === 'number' && Number.isInteger(steps) && steps > 0 ? steps : 0);
 
+/** The memory to send the engine: the preference, whole MB (0: no limit). */
+export const undoBudgetOf = (mb: unknown): number => (mb === undefined ? UNDO_MEMORY_DEFAULT : undoMemoryOf(mb));
+
 let started = false;
 
 /**
- * Keeps this computer's engine on the preference: sent once connected (and again after a reconnect) and whenever it changes.
+ * Keeps this computer's engine on the preferences (the steps and the memory undo keeps): sent once connected (and again after a reconnect) and whenever it changes.
  * Not for a guest of a shared session (the host's engine is the host's) nor a detached view window (the main one sends it).
  */
 export function startUndoLimit(): void {
   if (started) return;
   started = true;
   void import('../engine/session').then(({ engine, useSession }) => {
-    let sent: number | null = null;
+    let sent: string | null = null;
     const send = () => {
       if (!useSession.getState().connected) { sent = null; return; }
       const limit = undoLimitOf(usePrefs.getState().undoSteps);
-      if (limit === sent) return;
-      sent = limit;
-      engine.call('doc.undoLimit', { limit }).catch(() => { sent = null; });
+      const budgetMb = undoBudgetOf(usePrefs.getState().undoMemoryMb);
+      const key = `${limit}/${budgetMb}`;
+      if (key === sent) return;
+      sent = key;
+      engine.call('doc.undoLimit', { limit, budgetMb }).catch(() => { sent = null; });
     };
     useSession.subscribe((s, was) => { if (s.connected !== was.connected) send(); });
-    usePrefs.subscribe((p, was) => { if (p.undoSteps !== was.undoSteps) send(); });
+    usePrefs.subscribe((p, was) => { if (p.undoSteps !== was.undoSteps || p.undoMemoryMb !== was.undoMemoryMb) send(); });
     send();
   });
 }

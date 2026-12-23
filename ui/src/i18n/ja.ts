@@ -252,6 +252,9 @@ export const JA: Record<string, string> = {
   "Click a step to undo it and every step after it": "ステップをクリックすると、そのステップとそれ以降のすべてを元に戻します",
   "Click a step to redo it and every step before it": "ステップをクリックすると、そのステップとそれ以前のすべてをやり直します",
   "Undo steps kept": "保持する元に戻すステップ数",
+  "Undo memory kept": "元に戻すために保持するメモリ",
+  "No limit": "制限なし",
+  "64 MB by default: past it the oldest steps are dropped as by the steps limit, the most recent always kept, so running a notebook again and again does not fill the memory. Empty or 0: no limit.": "既定は 64 MB：超えると、ステップ数の上限と同じく最も古いステップから破棄され、最新のステップは常に残るため、ノートブックを何度実行してもメモリがいっぱいになりません。空欄または 0：制限なし。",
   "All (no limit)": "すべて（制限なし）",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "既定ではすべて：プロジェクトを開いてからのすべての変更を元に戻せます。上限を設けると、それを超える最も古いステップが破棄され、使用していたメモリが解放されます。変更はモデルに残ります。元に戻す・やり直しの横の矢印はステップを名前で一覧表示します。1つをクリックすると、そのステップと一覧でその上にあるすべてのステップを一度に処理します。共有セッションではすべてのステップが保持されます。",
   // Drafting views (forum topic 548, decision 3874).
