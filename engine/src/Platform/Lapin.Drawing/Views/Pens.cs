@@ -272,6 +272,8 @@ public sealed record PenImage(string ImageId, Vec2[] Corners, double Opacity = 1
     {
         var o = new JsonObject { ["id"] = ImageId, ["corners"] = new JsonArray(Corners.SelectMany(p => new[] { p.X, p.Y }).Select(v => (JsonNode)Math.Round(v, 5)).ToArray()), ["opacity"] = Opacity };
         if (Data != null) { o["data"] = Convert.ToBase64String(Data); o["mime"] = Mime ?? "image/png"; }
+        // A JPEG on a sheet printing grey (forum topic 611): the screen greys it as it draws it, as the PDF does.
+        if (Export.PrintColours.GreyAsDrawn(this)) o["grey"] = true;
         return o;
     }
 }

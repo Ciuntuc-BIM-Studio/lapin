@@ -35,6 +35,9 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
     /// <summary>Its title on the sheet (in-app report 244): shown or not, moved off its place, turned; <see cref="ViewportTitle.Default"/>: as always.</summary>
     public ViewportTitle Title { get; init; } = ViewportTitle.Default;
 
+    /// <summary>Its own print colours (forum topic 611, decision 4363): a coloured 3D view kept in colour on a grey sheet; null: the sheet's.</summary>
+    public PrintColour? Colour { get; init; }
+
     public JsonObject ToJson()
     {
         var o = new JsonObject { ["id"] = Id, ["viewId"] = ViewId, ["x"] = X, ["y"] = Y, ["width"] = Width, ["height"] = Height };
@@ -44,6 +47,7 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         if (Pinned) o["pinned"] = true;
         if (Shape is { Count: >= 3 } sh) o["shape"] = new JsonArray([.. sh.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 4), Math.Round(p.Y, 4)))]);
         if (Title.ToJson() is { } t) o["title"] = t;
+        if (Colour is { } mode) o[Sheets.ColourKey] = PrintColours.NameOf(mode);
         return o;
     }
 
@@ -51,7 +55,7 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         ? new SheetViewport(id, v, Json.Number(o["x"]) ?? 0, Json.Number(o["y"]) ?? 0, Json.Number(o["width"]) ?? 0, Json.Number(o["height"]) ?? 0,
             Args.TryPoint(o["center"]),
             (int)(Json.Number(o["page"]) ?? 1), (string?)o["boundary"], o["pinned"] is JsonValue pv && pv.TryGetValue<bool>(out var pinned) && pinned)
-        { Shape = o["shape"] is JsonArray sa && sa.Select(Args.TryPoint).OfType<Vec2>().ToList() is { Count: >= 3 } sh ? sh : null, Title = ViewportTitle.From(o["title"]) }
+        { Shape = o["shape"] is JsonArray sa && sa.Select(Args.TryPoint).OfType<Vec2>().ToList() is { Count: >= 3 } sh ? sh : null, Title = ViewportTitle.From(o["title"]), Colour = PrintColours.Parse((string?)o[Sheets.ColourKey]) }
         : null;
 }
 
@@ -331,7 +335,39 @@ public static class Sheets
     /// given); with <paramref name="issuing"/>, as that issue prints it (its revision and status in the title block, its row in the table);
     /// what is drawn on the sheet's paper over all of it (decision 620), unless <paramref name="annotations"/> is false (the paper's own screen, under them).
     /// </summary>
-    public static PaperPage Compose(IQueryContext q, Entity sheet, List<Placement>? placed = null, Issuing? issuing = null, bool annotations = true)
+    /// <param name="colour">The print colours the page is made in, over the sheet's and its views' own (an export's choice,
+    /// forum topic 611); null: as the sheet and each view on it say.</param>
+    public static PaperPage Compose(IQueryContext q, Entity sheet, List<Placement>? placed = null, Issuing? issuing = null, bool annotations = true, PrintColour? colour = null)
+    {
+        var placements = placed ?? Place(q, sheet);
+        var page = Drawn(q, sheet, placements, issuing, annotations);
+        if (colour is { } all) return PrintColours.Apply(page, all, ImageOf(q));
+        var own = ColourOf(q.Model, sheet);
+        var views = new Dictionary<string, PrintColour>();
+        foreach (var p in placements) if (p.Viewport.Colour is { } m) views.TryAdd(p.Viewport.Id, m);
+        return PrintColours.Apply(page, pen => pen.Viewport is { } vp && views.TryGetValue(vp, out var m) ? m : own, ImageOf(q));
+    }
+
+    // ------------------------------------------------------------ print colours (forum topic 611)
+
+    /// <summary>The attribute a sheet, a view placed on it and an export keep their print colours in (<see cref="PrintColours.Names"/>).</summary>
+    public const string ColourKey = "colorMode";
+
+    /// <summary>The project's attribute for the print colours of the sheets that choose none (decision 4362): a new sheet's too.</summary>
+    public const string ProjectColourKey = "sheetColorMode";
+
+    /// <summary>The project's print colours for its sheets (Colour when it sets none).</summary>
+    public static PrintColour ProjectColourOf(IModelView m) => PrintColours.Parse(Spatial.Project(m)?.Str(ProjectColourKey)) ?? PrintColour.Colour;
+
+    /// <summary>A sheet's print colours: its own, else the project's, else Colour.</summary>
+    public static PrintColour ColourOf(IModelView m, Entity sheet) => PrintColours.Parse(sheet.Str(ColourKey)) ?? ProjectColourOf(m);
+
+    /// <summary>A mode a command or an export gives: null when not given or "" (as the sheet says), else checked.</summary>
+    public static PrintColour? ColourArg(JsonNode? n) =>
+        n is null || (string?)n is "" or "sheet" ? null
+        : PrintColours.Parse((string?)n) ?? throw new CommandException($"Print colours are one of {string.Join(", ", PrintColours.Names)}.");
+
+    static PaperPage Drawn(IQueryContext q, Entity sheet, List<Placement> placements, Issuing? issuing, bool annotations)
     {
         if (issuing != null)
         {
@@ -344,7 +380,6 @@ public static class Sheets
         }
         var (W, H) = PaperOf(sheet);
         var pens = new List<Pen>();
-        var placements = placed ?? Place(q, sheet);
         foreach (var pl in placements)
         {
             // Cropped to a shape of its own (decision 1311): to its box, then to the polygon.
@@ -538,7 +573,8 @@ public static class Sheets
     public static string DrawingHash(IQueryContext q, Entity sheet)
     {
         var sb = new System.Text.StringBuilder();
-        foreach (var pen in Compose(q, sheet).Pens.Where(p => p.Viewport != null)) sb.Append(pen.ToJson().ToJsonString()).Append('\n');
+        // What is drawn, not how it prints: a sheet set to print grey is not changed since its issue (decision 4366).
+        foreach (var pen in Compose(q, sheet, colour: PrintColour.Colour).Pens.Where(p => p.Viewport != null)) sb.Append(pen.ToJson().ToJsonString()).Append('\n');
         foreach (var e in PaperViews.Owned(q.Model, sheet.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             sb.Append("paper ").Append(e.Class).Append(' ').Append(e.PredefinedType).Append(' ').Append(e.Id).Append(' ').Append(e.Attrs.ToJsonString()).Append('\n');
@@ -575,12 +611,15 @@ public static class Sheets
                 },
                 ["shape"] = p.Shape is { } sh ? new JsonArray([.. sh.Select(q => (JsonNode)new JsonArray(Math.Round(q.X, 4), Math.Round(q.Y, 4)))]) : null,
                 ["warnings"] = new JsonArray(Problems(m, sheet, p).Select(w => (JsonNode)w).ToArray()),
+                // Its own print colours (forum topic 611); null: the sheet's.
+                [ColourKey] = p.Viewport.Colour is { } vc ? PrintColours.NameOf(vc) : null,
             }).ToArray()),
         };
     }
 
-    public static byte[] Pdf(IQueryContext q, IEnumerable<Entity> sheets, Issuing? issuing = null) =>
-        PdfWriter.Write(sheets.Select(s => Compose(q, s, null, issuing)).ToList(), ImageOf(q), svg: SvgOf(q));
+    /// <param name="colour">The print colours over every sheet's own (forum topic 611); null: as each sheet says.</param>
+    public static byte[] Pdf(IQueryContext q, IEnumerable<Entity> sheets, Issuing? issuing = null, PrintColour? colour = null) =>
+        PdfWriter.Write(sheets.Select(s => Compose(q, s, null, issuing, colour: colour)).ToList(), ImageOf(q), svg: SvgOf(q));
 
     /// <summary>A picture's file by its id, as the PDF writer asks for it (the project's images).</summary>
     public static Func<string, byte[]?> ImageOf(IQueryContext q) => id => q.Model.Get(id) is { Class: Images.Class } image ? Images.Bytes(image) : null;
@@ -589,11 +628,13 @@ public static class Sheets
     public static Func<string, string?> SvgOf(IQueryContext q) => id => q.Model.Get(id) is { Class: Images.Class } image ? Images.SvgOf(image) : null;
 
     /// <param name="profile">A DXF export profile's id (forum topic 361, decision 1512); null: the classic DXF.</param>
-    public static byte[] Dxf(IQueryContext q, Entity sheet, Issuing? issuing = null, string? profile = null)
+    /// <param name="colour">The print colours over the sheet's own (forum topic 611, decision 4365): its lines' and fills' colours
+    /// (ACI and true colour) written converted; null: as the sheet says, so a sheet in colour writes its colours as always.</param>
+    public static byte[] Dxf(IQueryContext q, Entity sheet, Issuing? issuing = null, string? profile = null, PrintColour? colour = null)
     {
         var chosen = DxfExports.Find(q.Model, profile);
         PaperPage page;
-        using (DxfExports.Scope(chosen?.Profile)) page = Compose(q, sheet, null, issuing);
+        using (DxfExports.Scope(chosen?.Profile)) page = Compose(q, sheet, null, issuing, colour: colour);
         // A vector logo (decision 3875) as polylines and solid hatches: DXF holds no pictures.
         page = Lapin.Drawing.Svg.SvgPens.Expand(page, SvgOf(q)).Page;
         var comment = $"Lapin · {sheet.Str("number")} {sheet.Name}" + (chosen is { } c ? DxfExports.Comment(c.Profile, c.Map) : "");
@@ -1077,9 +1118,47 @@ public static class Sheets
         r.Query("sheet.drawing", (q, a) =>
         {
             var sheet = Require(q.Model, (string?)a["id"]);
-            // Every view rendered once, for the page and its viewports both.
+            // Every view rendered once, for the page and its viewports both; in the sheet's print colours (forum topic 611), as it prints,
+            // or in those asked for ({colorMode}).
             var placements = Place(q, sheet);
-            return PageJson(q.Model, Compose(q, sheet, placements), sheet, placements);
+            var page = PageJson(q.Model, Compose(q, sheet, placements, colour: ColourArg(a["colorMode"])), sheet, placements);
+            page[ColourKey] = PrintColours.NameOf(ColourOf(q.Model, sheet));
+            return page;
+        });
+
+        // A sheet's print colours (forum topic 611, decisions 4360–4363), as Revit's print setting: {id, colorMode: colour |
+        // greyscale | blackLines | null (the project's)}; with {viewportId}, a view placed on it (null: the sheet's); with
+        // {project: true} and no id, the project's for every sheet that chooses none. One undo step; one already so changes nothing.
+        r.Command("sheet.colorMode", "Print colours", (ctx, a) =>
+        {
+            var mode = ColourArg(a["colorMode"]);
+            if (a["project"] is JsonValue pv && pv.TryGetValue<bool>(out var project) && project)
+            {
+                var p = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+                // Colour is the project's when it says none: kept so, as a project made before.
+                var want = mode is { } pm && pm != PrintColour.Colour ? PrintColours.NameOf(pm) : null;
+                if (p.Str(ProjectColourKey) == want) return null;
+                var pa = p.CloneAttrs();
+                if (want != null) pa[ProjectColourKey] = want; else pa.Remove(ProjectColourKey);
+                ctx.Replace(p.With(attrs: pa));
+                return null;
+            }
+            var sheet = Require(ctx.Model, (string?)a["id"]);
+            if ((string?)a["viewportId"] is { } vpId)
+            {
+                var vps = Viewports(sheet);
+                var i = vps.FindIndex(v => v.Id == vpId);
+                if (i < 0) throw new CommandException("The sheet has no such view.");
+                if (vps[i].Colour == mode) return null;
+                vps[i] = vps[i] with { Colour = mode };
+                Write(ctx, sheet, vps);
+                return null;
+            }
+            if (PrintColours.Parse(sheet.Str(ColourKey)) == mode) return null;
+            var sa = sheet.CloneAttrs();
+            if (mode is { } sm) sa[ColourKey] = PrintColours.NameOf(sm); else sa.Remove(ColourKey);
+            ctx.Replace(sheet.With(attrs: sa));
+            return null;
         });
 
         // Sheet layout presets (forum topic 211): save and apply viewport positions/sizes & paper settings across sheets.

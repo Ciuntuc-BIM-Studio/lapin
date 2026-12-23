@@ -1766,14 +1766,15 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 var ids = p["sheets"] is JsonArray arr ? arr.Select(x => (string?)x).OfType<string>().ToList() : null;
                 var sheets = session.Model.OfClass(Sheets.Class).Where(s => ids == null || ids.Contains(s.Id)).ToList();
                 if (sheets.Count == 0) throw new CommandException("There is no sheet to print.");
-                return (Deliver(Sheets.Pdf(session.Reader, sheets), "sheets.pdf"), null);
+                // {colorMode}: the print colours over each sheet's own (forum topic 611); none: as each sheet says.
+                return (Deliver(Sheets.Pdf(session.Reader, sheets, colour: Sheets.ColourArg(p[Sheets.ColourKey])), "sheets.pdf"), null);
             }
             case "export.dxf":
             {
                 var id = (string?)p["id"] ?? throw new CommandException("Which sheet or view?");
                 // A profile (forum topic 361, decision 1512): its layer map, colours, hatches and metadata; none: the classic DXF.
                 var profile = (string?)p["profile"];
-                var bytes = session.Model.Get(id) is { Class: Sheets.Class } sheet ? Sheets.Dxf(session.Reader, sheet, profile: profile)
+                var bytes = session.Model.Get(id) is { Class: Sheets.Class } sheet ? Sheets.Dxf(session.Reader, sheet, profile: profile, colour: Sheets.ColourArg(p[Sheets.ColourKey]))
                     : Views.Find(session.Model, id) is { } view ? Views.Dxf(session.Reader, view, (string?)p["coords"] ?? "internal", profile)
                     : throw new CommandException("There is no such sheet or view.");
                 return (Deliver(bytes, "drawing.dxf"), null);
