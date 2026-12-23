@@ -99,6 +99,9 @@ public class CombinationPerSpanPermanentTests
         Assert.Equal(expected, midspan[0]!.GetValue<double>(), 2);
     }
 
+    /// <summary>The key suffix of a span pattern whose zones take γG,inf: the sub-case ids of case <paramref name="g"/>.</summary>
+    static string Inf(string g, params string[] zones) => "/inf:" + string.Join("+", zones.Select(z => SubCases.Of(g, z)));
+
     [Fact]
     public void The_support_hogging_envelope_is_minus_510_3_at_each_support()
     {
@@ -113,7 +116,7 @@ public class CombinationPerSpanPermanentTests
     public void The_sagging_arrangement_is_one_combination_with_gamma_G_sup_on_the_span_and_inf_on_the_cantilevers()
     {
         var (f, _, g, q, p) = Cantilever("en");
-        var key = $"uls/{q}:C+{p}:@3/inf:L+R";
+        var key = $"uls/{q}:C+{p}:@3{Inf(g, "L", "R")}";
         var c = ByKey(f)[key];
         Assert.Equal(
             new Dictionary<string, double> { ["G1:L"] = 1.0, ["G1:C"] = 1.35, ["G1:R"] = 1.0, ["Q-A:C"] = 1.5, ["P:@3"] = 1.05 },
@@ -123,8 +126,8 @@ public class CombinationPerSpanPermanentTests
     [Fact]
     public void The_midspan_hogging_arrangement_takes_gamma_G_inf_on_the_span_and_the_point_load_at_tip_A()
     {
-        var (f, _, _, q, p) = Cantilever("en");
-        var c = ByKey(f)[$"uls/{q}:L+R+{p}:@1/inf:C"];
+        var (f, _, g, q, p) = Cantilever("en");
+        var c = ByKey(f)[$"uls/{q}:L+R+{p}:@1{Inf(g, "C")}"];
         Assert.Equal(
             new Dictionary<string, double> { ["G1:L"] = 1.35, ["G1:C"] = 1.0, ["G1:R"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:R"] = 1.5, ["P:@1"] = 1.05 },
             FactorsOf(c));
@@ -133,13 +136,13 @@ public class CombinationPerSpanPermanentTests
     [Fact]
     public void The_permanent_case_alone_gives_one_combination_per_span_pattern_and_the_reactions_are_the_zone_loads_at_their_factors()
     {
-        var (f, _, _, _, _) = Cantilever("en");
+        var (f, _, g, _, _) = Cantilever("en");
         var byKey = ByKey(f);
         // The permanent load is 6 kN/m over 24 m = 144 kN: the zones L and R are 36 kN each and the span C is 72 kN.
         Assert.Equal(1.35 * 144, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent" })), 6);
-        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent/inf:L+R" })), 6);
-        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent/inf:C" })), 6);
-        Assert.Contains("uls/permanent/inf:L+R", byKey.Keys);
+        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent" + Inf(g, "L", "R") })), 6);
+        Assert.Equal(1.0 * 72 + 1.35 * 72, FzSum(NodeSupportTests.Results(f, new JsonObject { ["combination"] = "uls/permanent" + Inf(g, "C") })), 6);
+        Assert.Contains("uls/permanent" + Inf(g, "L", "R"), byKey.Keys);
     }
 
     [Fact]
@@ -177,9 +180,9 @@ public class CombinationPerSpanPermanentTests
     [Fact]
     public void The_6_10a_split_takes_gamma_G_inf_span_by_span_too()
     {
-        var (f, _, _, _, p) = Cantilever("en");
+        var (f, _, g, _, p) = Cantilever("en");
         f.Run("analysis.setCombinationOptions", new JsonObject { ["expression"] = "6.10ab" });
-        var c = ByKey(f)[$"uls/6.10a+{p}:@1/inf:L+R"];
+        var c = ByKey(f)[$"uls/6.10a+{p}:@1{Inf(g, "L", "R")}"];
         var factors = FactorsOf(c);
         Assert.Equal(1.0, factors["G1:L"]);
         Assert.Equal(1.35, factors["G1:C"]);
@@ -224,5 +227,25 @@ public class CombinationPerSpanPermanentTests
             ["storeyId"] = f.Storey, ["a"] = new JsonArray(0.0, 0.0), ["b"] = new JsonArray(6.0, 0.0), ["z"] = 0, ["value"] = 10, ["caseId"] = q,
         });
         Assert.DoesNotContain(ByKey(f).Keys, k => k.Contains("/inf:"));
+    }
+
+    [Fact]
+    public void Zoned_permanent_cases_past_the_span_cap_get_no_spans_and_a_note_saying_so()
+    {
+        var (f, _, _, _, _) = Cantilever("en");
+        var z = (double)NodeSupportTests.NodeOf(f, 0, 0)["at"]![2]!;
+        foreach (var name in new[] { "G2", "G3", "G4" })
+        {
+            var gn = (string)f.Run("analysis.addCase", new JsonObject { ["name"] = name, ["actionType"] = "PERMANENT_G" })!["id"]!;
+            f.Run("analysis.updateCase", new JsonObject { ["id"] = gn, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+            foreach (var (a, b, zone) in new[] { (0.0, 6.0, "L"), (6.0, 18.0, "C"), (18.0, 24.0, "R") })
+                f.Run("analysis.addLineLoad", new JsonObject { ["storeyId"] = f.Storey, ["a"] = new JsonArray(a, 0.0), ["b"] = new JsonArray(b, 0.0), ["z"] = z, ["value"] = 2, ["caseId"] = gn, ["zone"] = zone });
+        }
+        var result = f.Session.Query("analysis.combinations", [])!.AsObject();
+        var keys = result["combinations"]!.AsArray().Select(c => (string)c!["key"]!).ToList();
+        var notes = result["notes"]!.AsArray().Select(n => (string)n!).ToList();
+        Assert.Contains(notes, n => n.Contains($"over the {Combinations.MaxSpanPatterns} allowed"));
+        Assert.DoesNotContain(keys, k => k.Contains("/inf:"));
+        Assert.Contains("uls/permanent", keys);
     }
 }
