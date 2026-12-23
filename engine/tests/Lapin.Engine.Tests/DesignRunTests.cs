@@ -871,6 +871,25 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_slender_concrete_column_takes_its_creep_from_the_models_quasi_permanent_combination()
+    {
+        // GitHub #272: a column's nominal curvature takes Kφ = 1 + β φef (5.8.8.3), φef = φ(∞,t0) M0Eqp/M0Ed from the model's slsq
+        // combination. The beam's variable load of 400 kN/m (category A) takes each 300 mm column to NEd = 1.5 × 400 × 6/2 = 1800 kN
+        // with no permanent load in the model, so every first-order moment (the imperfection's) is in the ratio of the axial forces:
+        // the quasi-permanent combination has ψ2 = 0.3 of it, M0Eqp/M0Ed = 0.3/1.5 = 0.2, and φef = 2.0 × 0.2 = 0.4 (the profile's
+        // φ(∞,t0)). The column of C25/30, l0 = 0.85 × 2.75 m = 2.3375 m, has λ = 2.3375/(0.3/√12) = 26.99 over λlim = 9.84, and
+        // β = 0.35 + 25/200 − 26.99/150 = 0.2951, so Kφ = 1 + 0.2951 × 0.4 = 1.1180 about each axis.
+        var (f, _, col) = SimplySupportedBeam(load: 400);
+        var member = Q(f, "check", new JsonObject { ["id"] = col })["members"]!.AsArray()[0]!.AsObject();
+        var check = member["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.column");
+        Assert.Equal(1800, FootingValue(check, "NEd"), 6);
+        Assert.Equal(26.99, FootingValue(check, "λ (strong)"), 2);
+        Assert.Equal(1.1180, FootingValue(check, "Kφ (strong)"), 4);
+        Assert.Equal(1.1180, FootingValue(check, "Kφ (weak)"), 4);
+        Assert.Contains("φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.2 = 0.4", (string?)check["note"]);
+    }
+
+    [Fact]
     public void A_flat_slabs_interior_column_gets_a_punching_check()
     {
         var t = AnalysisRunTests.Frame6x4();
