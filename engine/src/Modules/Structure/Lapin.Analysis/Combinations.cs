@@ -360,12 +360,12 @@ public static class Combinations
         foreach (var c in g.Where(c => report.Zones(c).Count > 0))
         {
             var zones = report.Zones(c);
-            var own = spans.Select(s => string.Join("+", s.Favourable.Where(id => SubCases.Parent(id) == c.Id).Order(StringComparer.Ordinal))).Distinct().Count();
+            var ownPatterns = spans.Select(s => string.Join("+", s.Favourable.Where(id => SubCases.Parent(id) == c.Id).Order(StringComparer.Ordinal))).Distinct().Count();
             notes.Add(listed.Count > 0
                 ? ZonesAllOn(c, zones, "the rules' listed combinations")
                 : spans.Count == 1
                     ? $"„{c.Code}” has zones ({string.Join(", ", zones)}): with no span patterns every combination loads all of them at the case's factor."
-                    : $"„{c.Code}” takes γG,sup or γG,inf zone by zone ({string.Join(", ", zones)}) in the ultimate combinations, its zones as individual actions (EN 1990 6.4.3.1(4)): {own} pattern{(own == 1 ? "" : "s")} of its own, {spans.Count} with the other zoned permanent cases', the envelope keeping the worst. Its whole-case loads, as a case without zones, are one action at the unfavourable factor (Table A1.2(B) note 3); the wind's uplift takes γG,inf on every zone and the serviceability combinations load every zone.");
+                    : $"„{c.Code}” takes γG,sup or γG,inf zone by zone ({string.Join(", ", zones)}) in the ultimate combinations, its zones as individual actions (EN 1990 6.4.3.1(4)): {ownPatterns} pattern{(ownPatterns == 1 ? "" : "s")} of its own, {spans.Count} with the other zoned permanent cases', the envelope keeping the worst. Its whole-case loads, as a case without zones, are one action at the unfavourable factor (Table A1.2(B) note 3); the wind's uplift takes γG,inf on every zone and the serviceability combinations load every zone.");
         }
         // The snow and wind notes stay as they were (the golden files read them); a moving point load's positions add their own.
         if (multi.Any(c => c.Exclusive == LoadCases.Snow || c.Exclusive == LoadCases.Wind))
