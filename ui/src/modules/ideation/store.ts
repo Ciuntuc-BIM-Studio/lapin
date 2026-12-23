@@ -14,10 +14,10 @@ export const VIEW_KIND = 'ideation';
 
 export type Pt = [number, number];
 
-export interface IdeationCell { id: string; name: string; key: string | null; function: string; status: string; color: string | null; polygon: Pt[]; area: number; centroid: Pt; roomConfig: Record<string, unknown> }
+export interface IdeationCell { id: string; name: string; key: string | null; function: string; status: string; color: string | null; polygon: Pt[]; arcs?: number[]; area: number; centroid: Pt; roomConfig: Record<string, unknown> }
 export interface IdeationNote { id: string; title: string; kind: 'note' | 'decision' | 'logicNode'; text: string; status: string; color: string | null; at: Pt }
 export interface IdeationLink { id: string; fromId: string; toId: string; kind: string; label: string; directed: boolean }
-export interface Segment { a: Pt; b: Pt; length: number; cells: string[] }
+export interface Segment { a: Pt; b: Pt; length: number; cells: string[]; arc?: boolean }
 export interface IdeationRead {
   id: string; name: string; storeyId: string | null; log: boolean; shellId: string | null;
   cells: IdeationCell[]; notes: IdeationNote[]; links: IdeationLink[];
@@ -70,6 +70,22 @@ export const readLog = (id: string): Promise<{ log: boolean; entries: LogEntry[]
 
 export const addCell = (ideationId: string, polygon: Pt[], name?: string): Promise<unknown> =>
   execute('ideation.addCell', { ideationId, polygon, ...(name ? { name } : {}) });
+/** A rectangle's corners from two opposite corners, anticlockwise. */
+export function rectCorners(a: Pt, b: Pt): Pt[] {
+  const [x1, x2] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
+  const [y1, y2] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+  return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+}
+
+// A room's outline edited (decisions 4380–4389): the engine's commands, one undo step each (shapes.ts shows them while dragging).
+export const pushEdge = (id: string, edge: number, by: number, part?: [number, number]): Promise<unknown> =>
+  execute('ideation.pushEdge', { id, edge, by, ...(part ? { from: part[0], to: part[1] } : {}) });
+export const splitEdge = (id: string, edge: number, at: number): Promise<unknown> => execute('ideation.splitEdge', { id, edge, at });
+export const moveCorner = (id: string, corner: number, to: Pt, free: boolean): Promise<unknown> => execute('ideation.moveCorner', { id, corner, to, free });
+export const setArc = (id: string, edge: number, sagitta: number): Promise<unknown> => execute('ideation.setArc', { id, edge, sagitta });
+export const removeCorner = (id: string, corner: number): Promise<unknown> => execute('ideation.removeCorner', { id, corner });
+export const setSideLength = (id: string, edge: number, length: number): Promise<unknown> => execute('ideation.setSideLength', { id, edge, length });
+
 export const addNote = (ideationId: string, at: Pt, kind: IdeationNote['kind']): Promise<unknown> =>
   execute('ideation.addNote', { ideationId, at, kind });
 export const connect = (fromId: string, toId: string, kind: string): Promise<unknown> => execute('ideation.connect', { fromId, toId, kind });

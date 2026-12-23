@@ -77,6 +77,8 @@ interface LiveState {
   lock: AlongLine | null;
   /** An end grip is dragged that could be kept on its line (shows the hint "Ctrl/⌘: keep its angle" until it is). */
   lockable: boolean;
+  /** What the box's tag says the line kept is (an ideation board's side pushed along its normal); null: "Angle kept". */
+  lockLabel: string | null;
   /**
    * The width of a rotated rectangle (forum topic 353): the first side's two ends. The box then has one field, the width, measured
    * across that side from the cursor (not the cursor's distance from the side's end), and what is typed is that width.
@@ -95,7 +97,7 @@ export interface AlongLine { from: Vec2; dir: Vec2 }
 /** The mode each rectangle tool was last left in (the box by the cursor opens as it was). */
 const modes = new Map<string, LiveMode>();
 
-export const useLive = create<LiveState>(() => ({ owner: null, base: null, cursor: null, len: '', ang: '', rel: '', ref: null, angles: false, focus: 'len', commit: null, delta: false, mode: 'polar', rect: null, measure: false, lock: null, lockable: false, across: null }));
+export const useLive = create<LiveState>(() => ({ owner: null, base: null, cursor: null, len: '', ang: '', rel: '', ref: null, angles: false, focus: 'len', commit: null, delta: false, mode: 'polar', rect: null, measure: false, lock: null, lockable: false, lockLabel: null, across: null }));
 
 /** Whether anything is typed in the box (a length, an angle, an angle to the reference, a width or a height). */
 export const liveTyped = (s: Pick<LiveState, 'len' | 'ang'> & { rel?: string }): boolean => !!(s.len || s.ang || s.rel);
@@ -118,7 +120,7 @@ export function liveBegin(owner: string, base: Vec2, commit: (p: Vec2, typed?: n
   const angles = !!o.angles || !!o.ref;
   const across = o.across ?? null;
   if (s.owner === owner && s.base && Math.hypot(s.base.x - base.x, s.base.y - base.y) < 1e-12) { useLive.setState({ commit, delta, measure, angles, across, ...(o.ref ? { ref: o.ref } : {}) }); return; }
-  useLive.setState({ owner, base, commit, delta, measure, angles, len: '', ang: '', rel: '', ref: o.ref ?? null, focus: 'len', rect, mode: rect ? modes.get(rect) ?? defaultMode(rect) : 'polar', lock: null, lockable: false, across });
+  useLive.setState({ owner, base, commit, delta, measure, angles, len: '', ang: '', rel: '', ref: o.ref ?? null, focus: 'len', rect, mode: rect ? modes.get(rect) ?? defaultMode(rect) : 'polar', lock: null, lockable: false, lockLabel: null, across });
 }
 
 /** The reference the segment's angle is measured from (an overlay finds the wall or beam the start lies on); left alone when the same. */
@@ -130,13 +132,14 @@ export function liveSetRef(ref: AngleRef | null): void {
 export const liveCursor = (p: Vec2 | null) => useLive.setState({ cursor: p });
 export function liveEnd(owner?: string): void {
   if (owner && useLive.getState().owner !== owner) return;
-  useLive.setState({ owner: null, base: null, commit: null, len: '', ang: '', rel: '', ref: null, angles: false, delta: false, rect: null, mode: 'polar', measure: false, lock: null, lockable: false, across: null });
+  useLive.setState({ owner: null, base: null, commit: null, len: '', ang: '', rel: '', ref: null, angles: false, delta: false, rect: null, mode: 'polar', measure: false, lock: null, lockable: false, lockLabel: null, across: null });
 }
 
 /** Ctrl/⌘ pressed or let go while an end grip is dragged: the lock on the element's own line (what is typed stays). */
-export function liveLock(lock: AlongLine | null, lockable = !!lock): void {
+export function liveLock(lock: AlongLine | null, lockable = !!lock, label: string | null = null): void {
   const was = useLive.getState().lock;
   if (useLive.getState().lockable !== lockable) useLive.setState({ lockable });
+  if (useLive.getState().lockLabel !== label) useLive.setState({ lockLabel: label });
   if (was === lock || (was && lock && was.from === lock.from && was.dir === lock.dir)) return;
   useLive.setState({ lock });
 }

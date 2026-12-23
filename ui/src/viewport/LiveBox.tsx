@@ -85,7 +85,7 @@ export function LiveBox({ toScreen }: { toScreen: ToScreen }) {
         {cell('ang', '∠', formatAngle(m.ang), '°')}
         {rel != null && cell('rel', '∡', formatAngle(rel), '°')}
       </>}
-      {live.lock && <span className="live-tag" data-testid="angle-lock" title={t('Its angle is kept: type the change in length, or = and the total length')}>{t('Angle kept')}</span>}
+      {live.lock && <span className="live-tag" data-testid="angle-lock" title={live.lockLabel ? t(live.lockLabel) : t('Its angle is kept: type the change in length, or = and the total length')}>{live.lockLabel ? t(live.lockLabel) : t('Angle kept')}</span>}
       {!live.lock && live.lockable && <span className="live-hint text" data-testid="angle-lock-hint">{t('Ctrl/⌘: keep its angle')}</span>}
       {Info && live.owner === 'tool' && <Info />}
       {live.rect && !liveHintSeen() && <span className="live-hint text" data-testid="live-hint">{live.mode === 'rect' ? t('Space: length ∠ angle') : t('Space: width × height')}</span>}
