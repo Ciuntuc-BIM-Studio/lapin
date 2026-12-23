@@ -189,6 +189,10 @@ public static class SolidFromMesh
             foreach (var t in group) covered += normals[t].Length / 2;
             var loopsArea = 0.0;
             for (int i = 0; i < loops.Count; i++) loopsArea += area[i];
+            // A triangle given twice on the same indices, the same way round, is one surface: its edges are read once, so its area is
+            // counted once (faces doubled on one pair of indices, decision 4389, are one face as before; a triangle over another on
+            // corners of its own, topic 602's, is still counted twice).
+            if (Math.Abs(loopsArea - covered) > 1e-12 + 1e-6 * covered) covered = CoveredOnce(group, tris, normals);
             if (Math.Abs(loopsArea - covered) > 1e-12 + 1e-6 * covered)
             {
                 foreach (var t in group)
@@ -496,6 +500,26 @@ public static class SolidFromMesh
         var o = new List<(int A, int B, int C)>(tris.Count - dead.Count);
         for (int i = 0; i < tris.Count; i++) if (!dead.Contains(i)) o.Add(tris[i]);
         return [.. o];
+    }
+
+    /// <summary>The area a group's triangles cover, a triangle given more than once on the same indices the same way round counted once.</summary>
+    static double CoveredOnce(List<int> group, (int A, int B, int C)[] tris, Vec3[] normals)
+    {
+        // Each triangle by its corners turned so the least index comes first (its way round kept): the first two packed, the third listed.
+        var seen = new Dictionary<long, List<int>>(EdgeKeys.Comparer);
+        var covered = 0.0;
+        foreach (var t in group)
+        {
+            var (a, b, c) = tris[t];
+            if (b < a && b < c) (a, b, c) = (b, c, a);
+            else if (c < a && c < b) (a, b, c) = (c, a, b);
+            var k = Pack(a, b);
+            if (!seen.TryGetValue(k, out var thirds)) seen[k] = thirds = new List<int>(1);
+            if (thirds.Contains(c)) continue;
+            thirds.Add(c);
+            covered += normals[t].Length / 2;
+        }
+        return covered;
     }
 
     /// <summary>A directed edge as one number: its start in the high half, its end in the low.</summary>
