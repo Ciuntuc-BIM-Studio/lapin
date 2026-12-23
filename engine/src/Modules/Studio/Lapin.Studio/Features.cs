@@ -55,6 +55,7 @@ public static class Features
                 _ => $"Bend {N(Json.Number(f["angle"]) ?? 45)}°",
             },
             "flow" => FlowOnSurface(f) ? "Flow along surface" : "Flow along curve",
+            "union" => "Union",
             var x => x ?? "Step",
         };
     }

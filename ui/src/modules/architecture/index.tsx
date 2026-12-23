@@ -78,6 +78,7 @@ import { roomGrips, roomRefs } from './rooms';
 import { newElement, typedBy } from './NewElement';
 import { WallThumb, SlabThumb, JoineryThumb } from './Thumbs';
 import { isWallOpening, wallOpening, WallOpeningSection } from './WallOpening';
+import { headKind } from './openingShape';
 import { openingTool } from './openingTool';
 import { OpeningDims, OpeningDimsInView } from './TempDimensions';
 import { alongConstrain, joineryJambGrips, wallOpeningGrips } from './wallOpeningGrips';
@@ -1172,7 +1173,7 @@ const architecture: LapinModule = {
     IfcOpeningElement: (n) => {
       if (isWallOpening(n)) {
         const v = (k: string, d: number) => (typeof n.props[k] === 'number' ? (n.props[k] as number) : d);
-        const shape = (['segmental', 'elliptical', 'round', 'radiused', 'circle'] as const).find((k) => k === n.props.shape) ?? 'rect';
+        const shape = headKind(n.props.shape);
         useUi.setState({ openingSize: { width: v('width', 1), height: v('height', 2), sill: v('sill', 0), shape, rise: typeof n.props.rise === 'number' ? n.props.rise : null } });
         activate(aliasOf('architecture.wallOpening'));
       } else if (relatingOf(useSession.getState(), n.id, 'IfcRelVoidsElement')?.type === 'IfcSlab') activate(aliasOf('architecture.slabOpening'));

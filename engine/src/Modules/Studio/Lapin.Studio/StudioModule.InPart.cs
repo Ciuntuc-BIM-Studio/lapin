@@ -113,6 +113,15 @@ public sealed partial class StudioModule
         return (id[..at], key[5..]);
     }
 
+    /// <summary>Whether a body after the one at <paramref name="index"/> intersects it: by name, or as the very next body, naming none.</summary>
+    static bool Intersected(JsonObject def, int index)
+    {
+        var bodies = (def["bodies"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var name = Parts.BodyName(bodies[index], index + 1);
+        return bodies.Skip(index + 1).Select((b, i) => (b, i)).Any(x => (string?)x.b["mode"] == PartBodies.Intersect
+            && ((string?)x.b["of"] is { } of ? string.Equals(of, name, StringComparison.OrdinalIgnoreCase) : x.i == 0));
+    }
+
     /// <summary>
     /// <c>studio.boolean {target, tools, op}</c> on bodies of a part: each tool made Cut (subtract), Join (union) or Intersect of the
     /// target, which comes before it; one undo step. Null when the target is not a part's body.
@@ -138,7 +147,19 @@ public sealed partial class StudioModule
         {
             if (string.Equals(t.Body, target.Body, StringComparison.OrdinalIgnoreCase)) continue;
             if (Index(t.Body) < ti) throw new CommandException($"„{t.Body}” comes before „{target.Body}”: a body joins, cuts or intersects only those before it. Move it after, then try again.");
-            PartSketches.UpdateBody(ctx, new JsonObject { ["partId"] = target.Part, ["name"] = t.Body, ["mode"] = mode, ["of"] = names[ti] });
+            // A union of a body an intersection acts on after it (a section turned one way and the other): joined, the intersection
+            // would cut the target away; a union step of the part unites them once both are made (decision 4367).
+            if (mode == "join" && Intersected(def, Index(t.Body)))
+            {
+                (type, def) = PartSketches.PartOf(ctx.Model, target.Part);
+                var steps = def["features"] as JsonArray ?? (JsonArray)(def["features"] = new JsonArray());
+                var union = steps.OfType<JsonObject>().FirstOrDefault(f => (string?)f["op"] == PartBodies.Union && f["of"] is JsonArray of
+                    && of.Any(x => string.Equals((string?)x, names[ti], StringComparison.OrdinalIgnoreCase)));
+                if (union == null) steps.Add((JsonNode)new JsonObject { ["op"] = PartBodies.Union, ["of"] = new JsonArray(names[ti], t.Body) });
+                else if (!((JsonArray)union["of"]!).Any(x => string.Equals((string?)x, t.Body, StringComparison.OrdinalIgnoreCase))) ((JsonArray)union["of"]!).Add((JsonNode)t.Body);
+                PartSketches.Commit(ctx, type, def);
+            }
+            else PartSketches.UpdateBody(ctx, new JsonObject { ["partId"] = target.Part, ["name"] = t.Body, ["mode"] = mode, ["of"] = names[ti] });
             done++;
         }
         if (done == 0) throw new CommandException("Select the target body first, then the bodies to combine with it.");

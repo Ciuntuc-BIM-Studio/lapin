@@ -250,6 +250,9 @@ public static partial class PartSketches
             {
                 if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
                 PartAnchors.Rename(f["anchors"], name, newName);
+                // The bodies a union unites (decision 4367).
+                if (f["of"] is JsonArray of)
+                    for (var i = 0; i < of.Count; i++) if (string.Equals((string?)of[i], name, StringComparison.OrdinalIgnoreCase)) of[i] = newName;
             }
             // A body's own steps may pick corners of any body (PR 279).
             foreach (var (_, b) in Bodies(def))
@@ -301,6 +304,14 @@ public static partial class PartSketches
             throw new CommandException($"„{made}” is made from „{name}”: remove the panels made from it first, or switch it off.");
         // A panel removed: those stopping at it no longer do.
         PartPanels.Removed(def, name);
+        // A union no longer names it; one left with a single body goes (decision 4367).
+        if (def["features"] is JsonArray steps)
+            foreach (var f in steps.OfType<JsonObject>().Where(f => (string?)f["op"] == PartBodies.Union && f["of"] is JsonArray).ToList())
+            {
+                var of = (JsonArray)f["of"]!;
+                foreach (var x in of.Where(x => string.Equals((string?)x, name, StringComparison.OrdinalIgnoreCase)).ToList()) of.Remove(x);
+                if (of.Count < 2) steps.Remove(f);
+            }
         list.Remove(body);
         Commit(ctx, type, def);
         return null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { area, outline, riseOf } from './openingShape';
+import { area, headKind, outline, riseOf } from './openingShape';
 
 describe('a wall opening’s outline (report #114)', () => {
   it('is its rectangle, or its head, taken in by the reveal’s finish', () => {
@@ -12,5 +12,20 @@ describe('a wall opening’s outline (report #114)', () => {
     const seg = outline('segmental', 1.2, 2, null);
     expect(Math.max(...seg.map((p) => p.y))).toBeCloseTo(2, 6);
     expect(area(outline('circle', 1, 1, null))).toBeCloseTo(Math.PI / 4, 2);
+  });
+
+  it('draws a pointed head as two arcs meeting at the apex (Sagrada finding 14)', () => {
+    // Equilateral unless a rise is given; the engine's areas (WallOpeningTests).
+    expect(riseOf('pointed', 1.2, 2.6, null)).toBeCloseTo(1.2 * Math.sqrt(3) / 2, 9);
+    expect(area(outline('pointed', 1.2, 2.6, null))).toBeCloseTo(2.7573496015487136, 2);
+    const p = outline('pointed', 1.0, 2.4, 0.9);
+    expect(area(p)).toBeCloseTo(2.1355517590704594, 2);
+    const apex = p.findIndex((q) => q.x === 0);
+    expect(p[apex]!.y).toBeCloseTo(2.4, 9);
+    // A point, not a crown: both neighbours fall away from the apex.
+    expect(p[apex - 1]!.y).toBeLessThan(2.4 - 1e-3);
+    expect(p[apex + 1]!.y).toBeLessThan(2.4 - 1e-3);
+    expect(headKind('pointed')).toBe('pointed');
+    expect(headKind('gable')).toBe('rect');
   });
 });

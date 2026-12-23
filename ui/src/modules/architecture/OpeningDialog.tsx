@@ -14,7 +14,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { LengthField } from '../../shell/cells';
 import { SillFromRows } from './SillFromRows';
 import { sillFromOf, type SillFrom } from './sillFrom';
-import { outline, type HeadKind, type Pt } from './openingShape';
+import { headKind, outline, type HeadKind, type Pt } from './openingShape';
 
 /** The opening the dialog edits, and whether it opens on its Change to part. */
 export const openingDialog: { current: { id: string; ids: string[]; change?: 'door' | 'window' } | null } = { current: null };
@@ -28,7 +28,7 @@ export type RevealKind = 'none' | 'plaster' | 'lining';
 export const REVEALS: { kind: RevealKind; label: string }[] = [{ kind: 'none', label: 'None' }, { kind: 'plaster', label: 'Plaster' }, { kind: 'lining', label: 'Lining' }];
 export const HEAD_KINDS: { kind: HeadKind; label: string }[] = [
   { kind: 'rect', label: 'Rectangle' }, { kind: 'segmental', label: 'Segmental arch' }, { kind: 'elliptical', label: 'Elliptical arch' },
-  { kind: 'round', label: 'Semicircle' }, { kind: 'radiused', label: 'Radiused corners' },
+  { kind: 'pointed', label: 'Pointed arch' }, { kind: 'round', label: 'Semicircle' }, { kind: 'radiused', label: 'Radiused corners' },
 ];
 /** A reveal's own thickness and material, as the engine's BareOpenings.DefaultThickness and DefaultMaterial. */
 export const revealThickness = (kind: RevealKind) => (kind === 'lining' ? 0.02 : 0.015);
@@ -42,7 +42,7 @@ export function draftOf(node: NodeDto): OpeningDraft {
   const r = node.props.reveal;
   return {
     width: n(node.props.width, 1), height: n(node.props.height, 2), sill: n(node.props.sill, 0), sillFrom: sillFromOf(node),
-    shape: k === 'segmental' || k === 'elliptical' || k === 'round' || k === 'radiused' || k === 'circle' ? k : 'rect',
+    shape: headKind(k),
     rise: typeof node.props.rise === 'number' ? node.props.rise : null,
     reveal: r === 'plaster' || r === 'lining' ? r : 'none',
     revealThickness: typeof node.props.revealThickness === 'number' ? node.props.revealThickness : null,

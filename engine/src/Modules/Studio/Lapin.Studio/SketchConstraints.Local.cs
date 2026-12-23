@@ -220,7 +220,7 @@ public static partial class SketchConstraints
         {
             if ((string?)c["formula"] is { } f)
             {
-                var (v, error) = Expr.TryEval(f, k => values.TryGetValue(k, out var x) ? x : null);
+                var (v, error) = Expr.TryEval(Parts.Formula(f), k => values.TryGetValue(k, out var x) ? x : null);
                 if (v is { } x) o["value"] = Math.Round(x, 9); else o["problem"] = error;
             }
             if (measured is { } mv) o["measured"] = Math.Round(kind == "angle" ? Angle(mv * 180 / Math.PI) : mv, 9);

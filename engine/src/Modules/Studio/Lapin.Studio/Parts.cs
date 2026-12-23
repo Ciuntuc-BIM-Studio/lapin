@@ -60,10 +60,21 @@ public static class Parts
         return r.Numbers;
     }
 
+    /// <summary>
+    /// A formula of a part's definition as the expression reads it: written as the Parts editor asks for it, with a leading
+    /// <c>=</c> (<c>=W/2</c>), or without; the sign dropped (the Sagrada Família's finding 10, decision 4368). An <c>=</c> alone stays,
+    /// to be refused as before.
+    /// </summary>
+    internal static string Formula(string text)
+    {
+        var t = text.Trim();
+        return t.Length > 1 && t[0] == '=' ? t[1..].TrimStart() : t;
+    }
+
     internal static double Eval(JsonNode? n, IReadOnlyDictionary<string, double> values, string what)
     {
         if (n is null) return 0;
-        var text = n is JsonValue jv && jv.TryGetValue<double>(out var d) ? d.ToString("R", CultureInfo.InvariantCulture) : n.ToString();
+        var text = n is JsonValue jv && jv.TryGetValue<double>(out var d) ? d.ToString("R", CultureInfo.InvariantCulture) : Formula(n.ToString());
         var (v, error) = Expr.TryEval(text, k => values.TryGetValue(k, out var x) ? x : null);
         return v ?? throw new CommandException($"{what}: {error}");
     }
@@ -238,7 +249,7 @@ public static class Parts
         def["bodies"] = bodies;
         // A body's own steps (rotate, scale and steps on one body, PR 279): checked as the part's are.
         foreach (var bo in bodies.OfType<JsonObject>())
-            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults); else bo.Remove("steps"); }
+            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults, unions: false); else bo.Remove("steps"); }
         if (o["features"] is JsonArray { Count: > 0 } steps) def["features"] = PartBodies.CheckSteps(steps, bodies, defaults);
         if (o["sizes"] is JsonArray { Count: > 0 } sizes) def["sizes"] = CheckSizes(sizes, checkedParams);
         if (members != null)

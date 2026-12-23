@@ -188,8 +188,11 @@ public static class Openings
             offset + drop, sillBase, drop, cover);
     }
 
-    /// <summary>The head kinds a bare opening takes (decision 253): "round" is the semicircle.</summary>
-    public static readonly string[] BareKinds = ["rect", "segmental", "elliptical", "round", "radiused", "circle"];
+    /// <summary>
+    /// The head kinds a bare opening takes (decision 253): "round" is the semicircle; "pointed" (the Sagrada Família's finding 14,
+    /// decision 4369) two arcs meeting at the apex, equilateral unless its rise is given, as a pointed window's head.
+    /// </summary>
+    public static readonly string[] BareKinds = ["rect", "segmental", "elliptical", "pointed", "round", "radiused", "circle"];
 
     /// <summary>A bare opening's own outline (its <c>shape</c> and <c>rise</c>); null for a rectangle.</summary>
     public static JoineryShape? BareShape(Entity opening) =>

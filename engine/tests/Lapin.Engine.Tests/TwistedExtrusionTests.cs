@@ -69,7 +69,7 @@ public sealed class TwistedExtrusionTests(ITestOutputHelper output)
         0.49497, -0.40219, 0.49497, -0.29781, 0.50318, -0.24322, 0.52778, -0.18382, 0.56058, -0.13942, 0.63439, -0.06561, 0.65899, -0.0246, 0.65899, 0.0246, 0.63439, 0.06561,
         0.56058, 0.13942, 0.52778, 0.18382, 0.50318, 0.24322,
     ];
-    static List<Vec2> Star() => [.. Enumerable.Range(0, GraniteStar.Length / 2).Select(i => new Vec2(GraniteStar[2 * i], GraniteStar[2 * i + 1]))];
+    internal static List<Vec2> Star() => [.. Enumerable.Range(0, GraniteStar.Length / 2).Select(i => new Vec2(GraniteStar[2 * i], GraniteStar[2 * i + 1]))];
     const double GraniteH1 = 6.38713, GraniteTwist = 11.25;
 
     [Fact]

@@ -33,6 +33,15 @@ public static class PartBodies
     /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
     public const string AutoHoles = "auto";
 
+    /// <summary>
+    /// <c>{op: "union", of?: [names]}</c> (the Sagrada Família's finding 9, decision 4367): a step of the part that unites its bodies
+    /// named (every body of its own when <c>of</c> is left out) into the first of them, each touching face sunk a hair into what it
+    /// joins (<see cref="Flush.Sunk"/>) so the one body comes out closed; a name united stands for that body in the steps after.
+    /// Bodies built as an intersection of two (a section turned one way and the other) are united so after both were made, where a
+    /// <c>join</c> would have been cut by the intersection that follows. The first body's material is the body's.
+    /// </summary>
+    public const string Union = "union";
+
     /// <summary>The numbers of a step that may be formulas.</summary>
     internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle", "scaleX", "scaleY", "startT", "endT", "repeat", "uRepeat", "vRepeat", "heightScale"];
     /// <summary>The points and directions of a step, each number of them maybe a formula.</summary>
@@ -504,6 +513,7 @@ public static class PartBodies
 
     static void Step(Result r, JsonObject f, int k, IReadOnlyDictionary<string, double> values)
     {
+        if ((string?)f["op"] == Union) { Unite(r, f, k); return; }
         var g = Evaluated(f, values, r, $"Step {k}");
         string? failed = null;
         var done = false;
@@ -516,15 +526,54 @@ public static class PartBodies
         if (failed != null && (!done || (string?)f["on"] != null)) r.Problems.Add($"Step {k} ({Features.Label(g)}): {failed}");
     }
 
-    /// <summary>A definition's steps checked: known, their numbers reading with the defaults, on a body of the part.</summary>
-    internal static JsonArray CheckSteps(JsonArray given, JsonArray bodies, IReadOnlyDictionary<string, double> defaults)
+    /// <summary>The names a union step unites, as given (none: every body of the part's own).</summary>
+    internal static List<string>? UnionOf(JsonObject f) => f["of"] is JsonArray of ? [.. of.Select(x => (string?)x ?? "")] : null;
+
+    /// <summary>A union step done: the bodies it names (or all the part's own) made one, in the first; told when it cannot be.</summary>
+    static void Unite(Result r, JsonObject f, int k)
+    {
+        var bodies = (UnionOf(f) is { } names ? names.SelectMany(n => r.Own(n)) : r.Items.Where(i => !i.IsCutter && !i.IsDriving)).Distinct().ToList();
+        if (bodies.Count < 2) return;
+        if (_booleans == null) { r.Problems.Add($"Step {k} (Union): it needs the boolean library (manifold), missing here."); return; }
+        var host = bodies[0];
+        // One at a time, each sunk into what is united so far: a section touching the one below it closes onto it.
+        foreach (var b in bodies.Skip(1))
+        {
+            if (_booleans.Union([host.Solid, Flush.Sunk(b.Solid, host.Solid)], host.Solid.Tag) is not { } one)
+            {
+                r.Problems.Add($"Step {k} (Union): „{b.Name}” could not be united with „{host.Name}”.");
+                continue;
+            }
+            host.Solid = SmoothBodies.Carry(one, [b.Solid]);
+            r.Items.Remove(b);
+            foreach (var (name, to) in r.Hosts.ToList()) if (string.Equals(to, b.Name, StringComparison.OrdinalIgnoreCase)) r.Hosts[name] = host.Name;
+            r.Hosts[b.Name] = host.Name;
+        }
+    }
+
+    /// <summary>
+    /// A definition's steps checked: known, their numbers reading with the defaults, on a body of the part; a union (the part's own
+    /// steps only, <paramref name="unions"/>) naming bodies of the part, two at least.
+    /// </summary>
+    internal static JsonArray CheckSteps(JsonArray given, JsonArray bodies, IReadOnlyDictionary<string, double> defaults, bool unions = true)
     {
         var names = bodies.OfType<JsonObject>().Select((b, i) => Parts.BodyName(b, i + 1)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var o = new JsonArray();
         foreach (var f in given.OfType<JsonObject>())
         {
             var op = (string?)f["op"] ?? "";
-            if (!Features.Ops.Contains(op)) throw new CommandException($"„{op}” is not a step ({string.Join(", ", Features.Ops)}).");
+            if (op == Union && unions)
+            {
+                if (UnionOf(f) is { } of)
+                {
+                    if (of.FirstOrDefault(n => !names.Contains(n)) is { } gone) throw new CommandException($"A union names „{gone}”, which is not a body of the part.");
+                    if (of.Distinct(StringComparer.OrdinalIgnoreCase).Count() < 2) throw new CommandException("A union unites two bodies of the part at least.");
+                }
+                if (f["when"] is { } cond) Parts.Eval(cond, defaults, "A step's condition");
+                o.Add((JsonNode)f.DeepClone());
+                continue;
+            }
+            if (!Features.Ops.Contains(op)) throw new CommandException($"„{op}” is not a step ({string.Join(", ", unions ? [.. Features.Ops, Union] : Features.Ops)}).");
             if ((string?)f["on"] is { } on && !names.Contains(on)) throw new CommandException($"A {op} is done on „{on}”, which the part has no more: remove the step first.");
             Evaluated(f, defaults, null, Features.Label(new JsonObject { ["op"] = op }));
             if (f["when"] is { } when) Parts.Eval(when, defaults, "A step's condition");

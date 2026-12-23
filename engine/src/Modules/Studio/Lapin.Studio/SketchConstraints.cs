@@ -257,7 +257,7 @@ public static partial class SketchConstraints
     {
         if ((string?)c["formula"] is { } f)
         {
-            var (v, error) = Expr.TryEval(f, k => ps.TryGetValue(k, out var x) ? x : null);
+            var (v, error) = Expr.TryEval(Parts.Formula(f), k => ps.TryGetValue(k, out var x) ? x : null);
             return v ?? throw new CommandException($"The formula „{f}”: {error}");
         }
         return Json.Number(c["value"]) ?? double.NaN;
@@ -417,7 +417,7 @@ public static partial class SketchConstraints
             if ((string?)c["formula"] != null)
             {
                 ps ??= ParamsOf(m, viewId);
-                var (v, error) = Expr.TryEval((string)c["formula"]!, k => ps.TryGetValue(k, out var x) ? x : null);
+                var (v, error) = Expr.TryEval(Parts.Formula((string)c["formula"]!), k => ps.TryGetValue(k, out var x) ? x : null);
                 if (v is { } x) o["value"] = Math.Round(x, 9); else o["problem"] = error;
             }
             if (Measure(m, c) is { } mv) o["measured"] = Math.Round(mv, 9);

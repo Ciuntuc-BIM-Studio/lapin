@@ -1307,7 +1307,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWindow", "Window", (ctx, a) => AddFill(ctx, a, "window"));
 
         // An opening alone in a wall, nothing filling it (decision 247): {wallId, x, y | along, width?, height?, sill?, shape?, rise?};
-        // its head (decision 253) "rect", "segmental", "elliptical", "round" (a semicircle) or "radiused" (rise: the corner radius).
+        // its head (decision 253) "rect", "segmental", "elliptical", "pointed" (two arcs meeting at the apex, decision 4369), "round"
+        // (a semicircle), "radiused" (rise: the corner radius) or "circle".
         // Of its own outline (audit S4): {wallId, profile: [[along, up]…] (along the wall from its start, up from its base, as an
         // elevation reads it), arcs?}: its bounds its place and size, the outline cut through the wall.
         r.Command("addWallOpening", "Opening", (ctx, a) =>

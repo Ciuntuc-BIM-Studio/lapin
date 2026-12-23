@@ -185,7 +185,7 @@ public static class BareOpenings
         attrs["sill"] = p.Sill - p.SillBase;
         attrs["width"] = p.Width;
         attrs["height"] = p.Height;
-        // The head goes with it where an opening has the kind (a pointed or a triangular head becomes a rectangle).
+        // The head goes with it where an opening has the kind (a triangular head becomes a rectangle).
         if (p.Shape is { } s && Openings.BareKinds.Contains(s.Kind) && s.Kind != "rect")
         {
             attrs["shape"] = s.Kind;

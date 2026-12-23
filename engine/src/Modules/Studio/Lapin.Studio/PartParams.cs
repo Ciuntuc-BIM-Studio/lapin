@@ -33,7 +33,7 @@ public static class PartParams
     static double? Num(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? (b ? 1 : 0) : Json.Number(n);
     static bool? Flag(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
 
-    internal static string? FormulaOf(JsonObject p) => ((string?)p["formula"])?.Trim() is { Length: > 0 } f ? f : null;
+    internal static string? FormulaOf(JsonObject p) => (string?)p["formula"] is { } t && Parts.Formula(t) is { Length: > 0 } f ? f : null;
     internal static bool IsDerived(JsonObject p) => FormulaOf(p) != null;
     internal static bool IsInstance(JsonObject p) => Flag(p["instance"]) ?? true;
     /// <summary>A parameter the placed part takes from its assembly's host when it stands in one (decision 1233, <see cref="Parts.Followed"/>).</summary>
@@ -321,7 +321,7 @@ public static class PartParams
         if (formula != null)
         {
             if (kind == "text") throw new CommandException($"{key} is a text: a text takes no formula.");
-            pc["formula"] = ParamFormulas.Check(formula);
+            pc["formula"] = ParamFormulas.Check(Parts.Formula(formula));
         }
         else if (kind == "text") pc["default"] = Text(po["default"]);
         else
