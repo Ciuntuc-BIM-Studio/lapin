@@ -251,6 +251,9 @@ public sealed class IdeationShapesTests
         var shell = f.Model.Get((string)r["shellId"]!)!;
         var pts = shell.Attrs["source"]!["def"]!["bodies"]![0]!["points"]!.AsArray().Select(p => (double)p![0]!).ToList();
         Assert.InRange(pts.Min(), -1.0005, -0.998);
+        // The arc in pieces the Shell's walls can take: none shorter than 0.6 m (the one rule's chords were a few centimetres).
+        var body = shell.Attrs["source"]!["def"]!["bodies"]![0]!["points"]!.AsArray().Select(p => new Vec2((double)p![0]!, (double)p[1]!)).ToList();
+        Assert.All(Enumerable.Range(0, body.Count), i => Assert.True((body[(i + 1) % body.Count] - body[i]).Length >= 0.6 - 1e-9));
         f.Session.Undo();
         Assert.Empty(f.Model.OfClass(IfcClass.Wall));
     }

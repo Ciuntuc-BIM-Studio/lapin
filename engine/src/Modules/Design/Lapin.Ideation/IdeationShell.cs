@@ -69,7 +69,7 @@ public static class IdeationShell
                 var (ca, cb) = (complex.Cells[bentSide.Owners[0]].Entity.Name, complex.Cells[bentSide.Owners[1]].Entity.Name);
                 throw new CommandException($"{on}„{ca}” and „{cb}” share an arc side: the Shell's lines between rooms are straight. Make that side straight (right click → Make it straight), or keep arcs on the outline.");
             }
-            var rings = Union(complex.Cells.Select(c => c.Points));
+            var rings = Union(complex.Cells.Select(ShellOutline));
             var outers = rings.Where(r => !r.Hole).ToList();
             if (outers.Count != 1)
                 throw new CommandException($"{on}the cells make {outers.Count} separate outlines: a shell is one building, so its cells touch (within a millimetre).");
@@ -187,6 +187,35 @@ public static class IdeationShell
                 o[k] = v.DeepClone();
             }
         return o;
+    }
+
+    /// <summary>The longest a piece of an arc side is in the Shell's body (m), and the shortest it may be: see <see cref="ShellOutline"/>.</summary>
+    const double ShellPiece = 1.2, ShellPieceMin = 0.6;
+
+    /// <summary>
+    /// A cell's outline as the Shell's body takes it (decision 4396, its exception): the Shell builds a wall on each side of its
+    /// body, so an arc laid in the one rule's chords (a few centimetres each on a house's arc) made walls shorter than they are
+    /// thick, whose joins broke (the J clip, 23.12.2026). Until the Shell takes arc sides, an arc goes in as pieces of about
+    /// 1.2 m (no shorter than 0.6 m, two at least) with their corners on the arc; the board, its areas and the cell complex keep
+    /// the one rule.
+    /// </summary>
+    public static List<Vec2> ShellOutline(CellComplex.Cell cell)
+    {
+        var o = Ideations.Shape(cell.Entity);
+        if (!o.Rises.Any(r => Math.Abs(r) > 1e-9)) return cell.Points;
+        // Its corners as the complex took them (to the millimetre, so cells meeting within one still touch).
+        Vec2 Snap(Vec2 p) => cell.Points.MinBy(q => (q - p).Length) is { } q && (q - p).Length <= CellComplex.Tol * 1.5 ? q : p;
+        var pts = new List<Vec2>();
+        for (var i = 0; i < o.Count; i++)
+        {
+            pts.Add(Snap(o.Corners[i]));
+            var c = ArcOutline.Edge(o.Corners, o.Rises, i);
+            if (!c.IsArc) continue;
+            var n = Math.Max(2, (int)Math.Ceiling(c.Length / ShellPiece));
+            while (n > 2 && c.Length / n < ShellPieceMin) n--;
+            for (var k = 1; k < n; k++) pts.Add(c.PointAt(c.Length * k / n));
+        }
+        return pts;
     }
 
     /// <summary>Outlines' union (each anticlockwise), as the Shell's footprints read regions.</summary>

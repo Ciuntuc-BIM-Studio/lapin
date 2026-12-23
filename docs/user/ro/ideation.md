@@ -65,7 +65,7 @@ Ce trece de la o încăpere: numele, funcțiunea, aria țintă și, când le-a p
 
 Încăperile trebuie să facă un singur contur: încăperile despărțite sau suprapuse sunt refuzate cu un mesaj. O curte lăsată în mijlocul încăperilor e umplută de corp și rămâne nealocată. Desenează-o ca încăpere exterioară.
 
-O latură în arc pe contur ajunge în anvelopă în bucăți drepte scurte, la cel mult 1 mm de arc, așa că pereții ei sunt bucăți drepte de-a lungul arcului. Deocamdată corpul anvelopei are doar laturi drepte. O latură comună a două încăperi nu poate fi arc când construiești, pentru că liniile anvelopei dintre încăperi sunt drepte. **Construiește anvelopa** spune care sunt încăperile. Fă latura dreaptă întâi, sau ține arcele pe contur.
+O latură în arc pe contur ajunge în anvelopă ca bucăți drepte de circa 1,2 m, cu colțurile pe arc, așa că pereții ei sunt pereți drepți de-a lungul arcului. Bucăți mai scurte ar face pereți mai scurți decât sunt de groși. Deocamdată corpul anvelopei are doar laturi drepte. O latură comună a două încăperi nu poate fi arc când construiești, pentru că liniile anvelopei dintre încăperi sunt drepte. **Construiește anvelopa** spune care sunt încăperile. Fă latura dreaptă întâi, sau ține arcele pe contur.
 
 ![Anvelopa construită din tablă: pereții și încăperile ei în plan](shots/ideation-shell.webp)
 

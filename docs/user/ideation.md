@@ -65,7 +65,7 @@ What carries over from a room: its name, function, the target area, and a minimu
 
 The rooms must make one outline: rooms apart from each other, or overlapping, are refused with a message. A courtyard left inside the rooms is filled by the body and stays unassigned. Draw it as an outdoor room.
 
-An arc side on the outline goes to the Shell in short straight pieces, no more than 1 mm off the arc, so its walls are straight pieces along the arc. The Shell's body has straight sides only for now. A side that two rooms share cannot be an arc when you build, because the Shell's lines between rooms are straight. **Build shell** says which rooms these are. Make that side straight first, or keep arcs on the outline.
+An arc side on the outline goes to the Shell as straight pieces of about 1.2 m with their corners on the arc, so its walls are straight walls along the arc. Shorter pieces would make walls shorter than they are thick. The Shell's body has straight sides only for now. A side that two rooms share cannot be an arc when you build, because the Shell's lines between rooms are straight. **Build shell** says which rooms these are. Make that side straight first, or keep arcs on the outline.
 
 ![The shell built from the board: its walls and rooms in the plan](shots/ideation-shell.webp)
 
