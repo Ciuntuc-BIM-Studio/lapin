@@ -416,6 +416,8 @@ public static class SolidFromMesh
             // Both hold when the four triangles ran between the same two raw vertices (faces doubled on one pair of indices):
             // nothing says which pairing the boolean meant, so the mesh is read as it was before the split.
             if (straight == crossed) return null;
+            // The two that were one edge are of the two bodies (each umbrella ran from one to the other, folding where their layers
+            // share the half-plane); each is joined to the other umbrella's instead, of its own body: two shells touching.
             if (straight) { Pair(fwd[0], back[1]); Pair(fwd[1], back[0]); }
             else { Pair(fwd[0], back[0]); Pair(fwd[1], back[1]); }
         }
