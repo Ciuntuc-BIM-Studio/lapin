@@ -13994,6 +13994,24 @@ export const PL: Record<string, string> = {
   "Print colours: Colour": "Kolory wydruku: kolor",
   "Print colours: Greyscale": "Kolory wydruku: skala szarości",
   "Print colours: Black lines": "Kolory wydruku: czarne linie",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Utwórz teren",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Jeden punkt w wierszu, w metrach: x y z albo numer (lub nazwa) punktu pomiarowego, północ, wschód, wysokość. Wpisz je, wklej z arkusza kalkulacyjnego lub otwórz plik pomiaru (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Otwórz plik pomiaru…",
+  "No points read yet.": "Nie odczytano jeszcze żadnych punktów.",
+  "A terrain needs at least three points.": "Teren potrzebuje co najmniej trzech punktów.",
+  "{0} points read": "Odczytane punkty: {0}",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Wysokość z pomiaru, która jest ±0.00 projektu; puste: najniższy punkt zaokrąglony w dół do metra",
+  "Elevation of ±0.00 ({0})": "Wysokość ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Na papierze (opisowy) tekst zachowuje drukowaną wysokość bez względu na skalę widoku; w modelu rośnie i maleje razem z rysunkiem, jak w skali, w której go ustawiono",
+  "on the paper (annotative)": "na papierze (opisowy)",
+  "in the model": "w modelu",
+  "as at 1:{0}": "jak w 1:{0}",
+  "Text size": "Rozmiar tekstu",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "W modelu tekst rośnie i maleje razem z rysunkiem, gdy zmienia się skala widoku; na papierze (opisowy) zachowuje drukowaną wysokość w każdej skali",
+  "as in the file (annotative on the paper, the others in the model)": "jak w pliku (opisowe na papierze, pozostałe w modelu)",
+  "all in the model": "wszystkie w modelu",
+  "all on the paper (annotative)": "wszystkie na papierze (opisowe)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

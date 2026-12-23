@@ -20171,6 +20171,24 @@ export const SV: Record<string, string> = {
   "Print colours: Colour": "Utskriftsfärger: färg",
   "Print colours: Greyscale": "Utskriftsfärger: gråskala",
   "Print colours: Black lines": "Utskriftsfärger: svarta linjer",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Skapa terräng",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "En punkt per rad, i meter: x y z, eller en mätpunkts nummer (eller namn), norr, öster, höjd. Skriv in dem, klistra in dem från ett kalkylblad eller öppna en mätfil (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Öppna en mätfil…",
+  "No points read yet.": "Inga punkter lästa än.",
+  "A terrain needs at least three points.": "En terräng behöver minst tre punkter.",
+  "{0} points read": "{0} punkter lästa",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Den höjd i mätningen som är projektets ±0.00; tomt: den lägsta punkten avrundad nedåt till hel meter",
+  "Elevation of ±0.00 ({0})": "Höjd för ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "På papperet (annotativ) behåller en text sin utskrivna höjd oavsett vyns skala; i modellen växer och krymper den med ritningen, som vid den skala den sattes vid",
+  "on the paper (annotative)": "på papperet (annotativ)",
+  "in the model": "i modellen",
+  "as at 1:{0}": "som vid 1:{0}",
+  "Text size": "Textstorlek",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "I modellen växer och krymper en text med ritningen när vyns skala ändras; på papperet (annotativ) behåller den sin utskrivna höjd i alla skalor",
+  "as in the file (annotative on the paper, the others in the model)": "som i filen (annotativa på papperet, de andra i modellen)",
+  "all in the model": "alla i modellen",
+  "all on the paper (annotative)": "alla på papperet (annotativa)",
 };
 
 /** Phrases with a number or a name in them. */

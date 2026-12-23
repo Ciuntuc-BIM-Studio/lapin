@@ -20139,6 +20139,24 @@ export const LT: Record<string, string> = {
   "Print colours: Colour": "Spausdinimo spalvos: spalva",
   "Print colours: Greyscale": "Spausdinimo spalvos: pilkos atspalviai",
   "Print colours: Black lines": "Spausdinimo spalvos: juodos linijos",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Sukurti reljefą",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Vienas taškas eilutėje, metrais: x y z, arba nuotraukos taško numeris (ar pavadinimas), šiaurė, rytai, aukštis. Įveskite juos, įklijuokite iš skaičiuoklės arba atidarykite nuotraukos failą (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Atidaryti nuotraukos failą…",
+  "No points read yet.": "Dar nenuskaityta jokių taškų.",
+  "A terrain needs at least three points.": "Reljefui reikia bent trijų taškų.",
+  "{0} points read": "Nuskaityta taškų: {0}",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Nuotraukos aukštis, kuris yra projekto ±0.00; tuščia: žemiausias taškas, suapvalintas žemyn iki metro",
+  "Elevation of ±0.00 ({0})": "±0.00 aukštis ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Popieriuje (anotacinis) tekstas išlaiko spausdinamą aukštį, kad ir koks būtų vaizdo mastelis; modelyje jis didėja ir mažėja kartu su brėžiniu, kaip tame mastelyje, kuriame buvo nustatytas",
+  "on the paper (annotative)": "popieriuje (anotacinis)",
+  "in the model": "modelyje",
+  "as at 1:{0}": "kaip 1:{0}",
+  "Text size": "Teksto dydis",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "Modelyje tekstas didėja ir mažėja kartu su brėžiniu, kai keičiasi vaizdo mastelis; popieriuje (anotacinis) jis išlaiko spausdinamą aukštį bet kokiu masteliu",
+  "as in the file (annotative on the paper, the others in the model)": "kaip faile (anotaciniai popieriuje, kiti modelyje)",
+  "all in the model": "visi modelyje",
+  "all on the paper (annotative)": "visi popieriuje (anotaciniai)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

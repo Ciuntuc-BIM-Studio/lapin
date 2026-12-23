@@ -20193,6 +20193,24 @@ export const VI: Record<string, string> = {
   "Print colours: Colour": "Màu khi in: màu",
   "Print colours: Greyscale": "Màu khi in: thang độ xám",
   "Print colours: Black lines": "Màu khi in: đường đen",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Tạo địa hình",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Mỗi dòng một điểm, tính bằng mét: x y z, hoặc số (hay tên) của điểm khảo sát, bắc, đông, cao độ. Gõ chúng, dán từ bảng tính, hoặc mở một tệp khảo sát (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Mở một tệp khảo sát…",
+  "No points read yet.": "Chưa đọc được điểm nào.",
+  "A terrain needs at least three points.": "Một địa hình cần ít nhất ba điểm.",
+  "{0} points read": "Đã đọc {0} điểm",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Cao độ khảo sát là ±0.00 của dự án; để trống: điểm thấp nhất làm tròn xuống đến mét",
+  "Elevation of ±0.00 ({0})": "Cao độ của ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Trên giấy (chú thích), văn bản giữ chiều cao khi in bất kể tỷ lệ của khung nhìn; trong mô hình, nó phóng to và thu nhỏ cùng bản vẽ, như ở tỷ lệ mà nó được đặt",
+  "on the paper (annotative)": "trên giấy (chú thích)",
+  "in the model": "trong mô hình",
+  "as at 1:{0}": "như ở 1:{0}",
+  "Text size": "Cỡ văn bản",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "Trong mô hình, văn bản phóng to và thu nhỏ cùng bản vẽ khi tỷ lệ của khung nhìn thay đổi; trên giấy (chú thích), nó giữ chiều cao khi in ở mọi tỷ lệ",
+  "as in the file (annotative on the paper, the others in the model)": "như trong tệp (loại chú thích trên giấy, còn lại trong mô hình)",
+  "all in the model": "tất cả trong mô hình",
+  "all on the paper (annotative)": "tất cả trên giấy (chú thích)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -13989,6 +13989,24 @@ export const DA: Record<string, string> = {
   "Print colours: Colour": "Udskriftsfarver: farve",
   "Print colours: Greyscale": "Udskriftsfarver: gråtoner",
   "Print colours: Black lines": "Udskriftsfarver: sorte linjer",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Opret terræn",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Ét punkt pr. linje, i meter: x y z, eller et opmålingspunkts nummer (eller navn), nord, øst, kote. Skriv dem, indsæt dem fra et regneark, eller åbn en opmålingsfil (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Åbn en opmålingsfil…",
+  "No points read yet.": "Ingen punkter læst endnu.",
+  "A terrain needs at least three points.": "Et terræn skal have mindst tre punkter.",
+  "{0} points read": "{0} punkter læst",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Den kote i opmålingen, der er projektets ±0.00; tom: det laveste punkt rundet ned til hele meter",
+  "Elevation of ±0.00 ({0})": "Kote for ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "På papiret (annotativ) beholder en tekst sin trykte højde uanset visningens målestok; i modellen vokser og krymper den med tegningen, som ved den målestok den blev sat til",
+  "on the paper (annotative)": "på papiret (annotativ)",
+  "in the model": "i modellen",
+  "as at 1:{0}": "som ved 1:{0}",
+  "Text size": "Tekststørrelse",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "I modellen vokser og krymper en tekst med tegningen, når visningens målestok ændres; på papiret (annotativ) beholder den sin trykte højde i enhver målestok",
+  "as in the file (annotative on the paper, the others in the model)": "som i filen (annotative på papiret, de andre i modellen)",
+  "all in the model": "alle i modellen",
+  "all on the paper (annotative)": "alle på papiret (annotative)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

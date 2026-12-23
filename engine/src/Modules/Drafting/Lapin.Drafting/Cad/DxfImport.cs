@@ -43,7 +43,7 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
 public sealed record DxfImportOptions(string ViewId, double? UnitFactor = null, Vec2 At = default, double RotationDeg = 0, bool? Flip = null, double Scale = 1,
     HashSet<string>? Layers = null, string? LayerPrefix = null, bool Texts = true, bool Hatches = true, string Dimensions = "native",
     bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false,
-    bool Surfaces = true, bool SurfacesToTerrain = false);
+    bool Surfaces = true, bool SurfacesToTerrain = false, string TextSize = "file");
 
 /// <summary>
 /// A DXF brought into a view as Lapin's own drafting: its layers as drafting
@@ -106,7 +106,7 @@ public static class DxfImport
         if (!(scale > 0)) throw new CommandException("The scale factor must be positive.");
         // As a link (Manage → Links): read-only, kept with the options it came with so it can be read again from its path.
         var raw = new JsonObject();
-        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces", "surfacesTo" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
+        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces", "surfacesTo", "textSize" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
         return new DxfImportOptions(viewId, units, at, Json.Number(a["rotation"]) ?? 0, flip, scale, layers, ((string?)a["layerPrefix"])?.Trim() is { Length: > 0 } pre ? pre : null, B(a["texts"], true), B(a["hatches"], true), dims,
             B(a["link"], false) || (string?)a["linkId"] != null, (string?)a["linkId"], (string?)a["path"], raw, B(a["joinDimensions"], true), B(a["map"], false),
             // The file's blocks as symbols of the project, each insert an instance (docs/plan-user-extensibility.md §3.2); else exploded, as always.
@@ -119,6 +119,14 @@ public static class DxfImport
                 null or "proxy" => false,
                 "terrain" => true,
                 var x => throw new CommandException($"„{x}” is not where 3D surfaces go (proxy, terrain)."),
+            },
+            // Its texts' size (in-app report #377): "file", each as the file has it (an annotative one on the paper, the others in
+            // the model, as CAD draws them); "paper", all annotative (as every import was before); "model", all in the model.
+            (string?)a["textSize"] switch
+            {
+                null or "file" => "file",
+                "paper" or "model" => (string)a["textSize"]!,
+                var x => throw new CommandException($"„{x}” is not how texts are sized (file, paper, model)."),
             });
     }
 
@@ -520,19 +528,30 @@ public static class DxfImport
             Hatches++;
         }
 
-        public void AddText(Vec2 at, string text, double heightMm, double angleDeg, string layer, string? color)
+        /// <summary>
+        /// A text sized in the model (report #377): its height meant at this view's scale, so it grows and shrinks with the drawing
+        /// when the view's scale changes; an annotative one, or all with <c>textSize</c> "paper", keeps its height on the paper.
+        /// </summary>
+        void Sized(JsonObject attrs, bool annotative)
+        {
+            if (o.TextSize == "model" || o.TextSize == "file" && !annotative) attrs[Lapin.Drafting.Texts.ModelScaleKey] = Math.Round(_mm * 1000, 6);
+        }
+
+        public void AddText(Vec2 at, string text, double heightMm, double angleDeg, string layer, string? color, bool annotative = false)
         {
             var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(Math.Round(at.X, 9), Math.Round(at.Y, 9)), ["text"] = text, ["angle"] = Math.Round(angleDeg, 4), ["layer"] = layer, ["overrides"] = new JsonObject { ["height"] = Math.Round(heightMm, 3) } };
             if (color != null) attrs["overrides"]!["color"] = color;
+            Sized(attrs, annotative);
             Put(new Entity(ctx.NewId(), IfcClass.Annotation, text.Length > 24 ? text[..24] + "…" : text, attrs, "TEXT"));
             Texts++;
         }
 
         /// <summary>A formatted text (forum topic 409): its paragraphs as `rich`, their plain words as `text`, its anchor and width.</summary>
-        public void AddRichText(Vec2 at, List<RichPara> paras, double heightMm, double angleDeg, string layer, string? color, double? width, string anchor)
+        public void AddRichText(Vec2 at, List<RichPara> paras, double heightMm, double angleDeg, string layer, string? color, double? width, string anchor, bool annotative = false)
         {
             var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(Math.Round(at.X, 9), Math.Round(at.Y, 9)), ["angle"] = Math.Round(angleDeg, 4), ["layer"] = layer, ["overrides"] = new JsonObject { ["height"] = Math.Round(heightMm, 3) }, ["anchor"] = anchor };
             if (color != null) attrs["overrides"]!["color"] = color;
+            Sized(attrs, annotative);
             if (width is > 0) attrs["width"] = Math.Round(width.Value, 9);
             var text = RichText.Write(attrs, null, RichText.ToJson(paras));
             Put(new Entity(ctx.NewId(), IfcClass.Annotation, Lapin.Drafting.Texts.NameOf(text), attrs, "TEXT"));
@@ -1141,8 +1160,15 @@ public static class DxfImport
         var h = t.Height * f.Factor;
         var dir = new Vec2(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var at = centre - dir * (TextWidth(t.Value, h) / 2) - dir.Perp * (h / 2);
-        run.AddText(at, t.Value, h / scaleMm, angle, layer, color);
+        run.AddText(at, t.Value, h / scaleMm, angle, layer, color, Annotative(t));
     }
+
+    /// <summary>
+    /// Whether a DXF text is annotative (report #377): AutoCAD and BricsCAD mark one with the extended data of AcadAnnotative
+    /// (AnnotativeData, its version, then 1 when it is on). A text without it is sized in the model.
+    /// </summary>
+    public static bool Annotative(DxfEntity t) =>
+        t.XData?.GetValueOrDefault("AcadAnnotative") is { } x && (x.Count < 3 || x[2].Trim() == "1");
 
     /// <summary>
     /// A formatted MTEXT as one Lapin text (forum topic 409): at its insertion point through the frame, anchored as its attachment
@@ -1157,7 +1183,7 @@ public static class DxfImport
             Math.Abs(r.Height - 1) > 1e-6 ? Math.Round(r.Height * hMm, 3) : null))), p.Align == "left" ? null : p.Align, p.List, p.Level)).ToList();
         if (RichText.Plain(paras).Trim().Length == 0) return;
         var width = t.RichWidth > 0 ? t.RichWidth * f.Factor : (double?)null;
-        run.AddRichText(f.Apply(t.RichAt), paras, hMm, Math.Round(angle, 4), layer, color, width, Texts.Anchors[t.RichAttach - 1]);
+        run.AddRichText(f.Apply(t.RichAt), paras, hMm, Math.Round(angle, 4), layer, color, width, Texts.Anchors[t.RichAttach - 1], Annotative(t));
     }
 
     /// <summary>

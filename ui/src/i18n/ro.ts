@@ -13948,6 +13948,24 @@ export const RO: Record<string, string> = {
   "Print colours: Colour": "Culori la tipărire: color",
   "Print colours: Greyscale": "Culori la tipărire: tonuri de gri",
   "Print colours: Black lines": "Culori la tipărire: linii negre",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Creează terenul",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Un punct pe rând, în metri: x y z, sau numărul (ori numele) unui punct de ridicare, nord, est, cotă. Scrie-le, lipește-le dintr-un tabel sau deschide un fișier de ridicare (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Deschide un fișier de ridicare…",
+  "No points read yet.": "Niciun punct citit încă.",
+  "A terrain needs at least three points.": "Un teren are nevoie de cel puțin trei puncte.",
+  "{0} points read": "{0} puncte citite",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Cota ridicării care este ±0.00 al proiectului; gol: punctul cel mai jos rotunjit în jos la metru",
+  "Elevation of ±0.00 ({0})": "Cota lui ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Pe hârtie (adnotativ), un text își păstrează înălțimea tipărită oricare ar fi scara vederii; în model, crește și scade odată cu desenul, ca la scara la care a fost stabilit",
+  "on the paper (annotative)": "pe hârtie (adnotativ)",
+  "in the model": "în model",
+  "as at 1:{0}": "ca la 1:{0}",
+  "Text size": "Mărimea textelor",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "În model, un text crește și scade odată cu desenul când se schimbă scara vederii; pe hârtie (adnotativ), își păstrează înălțimea tipărită la orice scară",
+  "as in the file (annotative on the paper, the others in the model)": "ca în fișier (cele adnotative pe hârtie, celelalte în model)",
+  "all in the model": "toate în model",
+  "all on the paper (annotative)": "toate pe hârtie (adnotative)",
 };
 
 /** Phrases with a number or a name in them. */

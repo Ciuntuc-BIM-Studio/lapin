@@ -20114,6 +20114,24 @@ export const EL: Record<string, string> = {
   "Print colours: Colour": "Χρώματα εκτύπωσης: χρώμα",
   "Print colours: Greyscale": "Χρώματα εκτύπωσης: κλίμακα του γκρι",
   "Print colours: Black lines": "Χρώματα εκτύπωσης: μαύρες γραμμές",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Δημιουργία εδάφους",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Ένα σημείο ανά γραμμή, σε μέτρα: x y z, ή αριθμός (ή όνομα) σημείου αποτύπωσης, βόρεια, ανατολικά, υψόμετρο. Πληκτρολογήστε τα, επικολλήστε τα από υπολογιστικό φύλλο ή ανοίξτε ένα αρχείο αποτύπωσης (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Άνοιγμα αρχείου αποτύπωσης…",
+  "No points read yet.": "Δεν διαβάστηκαν ακόμη σημεία.",
+  "A terrain needs at least three points.": "Ένα έδαφος χρειάζεται τουλάχιστον τρία σημεία.",
+  "{0} points read": "Διαβάστηκαν {0} σημεία",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Το υψόμετρο της αποτύπωσης που είναι το ±0.00 του έργου· κενό: το χαμηλότερο σημείο στρογγυλεμένο προς τα κάτω στο μέτρο",
+  "Elevation of ±0.00 ({0})": "Υψόμετρο του ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Στο χαρτί (σχολιαστικό), ένα κείμενο κρατά το τυπωμένο ύψος του όποια κι αν είναι η κλίμακα της όψης· στο μοντέλο, μεγαλώνει και μικραίνει μαζί με το σχέδιο, όπως στην κλίμακα όπου ορίστηκε",
+  "on the paper (annotative)": "στο χαρτί (σχολιαστικό)",
+  "in the model": "στο μοντέλο",
+  "as at 1:{0}": "όπως στο 1:{0}",
+  "Text size": "Μέγεθος κειμένου",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "Στο μοντέλο, ένα κείμενο μεγαλώνει και μικραίνει μαζί με το σχέδιο όταν αλλάζει η κλίμακα της όψης· στο χαρτί (σχολιαστικό), κρατά το τυπωμένο ύψος του σε κάθε κλίμακα",
+  "as in the file (annotative on the paper, the others in the model)": "όπως στο αρχείο (τα σχολιαστικά στο χαρτί, τα άλλα στο μοντέλο)",
+  "all in the model": "όλα στο μοντέλο",
+  "all on the paper (annotative)": "όλα στο χαρτί (σχολιαστικά)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

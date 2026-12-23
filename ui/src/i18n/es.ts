@@ -13994,6 +13994,24 @@ export const ES: Record<string, string> = {
   "Print colours: Colour": "Colores de impresión: color",
   "Print colours: Greyscale": "Colores de impresión: escala de grises",
   "Print colours: Black lines": "Colores de impresión: líneas negras",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Crear terreno",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Un punto por línea, en metros: x y z, o el número (o nombre) de un punto topográfico, norte, este, cota. Escríbalos, péguelos desde una hoja de cálculo o abra un archivo topográfico (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Abrir un archivo topográfico…",
+  "No points read yet.": "Aún no se ha leído ningún punto.",
+  "A terrain needs at least three points.": "Un terreno necesita al menos tres puntos.",
+  "{0} points read": "{0} puntos leídos",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "La cota del levantamiento que es el ±0.00 del proyecto; vacío: el punto más bajo redondeado hacia abajo al metro",
+  "Elevation of ±0.00 ({0})": "Cota del ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "En el papel (anotativo), un texto mantiene su altura impresa sea cual sea la escala de la vista; en el modelo, crece y se reduce con el dibujo, como a la escala en que se fijó",
+  "on the paper (annotative)": "en el papel (anotativo)",
+  "in the model": "en el modelo",
+  "as at 1:{0}": "como a 1:{0}",
+  "Text size": "Tamaño del texto",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "En el modelo, un texto crece y se reduce con el dibujo cuando cambia la escala de la vista; en el papel (anotativo), mantiene su altura impresa a cualquier escala",
+  "as in the file (annotative on the paper, the others in the model)": "como en el archivo (los anotativos en el papel, los demás en el modelo)",
+  "all in the model": "todos en el modelo",
+  "all on the paper (annotative)": "todos en el papel (anotativos)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

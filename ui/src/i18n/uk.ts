@@ -20149,6 +20149,24 @@ export const UK: Record<string, string> = {
   "Print colours: Colour": "Кольори друку: колір",
   "Print colours: Greyscale": "Кольори друку: відтінки сірого",
   "Print colours: Black lines": "Кольори друку: чорні лінії",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Створити рельєф",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Одна точка в рядку, у метрах: x y z, або номер (чи назва) точки зйомки, північ, схід, позначка. Введіть їх, вставте з таблиці або відкрийте файл зйомки (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Відкрити файл зйомки…",
+  "No points read yet.": "Точки ще не прочитано.",
+  "A terrain needs at least three points.": "Рельєфу потрібно щонайменше три точки.",
+  "{0} points read": "Прочитано точок: {0}",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Позначка зйомки, яка є ±0.00 проєкту; порожньо: найнижча точка, округлена вниз до метра",
+  "Elevation of ±0.00 ({0})": "Позначка ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "На папері (анотативний) текст зберігає друковану висоту за будь-якого масштабу виду; у моделі він збільшується і зменшується разом із кресленням, як за масштабу, в якому його задано",
+  "on the paper (annotative)": "на папері (анотативний)",
+  "in the model": "у моделі",
+  "as at 1:{0}": "як за 1:{0}",
+  "Text size": "Розмір тексту",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "У моделі текст збільшується і зменшується разом із кресленням, коли змінюється масштаб виду; на папері (анотативний) він зберігає друковану висоту за будь-якого масштабу",
+  "as in the file (annotative on the paper, the others in the model)": "як у файлі (анотативні на папері, інші в моделі)",
+  "all in the model": "усі в моделі",
+  "all on the paper (annotative)": "усі на папері (анотативні)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

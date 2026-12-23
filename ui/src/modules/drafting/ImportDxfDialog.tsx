@@ -59,6 +59,8 @@ export function ImportDxfDialog() {
   const [flip, setFlip] = useState<'auto' | 'yes' | 'no'>('auto');
   const [scale, setScale] = useState('1');
   const [texts, setTexts] = useState(true);
+  // How its texts are sized (in-app report #377): as the file has them (annotative on paper, the others in the model), or all one way.
+  const [textSize, setTextSize] = useState<'file' | 'paper' | 'model'>('file');
   const [hatches, setHatches] = useState(true);
   const [surfaces, setSurfaces] = useState(true);
   // Where they go (decision 960): references (the default) or each layer's a terrain, asked each import.
@@ -145,7 +147,7 @@ export function ImportDxfDialog() {
         ...(flip === 'auto' ? {} : { flip: flip === 'yes' }),
         scale: Number(scale.replace(',', '.')) || 1,
         ...(layers && off.size ? { layers } : {}),
-        texts, hatches, surfaces, ...(surfaces && surfacesTo(surfacesAs, link, hasModule('civil')) === 'terrain' ? { surfacesTo: 'terrain' } : {}), dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
+        texts, ...(texts && textSize !== 'file' ? { textSize } : {}), hatches, surfaces, ...(surfaces && surfacesTo(surfacesAs, link, hasModule('civil')) === 'terrain' ? { surfacesTo: 'terrain' } : {}), dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
       }) as Result | null;
       if (r) {
         const parts = [r.shapes ? `${r.shapes} shapes` : '', r.hatches ? `${r.hatches} hatches` : '', r.texts ? `${r.texts} texts` : '', r.dimensions ? `${r.dimensions} dimensions` : '', r.symbols ? `${r.symbols} symbols` : '', r.instances ? `${r.instances} block instances` : '', r.surfaces?.elements ? `${r.surfaces.faces} 3D faces in ${r.surfaces.elements} model elements` : '', terrainSummary(r.surfaces?.terrains)].filter(Boolean);
@@ -226,6 +228,16 @@ export function ImportDxfDialog() {
                   <label><input type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /> texts</label>
                   <label><input type="checkbox" checked={hatches} onChange={(e) => setHatches(e.target.checked)} /> hatches</label>
                 </dd>
+                {texts && <>
+                  <dt title="In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale">Text size</dt>
+                  <dd>
+                    <select data-field="dxf-text-size" value={textSize} onChange={(e) => setTextSize(e.target.value as 'file' | 'paper' | 'model')}>
+                      <option value="file">as in the file (annotative on the paper, the others in the model)</option>
+                      <option value="model">all in the model</option>
+                      <option value="paper">all on the paper (annotative)</option>
+                    </select>
+                  </dd>
+                </>}
                 {(found.faces3d > 0 || found.meshes > 0) && <>
                   <dt title="3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour">3D surfaces</dt>
                   <dd className="pair" data-field="dxf-surfaces">

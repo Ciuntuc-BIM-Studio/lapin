@@ -68,6 +68,26 @@ public static class Texts
         return (a + d * 0.5, angle, h, "center");
     }
 
+    /// <summary>
+    /// A text sized in the model (in-app report #377): the view scale its height is meant at (its height and its runs' are paper
+    /// mm at 1:<c>modelScale</c>), so on a view at another scale it is drawn larger or smaller with the drawing, as a CAD
+    /// program's text that is not annotative. None: annotative, as every text was before, its height on the paper whatever the
+    /// view's scale. On a sheet's paper it has no meaning and is left out. Its frame's pen, margin and leader end stay paper sizes.
+    /// </summary>
+    public const string ModelScaleKey = "modelScale";
+
+    /// <summary>
+    /// How much larger a text is drawn on a view of scale <paramref name="viewScale"/> than its paper height (1: annotative, or
+    /// at its own scale): its <see cref="ModelScaleKey"/> over the view's scale.
+    /// </summary>
+    public static double SizeFactor(Entity t, Entity view, double viewScale) =>
+        t.NumOrNull(ModelScaleKey) is { } s && s > 0 && viewScale > 0 && !PaperViews.Is(view) ? s / viewScale : 1;
+
+    /// <summary>A text style and a rich text's runs drawn <paramref name="k"/> times their paper height (a model-sized text's).</summary>
+    static TextStyle Sized(TextStyle style, double k) => k == 1 ? style : style with { Height = style.Height * k };
+    static IReadOnlyList<RichPara> Sized(IReadOnlyList<RichPara> paras, double k) => k == 1 ? paras
+        : [.. paras.Select(p => p with { Runs = [.. p.Runs.Select(r => r.Height is { } h ? r with { Height = h * k } : r)] })];
+
     /// <summary>A text's own formatting, over its style's (GitHub issue 95): bold, italic, and the lines along its words.</summary>
     public static readonly string[] Decorations = ["underline", "overline", "strike"];
 
@@ -161,7 +181,7 @@ public static class Texts
     /// height, m); <c>pitch</c>: baseline to baseline; <c>lines</c>; <c>angle</c>; <c>width</c>: its own (null: none); its font,
     /// weight, slant and colour; its alignment; <c>left</c>, <c>right</c>: the middles of its box's sides (its grips).
     /// </summary>
-    public static JsonObject BoxData(Layout l, double angle, string color)
+    public static JsonObject BoxData(Layout l, double angle, string color, double? ownHeight = null)
     {
         static JsonArray P(Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));
         var topLeft = l.Left + l.N * l.H;
@@ -171,7 +191,7 @@ public static class Texts
             ["x"] = Math.Round(topLeft.X, 6), ["y"] = Math.Round(topLeft.Y, 6), ["w"] = Math.Round(l.W, 6), ["h"] = Math.Round(l.H, 6),
             ["pitch"] = Math.Round(l.LineStep, 6), ["lines"] = l.Lines.Count, ["angle"] = Math.Round(angle, 6),
             ["width"] = l.MaxW is { } mw ? Math.Round(mw, 6) : null,
-            ["height"] = l.Style.Height, ["font"] = l.Style.Font, ["bold"] = l.Style.Bold, ["italic"] = l.Style.Italic, ["color"] = color,
+            ["height"] = ownHeight ?? l.Style.Height, ["font"] = l.Style.Font, ["bold"] = l.Style.Bold, ["italic"] = l.Style.Italic, ["color"] = color,
             ["align"] = l.Anchor switch { "middle" => "center", "end" => "right", _ => "left" },
             ["left"] = P(mid - l.U * l.Margin), ["right"] = P(mid + l.U * (l.W + l.Margin)),
         };
@@ -309,7 +329,10 @@ public static class Texts
     {
         foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
-            var style = StyleOf(c, t);
+            // A model-sized text drawn at its scale's size (report #377); the box the editor reads keeps its own paper height.
+            var own = StyleOf(c, t);
+            var factor = SizeFactor(t, c.View, c.Scale);
+            var style = Sized(own, factor);
             var at = Args.PointOf(t.Attrs["at"]);
             var angle = t.Num("angle");
             // A formatted text (forum topic 409) laid out by its runs; a plain one exactly as before.
@@ -317,8 +340,8 @@ public static class Texts
             {
                 var rmk = new ViewMark(t.Id) { Masks = t.Str("background") is { Length: > 0 } };
                 var rcolor = style.Color ?? "#000000";
-                var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, rich, rcolor);
-                Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm, style.LeaderEnd);
+                var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, Sized(rich, factor), rcolor);
+                Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm, style.LeaderEnd, own.Height);
                 yield return rmk;
                 continue;
             }
@@ -353,13 +376,13 @@ public static class Texts
                 }
                 mk.Text(line, color);
             }
-            Finish(t, mk, l, at, angle, color, background, framed, c.Mm, style.LeaderEnd);
+            Finish(t, mk, l, at, angle, color, background, framed, c.Mm, style.LeaderEnd, own.Height);
             yield return mk;
         }
     }
 
     /// <summary>A text's box (what a click hits, its frame, its background), its snap, its leader and what it tells the interface.</summary>
-    static void Finish(Entity t, ViewMark mk, Layout l, Vec2 at, double angle, string color, string? background, bool framed, double mmPerPaper, string? leaderEnd)
+    static void Finish(Entity t, ViewMark mk, Layout l, Vec2 at, double angle, string color, string? background, bool framed, double mmPerPaper, string? leaderEnd, double ownHeight)
     {
         var (h, u, n, w, margin, left) = (l.H, l.U, l.N, l.W, l.Margin, l.Left);
         // Its box: the lines (their hanging letters too) and its margin; what a click hits, its frame, its background.
@@ -396,7 +419,7 @@ public static class Texts
             }
             mk.Snaps.Add(tip);
         }
-        mk.Data = new JsonObject { ["textBox"] = BoxData(l, angle, color) };
+        mk.Data = new JsonObject { ["textBox"] = BoxData(l, angle, color, ownHeight) };
     }
 
     /// <summary>A leader end's size on the paper (mm): the filled arrow's length, as it always was; the others take it too.</summary>
@@ -439,12 +462,14 @@ public static class Texts
     static (Entity View, Layout Layout) Laid(IQueryContext q, Entity t)
     {
         var view = Views.Find(q.Model, t.Str("viewId") ?? "") ?? throw new CommandException("The text has lost its view.");
-        var mm = (view.NumOrNull("scale") ?? 100) / 1000;
+        var scale = view.NumOrNull("scale") ?? 100;
+        var mm = scale / 1000;
         var resolve = PaperViews.Is(view) ? PaperViews.Tokens(q, view) : null;
         string Fill(string s) => resolve != null && s.Contains('{') ? TitleBlocks.Fill(s, resolve) : s;
-        var style = StyleOf(DraftingResources.Book(q.Model), t);
+        var k = SizeFactor(t, view, scale);
+        var style = Sized(StyleOf(DraftingResources.Book(q.Model), t), k);
         // A formatted text's box is its runs' (forum topic 409).
-        if (RichText.Of(t) is { } rich) return (view, RichMarks(mm, Fill, t, new ViewMark(t.Id), style, rich, style.Color ?? "#000000"));
+        if (RichText.Of(t) is { } rich) return (view, RichMarks(mm, Fill, t, new ViewMark(t.Id), style, Sized(rich, k), style.Color ?? "#000000"));
         return (view, LayOut(style, mm, t, Fill(t.Str("text") ?? "")));
     }
 
@@ -477,6 +502,26 @@ public static class Texts
 
     public static void Register(IModuleRegistry r)
     {
+        // How texts are sized (in-app report #377): {ids, size: "model"|"paper"} → null, one undo step. "model": each in the model,
+        // its height meant at its view's present scale (so nothing moves now; on another scale it grows or shrinks with the
+        // drawing); "paper": annotative again, its height on the paper whatever the scale. A text on a sheet's paper stays as it is.
+        r.Command("setTextSize", "Text size", (ctx, a) =>
+        {
+            var size = (string?)a["size"] is "model" or "paper" ? (string)a["size"]! : throw new CommandException("A text is sized on the paper or in the model.");
+            var ids = a["ids"] is JsonArray ia ? ia.Select(x => (string?)x).OfType<string>().ToList() : (string?)a["id"] is { } one ? [one] : [];
+            var texts = ids.Select(ctx.Model.Get).Where(x => x is { Class: IfcClass.Annotation, PredefinedType: "TEXT" }).Cast<Entity>().ToList();
+            if (texts.Count == 0) throw new CommandException("Pick one or more texts.");
+            foreach (var t in texts)
+            {
+                var view = Views.Find(ctx.Model, t.Str("viewId") ?? "");
+                if (view == null || PaperViews.Is(view)) continue;
+                var attrs = t.CloneAttrs();
+                if (size == "model") attrs[ModelScaleKey] = view.NumOrNull("scale") ?? 100; else attrs.Remove(ModelScaleKey);
+                ctx.Replace(t.With(attrs: attrs));
+            }
+            return null;
+        });
+
         // A text's box side dragged on the drawing (forum topic 409): {id, side: left|right, to: [x, y]} → null, one undo step.
         r.Command("setTextWidth", "Text width", (ctx, a) =>
         {

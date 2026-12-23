@@ -20271,6 +20271,24 @@ export const HE: Record<string, string> = {
   "Print colours: Colour": "צבעי הדפסה: צבע",
   "Print colours: Greyscale": "צבעי הדפסה: גווני אפור",
   "Print colours: Black lines": "צבעי הדפסה: קווים שחורים",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "צור פני שטח",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "נקודה אחת בכל שורה, במטרים: x y z, או מספר (או שם) של נקודת מדידה, צפון, מזרח, גובה. הקלד אותן, הדבק אותן מגיליון אלקטרוני, או פתח קובץ מדידה (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "פתח קובץ מדידה…",
+  "No points read yet.": "עדיין לא נקראו נקודות.",
+  "A terrain needs at least three points.": "פני שטח צריכים לפחות שלוש נקודות.",
+  "{0} points read": "נקראו {0} נקודות",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "גובה המדידה שהוא ±0.00 של הפרויקט; ריק: הנקודה הנמוכה ביותר, מעוגלת כלפי מטה למטר",
+  "Elevation of ±0.00 ({0})": "גובה ±0.00 ‏({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "על הנייר (אנוטטיבי), טקסט שומר על גובהו המודפס בכל קנה מידה של המבט; במודל, הוא גדל וקטן עם השרטוט, כמו בקנה המידה שבו נקבע",
+  "on the paper (annotative)": "על הנייר (אנוטטיבי)",
+  "in the model": "במודל",
+  "as at 1:{0}": "כמו ב-1:{0}",
+  "Text size": "גודל טקסט",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "במודל, טקסט גדל וקטן עם השרטוט כשקנה המידה של המבט משתנה; על הנייר (אנוטטיבי), הוא שומר על גובהו המודפס בכל קנה מידה",
+  "as in the file (annotative on the paper, the others in the model)": "כמו בקובץ (האנוטטיביים על הנייר, האחרים במודל)",
+  "all in the model": "כולם במודל",
+  "all on the paper (annotative)": "כולם על הנייר (אנוטטיביים)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

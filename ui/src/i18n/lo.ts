@@ -14048,6 +14048,24 @@ export const LO: Record<string, string> = {
   "Print colours: Colour": "ສີໃນການພິມ: ສີ",
   "Print colours: Greyscale": "ສີໃນການພິມ: ລະດັບສີເທົາ",
   "Print colours: Black lines": "ສີໃນການພິມ: ເສັ້ນສີດຳ",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "ສ້າງພື້ນດິນ",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "ໜຶ່ງຈຸດຕໍ່ແຖວ, ເປັນແມັດ: x y z, ຫຼື ເລກ (ຫຼື ຊື່) ຂອງຈຸດສຳຫຼວດ, ເໜືອ, ຕາເວັນອອກ, ລະດັບ. ພິມມັນ, ວາງມັນຈາກຕາຕະລາງ, ຫຼື ເປີດໄຟລ໌ສຳຫຼວດ (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "ເປີດໄຟລ໌ສຳຫຼວດ…",
+  "No points read yet.": "ຍັງບໍ່ທັນໄດ້ອ່ານຈຸດໃດເທື່ອ.",
+  "A terrain needs at least three points.": "ພື້ນດິນຕ້ອງການຢ່າງໜ້ອຍສາມຈຸດ.",
+  "{0} points read": "ອ່ານໄດ້ {0} ຈຸດ",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "ລະດັບຂອງການສຳຫຼວດທີ່ເປັນ ±0.00 ຂອງໂຄງການ; ຫວ່າງ: ຈຸດຕ່ຳສຸດ ປັດລົງເປັນແມັດ",
+  "Elevation of ±0.00 ({0})": "ລະດັບຂອງ ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "ເທິງເຈ້ຍ (ຄຳອະທິບາຍ), ຂໍ້ຄວາມຮັກສາຄວາມສູງທີ່ພິມໄວ້ ບໍ່ວ່າມາດຕາສ່ວນຂອງມຸມມອງຈະເປັນແນວໃດ; ໃນແບບຈຳລອງ, ມັນຂະຫຍາຍ ແລະ ຫຍໍ້ພ້ອມກັບແບບແຕ້ມ, ຄືກັບທີ່ມາດຕາສ່ວນທີ່ຕັ້ງໄວ້",
+  "on the paper (annotative)": "ເທິງເຈ້ຍ (ຄຳອະທິບາຍ)",
+  "in the model": "ໃນແບບຈຳລອງ",
+  "as at 1:{0}": "ຄືທີ່ 1:{0}",
+  "Text size": "ຂະໜາດຂໍ້ຄວາມ",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "ໃນແບບຈຳລອງ, ຂໍ້ຄວາມຂະຫຍາຍ ແລະ ຫຍໍ້ພ້ອມກັບແບບແຕ້ມ ເມື່ອມາດຕາສ່ວນຂອງມຸມມອງປ່ຽນ; ເທິງເຈ້ຍ (ຄຳອະທິບາຍ), ມັນຮັກສາຄວາມສູງທີ່ພິມໄວ້ໃນທຸກມາດຕາສ່ວນ",
+  "as in the file (annotative on the paper, the others in the model)": "ຄືໃນໄຟລ໌ (ແບບຄຳອະທິບາຍເທິງເຈ້ຍ, ອື່ນໆໃນແບບຈຳລອງ)",
+  "all in the model": "ທັງໝົດໃນແບບຈຳລອງ",
+  "all on the paper (annotative)": "ທັງໝົດເທິງເຈ້ຍ (ຄຳອະທິບາຍ)",
 };
 
 /** Phrases with a number or a name in them. */

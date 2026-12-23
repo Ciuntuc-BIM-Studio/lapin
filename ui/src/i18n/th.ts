@@ -20171,6 +20171,24 @@ export const TH: Record<string, string> = {
   "Print colours: Colour": "สีในการพิมพ์: สี",
   "Print colours: Greyscale": "สีในการพิมพ์: ระดับสีเทา",
   "Print colours: Black lines": "สีในการพิมพ์: เส้นสีดำ",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "สร้างภูมิประเทศ",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "หนึ่งจุดต่อบรรทัด เป็นเมตร: x y z หรือหมายเลข (หรือชื่อ) ของจุดสำรวจ ทิศเหนือ ทิศตะวันออก ระดับ พิมพ์ วางจากสเปรดชีต หรือเปิดไฟล์สำรวจ (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "เปิดไฟล์สำรวจ…",
+  "No points read yet.": "ยังไม่ได้อ่านจุดใด.",
+  "A terrain needs at least three points.": "ภูมิประเทศต้องมีอย่างน้อยสามจุด.",
+  "{0} points read": "อ่านแล้ว {0} จุด",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "ระดับของการสำรวจที่เป็น ±0.00 ของโครงการ; ว่าง: จุดต่ำสุดปัดลงเป็นเมตร",
+  "Elevation of ±0.00 ({0})": "ระดับของ ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "บนกระดาษ (คำอธิบายประกอบ) ข้อความคงความสูงที่พิมพ์ไว้ไม่ว่ามาตราส่วนของมุมมองจะเป็นเท่าใด; ในแบบจำลอง ข้อความจะขยายและย่อตามแบบ เหมือนที่มาตราส่วนที่ตั้งไว้",
+  "on the paper (annotative)": "บนกระดาษ (คำอธิบายประกอบ)",
+  "in the model": "ในแบบจำลอง",
+  "as at 1:{0}": "เหมือนที่ 1:{0}",
+  "Text size": "ขนาดข้อความ",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "ในแบบจำลอง ข้อความจะขยายและย่อตามแบบเมื่อมาตราส่วนของมุมมองเปลี่ยน; บนกระดาษ (คำอธิบายประกอบ) ข้อความคงความสูงที่พิมพ์ไว้ในทุกมาตราส่วน",
+  "as in the file (annotative on the paper, the others in the model)": "ตามไฟล์ (แบบคำอธิบายประกอบอยู่บนกระดาษ อื่น ๆ อยู่ในแบบจำลอง)",
+  "all in the model": "ทั้งหมดในแบบจำลอง",
+  "all on the paper (annotative)": "ทั้งหมดบนกระดาษ (คำอธิบายประกอบ)",
 };
 
 /** Phrases with a number or a name in them. */

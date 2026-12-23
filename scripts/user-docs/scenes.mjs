@@ -11831,6 +11831,56 @@ export const scenes = [
     },
   },
   {
+    // Terrain from points (in-app report #378): TP opens a box for the points known, typed here as a user types them; the count
+    // read below it, the ±0.00 suggested, Create terrain makes it.
+    id: 'terrain-points',
+    touches: ['civil'],
+    async run(t) {
+      await t.fresh();
+      await t.button('Site', { exact: true });
+      await t.ui({ keyPlan: false });
+      await t.page.mouse.move(700, 450);
+      await t.keys('t', 'p');
+      const box = t.page.locator('[data-testid=terrain-points]');
+      await box.waitFor({ timeout: 10_000 });
+      await t.page.locator('[data-testid=terrain-points-text]').fill('P1 0 0 100.40\nP2 0 30 101.10\nP3 40 30 102.60\nP4 40 0 101.90\nP5 20 15 101.30');
+      await t.page.locator('[data-testid=terrain-points-name]').fill('Survey');
+      await t.until(async () => /5/.test(await t.page.locator('[data-testid=terrain-points-count]').innerText()), 'the box says it read 5 points');
+      t.expect((await t.page.locator('[data-testid=terrain-points-datum]').getAttribute('placeholder')).startsWith('100'), 'the ±0.00 suggested is the lowest point rounded down');
+      await t.shot('terrain-points', { of: '[data-testid=terrain-points]', pad: 0 });
+      await t.page.locator('[data-testid=terrain-points-create]').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcGeographicElement' && n.name === 'Survey' && n.props.points?.length === 5), 'a terrain of the 5 points typed');
+    },
+  },
+  {
+    // Texts on the paper or in the model (in-app report #377): two notes at 1:100, one set in the model; at 1:50 the annotative
+    // one keeps its printed height, the model one grows with the drawing. Its properties show Size.
+    id: 'text-size',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      for (const [x1, y1, x2, y2] of [[0, 0, 8, 0], [8, 0, 8, 5], [8, 5, 0, 5], [0, 5, 0, 0]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      const paper = (await t.cmd('drafting.addText', { viewId: plan, at: [1, 3.4], text: 'On the paper' })).id;
+      const model = (await t.cmd('drafting.addText', { viewId: plan, at: [1, 1.6], text: 'In the model' })).id;
+      t.expect(!!paper && !!model, 'two texts on the plan');
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true });
+      await t.wait(800);
+      await select(t, model);
+      await t.wait(600);
+      await t.page.locator('[data-field=text-size]').selectOption('model');
+      await t.until(async () => (await t.nodes()).find((n) => n.id === model)?.props.modelScale === 100, 'the text is in the model, as at 1:100');
+      await t.cmd('view.create', { kind: 'plan', storeyId: s, scale: 50 });
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('text-size-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.until(async () => (await t.page.locator('[data-field=text-size-scale]').count()) > 0, 'its properties say as at 1:100');
+      await t.shot('text-size-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
+    },
+  },
+  {
     // The terrain's own tools (issue #82): a boundary drawn by its tool (an L, clipping the survey), a slope tag by two clicks,
     // a gravel subregion by its tool, the cut/fill grid over a raised stroke, the terrain's properties, the subregion in 3D.
     id: 'terrain-tools',

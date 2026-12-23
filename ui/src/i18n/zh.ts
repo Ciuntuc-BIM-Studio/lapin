@@ -13987,6 +13987,24 @@ export const ZH: Record<string, string> = {
   "Print colours: Colour": "打印颜色:彩色",
   "Print colours: Greyscale": "打印颜色:灰度",
   "Print colours: Black lines": "打印颜色:黑色线条",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "创建地形",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "每行一个点，单位为米：x y z，或测量点的编号（或名称）、北坐标、东坐标、高程。可直接输入、从电子表格粘贴，或打开测量文件（.csv、.txt、.xyz、.pts）。",
+  "Open a survey file…": "打开测量文件…",
+  "No points read yet.": "尚未读取到点。",
+  "A terrain needs at least three points.": "地形至少需要三个点。",
+  "{0} points read": "已读取 {0} 个点",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "作为项目 ±0.00 的测量高程；留空：最低点向下取整到米",
+  "Elevation of ±0.00 ({0})": "±0.00 的高程（{0}）",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "在图纸上（注释性），无论视图比例如何，文字都保持其打印高度；在模型中，它随图形放大和缩小，如同在设定时的比例下",
+  "on the paper (annotative)": "在图纸上（注释性）",
+  "in the model": "在模型中",
+  "as at 1:{0}": "如同 1:{0}",
+  "Text size": "文字大小",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "在模型中，视图比例改变时文字随图形放大和缩小；在图纸上（注释性），它在任何比例下都保持其打印高度",
+  "as in the file (annotative on the paper, the others in the model)": "与文件相同（注释性的在图纸上，其他的在模型中）",
+  "all in the model": "全部在模型中",
+  "all on the paper (annotative)": "全部在图纸上（注释性）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

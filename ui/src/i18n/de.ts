@@ -13952,6 +13952,24 @@ export const DE: Record<string, string> = {
   "Print colours: Colour": "Druckfarben: Farbe",
   "Print colours: Greyscale": "Druckfarben: Graustufen",
   "Print colours: Black lines": "Druckfarben: Schwarze Linien",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "Gelände erstellen",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "Ein Punkt pro Zeile, in Metern: x y z, oder Nummer (bzw. Name), Nord, Ost, Höhe eines Vermessungspunkts. Tippen Sie sie ein, fügen Sie sie aus einer Tabelle ein oder öffnen Sie eine Vermessungsdatei (.csv, .txt, .xyz, .pts).",
+  "Open a survey file…": "Vermessungsdatei öffnen…",
+  "No points read yet.": "Noch keine Punkte gelesen.",
+  "A terrain needs at least three points.": "Ein Gelände braucht mindestens drei Punkte.",
+  "{0} points read": "{0} Punkte gelesen",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "Die Höhe der Vermessung, die ±0.00 des Projekts ist; leer: der tiefste Punkt, auf den Meter abgerundet",
+  "Elevation of ±0.00 ({0})": "Höhe von ±0.00 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "Auf dem Papier (annotativ) behält ein Text seine gedruckte Höhe bei jedem Maßstab der Ansicht; im Modell wächst und schrumpft er mit der Zeichnung, wie bei dem Maßstab, bei dem er festgelegt wurde",
+  "on the paper (annotative)": "auf dem Papier (annotativ)",
+  "in the model": "im Modell",
+  "as at 1:{0}": "wie bei 1:{0}",
+  "Text size": "Textgröße",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "Im Modell wächst und schrumpft ein Text mit der Zeichnung, wenn sich der Maßstab der Ansicht ändert; auf dem Papier (annotativ) behält er seine gedruckte Höhe bei jedem Maßstab",
+  "as in the file (annotative on the paper, the others in the model)": "wie in der Datei (annotative auf dem Papier, die anderen im Modell)",
+  "all in the model": "alle im Modell",
+  "all on the paper (annotative)": "alle auf dem Papier (annotativ)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

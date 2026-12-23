@@ -20504,6 +20504,24 @@ export const JA: Record<string, string> = {
   "Print colours: Colour": "印刷の色: カラー",
   "Print colours: Greyscale": "印刷の色: グレースケール",
   "Print colours: Black lines": "印刷の色: 黒線",
+  // Terrain from points typed or pasted (in-app report #378); texts sized on the paper or in the model (in-app report #377).
+  "Create terrain": "地形を作成",
+  "One point a line, in metres: x y z, or a survey's number (or name) northing easting elevation. Type them, paste them from a spreadsheet, or open a survey file (.csv, .txt, .xyz, .pts).": "1行に1点、メートル単位: x y z、または測量点の番号(または名前)、北、東、標高。入力するか、表計算ソフトから貼り付けるか、測量ファイル (.csv, .txt, .xyz, .pts) を開いてください。",
+  "Open a survey file…": "測量ファイルを開く…",
+  "No points read yet.": "まだ点が読み込まれていません。",
+  "A terrain needs at least three points.": "地形には少なくとも3点が必要です。",
+  "{0} points read": "{0} 点を読み込みました",
+  "The elevation of the survey that is the project's ±0.00; empty: the lowest point rounded down to the metre": "プロジェクトの ±0.00 となる測量の標高。空欄: 最も低い点をメートル単位で切り捨てた値",
+  "Elevation of ±0.00 ({0})": "±0.00 の標高 ({0})",
+  "On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at": "用紙上 (異尺度対応) では、テキストはビューの縮尺にかかわらず印刷される高さを保ちます。モデル内では、設定した縮尺のときと同じように図面とともに拡大・縮小します",
+  "on the paper (annotative)": "用紙上 (異尺度対応)",
+  "in the model": "モデル内",
+  "as at 1:{0}": "1:{0} のときと同じ",
+  "Text size": "テキストのサイズ",
+  "In the model, a text grows and shrinks with the drawing when the view's scale changes; on the paper (annotative), it keeps its printed height at any scale": "モデル内では、ビューの縮尺が変わるとテキストは図面とともに拡大・縮小します。用紙上 (異尺度対応) では、どの縮尺でも印刷される高さを保ちます",
+  "as in the file (annotative on the paper, the others in the model)": "ファイルのとおり (異尺度対応は用紙上、その他はモデル内)",
+  "all in the model": "すべてモデル内",
+  "all on the paper (annotative)": "すべて用紙上 (異尺度対応)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
