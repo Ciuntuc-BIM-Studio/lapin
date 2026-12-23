@@ -206,6 +206,8 @@ Measured on the ribbon and in the code on 17.12.2026.
   module's rules. Extrude never makes an IfcWall's native wall; its class word (`WALL`) keeps making a Studio solid exported as
   IfcWall, as today, and **BIM it** (decision 1193) stays the way to native.
 
+Moving a solid's own edges and vertices (MOVE with a sub-selection, MOVEEDGE and MOVEVERTEX, Rhino's MoveEdge) is planned in `docs/plan-studio-move-edges.md` (forum topic 601, decisions 4424–4435, proposed).
+
 ### 4.5 Constraints, EQ, locks and roles where the sketch supports them (decision 3804)
 
 - **One set of tools.** The constraint and dimension tools (Studio's Constraints group, `CDIM` …) appear on the shared sketch bar
