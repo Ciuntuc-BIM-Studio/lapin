@@ -373,7 +373,7 @@ public static class SolidFromMesh
     /// holding one running each way (<paramref name="raw"/>, <paramref name="source"/> each triangle's, say which); joined across
     /// the edge with a triangle of the other umbrella, the corners round the shared vertex fall in two groups, as they do at
     /// a vertex whose link is a figure of eight, and each group is a vertex. Null when no edge has four, or when some edge has
-    /// another count, or four that do not pair that way.
+    /// another count, or four that pair either way (the same two raw vertices) or neither.
     /// </summary>
     static (IReadOnlyList<Vec3> V, (int A, int B, int C)[] T)? SplitSharedEdges(IReadOnlyList<Vec3> v, (int A, int B, int C)[] tris,
         List<int> source, IReadOnlyList<(int A, int B, int C)> raw)
@@ -412,9 +412,12 @@ public static class SolidFromMesh
             foreach (var te in list) (At(te) == lo ? fwd : back).Add(te);
             if (fwd.Count != back.Count) return null;
             if (list.Count == 2) { Pair(fwd[0], back[0]); continue; }
-            if (Were(fwd[0], back[0]) && Were(fwd[1], back[1])) { Pair(fwd[0], back[1]); Pair(fwd[1], back[0]); }
-            else if (Were(fwd[0], back[1]) && Were(fwd[1], back[0])) { Pair(fwd[0], back[0]); Pair(fwd[1], back[1]); }
-            else return null;
+            var (straight, crossed) = (Were(fwd[0], back[0]) && Were(fwd[1], back[1]), Were(fwd[0], back[1]) && Were(fwd[1], back[0]));
+            // Both hold when the four triangles ran between the same two raw vertices (faces doubled on one pair of indices):
+            // nothing says which pairing the boolean meant, so the mesh is read as it was before the split.
+            if (straight == crossed) return null;
+            if (straight) { Pair(fwd[0], back[1]); Pair(fwd[1], back[0]); }
+            else { Pair(fwd[0], back[0]); Pair(fwd[1], back[1]); }
         }
         var outV = new List<Vec3>(v);
         var vertexOf = new Dictionary<int, int>();
