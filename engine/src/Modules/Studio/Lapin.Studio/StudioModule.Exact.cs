@@ -150,6 +150,7 @@ public sealed partial class StudioModule
     {
         if (!Flag(e.Attrs["smooth"])) return (null, "a straight loft between profiles is written as its facets.");
         if (e.Str("rail") != null) return (null, "a loft along a guide is written as its facets.");
+        if (e.Str("match") == "index") return (null, "a loft matched corner to corner is written as its facets.");
         var exact = new List<IReadOnlyList<ExactSeg>>();
         var worlds = new List<Func<Vec2, Vec3>>();
         // Moved off as the body is: along the first sketch's normal.

@@ -177,6 +177,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
         </fieldset>
       )}
       {form.op === 'loft' && <label className="row part-check" title={tr('A smooth surface through three profiles or more, not straight between each two')}><input type="checkbox" checked={form.smooth} data-field="body-smooth" onChange={(e) => set({ smooth: e.target.checked })} /><span>Smooth</span></label>}
+      {form.op === 'loft' && <label className="row part-check" title={tr('Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline\'s length')}><input type="checkbox" checked={!!form.byIndex} data-field="body-match" onChange={(e) => set({ byIndex: e.target.checked })} /><span>Corner to corner</span></label>}
       <label className="row part-check" title={tr('Every closed outline inside the sketch\'s own is a hole, also one drawn later')}><input type="checkbox" checked={form.holes} data-field="body-holes" onChange={(e) => set({ holes: e.target.checked })} /><span>Holes from inner outlines</span></label>
       <label><span className="muted small">Material</span>
         <input value={form.material} list="part-materials" data-field="body-material" aria-label={tr('Material')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ material: e.target.value })} />

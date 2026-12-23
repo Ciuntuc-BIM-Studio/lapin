@@ -239,6 +239,8 @@ public static class PartBodies
                 }
                 case "loft":
                 {
+                    // Every profile, inline ({points, plane?, offset?}) or a sketch, stands at the body's own offset plus its own: its
+                    // offset is from the body's (Sagrada finding 8). match: "index" lines them up corner to corner (decision 4352).
                     var rings = new List<IReadOnlyList<Vec2>> { outer };
                     var worlds = new List<Func<Vec2, Vec3>> { World };
                     foreach (var entry in b["profiles"] as JsonArray ?? [])
@@ -262,7 +264,8 @@ public static class PartBodies
                         rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
                         worlds.Add(q => so2 + su2 * q.X + sv2 * q.Y);
                     }
-                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]));
+                    var byIndex = Solids.MatchByIndex((string?)b["match"]) ?? throw new CommandException($"{name}: match is \"index\" (corner to corner, as given) or \"length\" (the default).");
+                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]), byIndex: byIndex);
                     Corners(0, p => p);
                     o.Add(new(name, material, lofted.Solid ?? throw new CommandException($"{name}: {lofted.Problem}"), null));
                     break;

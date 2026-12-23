@@ -13931,6 +13931,11 @@ export const PL: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Stacje wzdłuż skręcenia (puste: tak gęsto jak każda krzywa)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Wpisz rozmiar na końcu i kroki skręcenia jako liczby lub =formułę.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Wpisz punkt, wokół którego obraca się przekrój, jako dwie długości (u i v) lub zostaw oba puste dla jego środka.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Narożnik do narożnika",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Narożnik 1 każdego profilu łączy się z narożnikiem 1 następnego i tak dalej, tak jak narysowano: każdy profil potrzebuje tylu samo narożników (skręcona powierzchnia prostokreślna, hiperboloida). Wyłączone: ich punkty spotykają się w tej samej części długości każdego obrysu",
+  "Profiles matched (index: corner to corner)": "Dopasowanie profili (indeks: narożnik do narożnika)",
+  "index": "indeks",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

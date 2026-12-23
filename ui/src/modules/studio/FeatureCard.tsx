@@ -35,7 +35,7 @@ export function featureFieldKeys(node: NodeDto): string[] | null {
     case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', 'twist', 'scaleEnd', ...common];
     case 'sweep': return ['offset', 'place', 'placeOffset', 'twist', 'scaleEnd', 'rise', 'turns', ...common];
     case 'revolve': return ['offset', 'angle', ...common];
-    case 'loft': return ['offset', 'smooth', ...common];
+    case 'loft': return ['offset', 'smooth', 'match', ...common];
     case 'primitive': {
       const sizes: Record<string, string[]> = {
         box: ['width', 'length', 'height'], wedge: ['width', 'length', 'height'], pyramid: ['width', 'length', 'height'],

@@ -93,6 +93,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("rise", "Rise along the path", "length"),
                 new("turns", "Turns (a rising ring)", "number", Min: 0.1, Max: 100),
                 new("smooth", "Smooth through the profiles", "bool"),
+                // A loft's profiles lined up by their length, or corner to corner as given (decision 4352).
+                new("match", "Profiles matched (index: corner to corner)", "choice", Choices: Solids.Matches),
                 // Follow Me's section kept upright all along its path (forum topic 381, decision 1177).
                 new("upright", "Keep the profile upright", "bool"),
                 new("shape", "Primitive", "choice", Choices: Solids.Primitives, ReadOnly: true),
@@ -627,7 +629,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     /// </summary>
     /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
     static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "twist", "scaleEnd", "rise", "turns", "twistAbout", "twistSteps", "upTo", "angle",
-        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
+        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "match", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
         "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
 
     static JsonObject Unbuilt(Entity e)

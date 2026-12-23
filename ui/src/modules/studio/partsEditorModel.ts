@@ -35,6 +35,8 @@ export interface BodyInfo {
   /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1573). */
   grain?: string | number[]; partType?: string;
   taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
+  /** A loft's profiles lined up corner to corner as given (`index`), not by their length (decision 4352). */
+  match?: 'index' | 'length';
   /** An extrusion's twist centre on its sketch ([u, v]) and its own count of stations (decision 4348). */
   twistAbout?: Cell[]; twistSteps?: Cell;
   /** A free-form body's (`op: 'subd'`) own fields. */
@@ -52,6 +54,8 @@ export interface BodyForm {
   pathSketch: string; pathShape: string; profiles: string[]; holes: boolean; material: string; name: string;
   /** The special shapes: taper and twist in degrees, the sweep's end size (a factor), rise and turns, a smooth loft; every number a value or `=formula`, empty for none. */
   taper: string; twist: string; scaleEnd: string; rise: string; turns: string; smooth: boolean;
+  /** A loft corner to corner (`match: index`): corner i of each profile to corner i of the next, as drawn. */
+  byIndex?: boolean;
   /** An extrusion's twist centre (u, v lengths on its sketch, both empty: the outline's middle) and its stations (empty: by the chord rule). */
   aboutU?: string; aboutV?: string; twistSteps?: string;
   /** A sweep's path: a sketch (and the sketches it goes on through), or rows of x, y, z in the part's space. */
@@ -92,7 +96,7 @@ export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) 
     profiles: (b.profiles ?? []).filter((p): p is string => typeof p === 'string'), holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
     taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),
     aboutU: cellOf(b.twistAbout?.[0], 'length', length), aboutV: cellOf(b.twistAbout?.[1], 'length', length), twistSteps: cellOf(b.twistSteps, 'number', length),
-    rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth,
+    rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth, byIndex: b.match === 'index',
     pathKind: b.path?.points ? 'points' : 'sketch', pathMore: b.path?.more ?? [], points: (b.path?.points ?? []).map((r) => [0, 1, 2].map((i) => cellOf(r[i], 'length', length))),
     radius: cellOf(b.path?.radius, 'length', length), pathSmooth: !!b.path?.smooth,
     grain: Array.isArray(b.grain) ? 'direction' : b.grain ?? '', partType: b.partType ?? '',
@@ -205,12 +209,12 @@ function toolFields(f: BodyForm, length: Length): Record<string, unknown> {
     }
     case 'revolve': return { angle: angleInput(f.angle) ?? 360, axis: f.axis || f.keptAxis || 'u' };
     case 'sweep': return { path: pathOf(f, length), twist: angleInput(f.twist), scaleEnd: plainInput(f.scaleEnd), rise: depthInput(f.rise, length), turns: plainInput(f.turns) };
-    case 'loft': return { profiles: profilesOf(f), smooth: f.smooth || null };
+    case 'loft': return { profiles: profilesOf(f), smooth: f.smooth || null, match: f.byIndex ? 'index' : null };
   }
 }
 
 /** The numbers a body may leave out: sent only when given, and cleared with null on an existing body. */
-const OPTIONAL = ['taper', 'twist', 'scaleEnd', 'twistAbout', 'twistSteps', 'rise', 'turns', 'smooth'];
+const OPTIONAL = ['taper', 'twist', 'scaleEnd', 'twistAbout', 'twistSteps', 'rise', 'turns', 'smooth', 'match'];
 
 /** `studio.addPartBody`'s arguments for a form, or the sentence why not. */
 export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly TreeSketch[], length: Length): { args: Record<string, unknown> } | { problem: string } {
@@ -247,6 +251,7 @@ export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, 
     depth: original.depth ?? null, symmetric: !!original.symmetric, angle: original.angle ?? (f.op === 'revolve' ? 360 : null), axis: original.axis ?? 'u',
     path: canonPath(original.path), profiles: original.profiles ?? [],
     taper: original.taper ?? null, twist: original.twist ?? null, scaleEnd: original.scaleEnd ?? null, rise: original.rise ?? null, turns: original.turns ?? null, smooth: original.smooth ? true : null,
+    match: original.match === 'index' ? 'index' : null,
     twistAbout: original.twistAbout ?? null, twistSteps: original.twistSteps ?? null,
   };
   const changes: Record<string, unknown> = {};

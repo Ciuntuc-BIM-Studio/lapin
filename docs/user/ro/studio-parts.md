@@ -91,6 +91,14 @@ Un cerc care urcă, cu o țeavă rotundă de-a lungul lui.
 
    ![Piesa plasată în model: o mână curentă în spirală](shots/parts-shapes-spiral.webp)
 
+### Lofturi: suprafețe riglate, colț cu colț
+
+Un **Loft** drept duce fiecare punct al unui profil drept la punctul lui de pe următorul. O latură ale cărei colțuri nu stau într-un plan e o față strâmbă, riglată (un paraboloid hiperbolic între două linii înclinate una față de alta), iar Lapin o așază în bucăți la fel de fine ca orice curbă, ca să urmeze suprafața; laturile plane rămân cum sunt.
+
+- **Colț cu colț**, sub schițele loftului, unește colțul 1 al fiecărui profil cu colțul 1 al următorului și așa mai departe, așa cum sunt desenate. Fiecare profil are nevoie de tot atâtea colțuri, desenate în același sens. Două poligoane egale, cel de sus rotit, dau astfel un hiperboloid riglat. Fără ea, punctele profilelor se întâlnesc la aceeași fracțiune din lungimea fiecărui contur, numărată de unde o linie spre est din mijlocul lui îl taie.
+- Un profil scris în definiția piesei (`profiles: [{points, plane, offset}]`) stă la decalajul corpului plus `offset`-ul lui: decalajul lui se măsoară de la al corpului, nu de la originea piesei. La fel și al unei schițe de profil.
+- Profilele vin unul după altul de-a lungul loftului. Un loft ale cărui profile se intersectează sau se întorc unul peste altul e refuzat, iar Lapin spune la ce profil, în loc să-l construiască deschis.
+
 ### Un corp liber
 
 O pernă care rămâne atât de lată și de adâncă cât spune piesa, ridicată la mijloc.

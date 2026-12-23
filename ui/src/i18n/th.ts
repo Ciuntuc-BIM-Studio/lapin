@@ -20108,6 +20108,11 @@ export const TH: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "สถานีตามแนวการบิด (ว่าง: ละเอียดเท่ากับเส้นโค้งทุกเส้น)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "พิมพ์ขนาดที่ปลายและขั้นของการบิดเป็นตัวเลข หรือ =สูตร.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "พิมพ์จุดที่หน้าตัดหมุนรอบเป็นความยาวสองค่า (u และ v) หรือเว้นว่างทั้งคู่สำหรับจุดกึ่งกลาง.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "มุมต่อมุม",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "มุม 1 ของแต่ละโปรไฟล์ต่อกับมุม 1 ของโปรไฟล์ถัดไป และต่อไปเรื่อย ๆ ตามที่วาด: ทุกโปรไฟล์ต้องมีจำนวนมุมเท่ากัน (พื้นผิวเส้นตรงที่บิด, ไฮเพอร์โบลอยด์) ปิด: จุดของโปรไฟล์จะต่อกันที่สัดส่วนเดียวกันของความยาวเส้นรอบแต่ละเส้น",
+  "Profiles matched (index: corner to corner)": "การจับคู่โปรไฟล์ (ดัชนี: มุมต่อมุม)",
+  "index": "ดัชนี",
 };
 
 /** Phrases with a number or a name in them. */

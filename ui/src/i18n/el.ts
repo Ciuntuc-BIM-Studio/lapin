@@ -20051,6 +20051,11 @@ export const EL: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Σταθμοί κατά μήκος της στρέψης (κενό: τόσο λεπτά όσο κάθε καμπύλη)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Γράψτε το μέγεθος στο άκρο και τα βήματα της στρέψης ως αριθμούς ή =τύπο.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Γράψτε το σημείο γύρω από το οποίο στρέφεται η διατομή ως δύο μήκη (u και v) ή αφήστε και τα δύο κενά για το μέσο της.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Γωνία προς γωνία",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Η γωνία 1 κάθε προφίλ συναντά τη γωνία 1 του επόμενου, και ούτω καθεξής, όπως σχεδιάστηκαν: κάθε προφίλ χρειάζεται τον ίδιο αριθμό γωνιών (μια στρεβλή ευθειογενής επιφάνεια, ένα υπερβολοειδές). Ανενεργό: τα σημεία τους συναντώνται στο ίδιο μέρος του μήκους κάθε περιγράμματος",
+  "Profiles matched (index: corner to corner)": "Αντιστοίχιση προφίλ (δείκτης: γωνία προς γωνία)",
+  "index": "δείκτης",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

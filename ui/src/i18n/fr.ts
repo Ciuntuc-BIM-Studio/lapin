@@ -13893,6 +13893,11 @@ export const FR: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Stations le long de la torsion (vide : aussi fin que toute courbe)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Saisissez la taille à l'extrémité et les pas de la torsion en nombres, ou =formule.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Saisissez le point autour duquel la section tourne en deux longueurs (u et v), ou laissez les deux vides pour son milieu.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Coin à coin",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Le coin 1 de chaque profil rejoint le coin 1 du suivant, et ainsi de suite, tels que dessinés : chaque profil doit avoir autant de coins (une surface réglée torse, un hyperboloïde). Désactivé : leurs points se rejoignent à la même fraction de la longueur de chaque contour",
+  "Profiles matched (index: corner to corner)": "Correspondance des profils (index : coin à coin)",
+  "index": "index",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

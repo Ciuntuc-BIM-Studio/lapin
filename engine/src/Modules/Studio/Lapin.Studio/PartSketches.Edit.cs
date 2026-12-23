@@ -155,7 +155,7 @@ public static partial class PartSketches
     /// <summary>How a body is made and what it does to those before it, as given (a null clears): the fields added by the Parts editor.</summary>
     static void Fields(JsonObject body, JsonObject a, IReadOnlyDictionary<string, double> defaults, string name)
     {
-        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "offset", "twistAbout" })
+        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "match", "offset", "twistAbout" })
             if (a.ContainsKey(key)) { if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key); }
         foreach (var key in PartBodies.BodyNumbers)
             if (a.ContainsKey(key)) { if (a[key] == null) body.Remove(key); else body[key] = Formula(a[key], defaults, $"„{name}”'s {key}"); }

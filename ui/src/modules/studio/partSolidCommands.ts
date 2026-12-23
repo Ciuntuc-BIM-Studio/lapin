@@ -117,15 +117,16 @@ export function loftInPart(place: PartPlace): Promise<Step | null> {
   return firstProfile(place, 'first profile', m, async (src) => {
     const sketches = ownSketches(await tree(place.partId));
     const through: string[] = [];
+    let byIndex = false;
     const run = (smooth: boolean) => {
       if (!through.length) { cadLog('Name another sketch of the part at least: the loft goes through them in order.'); return next(); }
-      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, profileSketchIds: through, ...(smooth ? { smooth: true } : {}) }, { mode, sketchId: src.sketchId })).then(made);
+      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, profileSketchIds: through, ...(smooth ? { smooth: true } : {}), ...(byIndex ? { match: 'index' } : {}) }, { mode, sketchId: src.sketchId })).then(made);
     };
     const next = (): Step => {
       const words = sketchKeywords(sketches, [...(src.sketchId ? [src.sketchId] : []), ...through]);
       return {
-        prompt: `Through the sketch [${sketchList(sketches, words)}${through.length ? `; ${through.length} so far` : ''}; Smooth] <loft>`, want: 'none',
-        keywords: { ...Object.fromEntries(Object.entries(words).map(([w, id]) => [w, () => { through.push(id); return next(); }])), SMOOTH: () => run(true), SM: () => run(true) },
+        prompt: `Through the sketch [${sketchList(sketches, words)}${through.length ? `; ${through.length} so far` : ''}; Smooth; CORNERS${byIndex ? ' ✓' : ''}] <loft>`, want: 'none',
+        keywords: { ...Object.fromEntries(Object.entries(words).map(([w, id]) => [w, () => { through.push(id); return next(); }])), SMOOTH: () => run(true), SM: () => run(true), CORNERS: () => { byIndex = !byIndex; return next(); } },
         enter: () => run(false),
       };
     };

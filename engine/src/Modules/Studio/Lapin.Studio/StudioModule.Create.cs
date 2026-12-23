@@ -16,7 +16,7 @@ public sealed partial class StudioModule
     /// [u, v], <c>twistSteps</c> (as a part's body, decision 4349), <c>upTo</c> {id, point, normal}
     /// (a face of another element it runs to), <c>cut</c> [ids] (it cuts those elements and is not drawn itself).
     /// A sweep: <c>pathId</c>, <c>endProfileId</c> or <c>railId</c>, <c>place</c>, <c>placeOffset</c>, <c>twist</c>,
-    /// <c>scaleEnd</c>, <c>rise</c>, <c>turns</c>. A loft: <c>profileIds</c>, <c>railId</c>, <c>smooth</c>. A revolution: <c>axisId</c>, <c>angle</c>.
+    /// <c>scaleEnd</c>, <c>rise</c>, <c>turns</c>. A loft: <c>profileIds</c>, <c>railId</c>, <c>smooth</c>, <c>match</c> (<c>index</c>: corner to corner as given). A revolution: <c>axisId</c>, <c>angle</c>.
     /// </summary>
     static JsonNode? Create(ICommandContext ctx, JsonObject a, string op)
     {
@@ -127,6 +127,7 @@ public sealed partial class StudioModule
                     attrs["rail"] = rail.Id;
                 }
                 if (Flag(a["smooth"])) attrs["smooth"] = true;
+                if (Solids.MatchByIndex((string?)a["match"]) ?? throw new CommandException("A loft's match is \"index\" (corner to corner, as given) or \"length\" (the default).")) attrs["match"] = "index";
                 break;
             }
             case "revolve":

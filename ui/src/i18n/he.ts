@@ -20208,6 +20208,11 @@ export const HE: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "תחנות לאורך הפיתול (ריק: עדין כמו כל עקומה)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "הקלידו את הגודל בקצה ואת צעדי הפיתול כמספרים, או =נוסחה.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "הקלידו את הנקודה שסביבה החתך מסתובב כשני אורכים (u ו-v), או השאירו את שתיהן ריקות לאמצעו.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "פינה לפינה",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "פינה 1 של כל פרופיל פוגשת את פינה 1 של הבא, וכן הלאה, כפי שצוירו: לכל פרופיל צריך אותו מספר פינות (משטח ישרני מפותל, היפרבולואיד). כבוי: הנקודות שלהם נפגשות באותו חלק מאורך כל קו מתאר",
+  "Profiles matched (index: corner to corner)": "התאמת הפרופילים (אינדקס: פינה לפינה)",
+  "index": "אינדקס",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

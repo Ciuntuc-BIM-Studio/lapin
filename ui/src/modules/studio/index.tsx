@@ -317,7 +317,7 @@ function sweep(): Step | null | Promise<Step | null> {
 /**
  * LOFT: through the closed shapes selected, in the order they were selected (each on its own view: a plan of
  * another level, a section further on); a shape selected with the role rail bends it as a guide. Enter lofts
- * straight from one profile to the next, Smooth on a curve through them.
+ * straight from one profile to the next, Smooth on a curve through them; Corners toggles matching corner i to corner i as drawn.
  */
 function loft(): Step | null | Promise<Step | null> {
   const where = solidWhere();
@@ -327,9 +327,14 @@ function loft(): Step | null | Promise<Step | null> {
   const rail = sel.find((id) => nodes.get(id)?.props.role === 'rail');
   const ids = sel.filter((id) => id !== rail);
   if (ids.length < 2) { cadLog('Select two closed shapes at least, one on each view (a plan of each level, or sections), in order; a line with the role rail bends it; then LOFT.'); return null; }
-  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}) })
-    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}.`); return null; });
-  return { prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth] <straight>`, want: 'none', keywords: { S: () => run(true) }, enter: () => run(false) };
+  let byIndex = false;
+  const run = (smooth: boolean) => execute('studio.loft', { profileId: ids[0], profileIds: ids, ...(rail ? { railId: rail } : {}), ...(smooth ? { smooth: true } : {}), ...(byIndex ? { match: 'index' } : {}) })
+    .then((r) => { if (r) selectMade(r); if (r) cadLog(`Lofted through ${ids.length} profiles${rail ? ' along the guide' : ''}${smooth ? ', smooth' : ''}${byIndex ? ', corner to corner' : ''}.`); return null; });
+  const step = (): Step => ({
+    prompt: `Loft through ${ids.length} profiles${rail ? ' along the guide' : ''} [Smooth/Corners${byIndex ? ' ✓' : ''}] <straight>`, want: 'none',
+    keywords: { S: () => run(true), C: () => { byIndex = !byIndex; return step(); } }, enter: () => run(false),
+  });
+  return step();
 }
 registerCommand({ names: ['LOFT', 'LO'], label: 'Loft', start: loft });
 

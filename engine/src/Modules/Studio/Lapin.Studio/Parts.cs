@@ -981,7 +981,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "twistAbout", "path", "profiles", "shape", "material", "when", "smooth", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "twistAbout", "path", "profiles", "shape", "material", "when", "smooth", "match", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }

@@ -91,6 +91,14 @@ A circle that climbs, with a round rail along it.
 
    ![The part placed in the model: a spiral rail](shots/parts-shapes-spiral.webp)
 
+### Lofts: ruled surfaces, corner to corner
+
+A straight **Loft** runs each point of a profile straight to its own on the next. A side whose corners do not lie on one plane is a warped, ruled face (a hyperbolic paraboloid between two lines leaning across each other), and Lapin lays it in pieces as fine as every curve is made, so it follows the surface; flat sides stay as they are.
+
+- **Corner to corner**, under the loft's sketches, joins corner 1 of each profile to corner 1 of the next, and so on, as they are drawn. Every profile needs as many corners, drawn the same way round. Two equal polygons, the top one turned, make a ruled hyperboloid this way. Without it, the profiles' points meet at the same share of each outline's length, counted from where a line east of its middle crosses it.
+- A profile written in the part's definition (`profiles: [{points, plane, offset}]`) stands at the body's own offset plus its `offset`: its offset is from the body's, not from the part's origin. So is a profile sketch's.
+- The profiles go one after another along the loft. A loft whose profiles cross each other or fold back over one another is refused, and Lapin says at which profile, rather than building it open.
+
 ### A free-form body
 
 A cushion that stays as wide and deep as the part says, raised in the middle.

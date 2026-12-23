@@ -20086,6 +20086,11 @@ export const UK: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Станції вздовж закручування (порожньо: так само дрібно, як будь-яка крива)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Введіть розмір у кінці та кроки закручування числами або =формулою.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введіть точку, навколо якої повертається переріз, двома довжинами (u і v) або залиште обидві порожніми для його середини.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Кут до кута",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Кут 1 кожного профілю з'єднується з кутом 1 наступного і так далі, як накреслено: кожен профіль повинен мати стільки ж кутів (закручена лінійчата поверхня, гіперболоїд). Вимк.: їхні точки з'єднуються на тій самій частці довжини кожного контуру",
+  "Profiles matched (index: corner to corner)": "Зіставлення профілів (індекс: кут до кута)",
+  "index": "індекс",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

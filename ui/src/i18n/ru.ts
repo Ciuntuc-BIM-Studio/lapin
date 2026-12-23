@@ -20086,6 +20086,11 @@ export const RU: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Станции вдоль закручивания (пусто: так же мелко, как любая кривая)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Введите размер в конце и шаги закручивания числами или =формулой.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Введите точку, вокруг которой поворачивается сечение, двумя длинами (u и v) или оставьте обе пустыми для его середины.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Угол к углу",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Угол 1 каждого профиля соединяется с углом 1 следующего и так далее, как нарисовано: у каждого профиля должно быть столько же углов (закрученная линейчатая поверхность, гиперболоид). Выкл.: их точки соединяются на одной и той же доле длины каждого контура",
+  "Profiles matched (index: corner to corner)": "Сопоставление профилей (индекс: угол к углу)",
+  "index": "индекс",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

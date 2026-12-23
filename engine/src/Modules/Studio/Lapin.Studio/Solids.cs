@@ -28,12 +28,12 @@ public static class Solids
         }
 
         /// <summary>
-        /// A quad of a twisted extrusion: two triangles while its twist (the corners' a − b + c − d, how far the diagonal split strays
-        /// from its bilinear face, a quarter of it) stays within <paramref name="tolerance"/>, else four round its middle (a sixteenth).
+        /// A quad of a twisted extrusion or a straight loft: two triangles while its twist (<see cref="Twist"/>, how far the diagonal
+        /// split strays from its bilinear face, a quarter of it) stays within <paramref name="tolerance"/>, else four round its middle (a sixteenth).
         /// </summary>
         public void Twisted(int a, int b, int c, int d, double tolerance)
         {
-            if ((V[a] - V[b] + V[c] - V[d]).Length / 4 <= tolerance) Quad(a, b, c, d); else Warped(a, b, c, d);
+            if (Twist(V[a], V[b], V[c], V[d]) / 4 <= tolerance) Quad(a, b, c, d); else Warped(a, b, c, d);
         }
 
         public void Cap(int[] outer, int[][] holes, Vec3 normal, bool flip)
@@ -100,6 +100,65 @@ public static class Solids
             mesh.Cap(ids[^1][0], ids[^1].Skip(1).ToArray(), endDir, false);
         }
         return mesh.Build();
+    }
+
+    /// <summary>
+    /// A quad's twist: its corners' a − b + c − d across it (along the cross of its diagonals), four times how far its two triangles
+    /// stray from the bilinear face through its corners. A flat quad (a trapezoid's) has none, however its sides differ.
+    /// </summary>
+    static double Twist(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
+    {
+        var w = a - b + c - d;
+        var n = Vec3.Cross(c - a, d - b);
+        var len = n.Length;
+        return len < 1e-12 ? w.Length : Math.Abs(Vec3.Dot(w, n)) / len;
+    }
+
+    /// <summary>The most triangles a straight loft's warped sides take before the chord rule's tolerance is loosened for them.</summary>
+    public const int RuledBudget = 200_000;
+
+    /// <summary>
+    /// A straight loft as the ruled surface it is (Sagrada finding 6, decision 4351): between two stations each point runs straight to
+    /// its own, so a side whose corners do not lie on one plane is a bilinear face (a hypar's). Its quads are laid in pieces across
+    /// (<see cref="SidePieces"/>) and along the rulings (stations in between, the same for the whole ring), so the triangles stray no
+    /// more than <see cref="Chords.Tolerance"/> from it, as a twisted extrusion's sides do; a flat side stays one quad. A loft that would
+    /// pass <see cref="RuledBudget"/> triangles so is laid with the tolerance doubled until it does not. Returns the stations and the
+    /// tolerance its quads are laid by (<see cref="Mesh.Twisted"/>).
+    /// </summary>
+    static (List<List<IReadOnlyList<Vec3>>> Stations, double Tolerance) Ruled(List<List<IReadOnlyList<Vec3>>> st)
+    {
+        var gaps = st.Count - 1;
+        if (gaps < 1) return (st, Chords.Tolerance);
+        var twist = new double[gaps][][];
+        for (var g = 0; g < gaps; g++)
+            twist[g] = [.. st[g].Select((a, r) =>
+            {
+                var b = st[g + 1][r];
+                return Enumerable.Range(0, a.Count).Select(k => Twist(a[k], a[(k + 1) % a.Count], b[(k + 1) % a.Count], b[k])).ToArray();
+            })];
+        for (var tol = Chords.Tolerance; ; tol *= 2)
+        {
+            var steps = new int[gaps];
+            for (var g = 0; g < gaps; g++)
+            {
+                var worst = twist[g].SelectMany(x => x).DefaultIfEmpty(0).Max();
+                steps[g] = worst / 4 <= tol ? 1 : Math.Clamp((int)Math.Ceiling(Math.Sqrt(worst / (16 * tol)) - 1e-9), 1, 64);
+            }
+            var pieces = st[0].Select((ring, r) => Enumerable.Range(0, ring.Count)
+                .Select(k => Enumerable.Range(0, gaps).Max(g => SidePieces(twist[g][r][k] / steps[g], tol))).ToArray()).ToList();
+            if (steps.All(x => x == 1) && pieces.All(p => p.All(x => x == 1))) return (st, tol);
+            var tris = 4L * steps.Sum() * pieces.Sum(p => p.Sum());
+            if (tris > RuledBudget && tol < 0.5) continue;
+            var o = new List<List<IReadOnlyList<Vec3>>>();
+            for (var g = 0; g < gaps; g++)
+                for (var j = 0; j <= steps[g]; j++)
+                {
+                    if (j == steps[g] && g < gaps - 1) continue;
+                    var t = (double)j / steps[g];
+                    o.Add([.. st[g].Select((a, r) => (IReadOnlyList<Vec3>)InPieces([.. a.Select((p, k) => p + (st[g + 1][r][k] - p) * t)], pieces[r]))]);
+                }
+            return (o, tol);
+        }
     }
 
     /// <summary>In how many steps a section turns: none more than 5°.</summary>
@@ -426,6 +485,12 @@ public static class Solids
         public static readonly SweepShape Plain = new();
     }
 
+    /// <summary>How a loft's profiles are lined up: <c>length</c> (the default, <see cref="Matched"/>) or <c>index</c>, corner to corner as given (decision 4352).</summary>
+    public static readonly string[] Matches = ["length", "index"];
+
+    /// <summary>A loft's <c>match</c> read: true for <c>index</c>, false for none or <c>length</c>, null for anything else.</summary>
+    public static bool? MatchByIndex(string? match) => match switch { null or "" or "length" => false, "index" => true, _ => null };
+
     /// <summary>A sweep that could not be built, and why (a side too short for its mitres…).</summary>
     public sealed record SweepResult(Solid? Solid, string? Problem);
 
@@ -721,24 +786,32 @@ public static class Solids
     /// kept for export; with a guide, the older Catmull–Rom stations); <paramref name="rail"/>: bent the way a guide line
     /// bends (how far the line strays from the straight line between its ends, added along the loft), so two profiles can
     /// follow an arch or a swan neck. <paramref name="exact"/>: the profiles as drawn (lines and arcs, the view's
-    /// coordinates), for the smooth surface; their polygons when not given.
+    /// coordinates), for the smooth surface; their polygons when not given. <paramref name="byIndex"/> (<c>match: "index"</c>, Sagrada
+    /// finding 7, decision 4352): the corners as given, corner i of each profile to corner i of the next (a ruled hyperboloid between two
+    /// rings, one turned), every profile with as many; otherwise <see cref="Matched"/> lines them up (the default). The straight loft is
+    /// laid as its ruled surface (<see cref="Ruled"/>); profiles that cross or fold back over each other are refused (<see cref="Crossing"/>),
+    /// and so is a loft that comes out open (decision 4353).
     /// </summary>
     public static SweepResult LoftThrough(IReadOnlyList<IReadOnlyList<Vec2>> profiles2D, IReadOnlyList<Func<Vec2, Vec3>> world, IReadOnlyList<Vec3>? rail = null, bool smooth = false,
-        IReadOnlyList<IReadOnlyList<ExactSeg>>? exact = null)
+        IReadOnlyList<IReadOnlyList<ExactSeg>>? exact = null, bool byIndex = false)
     {
         if (profiles2D.Count < 2) return new(null, "A loft needs two profiles at least.");
-        var m = Matched(profiles2D);
+        if (byIndex && profiles2D.Select((r, i) => (r.Count, i)).FirstOrDefault(x => x.Count != profiles2D[0].Count) is { i: > 0 } odd)
+            return new(null, $"Matched corner to corner, every profile of the loft needs as many corners: the first has {profiles2D[0].Count}, profile {odd.i + 1} has {odd.Count}.");
+        List<List<Vec2>> m = byIndex ? [.. profiles2D.Select(r => r.ToList())] : Matched(profiles2D);
         var rings = m.Select((r, i) => r.Select(world[i]).ToList()).ToList();
         Vec3 Mid(List<Vec3> r) => new(r.Average(p => p.X), r.Average(p => p.Y), r.Average(p => p.Z));
         var mids = rings.Select(Mid).ToList();
         for (var i = 0; i + 1 < mids.Count; i++)
             if ((mids[i + 1] - mids[i]).Length < 1e-6) return new(null, "Two profiles of the loft lie in the same place: draw them on different views or levels.");
+        if (byIndex)
+            for (var i = 0; i + 1 < rings.Count; i++)
+                if (Vec3.Dot(VecMath.NewellNormal(rings[i]), VecMath.NewellNormal(rings[i + 1])) < 0)
+                    return new(null, $"Profile {i + 2} of the loft runs the other way round from profile {i + 1}: matched corner to corner, draw them the same way round.");
+        if (Crossing(rings) is { } crossing) return new(null, crossing);
         if (rail is { Count: < 2 }) rail = null;
-        if (rail == null && smooth && rings.Count > 2 && SmoothLoftSurface(exact ?? [.. profiles2D.Select(ExactProfiles.FromPolygon)], world) is { } surface)
-        {
-            var skinned = SkinnedBody(surface);
-            return new(skinned, skinned == null ? "The loft could not be built." : null);
-        }
+        if (rail == null && smooth && !byIndex && rings.Count > 2 && SmoothLoftSurface(exact ?? [.. profiles2D.Select(ExactProfiles.FromPolygon)], world) is { } surface)
+            return Kept(SkinnedBody(surface));
         if (rail != null || (smooth && rings.Count > 2))
         {
             const int k = 12;
@@ -766,11 +839,65 @@ public static class Solids
                 }
             var sm = stations.Select(Mid).ToList();
             var (d0, d1) = ((sm[1] - sm[0]).Normalized(), (sm[^1] - sm[^2]).Normalized());
-            var bent = Loft(OrientAll(stations, d0), false, d0, d1);
-            return new(bent, bent == null ? "The loft could not be built." : null);
+            var (bent, bentTol) = Ruled(OrientAll(stations, d0));
+            return Kept(Loft(bent, false, d0, d1, twisted: bentTol));
         }
-        var solid = Loft(OrientAll(rings, (mids[1] - mids[0]).Normalized()), false, (mids[1] - mids[0]).Normalized(), (mids[^1] - mids[^2]).Normalized());
-        return new(solid, solid == null ? "The loft could not be built." : null);
+        var (ruled, tol) = Ruled(OrientAll(rings, (mids[1] - mids[0]).Normalized()));
+        return Kept(Loft(ruled, false, (mids[1] - mids[0]).Normalized(), (mids[^1] - mids[^2]).Normalized(), twisted: tol));
+    }
+
+    /// <summary>A loft as built, or why not: never kept open (decision 4353).</summary>
+    static SweepResult Kept(Solid? solid) =>
+        solid == null ? new(null, "The loft could not be built.")
+        : Measure.OpenEdges(solid) is > 0 and var open ? new(null, $"The loft came out open ({open} edges): its profiles may cross or fold back over each other. Put them one after another along the loft.")
+        : new(solid, null);
+
+    /// <summary>
+    /// Why a loft's profiles (each a planar ring, its points matched to the next's) cannot be joined, or null (Sagrada finding 8,
+    /// decision 4353): the loft folds back at a profile when, for a point of it, the profiles before and after lie on the same side
+    /// of its plane (the solids either side of it would overlap); two profiles one after the other cross when each passes through the
+    /// other's plane and their cuts by the line the planes meet in overlap.
+    /// </summary>
+    static string? Crossing(List<List<Vec3>> rings)
+    {
+        const double eps = 1e-6;
+        static string P(Vec3 p) => FormattableString.Invariant($"({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###})");
+        var normals = rings.Select(r => VecMath.NewellNormal(r).Normalized()).ToList();
+        for (var i = 1; i + 1 < rings.Count; i++)
+        {
+            var n = normals[i];
+            if (n.Length < 0.5) continue;
+            for (var q = 0; q < rings[i].Count; q++)
+            {
+                var (before, after) = (Vec3.Dot(rings[i - 1][q] - rings[i][q], n), Vec3.Dot(rings[i + 1][q] - rings[i][q], n));
+                if (before * after > 0 && Math.Abs(before) > eps && Math.Abs(after) > eps)
+                    return $"The loft folds back at its profile {i + 1}: the profiles before and after it lie on the same side of it (at {P(rings[i][q])}). " +
+                        "Put the profiles one after another along the loft (an inline profile's offset is from the body's own).";
+            }
+        }
+        for (var i = 0; i + 1 < rings.Count; i++)
+        {
+            var (a, b, na, nb) = (rings[i], rings[i + 1], normals[i], normals[i + 1]);
+            var line = Vec3.Cross(na, nb);
+            if (na.Length < 0.5 || nb.Length < 0.5 || line.Length < 1e-9) continue;
+            (double Lo, double Hi)? Cut(List<Vec3> ring, Vec3 n, Vec3 on)
+            {
+                var side = ring.Select(p => Vec3.Dot(p - on, n)).ToList();
+                if (!(side.Min() < -eps && side.Max() > eps)) return null;
+                var (lo, hi) = (double.PositiveInfinity, double.NegativeInfinity);
+                for (var k = 0; k < ring.Count; k++)
+                {
+                    var k2 = (k + 1) % ring.Count;
+                    if (side[k] * side[k2] > 0 || Math.Abs(side[k] - side[k2]) < 1e-15) continue;
+                    var at = Vec3.Dot(ring[k] + (ring[k2] - ring[k]) * (side[k] / (side[k] - side[k2])), line);
+                    (lo, hi) = (Math.Min(lo, at), Math.Max(hi, at));
+                }
+                return lo <= hi ? (lo, hi) : null;
+            }
+            if (Cut(a, nb, b[0]) is { } ca && Cut(b, na, a[0]) is { } cb && Math.Min(ca.Hi, cb.Hi) - Math.Max(ca.Lo, cb.Lo) > eps * line.Length)
+                return $"Profiles {i + 1} and {i + 2} of the loft cross each other: the solid between them would pass through itself. Move one clear of the other.";
+        }
+        return null;
     }
 
     /// <summary>
@@ -959,11 +1086,17 @@ public static class Solids
     /// That surface's twist is the side turned by the step (2 sin(Δθ/2) times its length); a piece split in two triangles strays a
     /// quarter of its share, one laid as four round its middle a sixteenth: whichever takes fewer triangles (the four on a tie: fewer corners for the ends; decision 4350).
     /// </summary>
-    public static int TwistSidePieces(double length, double stepDeg)
+    public static int TwistSidePieces(double length, double stepDeg) => SidePieces(2 * Math.Sin(Math.Abs(stepDeg) * Math.PI / 360) * length);
+
+    /// <summary>
+    /// In how many pieces a side whose quad between two stations has <paramref name="twist"/> (<see cref="Twist"/>) is laid, so its
+    /// faces stray no more than <paramref name="tolerance"/> from the bilinear face: two triangles a piece (a quarter of its share)
+    /// or four round its middle (a sixteenth), whichever takes fewer triangles (the four on a tie).
+    /// </summary>
+    internal static int SidePieces(double twist, double tolerance = Chords.Tolerance)
     {
-        var d = 2 * Math.Sin(Math.Abs(stepDeg) * Math.PI / 360) * length;
-        var flat = (int)Math.Ceiling(d / (4 * Chords.Tolerance) - 1e-9);
-        var warped = (int)Math.Ceiling(d / (16 * Chords.Tolerance) - 1e-9);
+        var flat = (int)Math.Ceiling(twist / (4 * tolerance) - 1e-9);
+        var warped = (int)Math.Ceiling(twist / (16 * tolerance) - 1e-9);
         return Math.Clamp(2 * flat < 4 * warped && flat <= 64 ? flat : warped, 1, 64);
     }
 

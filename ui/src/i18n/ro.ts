@@ -13885,6 +13885,11 @@ export const RO: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "Stații de-a lungul răsucirii (gol: la fel de fin ca orice curbă)",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "Scrie dimensiunea la capăt și pașii răsucirii ca numere sau =formulă.",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "Scrie punctul în jurul căruia se rotește secțiunea ca două lungimi (u și v) sau lasă-le pe amândouă goale pentru mijlocul ei.",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "Colț cu colț",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "Colțul 1 al fiecărui profil întâlnește colțul 1 al următorului și așa mai departe, cum sunt desenate: fiecare profil are nevoie de tot atâtea colțuri (o suprafață riglată răsucită, un hiperboloid). Oprit: punctele lor se întâlnesc la aceeași fracțiune din lungimea fiecărui contur",
+  "Profiles matched (index: corner to corner)": "Potrivirea profilelor (index: colț cu colț)",
+  "index": "index",
 };
 
 /** Phrases with a number or a name in them. */

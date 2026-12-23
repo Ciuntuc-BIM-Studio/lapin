@@ -374,7 +374,7 @@ public sealed partial class StudioModule
                         return (null, null, "The loft's guide is missing: draw it again to rebuild.");
                     guide = Geo.Polylines(rs)[0].Select(p => rp.World(p)).ToList();
                 }
-                var lofted = Solids.LoftThrough(loops, worlds, guide, Flag(e.Attrs["smooth"]), exact);
+                var lofted = Solids.LoftThrough(loops, worlds, guide, Flag(e.Attrs["smooth"]), exact, byIndex: e.Str("match") == "index");
                 return (lofted.Solid, null, lofted.Problem);
             }
             case "revolve":

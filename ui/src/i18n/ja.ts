@@ -20441,6 +20441,11 @@ export const JA: Record<string, string> = {
   "Stations along the twist (empty: as fine as every curve is made)": "ねじりに沿ったステーション（空欄：すべての曲線と同じ細かさ）",
   "Type the size at the end and the twist's steps as numbers, or =formula.": "端の大きさとねじりのステップを数値または =数式 で入力してください。",
   "Type the point the section turns about as two lengths (u and v), or leave both empty for its middle.": "断面が回転する点を 2 つの長さ（u と v）で入力するか、両方空欄にして中点にしてください。",
+  // Lofts lined up corner to corner (decision 4352).
+  "Corner to corner": "角と角を対応",
+  "Corner 1 of each profile meets corner 1 of the next, and so on, as drawn: every profile needs as many corners (a twisted ruled surface, a hyperboloid). Off: their points meet at the same share of each outline's length": "各プロファイルの角1が次のプロファイルの角1と、以下同様に、描いたとおりに結ばれます。どのプロファイルも同じ数の角が必要です（ねじれた線織面、双曲面）。オフ：各輪郭の長さの同じ割合の位置にある点どうしが結ばれます",
+  "Profiles matched (index: corner to corner)": "プロファイルの対応（インデックス：角と角）",
+  "index": "インデックス",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

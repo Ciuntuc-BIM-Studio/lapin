@@ -341,6 +341,16 @@ describe('the special shapes of a body', () => {
     expect(addBodyArgs('p', form('loft', { profiles: ['s2', 's3'], smooth: true }), sketches, mm)).toMatchObject({ args: { smooth: true } });
     const straight = addBodyArgs('p', form('loft', { profiles: ['s2'] }), sketches, mm);
     expect('args' in straight && 'smooth' in straight.args).toBe(false);
+    expect('args' in straight && 'match' in straight.args).toBe(false);
+  });
+
+  it('lofts corner to corner', () => {
+    expect(addBodyArgs('p', form('loft', { profiles: ['s2'], byIndex: true }), sketches, mm)).toMatchObject({ args: { match: 'index' } });
+    const body = { name: 'L', op: 'loft' as const, profiles: ['s2'], match: 'index' as const };
+    const f = formFromBody(body, 's1', m);
+    expect(f.byIndex).toBe(true);
+    expect(updateBodyArgs('p', body, f, mm)).toBeNull();
+    expect(updateBodyArgs('p', body, { ...f, byIndex: false }, mm)).toMatchObject({ args: { match: null } });
   });
 
   it('opens "More" by itself when a body has any of it', () => {
