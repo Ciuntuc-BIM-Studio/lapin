@@ -127,8 +127,10 @@ public static class Combinations
     public const int MaxSpanPatterns = 256;
 
     /// <summary>
-    /// The per-span patterns of the zoned permanent cases (part 2, EN 1990 6.4.3.1 with a favourable part of the permanent
-    /// action): each case's zones take γG,sup or γG,inf zone by zone, in the sets of its own pattern (the zones at γG,sup
+    /// The per-span patterns of the zoned permanent cases (part 2): a case given zones has its zones taken as individual actions,
+    /// the favourable and unfavourable parts of EN 1990 6.4.3.1(4) (a verification sensitive to the action's variation from place
+    /// to place, a cantilever's back span); a permanent case without zones stays one action at one factor, Table A1.2(B) note 3's
+    /// single source (the self weight is always such a case: it has no zone). Each case's zones take γG,sup or γG,inf zone by zone, in the sets of its own pattern (the zones at γG,sup
     /// are each arrangement of its zones, EN 1992-1-1 5.1.3's by default) and in the set where every zone takes γG,inf; the
     /// choices of the several cases combine. The first is all γG,sup, which is the generator's combination without spans. A
     /// project without a zoned permanent case has that one pattern alone, and so has one whose patterns pass
@@ -147,10 +149,11 @@ public static class Combinations
                 .DistinctBy(x => string.Join("+", x))
                 .ToList();
         }
-        var count = zoned.Aggregate(1L, (n, c) => n * Options(c).Count);
+        // Counted up to just past the cap: eight cases of eight zones with every arrangement would overflow a long.
+        var count = zoned.Aggregate(1L, (n, c) => Math.Min(n * Options(c).Count, MaxSpanPatterns + 1L));
         if (count > MaxSpanPatterns)
         {
-            notes.Add($"The zoned permanent cases make {count} span patterns, over the {MaxSpanPatterns} allowed: they are left out, and their zones take the factors of the cases without spans.");
+            notes.Add($"The zoned permanent cases make more than {MaxSpanPatterns} span patterns, over the {MaxSpanPatterns} allowed: they are left out, and their zones take the factors of the cases without spans.");
             return [new SpanPattern("", new HashSet<string>())];
         }
         IEnumerable<List<string>> acc = [[]];
@@ -353,12 +356,16 @@ public static class Combinations
                 : $"„{c.Code}” is pattern-loaded over its zones {string.Join(", ", zones)} where it leads an ultimate combination ({how}): {count} combination{(count == 1 ? "" : "s")}. Elsewhere all its zones are loaded (accompanying, 6.10a, serviceability).");
         }
         // A zoned permanent case: its zones take γG,sup or γG,inf per span in the ultimate combinations (part 2); the others load all.
+        // Past the cap there is the one pattern without spans: the cap's note says so, and the case loads all its zones as before.
         foreach (var c in g.Where(c => report.Zones(c).Count > 0))
         {
             var zones = report.Zones(c);
+            var own = spans.Select(s => string.Join("+", s.Favourable.Where(id => SubCases.Parent(id) == c.Id).Order(StringComparer.Ordinal))).Distinct().Count();
             notes.Add(listed.Count > 0
                 ? ZonesAllOn(c, zones, "the rules' listed combinations")
-                : $"„{c.Code}” takes γG,sup or γG,inf zone by zone ({string.Join(", ", zones)}) in the ultimate combinations, in {spans.Count} pattern{(spans.Count == 1 ? "" : "s")} of its zones: the envelope keeps the worst. Its whole-case loads take γG,sup; the serviceability combinations load every zone.");
+                : spans.Count == 1
+                    ? $"„{c.Code}” has zones ({string.Join(", ", zones)}): with no span patterns every combination loads all of them at the case's factor."
+                    : $"„{c.Code}” takes γG,sup or γG,inf zone by zone ({string.Join(", ", zones)}) in the ultimate combinations, its zones as individual actions (EN 1990 6.4.3.1(4)): {own} pattern{(own == 1 ? "" : "s")} of its own, {spans.Count} with the other zoned permanent cases', the envelope keeping the worst. Its whole-case loads, as a case without zones, are one action at the unfavourable factor (Table A1.2(B) note 3); the wind's uplift takes γG,inf on every zone and the serviceability combinations load every zone.");
         }
         // The snow and wind notes stay as they were (the golden files read them); a moving point load's positions add their own.
         if (multi.Any(c => c.Exclusive == LoadCases.Snow || c.Exclusive == LoadCases.Wind))
