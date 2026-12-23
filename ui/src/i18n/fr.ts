@@ -698,6 +698,10 @@ export const FR: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Chaque chaîne continue à travers le mur extérieur à ses extrémités, jusqu'à sa face extérieure, son noyau ou son axe selon Mesurer jusqu'à (Cotes extérieures)",
   "No duplicate strings": "Pas de chaînes en double",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Une chaîne qu'une autre dit déjà (de l'autre côté d'un mur commun ou sur le côté opposé de la pièce) est omise ; celle de gauche ou du bas reste, sauf si l'autre a plus de points",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Les faces des murs",
+  "The finished faces": "Les faces finies",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Les faces des murs ou, dans une pièce avec un revêtement de pièce, les faces du revêtement (le revêtement des murs au sol déduit, comme pour la surface de la pièce) ; une pièce sans revêtement est cotée jusqu'à ses murs",
   "Exposure class": "Classe d'exposition",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "La classe d'exposition du béton (EN 1992-1-1 tableau 4.1, tableau 7.1N) : la limite d'ouverture de fissure wmax lue par les vérifications du béton (XC2, 0.3 mm, par défaut)",
   "Default (XC2)": "Par défaut (XC2)",

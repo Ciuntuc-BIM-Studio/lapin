@@ -696,6 +696,10 @@ export const TH: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "แต่ละสายต่อผ่านผนังภายนอกที่ปลาย ไปถึงผิวนอก แกนโครงสร้าง หรือแกนกลาง ตามที่ วัดถึง (เส้นบอกขนาดภายนอก) กำหนด",
   "No duplicate strings": "ไม่มีสายมิติซ้ำ",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "สายที่อีกสายบอกแล้ว (ข้ามผนังร่วม หรือที่ด้านตรงข้ามของห้อง) จะถูกละไว้; สายทางซ้ายหรือด้านล่างยังอยู่ เว้นแต่อีกสายมีจุดมากกว่า",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "ผิวผนัง",
+  "The finished faces": "ผิวที่ตกแต่งแล้ว",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "ผิวผนัง หรือในห้องที่มีงานตกแต่งห้อง คือผิวของงานตกแต่ง (หักงานตกแต่งผนังที่ระดับพื้นออก เช่นเดียวกับพื้นที่ห้อง); ห้องที่ไม่มีงานตกแต่งจะวัดถึงผนัง",
   "Exposure class": "ชั้นการสัมผัส",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "ชั้นการสัมผัสของคอนกรีต (EN 1992-1-1 ตาราง 4.1, ตาราง 7.1N): ขีดจำกัดความกว้างรอยแตก wmax ที่การตรวจสอบคอนกรีตอ่าน (XC2, 0.3 mm, ค่าเริ่มต้น)",
   "Default (XC2)": "ค่าเริ่มต้น (XC2)",

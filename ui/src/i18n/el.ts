@@ -697,6 +697,10 @@ export const EL: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Κάθε αλυσίδα συνεχίζει μέσα από τον εξωτερικό τοίχο στα άκρα της, ως την εξωτερική παρειά, τον πυρήνα ή τον άξονα, όπως λέει το Μέτρηση έως (Εξωτερικές διαστάσεις)",
   "No duplicate strings": "Χωρίς διπλές αλυσίδες",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Μια αλυσίδα που ήδη λέει μια άλλη (πέρα από κοινό τοίχο ή στην απέναντι πλευρά του χώρου) παραλείπεται· μένει η αριστερή ή η κάτω, εκτός αν η άλλη έχει περισσότερα σημεία",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Οι όψεις των τοίχων",
+  "The finished faces": "Οι τελικές επιφάνειες",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Οι όψεις των τοίχων ή, σε χώρο με τελείωμα, οι επιφάνειες του τελειώματος (το τελείωμα των τοίχων στο δάπεδο αφαιρείται, όπως στο εμβαδόν του χώρου)· ένας χώρος χωρίς τελείωμα διαστασιολογείται ως τους τοίχους",
   "Exposure class": "Κατηγορία έκθεσης",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Η κατηγορία έκθεσης του σκυροδέματος (EN 1992-1-1 πίνακας 4.1, πίνακας 7.1N): το όριο πλάτους ρωγμής wmax που διαβάζουν οι έλεγχοι σκυροδέματος (XC2, 0.3 mm, προεπιλογή)",
   "Default (XC2)": "Προεπιλογή (XC2)",

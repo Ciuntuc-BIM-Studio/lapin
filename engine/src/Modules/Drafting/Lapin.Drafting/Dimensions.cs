@@ -15,7 +15,9 @@ namespace Lapin.Drafting;
 /// edge's direction kept in the element's own frame (its axis, its placement and rotation, its outline's first side, its
 /// path's first piece), so the end follows a move, a turn, a thicker wall, a wider stair; elements without a frame keep
 /// the point from their middle (the old way). <see cref="FrameRev"/> 2: the rotation read in degrees, as every element
-/// keeps it (older ends read it in radians, brought up to date as a project opens: <see cref="DimensionFrameUpgrade"/>);</item>
+/// keeps it (older ends read it in radians, brought up to date as a project opens: <see cref="DimensionFrameUpgrade"/>).
+/// <see cref="Off"/>: on a line parallel to the face, that far to the left of its direction (a room's finished face in front
+/// of the wall's, forum topic 620), so it follows the face;</item>
 /// <item>"grid": a grid axis (by its tag), how far along it;</item>
 /// <item>"axis": a wall's (or beam's) centre line, how far along it;</item>
 /// <item>"opening": a door's, window's or bare opening's place in its wall (forum topic 78): <c>local</c> from its
@@ -58,6 +60,7 @@ public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Di
                     if (FrameRev > 0) o["frame"] = FrameRev;
                 }
                 if (Len is { } len) o["len"] = len;
+                if (Math.Abs(Off) > 1e-12) o["off"] = Off;
                 break;
         }
         return o;
@@ -74,7 +77,7 @@ public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Di
             case "vertex" when (string?)o["element"] is { Length: > 0 } e && Json.Number(o["index"]) is { } ix && ix >= 0: return new("vertex", e, default, default, S: Math.Floor(ix));
             case "opening" when (string?)o["element"] is { Length: > 0 } e && V(o["local"]) is { } l: return new("opening", e, default, default, l, V(o["localDir"]));
             case "edge" when (string?)o["element"] is { Length: > 0 } e && V(o["offset"]) is { } off && V(o["dir"]) is { } d:
-                return new("edge", e, off, d, V(o["local"]), V(o["localDir"]), Len: Json.Number(o["len"]), FrameRev: (int)(Json.Number(o["frame"]) ?? 0));
+                return new("edge", e, off, d, V(o["local"]), V(o["localDir"]), Len: Json.Number(o["len"]), FrameRev: (int)(Json.Number(o["frame"]) ?? 0), Off: Json.Number(o["off"]) ?? 0);
         }
         return null;
     }
@@ -308,7 +311,37 @@ public static class Dimensions
             var dist = (q - onLine).Length;
             if (dist <= Reach && (best == null || dist < best.Value.Dist)) best = (dist, onLine);
         }
-        return best?.P;
+        // Off: a line parallel to the face, as far to the left of its direction (forum topic 620).
+        return best is { } hit ? hit.P + (Math.Abs(r.Off) > 1e-12 ? dir.Normalized().Perp * r.Off : default) : null;
+    }
+
+    /// <summary>
+    /// The end <paramref name="r"/> (held at <paramref name="from"/>) held at <paramref name="to"/> instead, on the same thing:
+    /// a face's end slid along the face and moved off it square (<see cref="DimEndRef.Off"/>), an axis's along it and off it,
+    /// so it follows what it held on as the first did (a room's string to its finished face, forum topic 620). Null for an
+    /// end that cannot be moved off what it holds on (a jamb, a grid, a drafted point).
+    /// </summary>
+    public static DimEndRef? Moved(IModelView m, DimEndRef? r, Vec2 from, Vec2 to)
+    {
+        if (r == null) return null;
+        var v = to - from;
+        if (v.Length < 1e-9) return r;
+        switch (r.Kind)
+        {
+            case "edge":
+            {
+                var dir = r.Dir.Normalized();
+                var along = Vec2.Dot(v, dir);
+                var local = r.Local is { } l && Frame(m.Get(r.Element), r.FrameRev) is { } f ? ToLocal(f, FromLocal(f, l) + dir * along) : r.Local;
+                return r with { Offset = r.Offset + dir * along, Local = local, Off = r.Off + Vec2.Dot(v, dir.Perp) };
+            }
+            case "axis" when m.Get(r.Element) is { } w && Frame(w) is { } fa:
+            {
+                var along = Vec2.Dot(v, fa.U);
+                return r with { S = r.S + along, S2 = r.S2 - along, Off = r.Off + Vec2.Dot(v, fa.U.Perp) };
+            }
+        }
+        return null;
     }
 
     /// <summary>The points of a drafted line or polyline (null: not a drafted shape with corners: a circle, an arc, a hatch, or not drafted at all).</summary>

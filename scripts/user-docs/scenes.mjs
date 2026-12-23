@@ -24547,6 +24547,9 @@ export const scenes = [
       t.expect(!(await t.page.locator('[data-dim-room-chains]').isChecked()), 'room chains are off by default');
       t.expect(await t.page.locator('[data-dim-room-chain-ends]').count() === 1, 'the wall thickness at the ends has its tick');
       t.expect(await t.page.locator('[data-dim-room-dedupe]').isChecked(), 'a new project leaves out duplicate room strings');
+      // Forum topic 620: room strings to the walls' faces by default, or to a finished room's finishes.
+      t.expect(await t.page.locator('[data-dim-room-measure]').inputValue() === 'faces', 'room strings measure to the walls\' faces by default');
+      t.expect(await t.page.locator('[data-dim-room-measure] option[value=finishes]').count() === 1, 'room strings may measure to the finished faces');
       await t.page.locator('[data-dimension-rules] button', { hasText: 'Cancel' }).click();
     },
   },

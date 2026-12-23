@@ -698,6 +698,10 @@ export const LO: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "ແຕ່ລະສາຍສືບຕໍ່ຜ່ານຝາດ້ານນອກຢູ່ປາຍຂອງມັນ, ຫາໜ້ານອກ, ແກນ ຫຼື ແກນກາງ ຕາມທີ່ ວັດຮອດ (ຂະໜາດພາຍນອກ) ບອກ",
   "No duplicate strings": "ບໍ່ມີສາຍຊ້ຳ",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "ສາຍທີ່ອີກສາຍໜຶ່ງບອກແລ້ວ (ຂ້າມຝາທີ່ໃຊ້ຮ່ວມກັນ ຫຼື ຢູ່ດ້ານກົງກັນຂ້າມຂອງຫ້ອງ) ຖືກປະໄວ້; ສາຍທາງຊ້າຍ ຫຼື ລຸ່ມຍັງຢູ່, ເວັ້ນແຕ່ອີກສາຍມີຈຸດຫຼາຍກວ່າ",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "ໜ້າຂອງຝາ",
+  "The finished faces": "ໜ້າທີ່ສຳເລັດແລ້ວ",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "ໜ້າຂອງຝາ ຫຼື ໃນຫ້ອງທີ່ມີການຕົບແຕ່ງ ແມ່ນໜ້າຂອງການຕົບແຕ່ງ (ຫັກການຕົບແຕ່ງຝາຢູ່ລະດັບພື້ນອອກ ຄືກັບເນື້ອທີ່ຫ້ອງ); ຫ້ອງທີ່ບໍ່ມີການຕົບແຕ່ງຈະວັດຮອດຝາ",
   "Exposure class": "ຊັ້ນການສຳຜັດ",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "ຊັ້ນການສຳຜັດຂອງຄອນກຣີດ (EN 1992-1-1 ຕາຕະລາງ 4.1, ຕາຕະລາງ 7.1N): ຂີດຈຳກັດຄວາມກວ້າງຮອຍແຕກ wmax ທີ່ການກວດສອບຄອນກຣີດອ່ານ (XC2, 0.3 mm, ຄ່າເລີ່ມຕົ້ນ)",
   "Default (XC2)": "ຄ່າເລີ່ມຕົ້ນ (XC2)",

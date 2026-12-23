@@ -194,6 +194,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<Lapin.Platform.Coordination.IOpeningVoids>(new ArchitectureVoids());
         // The openings' boxes a dimension across one reads its height from (report #92, decision 338).
         r.Service<IWallOpenings>(new ArchitectureWallOpenings());
+        // The rooms' finished outlines a room's strings may be measured to, and the rooms a finish's change touches (forum topic 620).
+        r.Service<IRoomFinishFaces>(new RoomFinishFaces());
         // Openings made from the clash report round an MEP element (decision 293).
         r.Service<Lapin.Platform.Coordination.IOpeningMaker>(new OpeningMaker());
         // A free solid classed a door or window made a real one in the wall it stands in (decision 1401; in-app idea #232).

@@ -698,6 +698,10 @@ export const ZH: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "每个尺寸串在两端穿过外墙，到其外表面、核心层或轴线，按“测量至”（外部尺寸标注）的设置",
   "No duplicate strings": "无重复尺寸串",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "另一尺寸串已经表达的尺寸串（隔着共用墙，或在房间的对边）被省略；保留左侧或下方的一条，除非另一条有更多的点",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "墙面",
+  "The finished faces": "完成面",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "墙面；在有房间饰面的房间中为饰面的表面（扣除地面处的墙面饰面，与房间面积相同）；没有饰面的房间量到墙面",
   "Exposure class": "暴露等级",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "混凝土的暴露等级（EN 1992-1-1 表 4.1、表 7.1N）：混凝土验算所采用的裂缝宽度限值 wmax（XC2，0.3 mm，默认）",
   "Default (XC2)": "默认 (XC2)",

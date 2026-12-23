@@ -696,6 +696,10 @@ export const SV: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Varje kedja fortsätter genom ytterväggen i sina ändar, till dess utsida, kärna eller axel enligt Mät till (Utvändiga mått)",
   "No duplicate strings": "Inga dubbla kedjor",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "En kedja som en annan redan säger (på andra sidan en gemensam vägg eller på rummets motsatta sida) utelämnas; den till vänster eller nederst blir kvar, om inte den andra har fler punkter",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Väggarnas ytor",
+  "The finished faces": "De färdiga ytorna",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Väggarnas ytor eller, i ett rum med rumsytskikt, ytskiktets ytor (väggarnas ytskikt vid golvet avdraget, som i rummets area); ett rum utan ytskikt måttsätts till väggarna",
   "Exposure class": "Exponeringsklass",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Betongens exponeringsklass (EN 1992-1-1 tabell 4.1, tabell 7.1N): gränsen för sprickvidd wmax som betongkontrollerna läser (XC2, 0.3 mm, som standard)",
   "Default (XC2)": "Standard (XC2)",

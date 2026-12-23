@@ -7,7 +7,7 @@ namespace Lapin.Drafting;
 /// <summary>
 /// The rules the user owns for the dimensions made at once (forum topic 78): which strings, in what order, how far from
 /// the wall and from one another (paper mm), in which dimension style, measured to the walls' faces, their core or their
-/// axes, and how narrow an opening is left out. Kept on the project (<c>dimensionRules</c>: undone, saved, carried by a
+/// axes (rooms: to the walls' faces or to the room's finished faces, forum topic 620), and how narrow an opening is left out. Kept on the project (<c>dimensionRules</c>: undone, saved, carried by a
 /// <c>.lapinstandards</c> file with its options); what is not given is the built-in default, which makes what Lapin made
 /// before the rules (room strings 5 mm in from the side, the jambs on them).
 /// </summary>
@@ -35,6 +35,8 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
     /// <summary>A room's strings, from its side inward: the side with its openings' jambs, the side's whole length.</summary>
     public static readonly string[] RoomKinds = ["details", "overall"];
     public static readonly string[] MeasureTos = ["faces", "core", "axes"];
+    /// <summary>What a room's strings measure to (forum topic 620): the walls' faces (as before), or the finished faces of a room's finish.</summary>
+    public static readonly string[] RoomMeasureTos = ["faces", "finishes"];
 
     public static DimensionRules ExteriorDefault => new(ExteriorKinds.Select(k => (k, k != "building")).ToList(), 10, 7, null, "faces", 0);
     public static DimensionRules RoomDefault => new([("details", true), ("overall", false)], 5, 7, null, "faces", 0);
@@ -58,7 +60,8 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
             ["dimStyle"] = DimStyle,
             ["minOpening"] = MinOpening,
         };
-        if (exterior) { o["measureTo"] = MeasureTo; o["alignSides"] = AlignSides; }
+        o["measureTo"] = MeasureTo;
+        if (exterior) o["alignSides"] = AlignSides;
         else { o["roomChains"] = RoomChains; o["roomChainEnds"] = RoomChainEnds; o["roomDedupe"] = RoomDedupe; }
         return o;
     }
@@ -102,6 +105,8 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
         var to = basis.MeasureTo;
         if (exterior && o.ContainsKey("measureTo"))
             to = (string?)o["measureTo"] is { } mt && MeasureTos.Contains(mt) ? mt : throw new CommandException($"{what}: measure to the walls' faces, their core or their axes.");
+        else if (!exterior && o.ContainsKey("measureTo"))
+            to = (string?)o["measureTo"] is { } rt && RoomMeasureTos.Contains(rt) ? rt : throw new CommandException($"{what}: measure to the walls' faces or to the finished faces.");
         var min = basis.MinOpening;
         if (o.ContainsKey("minOpening"))
             min = Json.Number(o["minOpening"]) is { } mo && mo >= 0 && mo < 100 ? mo : throw new CommandException($"{what}: the narrowest opening dimensioned is 0 m or more.");

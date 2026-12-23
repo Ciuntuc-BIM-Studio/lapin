@@ -5,7 +5,8 @@
  * one undo step) and carried in the drafting standards. Forum #415: the building side's whole length, every string of a side
  * on one line, and room strings chained across the walls, carried through the exterior walls and without duplicates. Forum #413:
  * the generated dimensions kept up to date (`liveGenerated`). Below the tabs, the project's automatic placement of dimension
- * values that do not fit (forum #78: `standards.options` dimAutoText, dimTextLeader), saved in the same undo step.
+ * values that do not fit (forum #78: `standards.options` dimAutoText, dimTextLeader), saved in the same undo step. Forum #620:
+ * room strings measured to the walls' faces or, in a finished room, to the finish's faces (`rooms.measureTo`).
  */
 
 import { NumberField } from '../../shell/cells';
@@ -18,8 +19,9 @@ import { runSteps } from '../../viewport/grips';
 type ExteriorString = 'details' | 'openings' | 'axes' | 'rooms' | 'overall' | 'building';
 type RoomString = 'details' | 'overall';
 type Measure = 'faces' | 'core' | 'axes';
+type RoomMeasure = 'faces' | 'finishes';
 interface ExteriorRules { strings: { kind: ExteriorString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; measureTo: Measure; minOpening: number; alignSides?: boolean }
-interface RoomRules { strings: { kind: RoomString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; minOpening: number; roomChains?: boolean; roomChainEnds?: boolean; roomDedupe?: boolean }
+interface RoomRules { strings: { kind: RoomString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; measureTo?: RoomMeasure; minOpening: number; roomChains?: boolean; roomChainEnds?: boolean; roomDedupe?: boolean }
 interface Rules { exterior: ExteriorRules; rooms: RoomRules; liveGenerated?: boolean; defaults: { exterior: ExteriorRules; rooms: RoomRules } }
 type StyleEntry = { id: string; name: string };
 /** The project's automatic text placement (forum #78): on or off, and past how many paper mm a moved value takes a leader. */
@@ -147,6 +149,11 @@ export function DimensionRulesDialog() {
               <StringList items={room.strings} labels={ROOM_LABEL} onChange={(strings) => setRoom({ ...room, strings })} />
               <dl className="fields">
                 {common(room, setRoom)}
+                <dt title="The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls">Measure to</dt>
+                <dd><select data-dim-room-measure value={room.measureTo ?? 'faces'} onChange={(e) => setRoom({ ...room, measureTo: e.target.value as RoomMeasure })}>
+                  <option value="faces">The walls' faces</option>
+                  <option value="finishes">The finished faces</option>
+                </select></dd>
                 {minOpening(room, setRoom)}
                 <dt title="Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments">Chain rooms in a row</dt>
                 <dd><input type="checkbox" data-dim-room-chains checked={!!room.roomChains} onChange={(e) => setRoom({ ...room, roomChains: e.target.checked })} /></dd>

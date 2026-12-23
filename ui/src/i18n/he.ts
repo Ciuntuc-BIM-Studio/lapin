@@ -715,6 +715,10 @@ export const HE: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "כל שרשרת ממשיכה דרך הקיר החיצוני בקצותיה, עד פניו החיצוניים, הליבה או הציר, כפי ש„מדוד עד” (מידות חוץ) קובע",
   "No duplicate strings": "ללא שרשראות כפולות",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "שרשרת שאחרת כבר אומרת (מעבר לקיר משותף או בצד הנגדי של החדר) מושמטת; נשארת השמאלית או התחתונה, אלא אם לאחרת יש יותר נקודות",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "פני הקירות",
+  "The finished faces": "פני הגמר",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "פני הקירות, או בחדר עם גמר חדר, פני הגמר (גמר הקירות בגובה הרצפה מנוכה, כמו בשטח החדר); חדר ללא גמר נמדד עד הקירות",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "בחר את המוט המוצג",
   "Bars in the middle": "מוטות באמצע",

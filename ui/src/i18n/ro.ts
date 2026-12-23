@@ -696,6 +696,10 @@ export const RO: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Fiecare șir continuă prin peretele exterior de la capete, până la fața exterioară, miez sau ax, după Măsoară până la (Cote exterioare)",
   "No duplicate strings": "Fără șiruri duble",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Un șir pe care altul îl spune deja (peste un perete comun sau pe latura opusă a camerei) este lăsat deoparte; rămâne cel din stânga sau de jos, dacă celălalt nu are mai multe puncte",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Fețele pereților",
+  "The finished faces": "Fețele finisate",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Fețele pereților sau, într-o cameră cu finisaj, fețele finisajului (finisajul pereților de la nivelul pardoselii scăzut, ca la aria camerei); o cameră fără finisaj se cotează până la pereți",
   "Exposure class": "Clasă de expunere",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Clasa de expunere a betonului (EN 1992-1-1 tabelul 4.1, tabelul 7.1N): limita lățimii fisurii wmax citită de verificările de beton (XC2, 0.3 mm, implicit)",
   "Default (XC2)": "Implicit (XC2)",

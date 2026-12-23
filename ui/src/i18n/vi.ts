@@ -680,6 +680,10 @@ export const VI: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Mỗi chuỗi đi tiếp qua tường ngoài ở hai đầu, đến mặt ngoài, lõi hoặc trục của nó tùy Đo đến (Kích thước bên ngoài)",
   "No duplicate strings": "Không có chuỗi trùng lặp",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Chuỗi mà chuỗi khác đã nói (qua tường chung, hoặc ở cạnh đối diện của phòng) bị bỏ; chuỗi bên trái hoặc bên dưới được giữ, trừ khi chuỗi kia có nhiều điểm hơn",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Mặt tường",
+  "The finished faces": "Mặt hoàn thiện",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Mặt tường hoặc, trong phòng có hoàn thiện phòng, mặt của lớp hoàn thiện (trừ lớp hoàn thiện tường ở cao độ sàn, như diện tích phòng); phòng không có hoàn thiện được đo đến tường",
   "Exposure class": "Cấp phơi nhiễm",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Cấp phơi nhiễm của bê tông (EN 1992-1-1 Bảng 4.1, Bảng 7.1N): giới hạn bề rộng vết nứt wmax mà các kiểm tra bê tông đọc (XC2, 0.3 mm, theo mặc định)",
   "Default (XC2)": "Mặc định (XC2)",

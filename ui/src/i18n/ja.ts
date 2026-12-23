@@ -707,6 +707,10 @@ export const JA: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "各寸法列は両端で外壁を通り、その外面・コア・軸まで続きます（外部寸法の「測定位置」に従う）",
   "No duplicate strings": "重複する寸法列なし",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "他の列がすでに示している列（共有壁の向こう側、または部屋の反対側）は省きます。左または下の列が残ります。ただし他方の点の方が多い場合を除きます",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "壁の面",
+  "The finished faces": "仕上げ面",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "壁の面、または室仕上げのある室では仕上げの面（床位置の壁仕上げを差し引く。室の面積と同じ）。仕上げのない室は壁まで測ります",
   "Exposure class": "曝露クラス",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "コンクリートの曝露クラス（EN 1992-1-1 表4.1、表7.1N）：コンクリートの検討が読むひび割れ幅の上限 wmax（XC2、0.3 mm、既定）",
   "Default (XC2)": "既定 (XC2)",

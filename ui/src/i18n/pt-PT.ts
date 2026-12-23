@@ -698,6 +698,10 @@ export const PT_PT: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Prolongar cada extremidade da cadeia através da parede exterior até à face exterior, ao núcleo ou ao eixo, conforme a opção Medir até em Cotas exteriores",
   "No duplicate strings": "Sem cadeias duplicadas",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Omitir cadeias de cotas duplicadas em paredes comuns ou lados opostos do compartimento. Mantém-se a cadeia da esquerda ou a inferior, salvo se a outra tiver mais pontos",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "As faces das paredes",
+  "The finished faces": "As faces acabadas",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "As faces das paredes ou, num compartimento com acabamento, as faces do acabamento (o acabamento das paredes ao nível do pavimento descontado, como na área do compartimento); um compartimento sem acabamento é cotado até às paredes",
   "Exposure class": "Classe de exposição",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "A classe de exposição do betão determina a abertura máxima de fendas wmax utilizada nas verificações (EN 1992-1-1, quadros 4.1 e 7.1N). Por omissão, XC2 e 0,3 mm",
   "Default (XC2)": "Por omissão (XC2)",

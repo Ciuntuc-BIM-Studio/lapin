@@ -698,6 +698,10 @@ export const RU: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Каждая цепочка продолжается через наружную стену на концах, до её наружной грани, ядра или оси, как задаёт «Измерять до» (Наружные размеры)",
   "No duplicate strings": "Без повторяющихся цепочек",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Цепочка, которую уже говорит другая (через общую стену или на противоположной стороне помещения), опускается; остаётся левая или нижняя, если у другой не больше точек",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Грани стен",
+  "The finished faces": "Чистовые поверхности",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Грани стен или, в помещении с отделкой, поверхности отделки (отделка стен у пола вычтена, как в площади помещения); помещение без отделки образмеряется до стен",
   "Exposure class": "Класс экспозиции",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Класс экспозиции бетона (EN 1992-1-1 таблица 4.1, таблица 7.1N): предел ширины раскрытия трещин wmax, который читают проверки бетона (XC2, 0.3 mm, по умолчанию)",
   "Default (XC2)": "По умолчанию (XC2)",

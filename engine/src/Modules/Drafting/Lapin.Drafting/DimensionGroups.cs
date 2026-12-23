@@ -357,10 +357,18 @@ public static class DimensionGroups
         {
             var changes = edit.EntityChanges;
             if (changes.Count == 0) return result;
-            if (!changes.Any(ch => (ch.After ?? ch.Before) is { } e && Watched.Contains(e.Class))) return result;
             var m = ctx.Model;
             if (!DimensionRules.Live(m)) return result;
-            var touched = new HashSet<string>();
+            // A room's finish laid, changed or taken off (forum topic 620): its room is touched, so strings to its finishes follow.
+            var finishes = ctx.Services.All<IRoomFinishFaces>().ToList();
+            var finished = new HashSet<string>();
+            if (finishes.Count > 0)
+                foreach (var ch in changes)
+                    foreach (var e in new[] { ch.Before, ch.After })
+                        if (e != null && !Watched.Contains(e.Class))
+                            foreach (var f in finishes) finished.UnionWith(f.RoomsOf(m, e));
+            if (finished.Count == 0 && !changes.Any(ch => (ch.After ?? ch.Before) is { } e && Watched.Contains(e.Class))) return result;
+            var touched = new HashSet<string>(finished);
             var openings = new HashSet<string>();
             var lines = new List<(Vec2 A, Vec2 B)>();
             foreach (var ch in changes)

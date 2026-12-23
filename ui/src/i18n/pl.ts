@@ -698,6 +698,10 @@ export const PL: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Każdy łańcuch biegnie dalej przez ścianę zewnętrzną na swoich końcach, do jej lica zewnętrznego, rdzenia lub osi, jak mówi Mierz do (Wymiary zewnętrzne)",
   "No duplicate strings": "Bez zdublowanych łańcuchów",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Łańcuch, który mówi to samo co inny (po drugiej stronie wspólnej ściany lub na przeciwnej stronie pomieszczenia), jest pomijany; zostaje ten z lewej lub z dołu, chyba że drugi ma więcej punktów",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Lica ścian",
+  "The finished faces": "Lica wykończenia",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Lica ścian lub, w pomieszczeniu z wykończeniem, lica wykończenia (wykończenie ścian przy podłodze odjęte, jak w powierzchni pomieszczenia); pomieszczenie bez wykończenia jest wymiarowane do ścian",
   "Exposure class": "Klasa ekspozycji",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Klasa ekspozycji betonu (EN 1992-1-1 tabela 4.1, tabela 7.1N): granica szerokości rysy wmax odczytywana przez kontrole betonu (XC2, 0.3 mm, domyślnie)",
   "Default (XC2)": "Domyślna (XC2)",

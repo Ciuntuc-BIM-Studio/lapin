@@ -698,6 +698,10 @@ export const IT: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Ogni catena prosegue attraverso il muro esterno alle sue estremità, fino alla sua faccia esterna, al nucleo o all'asse come dice Misura fino a (Quote esterne)",
   "No duplicate strings": "Nessuna catena doppia",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Una catena che un'altra dice già (oltre un muro condiviso o sul lato opposto del locale) viene omessa; resta quella a sinistra o in basso, a meno che l'altra abbia più punti",
+  // Room dimensions measured to the finished faces (forum topic 620).
+  "The walls' faces": "Le facce dei muri",
+  "The finished faces": "Le facce finite",
+  "The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls": "Le facce dei muri o, in un locale con finitura, le facce della finitura (la finitura delle pareti a pavimento detratta, come per l'area del locale); un locale senza finitura è quotato fino ai muri",
   "Exposure class": "Classe di esposizione",
   "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "La classe di esposizione del calcestruzzo (EN 1992-1-1 tabella 4.1, tabella 7.1N): il limite di larghezza della fessura wmax letto dai controlli del calcestruzzo (XC2, 0.3 mm, predefinito)",
   "Default (XC2)": "Predefinito (XC2)",
