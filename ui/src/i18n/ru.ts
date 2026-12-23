@@ -20183,6 +20183,12 @@ export const RU: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "как в файле (аннотативные на бумаге, остальные в модели)",
   "all in the model": "все в модели",
   "all on the paper (annotative)": "все на бумаге (аннотативные)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Объединять повторяющиеся значения: соседние строки с одинаковым значением показывают его один раз, в одной ячейке на эти строки (внутри объединённых столбцов слева)",
+  "Merge repeated values": "Объединять повторяющиеся значения",
+  "Merge their repeated values": "Объединять их повторяющиеся значения",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Дублировать ведомость (её поля, фильтр, порядок и введённые ячейки)",
+  "Duplicate schedule": "Дублировать ведомость",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

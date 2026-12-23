@@ -32,18 +32,20 @@ export interface ConditionGroupDef { match?: 'all' | 'any'; conditions?: Conditi
 /** A column's values written as levels (decision 867): the project's datum, relative to ±0.00, altitudes or both. */
 export const LEVEL_FORMATS = ['project', 'relative', 'absolute', 'both'] as const;
 export type LevelFormat = typeof LEVEL_FORMATS[number];
-export interface FieldColumn { field?: string; formula?: string; heading?: string; aggregate?: Aggregate; unit?: string; decimals?: number; format?: string; level?: LevelFormat }
+/** `merge`: consecutive rows with the same value show it once, in one cell spanning them (forum topic 121). */
+export interface FieldColumn { field?: string; formula?: string; heading?: string; aggregate?: Aggregate; unit?: string; decimals?: number; format?: string; level?: LevelFormat; merge?: boolean }
 export interface FieldFilter { classes?: string[]; types?: string[]; storeys?: string[]; materials?: string[]; groups?: string[]; phases?: string[]; conditions?: Condition[]; match?: 'all' | 'any'; nested?: ConditionGroupDef[] }
 /** A field the rows are put in order by. */
 export type FieldSort = string | { field: string; desc?: boolean };
 /**
  * A field schedule's options. Besides the filter, grouping, columns and totals (audit S1): `source`, the parts it lists instead
  * of elements (`schedule.partSources`); `groupColumns: false`, the grouping fields not shown first; `sort`, the fields the rows
- * are put in order by; `subtotals`, a totals line per value of these fields; `totals: 'always'`, the totals under one row too.
+ * are put in order by; `subtotals`, a totals line per value of these fields; `totals: 'always'`, the totals under one row too;
+ * `mergeGroups`, the grouping fields' columns merge their repeated values (forum topic 121).
  */
 export interface FieldOptions {
   filter?: FieldFilter; groupBy?: string[]; columns?: FieldColumn[]; totals?: boolean | 'always'; count?: boolean;
-  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[];
+  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[]; mergeGroups?: boolean;
 }
 
 /** A sort's field and direction. */
@@ -98,11 +100,13 @@ export function cleanOptions(o: FieldOptions): FieldOptions {
     if (typeof c.decimals === 'number' && Number.isFinite(c.decimals)) k.decimals = Math.max(0, Math.min(9, Math.round(c.decimals)));
     if (c.format?.trim() && isFormat(c.format.trim())) k.format = c.format.trim();
     if (c.level && (LEVEL_FORMATS as readonly string[]).includes(c.level)) k.level = c.level;
+    if (c.merge === true) k.merge = true;
     return k;
   });
   const out: FieldOptions = { filter, groupBy: (o.groupBy ?? []).filter((g) => g.trim()), columns, totals: o.totals === 'always' ? 'always' : o.totals !== false, count: o.count !== false };
   if (o.source) out.source = o.source;
   if (o.groupColumns === false) out.groupColumns = false;
+  if (o.mergeGroups === true && out.groupBy!.length > 0) out.mergeGroups = true;
   const sort = (o.sort ?? []).map(sortOf).filter((x) => x.field.trim()).map((x) => (x.desc ? { field: x.field, desc: true } : x.field));
   if (sort.length) out.sort = sort;
   const subtotals = (o.subtotals ?? []).filter((g) => g.trim());

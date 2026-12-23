@@ -14021,6 +14021,12 @@ export const ZH: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "与文件相同（注释性的在图纸上，其他的在模型中）",
   "all in the model": "全部在模型中",
   "all on the paper (annotative)": "全部在图纸上（注释性）",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "合并重复值：相邻且值相同的行只显示一次，放在跨越这些行的一个单元格中（在其左侧已合并的列之内）",
+  "Merge repeated values": "合并重复值",
+  "Merge their repeated values": "合并它们的重复值",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "复制明细表（其字段、筛选、排序和输入的单元格）",
+  "Duplicate schedule": "复制明细表",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

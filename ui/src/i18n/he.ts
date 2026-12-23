@@ -20305,6 +20305,12 @@ export const HE: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "כמו בקובץ (האנוטטיביים על הנייר, האחרים במודל)",
   "all in the model": "כולם במודל",
   "all on the paper (annotative)": "כולם על הנייר (אנוטטיביים)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "מזג ערכים חוזרים: שורות סמוכות עם אותו ערך מציגות אותו פעם אחת, בתא אחד מעל השורות האלה (בתוך העמודות הממוזגות משמאלה)",
+  "Merge repeated values": "מזג ערכים חוזרים",
+  "Merge their repeated values": "מזג את הערכים החוזרים שלהם",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "שכפל את טבלת הפריטים (השדות, המסנן, הסדר והתאים שהוקלדו)",
+  "Duplicate schedule": "שכפל טבלת פריטים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

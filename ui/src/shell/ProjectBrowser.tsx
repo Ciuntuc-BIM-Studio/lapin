@@ -212,6 +212,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     else showDrawing(id);
   });
   const duplicateSheet = (id: string) => void execute('sheet.duplicate', { id }).then((r) => { const n = made(r); if (n) showSheet(n); });
+  // A schedule's copy (forum topic 121): its whole setup under „… copy”, opened.
+  const duplicateSchedule = (id: string) => void execute('architecture.duplicateSchedule', { id }).then((r) => { const n = made(r); if (n) showSchedule(n); });
   const duplicateLevel = (id: string, withContents: boolean) => void execute('storey.duplicate', { id, withContents }).then((r) => { const n = made(r); if (n) useUi.setState({ storeyId: n, selection: n }); });
   const save3d = (fromId: string, thenRename = false) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
     const id = made(r);
@@ -272,9 +274,13 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         ...(asDrawing ? [{ label: 'Open as drawing (tag, sheets)', icon: <SquareStack size={13} />, onSelect: () => showDrawing(item.id) }] : []),
         ...(saveAs ? [{ label: 'Save as 3D view…', icon: <Copy size={13} />, onSelect: () => save3d(item.id, true) }] : []),
         ...(rename ? [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(item.id) }] : []),
-        // Two ways to copy a view, named here and not as two look-alike icons on its row.
-        { label: 'Duplicate the view (its settings)', icon: <Copy size={13} />, onSelect: () => duplicateView(item, false) },
-        ...(item.kind !== '3d' ? [{ label: 'Duplicate with detailing (dimensions, texts, line edits)', icon: <CopyPlus size={13} />, onSelect: () => duplicateView(item, true) }] : []),
+        // Two ways to copy a view, named here and not as two look-alike icons on its row; a schedule has one (forum topic 121).
+        ...(item.kind === 'schedule'
+          ? (readOnly ? [] : [{ label: 'Duplicate the schedule (its fields, filter, order and typed cells)', icon: <Copy size={13} />, onSelect: () => duplicateSchedule(item.id) }])
+          : [
+            { label: 'Duplicate the view (its settings)', icon: <Copy size={13} />, onSelect: () => duplicateView(item, false) },
+            ...(item.kind !== '3d' ? [{ label: 'Duplicate with detailing (dimensions, texts, line edits)', icon: <CopyPlus size={13} />, onSelect: () => duplicateView(item, true) }] : []),
+          ]),
         ...again,
       ]);
     };
@@ -446,7 +452,11 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                 <option value="">+</option>{scheduleKinds.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}<option value="fields">Field schedule</option><option value="template">From template…</option>
               </select>
             )}>
-            {(item) => <Row item={item} on={view === 'schedule' && ui.scheduleId === item.id} open={() => showSchedule(item.id)} />}
+            {(item) => (
+              <Row item={item} on={view === 'schedule' && ui.scheduleId === item.id} open={() => showSchedule(item.id)}>
+                {!readOnly && <button type="button" className="icon mini" data-testid="duplicate-schedule" title="Duplicate the schedule (its fields, filter, order and typed cells)" onClick={() => duplicateSchedule(item.id)}><Copy size={13} /></button>}
+              </Row>
+            )}
           </Kind>}
           {/* Profile drawings are the Civil module's: the long profile or cross sections of a line, placed on a sheet. */}
           {hasModule('civil') && of('profile').length > 0 && segmentShowsKind(segment, 'profile') && <Kind id={`${id}:profiles`} icon={<ChartSpline size={13} />} label="Profile drawings" list={of('profile')}>

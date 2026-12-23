@@ -127,8 +127,15 @@ A **Field schedule** lists any field of the elements: the model's own (name, typ
 - **Sort by.** The fields the rows are put in order by, each ascending or descending; rows equal on them stay in the model's order. With none, the rows go by their cells, left to right.
 - **Subtotals by.** A totals line for each value of these fields after the rows (each section and grade of timber, for instance).
 - **Total row** and **Count column** can be turned off; **Total row under a single row too** keeps it when there is only one row.
+- **Merge repeated values.** The merge button on a column's line (and **Merge their repeated values** under the grouping fields) writes a value that repeats on the rows that follow once, in one tall cell over those rows, its text in the middle: a storey over its rooms, an apartment over its rooms. A column merges inside the merged columns to its left, so apartment 1 of K1 and apartment 1 of K2 stay two cells; a column that does not merge does not split the ones to its right. The rows merge in the order they are shown (after **Sort by**, or a column clicked in the table editor); a totals or subtotals line, a row of your own and an empty cell never merge. The table editor, the sheet, the PDF and the DXF show the same merged cells; the XLSX merges the cells too, and the CSV keeps the value on every row. Typing in a merged cell of the table editor changes every row it spans, in one step. A number that names something (an apartment, a room) is added up in the totals line like any number: give its column the aggregate *first* to leave it out.
 
 **Apply** changes the schedule in one step (one undo). The schedule follows the model, like any other: charts, a place on a sheet, CSV and XLSX all work.
+
+![Rooms by storey and apartment: the storey and the apartment merged over their rows](shots/field-schedule-merged.webp)
+
+**Duplicate a schedule.** The copy button on a schedule's row in the project browser (or right-click → **Duplicate the schedule**) makes a copy of it with everything it is set to (what it lists, its rules, columns, order, merges, typed cells, rows and columns of your own, charts) named „… copy”, and opens it. Any kind of schedule can be duplicated. To split a long schedule into smaller tables, duplicate it and give each copy a rule: one with **Storey** *is* K1, one with K2, one with K1 and **Room name** *is one of* Alpha, Beta. Each copy is placed on a sheet by itself.
+
+![A copy of the rooms schedule with one rule, Storey is K2](shots/field-schedule-split.webp)
 
 ![A field schedule: the walls grouped by the stage of their own property, with lengths and a volume](shots/field-schedule.webp)
 
@@ -173,4 +180,4 @@ Type in the table editor to change a sheet: the **Number**, **Title** and **Disc
 
 ## Exporting
 
-**CSV** and **XLSX** in the toolbar export the schedule as a spreadsheet (an XLSX has one sheet for each table). In the desktop app Lapin asks where to save the file and offers the schedule's name; in a browser the file is downloaded. Exported wall and floor types are saved the same way.
+**CSV** and **XLSX** in the toolbar export the schedule as a spreadsheet (an XLSX has one sheet for each table). A field schedule's merged cells are merged in the XLSX as well; the CSV writes the value on every row. In the desktop app Lapin asks where to save the file and offers the schedule's name; in a browser the file is downloaded. Exported wall and floor types are saved the same way.

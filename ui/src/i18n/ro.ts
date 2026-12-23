@@ -13982,6 +13982,12 @@ export const RO: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "ca în fișier (cele adnotative pe hârtie, celelalte în model)",
   "all in the model": "toate în model",
   "all on the paper (annotative)": "toate pe hârtie (adnotative)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Îmbină valorile repetate: rândurile alăturate cu aceeași valoare o arată o singură dată, într-o celulă peste acele rânduri (în interiorul coloanelor îmbinate din stânga ei)",
+  "Merge repeated values": "Îmbină valorile repetate",
+  "Merge their repeated values": "Îmbină valorile lor repetate",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplică extrasul (câmpurile, filtrul, ordinea și celulele scrise)",
+  "Duplicate schedule": "Duplică extrasul",
 };
 
 /** Phrases with a number or a name in them. */

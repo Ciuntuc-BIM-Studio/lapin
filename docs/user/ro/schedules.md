@@ -127,8 +127,15 @@ Un **Extras de câmpuri** listează orice câmp al elementelor: pe cele ale mode
 - **Sortează după.** Câmpurile după care se ordonează rândurile, fiecare crescător sau descrescător; rândurile egale după ele rămân în ordinea modelului. Fără nimic, rândurile merg după celulele lor, de la stânga la dreapta.
 - **Subtotaluri după.** Un rând de totaluri pentru fiecare valoare a acestor câmpuri, după rânduri (fiecare secțiune și clasă de lemn, de pildă).
 - **Rândul de total** și **coloana de număr** se pot opri; **Rând de total și sub un singur rând** îl păstrează și când e un singur rând.
+- **Îmbină valorile repetate.** Butonul de îmbinare de pe rândul unei coloane (și **Îmbină valorile lor repetate** sub câmpurile de grupare) scrie o valoare care se repetă pe rândurile următoare o singură dată, într-o celulă înaltă peste acele rânduri, cu textul la mijloc: un nivel peste camerele lui, un apartament peste camerele lui. O coloană se îmbină în interiorul coloanelor îmbinate din stânga ei, așa că apartamentul 1 de la K1 și apartamentul 1 de la K2 rămân două celule; o coloană care nu se îmbină nu le desparte pe cele din dreapta ei. Rândurile se îmbină în ordinea în care sunt arătate (după **Sortează după** sau după o coloană apăsată în editorul tabelului); un rând de total sau subtotal, un rând propriu și o celulă goală nu se îmbină niciodată. Editorul tabelului, planșa, PDF-ul și DXF-ul arată aceleași celule îmbinate; XLSX-ul îmbină și el celulele, iar CSV-ul păstrează valoarea pe fiecare rând. Ce scrii într-o celulă îmbinată din editorul tabelului schimbă toate rândurile peste care se întinde, dintr-un singur pas. Un număr care numește ceva (un apartament, o cameră) se adună în rândul de total ca orice număr: dă coloanei lui agregarea *prima* ca să rămână afară.
 
 **Aplică** schimbă extrasul dintr-un singur pas (o anulare). Extrasul urmărește modelul ca oricare altul: graficele, planșa, CSV și XLSX merg la fel.
+
+![Camerele după nivel și apartament: nivelul și apartamentul îmbinate peste rândurile lor](shots/field-schedule-merged.webp)
+
+**Duplicarea unui extras.** Butonul de copiere de pe rândul unui extras din browserul proiectului (sau clic dreapta → **Duplică extrasul**) face o copie cu tot ce are setat (ce listează, regulile, coloanele, ordinea, îmbinările, celulele scrise, rândurile și coloanele proprii, graficele), numită „… copy”, și o deschide. Orice fel de extras se poate duplica. Ca să împarți un extras lung în tabele mai mici, duplică-l și dă fiecărei copii o regulă: una cu **Storey** *este* K1, una cu K2, una cu K1 și **Room name** *este unul din* Alpha, Beta. Fiecare copie se pune pe planșă separat.
+
+![O copie a extrasului camerelor cu o regulă, Storey este K2](shots/field-schedule-split.webp)
 
 ![Un extras de câmpuri: pereții grupați după etapa din proprietatea lor, cu lungimi și un volum](shots/field-schedule.webp)
 
@@ -173,4 +180,4 @@ Scrie în **Editorul tabelului** ca să schimbi o planșă: numărul, titlul și
 
 ## Exportul
 
-**CSV** și **XLSX** din bară exportă extrasul ca tabel de calcul (un XLSX are câte o foaie pentru fiecare tabel). În aplicația desktop, Lapin te întreabă unde să salveze fișierul și propune numele extrasului; în browser fișierul se descarcă. Tipurile de pereți și de plăci exportate se salvează la fel.
+**CSV** și **XLSX** din bară exportă extrasul ca tabel de calcul (un XLSX are câte o foaie pentru fiecare tabel). Celulele îmbinate ale unui extras de câmpuri sunt îmbinate și în XLSX; CSV-ul scrie valoarea pe fiecare rând. În aplicația desktop, Lapin te întreabă unde să salveze fișierul și propune numele extrasului; în browser fișierul se descarcă. Tipurile de pereți și de plăci exportate se salvează la fel.

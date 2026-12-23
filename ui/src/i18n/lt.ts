@@ -20173,6 +20173,12 @@ export const LT: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "kaip faile (anotaciniai popieriuje, kiti modelyje)",
   "all in the model": "visi modelyje",
   "all on the paper (annotative)": "visi popieriuje (anotaciniai)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Sujungti pasikartojančias reikšmes: gretimos eilutės su ta pačia reikšme ją rodo vieną kartą, viename langelyje per tas eilutes (sujungtų stulpelių kairėje ribose)",
+  "Merge repeated values": "Sujungti pasikartojančias reikšmes",
+  "Merge their repeated values": "Sujungti jų pasikartojančias reikšmes",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Dubliuoti žiniaraštį (jo laukus, filtrą, tvarką ir įvestus langelius)",
+  "Duplicate schedule": "Dubliuoti žiniaraštį",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

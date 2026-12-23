@@ -27,10 +27,13 @@ import { placeOnSheet, sheetsFor } from '../modules/cost/schedules';
 import type { PenDto } from './drawing';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 import { scaleText } from '../engine/unitsStore';
+import { mergeLayout, spannedKeys, type CellMerge } from './scheduleMerges';
 
 interface GridDto {
   columns: { key: string; label: string; custom: boolean }[];
   rows: { key: string; manual: boolean; cells: string[]; typed: string[] }[];
+  /** Cells merged over the rows under them (forum topic 121), as the drawing merges them. */
+  merges?: CellMerge[];
 }
 
 interface Layout {
@@ -127,6 +130,7 @@ export function ScheduleView() {
   const problems = d ? d.problems.twice + d.problems.none + d.problems.marks.length : 0;
   const kind = String(node.props.kind ?? 'all');
   const joinery = ['door', 'window', 'all', 'lintel'].includes(kind);
+  const merged = mergeLayout(d?.grid?.merges);
   // The type assemblies schedule draws each type's build-up after its table (reports #65–#67), at its scale.
   const types = kind === 'types';
   const buildUps = types && (d?.drawings ?? []).includes('buildup');
@@ -285,15 +289,19 @@ export function ScheduleView() {
                 </th>
               ))}</tr></thead>
               <tbody>
-                {d.grid.rows.map((r) => (
+                {d.grid.rows.map((r, ri) => (
                   <tr key={r.key} className={r.manual ? 'manual' : ''}>
                     <th>{r.manual && <button type="button" className="icon mini" title="Remove the row" onClick={() => void execute('architecture.removeScheduleManualRow', { id: node.id, row: r.key })}>×</button>}</th>
                     {d.grid!.columns.map((c, i) => {
+                      // A merged cell (forum topic 121) spans its rows; what is typed in it goes into each of them, in one step.
+                      if (merged.covered(ri, i)) return null;
+                      const span = merged.span(ri, i);
+                      const entries = spannedKeys(d.grid!.rows, ri, span);
                       const over = r.typed.includes(c.key);
                       return (
-                        <td key={c.key} className={over ? 'overridden' : ''} title={over ? 'Typed over the model\'s value' : undefined}>
-                          {over && <button type="button" className="icon mini" title="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entry: r.key, row: c.key, text: null })}>↺</button>}
-                          <CellInput value={r.cells[i] ?? ''} onCommit={(t) => void execute('architecture.scheduleCell', { id: node.id, entry: r.key, row: c.key, text: t })} />
+                        <td key={c.key} rowSpan={span > 1 ? span : undefined} className={`${over ? 'overridden' : ''}${span > 1 ? ' merged' : ''}`} title={over ? 'Typed over the model\'s value' : undefined}>
+                          {over && <button type="button" className="icon mini" title="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: null })}>↺</button>}
+                          <CellInput value={r.cells[i] ?? ''} onCommit={(t) => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: t })} />
                         </td>
                       );
                     })}

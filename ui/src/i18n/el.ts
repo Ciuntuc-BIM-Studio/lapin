@@ -20148,6 +20148,12 @@ export const EL: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "όπως στο αρχείο (τα σχολιαστικά στο χαρτί, τα άλλα στο μοντέλο)",
   "all in the model": "όλα στο μοντέλο",
   "all on the paper (annotative)": "όλα στο χαρτί (σχολιαστικά)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Συγχώνευση επαναλαμβανόμενων τιμών: διαδοχικές γραμμές με την ίδια τιμή τη δείχνουν μία φορά, σε ένα κελί πάνω από αυτές τις γραμμές (μέσα στις συγχωνευμένες στήλες στα αριστερά της)",
+  "Merge repeated values": "Συγχώνευση επαναλαμβανόμενων τιμών",
+  "Merge their repeated values": "Συγχώνευση των επαναλαμβανόμενων τιμών τους",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Διπλασιασμός του πίνακα (τα πεδία, το φίλτρο, η σειρά και τα πληκτρολογημένα κελιά του)",
+  "Duplicate schedule": "Διπλασιασμός πίνακα",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

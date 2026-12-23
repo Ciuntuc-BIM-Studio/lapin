@@ -14082,6 +14082,12 @@ export const LO: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "ຄືໃນໄຟລ໌ (ແບບຄຳອະທິບາຍເທິງເຈ້ຍ, ອື່ນໆໃນແບບຈຳລອງ)",
   "all in the model": "ທັງໝົດໃນແບບຈຳລອງ",
   "all on the paper (annotative)": "ທັງໝົດເທິງເຈ້ຍ (ຄຳອະທິບາຍ)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "ລວມຄ່າທີ່ຊ້ຳກັນ: ແຖວທີ່ຢູ່ຕິດກັນທີ່ມີຄ່າດຽວກັນຈະສະແດງມັນຄັ້ງດຽວ, ໃນຕາລາງດຽວທີ່ກວມແຖວເຫຼົ່ານັ້ນ (ພາຍໃນຖັນທີ່ລວມຢູ່ທາງຊ້າຍຂອງມັນ)",
+  "Merge repeated values": "ລວມຄ່າທີ່ຊ້ຳກັນ",
+  "Merge their repeated values": "ລວມຄ່າທີ່ຊ້ຳກັນຂອງພວກມັນ",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "ສຳເນົາຕາຕະລາງລາຍການ (ຊ່ອງຂໍ້ມູນ, ຕົວກັ່ນຕອງ, ລຳດັບ ແລະ ຕາລາງທີ່ພິມ)",
+  "Duplicate schedule": "ສຳເນົາຕາຕະລາງລາຍການ",
 };
 
 /** Phrases with a number or a name in them. */

@@ -20205,6 +20205,12 @@ export const TH: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "ตามไฟล์ (แบบคำอธิบายประกอบอยู่บนกระดาษ อื่น ๆ อยู่ในแบบจำลอง)",
   "all in the model": "ทั้งหมดในแบบจำลอง",
   "all on the paper (annotative)": "ทั้งหมดบนกระดาษ (คำอธิบายประกอบ)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "ผสานค่าที่ซ้ำกัน: แถวที่อยู่ติดกันซึ่งมีค่าเดียวกันจะแสดงค่านั้นครั้งเดียว ในเซลล์เดียวที่คร่อมแถวเหล่านั้น (ภายในคอลัมน์ที่ผสานทางซ้าย)",
+  "Merge repeated values": "ผสานค่าที่ซ้ำกัน",
+  "Merge their repeated values": "ผสานค่าที่ซ้ำกันของพวกมัน",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "ทำสำเนาตารางรายการ (ฟิลด์ ตัวกรอง ลำดับ และเซลล์ที่พิมพ์)",
+  "Duplicate schedule": "ทำสำเนาตารางรายการ",
 };
 
 /** Phrases with a number or a name in them. */

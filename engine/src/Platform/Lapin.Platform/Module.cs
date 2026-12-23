@@ -947,6 +947,12 @@ public sealed record ScheduleGrid(string Title, IReadOnlyList<string> Columns, I
     /// text drawn bold across the table, no column lines through it; a sort by a column keeps each group's rows under it.
     /// </summary>
     public const string HeadingKey = "heading:";
+
+    /// <summary>
+    /// The columns (by their place) whose repeated values merge (forum topic 121): consecutive rows with the same value show it
+    /// once, in one cell spanning them, nested within the merged columns to its left. Null: none (every table made before).
+    /// </summary>
+    public IReadOnlyList<int>? Merge { get; init; }
 }
 
 /// <summary>A schedule another module fills (a planting schedule): the kind a schedule entity names, its label, and the table as the model is now.</summary>

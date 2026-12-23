@@ -25,6 +25,13 @@ describe('field schedule options', () => {
     expect(o.columns).toEqual([{ field: 'storey.elevation', level: 'absolute' }, { field: 'storey.elevation', level: 'project' }, { field: 'storey.elevation' }, { field: 'Length' }]);
   });
 
+  it('keeps a column\'s merge and the grouping columns\' merge (forum topic 121), only when on', () => {
+    const o = cleanOptions({ groupBy: ['Storey'], mergeGroups: true, columns: [{ field: 'Apartment', merge: true }, { field: 'Room', merge: false }] });
+    expect(o.columns).toEqual([{ field: 'Apartment', merge: true }, { field: 'Room' }]);
+    expect(o.mergeGroups).toBe(true);
+    expect(cleanOptions({ mergeGroups: true, columns: [{ field: 'Room' }] }).mergeGroups).toBeUndefined();
+  });
+
   it('moves an item one place, and stays at the ends', () => {
     expect(moved([1, 2, 3], 1, -1)).toEqual([2, 1, 3]);
     expect(moved([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);

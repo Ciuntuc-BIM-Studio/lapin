@@ -185,7 +185,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             // A type assemblies schedule's build-ups (reports #65–#67) after its table, at its scale, when it draws them.
             var buildUps = source is TypeAssemblies && DrawsBuildUps(e) ? TypeBuildUps.Bands(q.Model, Scale(e), maxWidth) : [];
             var grid = SourceGrid(q, e, source);
-            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(grid.ToGrid(), maxWidth, ScheduleTable.Wraps(e), grid.Headings())),
+            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(grid.ToGrid(), maxWidth, ScheduleTable.Wraps(e), grid.Headings(), grid.Spans())),
                 .. buildUps.Count > 0 ? [("Build-ups", buildUps)] : new List<(string, List<ScheduleBand>)>(), .. Charts(q, e, maxWidth)], maxHeight);
         }
         var data = Data(q, e);
@@ -425,6 +425,18 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             return new JsonObject { ["id"] = s.Id };
         });
 
+        // A copy of a schedule (forum topic 121): every setting of its own — what it lists, its filter, columns, order, typed cells,
+        // rows and columns of its own, tables, charts, scale, discipline — under „<name> copy” (the next free one) or the `name`
+        // given, with a new GlobalId; not placed on any sheet (a schedule is placed where the user puts it). Every kind of schedule.
+        r.Command("duplicateSchedule", "Duplicate schedule", (ctx, a) =>
+        {
+            var s = Require(ctx.Model, (string?)a["id"]);
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : Lapin.Platform.Views.CopyName(ctx.Model, s.Name, Class);
+            var copy = new Entity(ctx.NewId(), Class, name, s.CloneAttrs());
+            ctx.Add(copy);
+            return new JsonObject { ["id"] = copy.Id, ["name"] = copy.Name };
+        });
+
         // Its rows in order (null: back to the defaults), card order, drawings, tables, reviewed elements.
         r.Command("updateSchedule", "Change schedule", (ctx, a) =>
         {
@@ -485,22 +497,32 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             (ctx, text, choices, all) => ImportTemplate(ctx, FieldSchedule.ReadTemplate(JsonValue.Create(text)), choices, all)));
 
         // A typed cell: a custom row's value, or a model value overridden on purpose (null: back to the model; "" on a model row too).
+        // `entries` in place of `entry`: the same text in each of those rows, in one step (a merged cell typed in the table editor: forum topic 121).
         r.Command("scheduleCell", "Schedule cell", (ctx, a) =>
         {
             var s = Require(ctx.Model, (string?)a["id"]);
-            var (entry, row) = ((string?)a["entry"] ?? throw new CommandException("Which entry?"), (string?)a["row"] ?? throw new CommandException("Which row?"));
-            // A module's table whose column is the model's: the value goes into what the row lists ("r:<key>#<n>", "c:<column>"), not onto the schedule.
-            if (Source(ctx.Services, s.Str("kind")) is { } source && entry.StartsWith("r:", StringComparison.Ordinal) && entry.LastIndexOf('#') is var hash and > 2
-                && row.StartsWith("c:", StringComparison.Ordinal) && source.Write(ctx, entry[2..hash], row[2..], (string?)a["text"]))
-                return null;
+            var entries = a["entries"] is JsonArray ea ? ea.Select(x => (string?)x).OfType<string>().Distinct().ToList() : [(string?)a["entry"] ?? throw new CommandException("Which entry?")];
+            if (entries.Count == 0) throw new CommandException("Which entry?");
+            var row = (string?)a["row"] ?? throw new CommandException("Which row?");
+            var text = (string?)a["text"];
+            var source = Source(ctx.Services, s.Str("kind"));
             var attrs = s.CloneAttrs();
             var cells = attrs["cells"] as JsonObject ?? new JsonObject();
-            var line = cells[entry] as JsonObject ?? new JsonObject();
-            var text = (string?)a["text"];
-            if (text == null || (text.Length == 0 && !row.StartsWith("custom:", StringComparison.Ordinal))) line.Remove(row); else line[row] = text;
-            if (line.Count > 0) cells[entry] = line; else cells.Remove(entry);
+            var kept = false;
+            foreach (var entry in entries)
+            {
+                // A module's table whose column is the model's: the value goes into what the row lists ("r:<key>#<n>", "c:<column>"), not onto the schedule.
+                if (source != null && entry.StartsWith("r:", StringComparison.Ordinal) && entry.LastIndexOf('#') is var hash and > 2
+                    && row.StartsWith("c:", StringComparison.Ordinal) && source.Write(ctx, entry[2..hash], row[2..], text))
+                    continue;
+                var line = cells[entry] as JsonObject ?? new JsonObject();
+                if (text == null || (text.Length == 0 && !row.StartsWith("custom:", StringComparison.Ordinal))) line.Remove(row); else line[row] = text;
+                if (line.Count > 0) cells[entry] = line; else cells.Remove(entry);
+                kept = true;
+            }
+            if (!kept) return null;
             if (cells.Count > 0) attrs["cells"] = cells; else attrs.Remove("cells");
-            ctx.Replace(s.With(attrs: attrs));
+            ctx.Replace((ctx.Model.Get(s.Id) ?? s).With(attrs: attrs));
             return null;
         });
 
@@ -756,8 +778,11 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             var s = Require(q.Model, (string?)a["id"]);
             if (Source(q.Services, s.Str("kind")) is { } source)
             {
-                var g = SourceGrid(q, s, source).ToGrid();
-                return Convert.ToBase64String(Lapin.Drawing.Export.XlsxWriter.Write([(TitleOf(source, s), (IReadOnlyList<IReadOnlyList<string>>)[g.Columns, .. g.Rows])]));
+                var eg = SourceGrid(q, s, source);
+                var g = eg.ToGrid();
+                // Merged cells as the drawing merges them (forum topic 121), under the header row; the CSV keeps every value.
+                var merges = eg.Spans().Select(m => (m.Row + 1, m.Column, m.Rows)).ToList();
+                return Convert.ToBase64String(Lapin.Drawing.Export.XlsxWriter.Write([(TitleOf(source, s), (IReadOnlyList<IReadOnlyList<string>>)[g.Columns, .. g.Rows])], [merges]));
             }
             return Convert.ToBase64String(ToXlsx(s, Data(q, s), Lang(q.Model)));
         });

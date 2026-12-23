@@ -474,10 +474,21 @@ public static class ScheduleLayout
     /// the text top-aligned and every cell of the row as tall as the row; without it, an overlong text is printed smaller.
     /// The rows in <paramref name="headings"/> are a group's heading (decision 3320): their first cell bold across the whole
     /// table, no column lines through them, and they do not widen the first column.
+    /// The cells in <paramref name="spans"/> are merged over the rows under them (forum topic 121): their text written once, in the
+    /// middle of the rows they span, no row line across them; the rows they cover leave that column empty.
     /// </summary>
-    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380, bool wrap = true, IReadOnlySet<int>? headings = null)
+    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380, bool wrap = true, IReadOnlySet<int>? headings = null, IReadOnlyList<CellSpan>? spans = null)
     {
         bool Heading(int r) => headings?.Contains(r) == true;
+        // covered[(r, i)]: the cell is under a merged one (no text, no line above it); spanOf[(r, i)]: the rows a merged cell spans.
+        var covered = new HashSet<(int, int)>();
+        var spanOf = new Dictionary<(int, int), int>();
+        foreach (var sp in spans ?? [])
+        {
+            if (sp.Rows < 2 || sp.Row < 0 || sp.Row + sp.Rows > grid.Rows.Count) continue;
+            spanOf[(sp.Row, sp.Column)] = sp.Rows;
+            for (var k = 1; k < sp.Rows; k++) covered.Add((sp.Row + k, sp.Column));
+        }
         const double header = 8, row = 6, pad = 2;
         bool IsTotal(int r) => r == grid.Rows.Count - 1 && grid.Rows.Count > 1 && grid.Rows[r].Count > 0 && grid.Rows[r][0].StartsWith("Total", StringComparison.Ordinal);
         string Cell(int r, int i) => i < grid.Rows[r].Count ? grid.Rows[r][i] : "";
@@ -511,7 +522,7 @@ public static class ScheduleLayout
             }
             for (var i = 0; i < widths.Count; i++)
             {
-                var text = Cell(r, i);
+                var text = covered.Contains((r, i)) ? "" : Cell(r, i);
                 if (wrap)
                 {
                     var (lines, size, h) = Wrapped(text, widths[i] + 2 * (CellPad - pad), IsTotal(r), row);
@@ -545,10 +556,23 @@ public static class ScheduleLayout
         var y = headH;
         for (var r = 0; r < grid.Rows.Count; r++)
         {
-            if (r > 0) s.Line(new Vec2(0, y), new Vec2(total, y), GridPen);
+            if (r > 0)
+            {
+                // The row's line, left out under the merged cells it would cross.
+                double? from = null;
+                x = 0;
+                for (var i = 0; i <= widths.Count; i++)
+                {
+                    var open = i < widths.Count && !covered.Contains((r, i));
+                    if (open && from == null) from = x;
+                    if (!open && from is { } fx) { s.Line(new Vec2(fx, y), new Vec2(x, y), GridPen); from = null; }
+                    if (i < widths.Count) x += widths[i];
+                }
+            }
             x = 0;
             for (var i = 0; i < widths.Count; i++)
             {
+                if (covered.Contains((r, i))) { x += widths[i]; continue; }
                 var text = Cell(r, i);
                 var numeric = double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _);
                 var (lines, size) = body[r][i];
@@ -558,8 +582,11 @@ public static class ScheduleLayout
                     x += widths[i];
                     continue;
                 }
+                // A merged cell's text in the middle of the rows it spans.
+                var dy = spanOf.TryGetValue((r, i), out var n)
+                    ? Math.Max(0, (Enumerable.Range(r, n).Sum(k => rowH[k]) - (row + Math.Max(0, lines.Count - 1) * size * TextMeasure.LinePitch)) / 2) : 0;
                 for (var l = 0; l < lines.Count; l++)
-                    s.Text(new Vec2(numeric ? x + widths[i] - pad : x + pad, y + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, IsTotal(r) && text.Length > 0, numeric ? "end" : "start");
+                    s.Text(new Vec2(numeric ? x + widths[i] - pad : x + pad, y + dy + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, IsTotal(r) && text.Length > 0, numeric ? "end" : "start");
                 x += widths[i];
             }
             y += rowH[r];

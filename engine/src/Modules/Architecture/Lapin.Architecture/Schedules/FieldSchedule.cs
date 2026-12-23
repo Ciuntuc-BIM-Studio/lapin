@@ -11,9 +11,9 @@ namespace Lapin.Architecture.Schedules;
 /// its unit and decimals; or, in place of the decimals, a number format of its own (<c>0.##</c>: at most two, as some of Lapin's
 /// tables write them; audit S1). <paramref name="Level"/>: its numbers are levels (model z), written as the drawings write them
 /// (decision 867): <c>project</c> (the project's datum), <c>relative</c> (to ±0.00), <c>absolute</c> (altitudes) or <c>both</c>;
-/// none, a number as before.
+/// none, a number as before. <paramref name="Merge"/>: its repeated values merge (forum topic 121, <see cref="ScheduleMerge"/>).
 /// </summary>
-public sealed record FieldColumn(string? Field, string? Formula, string? Heading, string? Aggregate, string? Unit, int? Decimals, string? Format = null, string? Level = null)
+public sealed record FieldColumn(string? Field, string? Formula, string? Heading, string? Aggregate, string? Unit, int? Decimals, string? Format = null, string? Level = null, bool Merge = false)
 {
     /// <summary>The level formats a column takes.</summary>
     public static readonly string[] Levels = [LevelDatum.Project, .. LevelDatum.Modes];
@@ -34,6 +34,7 @@ public sealed record FieldColumn(string? Field, string? Formula, string? Heading
         if (Decimals != null) o["decimals"] = Decimals;
         if (Format != null) o["format"] = Format;
         if (Level != null) o["level"] = Level;
+        if (Merge) o["merge"] = true;
         return o;
     }
 }
@@ -51,10 +52,11 @@ public sealed record FieldSort(string Field, bool Desc = false)
 /// <paramref name="GroupColumns"/>, whether the grouping fields are shown first (false: only the columns, a group's value in a
 /// column with <c>first</c>); <paramref name="Sort"/>, the fields the rows are put in order by (none: by their cells, left to
 /// right), equal ones in the model's order; <paramref name="Subtotals"/>, a totals line per value of these fields after the
-/// rows; <paramref name="TotalsAlways"/>, the totals line under a single row too (<c>"totals": "always"</c>).
+/// rows; <paramref name="TotalsAlways"/>, the totals line under a single row too (<c>"totals": "always"</c>);
+/// <paramref name="MergeGroups"/>, the grouping fields' columns merge their repeated values (forum topic 121).
 /// </summary>
 public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<string> GroupBy, IReadOnlyList<FieldColumn> Columns, bool Totals = true, bool Count = true,
-    string? Source = null, bool GroupColumns = true, IReadOnlyList<FieldSort>? Sort = null, IReadOnlyList<string>? Subtotals = null, bool TotalsAlways = false)
+    string? Source = null, bool GroupColumns = true, IReadOnlyList<FieldSort>? Sort = null, IReadOnlyList<string>? Subtotals = null, bool TotalsAlways = false, bool MergeGroups = false)
 {
     public const string Key = "fields";
     public const int MaxColumns = 64, MaxGroups = 8;
@@ -85,7 +87,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         if (field == null && formula == null) return null;
         var aggregate = Text(o["aggregate"]) is { } ag ? FieldColumn.Aggregates.FirstOrDefault(x => string.Equals(x, ag, StringComparison.OrdinalIgnoreCase)) : null;
         return new(field, formula, Text(o["heading"]), aggregate, Text(o["unit"]), Int(o["decimals"]), Text(o["format"]) is { } fmt && IsFormat(fmt) ? fmt : null,
-            Text(o["level"]) is { } lv && FieldColumn.Levels.Contains(lv) ? lv : null);
+            Text(o["level"]) is { } lv && FieldColumn.Levels.Contains(lv) ? lv : null, Flag(o["merge"], false));
     }
 
     /// <summary>Whether a column's format is a plain number format: zeros, hashes, one point, a thousands comma (nothing else is taken).</summary>
@@ -107,7 +109,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         var subtotals = Fields(o["subtotals"]);
         var always = Text(o["totals"]) is { } t && t.Equals("always", StringComparison.OrdinalIgnoreCase);
         return new(ElementFilter.Read(o["filter"]), groups, columns.Count > 0 ? columns : DefaultColumns, always || Flag(o["totals"], true), Flag(o["count"], true),
-            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always);
+            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always, Flag(o["mergeGroups"], false));
     }
 
     /// <summary>The options as a command gives them, checked: each column a field or a formula that reads, an aggregate Lapin knows.</summary>
@@ -160,6 +162,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         if (TotalsAlways) o["totals"] = "always";
         else if (!Totals) o["totals"] = false;
         if (!Count) o["count"] = false;
+        if (MergeGroups && GroupBy.Count > 0) o["mergeGroups"] = true;
         return o;
     }
 }
@@ -421,7 +424,12 @@ public sealed class FieldSchedule : IScheduleSource
             grid.Add(total);
             keys.Add(null);
         }
-        return new ScheduleGrid(schedule?.Name ?? Title, headings, grid, keys);
+        // The columns whose repeated values merge (forum topic 121): the grouping fields' when asked, then each column that says so.
+        var merge = new List<int>();
+        if (o.MergeGroups) merge.AddRange(Enumerable.Range(0, shownGroups));
+        var first = shownGroups + (count ? 1 : 0);
+        merge.AddRange(columns.Select((c, i) => (c, i)).Where(x => x.c.Merge).Select(x => first + x.i));
+        return new ScheduleGrid(schedule?.Name ?? Title, headings, grid, keys) { Merge = merge.Count > 0 ? merge : null };
     }
 
     // ------------------------------------------------------------ templates (.lapinschedule)

@@ -14023,6 +14023,12 @@ export const DA: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "som i filen (annotative på papiret, de andre i modellen)",
   "all in the model": "alle i modellen",
   "all on the paper (annotative)": "alle på papiret (annotative)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Flet gentagne værdier: rækker ved siden af hinanden med samme værdi viser den én gang, i én celle over de rækker (inden for de flettede kolonner til venstre)",
+  "Merge repeated values": "Flet gentagne værdier",
+  "Merge their repeated values": "Flet deres gentagne værdier",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplikér skemaet (dets felter, filter, rækkefølge og indtastede celler)",
+  "Duplicate schedule": "Duplikér skema",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

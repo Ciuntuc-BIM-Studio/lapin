@@ -20183,6 +20183,12 @@ export const UK: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "як у файлі (анотативні на папері, інші в моделі)",
   "all in the model": "усі в моделі",
   "all on the paper (annotative)": "усі на папері (анотативні)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Об'єднувати повторювані значення: сусідні рядки з однаковим значенням показують його один раз, в одній клітинці на ці рядки (у межах об'єднаних стовпців ліворуч)",
+  "Merge repeated values": "Об'єднувати повторювані значення",
+  "Merge their repeated values": "Об'єднувати їхні повторювані значення",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Дублювати відомість (її поля, фільтр, порядок і введені клітинки)",
+  "Duplicate schedule": "Дублювати відомість",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -5586,6 +5586,61 @@ export const scenes = [
     },
   },
   {
+    id: 'field-schedule-merged',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // Forum topic 121 (Rychlas): rooms by storey and apartment, the storey and the apartment merged over their rows (his
+      // right-hand table); the schedule duplicated from the project browser and the copy given one rule, Storey is K2.
+      await t.fresh();
+      const k1 = await t.storey();
+      await t.cmd('element.rename', { id: k1, name: 'K1' });
+      const k2 = await t.storey('First floor');
+      await t.cmd('element.rename', { id: k2, name: 'K2' });
+      const flats = [[1, [['Alpha', 5], ['Beta', 10], ['Gamma', 12]]], [2, [['Alpha', 7], ['Beta', 12]]], [3, [['Alpha', 6], ['Beta', 5], ['Gamma', 10]]]];
+      for (const storey of [k1, k2]) {
+        let x = 0;
+        for (const [flat, rooms] of flats) {
+          for (const [i, [name, area]] of rooms.entries()) {
+            const w = area / 3;
+            const room = (await t.cmd('architecture.addRoom', { storeyId: storey, points: [[x, 0], [x + w, 0], [x + w, 3], [x, 3]], name })).id;
+            await t.cmd('element.setParam', { ids: [room], name: 'Apartment', kind: 'number', value: flat });
+            await t.cmd('element.setParam', { ids: [room], name: 'Room', kind: 'number', value: i + 1 });
+            x += w;
+          }
+          x += 0.5;
+        }
+      }
+      const fields = (filter) => ({
+        filter: { classes: ['IfcSpace'], ...filter },
+        columns: [
+          { field: 'storey.name', heading: 'Storey', merge: true },
+          { field: 'Apartment', merge: true, aggregate: 'first' },
+          { field: 'Room', aggregate: 'first' },
+          { field: 'name', heading: 'Room name' },
+          { field: 'NetFloorArea', heading: 'Area', unit: 'm²', decimals: 1 },
+        ],
+        sort: ['storey.name', 'Apartment', 'Room'],
+      });
+      const made = await t.cmd('architecture.createSchedule', { kind: 'fields', name: 'Rooms', fields: fields({}) });
+      await t.ui({ view: 'schedule', scheduleId: made.id, keyPlan: false });
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=schedule] text', { hasText: /^K1$/ }).count() === 1, 'K1 is written once, over its rooms');
+      t.expect(await t.page.locator('[data-testid=schedule-grid] td.merged').count() === 8, 'the table editor spans the same merged cells (K1, K2 and each storey\'s three apartments)');
+      await t.shot('field-schedule-merged', { of: '.schedule-pane', pad: 0 });
+      // Duplicated from its row in the project browser, then the copy filtered to K2.
+      await t.page.locator(`nav.browser [data-browser-row="${made.id}"] [data-testid=duplicate-schedule]`).click();
+      await t.wait(1200);
+      const copy = (await t.nodes()).find((n) => n.type === 'LapinSchedule' && n.name === 'Rooms copy');
+      t.expect(!!copy, 'the copy is named Rooms copy');
+      await t.cmd('architecture.updateSchedule', { id: copy.id, name: 'Rooms K2', fields: fields({ conditions: [{ field: 'storey.name', op: '=', value: 'K2' }] }) });
+      await t.ui({ view: 'schedule', scheduleId: copy.id, keyPlan: false });
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=schedule] text', { hasText: /^K1$/ }).count() === 0, 'the copy lists K2 only');
+      await t.shot('field-schedule-split', { of: '.schedule-pane', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     id: 'mark-rules',
     touches: ['architecture', 'drafting'],
     async run(t) {

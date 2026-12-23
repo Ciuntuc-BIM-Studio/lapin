@@ -13990,6 +13990,12 @@ export const FR: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "comme dans le fichier (les annotatifs sur le papier, les autres dans le modèle)",
   "all in the model": "tous dans le modèle",
   "all on the paper (annotative)": "tous sur le papier (annotatifs)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Fusionner les valeurs répétées : des lignes voisines ayant la même valeur l'affichent une fois, dans une cellule couvrant ces lignes (à l'intérieur des colonnes fusionnées à sa gauche)",
+  "Merge repeated values": "Fusionner les valeurs répétées",
+  "Merge their repeated values": "Fusionner leurs valeurs répétées",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Dupliquer la nomenclature (ses champs, son filtre, son ordre et ses cellules saisies)",
+  "Duplicate schedule": "Dupliquer la nomenclature",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

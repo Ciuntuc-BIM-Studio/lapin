@@ -14026,6 +14026,12 @@ export const PT: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "como no arquivo (os anotativos no papel, os outros no modelo)",
   "all in the model": "todos no modelo",
   "all on the paper (annotative)": "todos no papel (anotativos)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Mesclar valores repetidos: linhas vizinhas com o mesmo valor o mostram uma vez, em uma célula sobre essas linhas (dentro das colunas mescladas à sua esquerda)",
+  "Merge repeated values": "Mesclar valores repetidos",
+  "Merge their repeated values": "Mesclar seus valores repetidos",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplicar a tabela (seus campos, filtro, ordem e células digitadas)",
+  "Duplicate schedule": "Duplicar tabela",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

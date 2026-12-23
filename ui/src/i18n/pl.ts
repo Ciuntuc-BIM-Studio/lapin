@@ -14028,6 +14028,12 @@ export const PL: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "jak w pliku (opisowe na papierze, pozostałe w modelu)",
   "all in the model": "wszystkie w modelu",
   "all on the paper (annotative)": "wszystkie na papierze (opisowe)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Scal powtarzające się wartości: sąsiednie wiersze z tą samą wartością pokazują ją raz, w jednej komórce nad tymi wierszami (w obrębie scalonych kolumn po lewej)",
+  "Merge repeated values": "Scal powtarzające się wartości",
+  "Merge their repeated values": "Scal ich powtarzające się wartości",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplikuj zestawienie (jego pola, filtr, kolejność i wpisane komórki)",
+  "Duplicate schedule": "Duplikuj zestawienie",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -20205,6 +20205,12 @@ export const SV: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "som i filen (annotativa på papperet, de andra i modellen)",
   "all in the model": "alla i modellen",
   "all on the paper (annotative)": "alla på papperet (annotativa)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Sammanfoga upprepade värden: intilliggande rader med samma värde visar det en gång, i en cell över de raderna (inom de sammanfogade kolumnerna till vänster)",
+  "Merge repeated values": "Sammanfoga upprepade värden",
+  "Merge their repeated values": "Sammanfoga deras upprepade värden",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Duplicera förteckningen (dess fält, filter, ordning och inskrivna celler)",
+  "Duplicate schedule": "Duplicera förteckning",
 };
 
 /** Phrases with a number or a name in them. */

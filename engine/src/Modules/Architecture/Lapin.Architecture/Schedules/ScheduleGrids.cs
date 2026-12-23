@@ -7,16 +7,68 @@ namespace Lapin.Architecture.Schedules;
 /// <summary>A column of an editable table: its key (<c>c:</c> and the model's label, or <c>custom:</c> and the schedule's own id) and label.</summary>
 public sealed record GridColumn(string Key, string Label, bool Custom);
 
-/// <summary>A row of an editable table: its key (<c>r:</c> what it lists, or its first cells, and which of that; <c>m:</c> a row of the schedule's own), its cells, the ones typed over the model's.</summary>
-public sealed record GridRow(string Key, bool Manual, List<string> Cells, HashSet<string> Typed);
+/// <summary>
+/// A row of an editable table: its key (<c>r:</c> what it lists, or its first cells, and which of that; <c>m:</c> a row of the
+/// schedule's own), its cells, the ones typed over the model's. <see cref="Total"/>: a totals or subtotals line (the module
+/// keyed it null), which no merge crosses.
+/// </summary>
+public sealed record GridRow(string Key, bool Manual, List<string> Cells, HashSet<string> Typed)
+{
+    public bool Total { get; init; }
+}
+
+/// <summary>A cell merged over the rows under it (forum topic 121): its row and column (places in the table's body) and how many rows it spans (2 or more).</summary>
+public sealed record CellSpan(int Row, int Column, int Rows);
+
+/// <summary>
+/// Repeated values merged (forum topic 121, decision 4455): in each merged column, left to right, consecutive rows with the same
+/// text are one cell spanning them; a run never crosses a row that cannot merge (a totals or subtotals line, the schedule's own
+/// rows, a group's heading) nor a boundary of a merged column to its left (nested as an outline: apartment 1 of one storey and
+/// apartment 1 of the next stay two cells). Columns that do not merge do not break the runs to their right. An empty cell is
+/// never a merged cell, though a run of empty cells is one group for the columns to its right.
+/// </summary>
+public static class ScheduleMerge
+{
+    public static List<CellSpan> Spans(IReadOnlyList<IReadOnlyList<string>> rows, IEnumerable<int> columns, Func<int, bool> mergeable)
+    {
+        var spans = new List<CellSpan>();
+        var n = rows.Count;
+        // breaks[r]: no run carries from row r - 1 into row r.
+        var breaks = new bool[n];
+        for (var r = 0; r < n; r++) breaks[r] = r == 0 || !mergeable(r) || !mergeable(r - 1);
+        foreach (var c in columns.Where(c => c >= 0).Distinct().Order())
+        {
+            string Cell(int r) => c < rows[r].Count ? rows[r][c] ?? "" : "";
+            var starts = new List<int>();
+            for (var r = 0; r < n;)
+            {
+                var end = r + 1;
+                if (mergeable(r))
+                    while (end < n && !breaks[end] && string.Equals(Cell(end), Cell(r), StringComparison.Ordinal)) end++;
+                if (end - r > 1 && Cell(r).Trim().Length > 0) spans.Add(new CellSpan(r, c, end - r));
+                starts.Add(r);
+                r = end;
+            }
+            foreach (var r in starts) breaks[r] = true;
+        }
+        return spans;
+    }
+}
 
 /// <summary>A module's table as the schedule shows it: its columns and rows with the schedule's own added and typed over.</summary>
 public sealed record EditableGrid(string Title, List<GridColumn> Columns, List<GridRow> Rows)
 {
+    /// <summary>The keys of the columns whose repeated values merge (<see cref="ScheduleGrid.Merge"/>).</summary>
+    public IReadOnlyList<string> Merged { get; init; } = [];
+
     public ScheduleGrid ToGrid() => new(Title, Columns.Select(c => c.Label).ToList(), Rows.Select(r => (IReadOnlyList<string>)r.Cells).ToList());
 
     /// <summary>The rows that are a group's heading (<see cref="ScheduleGrid.HeadingKey"/>), by their place.</summary>
     public HashSet<int> Headings() => [.. Rows.Select((r, i) => (r, i)).Where(x => ScheduleGrids.IsHeading(x.r.Key)).Select(x => x.i)];
+
+    /// <summary>The merged cells as the table shows them (<see cref="ScheduleMerge"/>): after the cells typed over and the order chosen.</summary>
+    public List<CellSpan> Spans() => Merged.Count == 0 ? [] : ScheduleMerge.Spans(Rows.Select(r => (IReadOnlyList<string>)r.Cells).ToList(),
+        Merged.Select(k => Columns.FindIndex(c => c.Key == k)), r => !Rows[r].Manual && !Rows[r].Total && !ScheduleGrids.IsHeading(Rows[r].Key));
 }
 
 /// <summary>
@@ -61,7 +113,7 @@ public static class ScheduleGrids
             // What the row lists, when the module says (a room's id); else its first cells, and which of that name.
             var first = grid.Keys is { } ks && i < ks.Count && ks[i] is { } id ? id : string.Join("|", r.Take(3));
             var n = seen[first] = seen.GetValueOrDefault(first) + 1;
-            var row = Row($"r:{first}#{n}", false, r);
+            var row = Row($"r:{first}#{n}", false, r) with { Total = grid.Keys is { } tk && i < tk.Count && tk[i] == null };
             if (i == grid.Rows.Count - 1 && grid.Rows.Count > 1 && ScheduleCharts.IsTotal(r)) total = row; else rows.Add(row);
         }
         rows.AddRange(ManualRows(s).Select(id => Row(ManualRow + id, true, [])));
@@ -87,8 +139,8 @@ public static class ScheduleGrids
             var manual = rows.Where(r => r.Manual).ToList();
             rows = sorted.Any(r => IsHeading(r.Key)) ? [.. sorted, .. manual.Order(Comparer<GridRow>.Create(Compare))] : [.. rows.Order(Comparer<GridRow>.Create(Compare))];
         }
-        if (total != null) rows.Add(total);
-        return new EditableGrid(grid.Title, columns, rows);
+        if (total != null) rows.Add(total with { Total = true });
+        return new EditableGrid(grid.Title, columns, rows) { Merged = [.. (grid.Merge ?? []).Where(i => i >= 0 && i < grid.Columns.Count).Select(i => columns[i].Key)] };
     }
 
     public static JsonObject ToJson(EditableGrid g) => new()
@@ -100,5 +152,7 @@ public static class ScheduleGrids
             ["cells"] = new JsonArray(r.Cells.Select(c => (JsonNode)c).ToArray()),
             ["typed"] = new JsonArray(r.Typed.Select(t => (JsonNode)t).ToArray()),
         }).ToArray()),
+        // The merged cells (forum topic 121): the table editor spans them as the drawing does.
+        ["merges"] = new JsonArray([.. g.Spans().Select(m => (JsonNode)new JsonObject { ["row"] = m.Row, ["column"] = m.Column, ["rows"] = m.Rows })]),
     };
 }

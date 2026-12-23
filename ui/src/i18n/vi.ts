@@ -20227,6 +20227,12 @@ export const VI: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "như trong tệp (loại chú thích trên giấy, còn lại trong mô hình)",
   "all in the model": "tất cả trong mô hình",
   "all on the paper (annotative)": "tất cả trên giấy (chú thích)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "Gộp các giá trị lặp lại: các hàng liền nhau có cùng giá trị chỉ hiện nó một lần, trong một ô trải qua các hàng đó (bên trong các cột đã gộp ở bên trái)",
+  "Merge repeated values": "Gộp các giá trị lặp lại",
+  "Merge their repeated values": "Gộp các giá trị lặp lại của chúng",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "Nhân bản bảng thống kê (các trường, bộ lọc, thứ tự và các ô đã nhập)",
+  "Duplicate schedule": "Nhân bản bảng thống kê",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -8,7 +8,7 @@
 import { NumberField } from '../../shell/cells';
 import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Plus, TableCellsMerge, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { ConditionGroupEditor } from '../../shell/ConditionGroupEditor';
@@ -21,6 +21,7 @@ import {
 import { VIEW_LEVEL_MODES } from '../../shell/levelDatum';
 
 const LEVEL_TIP = 'Its values are levels, written as the drawings write them: as the project\'s, relative to ±0.00, as altitudes or both';
+const MERGE_TIP = 'Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)';
 
 /** Chips and a box that adds what is typed (or picked from the project's values). */
 function Chips({ list, onChange, suggest, label, testId }: { list: string[]; onChange: (l: string[]) => void; suggest: string[]; label: string; testId: string }) {
@@ -114,6 +115,8 @@ export function FieldScheduleDialog() {
             <button type="button" className="btn small" data-testid="fs-add-group" onClick={() => setO({ ...o, groupBy: [...groupBy, ''] })}><Plus size={12} />Field</button>
           </div>
           {groupBy.length > 0 && <label className="check"><input type="checkbox" checked={o.groupColumns !== false} onChange={(e) => setO({ ...o, groupColumns: e.target.checked ? undefined : false })} data-testid="fs-group-columns" />Show the grouping fields as the first columns</label>}
+          {/* Rychlas's right-hand table (forum topic 121): a storey written once over its rows. */}
+          {groupBy.length > 0 && o.groupColumns !== false && <label className="check" title={MERGE_TIP}><input type="checkbox" checked={o.mergeGroups === true} onChange={(e) => setO({ ...o, mergeGroups: e.target.checked || undefined })} data-testid="fs-merge-groups" />Merge their repeated values</label>}
 
           <h4 className="eyebrow">Columns</h4>
           <p className="muted small">A field or a formula (= NetSideArea * 1.1). When rows are grouped, the aggregate says how a column's values are added up.</p>
@@ -138,6 +141,7 @@ export function FieldScheduleDialog() {
                     <option value="">not a level</option><option value="project">as the project's</option>
                     {VIEW_LEVEL_MODES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                   </select>
+                  <button type="button" className={`chip${c.merge ? ' on' : ''}`} data-testid={`fs-col-merge-${i}`} title={MERGE_TIP} aria-label="Merge repeated values" aria-pressed={c.merge === true} onClick={() => setColumn(i, { merge: c.merge ? undefined : true })}><TableCellsMerge size={12} /></button>
                   <Order i={i} n={columns.length} on={(by) => setO({ ...o, columns: moved(columns, i, by) })} />
                   <button type="button" className="icon mini" title="Remove" onClick={() => setO({ ...o, columns: columns.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
                 </div>

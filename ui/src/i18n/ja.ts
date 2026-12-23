@@ -20538,6 +20538,12 @@ export const JA: Record<string, string> = {
   "as in the file (annotative on the paper, the others in the model)": "ファイルのとおり (異尺度対応は用紙上、その他はモデル内)",
   "all in the model": "すべてモデル内",
   "all on the paper (annotative)": "すべて用紙上 (異尺度対応)",
+  // Schedules: duplicated, and repeated values merged (forum topic 121).
+  "Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)": "繰り返し値を結合：同じ値が続く行はその値を一度だけ、それらの行にまたがる1つのセルに表示します（左側の結合された列の範囲内で）",
+  "Merge repeated values": "繰り返し値を結合",
+  "Merge their repeated values": "それらの繰り返し値を結合",
+  "Duplicate the schedule (its fields, filter, order and typed cells)": "集計表を複製（フィールド、フィルター、並び順、入力したセル）",
+  "Duplicate schedule": "集計表を複製",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
