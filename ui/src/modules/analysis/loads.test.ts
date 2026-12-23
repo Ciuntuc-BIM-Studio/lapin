@@ -62,6 +62,8 @@ describe('combination helpers', () => {
   });
   it('writes the texts of factors for editing', () => {
     expect(factorTexts([{ caseId: 'a', factor: 1.35 }, { caseId: 'b', factor: 1 }])).toEqual({ a: '1.35', b: '1' });
+    // The engine keeps four decimals: the form does too, so saving another field does not round this one (0.0004 to nothing).
+    expect(factorTexts([{ caseId: 'a', factor: 1.1475 }, { caseId: 'b', factor: 0.0004 }])).toEqual({ a: '1.1475', b: '0.0004' });
   });
   it('reads a factor within its range, empty meaning the set\'s', () => {
     expect(boundedOrNull('', 1, 2)).toBeNull();

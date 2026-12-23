@@ -107,8 +107,8 @@ export function factorsPayload(texts: Record<string, string>): { caseId: string;
   return out;
 }
 
-/** The texts of a combination's factors, for editing: one per case id. */
-export const factorTexts = (factors: { caseId: string; factor: number }[]): Record<string, string> => Object.fromEntries(factors.map((f) => [f.caseId, formatFactor(f.factor)]));
+/** The texts of a combination's factors, for editing: one per case id, to the engine's four decimals, so a save keeps a factor it did not change. */
+export const factorTexts = (factors: { caseId: string; factor: number }[]): Record<string, string> => Object.fromEntries(factors.map((f) => [f.caseId, String(Math.round(f.factor * 10000) / 10000)]));
 
 /** A factor typed within [min, max]: null when empty (back to the set's value), undefined when it does not read or is out of range. */
 export function boundedOrNull(text: string, min: number, max: number): number | null | undefined {
