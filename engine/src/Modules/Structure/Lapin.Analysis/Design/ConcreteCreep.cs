@@ -71,18 +71,17 @@ public static class ConcreteCreep
         phiInf <= 2 && lambda <= 75 && m0Ed >= nEd * h;
 
     /// <summary>
-    /// A column's Kφ about one axis. With 5.8.4(4) met, φef = 0. Otherwise φef = φ(∞,t0) M0Eqp/M0Ed with the quasi-permanent
-    /// moment capped at the design one: the quasi-permanent load is part of the design load, so a ratio over 1 can only come
-    /// from a design combination that leaves some of it off, and creep cannot exceed what the whole load gives. Without a
-    /// quasi-permanent moment (<paramref name="m0Eqp"/> null) the ratio is not known and Kφ is 1, which the reading says.
+    /// A column's Kφ about one axis. With 5.8.4(4) met, φef = 0. Otherwise φef = φ(∞,t0) M0Eqp/M0Ed as 5.8.4(2) has it, with no
+    /// upper bound on the ratio: the moments come from different force sets, and a design combination that leaves permanent load
+    /// off can have less moment than the quasi-permanent one. Without a quasi-permanent moment (<paramref name="m0Eqp"/> null)
+    /// the ratio is not known and Kφ is 1, which the reading says.
     /// </summary>
     public static CreepReading ForColumn(double fckMpa, double phiInf, double lambda, double nEd, double h, double m0Ed, double? m0Eqp)
     {
         var beta = Beta(fckMpa, lambda);
         if (MayIgnore(phiInf, lambda, m0Ed, nEd, h)) return new CreepReading(phiInf, 0, 0, beta, 1, CreepBasis.Exempt);
         if (m0Eqp is not { } qp || !(m0Ed > 0)) return new CreepReading(phiInf, 0, 0, beta, 1, CreepBasis.Unknown);
-        var used = Math.Clamp(qp, 0, m0Ed);
-        var phiEf = EffectiveCreep(phiInf, used, m0Ed);
-        return new CreepReading(phiInf, used / m0Ed, phiEf, beta, Kphi(fckMpa, lambda, phiEf), CreepBasis.Ratio);
+        var phiEf = EffectiveCreep(phiInf, qp, m0Ed);
+        return new CreepReading(phiInf, qp / m0Ed, phiEf, beta, Kphi(fckMpa, lambda, phiEf), CreepBasis.Ratio);
     }
 }

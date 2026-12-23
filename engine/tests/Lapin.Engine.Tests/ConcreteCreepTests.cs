@@ -149,13 +149,15 @@ public class ConcreteCreepTests
     }
 
     [Fact]
-    public void Clause_5_8_4_2_a_quasi_permanent_moment_over_the_design_one_counts_as_all_of_it()
+    public void Clause_5_8_4_2_has_no_upper_bound_on_the_quasi_permanent_over_the_design_moment()
     {
-        // A design combination that leaves some permanent load off (an uplift one) can have less moment than the quasi-permanent
-        // one; the creep cannot be more than φ(∞,t0) itself.
-        var capped = ConcreteCreep.ForColumn(30, 2.5, 46.19, 300, 0.3, 40, 60);
-        Assert.Equal(1, capped.Ratio, 9);
-        Assert.Equal(2.5, capped.PhiEf, 9);
+        // A design combination that leaves some permanent load off can have less moment than the quasi-permanent one, and 5.8.4(2)
+        // gives φef = φ(∞,t0) M0Eqp/M0Ed with no cap: φef = 2.5 × 60/40 = 3.75; β = 0.35 + 0.15 − 46.19/150 = 0.1921, so
+        // Kφ = 1 + 0.192067 × 3.75 = 1.72025.
+        var over = ConcreteCreep.ForColumn(30, 2.5, 46.19, 300, 0.3, 40, 60);
+        Assert.Equal(1.5, over.Ratio, 9);
+        Assert.Equal(3.75, over.PhiEf, 9);
+        Assert.Equal(1.72025, over.Kphi, 5);
     }
 
     // ── The column check (ConcreteMembers.Check) with Kφ ──
@@ -199,5 +201,21 @@ public class ConcreteCreepTests
         Assert.Equal(1.2401, V(column, "Kφ (weak)"), 4);
         Assert.Contains("About the strong axis Kφ = 1.24 = 1 + β φef with β = 0.192 and φef = φ(∞,t0) M0Eqp/M0Ed = 2.5 × 0.5 = 1.25", column.Note);
         Assert.Contains("About the weak axis Kφ = 1.24 = 1 + β φef with β = 0.192 and φef = φ(∞,t0) M0Eqp/M0Ed = 2.5 × 0.5 = 1.25", column.Note);
+    }
+
+    [Fact]
+    public void Clause_5_8_8_3_a_Kphi_held_at_its_floor_of_one_says_so_in_the_note()
+    {
+        // The same 300 mm square C30/37 column 8 m long (l0 = 8 m, λ = 92.4): β = 0.35 + 0.15 − 92.38/150 = −0.1158, and with φef = 2 ×
+        // 0.5 = 1 about both axes 1 + β φef = 0.884, which 5.37 holds at 1.
+        const double l = 8;
+        ForceSet Long(string key, double share) =>
+            new(key, key, [new Section(0, -Axial * share, 0, 0, 0, 0, EndMoment * share), new Section(l, -Axial * share, 0, 0, 0, 0, EndMoment * share)], l);
+        var (checks, _) = ConcreteMembers.Check(new ConcreteMember(Side, Side, l, true, C30, l, l), [Long("uls/test", 1)], [Long("slsq", 0.5)]);
+        var column = Get(checks, "concrete.column");
+        Assert.Equal(1.0, V(column, "Kφ (strong)"), 9);
+        Assert.Equal(1.0, V(column, "Kφ (weak)"), 9);
+        Assert.Contains("About the strong axis Kφ = 1, the floor of 5.37 (1 + β φef = 0.884 is below 1) with β = -0.116 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.5 = 1", column.Note);
+        Assert.Contains("About the weak axis Kφ = 1, the floor of 5.37 (1 + β φef = 0.884 is below 1) with β = -0.116 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.5 = 1", column.Note);
     }
 }
