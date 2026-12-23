@@ -116,34 +116,51 @@ public static class Combinations
 
     /// <summary>
     /// A per-span choice of the zoned permanent cases (part 2): <see cref="Favourable"/> the sub-case ids that take γG,inf, the
-    /// other zones γG,sup; <see cref="Suffix"/> names them in the key (/inf:L+R), empty when none is favourable.
+    /// other zones γG,sup; <see cref="Suffix"/> names them in the key (/inf:G1:L+G1:R), empty when none is favourable.
     /// </summary>
     sealed record SpanPattern(string Suffix, IReadOnlySet<string> Favourable);
 
     /// <summary>
-    /// The per-span patterns of the zoned permanent cases (part 2, EN 1990 6.4.3.1 with a favourable part of the permanent
-    /// action): each case's zones take γG,sup or γG,inf zone by zone, in the sets of its own pattern (the zones at γG,sup are
-    /// each arrangement of its zones, EN 1992-1-1 5.1.3's by default) and in the set where every zone takes γG,inf; the choices
-    /// of the several cases combine. The first is all γG,sup, which is the generator's combination without spans. A project
-    /// without a zoned permanent case has that one pattern alone.
+    /// Most span patterns a project may have. Each pattern is made once per ULS lead's arrangement, so the cap bounds the
+    /// combinations a project's zones can produce; a project over it gets the generator's combinations without spans, and a note.
     /// </summary>
-    static List<SpanPattern> SpanPatterns(LoadsReport report, IEnumerable<LoadCase> g)
+    public const int MaxSpanPatterns = 256;
+
+    /// <summary>
+    /// The per-span patterns of the zoned permanent cases (part 2, EN 1990 6.4.3.1 with a favourable part of the permanent
+    /// action): each case's zones take γG,sup or γG,inf zone by zone, in the sets of its own pattern (the zones at γG,sup
+    /// are each arrangement of its zones, EN 1992-1-1 5.1.3's by default) and in the set where every zone takes γG,inf; the
+    /// choices of the several cases combine. The first is all γG,sup, which is the generator's combination without spans. A
+    /// project without a zoned permanent case has that one pattern alone, and so has one whose patterns pass
+    /// <see cref="MaxSpanPatterns"/> (the note says so). Every key names its sub-cases (/inf:G1:L+G1:R), so a pattern's key
+    /// depends only on its own favourable zones, whatever other cases hold.
+    /// </summary>
+    static List<SpanPattern> SpanPatterns(LoadsReport report, IEnumerable<LoadCase> g, List<string> notes)
     {
         var zoned = g.Where(c => report.Zones(c).Count > 0).ToList();
         if (zoned.Count == 0) return [new SpanPattern("", new HashSet<string>())];
-        var single = zoned.Count == 1;
-        IEnumerable<List<string>> acc = [[]];
-        foreach (var c in zoned)
+        List<List<string>> Options(LoadCase c)
         {
             var zones = report.Zones(c);
-            var options = Arrangements(zones, c.ZonePatterns).Select(on => zones.Where(z => !on.Contains(z)).ToList())
+            return Arrangements(zones, c.ZonePatterns).Select(on => zones.Where(z => !on.Contains(z)).ToList())
                 .Append(zones.ToList())
                 .DistinctBy(x => string.Join("+", x))
                 .ToList();
-            acc = acc.SelectMany(prefix => options.Select(opt => prefix.Concat(opt.Select(z => SubCases.Of(c.Id, z))).ToList())).ToList();
+        }
+        var count = zoned.Aggregate(1L, (n, c) => n * Options(c).Count);
+        if (count > MaxSpanPatterns)
+        {
+            notes.Add($"The zoned permanent cases make {count} span patterns, over the {MaxSpanPatterns} allowed: they are left out, and their zones take the factors of the cases without spans.");
+            return [new SpanPattern("", new HashSet<string>())];
+        }
+        IEnumerable<List<string>> acc = [[]];
+        foreach (var c in zoned)
+        {
+            var opts = Options(c);
+            acc = acc.SelectMany(prefix => opts.Select(opt => prefix.Concat(opt.Select(z => SubCases.Of(c.Id, z))).ToList())).ToList();
         }
         return acc.Select(ids => new SpanPattern(
-            ids.Count == 0 ? "" : "/inf:" + string.Join("+", single ? ids.Select(SubCases.Part) : ids),
+            ids.Count == 0 ? "" : "/inf:" + string.Join("+", ids),
             ids.ToHashSet())).ToList();
     }
 
@@ -192,7 +209,7 @@ public static class Combinations
         var g = used.Where(c => c.Permanent).ToList();
         var variable = used.Where(c => c.Variable).ToList();
         // The listed combinations take the rule pack's own factors and never the span patterns, so those are built only without a list.
-        var spans = listed.Count == 0 ? SpanPatterns(report, g) : new List<SpanPattern>();
+        var spans = listed.Count == 0 ? SpanPatterns(report, g, notes) : new List<SpanPattern>();
         foreach (var c in used.Where(c => !c.Permanent && !c.Variable))
             notes.Add($"„{c.Code}” is an accidental action: the accidental combination is not made yet.");
         foreach (var c in variable.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
