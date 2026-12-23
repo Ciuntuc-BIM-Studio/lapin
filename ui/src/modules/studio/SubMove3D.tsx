@@ -12,6 +12,7 @@
 import { useEffect, useRef } from 'react';
 import type { Overlay3DProps } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
+import { t } from '../../i18n';
 import { AUTOHOLD_NOTICE } from '../../app/autohold';
 import { claimValue } from '../../app/valueOwner';
 import { useSession } from '../../engine/session';
@@ -64,7 +65,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       const by = byOf();
       if (!moves(ofV(by))) { notify('Move the pointer, or type a distance, to move it.'); return; }
       const slides = j.kind === 'line' && lineMoves(j.lineNormal ?? [0, 0, 1], by) === 'slide';
-      const p = j.star && !slides ? previewMove(j.star, j.corners, by, j.fold, j.lines) : null;
+      const p = j.star && !slides ? previewMove(j.star, j.corners, by, j.fold, j.lines, { cuts: j.cuts, loops: j.loops }) : null;
       // Refused here or by the engine's last answer: said, and the move goes on.
       const why = p?.refused ?? (j.checked === `${by.join(',')}|${j.fold}` ? j.refused : null);
       if (why) { notify(why); return; }
@@ -138,8 +139,17 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       queue(e);
       void finishRef.current();
     };
-    // The click that ends the move selects nothing under it.
-    const onUp = (e: PointerEvent) => { if (swallowUp && e.button === 0) { swallowUp = false; e.stopPropagation(); } };
+    // The click that ends the move selects nothing under it. A move begun from the gizmo's arrow ends when the button is let go
+    // after a drag; let go where it was pressed, it goes on as a click move along that axis (a distance can be typed).
+    const onUp = (e: PointerEvent) => {
+      if (swallowUp && e.button === 0) { swallowUp = false; e.stopPropagation(); return; }
+      const j = useSubMove.getState().job;
+      if (!j?.drag || e.button !== 0) return;
+      e.stopPropagation();
+      queue(e);
+      if (moves(ofV(byOf()))) void finishRef.current();
+      else useSubMove.setState({ job: { ...j, drag: false } });
+    };
     const onKey = (e: KeyboardEvent) => {
       const j = useSubMove.getState().job;
       if (!j) return;
@@ -189,7 +199,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
   }
   const by = byOf();
   const slides = job.kind === 'line' && lineMoves(job.lineNormal ?? [0, 0, 1], by) === 'slide';
-  const preview = job.star && !slides ? previewMove(job.star, job.corners, by, job.fold, job.lines) : null;
+  const preview = job.star && !slides ? previewMove(job.star, job.corners, by, job.fold, job.lines, { cuts: job.cuts, loops: job.loops }) : null;
   const engineSays = job.checked === `${by.join(',')}|${job.fold}` ? job.refused : null;
   const refused = preview?.refused ?? engineSays;
   const loopD = (l: V3[]) => {
@@ -198,13 +208,13 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     return s.map((q, i) => `${i ? 'L' : 'M'}${q!.x.toFixed(1)} ${q!.y.toFixed(1)}`).join('') + 'Z';
   };
   // The line slid on its face: drawn where it goes.
-  const slid = slides ? job.lines.map((l) => l.map((p) => project({ x: p[0]! + by[0], y: p[1]! + by[1], z: p[2]! + by[2] }))) : [];
+  const slid = slides ? [...job.lines, ...job.loops].map((l) => l.map((p) => project({ x: p[0]! + by[0], y: p[1]! + by[1], z: p[2]! + by[2] }))) : [];
   const to = targetOf();
   const tag = to ? project(to) : null;
   const baseAt = project(job.base);
   const len = Math.hypot(...by);
   const what = slides ? <span>Slides the line on the face</span>
-    : <><span>{job.kind === 'vertex' ? 'Moves the vertex of' : 'Moves the edge of'}</span> <span data-no-i18n>{job.name}</span></>;
+    : <><span>{job.kind === 'vertex' ? 'Moves the vertex of' : job.kind === 'several' ? 'Moves what is picked of' : job.loops.length ? 'Raises the loop of' : 'Moves the edge of'}</span> <span data-no-i18n>{job.name}</span>{job.kind === 'several' ? <> · <span data-no-i18n>{t('{n} picks').replace('{n}', String(job.picks.length))}</span></> : null}</>;
   return (
     <>
       <svg className="grip-overlay submove-overlay" data-submove="preview" style={{ pointerEvents: 'none' }}>

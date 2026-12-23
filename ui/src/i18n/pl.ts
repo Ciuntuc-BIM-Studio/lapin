@@ -46,6 +46,17 @@ export const PL: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Bryła przecięłaby samą siebie: przesuń mniej lub w drugą stronę.",
   "The move would leave the solid open.": "Przesunięcie zostawiłoby bryłę otwartą.",
   "The move would turn the solid inside out.": "Przesunięcie wywinęłoby bryłę na lewą stronę.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Przesuwa zaznaczenie bryły",
+  "Raises the loop of": "Podnosi pętlę bryły",
+  "{n} picks": "Zaznaczono: {n}",
+  "Picked": "Zaznaczone",
+  "Shift-click adds more": "Shift-klik dodaje kolejne",
+  "Curved edge": "Krawędź krzywa",
+  "Loop on the face": "Pętla na ścianie",
+  "Point of the lines drawn": "Punkt narysowanych linii",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Pętla nie leży wewnątrz żadnej ściany bryły: narysuj ją wewnątrz jednej, z dala od jej krawędzi.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Ta krawędź zaczyna się na końcu krawędzi krzywej: przesunięta sama wygięłaby krzywą; wybierz samą krawędź krzywą.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Płaszczyzna pionowa",
   "→ or X red": "→ lub X czerwona",

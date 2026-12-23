@@ -23,14 +23,18 @@ export interface SubFilter {
 /** A face, an edge or a closed region of 2D outlines, under the cursor or picked. */
 export type SubPick =
   | { kind: 'face'; id: string; name: string; point: number[]; normal: number[]; outline: number[][]; side: string; region?: boolean }
-  | { kind: 'edge'; id: string; name: string; point: number[]; normal: number[]; a: number[]; b: number[]; length: number; moveRefused?: string }
-  /** A solid's corner, and the normals of the faces meeting there. */
-  | { kind: 'vertex'; id: string; name: string; point: number[]; normal: number[]; normals: number[][]; moveRefused?: string }
+  /** An edge; `chain`: the corners of the curved edge it is a chord of (a cylinder's rim), picked and moved whole (S4). */
+  | { kind: 'edge'; id: string; name: string; point: number[]; normal: number[]; a: number[]; b: number[]; length: number; moveRefused?: string; chain?: number[][]; closed?: boolean }
+  /**
+   * A solid's corner, and the normals of the faces meeting there; with `draftId`, a point of a line drawn on a face that is no corner
+   * yet (a ridge's end, S4), `lines` the lines meeting there and those meeting them, imprinted when it moves.
+   */
+  | { kind: 'vertex'; id: string; name: string; point: number[]; normal: number[]; normals: number[][]; moveRefused?: string; draftId?: string; lines?: { draftId: string; points: number[][] }[] }
   /**
    * A line drawn on a face (`draftId`), picked as an edge: its segment nearest the pick (a, b) and its points; `across`: it runs from
    * edge to edge of the face, so moved off it, it becomes an edge of the solid.
    */
-  | { kind: 'line'; id: string; name: string; point: number[]; normal: number[]; draftId: string; a: number[]; b: number[]; points: number[][]; across: boolean; length: number; moveRefused?: string }
+  | { kind: 'line'; id: string; name: string; point: number[]; normal: number[]; draftId: string; a: number[]; b: number[]; points: number[][]; across: boolean; length: number; moveRefused?: string; closed?: boolean }
   | { kind: 'boundary'; viewId: string; outline: number[][]; holes: number[][][]; normal: number[]; storeyId?: string | null; area: number };
 
 export const FILTER_OFF: SubFilter = { faces: false, edges: false, vertices: false, boundaries: false, ctrl: false, open: false };
@@ -47,8 +51,26 @@ function stored(): SubFilter {
   try { return readFilter(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return { ...FILTER_OFF }; }
 }
 
-/** `moveNext`: MOVEEDGE / MOVEVERTEX waiting for a pick, the move begun as soon as an edge, a corner or a line is picked. */
-export const useSubPick = create<{ filter: SubFilter; hover: SubPick | null; picked: SubPick | null; moveNext?: boolean }>(() => ({ filter: stored(), hover: null, picked: null }));
+/**
+ * `moveNext`: MOVEEDGE / MOVEVERTEX waiting for a pick, the move begun as soon as an edge, a corner or a line is picked. `also`: the
+ * edges, corners and lines Shift-click added to the one picked (S4), moved with it.
+ */
+export const useSubPick = create<{ filter: SubFilter; hover: SubPick | null; picked: SubPick | null; also?: SubPick[]; moveNext?: boolean }>(() => ({ filter: stored(), hover: null, picked: null, also: [] }));
+
+/**
+ * Shift-click on what is lit (S4): an edge, a corner or a line of the solid already picked is added to the picks, or taken off when
+ * it is one of them (the next one then leads); anything else, or on another solid, is picked alone.
+ */
+export function withPick(s: { picked: SubPick | null; also?: SubPick[] }, lit: SubPick): { picked: SubPick | null; also: SubPick[] } {
+  const all = allPicked(s);
+  if (!movable(lit) || !all.length || all.some((p) => !movable(p) || p.id !== lit.id)) return { picked: lit, also: [] };
+  const rest = all.filter((p) => !samePick(p, lit));
+  if (rest.length === all.length) return { picked: all[0]!, also: [...all.slice(1), lit] };
+  return { picked: rest[0] ?? null, also: rest.slice(1) };
+}
+
+/** What is picked: the pick and what Shift-click added to it. */
+export const allPicked = (s: { picked: SubPick | null; also?: SubPick[] }): SubPick[] => (s.picked ? [s.picked, ...(s.also ?? [])] : []);
 
 /**
  * How the 3D view's MOVE and MOVEEDGE begin a move of what is picked (an edge, a corner, a line across a face): Studio's, set when
@@ -66,7 +88,7 @@ export function setFilter(change: Partial<SubFilter>): void {
 /** The filter's bar closed: every mode off with it (Ctrl's choice kept), and what was picked let go. */
 export function closeFilter(): void {
   setFilter({ faces: false, edges: false, vertices: false, boundaries: false, open: false });
-  useSubPick.setState({ hover: null, picked: null, moveNext: false });
+  useSubPick.setState({ hover: null, picked: null, also: [], moveNext: false });
 }
 
 /**
@@ -106,15 +128,17 @@ export interface SubAtAnswer {
   kind: 'vertex' | 'edge' | 'line' | 'face';
   point?: number[]; normals?: number[][]; a?: number[]; b?: number[]; normal: number[]; length?: number; outline?: number[][]; side?: string; region?: boolean;
   draftId?: string; points?: number[][]; across?: boolean; moveRefused?: string;
+  /** S4: a curved edge's corners, whether it (or a line) closes, the lines meeting at a ridge's end. */
+  chain?: number[][]; closed?: boolean; lines?: { draftId: string; points: number[][] }[];
 }
 
 /** The pick an answer of `studio.subAt` makes on an element hit at `hit` (null: nothing to light). */
 export function pickOf(r: SubAtAnswer | null, node: { id: string; name: string }, hit: { point: number[]; normal: number[] }): SubPick | null {
   if (!r) return null;
   const base = { id: node.id, name: node.name, point: hit.point, ...(r.moveRefused ? { moveRefused: r.moveRefused } : {}) };
-  if (r.kind === 'vertex' && r.point) return { ...base, kind: 'vertex', point: r.point, normal: r.normal ?? hit.normal, normals: r.normals ?? [] };
-  if (r.kind === 'line' && r.draftId && r.a && r.b) return { ...base, kind: 'line', normal: r.normal, draftId: r.draftId, a: r.a, b: r.b, points: r.points ?? [r.a, r.b], across: !!r.across, length: r.length ?? 0 };
-  if (r.kind === 'edge' && r.a && r.b) return { ...base, kind: 'edge', normal: r.normal, a: r.a, b: r.b, length: r.length ?? 0 };
+  if (r.kind === 'vertex' && r.point) return { ...base, kind: 'vertex', point: r.point, normal: r.normal ?? hit.normal, normals: r.normals ?? [], ...(r.draftId ? { draftId: r.draftId, lines: r.lines ?? [] } : {}) };
+  if (r.kind === 'line' && r.draftId && r.a && r.b) return { ...base, kind: 'line', normal: r.normal, draftId: r.draftId, a: r.a, b: r.b, points: r.points ?? [r.a, r.b], across: !!r.across, length: r.length ?? 0, ...(r.closed ? { closed: true } : {}) };
+  if (r.kind === 'edge' && r.a && r.b) return { ...base, kind: 'edge', normal: r.normal, a: r.a, b: r.b, length: r.length ?? 0, ...(r.chain ? { chain: r.chain, closed: !!r.closed } : {}) };
   if (r.kind === 'face' && r.outline) return { kind: 'face', id: node.id, name: node.name, point: hit.point, normal: r.normal, outline: r.outline, side: r.side ?? 'face', region: r.region };
   return null;
 }

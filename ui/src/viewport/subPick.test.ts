@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FILTER_OFF, closeFilter, edgeReach, movable, pickOf, readFilter, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, type SubPick } from './subPick';
+import { FILTER_OFF, allPicked, closeFilter, edgeReach, movable, pickOf, withPick, readFilter, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, type SubPick } from './subPick';
 
 /** The 3D view's selection filter: faces, edges and boundaries (in-app idea #297, decision 3222). */
 describe('the selection filter', () => {
@@ -68,5 +68,38 @@ describe('corners and lines picked', () => {
     // A face is no move's; a corner the engine refuses carries why.
     expect(movable(pickOf({ kind: 'face', outline: [[0, 0, 1]], normal: [0, 0, 1] }, node, hit))).toBe(false);
     expect(pickOf({ kind: 'edge', a: [0, 0, 1], b: [2, 0, 1], normal: [0, 0, 1], moveRefused: 'a wall' }, node, hit)).toMatchObject({ moveRefused: 'a wall' });
+  });
+});
+
+/** Several picks moved together (docs/plan-studio-move-edges.md S4): Shift-click adds an edge, a corner or a line, or takes it off. */
+describe('several picks', () => {
+  const edge = (id: string, x: number): SubPick => ({ kind: 'edge', id, name: 'Box', point: [x, 0, 1], normal: [0, 0, 1], a: [x, 0, 1], b: [x, 1, 1], length: 1 });
+  const vertex: SubPick = { kind: 'vertex', id: 'box', name: 'Box', point: [2, 1, 1], normal: [0, 0, 1], normals: [] };
+
+  it('adds what Shift-click picks on the same solid, takes it off when picked again, and starts again on another solid', () => {
+    let s = withPick({ picked: edge('box', 0), also: [] }, edge('box', 2));
+    expect(allPicked(s)).toHaveLength(2);
+    s = withPick(s, vertex);
+    expect(allPicked(s).map((p) => p.kind)).toEqual(['edge', 'edge', 'vertex']);
+    // Picked again: taken off; the first one taken off, the next one leads.
+    s = withPick(s, edge('box', 2));
+    expect(allPicked(s)).toHaveLength(2);
+    s = withPick(s, edge('box', 0));
+    expect(allPicked(s)).toEqual([vertex]);
+    // Another solid, or a face: that alone.
+    expect(allPicked(withPick(s, edge('other', 0)))).toHaveLength(1);
+    const face: SubPick = { kind: 'face', id: 'box', name: 'Box', point: [1, 0.5, 1], normal: [0, 0, 1], outline: [], side: 'top' };
+    expect(withPick(s, face)).toEqual({ picked: face, also: [] });
+  });
+
+  it('reads a curved edge whole, a ridge\'s end on drawn lines and a closed loop from studio.subAt', () => {
+    const node = { id: 'cyl', name: 'Cylinder' }, hit = { point: [1, 0, 1], normal: [0, 0, 1] };
+    const rim = pickOf({ kind: 'edge', a: [1, 0, 1], b: [0.9, 0.4, 1], normal: [0, 0, 1], chain: [[1, 0, 1], [0.9, 0.4, 1], [0.5, 0.9, 1]], closed: true, length: 6.2 }, node, hit);
+    expect(rim?.kind === 'edge' && rim.chain).toHaveLength(3);
+    const ridge = pickOf({ kind: 'vertex', point: [0.5, 0.5, 1], normal: [0, 0, 1], draftId: 'l1', lines: [{ draftId: 'l1', points: [[0, 0, 1], [0.5, 0.5, 1]] }] }, node, hit);
+    expect(ridge?.kind === 'vertex' && ridge.draftId).toBe('l1');
+    expect(ridge?.kind === 'vertex' && ridge.lines).toHaveLength(1);
+    const loop = pickOf({ kind: 'line', draftId: 'c', a: [1, 0, 1], b: [0.9, 0.4, 1], points: [[1, 0, 1], [0.9, 0.4, 1], [0.5, 0.9, 1]], normal: [0, 0, 1], across: true, closed: true }, node, hit);
+    expect(loop?.kind === 'line' && loop.closed).toBe(true);
   });
 });

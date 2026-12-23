@@ -29,6 +29,7 @@ import { objectSnapsOn } from './Grips3D';
 import { t } from '../i18n';
 import { frameOfView } from './workPlane';
 import { useWorkPlane } from './sketch/sketch3d';
+import { movable, useSubPick } from './subPick';
 import {
   AXIS_COLOR, alongAxis, angleAbout, frameFor, inFrame, middle, moveRequest, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest,
   typedValue, upright, useGizmo, valueLabel, worthIt, type GizmoAxis, type GizmoFrame, type GizmoHandle,
@@ -79,7 +80,9 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const chosen = useMemo(() => selected.map((id) => nodes.get(id)).filter((n): n is NonNullable<typeof n> => !!n), [selected, nodes]);
   const usable = chosen.length > 0 && chosen.length === selected.length
     && chosen.every((n) => n.editable && n.props.pinned !== true && !['IfcBuildingStorey', 'IfcProject', 'IfcSite', 'IfcBuilding', 'LapinView'].includes(n.type));
-  const shown = on && usable && !tool && !moving && !axisDrag;
+  // Edges, corners or lines of a solid picked: their own gizmo stands there instead (modules/studio/SubGizmo3D.tsx).
+  const subPicked = useSubPick((s) => movable(s.picked));
+  const shown = on && usable && !tool && !moving && !axisDrag && !subPicked;
   useCameraWhile(shown);
   const ops = useMemo(() => (shown ? gizmoOpsFor(chosen) : null), [shown, chosen]);
   const selKey = selected.join(',');

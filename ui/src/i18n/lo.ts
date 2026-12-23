@@ -46,6 +46,17 @@ export const LO: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "ຕົວຕັນຈະຕັດກັບຕົວເອງ: ຍ້າຍໃຫ້ໜ້ອຍລົງ, ຫຼືໄປທາງອື່ນ.",
   "The move would leave the solid open.": "ການຍ້າຍຈະເຮັດໃຫ້ຕົວຕັນເປີດຢູ່.",
   "The move would turn the solid inside out.": "ການຍ້າຍຈະເຮັດໃຫ້ຕົວຕັນກັບດ້ານໃນອອກ.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "ຍ້າຍສິ່ງທີ່ເລືອກຂອງ",
+  "Raises the loop of": "ຍົກວົງຂອງ",
+  "{n} picks": "ເລືອກແລ້ວ {n} ລາຍການ",
+  "Picked": "ເລືອກແລ້ວ",
+  "Shift-click adds more": "Shift-ຄລິກເພື່ອເພີ່ມ",
+  "Curved edge": "ຂອບໂຄ້ງ",
+  "Loop on the face": "ວົງເທິງໜ້າ",
+  "Point of the lines drawn": "ຈຸດຂອງເສັ້ນທີ່ແຕ້ມ",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "ວົງບໍ່ໄດ້ຢູ່ພາຍໃນໜ້າຂອງຮູບທຣົງ: ແຕ້ມມັນພາຍໃນໜ້າໜຶ່ງ, ຫ່າງຈາກຂອບຂອງມັນ.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "ຂອບນີ້ເລີ່ມຈາກປາຍຂອງຂອບໂຄ້ງ: ຖ້າຍ້າຍຢ່າງດຽວຈະເຮັດໃຫ້ເສັ້ນໂຄ້ງງໍ; ເລືອກຂອບໂຄ້ງນັ້ນເອງ.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "ລະນາບຕັ້ງ",
   "→ or X red": "→ ຫຼື X ແດງ",

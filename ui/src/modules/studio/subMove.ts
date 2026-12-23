@@ -190,15 +190,33 @@ function cornerAt(pts: V3[], faces: WFace[], at: { a: number; b: number }, p: V3
   return w;
 }
 
+/** Whether a point lies inside a face's outline (not in a hole), seen in its plane. */
+function insideFace(pts: readonly V3[], f: WFace, p: V3): boolean {
+  const [u, v] = basis(f.normal);
+  const at = (q: V3): P2 => [dot(q, u), dot(q, v)];
+  const q = at(p);
+  const holds = (loop: readonly number[]) => {
+    let inside = false;
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      const a = at(pts[loop[i]!]!), b = at(pts[loop[j]!]!);
+      if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  };
+  return holds(f.outer) && !f.holes.some(holds);
+}
+
+const onPlane = (pts: readonly V3[], f: WFace, p: V3) => Math.abs(dot(sub(p, pts[f.outer[0]!]!), f.normal)) <= REACH;
+
 /** A line across a face (its points on the face, its ends on its edges) imprinted: the face split in two along it. Null: it is not. */
 function imprint(pts: V3[], faces: WFace[], chain: V3[]): number[] | null {
   if (chain.length < 2) return null;
   for (let fi = 0; fi < faces.length; fi++) {
     const f = faces[fi]!;
-    const o = pts[f.outer[0]!]!;
-    if (chain.some((p) => Math.abs(dot(sub(p, o), f.normal)) > REACH)) continue;
-    const a = onLoop(pts, f.outer, chain[0]!);
-    if (!a) continue;
+    if (chain.some((p) => !onPlane(pts, f, p))) continue;
+    const a = onLoop(pts, f.outer, chain[0]!), b0 = onLoop(pts, f.outer, chain[chain.length - 1]!);
+    // The face that holds the line: both its ends on its edge, its first side's middle inside it.
+    if (!a || !b0 || !insideFace(pts, f, mul(add(chain[0]!, chain[1]!), 0.5))) continue;
     const ia = cornerAt(pts, faces, a, chain[0]!);
     const b = onLoop(pts, f.outer, chain[chain.length - 1]!);
     if (!b) return null;
@@ -222,24 +240,68 @@ function imprint(pts: V3[], faces: WFace[], chain: V3[]): number[] | null {
 }
 
 /**
+ * Lines imprinted together (the kernel's Imprint, S4): lines meeting inside a face (a ridge and its hips drawn one by one) are taken
+ * as the paths they make from edge to edge, each path then edges of the face for the next. False: some line reaches no edge.
+ */
+function imprintAll(pts: V3[], faces: WFace[], chains: readonly V3[][]): boolean {
+  const nodes: V3[] = [];
+  const node = (p: V3) => { const i = nodes.findIndex((q) => near(q, p, REACH)); if (i >= 0) return i; nodes.push(p); return nodes.length - 1; };
+  const sides: [number, number][] = [];
+  for (const chain of chains)
+    for (let k = 0; k + 1 < chain.length; k++) {
+      const a = node(chain[k]!), b = node(chain[k + 1]!);
+      if (a !== b && !sides.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) sides.push([a, b]);
+    }
+  const edge = nodes.map((p) => faces.some((f) => onPlane(pts, f, p) && !!onLoop(pts, f.outer, p)));
+  const used = sides.map(() => false);
+  const pathFrom = (start: number): number[] | null => {
+    const path = [start], taken: number[] = [];
+    const walk = (at: number): boolean => {
+      for (let i = 0; i < sides.length; i++) {
+        if (used[i] || taken.includes(i)) continue;
+        const [x, y] = sides[i]!;
+        const next = x === at ? y : y === at ? x : -1;
+        if (next < 0 || path.includes(next)) continue;
+        path.push(next); taken.push(i);
+        if (edge[next] || walk(next)) return true;
+        path.pop(); taken.pop();
+      }
+      return false;
+    };
+    if (!walk(start)) return null;
+    for (const i of taken) used[i] = true;
+    return path;
+  };
+  while (used.some((u) => !u)) {
+    let path: number[] | null = null;
+    for (let s = 0; s < nodes.length && !path; s++) if (edge[s]) path = pathFrom(s);
+    if (!path || !imprint(pts, faces, path.map((i) => nodes[i]!))) return false;
+    for (const i of path) edge[i] = true;
+  }
+  return true;
+}
+
+/** Lines the move imprints besides those it moves (S4): `cuts`, the lines met at a ridge's end picked (only the corners picked move); `loops`, closed loops inside a face raised as plateaus. */
+export interface PreviewExtra { cuts?: readonly number[][][]; loops?: readonly number[][][] }
+
+/**
  * The faces of the star after `corners` (and the lines `lines`, imprinted first) are moved by `by`: each face flat, folded or the
  * reason the move is refused, in the kernel's words (Lapin.Geometry/SubMove.cs). The faces not touched are left out.
  */
-export function previewMove(star: Star, corners: readonly number[][], by: V3, fold: Fold = 'auto', lines: readonly number[][][] = []): Preview {
+export function previewMove(star: Star, corners: readonly number[][], by: V3, fold: Fold = 'auto', lines: readonly number[][][] = [], extra: PreviewExtra = {}): Preview {
   const { pts, faces } = pool(star);
   const none: Preview = { faces: [], folds: [], folded: 0, refused: null };
   const moved = new Set<number>();
-  for (const chain of lines) {
-    const ids = imprint(pts, faces, chain.map(v3));
-    if (!ids) return { ...none, refused: 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.' };
-    ids.forEach((i) => moved.add(i));
-  }
-  for (const c of corners) {
+  if ((lines.length || extra.cuts?.length) && !imprintAll(pts, faces, [...lines, ...(extra.cuts ?? [])].map((c) => c.map(v3))))
+    return { ...none, refused: 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.' };
+  for (const c of [...corners, ...lines.flat()]) {
     const q = v3(c);
     const i = pts.findIndex((p) => near(p, q, REACH));
     if (i >= 0) moved.add(i);
   }
-  if (!moved.size || len(by) < DISTANCE) return none;
+  const loops = extra.loops ?? [];
+  if ((!moved.size && !loops.length) || len(by) < DISTANCE) return none;
+  if (!moved.size) return raised(pts, faces, loops, by, { faces: [], folds: [], folded: 0, refused: null });
   const now = pts.map((p, i) => (moved.has(i) ? add(p, by) : p));
   // Refused: the faces touched drawn where the move takes them, unfolded, for the red preview.
   const refuse = (why: string): Preview => ({
@@ -286,7 +348,30 @@ export function previewMove(star: Star, corners: readonly number[][], by: V3, fo
     }
     folded++;
   }
-  return { faces: out, folds, folded, refused: null };
+  const done: Preview = { faces: out, folds, folded, refused: null };
+  return loops.length ? raised(pts, faces, loops, by, done) : done;
+}
+
+/**
+ * Closed loops inside faces raised by `by` (the kernel's Raise, S4): the loop moved is a face of its own, each of its sides a flat
+ * side down to the face it was drawn on (a plateau standing on it; sunk, a pocket). Refused for a loop inside no face of the star.
+ */
+function raised(pts: readonly V3[], faces: readonly WFace[], loops: readonly number[][][], by: V3, done: Preview): Preview {
+  const out = [...done.faces];
+  for (const given of loops) {
+    const loop = given.map(v3);
+    if (loop.length > 1 && near(loop[0]!, loop[loop.length - 1]!, REACH)) loop.pop();
+    const host = faces.find((f) => loop.every((p) => onPlane(pts, f, p) && insideFace(pts, f, p) && !onLoop(pts, f.outer, p)));
+    if (loop.length < 3 || !host) return { faces: [], folds: [], folded: 0, refused: 'The loop does not lie inside a face of the solid: draw it within one, clear of its edges.' };
+    if (dot(newell(loop), host.normal) < 0) loop.reverse();
+    const top = loop.map((p) => add(p, by));
+    out.push({ loop: top, holes: [], folded: false });
+    for (let k = 0; k < loop.length; k++) {
+      const j = (k + 1) % loop.length;
+      out.push({ loop: [loop[k]!, loop[j]!, top[j]!, top[k]!], holes: [], folded: false });
+    }
+  }
+  return { ...done, faces: out };
 }
 
 /** A point on the screen. */
@@ -366,7 +451,7 @@ export function lineMoves(normal: number[], by: V3): 'slide' | 'edge' {
 }
 
 /** The picks `studio.moveSub` and `studio.subStar` take, from what the 3D view picked. */
-export type MovePick = { kind: 'vertex'; point: number[] } | { kind: 'edge'; a: number[]; b: number[] } | { kind: 'line'; draftId: string };
+export type MovePick = { kind: 'vertex'; point: number[]; draftId?: string } | { kind: 'edge'; a: number[]; b: number[] } | { kind: 'line'; draftId: string };
 
 /** The engine's words for a fold: auto (default) or the other diagonal. */
 export const foldArg = (fold: Fold): Record<string, unknown> => (fold === 'other' ? { fold: 'other' } : {});
@@ -377,4 +462,11 @@ export const r6 = (v: V3): V3 => v.map((x) => Math.round(x * 1e6) / 1e6) as V3;
 /** The arguments of a move (or its dry run). */
 export function moveArgs(id: string, picks: readonly MovePick[], by: V3, fold: Fold, dry = false): Record<string, unknown> {
   return { id, picks: [...picks], by: r6(by), ...foldArg(fold), ...(dry ? { dryRun: true } : {}) };
+}
+
+/** The middle of the points a sub-selection moves: the gizmo's pivot. */
+export function subPivot(points: readonly number[][]): { x: number; y: number; z: number } | null {
+  if (!points.length) return null;
+  const s = points.reduce((a, p) => [a[0]! + p[0]!, a[1]! + p[1]!, a[2]! + p[2]!], [0, 0, 0]);
+  return { x: s[0]! / points.length, y: s[1]! / points.length, z: s[2]! / points.length };
 }

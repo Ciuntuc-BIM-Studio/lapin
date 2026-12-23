@@ -11,7 +11,7 @@ import { execute, previewCommand, query, undo, useSession } from '../../engine/s
 import { notify, useUi } from '../../app/store';
 import type { Vec3 } from '../../viewport/camera';
 import type { Lock3, Snapped3 } from '../../viewport/snap3d';
-import { movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
+import { allPicked, movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
 import { moveArgs, type Fold, type MovePick, type Star, type V3 } from './subMove';
 
 export interface SubMoveJob {
@@ -24,7 +24,13 @@ export interface SubMoveJob {
   lines: number[][][];
   /** A line picked: its face's normal (moved within that plane it slides). */
   lineNormal: number[] | null;
-  kind: 'vertex' | 'edge' | 'line';
+  /** S4: the lines met at a ridge's end picked (imprinted, only the corners picked move), and the closed loops raised as plateaus. */
+  cuts: number[][][];
+  loops: number[][][];
+  /** What is moved: one corner, edge or line, or several picks (S4). */
+  kind: 'vertex' | 'edge' | 'line' | 'several';
+  /** Begun from the gizmo's arrow (S4): the button let go ends it, as a drag. */
+  drag?: boolean;
   star: Star | null;
   base: Vec3;
   at: Snapped3 | null;
@@ -48,15 +54,32 @@ export const useSubMove = create<{ job: SubMoveJob | null; after: SubMoveAfter |
 export const subMoving = (): boolean => !!useSubMove.getState().job;
 export const endSubMove = (): void => useSubMove.setState({ job: null });
 
-/** The picks the engine takes for what the 3D view picked; the corners and lines that move. */
-export function picksOf(p: Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>): Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind'> {
-  if (p.kind === 'vertex') return { picks: [{ kind: 'vertex', point: p.point }], corners: [p.point], lines: [], lineNormal: null, kind: 'vertex' };
-  if (p.kind === 'edge') return { picks: [{ kind: 'edge', a: p.a, b: p.b }], corners: [p.a, p.b], lines: [], lineNormal: null, kind: 'edge' };
-  return { picks: [{ kind: 'line', draftId: p.draftId }], corners: [], lines: [p.points], lineNormal: p.normal, kind: 'line' };
+type Movable = Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>;
+
+/** The picks the engine takes for what the 3D view picked (one, or several Shift-clicked, S4); the corners and lines that move. */
+export function picksOf(given: Movable | readonly Movable[]): Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind' | 'cuts' | 'loops'> {
+  const list = Array.isArray(given) ? given : [given as Movable];
+  const o: Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind' | 'cuts' | 'loops'> = { picks: [], corners: [], lines: [], lineNormal: null, kind: list.length === 1 ? list[0]!.kind : 'several', cuts: [], loops: [] };
+  const cut = new Set<string>();
+  for (const p of list) {
+    if (p.kind === 'vertex') {
+      o.picks.push(p.draftId ? { kind: 'vertex', point: p.point, draftId: p.draftId } : { kind: 'vertex', point: p.point });
+      o.corners.push(p.point);
+      for (const l of p.lines ?? []) if (!cut.has(l.draftId)) { cut.add(l.draftId); o.cuts.push(l.points); }
+    } else if (p.kind === 'edge') {
+      o.picks.push({ kind: 'edge', a: p.a, b: p.b });
+      o.corners.push(...(p.chain ?? [p.a, p.b]));
+    } else {
+      o.picks.push({ kind: 'line', draftId: p.draftId });
+      (p.closed ? o.loops : o.lines).push(p.points);
+      o.lineNormal ??= p.normal;
+    }
+  }
+  return o;
 }
 
 /** Where the move starts from: a corner itself, the edge's or line's point nearest the pick. */
-function baseOf(p: Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>): Vec3 {
+function baseOf(p: Movable): Vec3 {
   if (p.kind === 'vertex') return { x: p.point[0]!, y: p.point[1]!, z: p.point[2]! };
   const a = p.a, b = p.b, d = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
   const l2 = d[0]! ** 2 + d[1]! ** 2 + d[2]! ** 2;
@@ -64,16 +87,29 @@ function baseOf(p: Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>): Vec3
   return { x: a[0]! + d[0]! * t, y: a[1]! + d[1]! * t, z: a[2]! + d[2]! * t };
 }
 
+/** Why a pick cannot be moved, in the words the chip shows; null when it can. */
+export function refusedOf(p: Movable): string | null {
+  if (p.moveRefused) return p.moveRefused;
+  if (p.kind === 'line' && !p.across) return p.closed ? 'The loop does not lie inside a face of the solid: draw it within one, clear of its edges.' : 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.';
+  return null;
+}
+
+/** How a move begun from the gizmo starts (S4): the axis held, the point it starts from, the button let go ends it. */
+export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean }
+
 /**
- * The move begun on what is picked (the chip's Move, M or MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX): refused with the
- * engine's reason when the pick carries one; else the star asked once, the drag from the pick itself. Returns whether it began.
+ * The move begun on what is picked (the chip's Move, M or MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX, the gizmo): refused with
+ * the engine's reason when a pick carries one; else the star asked once, the drag from the (first) pick itself. Several picks
+ * (Shift-click, S4) move together, one `studio.moveSub`. Returns whether it began.
  */
-export async function beginSubMove(p: SubPick | null = useSubPick.getState().picked): Promise<boolean> {
-  if (!movable(p)) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
-  if (p.moveRefused) { notify(p.moveRefused); return false; }
-  if (p.kind === 'line' && !p.across) { notify('The line does not reach the face\'s edges at both ends: draw it from edge to edge.'); return false; }
-  const what = picksOf(p);
-  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: baseOf(p), at: null, inPlane: null, lock: null, text: '', fold: 'auto', refused: null, checked: null };
+export async function beginSubMove(given: SubPick | readonly SubPick[] | null = allPicked(useSubPick.getState()), opts: BeginOpts = {}): Promise<boolean> {
+  const list = (Array.isArray(given) ? given : given ? [given as SubPick] : []) as SubPick[];
+  if (!list.length || !list.every(movable)) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
+  const ms = list as Movable[];
+  for (const p of ms) { const why = refusedOf(p); if (why) { notify(why); return false; } }
+  const p = ms[0]!;
+  const what = picksOf(ms);
+  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: opts.lock ?? null, text: '', fold: 'auto', refused: null, checked: null, ...(opts.drag ? { drag: true } : {}) };
   useUi.setState({ view: '3d', tool: null });
   useSubMove.setState({ job, after: null });
   const star = await query<Star>('studio.subStar', { id: p.id, picks: what.picks });
@@ -105,7 +141,7 @@ export async function commitSubMove(by: V3, typed: boolean): Promise<boolean> {
   const job = useSubMove.getState().job;
   if (!job) return false;
   endSubMove();
-  useSubPick.setState({ picked: null, hover: null });
+  useSubPick.setState({ picked: null, also: [], hover: null });
   const r = await execute('studio.moveSub', moveArgs(job.id, job.picks, by, job.fold));
   if (r === null) { const e = useSession.getState().error; if (e) notify(e); return false; }
   if (!typed) {
@@ -130,4 +166,4 @@ export async function redoSubMoveAs(to: V3): Promise<boolean> {
 }
 
 // MOVE with a sub-selection and MOVEEDGE / MOVEVERTEX in the command line begin it (viewport/cad/session.ts).
-subMoveHook.start = beginSubMove;
+subMoveHook.start = (p) => beginSubMove(p === useSubPick.getState().picked ? allPicked(useSubPick.getState()) : p);

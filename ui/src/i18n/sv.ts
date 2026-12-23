@@ -44,6 +44,17 @@ export const SV: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Soliden skulle korsa sig själv: flytta mindre, eller åt andra hållet.",
   "The move would leave the solid open.": "Flytten skulle lämna soliden öppen.",
   "The move would turn the solid inside out.": "Flytten skulle vända soliden ut och in.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Flyttar det valda på",
+  "Raises the loop of": "Höjer slingan på",
+  "{n} picks": "{n} valda",
+  "Picked": "Valt",
+  "Shift-click adds more": "Skift-klick lägger till fler",
+  "Curved edge": "Böjd kant",
+  "Loop on the face": "Slinga på ytan",
+  "Point of the lines drawn": "Punkt på de ritade linjerna",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Slingan ligger inte inuti en yta på solidkroppen: rita den inuti en yta, fri från dess kanter.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Den här kanten utgår från änden av en böjd kant: flyttad ensam skulle den böja kurvan; välj själva den böjda kanten.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Lodrätt plan",
   "→ or X red": "→ eller X röd",

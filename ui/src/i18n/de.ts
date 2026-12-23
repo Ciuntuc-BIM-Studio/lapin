@@ -46,6 +46,17 @@ export const DE: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Der Körper würde sich selbst schneiden: weniger oder in die andere Richtung verschieben.",
   "The move would leave the solid open.": "Die Verschiebung würde den Körper offen lassen.",
   "The move would turn the solid inside out.": "Die Verschiebung würde den Körper auf links drehen.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Verschiebt die Auswahl von",
+  "Raises the loop of": "Hebt die Schleife von",
+  "{n} picks": "{n} ausgewählt",
+  "Picked": "Ausgewählt",
+  "Shift-click adds more": "Umschalt-Klick fügt weitere hinzu",
+  "Curved edge": "Gekrümmte Kante",
+  "Loop on the face": "Schleife auf der Fläche",
+  "Point of the lines drawn": "Punkt der gezeichneten Linien",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Die Schleife liegt nicht innerhalb einer Fläche des Körpers: Zeichnen Sie sie innerhalb einer Fläche, frei von deren Kanten.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Diese Kante beginnt am Ende einer gekrümmten Kante: Allein verschoben würde sie die Kurve verbiegen; wählen Sie die gekrümmte Kante selbst.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Senkrechte Ebene",
   "→ or X red": "→ oder X rot",

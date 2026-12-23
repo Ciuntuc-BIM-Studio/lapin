@@ -54,6 +54,17 @@ export const LT: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Kietasis kūnas kirstų pats save: perkelkite mažiau arba kita kryptimi.",
   "The move would leave the solid open.": "Perkėlimas paliktų kietąjį kūną atvirą.",
   "The move would turn the solid inside out.": "Perkėlimas išverstų kietąjį kūną į kitą pusę.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Perkelia pasirinkimą kūno",
+  "Raises the loop of": "Pakelia kilpą kūno",
+  "{n} picks": "Pasirinkta: {n}",
+  "Picked": "Pasirinkta",
+  "Shift-click adds more": "Shift+spustelėjimas prideda daugiau",
+  "Curved edge": "Lenkta briauna",
+  "Loop on the face": "Kilpa paviršiuje",
+  "Point of the lines drawn": "Nubrėžtų linijų taškas",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Kilpa nėra jokio kūno paviršiaus viduje: nubrėžkite ją paviršiaus viduje, atokiau nuo jo briaunų.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Ši briauna prasideda lenktos briaunos gale: perkelta viena ji išlenktų kreivę; pasirinkite pačią lenktą briauną.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Vertikali plokštuma",
   "→ or X red": "→ arba X raudona",

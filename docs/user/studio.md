@@ -222,15 +222,29 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 
 **A line across a face.** Draw a line across the top of a box, from edge to edge (Studio's **Line**), pick it and move it up: the line becomes the ridge, the top folds into two roof slopes and the end faces become gables. The line is taken into the solid (it is no longer a drawn line; **Undo** brings both back). Moved within the face's own plane, it only slides there and splits the face anew. A line that stops short of the face's edges moves nothing.
 
+**Several at once.** <kbd>Shift</kbd>-click adds another edge, corner or line of the same solid to what is picked, or takes it off; the chip says how many are picked, and **Move** moves them all together, in one undo step. Two opposite top edges of a box raised together lift its whole top, flat; a box's front edge raised and its back edge lowered tilt it.
+
+**A ridge with hips.** Draw the ridge inside the top and a line from each of its ends to the top's corners (each line on its own, in any order). With **Vertices** on, the ridge's ends light as corners though they are not the box's yet: pick one, <kbd>Shift</kbd>-click the other and move them up. The lines meeting there are taken into the solid, the two ends rise, and the top becomes four flat slopes: a hip roof. Only the points you picked move; the hips' feet stay on the corners.
+
+![A hip roof: the ridge's two ends picked with Shift-click and raised, the top in four flat slopes](shots/studio-move-hip.webp)
+
+**A loop raised as a plateau.** A closed shape drawn inside a face (a circle, a rectangle, a polyline), clear of its edges, is picked as a loop. Moved off the face, it rises as a plateau standing on it, its sides one flat face for each side of the loop (a circle makes a cylinder, its facets those of the circle drawn); moved into the face, it sinks as a pocket; moved at a slant, it leans. Moved within the face, it slides there.
+
+![A circle drawn on the top of a block, raised: a cylinder standing on it](shots/studio-move-plateau.webp)
+
+**A curved edge whole.** A cylinder's rim, or the edge an arc drawn across a face made, is picked whole: it lights along all of it and moves as one, all its points by the same vector, so its pieces stay those of the same curve. A cylinder's top circle moved sideways makes an oblique cylinder whose sides are still flat.
+
+**The gizmo.** With **View → Gizmo** on, the red, green and blue arrows stand at the middle of what is picked. Drag an arrow to move it along that axis, with the same preview, snaps and refusals as **Move**; let go, and the move is made. A click on an arrow without dragging starts the move held on that axis: type a distance and <kbd>Enter</kbd>.
+
 ![A corner of a block dragged up and out on its side with the In the plane of inference: that side lit and kept flat, the top and the side it leaves folded](shots/studio-move-vertex.webp)
 
 **What is refused.** A move that would break the solid is refused, the preview turns red and the chip says why before you click: a corner brought onto another, a face closed up, turned over or crossing itself, the solid crossing itself (a corner pushed through the bottom). Nothing is changed.
 
 ![A corner pushed through the bottom of the block: the preview red, and the chip saying why](shots/studio-move-refused.webp)
 
-**Steps and plain bodies.** On a Studio solid with a history (an extrusion, a sweep, a loft, a primitive…), a move is a step, **Move edge**, **Move vertex** or **Move line** with its distance: change the sketch or the depth and it is done again on the new body (a box made 20 cm deeper keeps its gable, the ridge 20 cm higher). In the step's card you change its distance or its `x`, `y`, `z`; moves of the same corners one after the other are one step. **Make plain body**, in the solid's properties, keeps its body as it is now and drops its sketch and steps (its id, material and layer stay; one undo step): its moves then change the body itself.
+**Steps and plain bodies.** On a Studio solid with a history (an extrusion, a sweep, a loft, a primitive…), a move is a step, **Move edge**, **Move vertex**, **Move line**, **Move curved edge** or **Move 2 edges** (several picks) with its distance: change the sketch or the depth and it is done again on the new body (a box made 20 cm deeper keeps its gable, the ridge 20 cm higher). In the step's card you change its distance or its `x`, `y`, `z`; moves of the same corners one after the other are one step. **Make plain body**, in the solid's properties, keeps its body as it is now and drops its sketch and steps (its id, material and layer stay; one undo step): its moves then change the body itself.
 
-**What is not moved this way.** Walls, slabs, roofs, stairs, beams, columns and the other native elements are changed with their grips, their profile or their properties; **Make a Studio solid** of one to edit its body freely. A SubD solid's points, edges and faces are moved in its cage (<kbd>Tab</kbd>). Ring, Box and Wall strip keep their own tools, a placed part is changed in the Parts editor, and references from a file are never edited. Corners and edges inside a curved face (a cylinder's facets) are not offered: a curve's pieces are the chord rule's.
+**What is not moved this way.** Walls, slabs, roofs, stairs, beams, columns and the other native elements are changed with their grips, their profile or their properties; **Make a Studio solid** of one to edit its body freely. A SubD solid's points, edges and faces are moved in its cage (<kbd>Tab</kbd>). Ring, Box and Wall strip keep their own tools, a placed part is changed in the Parts editor, and references from a file are never edited. Corners and edges inside a curved face (a cylinder's facets) are not offered, and a corner of a curved edge is not moved alone: a curve's pieces are the chord rule's, so a curve moves whole.
 
 ## The steps
 

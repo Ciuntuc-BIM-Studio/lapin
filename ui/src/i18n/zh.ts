@@ -46,6 +46,17 @@ export const ZH: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "实体会自相交：请少移一些，或换个方向。",
   "The move would leave the solid open.": "此次移动会使实体不封闭。",
   "The move would turn the solid inside out.": "此次移动会使实体内外翻转。",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "移动所选，所属实体：",
+  "Raises the loop of": "抬起环，所属实体：",
+  "{n} picks": "已选 {n} 项",
+  "Picked": "已选",
+  "Shift-click adds more": "Shift+单击添加更多",
+  "Curved edge": "曲线边",
+  "Loop on the face": "面上的环",
+  "Point of the lines drawn": "所画线条的点",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "该环不在实体的任何面内：请把它画在某个面内，远离面的边。",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "此边从一条曲线边的端点出发：单独移动会使曲线弯折；请选择该曲线边本身。",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "竖直平面",
   "→ or X red": "→ 或 X 红",

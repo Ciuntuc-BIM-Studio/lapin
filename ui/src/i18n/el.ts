@@ -44,6 +44,17 @@ export const EL: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Το στερεό θα τεμνόταν με τον εαυτό του: μετακινήστε λιγότερο, ή προς την άλλη κατεύθυνση.",
   "The move would leave the solid open.": "Η μετακίνηση θα άφηνε το στερεό ανοιχτό.",
   "The move would turn the solid inside out.": "Η μετακίνηση θα γύριζε το στερεό ανάποδα.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Μετακινεί την επιλογή του",
+  "Raises the loop of": "Ανυψώνει τον βρόχο του",
+  "{n} picks": "Επιλεγμένα: {n}",
+  "Picked": "Επιλεγμένα",
+  "Shift-click adds more": "Shift-κλικ προσθέτει κι άλλα",
+  "Curved edge": "Καμπύλη ακμή",
+  "Loop on the face": "Βρόχος στην έδρα",
+  "Point of the lines drawn": "Σημείο των σχεδιασμένων γραμμών",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Ο βρόχος δεν βρίσκεται μέσα σε έδρα του στερεού: σχεδιάστε τον μέσα σε μία, μακριά από τις ακμές της.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Αυτή η ακμή ξεκινά από το άκρο μιας καμπύλης ακμής: αν μετακινηθεί μόνη της θα λυγίσει την καμπύλη· επιλέξτε την ίδια την καμπύλη ακμή.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Κατακόρυφο επίπεδο",
   "→ or X red": "→ ή X κόκκινος",

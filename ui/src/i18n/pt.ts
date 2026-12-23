@@ -46,6 +46,17 @@ export const PT: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "O sólido se cruzaria consigo mesmo: mova menos, ou para o outro lado.",
   "The move would leave the solid open.": "O movimento deixaria o sólido aberto.",
   "The move would turn the solid inside out.": "O movimento viraria o sólido do avesso.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Move a seleção de",
+  "Raises the loop of": "Eleva o laço de",
+  "{n} picks": "{n} selecionados",
+  "Picked": "Selecionado",
+  "Shift-click adds more": "Shift-clique adiciona mais",
+  "Curved edge": "Aresta curva",
+  "Loop on the face": "Laço na face",
+  "Point of the lines drawn": "Ponto das linhas desenhadas",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "O laço não está dentro de uma face do sólido: desenhe-o dentro de uma, longe das arestas.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Esta aresta parte da ponta de uma aresta curva: movida sozinha, dobraria a curva; escolha a própria aresta curva.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Plano vertical",
   "→ or X red": "→ ou X vermelho",

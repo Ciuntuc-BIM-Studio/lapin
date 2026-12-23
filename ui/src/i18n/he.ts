@@ -60,6 +60,17 @@ export const HE: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "הגוף יחתוך את עצמו: הזז פחות, או לכיוון השני.",
   "The move would leave the solid open.": "ההזזה תשאיר את הגוף פתוח.",
   "The move would turn the solid inside out.": "ההזזה תהפוך את הגוף מבפנים החוצה.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "מזיז את הנבחר של",
+  "Raises the loop of": "מרים את הלולאה של",
+  "{n} picks": "נבחרו: {n}",
+  "Picked": "נבחר",
+  "Shift-click adds more": "Shift-לחיצה מוסיפה עוד",
+  "Curved edge": "קצה מעוקל",
+  "Loop on the face": "לולאה על הפאה",
+  "Point of the lines drawn": "נקודה של הקווים המשורטטים",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "הלולאה אינה נמצאת בתוך פאה של הגוף: שרטטו אותה בתוך פאה, הרחק מקצותיה.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "קצה זה יוצא מסופו של קצה מעוקל: אם יוזז לבדו הוא יכופף את העקומה; בחרו את הקצה המעוקל עצמו.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "מישור אנכי",
   "→ or X red": "→ או X אדום",

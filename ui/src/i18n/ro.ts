@@ -44,6 +44,17 @@ export const RO: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Solidul s-ar intersecta cu el însuși: mută mai puțin, sau în sens invers.",
   "The move would leave the solid open.": "Mutarea ar lăsa solidul deschis.",
   "The move would turn the solid inside out.": "Mutarea ar întoarce solidul pe dos.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Mută ce e ales din",
+  "Raises the loop of": "Ridică bucla din",
+  "{n} picks": "{n} elemente alese",
+  "Picked": "Alese",
+  "Shift-click adds more": "Shift-clic adaugă altele",
+  "Curved edge": "Muchie curbă",
+  "Loop on the face": "Buclă pe față",
+  "Point of the lines drawn": "Punct al liniilor desenate",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Bucla nu se află în interiorul unei fețe a solidului: deseneaz-o în interiorul uneia, departe de marginile ei.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Această muchie pornește din capătul unei muchii curbe: mutată singură ar îndoi curba; alege chiar muchia curbă.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Plan vertical",
   "→ or X red": "→ sau X roșu",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineMoves, moveArgs, planeSnap, planeUnderCursor, previewMove, type Star, type V3 } from './subMove';
+import { lineMoves, moveArgs, planeSnap, planeUnderCursor, previewMove, subPivot, type Star, type V3 } from './subMove';
 import { dragTarget, redoneBy } from '../../viewport/subDrag';
 
 /**
@@ -134,5 +134,42 @@ describe('the drag shared with the SubD cage', () => {
   it('makes a move dropped that long instead when a distance is typed after the release', () => {
     expect(redoneBy({ x: 0, y: 0, z: 0.37 }, '0.5', parse)).toEqual({ x: 0, y: 0, z: 0.5 });
     expect(redoneBy({ x: 0, y: 0, z: 0.37 }, '', parse)).toBeNull();
+  });
+});
+
+describe('several picks, a hip ridge and a plateau (S4)', () => {
+  it('raises two opposite top edges together: the top stays one face, every side flat', () => {
+    const p = previewMove(star('top', 'front', 'back', 'west', 'east'), [[0, 0, 1], [2, 0, 1], [0, 1, 1], [2, 1, 1]], [0, 0, 0.5]);
+    expect(p.refused).toBeNull();
+    expect(p.faces).toHaveLength(5);
+    expect(p.folded).toBe(0);
+  });
+
+  it('raises a hip ridge from lines drawn one by one: the top in four flat slopes, nothing folded, as the kernel', () => {
+    const r1: number[] = [0.5, 0.5, 1], r2: number[] = [1.5, 0.5, 1];
+    const cuts = [[r1, r2], [[0, 1, 1], r1], [r2, [2, 0, 1]], [[0, 0, 1], r1], [[2, 1, 1], r2]];
+    const p = previewMove(star('top'), [r1, r2], [0, 0, 0.5], 'auto', [], { cuts });
+    expect(p.refused).toBeNull();
+    expect(p.faces).toHaveLength(4);
+    expect(p.folded).toBe(0);
+    expect(p.faces.filter((f) => f.loop.length === 4)).toHaveLength(2);
+    expect(p.faces.filter((f) => f.loop.length === 3)).toHaveLength(2);
+  });
+
+  it('raises a loop drawn inside the top as a plateau: its top and one side per side of the loop; refused when it leaves the face', () => {
+    const loop = [[0.5, 0.25, 1], [1.5, 0.25, 1], [1.5, 0.75, 1], [0.5, 0.75, 1]];
+    const p = previewMove(star('top'), [], [0, 0, 0.4], 'auto', [], { loops: [loop] });
+    expect(p.refused).toBeNull();
+    expect(p.faces).toHaveLength(5);
+    expect(Math.max(...p.faces.flatMap((f) => f.loop.map((q) => q[2])))).toBeCloseTo(1.4, 9);
+    const out = previewMove(star('top'), [], [0, 0, 0.4], 'auto', [], { loops: [[[1.5, 0.5, 1], [2.5, 0.5, 1], [2.5, 0.8, 1]]] });
+    expect(out.refused).toMatch(/inside a face/);
+  });
+});
+
+describe('the gizmo on a sub-selection (S4)', () => {
+  it('stands at the middle of what moves: two top edges, the middle of the top', () => {
+    expect(subPivot([[0, 0, 1], [2, 0, 1], [0, 1, 1], [2, 1, 1]])).toEqual({ x: 1, y: 0.5, z: 1 });
+    expect(subPivot([])).toBeNull();
   });
 });

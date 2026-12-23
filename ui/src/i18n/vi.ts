@@ -63,6 +63,17 @@ export const VI: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Khối đặc sẽ tự cắt chính nó: hãy di chuyển ít hơn, hoặc theo hướng ngược lại.",
   "The move would leave the solid open.": "Việc di chuyển sẽ để khối đặc hở.",
   "The move would turn the solid inside out.": "Việc di chuyển sẽ lộn trái khối đặc.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Di chuyển phần đã chọn của",
+  "Raises the loop of": "Nâng vòng của",
+  "{n} picks": "Đã chọn {n}",
+  "Picked": "Đã chọn",
+  "Shift-click adds more": "Shift-nhấp để thêm",
+  "Curved edge": "Cạnh cong",
+  "Loop on the face": "Vòng trên mặt",
+  "Point of the lines drawn": "Điểm của các đường đã vẽ",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Vòng không nằm trong một mặt của khối: hãy vẽ nó bên trong một mặt, cách xa các cạnh.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Cạnh này bắt đầu từ đầu mút của một cạnh cong: di chuyển riêng nó sẽ làm cong đường cong; hãy chọn chính cạnh cong.",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Góc với góc",
   "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Tự động: góc 1 của mỗi biên dạng gặp góc 1 của biên dạng kế tiếp, và cứ thế, như đã vẽ, khi mọi biên dạng có cùng số góc; nếu không, các điểm của chúng gặp nhau ở cùng một tỉ lệ chiều dài của mỗi đường bao",

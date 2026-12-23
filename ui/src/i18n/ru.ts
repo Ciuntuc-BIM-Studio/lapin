@@ -46,6 +46,17 @@ export const RU: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "Тело пересекло бы само себя: переместите меньше или в другую сторону.",
   "The move would leave the solid open.": "Перемещение оставило бы тело незамкнутым.",
   "The move would turn the solid inside out.": "Перемещение вывернуло бы тело наизнанку.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "Перемещает выбранное тела",
+  "Raises the loop of": "Поднимает контур тела",
+  "{n} picks": "Выбрано: {n}",
+  "Picked": "Выбрано",
+  "Shift-click adds more": "Shift-щелчок добавляет ещё",
+  "Curved edge": "Кривое ребро",
+  "Loop on the face": "Контур на грани",
+  "Point of the lines drawn": "Точка нарисованных линий",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "Контур не лежит внутри грани тела: нарисуйте его внутри грани, вдали от её рёбер.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "Это ребро идёт от конца кривого ребра: перемещённое отдельно, оно согнёт кривую; выберите само кривое ребро.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Вертикальная плоскость",
   "→ or X red": "→ или X красная",

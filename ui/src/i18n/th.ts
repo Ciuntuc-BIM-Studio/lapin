@@ -44,6 +44,17 @@ export const TH: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "วัตถุตันจะตัดกับตัวเอง: ย้ายให้น้อยลง หรือไปอีกทาง.",
   "The move would leave the solid open.": "การย้ายจะทำให้วัตถุตันเปิดโล่ง.",
   "The move would turn the solid inside out.": "การย้ายจะทำให้วัตถุตันกลับด้านใน.",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "ย้ายสิ่งที่เลือกของ",
+  "Raises the loop of": "ยกวงของ",
+  "{n} picks": "เลือกแล้ว {n} รายการ",
+  "Picked": "เลือกแล้ว",
+  "Shift-click adds more": "Shift-คลิกเพื่อเพิ่ม",
+  "Curved edge": "ขอบโค้ง",
+  "Loop on the face": "วงบนหน้า",
+  "Point of the lines drawn": "จุดของเส้นที่วาด",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "วงไม่ได้อยู่ภายในหน้าของทรงตัน: วาดไว้ภายในหน้าหนึ่ง ห่างจากขอบของหน้านั้น.",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "ขอบนี้เริ่มจากปลายของขอบโค้ง: หากย้ายเพียงลำพังจะทำให้เส้นโค้งงอ เลือกขอบโค้งนั้นเอง.",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "ระนาบแนวตั้ง",
   "→ or X red": "→ หรือ X แดง",

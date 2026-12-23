@@ -55,6 +55,17 @@ export const JA: Record<string, string> = {
   "The solid would cross itself: move it less, or the other way.": "ソリッドが自己交差してしまいます：移動量を減らすか、逆の向きに移動してください。",
   "The move would leave the solid open.": "この移動ではソリッドが開いたままになります。",
   "The move would turn the solid inside out.": "この移動ではソリッドが裏返ってしまいます。",
+  // Moving edges and vertices, several picks, curves whole and plateaus (docs/plan-studio-move-edges.md S4).
+  "Moves what is picked of": "選択したものを移動します：",
+  "Raises the loop of": "ループを持ち上げます：",
+  "{n} picks": "{n} 個を選択",
+  "Picked": "選択済み",
+  "Shift-click adds more": "Shift+クリックで追加",
+  "Curved edge": "曲線エッジ",
+  "Loop on the face": "面上のループ",
+  "Point of the lines drawn": "描いた線の点",
+  "The loop does not lie inside a face of the solid: draw it within one, clear of its edges.": "ループがソリッドの面の内側にありません：面の内側に、エッジから離して描いてください。",
+  "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.": "このエッジは曲線エッジの端から伸びています：単独で移動すると曲線が曲がります。曲線エッジそのものを選んでください。",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "垂直な平面",
   "→ or X red": "→またはX 赤",
