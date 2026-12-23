@@ -264,6 +264,14 @@ Ca să-l schimbi, editezi fișierul lui: **Deschide separat** din **Gestionare �
 
 ![Gestionare → Legături cu ambele așezări](shots/hotlink-links.webp)
 
+#### Ținut separat
+
+Caseta legăturii se încheie cu **Ține separat (mai ușor)**, deocamdată oprit. Pornit, proiectul legat nu intră în acesta: Lapin îl citește o dată și îl ține lângă proiect ca model al lui, oricâte ori e așezat, așa că legarea e rapidă, proiectul rămâne ușor, iar anularea și salvarea țin doar legătura. Un tip de casă așezat de patruzeci de ori într-un sat se ține o dată. Se vede în continuare în vederea 3D, în planurile nivelurilor de la înălțimile lui și în secțiuni și fațade, desenat chiar de proiectul legat cu tăietura acestui proiect, pe planșe și în PDF la fel ca pe ecran.
+
+Elementele lui sunt numite după legătură și GlobalId-ul lor, aceleași id-uri pe care le dă o legătură importată. Un clic în vederea 3D sau într-un plan selectează unul, iar **Proprietăți** arată ce este, nivelul, legătura și fișierul lui, doar pentru citire (**Selectează legătura** trece la legătura însăși). Snap-urile iau liniile lui în planuri. O etichetă îl poate numi și îl numește în continuare după ce legătura e citită din nou. Un extras pe câmpuri listează și elementele legate când e bifat **Elemente legate** în dialogul lui, fiecare rând cu legătura în câmpul **link**. **Vizibilitate / Grafică** are un rând pentru legătură în fiecare vedere: ascunsă sau în halftone acolo, iar afișată **custom**, categoriile și clasele ei proprii ascunse sau desenate altfel.
+
+Ținută separat, o legătură se schimbă în fișierul ei, ca orice legătură; **Convertește la nativ** îi aduce elementele sub aceleași id-uri. Versiunile următoare o fac implicită și transformă legăturile proiectelor mai vechi în legături ținute separat când le găsesc fișierele.
+
 ## Nori de puncte
 
 **File → Link point cloud…** leagă o scanare laser sau un nor din fotogrammetrie, numai în formate deschise: **LAS** (1.0–1.4, toate formatele de punct), **LAZ** (LAS comprimat), **E57**, **PLY** (ASCII și binar) și puncte ca text, **XYZ**, **PTS** și **CSV**. Formatele proprietare (RCP și RCS din Autodesk ReCap, FLS de la FARO, LGS de la Leica) nu se citesc: exportă întâi scanarea din programul ei ca E57 sau LAS.

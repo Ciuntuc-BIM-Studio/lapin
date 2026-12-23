@@ -262,6 +262,14 @@ To change it, edit its own file: **Open separately** in **Manage → Links** ope
 
 ![Manage → Links with both placements](shots/hotlink-links.webp)
 
+#### Held apart
+
+The link's box ends with **Hold apart (lighter)**, off for now. Turned on, the linked project is not brought into this one: Lapin reads it once and keeps it beside the project as a model of its own, however many times it is placed, so linking it is quick, the project stays light, and undo and saving hold only the link. A house type placed forty times in a village is held once. It still shows in the 3D view, in the plans of the storeys at its heights, and in sections and elevations, drawn by the linked project itself with this project's cut, on sheets and in the PDF as on the screen.
+
+Its elements are named by the link and their GlobalId, the same ids an imported link gives them. A click in the 3D view or in a plan selects one, and **Properties** shows what it is, its storey, its link and its file, read-only (**Select the link** goes to the link itself). The object snaps take its lines in plans. A tag can name it and keeps naming it when the link is read again. A field schedule lists the linked elements too when **Linked elements** is ticked in its dialog, each row with its link in the **link** field. **Visibility / Graphics** has a row for the link in each view: hidden or halftone there, and, displayed **custom**, its own categories and classes hidden or drawn otherwise.
+
+Held apart, a link is changed in its own file, as any link; **Convert to native** brings its elements in under the same ids. Later versions make it the default and turn the links of older projects into held-apart ones when their files are found.
+
 ## Point clouds
 
 **File → Import → Link point cloud…** links a laser scan or a photogrammetry cloud, in the open formats only: **LAS** (1.0–1.4, every point format), **LAZ** (compressed LAS), **E57**, **PLY** (ASCII and binary) and points as text, **XYZ**, **PTS** and **CSV**. Proprietary formats (Autodesk ReCap's RCP and RCS, FARO's FLS, Leica's LGS) are not read: export the scan from its program as E57 or LAS first.

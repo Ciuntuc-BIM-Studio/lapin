@@ -48,6 +48,17 @@ export function markOwner(id: string, nodes: Map<string, NodeDto>): { owner: Nod
   return null;
 }
 
+/**
+ * A linked element's pick mark (docs/plan-federation-chunks.md, S2b): a link held apart draws its source's elements under their
+ * keys (`linkId#GlobalId`), their class and name in the mark's data; as a node the plan's selection, tools and Properties take
+ * (read-only, in no store of the project's). Null for any other mark.
+ */
+export function linkedNodeOf(m: Mark): NodeDto | null {
+  const l = m.data?.linked as { type?: unknown; name?: unknown; link?: unknown } | undefined;
+  if (!l || typeof l.type !== 'string' || !m.id.includes('#')) return null;
+  return { id: m.id, type: l.type, name: typeof l.name === 'string' ? l.name : '', parentId: null, px: 0, py: 0, props: typeof l.link === 'string' ? { linkId: l.link } : {}, editable: false, module: null, storeyId: null };
+}
+
 /** Whether a mark is drawn as selected: its own id is, or its owner's (a part's). */
 export const markSelected = (id: string, selected: string[]): boolean => selected.includes(id) || (id.includes(':') && !id.includes('#') && selected.includes(id.slice(0, id.indexOf(':'))));
 
@@ -149,6 +160,8 @@ export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes
     const drawn = new Set(items.filter(drawsInPlan).map((r) => r.nodeId));
     for (const m of marks) {
       if (!m.pick || !near(p, m.segments, tol)) continue;
+      const linked = linkedNodeOf(m);
+      if (linked) { if (takes(linked)) return linked; continue; }
       const e = markOwner(m.id, nodes)?.owner;
       if (e && !drawn.has(e.id) && takes(e)) return e;
     }
@@ -225,7 +238,8 @@ export function pickAllAt(p: Vec2, tol: number, items: readonly RenderItem[], no
       const hit = markOwner(m.id, nodes);
       if (!hit) continue;
       if (m.pick) {
-        if (near(p, m.segments, tol) && !drawn.has(hit.owner.id)) add(hit.owner.id, PICK_MARK_PRIORITY);
+        if (near(p, m.segments, tol) && linkedNodeOf(m)) add(m.id, PICK_MARK_PRIORITY);
+        else if (near(p, m.segments, tol) && !drawn.has(hit.owner.id)) add(hit.owner.id, PICK_MARK_PRIORITY);
         continue;
       }
       if ((!m.behind || under) && (near(p, m.segments, tol) || hitsLabel(p, m.data, tol))) {

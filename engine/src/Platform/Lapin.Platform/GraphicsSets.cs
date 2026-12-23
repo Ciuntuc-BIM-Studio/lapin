@@ -434,7 +434,8 @@ public static class GraphicsSets
                 {
                     ["id"] = l.Id, ["name"] = l.Name, ["kind"] = l.Str("kind"), ["visible"] = Links.Visible(l), ["halftone"] = Links.IsHalftone(l),
                     // The IFC classes its elements have, for its own classes tab.
-                    ["classes"] = new JsonArray(Links.ElementsOf(q.Model, l.Id).Where(e => Spatial.StoreyOf(q.Model, e.Id) != null).Select(e => e.Class).Distinct().Order().Select(c => (JsonNode)c).ToArray()),
+                    // A link held apart (docs/plan-federation-chunks.md, S2b): its source's.
+                    ["classes"] = new JsonArray((LinkedModels.IsSeparate(l) ? LinkedModels.ClassesOf(l, q.ProjectPath) : (IEnumerable<string>)Links.ElementsOf(q.Model, l.Id).Where(e => Spatial.StoreyOf(q.Model, e.Id) != null).Select(e => e.Class).Distinct().Order()).Select(c => (JsonNode)c).ToArray()),
                 }).ToArray()),
                 ["sets"] = new JsonArray(Sets(Spatial.Project(q.Model)).OfType<JsonObject>().Select(s => (JsonNode)new JsonObject { ["id"] = s["id"]?.DeepClone(), ["name"] = s["name"]?.DeepClone() }).ToArray()),
                 ["categories"] = new JsonArray(LineStyles.Categories.Select(c => (JsonNode)c).ToArray()),

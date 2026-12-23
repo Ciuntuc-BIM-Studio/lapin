@@ -43,7 +43,9 @@ public static class LinkedModels
         internal IReadOnlyList<Packed>? Merged { get; set; }
         /// <summary>The bytes its merged 3D holds (0 until first asked for).</summary>
         public long MergedBytes => Merged?.Sum(b => b.Bytes) ?? 0;
-        internal readonly ConcurrentDictionary<string, IReadOnlyList<ViewMark>> Plans = new();
+        internal readonly ConcurrentDictionary<string, Drawn> Drawings = new();
+        internal readonly ConcurrentDictionary<string, SeedIds> Seeds = new();
+        internal (Vec3 Min, Vec3 Max)? Extent { get; set; }
         public DateTime UsedAt { get; internal set; } = DateTime.UtcNow;
     }
 
@@ -152,6 +154,71 @@ public static class LinkedModels
     public static string IdOf(string seed, string sourceId) =>
         GlobalId.FromGuid(new Guid(MD5.HashData(Encoding.UTF8.GetBytes(seed + "/" + sourceId))));
 
+    // ------------------------------------------------------------ elements by (linkId, GlobalId)
+
+    /// <summary>A link's element as the project names it: <c>linkId#GlobalId</c> (a part of an owner, as <c>grid#A</c> is).</summary>
+    public static string KeyOf(string linkId, string globalId) => linkId + "#" + globalId;
+
+    /// <summary>The link and the GlobalId a key names; null when it is not one.</summary>
+    public static (string LinkId, string GlobalId)? Split(string? key) =>
+        key is { Length: > 2 } && key.IndexOf('#') is var at and > 0 && at < key.Length - 1 ? (key[..at], key[(at + 1)..]) : null;
+
+    /// <summary>A seed's GlobalIds of a source's entities, both ways (worked out once per seed, the import's <see cref="IdOf"/>).</summary>
+    public sealed record SeedIds(IReadOnlyDictionary<string, string> Gids, IReadOnlyDictionary<string, string> Sources);
+
+    public static SeedIds IdsOf(Source s, string seed) => s.Seeds.GetOrAdd(seed, sd =>
+    {
+        var gids = new Dictionary<string, string>(StringComparer.Ordinal);
+        var sources = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var e in s.Session.Model.Entities)
+        {
+            var g = IdOf(sd, e.Id);
+            gids[e.Id] = g;
+            sources[g] = e.Id;
+        }
+        return new SeedIds(gids, sources);
+    });
+
+    /// <summary>An element of a link held apart: its link, the source holding it, the source's entity, its GlobalId in the project.</summary>
+    public sealed record Linked(Entity Link, Source Source, Entity Element, string GlobalId)
+    {
+        public string Key => KeyOf(Link.Id, GlobalId);
+    }
+
+    /// <summary>The element a key names (linkId#GlobalId), read from its link's source; null when the key, the link or the element is none.</summary>
+    public static Linked? ElementOf(IModelView model, string? key, string? projectPath = null)
+    {
+        if (Split(key) is not var (linkId, gid) || model.Get(linkId) is not { Class: Links.Class } link || !IsSeparate(link) || SeedOf(link) is not { } seed) return null;
+        if (Of(link, projectPath) is not { } s || !IdsOf(s, seed).Sources.TryGetValue(gid, out var sourceId) || s.Session.Model.Get(sourceId) is not { } e) return null;
+        return new Linked(link, s, e, gid);
+    }
+
+    /// <summary>
+    /// A linked element's properties for the Properties panel, read-only: what it is (class, name, its type's name), where (the
+    /// source's storey), its attributes as the source holds them, its link (id, name, file) and both of its ids.
+    /// </summary>
+    public static JsonObject ElementJson(Linked x)
+    {
+        var m = x.Source.Session.Model;
+        var e = x.Element;
+        var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType);
+        return new JsonObject
+        {
+            ["id"] = x.Key, ["globalId"] = x.GlobalId, ["sourceId"] = e.Id, ["type"] = e.Class, ["predefinedType"] = e.PredefinedType, ["name"] = e.Name,
+            ["typeName"] = type?.Name, ["storey"] = Spatial.StoreyOf(m, e.Id)?.Name,
+            ["linkId"] = x.Link.Id, ["linkName"] = x.Link.Name, ["file"] = x.Source.File, ["readOnly"] = true,
+            ["props"] = e.CloneAttrs(),
+        };
+    }
+
+    /// <summary>The IFC classes a separate link's source shows (Visibility / Graphics' tab of the link's own classes).</summary>
+    public static IReadOnlyList<string> ClassesOf(Entity link, string? projectPath = null)
+    {
+        if (Of(link, projectPath) is not { } s) return [];
+        var m = s.Session.Model;
+        return [.. s.Storeys.SelectMany(st => m.RelatedOf(st.Id, IfcClass.RelContainedInSpatialStructure)).Select(e => e.Class).Distinct().Order(StringComparer.Ordinal)];
+    }
+
     // ------------------------------------------------------------ placement
 
     /// <summary>
@@ -177,6 +244,17 @@ public static class LinkedModels
         }
 
         public Vec3 Map(Vec3 p) { var q = Map(new Vec2(p.X, p.Y)); return new Vec3(q.X, q.Y, p.Z + Z); }
+
+        /// <summary>A project's direction in the source's coordinates: the turn undone, then the mirror.</summary>
+        public Vec2 UnmapDir(Vec2 d)
+        {
+            var (c, s) = Turn;
+            var x = d.X * c + d.Y * s;
+            return new Vec2(Mirrored ? -x : x, -d.X * s + d.Y * c);
+        }
+
+        /// <summary>A project's point in the source's coordinates (<see cref="Map(Vec2)"/> undone).</summary>
+        public Vec2 Unmap(Vec2 p) => UnmapDir(new Vec2(p.X - X, p.Y - Y));
 
         /// <summary>A direction's angle (degrees) as placed: a text's.</summary>
         public double Angle(double degrees) => (Mirrored ? -degrees : degrees) + Degrees;
@@ -290,67 +368,213 @@ public static class LinkedModels
         s.Storeys.Where(st => Math.Abs(st.Elevation + z - elevation) <= 1e-3).Select(st => st.Id).FirstOrDefault();
 
     /// <summary>
-    /// The source's plan of a storey in its own coordinates (cached: a source never changes while held): its own saved plan of
-    /// that storey when it has one (by linked view, decision 4377), else its level's plan cut at <paramref name="cut"/>, drawn by
-    /// its own resolver (<see cref="Views.Render"/>: its styles, pens and graphics), without its own marks (grids, levels, tags).
+    /// A source's view drawn by the source (cached: a source never changes while held): its lines, fills and texts as one mark in
+    /// the source's drawing coordinates, and each element's pick mark (owner: the source's id; its lines on the PICK layer, its
+    /// cut and filled loops in its data), what the project's views place under each link's key.
     /// </summary>
-    public static IReadOnlyList<ViewMark> PlanOf(Source s, string storeyId, double cut, double scale)
+    public sealed record Drawn(IReadOnlyList<ViewMark> Drawing, IReadOnlyList<ViewMark> Picks);
+
+    static Drawn DrawnOf(Source s, string key, Func<Entity> view) => s.Drawings.GetOrAdd(key, _ =>
+    {
+        Views.Rendered r;
+        var m = s.Session.Model;
+        lock (s) r = Views.Render(s.Session.Reader, view(), print: true, insets: false, withMarks: false);
+        var mk = new ViewMark(null);
+        foreach (var pen in r.Pens)
+        {
+            var color = pen.Stroke ?? "#000000";
+            foreach (var (a, b) in pen.Segments) mk.Lines.Add((a, b, pen.Layer, pen.Width, color, pen.Dash));
+            if (pen.Fill is { } fill && pen.Loops.Count > 0) mk.Fills.Add((pen.Loops, fill));
+            foreach (var t in pen.Texts) mk.Texts.Add((t, color));
+        }
+        // What picks each element: the drawing's own pick marks of the source's elements (never its annotations').
+        var picks = r.Marks.Where(p => p.Pick && p.Owner is { } o && m.Get(o) is { } e && e.Class != IfcClass.Annotation).ToList();
+        return new Drawn(mk.Lines.Count + mk.Fills.Count + mk.Texts.Count > 0 ? [mk] : [], picks);
+    });
+
+    /// <summary>
+    /// The graphics a view's own row for a link gives its source's drawing (decision 391): displayed <c>custom</c>, the row's
+    /// categories and classes over the source view's own (a structural link's rebar hidden in an architect's plan); else none
+    /// (by linked view, decision 4377: the source's own graphics).
+    /// </summary>
+    static JsonObject? Overlay(JsonObject? row) =>
+        row is null || (string?)row["display"] != "custom" ? null
+        : new JsonObject { ["categories"] = row["categories"]?.DeepClone(), ["classes"] = row["classes"]?.DeepClone() };
+
+    /// <summary>A source's view with the overlay's categories and classes over its graphics (its set's or its own); the view itself without one.</summary>
+    static Entity WithOverlay(IModelView m, Entity view, JsonObject? overlay)
+    {
+        if (overlay == null) return view;
+        var g = GraphicsSets.Of(m, view)?.DeepClone() as JsonObject ?? new JsonObject();
+        foreach (var key in new[] { "categories", "classes" })
+        {
+            if (overlay[key] is not JsonObject rows) continue;
+            var into = g[key] as JsonObject ?? new JsonObject();
+            foreach (var (k, v) in rows) into[k] = v?.DeepClone();
+            g[key] = into;
+        }
+        var attrs = view.CloneAttrs();
+        attrs["graphics"] = g;
+        attrs.Remove("graphicsSet");
+        return view.With(attrs: attrs);
+    }
+
+    static string KeyOfOverlay(JsonObject? overlay) => overlay == null ? "" : "/" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(overlay.ToJsonString())))[..16];
+
+    /// <summary>
+    /// The source's plan of a storey in its own coordinates: its own saved plan of that storey when it has one (by linked view,
+    /// decision 4377), else its level's plan cut at <paramref name="cut"/>, drawn by its own resolver (<see cref="Views.Render"/>:
+    /// its styles, pens and graphics), without its own marks (grids, levels, tags); a view's custom row for the link over its graphics.
+    /// </summary>
+    public static Drawn PlanOf(Source s, string storeyId, double cut, double scale, JsonObject? overlay = null)
     {
         var m = s.Session.Model;
         var own = m.OfClass(Views.Class).FirstOrDefault(v => v.Str("kind") == "plan" && v.Str("storeyId") == storeyId);
-        var key = own != null ? own.Id : $"{storeyId}@{cut:0.###}/{scale:0.#}";
-        return s.Plans.GetOrAdd(key, _ =>
-        {
-            var view = own ?? new Entity("plan:" + storeyId, Views.Class, "", new JsonObject { ["kind"] = "plan", ["storeyId"] = storeyId, ["cutHeight"] = cut, ["scale"] = scale });
-            Views.Rendered r;
-            lock (s) r = Views.Render(s.Session.Reader, view, print: true, insets: false, withMarks: false);
-            var mk = new ViewMark(null);
-            foreach (var pen in r.Pens)
-            {
-                var color = pen.Stroke ?? "#000000";
-                foreach (var (a, b) in pen.Segments) mk.Lines.Add((a, b, pen.Layer, pen.Width, color, pen.Dash));
-                if (pen.Fill is { } fill && pen.Loops.Count > 0) mk.Fills.Add((pen.Loops, fill));
-                foreach (var t in pen.Texts) mk.Texts.Add((t, color));
-            }
-            return mk.Lines.Count + mk.Fills.Count + mk.Texts.Count > 0 ? [mk] : [];
-        });
+        var key = (own != null ? own.Id : $"{storeyId}@{cut:0.###}/{scale:0.#}") + KeyOfOverlay(overlay);
+        return DrawnOf(s, key, () => WithOverlay(m, own ?? new Entity("plan:" + storeyId, Views.Class, "", new JsonObject { ["kind"] = "plan", ["storeyId"] = storeyId, ["cutHeight"] = cut, ["scale"] = scale }), overlay));
     }
 
-    /// <summary>A source's plan placed by a link, grey when halftone: a mark owned by no one (a link's lines are not the project's to pick).</summary>
-    public static ViewMark Placed(IReadOnlyList<ViewMark> plan, Placement at, string? grey)
+    /// <summary>Where the source's merged 3D lies (its own coordinates); null when it shows nothing.</summary>
+    public static (Vec3 Min, Vec3 Max)? ExtentOf(Source s)
+    {
+        if (s.Extent is { } done) return done;
+        double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
+        foreach (var b in Merge(s))
+            for (var i = 0; i + 2 < b.Positions.Length; i += 3)
+            {
+                var (x, y, z) = (b.Positions[i], b.Positions[i + 1], b.Positions[i + 2]);
+                if (x < x0) x0 = x; if (y < y0) y0 = y; if (z < z0) z0 = z;
+                if (x > x1) x1 = x; if (y > y1) y1 = y; if (z > z1) z1 = z;
+            }
+        return s.Extent = x0 > x1 ? null : (new Vec3(x0, y0, z0), new Vec3(x1, y1, z1));
+    }
+
+    /// <summary>
+    /// The source's section along the project's view frame <paramref name="f"/> (a plain section's or an elevation's: horizontal,
+    /// up being up), the link's placement undone: the source draws its own section with the project's cut (an elevation's line
+    /// moved back past the source, so it cuts nothing), in its drawing coordinates; <c>Flip</c> when the link is mirrored (the
+    /// source then looks along its line the other way, its x read backwards). Null when the frame is not horizontal.
+    /// </summary>
+    public static (Drawn Drawn, bool Flip)? SectionOf(Source s, Placement at, ViewFrame f, string kind, double? depth, double scale, JsonObject? overlay = null)
+    {
+        if (Math.Abs(f.Up.Z - 1) > 1e-9 || Math.Abs(f.Dir.Z) > 1e-9) return null;
+        var o = at.Unmap(new Vec2(f.Origin.X, f.Origin.Y));
+        var r = at.UnmapDir(new Vec2(f.Right.X, f.Right.Y)).Normalized();
+        var d = at.UnmapDir(new Vec2(f.Dir.X, f.Dir.Y)).Normalized();
+        // A section looks to the left of its line: a mirrored link's frame looks to the right, so the line is drawn the other way.
+        var flip = Vec2.Dot(r.Perp, d) < 0;
+        var along = flip ? -r : r;
+        if (kind == "elevation")
+        {
+            if (ExtentOf(s) is not var (lo, hi)) return null;
+            var back = 0.0;
+            foreach (var cx in new[] { lo.X, hi.X })
+                foreach (var cy in new[] { lo.Y, hi.Y })
+                    back = Math.Max(back, Vec2.Dot(o - new Vec2(cx, cy), d));
+            o -= d * (back + 1);
+            depth = null;
+        }
+        var b = o + along;
+        static double R(double v) => Math.Round(v, 4);
+        var key = $"{kind}:{R(o.X)},{R(o.Y)}>{R(b.X)},{R(b.Y)}/{depth?.ToString("0.###") ?? "-"}/{scale:0.#}" + KeyOfOverlay(overlay);
+        var drawn = DrawnOf(s, key, () =>
+        {
+            var attrs = new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(o.X, o.Y), ["end"] = new JsonArray(b.X, b.Y), ["scale"] = scale };
+            if (depth is { } dd) attrs["depth"] = dd;
+            return WithOverlay(s.Session.Model, new Entity("section:link", Views.Class, "", attrs), overlay);
+        });
+        return (drawn, flip);
+    }
+
+    /// <summary>A source's drawing placed by a link, grey when halftone: a mark owned by no one (a link's lines are not the project's to pick).</summary>
+    public static ViewMark Placed(IReadOnlyList<ViewMark> drawing, Func<Vec2, Vec2> map, Func<double, double> angle, string? grey)
     {
         var o = new ViewMark(null);
-        foreach (var mk in plan)
+        foreach (var mk in drawing)
         {
-            foreach (var (a, b, layer, width, color, dash) in mk.Lines) o.Lines.Add((at.Map(a), at.Map(b), layer, width, grey ?? color, dash));
-            foreach (var (loops, color) in mk.Fills) o.Fills.Add(([.. loops.Select(l => (IReadOnlyList<Vec2>)[.. l.Select(at.Map)])], grey ?? color));
-            foreach (var (t, color) in mk.Texts) o.Texts.Add((t with { At = at.Map(t.At), Angle = at.Angle(t.Angle) }, grey ?? color));
+            foreach (var (a, b, layer, width, color, dash) in mk.Lines) o.Lines.Add((map(a), map(b), layer, width, grey ?? color, dash));
+            foreach (var (loops, color) in mk.Fills) o.Fills.Add(([.. loops.Select(l => (IReadOnlyList<Vec2>)[.. l.Select(map)])], grey ?? color));
+            foreach (var (t, color) in mk.Texts) o.Texts.Add((t with { At = map(t.At), Angle = angle(t.Angle) }, grey ?? color));
         }
         return o;
     }
 
     /// <summary>
-    /// A project's plan of a storey shows its separate links' plans of the storey at the same height, placed, on screen and on
-    /// sheets alike; a hidden link (or one the plan's own row hides) none; a halftone link's in the halftone grey.
+    /// Each element's pick mark placed by a link, owned by the element's key (linkId#GlobalId): a click, a selection box and the
+    /// object snaps take it by its lines; its data says what it is (<c>linked</c>: its class and name) and its cut loops placed.
+    /// </summary>
+    public static IEnumerable<ViewMark> PlacedPicks(Source s, Entity link, IReadOnlyList<ViewMark> picks, Func<Vec2, Vec2> map)
+    {
+        if (SeedOf(link) is not { } seed) yield break;
+        var ids = IdsOf(s, seed);
+        var m = s.Session.Model;
+        foreach (var p in picks)
+        {
+            if (p.Owner is not { } sourceId || !ids.Gids.TryGetValue(sourceId, out var gid) || m.Get(sourceId) is not { } e) continue;
+            var mk = new ViewMark(KeyOf(link.Id, gid)) { Pick = true };
+            foreach (var (a, b, layer, width, color, dash) in p.Lines) mk.Lines.Add((map(a), map(b), layer, width, color, dash));
+            var data = new JsonObject { ["linked"] = new JsonObject { ["type"] = e.Class, ["name"] = e.Name, ["link"] = link.Id } };
+            if (p.Data?["loops"] is JsonArray loops)
+                data["loops"] = new JsonArray([.. loops.OfType<JsonArray>().Select(l =>
+                {
+                    var pts = l.Select(v => Json.Number(v) ?? 0).ToArray();
+                    var q = new JsonArray();
+                    for (var i = 0; i + 1 < pts.Length; i += 2) { var at = map(new Vec2(pts[i], pts[i + 1])); q.Add((JsonNode)Math.Round(at.X, 4)); q.Add((JsonNode)Math.Round(at.Y, 4)); }
+                    return (JsonNode)q;
+                })]);
+            mk.Data = data;
+            yield return mk;
+        }
+    }
+
+    /// <summary>
+    /// A project's plans, sections and elevations show its separate links (docs/plan-federation-chunks.md, S2a–S2b): a plan of a
+    /// storey the source's plan of the storey at the same height, a plain section or an elevation the source's section along the
+    /// view's frame (with the project's cut), placed, on screen and on sheets alike; each element pickable and snapped to by its
+    /// key. A link hidden (Manage → Links, the plan's own row, the view's Visibility / Graphics row) none; a halftone one in the
+    /// halftone grey; a view's custom row its categories and classes over the source's graphics.
     /// </summary>
     public sealed class PlanMarks : IViewAnnotations
     {
         public IEnumerable<ViewMark> Marks(ViewContext c)
         {
-            if (c.Kind != "plan" || c.View.Str("storeyId") is not { } storeyId || c.Model.Get(storeyId) is not { } storey) yield break;
+            if (c.Kind is not ("plan" or "section" or "elevation")) yield break;
             var links = Links.All(c.Model).Where(IsSeparate).ToList();
             if (links.Count == 0) yield break;
-            var elevation = storey.Num("elevation");
+            // A section across an element, or developed along a path, is not drawn through links (yet): its frame is not one plane's.
+            if (c.Kind == "section" && (SectionPaths.Developed(c.View) || SectionPaths.Points(c.View).Count < 2)) yield break;
+            Entity? storey = null;
+            if (c.Kind == "plan" && (c.View.Str("storeyId") is not { } storeyId || (storey = c.Model.Get(storeyId)) == null)) yield break;
+            var vg = VisibilityGraphics.Of(c.Model, c.View);
             var cut = c.View.NumOrNull("cutHeight") ?? Views.DefaultCut;
             foreach (var link in links)
             {
-                if (!Links.Visible(link) || ViewReferences.UseOf(c.View, link.Id) is { Visible: false }) continue;
+                var row = vg.LinkRow(link.Id);
+                if (!Links.Visible(link) || ViewReferences.UseOf(c.View, link.Id) is { Visible: false } || row?["hidden"] is JsonValue h && h.TryGetValue<bool>(out var hid) && hid) continue;
                 if (Of(link, c.Query?.ProjectPath) is not { } s) continue;
                 var at = Placement.Of(link);
-                if (StoreyAt(s, elevation, at.Z) is not { } own) continue;
-                var plan = PlanOf(s, own, cut, c.Scale);
-                if (plan.Count == 0) continue;
-                yield return Placed(plan, at, Links.IsHalftone(link) ? Halftones.ColorOf(c.Model) : null);
+                var grey = Links.IsHalftone(link) || row?["halftone"] is JsonValue ht && ht.TryGetValue<bool>(out var half) && half ? vg.HalftoneColor : null;
+                var overlay = Overlay(row);
+                Drawn drawn;
+                Func<Vec2, Vec2> map;
+                Func<double, double> angle;
+                if (c.Kind == "plan")
+                {
+                    if (StoreyAt(s, storey!.Num("elevation"), at.Z) is not { } own) continue;
+                    drawn = PlanOf(s, own, cut, c.Scale, overlay);
+                    map = at.Map;
+                    angle = at.Angle;
+                }
+                else
+                {
+                    if (SectionOf(s, at, c.Frame, c.Kind, c.View.NumOrNull("depth"), c.Scale, overlay) is not var (d, flip)) continue;
+                    drawn = d;
+                    var dy = at.Z - c.Frame.Origin.Z;
+                    map = flip ? p => new Vec2(-p.X, p.Y + dy) : p => new Vec2(p.X, p.Y + dy);
+                    angle = a => a;
+                }
+                if (drawn.Drawing.Count > 0) yield return Placed(drawn.Drawing, map, angle, grey);
+                foreach (var pick in PlacedPicks(s, link, drawn.Picks, map)) yield return pick;
             }
         }
     }
@@ -374,9 +598,12 @@ public static class LinkedModels
     {
         if (!IsSeparate(link)) throw new CommandException("This link is not held apart: its elements are in the model.");
         var s = Of(link, projectPath);
+        // The 3D view's own row for the link (its Visibility / Graphics): hidden or halftone there.
+        var row = GraphicsSets.Of(model, GraphicsSets.As3dView(model))?["links"]?[link.Id] as JsonObject;
+        static bool True(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
         var o = new JsonObject
         {
-            ["id"] = link.Id, ["hash"] = HashOfLink(link), ["visible"] = Links.Visible(link), ["halftone"] = Links.IsHalftone(link),
+            ["id"] = link.Id, ["hash"] = HashOfLink(link), ["visible"] = Links.Visible(link) && !True(row?["hidden"]), ["halftone"] = Links.IsHalftone(link) || True(row?["halftone"]),
             ["matrix"] = new JsonArray([.. Placement.Of(link).Matrix().Select(v => (JsonNode)Math.Round(v, 9))]), ["seed"] = SeedOf(link),
         };
         if (s == null) { o["missing"] = true; o["batches"] = new JsonArray(); return o; }
@@ -389,5 +616,8 @@ public static class LinkedModels
         r.Service<IViewAnnotations>(new PlanMarks());
         r.Query("link.models", (q, _) => Report(q.Model));
         r.Query("link.meshes", (q, a) => MeshesOf(q.Model, Links.Require(q.Model, (string?)a["id"]), q.ProjectPath));
+        // A linked element's properties, read-only, by its key (linkId#GlobalId): the Properties panel's, a script's.
+        r.Query("link.element", (q, a) => ElementJson(ElementOf(q.Model, (string?)a["id"], q.ProjectPath)
+            ?? throw new CommandException("There is no such linked element: its link is gone, held elsewhere, or its project no longer has it.")));
     }
 }

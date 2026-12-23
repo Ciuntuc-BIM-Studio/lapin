@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "分开保留（更轻）",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "分开保留：该项目作为独立的模型留在本项目旁边，无论放置多少次只读取一次：更轻、更快。其元素可选择、标注并列入明细表，只读。暂时关闭：将在以后的版本中成为默认值。",
+  "Linked element": "链接元素",
+  "Reading the linked element…": "正在读取链接元素…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "只读：它属于链接的项目。请在那里修改，或将链接转换为本机。",
+  "GlobalId": "GlobalId",
+  "Select the link": "选择链接",
+  "Linked elements": "链接元素",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "分开保留的链接项目中的元素，只读行，其链接写在 Link 字段中",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "竖直平面",
   "→ or X red": "→ 或 X 红",

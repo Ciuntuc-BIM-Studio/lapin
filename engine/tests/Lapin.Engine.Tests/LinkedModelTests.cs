@@ -157,7 +157,10 @@ public class LinkedModelTests
         File.Delete(path);
     }
 
-    static IEnumerable<ViewMark> LinkMarks(Fixture host) =>
+    /// <summary>The links' drawings in the plan of the level (their elements' pick marks, owned by their keys, left out).</summary>
+    static IEnumerable<ViewMark> LinkMarks(Fixture host) => AllLinkMarks(host).Where(m => m.Owner == null);
+
+    static IEnumerable<ViewMark> AllLinkMarks(Fixture host) =>
         new LinkedModels.PlanMarks().Marks(new ViewContext(host.Model, Views.Find(host.Model, "plan:" + host.Storey)!, "plan", default!, 100, null!, null!) { Query = host.Session.Reader });
 
     [Fact]

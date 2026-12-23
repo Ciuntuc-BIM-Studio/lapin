@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Ține separat (mai ușor)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Ține separat: proiectul rămâne un model al lui, lângă acesta, citit o dată oricâte ori e așezat: mai ușor și mai rapid. Elementele lui se aleg, se etichetează și apar în extrase, doar pentru citire. Deocamdată oprit: devine implicit într-o versiune următoare.",
+  "Linked element": "Element legat",
+  "Reading the linked element…": "Se citește elementul legat…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Doar pentru citire: aparține proiectului legat. Schimbă-l acolo sau convertește legătura în nativ.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Selectează legătura",
+  "Linked elements": "Elemente legate",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Elementele proiectelor legate ținute separat, rânduri doar pentru citire, cu legătura lor în câmpul Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Plan vertical",
   "→ or X red": "→ sau X roșu",

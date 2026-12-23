@@ -1,6 +1,6 @@
 # Federation and spatial chunks: many linked models, large models in memory
 
-Approved by the user on 23.12.2026 ("da, scrie planul în docs/plan-federation-chunks.md si incepe cu 1 si 2"). Decisions 4371–4380 and 4461 (S1 and S2a built).
+Approved by the user on 23.12.2026 ("da, scrie planul în docs/plan-federation-chunks.md si incepe cu 1 si 2"); the open questions answered the same day ("da, de acord cu toate recomandările, pornește S2b", §11). Decisions 4371–4380, 4461 (S1 and S2a built) and 4479–4486 (S2b built).
 Stages S1 (measure) and S2 (links as separate models) are started here; S3–S7 are proposed.
 
 ## 1. Why
@@ -162,6 +162,8 @@ What the numbers say:
 - **Undo** holds nothing of a link apart (39 KB for 400 links: the link entities), against 8 MB imported.
 - **Saving** writes the link entities only (39 KB for the village against 1.2 MB).
 - **3D:** the engine's share of the first frame falls from 169 s to 0.28 s (the source's load render is merged, never built again), and the wire from 149 MB to 35 MB, the same batches drawn under each link's matrix. The village's 4.6 s is the host's own terrain (2.1 km square), not the houses.
+- **Re-run after S2b (23.12.2026, Debug, `LAPIN_FED_MODES=apart`):** coordination 8 links in 8.4 s, 116 MB after linking, 369 MB after the 3D, 0 KB undo, save 0.01 s and 5 KB, first frame 0.29 s and 35 MB sent; the village (its trees planted now, no refusal) 0.3 s, 68 MB, 70 MB, 39 KB undo, save 39 KB, first frame 4.71 s and 26 MB. The same as S2a within noise: S2b's picks, sections and schedules cost nothing until a view asks for them.
+- **Where the held source's extra memory goes (S4's first question, `Probe_when_asked`, `LAPIN_FED_PROBE=1`, each stage in a method of its own).** The 6-storey building held apart costs 116 MB once linked and 131 MB with its 3D merged (the batches 25 MB): the same as the project opened on its own (116 MB, 137 MB after its snapshot), the source's builds (2,598, 89 MB estimated) being most of it. The ~240 MB more comes only after its batches are written once as JSON (35 MB of base64 text, the 3D view's `link.meshes`): 369 MB. Nothing of the source grows; what stays is the serialisation's working memory (the shared array pool's large buffers kept by the JSON writer, and the strings it made), which a later phase gives back (the imported run that followed measured below its own baseline). S4's first task becomes: send `link.meshes` as a binary frame (the protocol's `BinaryFrame`, as the render diff is) or batch by batch, never as one 35 MB JSON text; then drop the builds' render items of a held source once merged (its drawings need the B-reps, not the render arrays).
 - The imported rows were measured before the separate source reused its load's render and before the frame was measured in a method of its own, so their "after 3D" column may count a few tens of MB of the measurement itself; the separate rows are the final code's.
 
 ## 9. Stages
@@ -169,7 +171,7 @@ What the numbers say:
 | Stage | What | State |
 |---|---|---|
 | S1 | Measure: coordination (N copies of a model, IFC and Lapin) and a village of linked houses | built |
-| S2 | Links as separate models | S2a built (see §10); S2b, S2c next |
+| S2 | Links as separate models | S2a and S2b built (see §10); S2c next |
 | S3 | Cells in format 3, the index, a disk mesh cache | proposed |
 | S4 | Memory manager, HLOD, tiles by screen-space error | proposed |
 | S5 | Partial loading of the host itself | proposed, last (decision 4374) |
@@ -186,14 +188,27 @@ What the numbers say:
 - `ui/src/viewport/linkedModels3d.ts` and `Viewport3D.tsx`: the 3D view asks `link.meshes` once per source and draws every link of it with the same geometries under its matrix (from the link's options, as the engine places it), halftone at 35 %, hidden as the link is; not picked.
 - Tests: `LinkedModelTests` (9: only the link and one undo step; the same file ten times held once, a second source a second copy; the ids an import gives; reload under the same seed, the old source let go; convert to native in one step under the same ids, undone back to the link; unlink lets the source go and undo finds it again; a plan shows the source's plan placed, halftone grey, hidden none; the 3D merged by colour under the link's matrix; a saved project finds its link again by its file), `linkedModels3d.test.ts` (3), `FederationBenchmarkTests` (opt-in).
 
-**S2b, next.** Selecting, snapping and tags on a link's elements by (linkId, GlobalId): picking through the batches' element ranges, the element's properties read from the source; dimensions and tags that name (linkId, GlobalId); sections and elevations (a section through a link draws the source's section, placed); schedules that list linked elements; Visibility / Graphics per link in a view; File → Link Lapin project… with a "held apart" choice (strings in every language), the guide's links page and its scene.
+**S2b, built (23.12.2026; decisions 4479–4486).**
+
+- **Identity.** A link's element is `linkId#GlobalId` (`LinkedModels.KeyOf`, `Split`; the form of a part of an owner, `grid#A`), its GlobalId the import's (`IdOf`), both ways once per seed (`IdsOf`). `ElementOf(model, key)` reads it from the source; `link.element {id}` gives its properties read-only (class, name, type, storey, link, file, both ids, attributes), allowed to guests as the other reads.
+- **Picking and snaps.** In plans, sections and elevations each linked element has a pick mark under its key (the source drawing's own PICK lines and cut loops, placed; `data.linked` its class and name), taken by a click, a selection box and the object snaps (`planPick.linkedNodeOf`). In 3D a click (not the hover) ray-casts the links' merged batches; the triangle's batch range names the source element and the interface works its GlobalId out as the engine does (`ui/src/viewport/linkedIds.ts`: MD5, the Guid's byte order, IFC's 22 characters; the same values asserted on both sides); the selected linked elements are lit. Neighbour searches stay the source's own: nothing walks the project's elements for a link's.
+- **Properties.** `LinkedElementPanel`, the sub-selection panel of `LapinLink` (owner#tag), read-only, with **Select the link**.
+- **Sections and elevations** (`LinkedModels.SectionOf`): a plain section's or an elevation's frame brought into the source's coordinates (the placement undone), drawn by the source with the host's plane (an elevation's line moved back past the source's extent, so it cuts nothing), a mirrored link's x read backwards; cached per source, plane, depth, scale and overlay. Tested against an imported copy at the same placement (turned 30°, plain and mirrored): the walls' drawn extents agree within 2 cm. Developed, jogged and across-element sections do not show links yet.
+- **Visibility / Graphics per link**: the view's row hides or greys the link there; displayed `custom`, the row's categories and classes over the source view's graphics (drawn by the source's own resolver, cached by the overlay); the 3D view's row (`view3d.graphics.links`) hides or greys the batches; the dialog's classes tab lists the source's classes.
+- **Tags** of linked elements (`drafting.addTag {element: key}`): text read from the source, leader to where it was picked, never held to follow (it moves with its link), found again after a reload under the same seed. Part, material key and build-up tags are refused (they read the project's own elements).
+- **Schedules**: a field schedule with `links: true` (**Linked elements** in its dialog) lists the separate links' elements too, keyed rows read from each source, their link's name in the `link` field; a source placed by many links is listed once per link.
+- **File → Link Lapin project…** has **Hold apart (lighter)**, off until S2c, its hint said in the box; every language; the guide's Import/Export page (EN and RO) and the `hotlink` scene (offered off by default; a third placement held apart brings only its link, its walls picked by key).
+- Tests: `LinkedElementTests` (8, written first and failing on the code before: the key API did not exist), `LinkedModelTests` (9, the plan's marks now counted without the pick marks), `linkedIds.test.ts`, `linkedModels3d.test.ts` (6), `planPick.test.ts` (linked picking).
+- Left for S2c: dimensions associative to linked elements (a dimension snapped to a link keeps its points today), sections developed along a path through links, "by host view".
 
 **S2c.** Separate links the default; `SeparateHotLinksUpgrade : IProjectUpgrade` (decision 4378); IFC links held apart, read once into a cache keyed by the file's hash; nested links held as their own sources rather than flattened.
 
 ## 11. Open questions for the user
 
-1. Cell size automatic with an expert override (decision 4373): confirm.
-2. Partial loading of the host's own model only in S5, after links and cells (decision 4374): confirm.
-3. The plan before the stress test (decision 4372): done this way; confirm the village case's size (400 houses, 10 types) is the target.
-4. A linked plan drawn "by linked view" (the source's own plan of that storey, its own view range and styles) in S2, "by host view" (the host's cut height and graphics) later (decision 4377): or the other way?
-5. When S2c makes separate links the default, should an old project's imported hotlinks be turned separate automatically on open (decision 4378, proposed: yes, when the source is found), or only on a button in Manage → Links?
+Answered by the user on 23.12.2026 ("da, de acord cu toate recomandările, pornește S2b"): every recommendation taken.
+
+1. Cell size automatic with an expert override (decision 4373): confirmed.
+2. Partial loading of the host's own model only in S5, after links and cells (decision 4374): confirmed.
+3. The village case (400 houses, 10 types) is the target, and later a variant with real terrain and trees (decision 4372): confirmed.
+4. A linked plan drawn "by linked view" now, "by host view" later (decision 4377): confirmed; S2b draws sections and elevations the same way.
+5. When S2c makes separate links the default, old imported hotlinks are turned separate automatically on open when their source is found, with a message and undo; a missing source leaves them imported (decision 4378): confirmed, built in S2c.

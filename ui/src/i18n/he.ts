@@ -17,6 +17,16 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "החזק בנפרד (קל יותר)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "החזק בנפרד: הפרויקט נשאר מודל משלו לצד זה, נקרא פעם אחת לא משנה כמה פעמים הוא ממוקם: קל ומהיר יותר. ניתן לבחור את רכיביו, לתייג אותם ולרשום אותם בטבלאות, לקריאה בלבד. כבוי בינתיים: יהפוך לברירת המחדל בגרסה מאוחרת יותר.",
+  "Linked element": "רכיב מקושר",
+  "Reading the linked element…": "קורא את הרכיב המקושר…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "לקריאה בלבד: הוא שייך לפרויקט המקושר. שנה אותו שם, או המר את הקישור לרכיבים מקוריים.",
+  "GlobalId": "GlobalId",
+  "Select the link": "בחר את הקישור",
+  "Linked elements": "רכיבים מקושרים",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "הרכיבים של הפרויקטים המקושרים המוחזקים בנפרד, שורות לקריאה בלבד, הקישור שלהם בשדה Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "מישור אנכי",
   "→ or X red": "→ או X אדום",

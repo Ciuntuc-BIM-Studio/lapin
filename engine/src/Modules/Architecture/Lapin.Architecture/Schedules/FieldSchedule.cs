@@ -56,8 +56,12 @@ public sealed record FieldSort(string Field, bool Desc = false)
 /// <paramref name="MergeGroups"/>, the grouping fields' columns merge their repeated values (forum topic 121).
 /// </summary>
 public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<string> GroupBy, IReadOnlyList<FieldColumn> Columns, bool Totals = true, bool Count = true,
-    string? Source = null, bool GroupColumns = true, IReadOnlyList<FieldSort>? Sort = null, IReadOnlyList<string>? Subtotals = null, bool TotalsAlways = false, bool MergeGroups = false)
+    string? Source = null, bool GroupColumns = true, IReadOnlyList<FieldSort>? Sort = null, IReadOnlyList<string>? Subtotals = null, bool TotalsAlways = false, bool MergeGroups = false,
+    bool Links = false)
 {
+    /// <summary>The field a linked element's row names its link by (its name); empty on the project's own rows.</summary>
+    public const string LinkField = "link";
+
     public const string Key = "fields";
     public const int MaxColumns = 64, MaxGroups = 8;
 
@@ -109,7 +113,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         var subtotals = Fields(o["subtotals"]);
         var always = Text(o["totals"]) is { } t && t.Equals("always", StringComparison.OrdinalIgnoreCase);
         return new(ElementFilter.Read(o["filter"]), groups, columns.Count > 0 ? columns : DefaultColumns, always || Flag(o["totals"], true), Flag(o["count"], true),
-            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always, Flag(o["mergeGroups"], false));
+            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always, Flag(o["mergeGroups"], false), Flag(o["links"], false));
     }
 
     /// <summary>The options as a command gives them, checked: each column a field or a formula that reads, an aggregate Lapin knows.</summary>
@@ -128,6 +132,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         if (o["totals"] is JsonValue tv && !tv.TryGetValue<bool>(out _) && !string.Equals(Text(tv), "always", StringComparison.OrdinalIgnoreCase))
             throw new CommandException("totals is true, false or \"always\".");
         if (o["source"] is not null && Text(o["source"]) == null) throw new CommandException("source names the parts a schedule lists (timber, plants…).");
+        if (o["links"] is not null and not JsonValue || o["links"] is JsonValue lk && !lk.TryGetValue<bool>(out _)) throw new CommandException("links is true or false: whether the schedule lists the elements of links held apart.");
         var columns = o["columns"] as JsonArray ?? [];
         if (o["columns"] is not null and not JsonArray) throw new CommandException("columns is a list: [{field | formula, heading, aggregate, unit, decimals}].");
         if (columns.Count > MaxColumns) throw new CommandException($"A schedule has at most {MaxColumns} columns.");
@@ -157,6 +162,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         if (GroupBy.Count > 0) o["groupBy"] = new JsonArray([.. GroupBy.Select(x => (JsonNode)x)]);
         o["columns"] = new JsonArray([.. Columns.Select(c => (JsonNode)c.ToJson())]);
         if (!GroupColumns) o["groupColumns"] = false;
+        if (Links) o["links"] = true;
         if (SortBy.Count > 0) o["sort"] = new JsonArray([.. SortBy.Select(x => x.ToJson())]);
         if (SubtotalsBy.Count > 0) o["subtotals"] = new JsonArray([.. SubtotalsBy.Select(x => (JsonNode)x)]);
         if (TotalsAlways) o["totals"] = "always";
@@ -236,7 +242,7 @@ public sealed class FieldSchedule : IScheduleSource
         var elements = ElementFilter.Elements(q, o.Filter, units);
         // Of each design option set, the option the schedule shows (its primary on Automatic, or every option: docs/plan-design-options.md, O4).
         if (DesignOptions.Any(q.Model)) elements.RemoveAll(e => !DesignOptions.ListedIn(q.Model, schedule, e));
-        if (o.Source == null) return [.. elements.Select(e => (e.Id, new ElementFields(q, e, units)))];
+        if (o.Source == null) return [.. elements.Select(e => (e.Id, new ElementFields(q, e, units))), .. o.Links ? LinkedItems(q, o, units) : []];
         var sources = q.Services.All<IPartSource>().Where(p => p.Source == o.Source).ToList();
         var items = new List<(string, ElementFields)>();
         foreach (var e in elements)
@@ -250,6 +256,27 @@ public sealed class FieldSchedule : IScheduleSource
                 if ((o.Filter == null || o.Filter.Matches(ctx!, owner, new ElementFields(q, owner, units))) && (!DesignOptions.Any(q.Model) || DesignOptions.ListedIn(q.Model, schedule, owner)))
                     items.Add((owner.Id + "#" + part.Key, new ElementFields(q, owner, units) { Own = part.Fields }));
         return items;
+    }
+
+    /// <summary>
+    /// The elements of the project's links held apart that the filter takes (docs/plan-federation-chunks.md, S2b), read-only rows
+    /// read from each link's source, keyed by (linkId, GlobalId) as <c>linkId#GlobalId</c>, their link's name in
+    /// <see cref="FieldScheduleOptions.LinkField"/>; a source placed by many links listed once per link. Only when the schedule asks
+    /// (<see cref="FieldScheduleOptions.Links"/>).
+    /// </summary>
+    static IEnumerable<(string Id, ElementFields Fields)> LinkedItems(IQueryContext q, FieldScheduleOptions o, string units)
+    {
+        foreach (var link in Lapin.Platform.Links.All(q.Model).Where(LinkedModels.IsSeparate))
+        {
+            if (LinkedModels.Of(link, q.ProjectPath) is not { } s || LinkedModels.SeedOf(link) is not { } seed) continue;
+            var sq = s.Session.Reader;
+            var ids = LinkedModels.IdsOf(s, seed);
+            var own = new Dictionary<string, FieldValue>(StringComparer.OrdinalIgnoreCase) { [FieldScheduleOptions.LinkField] = FieldValue.OfText(link.Name) };
+            List<Entity> taken;
+            lock (s) taken = ElementFilter.Elements(sq, o.Filter, units);
+            foreach (var e in taken)
+                if (ids.Gids.TryGetValue(e.Id, out var gid)) yield return (LinkedModels.KeyOf(link.Id, gid), new ElementFields(sq, e, units) { Own = own });
+        }
     }
 
     static readonly IComparer<FieldValue> ValueOrder = Comparer<FieldValue>.Create((a, b) =>

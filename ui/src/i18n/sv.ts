@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Håll isär (lättare)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Håll isär: projektet förblir en egen modell bredvid detta, läst en gång hur många gånger det än placeras: lättare och snabbare. Dess element kan väljas, märkas och listas i förteckningar, skrivskyddat. Avstängt tills vidare: det blir standard i en senare version.",
+  "Linked element": "Länkat element",
+  "Reading the linked element…": "Läser det länkade elementet…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Skrivskyddat: det hör till det länkade projektet. Ändra det där, eller konvertera länken till inbyggt.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Välj länken",
+  "Linked elements": "Länkade element",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Elementen i de länkade projekt som hålls isär, skrivskyddade rader, med sin länk i fältet Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Lodrätt plan",
   "→ or X red": "→ eller X röd",

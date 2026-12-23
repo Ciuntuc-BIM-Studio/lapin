@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Laikyti atskirai (lengviau)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Laikyti atskirai: projektas lieka atskiru modeliu šalia šio, nuskaitomas vieną kartą, kad ir kiek kartų būtų įdėtas: lengviau ir greičiau. Jo elementus galima pasirinkti, žymėti ir įtraukti į žiniaraščius, tik skaitymui. Kol kas išjungta: taps numatytuoju vėlesnėje versijoje.",
+  "Linked element": "Susietas elementas",
+  "Reading the linked element…": "Skaitomas susietas elementas…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Tik skaitymui: jis priklauso susietam projektui. Pakeiskite jį ten arba paverskite saitą vietiniu.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Pasirinkti saitą",
+  "Linked elements": "Susieti elementai",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Atskirai laikomų susietų projektų elementai, eilutės tik skaitymui, jų saitas lauke Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Vertikali plokštuma",
   "→ or X red": "→ arba X raudona",

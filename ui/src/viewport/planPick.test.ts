@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { NodeDto, PlanItemDto, RenderItem } from '../engine/protocol';
-import { boxIds, pickAllAt, pickAt, type Mark } from './planPick';
+import { boxIds, linkedNodeOf, pickAllAt, pickAt, type Mark } from './planPick';
 
 const node = (id: string, type = 'IfcWall'): NodeDto => ({ id, type, name: id } as unknown as NodeDto);
 const item = (nodeId: string, plan: PlanItemDto[]): RenderItem => ({ nodeId, plan } as unknown as RenderItem);
@@ -190,5 +190,22 @@ describe('a ceiling in a plan', () => {
   it('Tab reaches the ceiling under the room in a floor plan, and the room under the ceiling in a ceiling plan', () => {
     expect(pickAllAt(P(1, 2), 0.05, items, all, undefined, false)).toEqual(['r', 's', 'c']);
     expect(pickAllAt(P(1, 2), 0.05, items, all, undefined, true)).toEqual(['c', 'r', 's']);
+  });
+});
+
+describe('a link held apart in a plan', () => {
+  // Its wall's pick lines under its key (linkId#GlobalId), its class in the mark's data; the link itself a node of the project.
+  const linked: Mark = { id: 'L#GID', segments: [10, 0, 14, 0], pick: true, data: { linked: { type: 'IfcWall', name: 'Wall 1', link: 'L' } } };
+  const withLink = nodesOf(node('w'), node('L', 'LapinLink'));
+  it('picks the linked element by its key, read-only', () => {
+    const hit = pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked]);
+    expect(hit?.id).toBe('L#GID');
+    expect(hit?.type).toBe('IfcWall');
+    expect(hit?.editable).toBe(false);
+    expect(pickAllAt(P(12, 0.01), 0.05, [wall], withLink, [linked])).toEqual(['L#GID']);
+    // A tool that takes walls takes it; one that takes slabs does not.
+    expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['IfcWall'])?.id).toBe('L#GID');
+    expect(pickAt(P(12, 0.01), 0.05, [wall], withLink, [linked], ['IfcSlab'])).toBeNull();
+    expect(linkedNodeOf({ id: 'g#A', segments: [] })).toBeNull();
   });
 });

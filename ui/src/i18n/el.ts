@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Κράτηση χωριστά (ελαφρύτερο)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Κράτηση χωριστά: το έργο μένει ένα δικό του μοντέλο δίπλα σε αυτό, διαβάζεται μία φορά όσες φορές κι αν τοποθετηθεί: ελαφρύτερο και γρηγορότερο. Τα στοιχεία του επιλέγονται, σημειώνονται με ετικέτες και εμφανίζονται σε πίνακες, μόνο για ανάγνωση. Απενεργοποιημένο προς το παρόν: θα γίνει η προεπιλογή σε μια επόμενη έκδοση.",
+  "Linked element": "Συνδεδεμένο στοιχείο",
+  "Reading the linked element…": "Ανάγνωση του συνδεδεμένου στοιχείου…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Μόνο για ανάγνωση: ανήκει στο συνδεδεμένο έργο. Αλλάξτε το εκεί ή μετατρέψτε τη σύνδεση σε εγγενή.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Επιλογή της σύνδεσης",
+  "Linked elements": "Συνδεδεμένα στοιχεία",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Τα στοιχεία των συνδεδεμένων έργων που κρατούνται χωριστά, γραμμές μόνο για ανάγνωση, με τη σύνδεσή τους στο πεδίο Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Κατακόρυφο επίπεδο",
   "→ or X red": "→ ή X κόκκινος",

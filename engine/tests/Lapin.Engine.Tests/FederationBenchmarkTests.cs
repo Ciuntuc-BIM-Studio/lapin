@@ -117,6 +117,83 @@ public class FederationBenchmarkTests(ITestOutputHelper output)
         return wire;
     }
 
+    /// <summary>
+    /// Where a held source's memory goes (S4's first question, LAPIN_FED_PROBE=1): one building held apart, measured after its
+    /// link (the source loaded and its load's render kept), after its 3D merged, after its batches sent once as JSON; beside the same
+    /// project opened as a project of its own and imported once as today's hotlinks.
+    /// </summary>
+    [Fact]
+    public void Probe_when_asked()
+    {
+        if (Environment.GetEnvironmentVariable("LAPIN_FED_PROBE") != "1") return;
+        var building = Building(6, 8);
+        // Each part in a method of its own, so what it made is gone (a Debug build keeps a method's temporaries to its end).
+        ProbeHeld(building);
+        ProbeOpened(building);
+        ProbeImported(building);
+    }
+
+    static long Mb(long b) => b >> 20;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void ProbeHeld(byte[] building)
+    {
+        LinkedModels.Clear();
+        var h0 = Heap();
+        var host = new Fixture(new ArchitectureModule());
+        var hash = LinkHeld(host, building);
+        var linked = Heap() - h0;
+        Merge(hash);
+        var merged = Heap() - h0;
+        var text = SendOnce(hash);
+        var sent = Heap() - h0;
+        var s = LinkedModels.Held.Single(x => x.Hash == hash);
+        Say($"held apart: linked {Mb(linked)} MB, its 3D merged {Mb(merged)} MB (batches {Mb(s.MergedBytes)} MB), after its batches sent once as JSON ({Mb(text)} MB of text) {Mb(sent)} MB; its builds {s.Session.BuiltCount} ({Mb(s.Session.HeldBytes.Live)} MB estimated), entities {s.Session.Model.Entities.Count():N0}");
+        GC.KeepAlive(host);
+        LinkedModels.Clear();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static string LinkHeld(Fixture host, byte[] building) => (string)HotLinks.LinkSeparate(host.Session, building, "probe.lapin", null, new HotLinks.Placing(0, 0, 0), out _)["hash"]!;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static void Merge(string hash) => LinkedModels.ExtentOf(LinkedModels.Held.Single(x => x.Hash == hash));
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static long SendOnce(string hash) => LinkedModels.Batches(LinkedModels.Held.Single(x => x.Hash == hash)).ToJsonString().Length;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void ProbeOpened(byte[] building)
+    {
+        var h0 = Heap();
+        var own = new Fixture(new ArchitectureModule());
+        var path = Path.Combine(Path.GetTempPath(), $"fed-probe-{Guid.NewGuid():N}.lapin");
+        File.WriteAllBytes(path, building);
+        PackageFiles.Open(own.Session, path);
+        File.Delete(path);
+        var opened = Heap() - h0;
+        var items = SnapshotCount(own);
+        var shown = Heap() - h0;
+        Say($"opened as its own project: {Mb(opened)} MB, after its snapshot ({items} items) {Mb(shown)} MB; its builds {own.Session.BuiltCount} ({Mb(own.Session.HeldBytes.Live)} MB estimated)");
+        GC.KeepAlive(own);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static int SnapshotCount(Fixture f) => f.Session.Snapshot().Render.Count;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void ProbeImported(byte[] building)
+    {
+        var h0 = Heap();
+        var imp = new Fixture(new ArchitectureModule());
+        HotLinks.Link(imp.Session, building, "probe.lapin", null, new HotLinks.Placing(0, 0, 0), out _);
+        var imported = Heap() - h0;
+        var items = SnapshotCount(imp);
+        var shown = Heap() - h0;
+        Say($"imported once: {Mb(imported)} MB, after its snapshot ({items} items) {Mb(shown)} MB; its builds {imp.Session.BuiltCount} ({Mb(imp.Session.HeldBytes.Live)} MB estimated), undo {Mb(imp.Session.Memory().HistoryBytes)} MB");
+        GC.KeepAlive(imp);
+    }
+
     [Fact]
     public void Benchmark_when_asked()
     {

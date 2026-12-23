@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "ແຍກໄວ້ຕ່າງຫາກ (ເບົາກວ່າ)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "ແຍກໄວ້ຕ່າງຫາກ: ໂຄງການຍັງເປັນແບບຈຳລອງຂອງມັນເອງຢູ່ຂ້າງໂຄງການນີ້, ອ່ານເທື່ອດຽວບໍ່ວ່າຈະວາງຈັກເທື່ອ: ເບົາກວ່າ ແລະ ໄວກວ່າ. ອົງປະກອບຂອງມັນເລືອກໄດ້, ໃສ່ປ້າຍໄດ້ ແລະ ຢູ່ໃນຕາຕະລາງ, ອ່ານໄດ້ຢ່າງດຽວ. ປິດໄວ້ກ່ອນ: ຈະເປັນຄ່າເລີ່ມຕົ້ນໃນລຸ້ນຕໍ່ໄປ.",
+  "Linked element": "ອົງປະກອບທີ່ເຊື່ອມໂຍງ",
+  "Reading the linked element…": "ກຳລັງອ່ານອົງປະກອບທີ່ເຊື່ອມໂຍງ…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "ອ່ານໄດ້ຢ່າງດຽວ: ມັນເປັນຂອງໂຄງການທີ່ເຊື່ອມໂຍງ. ປ່ຽນມັນຢູ່ທີ່ນັ້ນ, ຫຼື ປ່ຽນການເຊື່ອມໂຍງເປັນແບບດັ້ງເດີມ.",
+  "GlobalId": "GlobalId",
+  "Select the link": "ເລືອກການເຊື່ອມໂຍງ",
+  "Linked elements": "ອົງປະກອບທີ່ເຊື່ອມໂຍງ",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "ອົງປະກອບຂອງໂຄງການທີ່ເຊື່ອມໂຍງທີ່ແຍກໄວ້ຕ່າງຫາກ, ແຖວທີ່ອ່ານໄດ້ຢ່າງດຽວ, ການເຊື່ອມໂຍງຂອງມັນຢູ່ໃນຊ່ອງ Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "ລະນາບຕັ້ງ",
   "→ or X red": "→ ຫຼື X ແດງ",

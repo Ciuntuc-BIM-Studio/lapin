@@ -20,6 +20,16 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Giữ riêng (nhẹ hơn)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Giữ riêng: dự án vẫn là một mô hình riêng bên cạnh dự án này, chỉ đọc một lần dù được đặt bao nhiêu lần: nhẹ và nhanh hơn. Các phần tử của nó được chọn, gắn nhãn và liệt kê trong bảng thống kê, chỉ đọc. Tạm thời tắt: sẽ thành mặc định trong một phiên bản sau.",
+  "Linked element": "Phần tử liên kết",
+  "Reading the linked element…": "Đang đọc phần tử liên kết…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Chỉ đọc: nó thuộc về dự án liên kết. Hãy thay đổi nó ở đó, hoặc chuyển liên kết thành phần tử gốc.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Chọn liên kết",
+  "Linked elements": "Các phần tử liên kết",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Các phần tử của những dự án liên kết được giữ riêng, các hàng chỉ đọc, liên kết của chúng trong trường Link",
   // Lofts lined up corner to corner (decision 4352).
   "Corner to corner": "Góc với góc",
   "Auto: corner 1 of each profile meets corner 1 of the next, and so on, as drawn, when every profile has as many corners; otherwise their points meet at the same share of each outline's length": "Tự động: góc 1 của mỗi biên dạng gặp góc 1 của biên dạng kế tiếp, và cứ thế, như đã vẽ, khi mọi biên dạng có cùng số góc; nếu không, các điểm của chúng gặp nhau ở cùng một tỉ lệ chiều dài của mỗi đường bao",

@@ -1589,6 +1589,7 @@
     {"name":"light.profile","module":"core","args":[{"name":"key","type":"str"}]},
     {"name":"light.profiles","module":"core","args":[]},
     {"name":"light.sources","module":"core","args":[]},
+    {"name":"link.element","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"link.list","module":"core","args":[]},
     {"name":"link.meshes","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"link.models","module":"core","args":[]},

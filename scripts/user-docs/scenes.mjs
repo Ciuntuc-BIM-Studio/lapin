@@ -19546,6 +19546,8 @@ export const scenes = [
         await box.waitFor({ timeout: 5000 });
         await box.locator('input').nth(0).fill(x);
         await box.locator('input').nth(2).fill(turned);
+        // Hold apart (docs/plan-federation-chunks.md, S2b): offered, off until it becomes the default.
+        t.expect(await box.locator('select').nth(2).inputValue() === 'no', 'Hold apart is offered, off by default');
         await box.locator('.btn.primary').click();
         await t.page.waitForSelector('[data-testid=busy]', { state: 'detached', timeout: 120_000 });
         await t.wait(800);
@@ -19582,6 +19584,27 @@ export const scenes = [
       t.expect(!!moved, 'the link says it is mirrored');
       t.expect(await t.page.locator('[data-link=height]').count() === 2 && moved?.props.options?.elevation === 'absolute' && !moved?.props.options?.z, 'each row says how high it stands: its altitude kept, not raised');
       await t.ui({ dialog: null });
+      // Held apart: a third placement brings no element into the project, only its link, and its walls are picked by their keys.
+      await t.button('File', { exact: true });
+      await t.sub('Import');
+      const third = t.page.waitForEvent('filechooser', { timeout: 10_000 });
+      await t.page.getByRole('menuitem', { name: 'Link Lapin project…' }).click();
+      await (await third).setFiles(file);
+      const apart = t.page.locator('.ask-box');
+      await apart.waitFor({ timeout: 5000 });
+      await apart.locator('input').nth(1).fill('-24000');
+      await apart.locator('select').nth(2).selectOption('yes');
+      await apart.locator('.btn.primary').click();
+      await t.page.waitForSelector('[data-testid=busy]', { state: 'detached', timeout: 120_000 });
+      await t.wait(1500);
+      const held = (await t.nodes()).filter((n) => n.type === 'LapinLink' && n.props.options?.separate === true);
+      t.expect(held.length === 1 && (await t.nodes()).filter((n) => n.type === 'IfcWall').length === 10, 'held apart: its link alone, none of its walls in the project');
+      const keyed = [];
+      for (const st of (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey')) {
+        const plan = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${st.id}` } });
+        keyed.push(...(plan.marks ?? []).filter((m) => m.id.startsWith(`${held[0].id}#`)).map((m) => m.data?.linked?.type));
+      }
+      t.expect(keyed.includes('IfcWall'), `its walls picked in the plans by their keys, linkId#GlobalId (${keyed.length} keyed marks: ${[...new Set(keyed)].join(', ')})`);
     },
   },
   {

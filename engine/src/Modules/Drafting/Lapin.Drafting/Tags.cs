@@ -262,6 +262,15 @@ public static class Tags
         foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TAG" && x.Str("viewId") == c.View.Id))
         {
             var e = c.Model.Get(t.Str("element") ?? "");
+            // An element of a link held apart (docs/plan-federation-chunks.md, S2b), named linkId#GlobalId: read from its source.
+            if (e == null && LinkedModels.ElementOf(c.Model, t.Str("element"), c.Query?.ProjectPath) is { } linked)
+            {
+                var lt = TagRules.TypeOf(c.Model, c.Book, t, linked.Element) is { Shape: not "buildup" } tt ? tt : null;
+                var lm = Mark(c, t, linked.Element, lt, linked.Source.Session.Model);
+                if (lm.Data is { } ld && ld.ContainsKey("of")) ld["of"] = linked.Key;
+                yield return TagRules.Off(t) ? TagRules.Ghost(lm, c.Mm) : lm;
+                continue;
+            }
             // Its type: chosen for it, else the first tag rule of its element's class that holds, else its own (issue #72).
             var type = TagRules.TypeOf(c.Model, c.Book, t, e);
             if (IsOpeningMarker(type, e, c.Kind) && t.Str("part") == null) continue;
@@ -271,7 +280,8 @@ public static class Tags
     }
 
     /// <summary>A tag as its type draws it: a build-up, a symbol, an elbow or a box.</summary>
-    static ViewMark Mark(ViewContext c, Entity t, Entity? e, TagType? type)
+    /// <param name="reads">The model the element's fields are read from: a linked element's source (null: the view's).</param>
+    static ViewMark Mark(ViewContext c, Entity t, Entity? e, TagType? type, IModelView? reads = null)
     {
         var p = Dimensions.ParamsOf(t);
         if (type != null && p["textStyle"] == null) p["textStyle"] = type.TextStyle;
@@ -299,7 +309,7 @@ public static class Tags
             fields ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (k, v) in MaterialKeys.Fields(c.Model, mat, key)) if (k.StartsWith("material", StringComparison.OrdinalIgnoreCase)) fields[k] = v;
         }
-        var lines = partKey != null && part == null && FreeText(t) == null ? ["?"] : LinesOf(c.Model, t, e, type, c.Book.Units, fields);
+        var lines = partKey != null && part == null && FreeText(t) == null ? ["?"] : LinesOf(reads ?? c.Model, t, e, type, c.Book.Units, fields);
         var color = e == null || (partKey != null && part == null) ? "#c0392b" : style.Color ?? "#000000";
         Vec2? Aim(Entity el) => PartAnchor(c, part) ?? Anchor(c.Drawing, el.Id);
         var leaderOn = t.Attrs["leader"] is not JsonValue lv || !lv.TryGetValue<bool>(out var on) || on;
@@ -359,7 +369,10 @@ public static class Tags
     {
         var viewId = (string?)a["viewId"] ?? throw new CommandException("A tag is put on a view.");
         if (Views.Find(ctx.Model, viewId) == null) throw new CommandException("There is no such view.");
-        var e = ctx.Model.Get((string?)a["element"] ?? "") ?? throw new CommandException("Tag what? Pick an element.");
+        var picked = ctx.Model.Get((string?)a["element"] ?? "");
+        // An element of a link held apart (linkId#GlobalId): its tag names it so, and finds it again after a reload (the same seed).
+        if (picked == null && LinkedModels.ElementOf(ctx.Model, (string?)a["element"], ctx.Query.ProjectPath) is { } linked) return AddLinked(ctx, a, viewId, linked);
+        var e = picked ?? throw new CommandException("Tag what? Pick an element.");
         if (e.Class == IfcClass.Annotation) throw new CommandException("Tags are for the model's elements.");
         var field = CleanField((string?)a["field"]);
         if (a["field"] != null && field == null) throw new CommandException("Which field does the tag show? A mark, a name, a class, a type or a parameter's name.");
@@ -410,6 +423,37 @@ public static class Tags
         ctx.Add(tag);
         // Only a key is numbered for good (a name needs no number); Tag by category numbers what it tags at once.
         if (readsKey && freeze) FreezeMaterial(ctx, tag);
+        return tag;
+    }
+
+    /// <summary>
+    /// A tag of a linked element (docs/plan-federation-chunks.md, S2b): its key as its element, its field, text or tag type, its
+    /// leader to where it was picked (the link's element draws nothing of the project's to aim at); never held to follow its
+    /// element, which moves only with its link. No part, material key or build-up: those read the project's own elements.
+    /// </summary>
+    static Entity AddLinked(ICommandContext ctx, JsonObject a, string viewId, LinkedModels.Linked linked)
+    {
+        var field = CleanField((string?)a["field"]);
+        if (a["field"] != null && field == null) throw new CommandException("Which field does the tag show? A mark, a name, a class, a type or a parameter's name.");
+        if (MaterialKeys.Reads(field, (string?)a["text"])) throw new CommandException("A linked element's materials are its project's: open it to tag them.");
+        var at = a["at"] is JsonArray p && p.Count >= 2 ? new JsonArray(Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : throw new CommandException("Where does the tag go?");
+        var book = DraftingResources.Book(ctx.Model);
+        var typeId = (string?)a["tagType"];
+        if (typeId != null && Standards.TagTypeOf(book, typeId) == null) throw new CommandException("There is no such tag type.");
+        var type = typeId != null ? Standards.TagTypeOf(book, typeId) : field == null ? Standards.TagTypeOf(book, null, linked.Element.Class) : null;
+        if (type is { Shape: "buildup" }) throw new CommandException("A build-up tag reads the project's own layers: a linked element's are its project's.");
+        var attrs = new JsonObject { ["viewId"] = viewId, ["element"] = linked.Key, ["field"] = field ?? "mark", ["at"] = at };
+        if ((Pt(a["end"]) ?? Pt(a["pick"])) is { } end) attrs["end"] = J(end);
+        var free = a["text"] is null ? null : ((string?)a["text"])?.Trim('\n', '\r', ' ') is { Length: > 0 } ft ? ft : throw new CommandException("Write what the text tag says.");
+        if (free != null) attrs["text"] = free;
+        if (type != null) attrs["tagType"] = type.Id;
+        if (a["leader"] is JsonValue lv && lv.TryGetValue<bool>(out var leader) && !leader) attrs["leader"] = false;
+        if (Pt(a["elbow"]) is { } elbow) attrs["elbow"] = J(elbow);
+        if (a["leaderShape"] is not null) attrs["leaderShape"] = LeaderShape(a["leaderShape"]) ?? throw new CommandException("A leader is straight or an elbow.");
+        if (Json.Number(a["rotation"]) is { } rot && Math.Abs(rot) > 1e-9) attrs["rotation"] = Math.Round(rot, 4);
+        attrs[TagLeaders.RevKey] = TagLeaders.Rev;
+        var tag = new Entity(ctx.NewId(), IfcClass.Annotation, free != null ? "Text tag" : $"Tag {TagText.Mark(linked.Source.Session.Model, linked.Element)}", attrs, "TAG");
+        ctx.Add(tag);
         return tag;
     }
 

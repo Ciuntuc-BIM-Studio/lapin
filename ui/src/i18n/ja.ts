@@ -12,6 +12,16 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "別に保持（軽量）",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "別に保持：プロジェクトはこのプロジェクトの横に独自のモデルとして残り、何回配置しても一度だけ読み込まれます：より軽く、より速くなります。その要素は選択、タグ付け、集計表への記載ができます（読み取り専用）。現時点ではオフ：今後のバージョンで既定になります。",
+  "Linked element": "リンク要素",
+  "Reading the linked element…": "リンク要素を読み込み中…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "読み取り専用：リンクされたプロジェクトに属します。そちらで変更するか、リンクをネイティブに変換してください。",
+  "GlobalId": "GlobalId",
+  "Select the link": "リンクを選択",
+  "Linked elements": "リンク要素",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "別に保持されたリンク プロジェクトの要素、読み取り専用の行、そのリンクは Link フィールドに",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "垂直な平面",
   "→ or X red": "→またはX 赤",

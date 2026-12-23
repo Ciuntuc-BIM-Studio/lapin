@@ -894,6 +894,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     if (!g) {
       for (const h of pickHandlers) if (h(nodeId ?? null, part)) return;
       const node = nodeId ? useSession.getState().nodes.get(nodeId) : undefined;
+      // An element of a link held apart (linkId#GlobalId): selected by its key, read-only, shown by Properties.
+      if (!node && nodeId && linkedLayer.current?.isKey(nodeId)) { pickByMods(nodeId, mods, currentNavStyle(), clickAddsNow()); return; }
       // A part its module selects on its own (a stair's railing, forum topic 102): owner#tag, as a grid's axis.
       const tag = node && part ? subSelectionTag(node, part) : null;
       pickByMods(node && pickable(node) ? (tag ? `${node.id}#${tag}` : node.id) : null, mods, currentNavStyle(), clickAddsNow());
@@ -2178,10 +2180,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const ray = new THREE.Raycaster();
     // What the ray meets first among the elements shown (decision 498: not those hidden, nor their hidden layers, nor what a
     // section box, a section or the storeys' cut takes away).
-    const pickAt = (keep: (h: THREE.Intersection) => boolean = () => true) => {
+    // withLinked: the links held apart too (a click's; their merged batches are not ray-cast while the pointer only moves).
+    const pickAt = (keep: (h: THREE.Intersection) => boolean = () => true, withLinked = false) => {
       const meshes: THREE.Object3D[] = [];
       for (const { object } of live.values()) if (object.visible) meshes.push(object);
       meshes.push(...layer.pickables());
+      if (withLinked) meshes.push(...(linkedLayer.current?.pickables() ?? []));
       // The reference planes' quads pick as elements (a click selects the plane) while no tool is on.
       const refPlanes = s.getObjectByName('ref-planes');
       if (refPlanes?.visible && !useUi.getState().tool) for (const c of refPlanes.children) if (c.userData.refPlane) meshes.push(c);
@@ -2194,7 +2198,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       return ray.intersectObjects(meshes, true).find((h) => nodeOfHit(h) && seenHit(h, planes) && keep(h));
     };
     /** The element a hit is on: its own mesh's, or the instance's. */
-    const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) : undefined);
+    // A linked element held apart: its key, linkId#GlobalId (docs/plan-federation-chunks.md, S2b).
+    const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) ?? linkedLayer.current?.keyOf(h) ?? undefined : undefined);
     /** Every element the ray meets, nearest first, each once (with its nearest hit): what Tab cycles through (in-app report #223). */
     const hitsAt = (): THREE.Intersection[] => {
       const first = pickAt();
@@ -2248,7 +2253,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     /** A click at a point of the canvas: what is under it (Tab's lit candidate, if any), handed to the view's click. */
     const clickAt = (x: number, y: number, mods: Mods) => {
       rayAt(x, y);
-      let hit = pickAt();
+      let hit = pickAt(undefined, !findTool(useUi.getState().tool)?.gesture);
       const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
       if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
       // A tool that does not take a platform (one for the terrain) gets what lies under the platform's unseen face (issue #306).
@@ -3586,7 +3591,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
 
   // Linked projects held apart, placed again when a link changes (moved, shown, halftone, read again).
   const linkedKey = linksKey(separateLinks(nodes));
-  useEffect(() => { void linkedLayer.current?.sync(separateLinks(useSession.getState().nodes)); }, [linkedKey]);
+  useEffect(() => { void linkedLayer.current?.sync(separateLinks(useSession.getState().nodes)).then(() => linkedLayer.current?.highlight(useUi.getState().selected)); }, [linkedKey]);
+  // Their selected elements lit.
+  useEffect(() => { linkedLayer.current?.highlight(selected); }, [selected]);
 
   // The clouds as their links and the 3D view's graphics say (its Point clouds tab, its set's or its style's: the engine resolves them).
   const [cloudRows, setCloudRows] = useState<Record<string, ViewCloud>>({});

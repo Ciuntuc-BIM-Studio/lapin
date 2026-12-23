@@ -182,6 +182,7 @@ export function FieldScheduleDialog() {
             <label className="check"><input type="checkbox" checked={o.totals !== false} onChange={(e) => setO({ ...o, totals: e.target.checked })} data-testid="fs-totals" />Total row</label>
             {o.totals !== false && <label className="check"><input type="checkbox" checked={o.totals === 'always'} onChange={(e) => setO({ ...o, totals: e.target.checked ? 'always' : true })} data-testid="fs-totals-always" />Total row under a single row too</label>}
             <label className="check"><input type="checkbox" checked={o.count !== false} onChange={(e) => setO({ ...o, count: e.target.checked })} data-testid="fs-count" />Count column when grouped</label>
+            {!o.source && <label className="check" title="The elements of the linked projects held apart, read-only rows, their link named in the Link field"><input type="checkbox" checked={o.links === true} onChange={(e) => setO({ ...o, links: e.target.checked || undefined })} data-testid="fs-links" />Linked elements</label>}
           </div>
         </div>
         <footer className="dialog-foot">

@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "Getrennt halten (leichter)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "Getrennt halten: Das Projekt bleibt ein eigenes Modell neben diesem, einmal gelesen, wie oft es auch platziert wird: leichter und schneller. Seine Elemente werden gewählt, beschriftet und in Listen aufgeführt, schreibgeschützt. Vorerst aus: in einer späteren Version wird es die Voreinstellung.",
+  "Linked element": "Verknüpftes Element",
+  "Reading the linked element…": "Das verknüpfte Element wird gelesen…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "Schreibgeschützt: Es gehört zum verknüpften Projekt. Ändern Sie es dort, oder wandeln Sie die Verknüpfung in native Elemente um.",
+  "GlobalId": "GlobalId",
+  "Select the link": "Verknüpfung auswählen",
+  "Linked elements": "Verknüpfte Elemente",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "Die Elemente der getrennt gehaltenen verknüpften Projekte, schreibgeschützte Zeilen, ihre Verknüpfung im Feld Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "Senkrechte Ebene",
   "→ or X red": "→ oder X rot",

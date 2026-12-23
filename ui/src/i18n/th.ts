@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Links held apart: Hold apart, a linked element's properties, schedules of linked elements (docs/plan-federation-chunks.md, S2b).
+  "Hold apart (lighter)": "แยกเก็บไว้ (เบากว่า)",
+  "Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.": "แยกเก็บไว้: โครงการยังคงเป็นโมเดลของตัวเองอยู่ข้างโครงการนี้ อ่านครั้งเดียวไม่ว่าจะวางกี่ครั้ง: เบากว่าและเร็วกว่า องค์ประกอบของมันเลือกได้ ติดป้ายได้ และแสดงในตาราง แบบอ่านอย่างเดียว ปิดไว้ก่อน: จะเป็นค่าเริ่มต้นในเวอร์ชันถัดไป.",
+  "Linked element": "องค์ประกอบที่ลิงก์",
+  "Reading the linked element…": "กำลังอ่านองค์ประกอบที่ลิงก์…",
+  "Read-only: it belongs to the linked project. Change it there, or convert the link to native.": "อ่านอย่างเดียว: เป็นของโครงการที่ลิงก์ แก้ไขที่นั่น หรือแปลงลิงก์เป็นแบบเนทีฟ.",
+  "GlobalId": "GlobalId",
+  "Select the link": "เลือกลิงก์",
+  "Linked elements": "องค์ประกอบที่ลิงก์",
+  "The elements of the linked projects held apart, read-only rows, their link named in the Link field": "องค์ประกอบของโครงการที่ลิงก์ซึ่งแยกเก็บไว้ แถวแบบอ่านอย่างเดียว พร้อมลิงก์ในช่อง Link",
   // Studio's ↑ or Z standing the plane up, and the constraints in 3D (in-app reports #359, #372).
   "Upright plane": "ระนาบแนวตั้ง",
   "→ or X red": "→ หรือ X แดง",

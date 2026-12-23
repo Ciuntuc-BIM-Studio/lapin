@@ -46,6 +46,8 @@ export type FieldSort = string | { field: string; desc?: boolean };
 export interface FieldOptions {
   filter?: FieldFilter; groupBy?: string[]; columns?: FieldColumn[]; totals?: boolean | 'always'; count?: boolean;
   source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[]; mergeGroups?: boolean;
+  /** The elements of links held apart listed too, read-only, their link in the `link` field (docs/plan-federation-chunks.md, S2b). */
+  links?: boolean;
 }
 
 /** A sort's field and direction. */
@@ -111,6 +113,7 @@ export function cleanOptions(o: FieldOptions): FieldOptions {
   if (sort.length) out.sort = sort;
   const subtotals = (o.subtotals ?? []).filter((g) => g.trim());
   if (subtotals.length) out.subtotals = subtotals;
+  if (o.links === true && !o.source) out.links = true;
   return out;
 }
 

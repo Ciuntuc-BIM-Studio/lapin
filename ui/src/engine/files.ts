@@ -726,6 +726,9 @@ export function linkHeight(r: Record<string, string | number>): { elevation: 'ab
   return r.elevation === 'fixed' ? { elevation: 'fixed', z: Number(r.z) || 0 } : { elevation: 'absolute' };
 }
 
+/** What Hold apart does, said in the link's box. */
+export const LINK_APART_HINT = 'Hold apart: the project stays a model of its own beside this one, read once however many times it is placed: lighter and quicker. Its elements are picked, tagged and listed in schedules, read-only. Off for now: it becomes the default in a later version.';
+
 /**
  * Another Lapin project linked in, read-only, as a module placed where asked (docs/links.md, Hotlinks). The same project may be
  * linked many times; Manage → Links reads a link again when its file changes.
@@ -736,10 +739,13 @@ export async function linkLapin(): Promise<void> {
   if (!path) return;
   const name = path.split(/[\\/]/).pop() ?? path;
   const { ask, choiceField, lengthField, numberField } = await import('../shell/AskBox');
+  // Held apart (docs/plan-federation-chunks.md, S2b): the source a model of its own beside the project, off until it becomes the default (S2c).
   const r = await ask(`Link ${name}`, [lengthField('x', 'Placed at x', 0), lengthField('y', 'Placed at y', 0), numberField('rotation', 'Turned (°)', 0), choiceField('mirror', 'Mirrored', 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]),
-    choiceField('elevation', 'Height', 'absolute', LINK_HEIGHTS), lengthField('z', 'Raised by', 0)]);
+    choiceField('elevation', 'Height', 'absolute', LINK_HEIGHTS), lengthField('z', 'Raised by', 0),
+    choiceField('apart', 'Hold apart (lighter)', 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }])],
+  { message: LINK_APART_HINT });
   if (!r) return;
-  const place = { x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes', ...linkHeight(r) };
+  const place = { x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes', ...linkHeight(r), ...(r.apart === 'yes' ? { separate: true } : {}) };
   begin(`Linking ${name}`, 'Reading the project');
   try {
     const done = await engine.call<{ notes?: string[] }>('project.linkLapin', picked ? { name: picked.name, data: toBase64(picked.bytes), ...place } : { path, ...place }, { timeoutMs: LONG_TIMEOUT_MS });
