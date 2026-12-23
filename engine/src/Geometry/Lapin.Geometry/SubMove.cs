@@ -41,10 +41,13 @@ public static class SubMove
 
     /// <summary>
     /// The corners nearest <paramref name="picks"/> moved by <paramref name="by"/>; with <paramref name="imprint"/>, those lines
-    /// (each a chain of points lying on one face, its ends on the face's edges) imprinted first, so their points are corners to pick.
+    /// (each a chain of points lying on one face, its ends on the face's edges, or lines meeting one another inside it that make such
+    /// paths together) imprinted first, so their points are corners to pick; with <paramref name="loops"/>, each closed loop lying
+    /// inside a face raised by the same vector as a plateau standing on it (or sunk as a pocket), its sides one flat face per side of
+    /// the loop (S4).
     /// </summary>
     public static Outcome Apply(Solid solid, IReadOnlyList<Vec3> picks, Vec3 by, Fold fold = Fold.Auto,
-        IReadOnlyList<IReadOnlyList<Vec3>>? imprint = null, double reach = Reach)
+        IReadOnlyList<IReadOnlyList<Vec3>>? imprint = null, double reach = Reach, IReadOnlyList<IReadOnlyList<Vec3>>? loops = null)
     {
         var s = solid;
         if (imprint is { Count: > 0 })
@@ -53,7 +56,16 @@ public static class SubMove
             if (done == null) return new Outcome(null, why);
             s = done;
         }
-        if (picks.Count == 0) return new Outcome(null, "nothing is picked to move.");
+        var raise = loops is { Count: > 0 };
+        if (picks.Count == 0 && !raise) return new Outcome(null, "nothing is picked to move.");
+        var o = picks.Count > 0 ? Move(s, picks, by, fold, reach) : new Outcome(s, null);
+        if (o.Solid == null || !raise || by.Length < Tolerance.Distance) return o;
+        var r = Raise(o.Solid, loops!, by, reach);
+        return r with { Folded = r.Folded + o.Folded };
+    }
+
+    static Outcome Move(Solid s, IReadOnlyList<Vec3> picks, Vec3 by, Fold fold, double reach)
+    {
         var moved = new HashSet<int>();
         foreach (var p in picks)
         {
@@ -116,10 +128,16 @@ public static class SubMove
             folded++;
         }
 
-        var result = SolidBuilder.Make(now, inputs, s.Tag, weld: false);
-        if (result.Faces.Length != inputs.Count) return new Outcome(null, "the move would close a face up: move it less.");
-        // Only the faces the move touched can open the solid, turn it inside out or cross it: checked there (a big body's other
-        // faces are not walked again, docs/plan-studio-move-edges.md §7).
+        return Checked(SolidBuilder.Make(now, inputs, s.Tag, weld: false), inputs.Count, touched, folded);
+    }
+
+    /// <summary>
+    /// A moved solid checked: only the faces the move touched can open the solid, turn it inside out or cross it, so they are checked
+    /// there (a big body's other faces are not walked again, docs/plan-studio-move-edges.md §7).
+    /// </summary>
+    static Outcome Checked(Solid result, int faces, List<bool> touched, int folded)
+    {
+        if (result.Faces.Length != faces) return new Outcome(null, "the move would close a face up: move it less.");
         if (OpenAround(result, touched)) return new Outcome(null, "the move would leave the solid open.");
         if (!(Volume(result) > 1e-12)) return new Outcome(null, "the move would turn the solid inside out.");
         if (Crosses(result, touched)) return new Outcome(null, "the solid would cross itself: move it less, or the other way.");
@@ -127,21 +145,149 @@ public static class SubMove
     }
 
     /// <summary>
+    /// Closed loops lying inside faces raised by <paramref name="by"/> (docs/plan-studio-move-edges.md §4.3, S4): the face keeps the
+    /// loop as a hole, the loop moved is a face of its own facing the same way, and each side of the loop becomes a flat side between
+    /// the two (a parallelogram: nothing folds). Raised off the face it is a plateau standing on it; sunk into it, a pocket.
+    /// </summary>
+    static Outcome Raise(Solid s, IReadOnlyList<IReadOnlyList<Vec3>> loops, Vec3 by, double reach)
+    {
+        var verts = s.Vertices.ToList();
+        var faces = Work(s);
+        var touched = new HashSet<WFace>();
+        foreach (var given in loops)
+        {
+            var loop = given.ToList();
+            if (loop.Count > 1 && Vec3.DistanceSquared(loop[0], loop[^1]) <= reach * reach) loop.RemoveAt(loop.Count - 1);
+            if (loop.Count < 3) return new Outcome(null, "a loop needs three points.");
+            var host = faces.FirstOrDefault(f => Holds(verts, f, loop, reach));
+            if (host == null) return new Outcome(null, "the loop does not lie inside a face of the solid: draw it within one, clear of its edges.");
+            var n = host.Normal.Normalized();
+            if (Math.Abs(Vec3.Dot(by, n)) < 1e-9) return new Outcome(null, "the loop would only slide on its face: move it off the face to raise it.");
+            if (Vec3.Dot(VecMath.NewellNormal([.. loop]), n) < 0) loop.Reverse();
+            var (u, v) = VecMath.PlaneBasis(n);
+            var loop2 = loop.Select(p => VecMath.Project(p, u, v)).ToList();
+            if (host.Holes.Any(h => Polygon2.Contains(loop2, VecMath.Project(verts[h[0]], u, v))))
+                return new Outcome(null, "the loop holds a hole of the face: draw it clear of the hole.");
+            var b = new List<int>();
+            var t = new List<int>();
+            foreach (var p in loop) { b.Add(verts.Count); verts.Add(p); }
+            foreach (var p in loop) { t.Add(verts.Count); verts.Add(p + by); }
+            host.Holes.Add(Enumerable.Reverse(b).ToList());
+            touched.Add(host);
+            var top = new WFace(t, [], n, host.Tag);
+            faces.Add(top);
+            touched.Add(top);
+            for (var k = 0; k < loop.Count; k++)
+            {
+                var j = (k + 1) % loop.Count;
+                List<int> quad = [b[k], b[j], t[j], t[k]];
+                var qn = VecMath.NewellNormal([.. quad.Select(i => verts[i])]);
+                if (qn.Length < 1e-12) return new Outcome(null, "the move would close a face up: move it less.");
+                var side = new WFace(quad, [], qn.Normalized(), host.Tag);
+                faces.Add(side);
+                touched.Add(side);
+            }
+        }
+        var inputs = faces.Select(f => new FaceInput([.. f.Outer], f.Holes.Select(h => h.ToArray()).ToArray(), f.Normal, f.Tag)).ToList();
+        return Checked(SolidBuilder.Make(verts, inputs, s.Tag, weld: false), inputs.Count, [.. faces.Select(touched.Contains)], 0);
+    }
+
+    /// <summary>Whether a closed loop lies inside a face: on its plane, every point and side inside it, none on its edges or in its holes.</summary>
+    static bool Holds(List<Vec3> verts, WFace f, List<Vec3> loop, double reach)
+    {
+        var n = f.Normal.Normalized();
+        var o = verts[f.Outer[0]];
+        if (loop.Any(p => Math.Abs(Vec3.Dot(p - o, n)) > reach)) return false;
+        var (u, v) = VecMath.PlaneBasis(n);
+        Vec2 L(Vec3 p) => VecMath.Project(p, u, v);
+        var outer2 = f.Outer.Select(i => L(verts[i])).ToList();
+        var holes2 = f.Holes.Select(h => h.Select(i => L(verts[i])).ToList()).ToList();
+        bool In(Vec3 p) => Polygon2.Contains(outer2, L(p)) && !holes2.Any(h => Polygon2.Contains(h, L(p)));
+        return loop.All(p => In(p) && OnLoop(verts, f.Outer, p, reach) == null && f.Holes.All(h => OnLoop(verts, h, p, reach) == null))
+            && loop.Select((p, k) => (p + loop[(k + 1) % loop.Count]) * 0.5).All(In);
+    }
+
+    /// <summary>
     /// Lines imprinted on the faces they lie on: each chain of points (a line, a polyline) lying in one face's plane, its ends on that
     /// face's outer edge and its other points inside the face, splits the face in two along it. An end in the middle of an edge becomes a
-    /// corner of both faces that edge lies between, so the solid stays closed. Refused, with a reason, for a line that lies on no face,
-    /// stops short of the face's edges, runs along an edge or leaves the face.
+    /// corner of both faces that edge lies between, so the solid stays closed. Lines that meet inside a face (a ridge and the hips
+    /// running from its ends to the corners, drawn one by one) are imprinted as the paths they make together from edge to edge, each
+    /// path's points then edges of the face for the next. Refused, with a reason, for a line that lies on no face, stops short of the
+    /// face's edges, runs along an edge or leaves the face.
     /// </summary>
     public static (Solid? Solid, string? Refused) Imprint(Solid solid, IReadOnlyList<IReadOnlyList<Vec3>> chains, double reach = Reach)
     {
         var verts = solid.Vertices.ToList();
         var faces = Work(solid);
+        // The lines as one graph: their points (one where they meet) and their sides.
+        var nodes = new List<Vec3>();
+        int Node(Vec3 p)
+        {
+            for (var i = 0; i < nodes.Count; i++) if (Vec3.DistanceSquared(nodes[i], p) <= reach * reach) return i;
+            nodes.Add(p);
+            return nodes.Count - 1;
+        }
+        var sides = new List<(int A, int B)>();
         foreach (var chain in chains)
-            if (ImprintOne(verts, faces, chain, reach) is { } why) return (null, why);
+        {
+            if (chain.Count < 2) return (null, "a line needs two points.");
+            for (var k = 0; k + 1 < chain.Count; k++)
+            {
+                var (a, b) = (Node(chain[k]), Node(chain[k + 1]));
+                if (a != b && !sides.Any(x => (x.A == a && x.B == b) || (x.A == b && x.B == a))) sides.Add((a, b));
+            }
+        }
+        // A point on a face's outer edge: a path may end there (the paths imprinted become such edges).
+        var edge = nodes.Select(p => faces.Any(f => OnFacePlane(verts, f, p, reach) && OnLoop(verts, f.Outer, p, reach) != null)).ToArray();
+        var used = new bool[sides.Count];
+        while (used.Any(u => !u))
+        {
+            List<int>? path = null;
+            for (var start = 0; start < nodes.Count && path == null; start++)
+                if (edge[start]) path = PathFrom(start, sides, used, edge);
+            if (path == null)
+            {
+                var left = Enumerable.Range(0, sides.Count).Where(i => !used[i]).Select(i => nodes[sides[i].A]).ToList();
+                var lies = left.Any(p => faces.Any(f => OnFacePlane(verts, f, p, reach)));
+                return (null, lies ? "the line does not reach the face's edges at both ends: draw it from edge to edge." : "the line does not lie on a face of the solid.");
+            }
+            if (ImprintOne(verts, faces, [.. path.Select(i => nodes[i])], reach) is { } why) return (null, why);
+            foreach (var i in path) edge[i] = true;
+        }
         var inputs = faces.Select(f => new FaceInput([.. f.Outer], f.Holes.Select(h => h.ToArray()).ToArray(), f.Normal, f.Tag));
         var s = SolidBuilder.Make(verts, inputs, solid.Tag, weld: false);
         return Measure.OpenEdges(s) == 0 ? (s, null) : (null, "the line could not be imprinted without opening the solid.");
     }
+
+    /// <summary>
+    /// A path of the lines' sides not yet imprinted from a point on an edge, through points inside the face, to another point on an
+    /// edge (the sides taken marked used); null when none leaves <paramref name="start"/>.
+    /// </summary>
+    static List<int>? PathFrom(int start, List<(int A, int B)> sides, bool[] used, bool[] edge)
+    {
+        var path = new List<int> { start };
+        var taken = new List<int>();
+        bool Walk(int at)
+        {
+            for (var i = 0; i < sides.Count; i++)
+            {
+                if (used[i] || taken.Contains(i)) continue;
+                var next = sides[i].A == at ? sides[i].B : sides[i].B == at ? sides[i].A : -1;
+                if (next < 0 || path.Contains(next)) continue;
+                path.Add(next);
+                taken.Add(i);
+                if (edge[next] || Walk(next)) return true;
+                path.RemoveAt(path.Count - 1);
+                taken.RemoveAt(taken.Count - 1);
+            }
+            return false;
+        }
+        if (!Walk(start)) return null;
+        foreach (var i in taken) used[i] = true;
+        return path;
+    }
+
+    static bool OnFacePlane(List<Vec3> verts, WFace f, Vec3 p, double reach) => Math.Abs(Vec3.Dot(p - verts[f.Outer[0]], f.Normal.Normalized())) <= reach;
 
     static string? ImprintOne(List<Vec3> verts, List<WFace> faces, IReadOnlyList<Vec3> chain, double reach)
     {

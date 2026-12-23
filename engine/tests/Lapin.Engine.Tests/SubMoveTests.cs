@@ -159,4 +159,71 @@ public class SubMoveTests
         Assert.Equal(6, r.Solid!.Faces.Length);
         Assert.Equal(2, Measure.Volume(r.Solid), 9);
     }
+    // S4 (docs/plan-studio-move-edges.md §9): several picks moved together, a hip ridge from lines imprinted, a loop raised as a plateau.
+
+    [Fact]
+    public void Two_opposite_top_edges_raised_together_make_a_higher_box()
+    {
+        var r = SubMove.Apply(Box(), [new(0, 0, 1), new(2, 0, 1), new(0, 1, 1), new(2, 1, 1)], new Vec3(0, 0, 0.5));
+        Assert.Null(r.Refused);
+        var s = r.Solid!;
+        Sound(s);
+        Assert.Equal(6, s.Faces.Length);
+        Assert.Equal(3, Measure.Volume(s), 9);
+        Assert.Equal(0, r.Folded);
+        Assert.Equal(1, Facing(s, Vec3.UnitZ));
+    }
+
+    [Fact]
+    public void A_hip_ridge_from_lines_drawn_one_by_one_raises_two_points_and_every_slope_stays_flat()
+    {
+        // The ridge (0.5, 0.5)–(1.5, 0.5) and four hips to the top's corners, five lines given in no useful order: the ridge
+        // reaches no edge, each hip only one; imprinted as the paths they make from edge to edge.
+        Vec3 r1 = new(0.5, 0.5, 1), r2 = new(1.5, 0.5, 1);
+        IReadOnlyList<IReadOnlyList<Vec3>> lines = [[r1, r2], [new(0, 1, 1), r1], [r2, new(2, 0, 1)], [new(0, 0, 1), r1], [new(2, 1, 1), r2]];
+        var r = SubMove.Apply(Box(), [r1, r2], new Vec3(0, 0, 0.5), imprint: lines);
+        Assert.Null(r.Refused);
+        var s = r.Solid!;
+        Sound(s);
+        // The bottom, four sides, two trapezoid slopes and two hip ends.
+        Assert.Equal(9, s.Faces.Length);
+        Assert.Equal(0, r.Folded);
+        // 2 m³ and the hip roof on 2 × 1, 0.5 high with a 1 m ridge: (1 · 0.5 / 6)(2 · 2 + 1).
+        Assert.Equal(2 + 2.5 / 6, Measure.Volume(s), 9);
+        Assert.Equal(1.5, s.Vertices.Max(v => v.Z), 9);
+    }
+
+    [Fact]
+    public void A_circle_on_the_top_raised_is_a_cylinder_standing_on_it_and_lowered_a_pocket()
+    {
+        var ring = Chords.Ring(new Vec2(1, 0.5), 0.3);
+        var loop = ring.Select(p => new Vec3(p.X, p.Y, 1)).ToList();
+        var area = Math.Abs(Polygon2.SignedArea(ring));
+        var up = SubMove.Apply(Box(), [], new Vec3(0, 0, 0.4), loops: [loop]);
+        Assert.Null(up.Refused);
+        var s = up.Solid!;
+        Sound(s);
+        // The box's six faces (its top with the circle as a hole), the disc on top and one flat side per chord of the drawn circle.
+        Assert.Equal(6 + 1 + ring.Count, s.Faces.Length);
+        Assert.Equal(2 + area * 0.4, Measure.Volume(s), 9);
+        Assert.Equal(1.4, s.Vertices.Max(v => v.Z), 9);
+        Assert.Single(s.Faces, f => f.Holes.Length == 1);
+
+        var down = SubMove.Apply(Box(), [], new Vec3(0, 0, -0.4), loops: [loop]);
+        Assert.Null(down.Refused);
+        Sound(down.Solid!);
+        Assert.Equal(2 - area * 0.4, Measure.Volume(down.Solid!), 9);
+
+        // Leaning: the sides are parallelograms, still flat; the volume is the disc's area times the height.
+        var lean = SubMove.Apply(Box(), [], new Vec3(0.2, 0, 0.4), loops: [loop]);
+        Assert.Null(lean.Refused);
+        Sound(lean.Solid!);
+        Assert.Equal(2 + area * 0.4, Measure.Volume(lean.Solid!), 9);
+
+        // Through the bottom, or a loop that is not inside a face: refused.
+        Assert.NotNull(SubMove.Apply(Box(), [], new Vec3(0, 0, -1.5), loops: [loop]).Refused);
+        var outside = SubMove.Apply(Box(), [], new Vec3(0, 0, 0.4), loops: [[new(1.5, 0.5, 1), new(2.5, 0.5, 1), new(2.5, 0.8, 1)]]);
+        Assert.Null(outside.Solid);
+        Assert.Contains("inside", outside.Refused);
+    }
 }

@@ -72,6 +72,12 @@ public sealed partial class StudioModule
                     return o;
                 }
             }
+            // A point of a line drawn on the face (a ridge's end): picked as a vertex too, the lines meeting there named (S4).
+            if (LinePointOn(q.Model, f, p, vertexReach) is { } lp)
+            {
+                if (refused != null) lp["moveRefused"] = refused;
+                return lp;
+            }
         }
         if (!edges) return null;
         var line = LineAcross(q.Model, f, p, reach);
@@ -85,7 +91,16 @@ public sealed partial class StudioModule
             else
             {
                 edge = new JsonObject { ["kind"] = "edge", ["a"] = Features.J(be.A), ["b"] = Features.J(be.B), ["normal"] = Features.J(be.First.Normal), ["length"] = (be.B - be.A).Length };
-                var why = refused ?? (va >= 0 && vb >= 0 && (adj.OnCurve(va) || adj.OnCurve(vb)) ? "This edge is a piece of a curved edge: moved alone it would bend the curve." : null);
+                // A chord of a curved edge: the whole curve, lit and moved as one (S4).
+                var curve = va >= 0 && vb >= 0 ? adj.CurveChain(va, vb) : null;
+                if (curve is var (chain, closed))
+                {
+                    var pts = chain.Select(i => solid.Vertices[i]).ToList();
+                    edge["chain"] = new JsonArray([.. pts.Select(x => (JsonNode)Features.J(x))]);
+                    edge["closed"] = closed;
+                    edge["length"] = Enumerable.Range(0, pts.Count - (closed ? 0 : 1)).Sum(k => (pts[(k + 1) % pts.Count] - pts[k]).Length);
+                }
+                var why = refused ?? (curve == null && va >= 0 && vb >= 0 && (adj.OnCurve(va) || adj.OnCurve(vb)) ? "This edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself." : null);
                 if (why != null) edge["moveRefused"] = why;
             }
         }
@@ -98,9 +113,10 @@ public sealed partial class StudioModule
     }
 
     /// <summary>
-    /// A line or open polyline drafted on the plane lying on a face, nearest a pick on the face within reach: {kind: "line", draftId,
-    /// a, b (the segment nearest), points (the whole line, in the model), across (whether it reaches the face's edges at both ends,
-    /// so a move off the face makes it an edge)}.
+    /// A line, polyline, arc or closed loop drafted on the plane lying on a face, nearest a pick on the face within reach: {kind:
+    /// "line", draftId, a, b (the segment nearest), points (the whole line, in the model, a curve's in chords), closed (a loop: raised
+    /// as a plateau, S4), across (an open line reaching the face's edges at both ends, or a loop lying inside the face clear of its
+    /// edges: a move off the face makes it an edge)}.
     /// </summary>
     static (JsonObject Json, double Distance)? LineAcross(IModelView m, BrepFace face, Vec3 p, double reach)
     {
@@ -108,31 +124,61 @@ public sealed partial class StudioModule
         var plane = RefPlanes.Of(view);
         (JsonObject, double)? best = null;
         var bestD = reach;
+        bool OnEdge(Vec3 q) => face.Segments().Any(s => BrepPick.SegDistance(s.A, s.B, q) <= 1e-4);
         foreach (var d in Drafts.On(m, view.Id))
         {
-            if (d.Attrs["hatch"] != null) continue;
-            List<Vec3>? pts = Drafts.ShapeOf(d) switch
+            if (d.Attrs["hatch"] != null || Drafts.ShapeOf(d) is not { } shape || LinePoints(shape) is not var (flat, closed)) continue;
+            var pts = flat.Select(plane.World).ToList();
+            for (var i = 0; i < pts.Count - (closed ? 0 : 1); i++)
             {
-                Line l => [plane.World(l.A), plane.World(l.B)],
-                Polyline { Closed: false, HasArcs: false } pl => [.. pl.Pts.Select(plane.World)],
-                _ => null,
-            };
-            if (pts is not { Count: >= 2 }) continue;
-            for (var i = 0; i + 1 < pts.Count; i++)
-            {
-                var dist = BrepPick.SegDistance(pts[i], pts[i + 1], p);
+                var (a, b) = (pts[i], pts[(i + 1) % pts.Count]);
+                var dist = BrepPick.SegDistance(a, b, p);
                 if (dist > bestD) continue;
-                bool OnEdge(Vec3 q) => face.Segments().Any(s => BrepPick.SegDistance(s.A, s.B, q) <= 1e-4);
                 bestD = dist;
-                best = (new JsonObject
+                var across = closed ? pts.All(q => !OnEdge(q) && BrepPick.Inside(face, q)) : OnEdge(pts[0]) && OnEdge(pts[^1]);
+                var o = new JsonObject
                 {
-                    ["kind"] = "line", ["draftId"] = d.Id, ["a"] = Features.J(pts[i]), ["b"] = Features.J(pts[i + 1]),
+                    ["kind"] = "line", ["draftId"] = d.Id, ["a"] = Features.J(a), ["b"] = Features.J(b),
                     ["points"] = new JsonArray([.. pts.Select(x => (JsonNode)Features.J(x))]),
-                    ["across"] = OnEdge(pts[0]) && OnEdge(pts[^1]),
-                    ["normal"] = Features.J(face.Normal), ["length"] = (pts[i + 1] - pts[i]).Length,
-                }, dist);
+                    ["across"] = across, ["normal"] = Features.J(face.Normal), ["length"] = (b - a).Length,
+                };
+                if (closed) o["closed"] = true;
+                best = (o, dist);
             }
         }
         return best;
+    }
+
+    /// <summary>
+    /// A point of an open line drafted on the face's plane within reach of the pick, that is no corner of the face (a ridge's end
+    /// drawn inside the top): {kind: "vertex", point, normals: [the face's], draftId, lines: [{draftId, points}] (the lines meeting
+    /// there and those meeting them, imprinted when it moves)}; null when none.
+    /// </summary>
+    static JsonObject? LinePointOn(IModelView m, BrepFace face, Vec3 p, double reach)
+    {
+        if (FacePlane(m, face.Outer[0], face.Normal) is not { } view) return null;
+        var plane = RefPlanes.Of(view);
+        (Entity Line, Vec3 At)? best = null;
+        var bestD = reach;
+        foreach (var d in Drafts.On(m, view.Id))
+        {
+            if (d.Attrs["hatch"] != null || Drafts.ShapeOf(d) is not { } shape || LinePoints(shape) is not (var flat, false)) continue;
+            foreach (var q in flat.Select(plane.World))
+            {
+                var dist = (q - p).Length;
+                if (dist > bestD || face.Holes.Prepend(face.Outer).SelectMany(l => l).Any(c => (c - q).Length < 1e-6)) continue;
+                bestD = dist;
+                best = (d, q);
+            }
+        }
+        if (best is not var (line, at)) return null;
+        return new JsonObject
+        {
+            ["kind"] = "vertex", ["point"] = Features.J(at), ["normals"] = new JsonArray((JsonNode)Features.J(face.Normal)), ["draftId"] = line.Id,
+            ["lines"] = new JsonArray([.. LinesThrough(m, view, [at]).Select(l => (JsonNode)new JsonObject
+            {
+                ["draftId"] = l.Line.Id, ["points"] = new JsonArray([.. l.Points.Select(x => (JsonNode)Features.J(x))]),
+            })]),
+        };
     }
 }

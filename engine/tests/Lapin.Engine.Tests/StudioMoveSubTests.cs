@@ -393,4 +393,151 @@ public class StudioMoveSubTests
         Assert.True(best < 50, $"the move took {best:0.0} ms (runs: {string.Join(", ", times.Select(t => t.ToString("0.0")))})");
     }
 
+    // S4 (docs/plan-studio-move-edges.md §9): several picks moved together, a hip ridge, a circle raised as a plateau, a curved edge whole.
+
+    static string OnTop(Fixture f, string box, params double[][] pts) => Id(f.Run("studio.onFace", new JsonObject
+    {
+        ["id"] = box, ["point"] = J3(1, 0.5, 1), ["normal"] = J3(0, 0, 1), ["open"] = true,
+        ["outline"] = new JsonArray([.. pts.Select(p => (JsonNode)J3(p[0], p[1], p[2]))]),
+    }), "sketchId");
+
+    [Fact]
+    public void Two_opposite_top_edges_moved_together_are_one_step_and_one_undo_step()
+    {
+        var (f, box, _) = Box();
+        var r = f.Run("studio.moveSub", new JsonObject
+        {
+            ["id"] = box, ["picks"] = new JsonArray(Edge(0, 0, 1, 2, 0, 1), Edge(0, 1, 1, 2, 1, 1)), ["by"] = J3(0, 0, 0.5),
+        })!;
+        Assert.Equal("step", (string)r["route"]!);
+        Assert.Equal(3, Vol(f, box), 9);
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(6, s.Faces.Length);
+        var step = Assert.Single(Steps(f, box))!.AsObject();
+        Assert.Equal("Move 2 edges 0.50 m ↑", Features.Label(step));
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.Empty(Steps(f, box));
+    }
+
+    [Fact]
+    public void A_hip_ridge_from_lines_drawn_on_the_top_raises_its_two_points_the_lines_absorbed()
+    {
+        var (f, box, _) = Box();
+        double[] r1 = [0.5, 0.5, 1], r2 = [1.5, 0.5, 1];
+        var lines = new[]
+        {
+            OnTop(f, box, r1, r2), OnTop(f, box, [0, 0, 1], r1), OnTop(f, box, [0, 1, 1], r1), OnTop(f, box, r2, [2, 0, 1]), OnTop(f, box, r2, [2, 1, 1]),
+        };
+        // The ridge's end is picked as a vertex of the lines drawn there, though it is no corner of the box yet.
+        var at = (JsonObject)f.Session.Query("studio.subAt", new JsonObject
+        {
+            ["id"] = box, ["point"] = J3(0.51, 0.49, 1), ["normal"] = J3(0, 0, 1), ["edges"] = true, ["vertices"] = true, ["reach"] = 0.05,
+        })!;
+        Assert.Equal("vertex", (string)at["kind"]!);
+        Assert.Equal(0.5, (double)at["point"]![0]!, 9);
+        var draft = (string)at["draftId"]!;
+        Assert.Contains(draft, lines);
+        // The lines met there, and those meeting them: the ridge and its four hips.
+        Assert.Equal(5, at["lines"]!.AsArray().Count);
+        Assert.Null(at["moveRefused"]);
+
+        JsonObject OnLine(double[] p) => new() { ["kind"] = "vertex", ["point"] = J3(p[0], p[1], p[2]), ["draftId"] = draft };
+        var r = f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(OnLine(r1), OnLine(r2)), ["by"] = J3(0, 0, 0.5) })!;
+        Assert.Equal(5, r["absorbed"]!.AsArray().Count);
+        Assert.All(lines, l => Assert.Null(f.Model.Get(l)));
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(9, s.Faces.Length);
+        Assert.Equal(0, (int)r["folded"]!);
+        Assert.Equal(2 + 2.5 / 6, Vol(f, box), 9);
+        Assert.Equal(1.5, s.Vertices.Max(v => v.Z), 9);
+        Assert.Single(Steps(f, box));
+
+        // Found again on a deeper box: the ridge 0.5 m over its top.
+        f.Run("element.update", new JsonObject { ["id"] = box, ["attrs"] = new JsonObject { ["depth"] = 1.2 } });
+        Assert.Null(f.Session.Geometry(box)!.Diagnostics);
+        Assert.Equal(2.4 + 2.5 / 6, Vol(f, box), 9);
+        Assert.Equal(1.7, Body(f, box).Vertices.Max(v => v.Z), 9);
+
+        f.Session.Undo();
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.All(lines, l => Assert.NotNull(f.Model.Get(l)));
+    }
+
+    [Fact]
+    public void A_circle_drawn_on_the_top_raised_is_a_cylinder_standing_on_it()
+    {
+        var (f, box, _) = Box();
+        var circle = Id(f.Run("studio.onFace", new JsonObject
+        {
+            ["id"] = box, ["point"] = J3(1, 0.5, 1), ["normal"] = J3(0, 0, 1), ["circle"] = new JsonObject { ["center"] = J3(1, 0.5, 1), ["radius"] = 0.3 },
+        }), "sketchId");
+        var at = (JsonObject)f.Session.Query("studio.subAt", new JsonObject
+        {
+            ["id"] = box, ["point"] = J3(1.3, 0.5, 1), ["normal"] = J3(0, 0, 1), ["edges"] = true, ["reach"] = 0.05,
+        })!;
+        Assert.Equal("line", (string)at["kind"]!);
+        Assert.True((bool)at["closed"]!);
+        Assert.True((bool)at["across"]!);
+
+        var r = f.Run("studio.moveSub", Move(box, Line(circle), 0, 0, 0.4))!;
+        Assert.Equal("step", (string)r["route"]!);
+        Assert.Equal(circle, (string)r["absorbed"]![0]!);
+        var s = Body(f, box);
+        Sound(s);
+        var disc = s.Faces.Single(fc => fc.Normal.Normalized().Z > 0.999 && fc.Outer.All(i => Math.Abs(s.Vertices[i].Z - 1.4) < 1e-9));
+        var sides = disc.Outer.Length;
+        Assert.True(sides >= 16, $"the circle's chords: {sides}");
+        // The box's six faces, the disc and one flat side per chord of the circle drawn.
+        Assert.Equal(6 + 1 + sides, s.Faces.Length);
+        var area = VecMath.NewellNormal([.. disc.Outer.Select(i => s.Vertices[i])]).Length;
+        Assert.Equal(2 + area * 0.4, Vol(f, box), 9);
+        Assert.Equal(Math.PI * 0.09, area, 2);
+        Assert.Equal("Move line 0.40 m ↑", Features.Label(Assert.Single(Steps(f, box))!.AsObject()));
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.NotNull(f.Model.Get(circle));
+    }
+
+    [Fact]
+    public void A_cylinders_rim_is_picked_as_one_curved_edge_and_moved_whole()
+    {
+        var (f, _, _) = Box();
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var circle = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = new JsonObject { ["type"] = "circle", ["c"] = J(10, 0), ["r"] = 1 } })!["ids"]![0]!;
+        var cyl = Id(f.Run("studio.extrude", new JsonObject { ["profileId"] = circle, ["depth"] = 1 }));
+        var before = Body(f, cyl);
+        var rim = before.Vertices.Where(v => v.Z > 0.5).ToList();
+        // A chord of the top circle, picked near its middle: the whole circle, movable.
+        var a = rim.OrderBy(v => Math.Atan2(v.Y, v.X - 10)).First();
+        var b = rim.Where(v => v != a).OrderBy(v => (v - a).Length).First();
+        var mid = (a + b) * 0.5;
+        var at = (JsonObject)f.Session.Query("studio.subAt", new JsonObject
+        {
+            ["id"] = cyl, ["point"] = J3(mid.X + (10 - mid.X) * 0.01, mid.Y * 0.99, 1), ["normal"] = J3(0, 0, 1), ["edges"] = true, ["reach"] = 0.05,
+        })!;
+        Assert.Equal("edge", (string)at["kind"]!);
+        Assert.Null(at["moveRefused"]);
+        Assert.Equal(rim.Count, at["chain"]!.AsArray().Count);
+        Assert.True((bool)at["closed"]!);
+        var star = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = cyl, ["picks"] = new JsonArray(Edge(a.X, a.Y, a.Z, b.X, b.Y, b.Z)) })!;
+        Assert.Equal(rim.Count, star["vertices"]!.AsArray().Count);
+
+        var r = f.Run("studio.moveSub", Move(cyl, Edge(a.X, a.Y, a.Z, b.X, b.Y, b.Z), 0.3, 0, 0))!;
+        Assert.Equal(0, (int)r["folded"]!);
+        var s = Body(f, cyl);
+        Sound(s);
+        // An oblique cylinder: its facets those of the drawn circle, still flat, its volume the same.
+        Assert.Equal(before.Faces.Length, s.Faces.Length);
+        Assert.Equal(Measure.Volume(before), Vol(f, cyl), 9);
+        Assert.Equal(11.3, s.Vertices.Where(v => v.Z > 0.5).Max(v => v.X), 6);
+        Assert.Equal("Move curved edge 0.30 m", Features.Label(Assert.Single(Steps(f, cyl))!.AsObject()));
+        // Found again when the cylinder is taller.
+        f.Run("element.update", new JsonObject { ["id"] = cyl, ["attrs"] = new JsonObject { ["depth"] = 1.5 } });
+        Assert.Null(f.Session.Geometry(cyl)!.Diagnostics);
+        Assert.Equal(11.3, Body(f, cyl).Vertices.Where(v => v.Z > 1.2).Max(v => v.X), 6);
+    }
 }
