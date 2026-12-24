@@ -68,15 +68,21 @@ public static class Links
         return n;
     }
 
-    public static JsonObject ToJson(IModelView m, Entity link) => new()
+    /// <summary>A link as Manage → Links lists it; a link held apart counts its source's, found as the plans find it (<paramref name="projectPath"/>: its relative path, a file beside the project).</summary>
+    public static JsonObject ToJson(IModelView m, Entity link, string? projectPath = null)
     {
-        ["id"] = link.Id, ["name"] = link.Name, ["kind"] = link.Str("kind"), ["file"] = link.Str("file"), ["path"] = link.Str("path"),
-        ["visible"] = Visible(link), ["halftone"] = IsHalftone(link), ["in3d"] = In3d(link), ["viewId"] = link.Str("viewId"), ["linkedAt"] = link.Str("linkedAt"),
-        // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted); a link held apart, its source's.
-        ["elements"] = LinkedModels.IsSeparate(link) ? LinkedModels.Of(link)?.Elements ?? 0 : ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null),
-        ["storeys"] = LinkedModels.IsSeparate(link) ? LinkedModels.Of(link)?.Storeys.Count ?? 0 : ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
-        ["separate"] = LinkedModels.IsSeparate(link) ? true : null,
-    };
+        var separate = LinkedModels.IsSeparate(link);
+        var source = separate ? LinkedModels.Of(link, projectPath) : null;
+        return new()
+        {
+            ["id"] = link.Id, ["name"] = link.Name, ["kind"] = link.Str("kind"), ["file"] = link.Str("file"), ["path"] = link.Str("path"),
+            ["visible"] = Visible(link), ["halftone"] = IsHalftone(link), ["in3d"] = In3d(link), ["viewId"] = link.Str("viewId"), ["linkedAt"] = link.Str("linkedAt"),
+            // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted); a link held apart, its source's.
+            ["elements"] = separate ? source?.Elements ?? 0 : ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null),
+            ["storeys"] = separate ? source?.Storeys.Count ?? 0 : ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
+            ["separate"] = separate ? true : null,
+        };
+    }
 
     /// <summary>A hidden link's elements stay out of every view; a halftone link's draw grey.</summary>
     sealed class Filter : IViewElementFilter
@@ -95,7 +101,7 @@ public static class Links
         r.Class(new(Class, "Link", [new("visible", "Shown", "bool"), new("halftone", "Halftone", "bool")], "#888888", Kind: "resource", Template: false));
         r.Service<IViewElementFilter>(new Filter());
 
-        r.Query("link.list", (q, _) => new JsonArray(All(q.Model).Select(l => (JsonNode)ToJson(q.Model, l)).ToArray()));
+        r.Query("link.list", (q, _) => new JsonArray(All(q.Model).Select(l => (JsonNode)ToJson(q.Model, l, q.ProjectPath)).ToArray()));
 
         // Shown or hidden, halftone, renamed.
         r.Command("link.update", "Change link", (ctx, a) =>

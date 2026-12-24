@@ -218,4 +218,65 @@ public class LinkedModelTests
         Assert.Single(LinkMarks(again));
         File.Delete(path); File.Delete(saved);
     }
+
+    [Fact]
+    public void A_source_saved_again_is_read_once_not_at_every_redraw()
+    {
+        // Audit E3: the link names the hash it was read under; the file on disk now gives another.
+        var (path, bytes, source) = Source();
+        var host = new Fixture(new ArchitectureModule());
+        var r = Link(host, bytes, path);
+        var link = LinkOf(host, r);
+        var first = (string)r["hash"]!;
+        source.Wall(0, 0, 0, 3);
+        PackageFiles.Save(source.Session, path);
+        // Its source let go (an undone reload, a new process): it is found by its file.
+        LinkedModels.Release(new Fixture().Model, first);
+        var reads = LinkedModels.ReadsOf(path);
+        var seen = LinkedModels.Of(link)!;
+        for (var i = 0; i < 5; i++) Assert.Same(seen, LinkedModels.Of(link));
+        _ = LinkMarks(host).ToList();
+        _ = Links.ToJson(host.Model, link);
+        Assert.Equal(reads + 1, LinkedModels.ReadsOf(path));
+        // Saved once more: read once more, and the version read before, which no link names, let go.
+        source.Wall(0, 3, 4, 3);
+        PackageFiles.Save(source.Session, path);
+        var now = LinkedModels.Of(link)!;
+        Assert.NotEqual(seen.Hash, now.Hash);
+        Assert.Equal(reads + 2, LinkedModels.ReadsOf(path));
+        Assert.DoesNotContain(LinkedModels.Held, s => s.Hash == seen.Hash);
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void A_source_keeps_only_its_last_drawings()
+    {
+        // Audit E10: each cut height (as each step of a dragged section line) is a drawing of its own; only the last ones stay.
+        var (path, bytes, source) = Source();
+        var host = new Fixture(new ArchitectureModule());
+        var s = LinkedModels.Of(LinkOf(host, Link(host, bytes, path)))!;
+        for (var i = 0; i < LinkedModels.DrawingsKept + 10; i++) LinkedModels.PlanOf(s, source.Storey, 0.5 + i * 0.05, 100);
+        Assert.Equal(LinkedModels.DrawingsKept, s.DrawingsHeld);
+        // The last asked for is the one kept: asked again, the same drawing.
+        var last = LinkedModels.PlanOf(s, source.Storey, 0.5 + (LinkedModels.DrawingsKept + 9) * 0.05, 100);
+        Assert.Same(last, LinkedModels.PlanOf(s, source.Storey, 0.5 + (LinkedModels.DrawingsKept + 9) * 0.05, 100));
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void Manage_links_counts_a_source_found_beside_the_moved_project()
+    {
+        // Audit E22: the folder holding both files moved; the link's own path is gone, its file lies beside the project.
+        var (path, bytes, _) = Source();
+        var host = new Fixture(new ArchitectureModule());
+        var r = Link(host, bytes, path);
+        var link = LinkOf(host, r);
+        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"linked-moved-{Guid.NewGuid():N}")).FullName;
+        File.Move(path, Path.Combine(dir, "module.lapin"));
+        LinkedModels.Release(new Fixture().Model, (string)r["hash"]!);
+        var row = Links.ToJson(host.Model, link, Path.Combine(dir, "host.lapin"));
+        Assert.Equal((int)r["elements"]!, (int)row["elements"]!);
+        Assert.True((int)row["storeys"]! >= 1);
+        Directory.Delete(dir, true);
+    }
 }
