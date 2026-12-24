@@ -8,10 +8,12 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseRibValue, SYSTEM_LABEL, valuesText,
+  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseFireResistance, parseRibValue, SYSTEM_LABEL, valuesText,
   type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type RibKey, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
+
+const SURFACE_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as const;
 
 /**
  * What analysis.check says of an element, asked again for every run (the checks are derived, never kept). The answer carries the
@@ -50,6 +52,7 @@ export function ChecksProps({ node }: { node: NodeDto }) {
         <p className="muted small">Indicative: the Eurocodes&apos; recommended values and CR 6-2013; the checks are yours to verify.</p>
       </div>
       {isBar && <DesignFields node={node} />}
+      {(SURFACE_CLASSES as readonly string[]).includes(node.type) && <SurfaceFields node={node} />}
       {node.type === 'IfcSlab' && <RibFields node={node} />}
     </>
   );
@@ -110,9 +113,9 @@ function DesignFields({ node }: { node: NodeDto }) {
   const ids = selectionWith(node, (n) => (BAR_CLASSES as readonly string[]).includes(n.type));
   const o = useAnalysis<DesignOptionsDto>('analysis.designOptions');
   const set = (key: string, v: number | string | null) => void execute('analysis.setDesign', { ids, [key]: v });
-  const num = (key: 'ky' | 'kz' | 'lcrY' | 'lcrZ' | 'llt' | 'cb' | 'timberInst' | 'timberFin', label: string, title: string) => (
+  const num = (key: 'ky' | 'kz' | 'lcrY' | 'lcrZ' | 'llt' | 'cb' | 'fireResistance' | 'timberInst' | 'timberFin', label: string, title: string) => (
     <Field key={key} label={label} title={title} test={`design-own-${key}`} value={own[key] === undefined ? '' : String(own[key])}
-      onApply={(text) => { const v = parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
+      onApply={(text) => { const v = key === 'fireResistance' ? parseFireResistance(text) : parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
   );
   return (
     <>
@@ -126,6 +129,7 @@ function DesignFields({ node }: { node: NodeDto }) {
         {num('lcrZ', 'Lcr,z (m)', 'The buckling length about the weak axis, in metres: instead of the factor')}
         {num('llt', 'LLT (m)', 'The laterally unrestrained length of a beam, in metres (0: restrained); empty: what the slab it carries gives')}
         {num('cb', 'Cb', 'AISC 360-22 only: the lateral-torsional buckling modification factor Cb (1 to 3); empty: by F1-1 from the moment diagram')}
+        {num('fireResistance', 'Fire resistance R (min)', "The fire resistance R, in minutes, this concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked; rectangular sections, EN 1992-1-1); empty: the project's")}
         {num('timberInst', 'Timber deflection inst. L/', "The timber bar's instantaneous deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         {num('timberFin', 'Timber deflection final L/', "The timber bar's final deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         <label className="row small" title="Where the buckling lengths come from: the k·L above, or the lowest buckling mode of the model (αcr), never shorter than k·L; empty: the project's">
@@ -153,6 +157,24 @@ function DesignFields({ node }: { node: NodeDto }) {
       </div>
       <p className="muted small">An empty field takes the default. Each change is one undo step; run the analysis again to check with it.</p>
       <BucklingLengths node={node} />
+    </>
+  );
+}
+
+/** A concrete slab's or wall's own fire resistance: empty is the project's. */
+function SurfaceFields({ node }: { node: NodeDto }) {
+  const own = ownDesign(node.props.analysisDesign);
+  const ids = selectionWith(node, (n) => (SURFACE_CLASSES as readonly string[]).includes(n.type));
+  return (
+    <>
+      <dl className="fields" data-testid="surface-design-values">
+        <dt className="eyebrow">Design values</dt><dd />
+      </dl>
+      <div className="row wrap">
+        <Field label="Fire resistance R (min)" title="The fire resistance R, in minutes, this concrete slab or wall must hold (30, 60, 90, 120, 180 or 240; 0: not checked; EN 1992-1-1); empty: the project's"
+          test="design-own-fireResistance" value={own.fireResistance === undefined ? '' : String(own.fireResistance)}
+          onApply={(text) => { const v = parseFireResistance(text); if (v === undefined) return false; void execute('analysis.setDesign', { ids, fireResistance: v }); return true; }} />
+      </div>
     </>
   );
 }

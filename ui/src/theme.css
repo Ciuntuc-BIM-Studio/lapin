@@ -3739,6 +3739,9 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .standards-table tr.clickable { cursor: pointer; }
 .standards-table tr.clickable:hover { background: var(--hover, rgba(128, 128, 128, 0.12)); }
 .checks details > summary { cursor: pointer; }
+/* `.check-line` is also the checkbox rows' flex class. An opened check keeps its values under its name: beside it, a long note
+   widens the table until the utilisation leaves the panel. */
+details.check-line { display: block; }
 .check-line .values { margin: 2px 0 0 14px; }
 
 /* Moving the panels (decision 755): the header is the handle; the zones show where a drop lands. */

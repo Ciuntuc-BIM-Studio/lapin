@@ -22,9 +22,9 @@ namespace Lapin.Engine.Tests;
 /// DB-SE and DB-SE-AE give actions, which both columns take as the book's own axial loads and moments, so they bear on nothing here.
 /// </para>
 /// <para>
-/// Four things the book does are not what Lapin makes. The cover (5.2.1) and the fire resistance of the column (5.2.2, EN 1992-1-2
-/// Tables 5.2a and 5.2b and Annex C) have no check, and nor have the links (9.5.3, 5.1.6 and 5.2.7); each has a test, skipped, that
-/// names the gap and holds the book's figures. The condition of Exp. (5.38b) that decides whether the biaxial check is needed has no
+/// Four things the book does are not what Lapin makes. The cover (5.2.1), the zone method of EN 1992-1-2's Annex C for the column's
+/// fire resistance (5.2.2; <see cref="FireResistance"/> has the tabulated Methods A and B, whose limits the column is outside of)
+/// and the links (9.5.3, 5.1.6 and 5.2.7) have no check; each has a test, skipped, that names the gap and holds the book's figures. The condition of Exp. (5.38b) that decides whether the biaxial check is needed has no
 /// check either: Lapin always applies Exp. (5.39), also where the book finds biaxial bending not critical (5.2.6). Three more are
 /// differences in what an existing check takes, recorded where they arise: the slenderness limit, the imperfection in the second
 /// direction, which the book takes in one only, and the stress diagram of a section's moment resistance, the parabola-rectangle
@@ -278,9 +278,10 @@ public class Ec2WorkedExamplesCcipColumnsATests
         + "cmin,b the bar's diameter less the link's, 32 − 8 = 24 mm, say 25 mm, and cmin,dur = 15 mm for XC1 (BS 8500-1), and Δcdev = 10 mm: "
         + "cnom = 25 + 10 = 35 mm to the links. ConcreteValues.Cover is an input that the checks take, never one they derive from a bar or an exposure class.";
 
-    const string GapFire = "Gap: Lapin has no fire-resistance check of a column. The book (5.2.2, pp. 140-141) tests Method A (EN 1992-1-2 Table 5.2a) and "
-        + "Method B (Table 5.2b), whose eccentricity limits 0.15 h = 45 mm and 0.25 b = 75 mm the column's e = M02/NEd = 79 mm exceeds, and "
-        + "so reads Annex C Tables C.5 and C.8 at w = 0.56, n = 0.47 and λ = 30. Nothing in the engine rates a member R or reads those tables.";
+    const string GapFire = "Gap: EN 1992-1-2 Annex C (Tables C.1 to C.9, the zone method for the slender or eccentric columns of 5.3.3) is not in the engine. "
+        + "The Código Estructural's Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), and no other "
+        + "source may be copied here: the 2004 standard is CEN's copyright, and its amendment A1:2019 replaced the whole annex with other tables. The book "
+        + "(5.2.2, pp. 140-141) reads the 2004 Tables C.5 and C.8 at w = 0.56, n = 0.47 and λ = 30.";
 
     const string GapLinks = "Gap: Lapin designs no column links beyond the shear check's Asw/s. The book (5.1.6, p. 138; 5.2.7, p. 144) takes the link diameter "
         + "from 9.5.3(1), at least 6 mm or a quarter of the largest bar, and their spacing from 9.5.3(3) and (4), 0.6 min(20 φ, b, 400 mm) "
@@ -294,14 +295,28 @@ public class Ec2WorkedExamplesCcipColumnsATests
         Assert.Equal(0.035, NominalCoverToLinks(bar: 0.032, link: 0.008, durability: 0.015, deviation: 0.010), 9);
     }
 
+    [Fact]
+    public void Clause_5_3_the_CCIP_perimeter_column_is_outside_Methods_A_and_B_for_its_eccentricity_in_a_fire()
+    {
+        // §5.2.2, printed pages 140-141, one hour: l0,fi = 0.7 × 3.325 = 2.33 m (under the 3 m of Method A) and e = M02yy/NEd =
+        // 89.6 × 10⁶/(1129.6 × 10³) = 79 mm. Method A allows e up to 0.15 h = 45 mm and Method B 0.25 b = 75 mm (and 100 mm at
+        // most), so neither table holds and the book turns to Annex C. The 4 H25 (1964 mm², 2.2 % of 90 000 mm²) are inside the
+        // 4 % of Method A, so the eccentricity alone puts it out; λfi = 2327/(300/√12) = 26.9 is inside the 30 of Method B (the
+        // book's "276" is a misprint of 2327/87 = 26.7).
+        var e = FireResistance.Eccentricity(89.6, 1129.6);
+        Assert.Equal(79.3, e, 1);
+        Assert.False(FireResistance.MethodAValid(l0Fi: 2327, e, h: 300, steelArea: 1964, concreteArea: 300 * 300));
+        Assert.True(FireResistance.MethodAValid(l0Fi: 2327, e: 40, h: 300, steelArea: 1964, concreteArea: 300 * 300));
+        Assert.False(FireResistance.MethodBValid(e, b: 300, lambdaFi: FireResistance.Slenderness(2327, 300)));
+        Assert.True(FireResistance.MethodBValid(e: 70, b: 300, lambdaFi: 26.9));
+    }
+
     [Fact(Skip = GapFire)]
     public void Clause_5_3_the_CCIP_perimeter_column_fire_resistance_by_EN_1992_1_2_Annex_C()
     {
-        // §5.2.2, printed pages 140-141, one hour: e = M02yy/NEd = 89.6 × 10⁶/(1129.6 × 10³) = 79 mm. Method A allows e up to 0.15 h =
-        // 45 mm and Method B 0.25 b = 75 mm, so neither is valid. Annex C asks for the 4 H25 (w = 0.56, n = 0.47) at λ = 30 (the book's
+        // §5.2.2, printed pages 140-141, one hour: Annex C asks for the 4 H25 (w = 0.56, n = 0.47) at λ = 30 (the book's
         // λ of 2327/87 = 26.7 is misprinted 276) and e = 0.25 b: bmin = 228 mm and a = 35 mm (Tables C.5 and C.8 at w = 0.5 and 1.0,
         // interpolated), within the 300 mm column whose axis distance to the bars is 35 + 8 + 12.5 = 55.5 mm.
-        Assert.False(FireMethodAValid(eccentricity: 0.0793, h: 0.3));
         var (bmin, axis) = FireAnnexC(w: 0.56, n: 0.47, slenderness: 30, hours: 1);
         Assert.Equal(0.228, bmin, 3);
         Assert.Equal(0.035, axis, 3);
@@ -319,9 +334,6 @@ public class Ec2WorkedExamplesCcipColumnsATests
 
     /// <summary>EN 1992-1-1 4.4.1.2(3) and 4.4.1.3: cnom (m) to the links, from the bar's diameter, the link's, cmin,dur and Δcdev (m).</summary>
     static double NominalCoverToLinks(double bar, double link, double durability, double deviation) => throw Missing("cnom of 4.4.1");
-
-    /// <summary>EN 1992-1-2 5.3.2 and 5.3.3: whether Method A's Table 5.2a holds for a column of side h (m) with this first-order eccentricity (m).</summary>
-    static bool FireMethodAValid(double eccentricity, double h) => throw Missing("EN 1992-1-2 Table 5.2a");
 
     /// <summary>EN 1992-1-2 Annex C: the least size bmin and axis distance a (m) of a column for a fire resistance in hours, by its mechanical ratio w, load ratio n and slenderness.</summary>
     static (double Bmin, double Axis) FireAnnexC(double w, double n, double slenderness, int hours) => throw Missing("EN 1992-1-2 Annex C Tables C.1 to C.9");

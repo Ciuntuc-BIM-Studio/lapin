@@ -371,8 +371,10 @@ public sealed class DesignRun
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    var asked = FireResistanceAsked(own, project);
+                    if (!column && asked >= 90) cm = cm with { ContinuousSpan = ContinuousSpan(own, k) };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
-                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
+                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project), asked);
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
                             arm.AsMinGoverns ? AsMinGoverns : null));
@@ -429,6 +431,47 @@ public sealed class DesignRun
 
     bool _prepared;
     Dictionary<string, double>? _whole;
+    ILookup<int, int>? _barsAtNode;
+    HashSet<int>? _carried;
+
+    /// <summary>
+    /// For the piece of a continuous beam at a support the beam runs on over (a support, a column, a wall, with another bar in line
+    /// beyond it): the span it belongs to between carriers, its pieces joined across the nodes nothing carries (another beam framing
+    /// in). Null for every other piece, whose own steel is not that support's. A bar's span system overrides what the model shows: a
+    /// piece at any carrier for an end or interior span, none otherwise.
+    /// </summary>
+    double? ContinuousSpan(JsonObject? own, int k)
+    {
+        var sp = Run.Problem;
+        var members = sp.Members;
+        _barsAtNode ??= members.SelectMany((x, i) => new[] { (Node: x.I, i), (Node: x.J, i) }).ToLookup(t => t.Node, t => t.i);
+        // What carries: a support's node, and a node of a column (a bar nearer upright than level) or of a wall.
+        _carried ??= Enumerable.Range(0, sp.Problem.Held.Count).Where(n => sp.Problem.Held[n] != null)
+            .Concat(members.Where(x => Math.Abs((x.Pj - x.Pi).Normalized().Z) > Math.Sqrt(0.5)).SelectMany(x => new[] { x.I, x.J }))
+            .Concat(sp.Problem.Shells.Where(s => sp.Surfaces.TryGetValue(s.Group ?? "", out var surface) && surface.Kind == "wall").SelectMany(s => s.Nodes))
+            .ToHashSet();
+        var dir = (members[k].Pj - members[k].Pi).Normalized();
+        int? Beyond(int piece, int node) => _barsAtNode[node].Where(i => i != piece && Math.Abs(Vec3.Dot((members[i].Pj - members[i].Pi).Normalized(), dir)) > 0.99)
+            .Select(i => (int?)i).FirstOrDefault();
+        var (length, continuous, reaches) = (members[k].L, false, false);
+        foreach (var start in new[] { members[k].I, members[k].J })
+        {
+            var (piece, node) = (k, start);
+            if (_carried.Contains(node))
+            {
+                reaches = true;
+                continuous |= Beyond(k, node) != null;
+            }
+            while (!_carried.Contains(node) && Beyond(piece, node) is { } next)
+            {
+                piece = next;
+                node = members[piece].I == node ? members[piece].J : members[piece].I;
+                length += members[piece].L;
+            }
+        }
+        if ((string?)own?["system"] is { } given) continuous = given is "end" or "interior";
+        return reaches && continuous ? length : null;
+    }
 
     /// <summary>A concrete member's αcr length beside the k·L it keeps (shown only, §14.24).</summary>
     static UsedLength Informed(UsedLength u, double kL) => new(kL, "k", "EN 1992-1-1 5.8.3.2: l0 by its own rules; the αcr one shown only", u.FromAlpha, u.Alpha, u.Mode);
@@ -1130,6 +1173,10 @@ public sealed class DesignRun
             { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
     }
 
+    /// <summary>The fire resistance R (minutes) an element must hold: its own, else the project's; 0 where neither asks one.</summary>
+    static int FireResistanceAsked(JsonObject? own, JsonObject? project) =>
+        (int)Math.Ceiling(DesignSettings.Num(own, "fireResistance") ?? DesignSettings.Num(project, "fireResistance") ?? 0);
+
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
         (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, AnalyticalShell? source, bool sloping)
     {
@@ -1141,6 +1188,7 @@ public sealed class DesignRun
         var (dx, dy) = (t - c.Edge, t - c.Edge - c.Bar);
         var slab = info.Kind == "slab";
         var notes = new List<string>();
+        var fire = FireResistanceAsked(DesignSettings.Element(m, info.SourceId), DesignSettings.Project(m));
         var asMin = slab ? ConcreteDesign.MinAs(1, dx, c) : 0.001 * t;
         var fyd = c.Fyd;
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
@@ -1159,6 +1207,8 @@ public sealed class DesignRun
                     ? RibbedSlab.DesignTwoWay(ribs.First, second, ribs.SecondSpan, c, nodes, idx, supported, nodal, combos)
                     : RibbedSlab.Design(ribs.First, c, nodes, idx, supported, nodal, combos);
                 ribChecks.AddRange(RibRowsNotVerified(c, nodes));
+                if (fire > 0)
+                    ribChecks.Add(FireResistance.RibbedFloor(c, fire, Math.Min(ribs.First.Section.Width, ribs.Second?.Width ?? ribs.First.Section.Width), ribs.First.Section.Flange, ribs.Second != null));
                 var ribNotes = new List<string>
                 {
                     ribs.Second != null
@@ -1221,6 +1271,7 @@ public sealed class DesignRun
                 checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
             Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         }
+        if (fire > 0) checks.Add(slab ? FireResistance.SolidSlab(c, fire, t) : FireResistance.Wall(c, fire, t));
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 
