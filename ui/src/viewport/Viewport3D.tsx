@@ -45,12 +45,12 @@ import { completeTool } from './tools';
 import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
 import { edgesShown, lookOf } from './look';
 import { xrayLooks } from './xray';
-import { glassThrough, reflections, standardMaterial } from './materialLook';
+import { glassThrough, reflections, setRoomShare, standardMaterial, viewReflections } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
 import { setSilhouetteColour, silhouetteGeometry, SILHOUETTES } from './silhouettes';
 import { useDiagramSettings } from './diagramProject';
 import { memoryRatio, useGraphicsMemory } from './graphicsMemory';
-import { detailedVegetation, nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
+import { detailedVegetation, nightOf, Realism, skyLightShare, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { skySettingsOf } from './skyScene';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
@@ -69,7 +69,7 @@ import { FrameSampler, jsHeapMb, setPerfSource, snapshotOf, usePerfStatus } from
 import { GpuTimer } from './perfProbe';
 import { PerformanceHud } from './PerformanceHud';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
-import { giActive, giBudget } from './roomLight';
+import { giActive, giBudget, nightJump } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
@@ -934,8 +934,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     rendererRef.current = renderer;
     // Help → About and reports read the graphics from this context rather than making one of their own (diagnostics.ts).
     setViewportGl(renderer.getContext());
-    // The room metals and glossy faces reflect (materialLook.ts), made once.
-    reflections(renderer);
+    // The room metals and glossy faces reflect (materialLook.ts): this renderer's own, the one the view's materials take.
+    viewReflections(renderer);
     el.appendChild(renderer.domElement);
     THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
     const s = new THREE.Scene();
@@ -1379,10 +1379,15 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const spec = realism.spec;
       // After sunset (medium and realistic): the exposure opens, the sky's light fades, the lamps light the rooms (render3d.ts, nightOf).
       const night = dir ? nightOf((Math.asin(Math.max(-1, Math.min(1, dir[2]))) * 180) / Math.PI) : 0;
+      const nightBefore = realism.night;
       realism.setNight(night);
       realism.setSun(dir);
       probes.stale();
-      roomLight.stale();
+      // Day to night or back: the bounced light from nothing (kept, its second pass carried the day's light into the night).
+      if (nightJump(nightBefore, realism.night)) roomLight.restart(); else roomLight.stale();
+      // The soft room metals, glass and glossy faces reflect fades with the night, as the sky's light does (one uniform: no
+      // material changes).
+      setRoomShare(skyLightShare(realism.night, realism.gain));
       placeGround();
       fitted = '';
       // The diagram's light is neutral and even: a white fill from every side (a face turned from the sun is about three quarters as bright as a lit one), the sun a lesser share.
@@ -1494,6 +1499,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
       // The renderer, for the probes that count a frame's draws by object (perf-3d-view.mjs PERF_PROBE).
       (window as unknown as { __lapinRenderer?: THREE.WebGLRenderer }).__lapinRenderer = renderer;
+      // The rooms' reflection probes and bounced light, for the checks that read their pictures and uniforms.
+      (window as unknown as { __lapinProbes?: ReflectionProbes }).__lapinProbes = probes;
+      (window as unknown as { __lapinRoomLight?: RoomLight }).__lapinRoomLight = roomLight;
     }
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
@@ -1988,6 +1996,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const bakes = new StillWork();
     let stillOwed = false;
     let bakedLast = false;
+    /** Whether the bounced light was baking at the last frame that baked (its end takes the reflections again). */
+    let giBakedLast = false;
     let appliedScale = 1;
     // The screen's density, lowered on a large window to what the graphics memory budget buys (graphicsMemory.ts), before the moving scale.
     const fullRatio = () => memoryRatio(window.devicePixelRatio, el.clientWidth, el.clientHeight, realism.profile, useGraphicsMemory.getState().mode);
@@ -2069,6 +2079,11 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (bakeNow && !bakedLast) captureList = null;
       const baking = probes.on && !tracing && probes.step([eye.x, eye.y, eye.z], prepareCapture, !bakeNow);
       const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce, !bakeNow);
+      // A reflection probe takes the room as it is lit now, its bounced light included; while that is baked again its old light
+      // is shown, so the probes baked meanwhile took the old one (the day's, at night): taken again once it is done.
+      const retake = bakeNow && giBakedLast && !giBaking && probes.on;
+      if (retake) probes.stale();
+      if (bakeNow) giBakedLast = giBaking;
       bakedLast = baking || giBaking;
       if (!traceFrame()) {
         const sm = perf;
@@ -2112,7 +2127,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       }
       // More to bake: another frame, which is no change of the model (decision 3552: invalidate had the merged drawing compare
       // every element's state on each baking frame, 30 ms on the stress tower, and the shadows drawn again).
-      if (baking || giBaking) schedule();
+      if (baking || giBaking || retake) schedule();
       // A moving frame's time, from when it was asked for (or the last frame drawn, if later) to now: what the screen waited.
       const t1 = performance.now();
       frameAvg = frameAvg ? frameAvg * 0.9 + (t1 - t0) * 0.1 : t1 - t0;

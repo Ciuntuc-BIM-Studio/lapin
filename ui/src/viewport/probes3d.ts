@@ -16,6 +16,7 @@
  */
 
 import * as THREE from 'three';
+import { ROOM_SHARE, roomCompile, roomKey } from './materialLook';
 import { BakeQueue, assignSlots, sampleTriangles, type Probe, type ProbeBudget, type ProbeRoom, type Vec3, BLEND } from './probes';
 
 /** A mesh's positions in the world (its own when it sits at the origin). */
@@ -134,12 +135,12 @@ function copyMaterial(): THREE.RawShaderMaterial {
     glslVersion: THREE.GLSL3,
     depthTest: false,
     depthWrite: false,
-    uniforms: { cube: { value: null }, size: { value: 256 }, levels: { value: 6 }, shift: { value: 0 }, maxLod: { value: 5 } },
+    uniforms: { cube: { value: null }, gain: { value: 1 }, size: { value: 256 }, levels: { value: 6 }, shift: { value: 0 }, maxLod: { value: 5 } },
     vertexShader: 'in vec3 position; void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
     fragmentShader: /* glsl */ `
 precision highp float;
 uniform samplerCube cube;
-uniform float size, levels, shift, maxLod;
+uniform float size, levels, shift, maxLod, gain;
 out vec4 outColor;
 ${FACE_GLSL}
 void main() {
@@ -151,7 +152,7 @@ void main() {
       if ( f.x >= 3.0 * s ) break;
       float fx = floor( f.x / s ), fy = floor( ( f.y - y0 ) / s );
       vec2 uv = vec2( f.x - fx * s, f.y - y0 - fy * s ) / s;
-      outColor = vec4( textureLod( cube, probeFaceDir( fx + 3.0 * fy, uv ), min( float( l ) + shift, maxLod ) ).rgb, 1.0 );
+      outColor = vec4( gain * textureLod( cube, probeFaceDir( fx + 3.0 * fy, uv ), min( float( l ) + shift, maxLod ) ).rgb, 1.0 );
       return;
     }
     y0 += 2.0 * s;
@@ -269,8 +270,9 @@ export function patchShader(vertex: string, fragment: string): { vertex: string;
 }
 
 const CACHE_KEY = `lapin-probes-${PROBE_MAX}`;
-const plainCompile = THREE.Material.prototype.onBeforeCompile;
-const plainKey = THREE.Material.prototype.customProgramCacheKey;
+// Off the probes, a material reflecting the soft room keeps the room's hook (its strength follows the night, materialLook.ts).
+const plainCompile = roomCompile;
+const plainKey = roomKey;
 const probesKey = (): string => CACHE_KEY;
 
 /** What a capture hides and shows round a probe (lines, room volumes, the grid; the realistic sky at the probe): the restore after. */
@@ -312,6 +314,8 @@ export class ReflectionProbes {
   private readonly patched = new Set<THREE.Material>();
   private fallbackDone = false;
   private failed = false;
+  /** The soft room's strength layer 0 was copied at (materialLook.ts ROOM_SHARE: dimmed as the night falls). */
+  private fallbackShare = -1;
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, private readonly fallback: THREE.Texture | null) {
     const g = new THREE.BufferGeometry();
@@ -422,9 +426,12 @@ export class ReflectionProbes {
     const budget = this.budget;
     if (!budget || this.failed || !this.atlas || !this.cube || !this.cubeCamera || !this.pmrem) return false;
     try {
-      if (!this.fallbackDone) {
-        if (this.fallback) this.toLayer(this.fallback as THREE.CubeTexture, 0);
+      // The soft room in layer 0 at its strength now, copied again when the night changes it (materialLook.ts ROOM_SHARE).
+      const share = ROOM_SHARE.value;
+      if (!this.fallbackDone || Math.abs(share - this.fallbackShare) > 0.02 * Math.max(this.fallbackShare, 1e-4)) {
+        if (this.fallback) this.toLayer(this.fallback as THREE.CubeTexture, 0, share);
         this.fallbackDone = true;
+        this.fallbackShare = share;
       }
       if (hold) return false;
       const slots = assignSlots(this.slots, this.probes, eye, budget.slots);
@@ -485,14 +492,14 @@ export class ReflectionProbes {
   }
 
   /** A blurred cube (a PMREM: its levels the roughness) laid into a layer of the atlas. */
-  private toLayer(cube: THREE.Texture, layer: number): void {
+  private toLayer(cube: THREE.Texture, layer: number, gain = 1): void {
     const budget = this.budget!, r = this.renderer;
     const pmremSize = (cube.image as { width?: number }[] | undefined)?.[0]?.width ?? 256;
     const maxLod = Math.max(0, (cube.mipmaps?.length ?? 1) - 1);
     const shift = Math.max(0, Math.log2(pmremSize / budget.size));
     const { levels } = atlasLayout(budget.size);
     const u = this.copy.uniforms;
-    u.cube.value = cube; u.size.value = budget.size; u.levels.value = Math.min(levels, maxLod - shift + 1); u.shift.value = shift; u.maxLod.value = maxLod;
+    u.cube.value = cube; u.gain.value = gain; u.size.value = budget.size; u.levels.value = Math.min(levels, maxLod - shift + 1); u.shift.value = shift; u.maxLod.value = maxLod;
     this.uniforms.probeLod.value.set(maxLod, shift, Math.min(levels, maxLod - shift + 1) - 1);
     const target = r.getRenderTarget(), face0 = r.getActiveCubeFace(), level0 = r.getActiveMipmapLevel();
     const clipping = r.clippingPlanes;

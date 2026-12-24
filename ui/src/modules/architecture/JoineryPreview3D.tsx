@@ -34,7 +34,8 @@ export function buildModel(parts: Preview3DPart[], materialOf: (id: string) => N
     // Glass without a material of its own is still see-through.
     const l = !node && p.name === 'glass' ? { ...look, transparency: Math.max(look.transparency, 0.6), roughness: 0.05 } : look;
     const color = typeof node?.props.color === 'string' ? node.props.color : p.color;
-    group.add(new THREE.Mesh(g, standardMaterial(color, null, l)));
+    // Its scene's environment (the preview renderer's own room), not the 3D view's: another renderer's texture reads empty here.
+    group.add(new THREE.Mesh(g, standardMaterial(color, null, l, null)));
     if (p.edges.length) {
       const e = new THREE.BufferGeometry();
       e.setAttribute('position', new THREE.Float32BufferAttribute(p.edges, 3));

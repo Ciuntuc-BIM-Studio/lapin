@@ -147,6 +147,13 @@ export function nightOf(altitude: number | null): number {
   return t * t * (3 - 2 * t);
 }
 
+/**
+ * How much of the day's sky light is left at a night (0 day, 1 night) under its exposure's gain: all of it by day, at night a
+ * moonless glow (its own radiance falls, the opened exposure brings it up). The sky's light takes it, and so does what stands
+ * for the surroundings outside the rooms (the soft room glossy faces reflect, probes3d.ts): at full strength it would glow.
+ */
+export const skyLightShare = (night: number, gain: number): number => (1 - night) + (night * 0.15) / gain;
+
 /** The automatic exposure's gain over the day's: 1 by day, NIGHT_GAIN at night (about nine and a half stops, a room under lamps instead of the sun), in stops between. */
 export const NIGHT_GAIN = 768;
 export const exposureGain = (night: number): number => Math.pow(NIGHT_GAIN, Math.min(1, Math.max(0, night)));
@@ -429,7 +436,7 @@ export class Realism {
     }
     this.scene.environment = this.env.texture;
     // At night the sky's light fades with it to a moonless glow (its own radiance falls too, the exposure brings it up).
-    this.scene.environmentIntensity = spec.skyLight * ((1 - this.night) + (this.night * 0.15) / this.gain);
+    this.scene.environmentIntensity = spec.skyLight * skyLightShare(this.night, this.gain);
   }
 
   private build(): void {

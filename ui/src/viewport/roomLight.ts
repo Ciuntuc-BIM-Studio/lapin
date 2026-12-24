@@ -78,6 +78,15 @@ export function giBudget(profile: RenderProfile, weak: boolean): GiBudget | null
   return { rooms: GI_ROOMS, spacing: 1.5, perFrame: 4, passes: 2, cube: 16 };
 }
 
+/**
+ * How far the night (render3d.ts nightOf: 0 day, 1 night) may move for the bounced light to be baked again over its old light
+ * (shown meanwhile, read by the second pass). Past it (dusk to dark, night to day) the old light is let go and every room is
+ * baked from nothing: kept, the second pass would read the first pass's old light (the day's, at night) and carry it on into
+ * the new one, a room left lit as by day at night until the bounced light is turned off and on.
+ */
+export const NIGHT_JUMP = 0.05;
+export const nightJump = (before: number, after: number): boolean => Math.abs(after - before) > NIGHT_JUMP;
+
 /** Whether the bounced light is on: a mode, a profile with probes, and (lamps only) lamps drawn. */
 export function giActive(mode: Bounce, budget: GiBudget | null, lampsDrawn: number): boolean {
   if (!budget || mode === 'off') return false;
