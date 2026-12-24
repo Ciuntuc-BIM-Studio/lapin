@@ -208,7 +208,7 @@ public sealed class PartSketchTests
         // A part file carries its sketches.
         var text = (string)f.Session.Query("studio.exportPart", new JsonObject { ["id"] = part })!["text"]!;
         var g = F();
-        var copy = (string)g.Run("studio.importPart", new JsonObject { ["text"] = text })!["id"]!;
+        var copy = (string)g.Run("library.import", new JsonObject { ["text"] = text })!["id"]!;
         Assert.Equal(1 * 1 * 0.2, Volume(g, Place(g, copy)), 9);
     }
 

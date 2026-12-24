@@ -10,12 +10,13 @@ import { execute, query, useSession } from '../../engine/session';
 import { formatLength } from '../../engine/unitsStore';
 import { notify } from '../../app/store';
 import { t as tr } from '../../i18n';
-import { GRAIN_CHOICES, PART_TYPES, boardLine, grainArg, grainOf, type BoardDto, type GrainMode } from './boardModel';
+import { GRAIN_CHOICES, partTypes, boardLine, grainArg, grainOf, type BoardDto, type GrainMode } from './boardModel';
 
 const said = () => { const e = useSession.getState().error; if (e) notify(e); };
 
 export function BoardSection({ node }: { node: NodeDto }) {
   const version = useSession((s) => s.version);
+  const catalogs = useSession((s) => s.info?.catalogs);
   const [boards, setBoards] = useState<BoardDto[]>([]);
   const own = grainOf(node.props.grain);
   const [direction, setDirection] = useState<string[]>(() => (own?.direction ?? [1, 0, 0]).map(String));
@@ -63,7 +64,7 @@ export function BoardSection({ node }: { node: NodeDto }) {
         <input value={partType} list="board-part-types" data-field="board-part-type" aria-label={tr('Part type')} data-no-i18n placeholder={tr('Its part\'s')}
           onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           onChange={(e) => setPartType(e.target.value)} onBlur={() => void savePartType()} />
-        <datalist id="board-part-types">{PART_TYPES.map((p) => <option key={p} value={p} />)}</datalist>
+        <datalist id="board-part-types">{partTypes(catalogs).map((p) => <option key={p} value={p} />)}</datalist>
       </dd>
       {boards.length > 0 && (
         <>

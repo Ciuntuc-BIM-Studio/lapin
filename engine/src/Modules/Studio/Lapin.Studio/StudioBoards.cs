@@ -224,7 +224,8 @@ public sealed class StudioBoards : IBoardFacts, IIfcElementSets
                 ["along"] = new JsonArray(Math.Round(b.Size.Along.X, 6), Math.Round(b.Size.Along.Y, 6), Math.Round(b.Size.Along.Z, 6)),
             })]);
         });
-        r.Query("studio.partTypes", (_, _) => new JsonArray([.. Suggested.Select(s => (JsonNode)s)]));
+        // The part types the interface suggests, as a catalogue (session info's catalogs["studio.partTypes"]): the one list.
+        r.Catalog("partTypes", new JsonArray([.. Suggested.Select(s => (JsonNode)s)]));
     }
 
     /// <summary>

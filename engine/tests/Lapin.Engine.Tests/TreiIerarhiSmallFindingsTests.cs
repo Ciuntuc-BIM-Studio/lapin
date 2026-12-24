@@ -131,7 +131,7 @@ public sealed class TreiIerarhiSmallFindingsTests
         var file = JsonNode.Parse(text)!.AsObject();
         file["def"]!["bodies"]![0]!["legacyNote"] = "from another build";
         var g = F();
-        var id = (string)g.Run("studio.importPart", O(("text", file.ToJsonString())))!["id"]!;
+        var id = (string)g.Run("library.import", O(("text", file.ToJsonString())))!["id"]!;
         var def = (JsonObject)g.Model.Get(id)!.Attrs["def"]!.DeepClone();
         Assert.Equal("from another build", (string?)def["bodies"]![0]!["legacyNote"]);
         // Its definition sent back changed (the editor's round trip) keeps it; a new unknown key is still refused.

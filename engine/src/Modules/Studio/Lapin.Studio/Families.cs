@@ -7,9 +7,10 @@ namespace Lapin.Studio;
 /// <summary>
 /// The light families of decision 515 (docs/plan-user-extensibility.md §5.6), made parts by decision 517 (docs/plan-studio-parametric.md
 /// §9): a family is a part (<see cref="Parts"/>: a <c>LapinSolidType</c> carrying a definition), an object of a family a placed part.
-/// The family commands and queries stay, with the same names, arguments and results, as shortcuts onto the part ones; the
-/// <c>.lapinfamily</c> file is still written by <c>studio.exportFamily</c> and read by both imports. Projects saved with families are
-/// upgraded when they open (<see cref="FamilyPartUpgrade"/>).
+/// The family commands were shortcuts onto the part ones; since the command triage of 24.12.2026 their old names are aliases
+/// kept for one release (<see cref="IModuleRegistry.Alias"/>), and only <c>studio.families</c> and <c>studio.familyFromSketch</c>
+/// stay. A <c>.lapinfamily</c> file is still read as a part (<see cref="Parts.RegisterFormats"/>, <c>library.import</c>); projects
+/// saved with families are upgraded when they open (<see cref="FamilyPartUpgrade"/>).
 /// </summary>
 public static class Families
 {
@@ -31,15 +32,24 @@ public static class Families
                 ["id"] = e.Id, ["name"] = e.Name, ["def"] = e.Attrs["def"]?.DeepClone(), ["uses"] = Parts.Uses(q.Model, e),
             }).ToArray()),
         });
-        r.Query("familyPreview", (q, a) => Parts.Preview(a, q.Model));
-        r.Command("createFamily", "New family", (ctx, a) => Parts.Create(ctx, a, "Family"));
-        r.Command("updateFamily", "Change family", (ctx, a) => Parts.Update(ctx, a, Parts.Require(ctx.Model, (string?)a["id"])));
-        r.Command("deleteFamily", "Delete family", (ctx, a) => Parts.Delete(ctx, Parts.Require(ctx.Model, (string?)a["id"])));
-        // An object of a family: {familyId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
-        r.Command("placeFamily", "Family object", (ctx, a) => Parts.Place(ctx, a, Parts.Require(ctx.Model, (string?)a["familyId"])));
-        r.Command("setFamilyValues", "Family values", Parts.SetValues);
         r.Command("familyFromSketch", "Family from sketch", (ctx, a) => Parts.FromSketch(ctx, a, "Family"));
-        r.Query("exportFamily", (q, a) => Parts.FileText(Parts.Require(q.Model, (string?)a["id"]), FileFormat, 1, ".lapinfamily", LibraryFile.SourceOf(q.Model)));
-        r.Command("importFamily", "Import family", Parts.Import);
+
+        // The old family names, kept for one release (the command triage of 24.12.2026): each the part command it wrapped.
+        r.Alias("familyPreview", "studio.partPreview");
+        r.Alias("createFamily", "studio.createPart");
+        r.Alias("updateFamily", "studio.updatePart");
+        r.Alias("deleteFamily", "studio.deletePart");
+        // catalogue description: Deprecated: use studio.placePart (familyId is its typeId).
+        r.Alias("placeFamily", "studio.placePart", a =>
+        {
+            var o = (JsonObject)a.DeepClone();
+            o.Remove("familyId");
+            o["typeId"] = a["familyId"]?.DeepClone();
+            return o;
+        });
+        r.Alias("setFamilyValues", "studio.setPartValues");
+        // catalogue description: Deprecated: use studio.exportPart (it writes a .lapinpart, which library.import reads as a .lapinfamily was).
+        r.Alias("exportFamily", "studio.exportPart");
+        r.Alias("importFamily", "library.import");
     }
 }

@@ -120,7 +120,6 @@ public sealed class LibraryFileTests
         { "Office block.lapintitleblock", "titleBlock.export", "id" },
         { "shapes.lapinbarshapes", "rebar.exportShapes", "" },
         { "Bracket.lapinpart", "studio.exportPart", "id" },
-        { "Shelf bracket.lapinfamily", "studio.exportFamily", "id" },
         { "Walls by type.lapinschedule", "schedule.exportTemplate", "id" },
     };
 

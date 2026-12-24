@@ -202,15 +202,5 @@ public static partial class PartSketches
         r.Command("editPartSketch", "Edit part sketch", EditSketch);
         r.Command("finishPartSketch", "Finish sketch", FinishSketch);
         r.Command("cancelPartSketch", "Cancel sketch", CancelSketch);
-        // {partId, sketchId} → {viewId?}: the board a part's sketch is open on.
-        r.Query("partSketchView", (q, a) =>
-        {
-            try
-            {
-                var (type, _) = PartOf(q.Model, (string?)a["partId"]);
-                return new JsonObject { ["viewId"] = BoardOf(q.Model, type.Id, (string?)a["sketchId"] ?? "")?.Id };
-            }
-            catch (CommandException) { return new JsonObject { ["viewId"] = null }; }
-        });
     }
 }

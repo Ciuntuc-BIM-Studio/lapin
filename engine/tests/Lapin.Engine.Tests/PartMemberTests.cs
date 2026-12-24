@@ -227,10 +227,10 @@ public sealed class PartMemberTests
             ["params"] = J(new JsonObject { ["key"] = "W", ["default"] = 0.4 }, new JsonObject { ["key"] = "H", ["default"] = 0.3 }, new JsonObject { ["key"] = "T", ["default"] = 0.02 }),
             ["bodies"] = J(new JsonObject { ["name"] = "Angle", ["plane"] = "xz", ["points"] = J(J(0, 0), J("W", 0), J("W", "T"), J("T", "T"), J("T", "H"), J(0, "H")), ["depth"] = 0.1 }),
         };
-        // Made by the families' commands, as a project saved by the build before this one holds them.
-        var family = (string)f.Run("studio.createFamily", new JsonObject { ["name"] = "Bracket", ["def"] = bracket })!["id"]!;
-        var a = (string)f.Run("studio.placeFamily", new JsonObject { ["familyId"] = family, ["storeyId"] = f.Storey, ["at"] = J(1, 2), ["rotation"] = 30 })!["id"]!;
-        var b = (string)f.Run("studio.placeFamily", new JsonObject { ["familyId"] = family, ["storeyId"] = f.Storey, ["at"] = J(3, 2), ["values"] = new JsonObject { ["W"] = 0.6 } })!["id"]!;
+        // Made of formula corners (as the families' commands made them), as a project saved by the build before this one holds them.
+        var family = (string)f.Run("studio.createPart", new JsonObject { ["name"] = "Bracket", ["def"] = bracket })!["id"]!;
+        var a = (string)f.Run("studio.placePart", new JsonObject { ["typeId"] = family, ["storeyId"] = f.Storey, ["at"] = J(1, 2), ["rotation"] = 30 })!["id"]!;
+        var b = (string)f.Run("studio.placePart", new JsonObject { ["typeId"] = family, ["storeyId"] = f.Storey, ["at"] = J(3, 2), ["values"] = new JsonObject { ["W"] = 0.6 } })!["id"]!;
         Assert.NotNull((Parts.DefOf(f.Model.Get(family))!["bodies"]![0]!)["points"]);
         double Vol(Fixture x, string id) => x.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid));
         using var ms = new MemoryStream();
@@ -250,10 +250,10 @@ public sealed class PartMemberTests
         // The tree shows it as a sketch of its own, edited in place; no corners left to constrain.
         var tree = (JsonObject)g.Session.Query("studio.partTree", new JsonObject { ["id"] = a })!;
         Assert.All(tree["sketches"]!.AsArray(), s => Assert.True((bool?)s!["local"] == true));
-        // The families' file still comes in, as a part drawn from sketches through the one import.
-        var file = (string)f.Session.Query("studio.exportFamily", new JsonObject { ["id"] = family })!["text"]!;
+        // The families' file (as the families' export wrote it) still comes in, as a part drawn from sketches through the one import.
+        var file = (string)Parts.FileText(f.Model.Get(family)!, Families.FileFormat, 1, ".lapinfamily")["text"]!;
         var h = F();
-        var imported = (string)h.Run("studio.importFamily", new JsonObject { ["text"] = file, ["all"] = "both" })!["id"]!;
+        var imported = (string)h.Run("library.import", new JsonObject { ["text"] = file, ["all"] = "both" })!["id"]!;
         Assert.NotNull((string?)Parts.DefOf(h.Model.Get(imported))!["bodies"]![0]!["sketch"]);
     }
 }

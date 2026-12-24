@@ -14,7 +14,7 @@ import {
   BODY_MODES, NEW_PATH_POINTS, SOLID_OPS, addBodyArgs, modeTakesBody, axisChoices, blankBodyForm, bodyProblem, formFromBody, moreHolds, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type LoftMatch, type SolidOp,
 } from './partsEditorModel';
 import type { PartTree, TreeSketch } from './partTreeModel';
-import { GRAIN_CHOICES, PART_TYPES } from './boardModel';
+import { GRAIN_CHOICES, partTypes } from './boardModel';
 
 /** An engine command; its refusal is the engine's own sentence, shown. */
 async function send(command: string, args: Record<string, unknown>): Promise<boolean> {
@@ -60,6 +60,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
   const sketch = sketches.find((s) => s.id === form.sketchId);
   const names = useMemo(() => tree.steps.map((s) => s.body?.name ?? s.label).filter((n) => !!n && n !== own), [tree.steps, own]);
   const materials = useSession((s) => s.nodes);
+  const catalogs = useSession((s) => s.info?.catalogs);
   const materialNames = useMemo(() => [...materials.values()].filter((n) => n.type === 'IfcMaterial').map((n) => n.name), [materials]);
   const others = sketches.filter((s) => s.id !== form.sketchId);
   const pathSketch = sketches.find((s) => s.id === form.pathSketch);
@@ -199,7 +200,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
       </label>
       <label><span className="muted small">Part type</span>
         <input value={form.partType ?? ''} list="part-body-types" data-field="body-part-type" aria-label={tr('Part type')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ partType: e.target.value })} />
-        <datalist id="part-body-types">{PART_TYPES.map((p) => <option key={p} value={p} />)}</datalist>
+        <datalist id="part-body-types">{partTypes(catalogs).map((p) => <option key={p} value={p} />)}</datalist>
       </label>
       {edit && (
         <label><span className="muted small">Name</span>
