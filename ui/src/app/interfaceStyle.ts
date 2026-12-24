@@ -41,11 +41,21 @@ export const INTERFACE_STYLES: readonly InterfaceStyle[] = [
 
 export const styleOf = (id: InterfaceStyleId): InterfaceStyle => INTERFACE_STYLES.find((s) => s.id === id) ?? INTERFACE_STYLES[0];
 
-/** Sets every piece to the style's, keeping the user's own tab set, shortcut changes and aliases; one choice, kept. */
-export function applyInterfaceStyle(id: InterfaceStyleId): void {
+/**
+ * Whether the window is too small for the Comfortable layout (audit P28: the reports come from 1302×710 and 1526×782
+ * screens): under 820 px of height or 1400 px of width, after the page's own scaling.
+ */
+export function smallWindow(w: number, h: number): boolean { return h < 820 || w < 1400; }
+
+/**
+ * Sets every piece to the style's, keeping the user's own tab set, shortcut changes and aliases; one choice, kept.
+ * `compact` takes the Compact layout where the style would use Comfortable (the Flow styles are sparse already).
+ */
+export function applyInterfaceStyle(id: InterfaceStyleId, opts: { compact?: boolean } = {}): void {
   const style = styleOf(id);
   const ui = useInterface.getState();
-  setInterface({ ...withPreset(style.preset, ui), workspace: style.workspace });
+  const preset: InterfacePreset = opts.compact && style.preset === 'comfortable' ? 'compact' : style.preset;
+  setInterface({ ...withPreset(preset, ui), workspace: style.workspace });
   setKeymap({ ...useKeymap.getState(), preset: style.keys, letters: style.letters });
   if (style.flowExtras) turnOnFlowExtras(); else turnOffFlowExtras();
   setPrefs({ navStyle: style.nav, interfaceStyle: id, styleAsked: true });

@@ -468,6 +468,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .status .mods { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .status .status-coords { min-width: 26ch; text-align: start; }
 .status .mods { letter-spacing: 0.06em; text-transform: uppercase; font-size: 10.5px; font-weight: 600; }
+.error-details { margin-top: 4px; font-size: 11px; color: var(--muted); }
+.error-details summary { cursor: pointer; }
+.error-details span { display: block; margin-top: 2px; word-break: break-word; user-select: text; }
 .error { position: absolute; left: 12px; bottom: 80px; max-width: 480px; padding: 8px 12px; background: var(--accent-wash); color: var(--err); border: 1px solid var(--accent); border-radius: 3px; }
 
 /* The plan: ink on paper; cut outlines heavy, the selection in the accent. */

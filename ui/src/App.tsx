@@ -41,6 +41,7 @@ import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
 import { activeStorey, engine, useSession } from './engine/session';
+import { humanizeError } from './engine/humanizeError';
 import { watchImageAverages } from './viewport/imageAverage';
 import { useWalk } from './viewport/walk';
 import { toggleQuickWalk } from './app/quickWalk';
@@ -373,6 +374,19 @@ function TabDragOverlay() {
   );
 }
 
+/** The error over a view: the engine's message with names for ids (audit P16a), its own text under Details; a click dismisses it. */
+function ErrorBox({ error }: { error: string }) {
+  const nodes = useSession((s) => s.nodes);
+  useLang((s) => s.lang);
+  const shown = humanizeError(tr(error), nodes, tr);
+  return (
+    <div className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
+      {shown.text}
+      {shown.details && <details className="error-details" onClick={(e) => e.stopPropagation()}><summary>{tr('Details')}</summary><span>{shown.details}</span></details>}
+    </div>
+  );
+}
+
 /** One pane: its tabs, its view, and over the active one the HUD, errors and notices. */
 function PaneBody({ i }: { i: number }) {
   const view = useUi((s) => s.panes[i]?.view);
@@ -392,7 +406,7 @@ function PaneBody({ i }: { i: number }) {
           {active && !isTableView(view) && <SelectionCard />}
           {active && !isTableView(view) && <TabHoldList />}
           {active && !isTableView(view) && overlays().map((Overlay, k) => <PartBoundary key={k} part={Overlay.displayName ?? Overlay.name ?? 'Overlay'} overlay><Overlay /></PartBoundary>)}
-          {active && error && <div className="error" role="alert" onClick={() => useSession.setState({ error: null })}>{error}</div>}
+          {active && error && <ErrorBox error={error} />}
           {active && <Notice />}
           {active && <AbsentExtensionsNotice />}
           {active && <MissingPlantsNotice />}
