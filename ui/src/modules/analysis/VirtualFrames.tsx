@@ -6,7 +6,8 @@ import { formatValue } from './results';
 
 export function VirtualFrames({ f }: { f: FlatSlabFramesDto }) {
   return (
-    <details className="small" data-testid="virtual-frames">
+    // In a narrow panel a sentence otherwise drops a unit alone onto its own line; a non-breaking space would stop the translations' patterns matching.
+    <details className="small" data-testid="virtual-frames" style={{ textWrap: 'pretty' }}>
       <summary>Virtual frames (EN 1992-1-1 Annex I)</summary>
       {f.reason === 'grid' ? (
         <p className="muted small">The columns make no rectangular grid, so there are no virtual frames.</p>
