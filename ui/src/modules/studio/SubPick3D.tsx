@@ -23,6 +23,7 @@ import { allPicked, closeFilter, edgeReach, movable, pickOf, samePick, setFilter
 import { beginSubMove, refusedOf, useSubMove } from './subMoveStore';
 import { t } from '../../i18n';
 import { edgeStep, faceDrag, regionDrag, type RegionDto } from './directTools';
+import { Docked } from '../../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
 
@@ -175,32 +176,36 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     <>
       {shapes.length > 0 && <svg className="grip-overlay subpick-overlay" data-subpick="shapes">{shapes}</svg>}
       {filter.open && (
-        <div className="subpick-bar mode-chip" data-subpick="filter">
-          <span>Select</span>
-          <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
-          <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
-          <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
-          <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
-          <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
-          <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
-        </div>
+        <Docked at="tc" order={6}>
+          <div className="subpick-bar mode-chip" data-subpick="filter">
+            <span>Select</span>
+            <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
+            <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
+            <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
+            <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
+            <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
+            <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
+          </div>
+        </Docked>
       )}
       {picked && (
-        <div className="subpick-chip mode-chip" data-subpick="picked" data-subpick-count={picks.length}>
-          {several ? <span>Picked</span> : <span>{picked.kind === 'edge' && picked.chain ? 'Curved edge' : picked.kind === 'line' && picked.closed ? 'Loop on the face' : picked.kind === 'vertex' && picked.draftId ? 'Point of the lines drawn' : CHIP[picked.kind]}</span>}
-          <span className="mode-hint" data-no-i18n={several || undefined}>{several ? `${'name' in picked ? picked.name : ''} · ${t('{n} picks').replace('{n}', String(picks.length))}` : subLabel(picked, area, formatLength)}</span>
-          {movable(picked) && (
-            <button type="button" data-subpick="move" className={why ? 'refused' : undefined}
-              title={why ?? 'Move it, the faces round it following (M)'}
-              onClick={() => void beginSubMove(picks)}>Move</button>
-          )}
-          {movable(picked) && <span className="mode-hint" data-subpick="shift">Shift-click adds more</span>}
-          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
-          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
-          {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
-          {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
-          <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null, also: [] })}><X size={12} /></button>
-        </div>
+        <Docked at="bc" order={4}>
+          <div className="subpick-chip mode-chip" data-subpick="picked" data-subpick-count={picks.length}>
+            {several ? <span>Picked</span> : <span>{picked.kind === 'edge' && picked.chain ? 'Curved edge' : picked.kind === 'line' && picked.closed ? 'Loop on the face' : picked.kind === 'vertex' && picked.draftId ? 'Point of the lines drawn' : CHIP[picked.kind]}</span>}
+            <span className="mode-hint" data-no-i18n={several || undefined}>{several ? `${'name' in picked ? picked.name : ''} · ${t('{n} picks').replace('{n}', String(picks.length))}` : subLabel(picked, area, formatLength)}</span>
+            {movable(picked) && (
+              <button type="button" data-subpick="move" className={why ? 'refused' : undefined}
+                title={why ?? 'Move it, the faces round it following (M)'}
+                onClick={() => void beginSubMove(picks)}>Move</button>
+            )}
+            {movable(picked) && <span className="mode-hint" data-subpick="shift">Shift-click adds more</span>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
+            {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
+            {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
+            <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null, also: [] })}><X size={12} /></button>
+          </div>
+        </Docked>
       )}
     </>
   );

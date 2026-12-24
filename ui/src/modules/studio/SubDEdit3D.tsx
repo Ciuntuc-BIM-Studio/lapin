@@ -27,6 +27,7 @@ import { SubDPartFields } from './SubDCard';
 import { applyMove, applyOp, applyTransform, editingCage, finishCage, leaveCage, redoMoveAs, refreshCage, setMode, useSubD } from './subdStore';
 import { notify } from '../../app/store';
 import { AUTOHOLD_NOTICE } from '../../app/autohold';
+import { Docked } from '../../shell/OverlayDock';
 
 /** Dragged less than this (px) is a click. */
 const CLICK_PX = 4;
@@ -312,43 +313,45 @@ function SubDBar() {
   const run = (op: Parameters<typeof applyOp>[0]) => { const why = opProblem(st.picked, op.op); if (why) { notify(why); return; } void applyOp(op); };
   const sharpness = useSharp();
   return (
-    <div className="sketch-bar in3d subd-bar" data-sketch-bar="subd" role="toolbar">
-      <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{st.body ? `${name} · ${st.body}` : name}</span></span>
-      <span className="sketch-bar-group" data-group="filter">
-        {FILTERS.map((f) => (
-          <button key={f.mode} type="button" className={`icon${st.mode === f.mode ? ' on' : ''}`} title={`${f.label} (${f.key})`} aria-pressed={st.mode === f.mode} data-subd-filter={f.mode} onClick={() => setMode(f.mode)}>
-            <f.icon size={14} />
-          </button>
-        ))}
-      </span>
-      <span className="muted small" data-subd="picked">{n ? <>{n} <span>{FILTERS.find((f) => f.mode === st.mode)!.label}</span></> : 'Pick on the cage'}</span>
-      {/* Only what the picked sort takes: faces are extruded and deleted, edges cut and creased. */}
-      {st.mode === 'face' && <span className="sketch-bar-group" data-group="shape">
-        <LengthField metres={st.extrude} title="Distance (negative: in); Enter extrudes the picked faces" style={{ width: 64 }}
-          onCommit={(m) => { if (m != null) { useSubD.setState({ extrude: m }); run({ op: 'extrude', distance: m }); } }} />
-        <button type="button" className="btn small" data-subd-op="extrude" title="Extrude the picked faces by the distance" onClick={() => run({ op: 'extrude', distance: st.extrude })}>Extrude</button>
-        <button type="button" className="btn small" data-subd-op="delete" title="Delete the picked faces: the cage opens there" onClick={() => run({ op: 'delete' })}>Delete faces</button>
-      </span>}
-      {st.mode === 'edge' && <span className="sketch-bar-group" data-group="crease">
-        <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
-        <select className="cell" title="The crease's sharpness: smooth takes it off, semi-sharp rounds off after that many subdivisions, sharp stays" value={sharpness.value} onChange={(e) => sharpness.set(Number(e.target.value))} data-subd="sharpness">
-          {SHARPNESS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
-        <button type="button" className="btn small" data-subd-op="crease" title="Crease the picked edges" onClick={() => run({ op: 'crease', sharpness: sharpness.value })}>Crease</button>
-      </span>}
-      <span className="sketch-bar-group" data-group="transform">
-        <label title="Scale the picked points about their middle; Enter applies"><span className="muted">Scale</span> <NumberField value={st.scale} style={{ width: 52 }}
-          onCommit={(v) => { if (v != null) { useSubD.setState({ scale: v }); void applyTransform({ scale: v }); } }} /></label>
-        <label title="Turn the picked points about the upright through their middle; Enter applies"><span className="muted">Turn (°)</span> <NumberField value={st.turn} style={{ width: 52 }}
-          onCommit={(v) => { if (v != null) { useSubD.setState({ turn: v }); void applyTransform({ rotate: v }); } }} /></label>
-      </span>
-      {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
-      <span className="sketch-bar-end">
-        {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1154); the keyboard's click as before. */}
-        <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
-          onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
-      </span>
-    </div>
+    <Docked at="tc" order={5}>
+      <div className="sketch-bar in3d subd-bar" data-sketch-bar="subd" role="toolbar">
+        <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{st.body ? `${name} · ${st.body}` : name}</span></span>
+        <span className="sketch-bar-group" data-group="filter">
+          {FILTERS.map((f) => (
+            <button key={f.mode} type="button" className={`icon${st.mode === f.mode ? ' on' : ''}`} title={`${f.label} (${f.key})`} aria-pressed={st.mode === f.mode} data-subd-filter={f.mode} onClick={() => setMode(f.mode)}>
+              <f.icon size={14} />
+            </button>
+          ))}
+        </span>
+        <span className="muted small" data-subd="picked">{n ? <>{n} <span>{FILTERS.find((f) => f.mode === st.mode)!.label}</span></> : 'Pick on the cage'}</span>
+        {/* Only what the picked sort takes: faces are extruded and deleted, edges cut and creased. */}
+        {st.mode === 'face' && <span className="sketch-bar-group" data-group="shape">
+          <LengthField metres={st.extrude} title="Distance (negative: in); Enter extrudes the picked faces" style={{ width: 64 }}
+            onCommit={(m) => { if (m != null) { useSubD.setState({ extrude: m }); run({ op: 'extrude', distance: m }); } }} />
+          <button type="button" className="btn small" data-subd-op="extrude" title="Extrude the picked faces by the distance" onClick={() => run({ op: 'extrude', distance: st.extrude })}>Extrude</button>
+          <button type="button" className="btn small" data-subd-op="delete" title="Delete the picked faces: the cage opens there" onClick={() => run({ op: 'delete' })}>Delete faces</button>
+        </span>}
+        {st.mode === 'edge' && <span className="sketch-bar-group" data-group="crease">
+          <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
+          <select className="cell" title="The crease's sharpness: smooth takes it off, semi-sharp rounds off after that many subdivisions, sharp stays" value={sharpness.value} onChange={(e) => sharpness.set(Number(e.target.value))} data-subd="sharpness">
+            {SHARPNESS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+          <button type="button" className="btn small" data-subd-op="crease" title="Crease the picked edges" onClick={() => run({ op: 'crease', sharpness: sharpness.value })}>Crease</button>
+        </span>}
+        <span className="sketch-bar-group" data-group="transform">
+          <label title="Scale the picked points about their middle; Enter applies"><span className="muted">Scale</span> <NumberField value={st.scale} style={{ width: 52 }}
+            onCommit={(v) => { if (v != null) { useSubD.setState({ scale: v }); void applyTransform({ scale: v }); } }} /></label>
+          <label title="Turn the picked points about the upright through their middle; Enter applies"><span className="muted">Turn (°)</span> <NumberField value={st.turn} style={{ width: 52 }}
+            onCommit={(v) => { if (v != null) { useSubD.setState({ turn: v }); void applyTransform({ rotate: v }); } }} /></label>
+        </span>
+        {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
+        <span className="sketch-bar-end">
+          {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1154); the keyboard's click as before. */}
+          <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
+            onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
+        </span>
+      </div>
+    </Docked>
   );
 }
 

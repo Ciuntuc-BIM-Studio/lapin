@@ -30,6 +30,7 @@ import { usePartTree } from './PartTree';
 import { editedSketch, localShapes, poseClearOf, poseForSketch, sketchExtent, sketchToWorld, type SketchFrame, type V3 } from './partSketchModel';
 import { sketchHooks, usePartSketch } from './partSketchStore';
 import type { PartTree, TreeSketch } from './partTreeModel';
+import { Docked } from '../../shell/OverlayDock';
 
 // ─── Entering and leaving ─────────────────────────────────────────────────────────
 
@@ -169,7 +170,7 @@ export function PartSketch3D({ camera, canvas }: Overlay3DProps) {
         </svg>
       )}
       {instanceShapes.length === 0 && <span hidden data-testid="part-sketch" data-part-sketch-id={sketchId} />}
-      {edited?.differs && <div className="part-sketch-note floating" data-testid="part-sketch-defaults">{tr('Editing the part: values shown are its defaults')}</div>}
+      {edited?.differs && <Docked at="tc" order={8}><div className="part-sketch-note floating" data-overlay="part-sketch-note" data-testid="part-sketch-defaults">{tr('Editing the part: values shown are its defaults')}</div></Docked>}
     </>
   );
 }

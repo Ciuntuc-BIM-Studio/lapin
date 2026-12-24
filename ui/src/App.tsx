@@ -19,7 +19,7 @@ import './app/highlight';
 import { bindingText } from './app/commands';
 import { closePane, closeTab, focusPane, isTableView, notify, openTab, splitPane, tabKey, useUi, type ViewTab } from './app/store';
 import type { ToolDef } from './platform/module';
-import { PaneContext } from './app/pane';
+import { InPaneContext, PaneContext } from './app/pane';
 import { openViewWindow } from './app/windows';
 import { beginTabDrag, DROP_LABELS, tabToWindow, useTabDrag } from './app/tabDrag';
 import { openContextMenu, type MenuItem } from './shell/ContextMenu';
@@ -64,6 +64,7 @@ import { Ribbon } from './shell/Ribbon';
 import { ToolTipHost } from './shell/ToolTipHost';
 import { StartScreen } from './shell/StartScreen';
 import { useHudFacts, ViewportHud } from './shell/ViewportHud';
+import { Docked, OverlayDocks } from './shell/OverlayDock';
 import { TabHoldList } from './viewport/TabHoldList';
 import { CadPrompt } from './viewport/cad/CommandLine';
 import { StatusQuick } from './shell/StatusQuick';
@@ -411,10 +412,12 @@ function ErrorBox({ error }: { error: string }) {
   useLang((s) => s.lang);
   const shown = humanizeError(tr(error), nodes, tr);
   return (
-    <div data-overlay="error" className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
-      {shown.text}
-      {shown.details && <details className="error-details" onClick={(e) => e.stopPropagation()}><summary>{tr('Details')}</summary><span>{shown.details}</span></details>}
-    </div>
+    <Docked at="bl" order={10}>
+      <div data-overlay="error" className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
+        {shown.text}
+        {shown.details && <details className="error-details" onClick={(e) => e.stopPropagation()}><summary>{tr('Details')}</summary><span>{shown.details}</span></details>}
+      </div>
+    </Docked>
   );
 }
 
@@ -428,6 +431,7 @@ function PaneBody({ i }: { i: number }) {
   const canvas = view === 'plan' || view === 'drawing' || view === 'sheet' || !view || view === '3d';
   return (
     <PaneContext.Provider value={i}>
+      <InPaneContext.Provider value={true}>
       <div className={`pane${active ? ' on' : ''}`} onPointerDownCapture={() => focusPane(i)} data-testid={`pane-${i}`}>
         <PaneTabs i={i} />
         <div className="view-area" data-theme={canvas ? viewTheme : undefined}>
@@ -442,8 +446,10 @@ function PaneBody({ i }: { i: number }) {
           {active && <AbsentExtensionsNotice />}
           {active && <MissingPlantsNotice />}
           {active && <BackToSheetNotice />}
+          <OverlayDocks />
         </div>
       </div>
+      </InPaneContext.Provider>
     </PaneContext.Provider>
   );
 }

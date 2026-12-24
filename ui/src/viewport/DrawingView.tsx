@@ -84,6 +84,7 @@ import { elementViewTurn, turnableElementView, turnItems } from './elementViewTu
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetFrameOf, insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
+import { Docked } from '../shell/OverlayDock';
 
 type View = View2;
 /**
@@ -540,37 +541,39 @@ export function DrawingView() {
 
   return (
     <div className="view-pane">
-      <div className="view-toolbar">
-        {paperSheet ? (
-          <>
-            {/* A sheet's paper (decision 620): what is drawn here prints on the sheet; its views are arranged on the sheet itself. */}
-            <span className="view-title">{String(paperSheet.props.number ?? '')} · {paperSheet.name} · <span className="muted">drawing on the sheet</span></span>
-            <button type="button" className="icon" data-testid="paper-back" title="Back to the sheet: place, move and crop its views there"
-              onClick={() => { const to = openSheetOf(id!); if (to) useUi.setState(to); }}><FileText size={14} /><span className="small">Sheet</span></button>
-          </>
-        ) : null}
-{(drawing?.lineworkOrphans?.length ?? 0) > 0 && id && (
-          <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: id, orphans: true })}>
-            {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
-          </button>
-        )}
-        {/* A reference's backdrop: a level's plan or another plan view, faded behind, snapped to (forum topic 270). */}
-        {id && node?.props.reference === true && <select className={`chip underlay-pick${backId ? ' on' : ''}`} data-testid="reference-backdrop" aria-label="Backdrop" title="Backdrop: a level's plan or a plan view behind the reference, faded, to place it against"
-          value={typeof node.props.underlay === 'string' ? node.props.underlay : ''}
-          onChange={(e) => { const x = e.target.value || null; void execute('view.setUnderlay', x && nodesAll.get(x)?.type === 'LapinView' ? { id, viewId: x } : { id, storeyId: x }); }}>
-          <option value="">No backdrop</option>
-          {storeysByHeight(nodesAll).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-          {referenceViews(nodesAll, id).filter((n) => n.props.kind !== 'drafting').map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-        </select>}
-        {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
-        {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
-        <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
-        {id && turnableElementView(node) && (
-          <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
-            title="Turn view: turn this shop drawing view on screen and on its sheet" aria-label="Turn view: turn this shop drawing view on screen and on its sheet"
-            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
-        )}
-      </div>
+      <Docked at="tb" order={1}>
+        <div className="view-toolbar">
+          {paperSheet ? (
+            <>
+              {/* A sheet's paper (decision 620): what is drawn here prints on the sheet; its views are arranged on the sheet itself. */}
+              <span className="view-title">{String(paperSheet.props.number ?? '')} · {paperSheet.name} · <span className="muted">drawing on the sheet</span></span>
+              <button type="button" className="icon" data-testid="paper-back" title="Back to the sheet: place, move and crop its views there"
+                onClick={() => { const to = openSheetOf(id!); if (to) useUi.setState(to); }}><FileText size={14} /><span className="small">Sheet</span></button>
+            </>
+          ) : null}
+  {(drawing?.lineworkOrphans?.length ?? 0) > 0 && id && (
+            <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: id, orphans: true })}>
+              {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
+            </button>
+          )}
+          {/* A reference's backdrop: a level's plan or another plan view, faded behind, snapped to (forum topic 270). */}
+          {id && node?.props.reference === true && <select className={`chip underlay-pick${backId ? ' on' : ''}`} data-testid="reference-backdrop" aria-label="Backdrop" title="Backdrop: a level's plan or a plan view behind the reference, faded, to place it against"
+            value={typeof node.props.underlay === 'string' ? node.props.underlay : ''}
+            onChange={(e) => { const x = e.target.value || null; void execute('view.setUnderlay', x && nodesAll.get(x)?.type === 'LapinView' ? { id, viewId: x } : { id, storeyId: x }); }}>
+            <option value="">No backdrop</option>
+            {storeysByHeight(nodesAll).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+            {referenceViews(nodesAll, id).filter((n) => n.props.kind !== 'drafting').map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+          </select>}
+          {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
+          {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
+          <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
+          {id && turnableElementView(node) && (
+            <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
+              title="Turn view: turn this shop drawing view on screen and on its sheet" aria-label="Turn view: turn this shop drawing view on screen and on its sheet"
+              onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
+          )}
+        </div>
+      </Docked>
       <ViewZoom paper />
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
       <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"

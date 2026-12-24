@@ -10,6 +10,7 @@ import { useRef } from 'react';
 import { POLE, STANDARD, useCamera } from './camera';
 import { playSound } from '../app/sounds';
 import { usePrefs } from '../app/prefs';
+import { Docked } from '../shell/OverlayDock';
 
 /** Converts camera azimuth & pitch (radians) into CSS rotateX / rotateZ degrees for the cube. */
 export function cubeTransform(azimuth: number, pitch: number): string {
@@ -108,28 +109,30 @@ export function ViewCube3D() {
 
   if (!shown) return null;
   return (
-    <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
-      <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52"
-        onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp} onPointerCancel={() => { dragRef.current = null; }}>
-        {cubeFaces(azimuth, pitch).map((f) => (
-          <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
-            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragged.current) go(POSES[f.key]); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
-            <title>{TITLES[f.key]}</title>
-            <polygon points={f.points} />
-            {f.facing && <text x={f.cx} y={f.cy} textAnchor="middle" dominantBaseline="central">{f.label}</text>}
-          </g>
-        ))}
-      </svg>
-      <div className="viewcube-bar">
-        <button type="button" className="vc-chip" data-action="viewcube-turn-left" title="Turn the view 90° left" aria-label="Turn the view 90° left" onClick={() => stepAzimuth(-Math.PI / 2)}>↶</button>
-        <button type="button" className="vc-chip" data-action="viewcube-turn-right" title="Turn the view 90° right" aria-label="Turn the view 90° right" onClick={() => stepAzimuth(Math.PI / 2)}>↷</button>
-        <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
-        <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"
-          onClick={() => { playSound('click'); api?.setOrtho(!ortho); }}>{ortho ? 'ORTHO' : 'PERSP'}</button>
-        {!ortho && api?.setTwoPoint && <button type="button" className={`vc-chip${twoPoint ? ' on' : ''}`} title="Two-point perspective: vertical edges stay vertical"
-          onClick={() => { playSound('click'); api.setTwoPoint?.(!twoPoint); }}>2P</button>}
+    <Docked at="tr" order={1}>
+      <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
+        <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52"
+          onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp} onPointerCancel={() => { dragRef.current = null; }}>
+          {cubeFaces(azimuth, pitch).map((f) => (
+            <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
+              data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragged.current) go(POSES[f.key]); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
+              <title>{TITLES[f.key]}</title>
+              <polygon points={f.points} />
+              {f.facing && <text x={f.cx} y={f.cy} textAnchor="middle" dominantBaseline="central">{f.label}</text>}
+            </g>
+          ))}
+        </svg>
+        <div className="viewcube-bar">
+          <button type="button" className="vc-chip" data-action="viewcube-turn-left" title="Turn the view 90° left" aria-label="Turn the view 90° left" onClick={() => stepAzimuth(-Math.PI / 2)}>↶</button>
+          <button type="button" className="vc-chip" data-action="viewcube-turn-right" title="Turn the view 90° right" aria-label="Turn the view 90° right" onClick={() => stepAzimuth(Math.PI / 2)}>↷</button>
+          <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
+          <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"
+            onClick={() => { playSound('click'); api?.setOrtho(!ortho); }}>{ortho ? 'ORTHO' : 'PERSP'}</button>
+          {!ortho && api?.setTwoPoint && <button type="button" className={`vc-chip${twoPoint ? ' on' : ''}`} title="Two-point perspective: vertical edges stay vertical"
+            onClick={() => { playSound('click'); api.setTwoPoint?.(!twoPoint); }}>2P</button>}
+        </div>
       </div>
-    </div>
+    </Docked>
   );
 }

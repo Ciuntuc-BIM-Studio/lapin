@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useBelowToolbar } from './belowToolbar';
+import { Docked } from '../shell/OverlayDock';
 import { useLeanCallback } from '../app/leanCallback';
 import { Compass, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
@@ -43,11 +43,9 @@ export function KeyPlan(props: Props) {
   const on = useUi((s) => s.keyPlan);
   const button = useInterface((s) => s.parts.keyPlan === 'button');
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
-  useBelowToolbar(btn, props.mode !== '3d');
   if (!on) return null;
   if (button && !open) return (
-    <button ref={btn} type="button" className={`icon key-plan-button${props.mode !== '3d' ? ' under' : ''}`} title="Key plan" aria-label="Key plan" onClick={() => setOpen(true)}><Compass size={15} /></button>
+    <Docked at="tr" order={2}><button type="button" className="icon key-plan-button" data-overlay="key-plan-button" title="Key plan" aria-label="Key plan" onClick={() => setOpen(true)}><Compass size={15} /></button></Docked>
   );
   return <KeyPlanMap {...props} onFold={button ? () => setOpen(false) : undefined} />;
 }
@@ -75,7 +73,6 @@ function useFootprint(storeyId: string | null) {
 
 function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const map = useRef<HTMLDivElement>(null);
-  useBelowToolbar(map, mode !== '3d');
   // CAD linework with heights (a DXF's 3D lines) in the 3D view: hidden until shown, kept on the view's graphics (Visibility / Graphics, category linework).
   const view3dId = usePaneField('view3dId');
   const nodesForLines = useSession((st) => st.nodes);
@@ -186,88 +183,90 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
 
   const title = mode === '3d' ? 'Key plan' : mode === 'plan' ? 'On screen' : view?.props.kind === 'elevation' ? 'Seen from' : 'Cut at';
   return (
-    <div ref={map} className={`hud-map${mode !== '3d' ? ' under' : ''}`} data-testid="key-plan">
-      <div className="row">
-        <span className="eyebrow">{title} · {storey?.name ?? '—'}</span>
-        <span className="grow" />
-        {onFold
-          ? <button type="button" className="icon mini" title="Fold the key plan to its button" aria-label="Fold the key plan to its button" onClick={onFold}><X size={15} /></button>
-          : <button type="button" className="icon mini" title="Hide the key plan (View › Key plan brings it back)" aria-label="Hide the key plan (View › Key plan brings it back)" onClick={() => useUi.setState({ keyPlan: false })}><X size={15} /></button>}
-      </div>
-      <svg ref={svg} viewBox={`0 0 160 ${H}`} data-wheel-zoom onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-        onWheel={mode === '3d' ? (e) => api?.orbitTo({ distance: Math.max(0.5, cam.distance * Math.exp(wheelPixels(e, H) * 0.002)) }, false) : undefined}
-        onDoubleClick={mode === '3d' ? () => api?.fit(true) : undefined}>
-        <rect className="map-box" x={0.5} y={0.5} width={W - 1} height={H - 1} />
-        {path ? <path className="footprint" d={path} /> : <rect className="footprint empty" x={W / 2 - 20} y={H / 2 - 14} width={40} height={28} />}
-        {/* North, up. */}
-        <g className="north" transform="translate(10 14)"><path d="M0 6V-6M-3 -2L0 -6L3 -2" /><text x={5} y={-3}>N</text></g>
-
-        {/* What the screen shows: its four corners, so a turned plan (decision 526) shows its turned box on the north-up map. */}
-        {mode === 'plan' && frame && frame.length >= 3 && <polygon className="frame" points={frame.map((p) => { const q = toMap(p); return `${q.x},${q.y}`; }).join(' ')} />}
-
-        {cut && (
-          <g className="section-mark">
-            <polyline fill="none" points={cut.pts.map((p) => `${p.x},${p.y}`).join(' ')} />
-            {[cut.pts[0], cut.pts[cut.pts.length - 1]].map((p, i) => <path key={i} d={`M${p.x} ${p.y}l${cut!.looks[i].x * 9} ${cut!.looks[i].y * 9}`} markerEnd="url(#kp-arrow)" />)}
-          </g>
-        )}
-        {elevationLook && (() => {
-          const from = { x: W / 2 - elevationLook.x * (W / 2 - 10), y: H / 2 + elevationLook.y * (H / 2 - 10) };
-          return <path className="section-mark" d={`M${from.x} ${from.y}l${elevationLook.x * 14} ${-elevationLook.y * 14}`} markerEnd="url(#kp-arrow)" />;
-        })()}
-        <defs><marker id="kp-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" /></marker></defs>
-
-        {mode === '3d' && (
-          <>
-            <path className="cone" d={cone} />
-            <path className="target" d={`M${tgt.x - 3} ${tgt.y}h6M${tgt.x} ${tgt.y - 3}v6`} />
-            <circle className="cam" cx={camAt.x} cy={camAt.y} r={4} />
-            {/* The compass stops: seen from the north, the east… and the isometrics in the corners. */}
-            <text className="compass" x={W / 2} y={9} textAnchor="middle" onClick={() => standard(STANDARD.N)}>N</text>
-            <text className="compass" x={W / 2} y={H - 3} textAnchor="middle" onClick={() => standard(STANDARD.S)}>S</text>
-            <text className="compass" x={W - 4} y={H / 2 + 3} textAnchor="end" onClick={() => standard(STANDARD.E)}>E</text>
-            <text className="compass" x={4} y={H / 2 + 3} onClick={() => standard(STANDARD.W)}>W</text>
-            <path className="iso" d={`M${W - 3} 3l-8 0l8 8z`} onClick={() => standard(STANDARD.NE)}><title>From the north-east</title></path>
-            <path className="iso" d={`M${W - 3} ${H - 3}l-8 0l8 -8z`} onClick={() => standard(STANDARD.SE)}><title>From the south-east</title></path>
-            <path className="iso" d={`M3 ${H - 3}l8 0l-8 -8z`} onClick={() => standard(STANDARD.SW)}><title>From the south-west</title></path>
-            <path className="iso" d="M3 3l8 0l-8 8z" onClick={() => standard(STANDARD.NW)}><title>From the north-west</title></path>
-            {/* The height strip: the storeys, and the camera. */}
-            <g className="strip">
-              <line x1={STRIP} y1={0} x2={STRIP} y2={H} />
-              {ticks}
-              <path className="cam-h" d={`M${STRIP - 6} ${zToY(cam.position.z)}l-5 -4v8z`}><title>{`Camera at ${cam.position.z.toFixed(1)} m: drag`}</title></path>
-            </g>
-          </>
-        )}
-      </svg>
-      {mode === '3d' && (
-        <div className="hud-map-tools">
-          <button type="button" className="cad-toggle" title="The plan from above" onClick={() => standard(STANDARD.plan)}>PLAN</button>
-          <button type="button" className={`cad-toggle${cam.ortho ? ' on' : ''}`} title={cam.ortho ? 'Orthographic: click for perspective' : 'Perspective: click for orthographic'} onClick={() => api?.setOrtho(!cam.ortho)}>{cam.ortho ? 'ORTHO' : 'PERSP'}</button>
-          {/* Two-point perspective (decision 3132): verticals kept vertical; a perspective's only. */}
-          {!cam.ortho && api?.setTwoPoint && <button type="button" className={`cad-toggle${cam.twoPoint ? ' on' : ''}`} data-testid="two-point" aria-pressed={!!cam.twoPoint}
-            title="Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical" onClick={() => api.setTwoPoint?.(!cam.twoPoint)}>2P</button>}
-          <button type="button" className="cad-toggle" title="Frame everything" onClick={() => api?.fit(true)}>FIT</button>
-          <button type="button" className={`cad-toggle${linework ? ' on' : ''}`} title="CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework" aria-pressed={linework} onClick={toggleLinework}>LINES</button>
-          {sections.length > 0 && (
-            <select className="mini-select" value="" title="Stand at a section's line, looking its way" onChange={(e) => {
-              const n = nodes.get(e.target.value);
-              if (!n || !api) return;
-              const [s0, e0] = sectionPoints(n);
-              const s = [s0.x, s0.y], en = [e0.x, e0.y];
-              const dx = en[0] - s[0], dy = en[1] - s[1], l = Math.hypot(dx, dy) || 1;
-              const lookDir = { x: -dy / l, y: dx / l };
-              const mid = { x: (s[0] + en[0]) / 2, y: (s[1] + en[1]) / 2 };
-              const z = (levels[0]?.z ?? 0) + 1.6;
-              const pose: CameraPose = { azimuth: Math.atan2(lookDir.y, lookDir.x), pitch: 0, distance: Math.max(l, 8), target: { x: mid.x + lookDir.x * Math.max(l, 8) * 0.5, y: mid.y + lookDir.y * Math.max(l, 8) * 0.5, z } };
-              api.orbitTo(pose, true);
-            }}>
-              <option value="">Look from…</option>
-              {sectionOptions}
-            </select>
-          )}
+    <Docked at="tr" order={2} low>
+      <div ref={map} className="hud-map" data-overlay="hud-map" data-testid="key-plan">
+        <div className="row">
+          <span className="eyebrow">{title} · {storey?.name ?? '—'}</span>
+          <span className="grow" />
+          {onFold
+            ? <button type="button" className="icon mini" title="Fold the key plan to its button" aria-label="Fold the key plan to its button" onClick={onFold}><X size={15} /></button>
+            : <button type="button" className="icon mini" title="Hide the key plan (View › Key plan brings it back)" aria-label="Hide the key plan (View › Key plan brings it back)" onClick={() => useUi.setState({ keyPlan: false })}><X size={15} /></button>}
         </div>
-      )}
-    </div>
+        <svg ref={svg} viewBox={`0 0 160 ${H}`} data-wheel-zoom onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+          onWheel={mode === '3d' ? (e) => api?.orbitTo({ distance: Math.max(0.5, cam.distance * Math.exp(wheelPixels(e, H) * 0.002)) }, false) : undefined}
+          onDoubleClick={mode === '3d' ? () => api?.fit(true) : undefined}>
+          <rect className="map-box" x={0.5} y={0.5} width={W - 1} height={H - 1} />
+          {path ? <path className="footprint" d={path} /> : <rect className="footprint empty" x={W / 2 - 20} y={H / 2 - 14} width={40} height={28} />}
+          {/* North, up. */}
+          <g className="north" transform="translate(10 14)"><path d="M0 6V-6M-3 -2L0 -6L3 -2" /><text x={5} y={-3}>N</text></g>
+
+          {/* What the screen shows: its four corners, so a turned plan (decision 526) shows its turned box on the north-up map. */}
+          {mode === 'plan' && frame && frame.length >= 3 && <polygon className="frame" points={frame.map((p) => { const q = toMap(p); return `${q.x},${q.y}`; }).join(' ')} />}
+
+          {cut && (
+            <g className="section-mark">
+              <polyline fill="none" points={cut.pts.map((p) => `${p.x},${p.y}`).join(' ')} />
+              {[cut.pts[0], cut.pts[cut.pts.length - 1]].map((p, i) => <path key={i} d={`M${p.x} ${p.y}l${cut!.looks[i].x * 9} ${cut!.looks[i].y * 9}`} markerEnd="url(#kp-arrow)" />)}
+            </g>
+          )}
+          {elevationLook && (() => {
+            const from = { x: W / 2 - elevationLook.x * (W / 2 - 10), y: H / 2 + elevationLook.y * (H / 2 - 10) };
+            return <path className="section-mark" d={`M${from.x} ${from.y}l${elevationLook.x * 14} ${-elevationLook.y * 14}`} markerEnd="url(#kp-arrow)" />;
+          })()}
+          <defs><marker id="kp-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" /></marker></defs>
+
+          {mode === '3d' && (
+            <>
+              <path className="cone" d={cone} />
+              <path className="target" d={`M${tgt.x - 3} ${tgt.y}h6M${tgt.x} ${tgt.y - 3}v6`} />
+              <circle className="cam" cx={camAt.x} cy={camAt.y} r={4} />
+              {/* The compass stops: seen from the north, the east… and the isometrics in the corners. */}
+              <text className="compass" x={W / 2} y={9} textAnchor="middle" onClick={() => standard(STANDARD.N)}>N</text>
+              <text className="compass" x={W / 2} y={H - 3} textAnchor="middle" onClick={() => standard(STANDARD.S)}>S</text>
+              <text className="compass" x={W - 4} y={H / 2 + 3} textAnchor="end" onClick={() => standard(STANDARD.E)}>E</text>
+              <text className="compass" x={4} y={H / 2 + 3} onClick={() => standard(STANDARD.W)}>W</text>
+              <path className="iso" d={`M${W - 3} 3l-8 0l8 8z`} onClick={() => standard(STANDARD.NE)}><title>From the north-east</title></path>
+              <path className="iso" d={`M${W - 3} ${H - 3}l-8 0l8 -8z`} onClick={() => standard(STANDARD.SE)}><title>From the south-east</title></path>
+              <path className="iso" d={`M3 ${H - 3}l8 0l-8 -8z`} onClick={() => standard(STANDARD.SW)}><title>From the south-west</title></path>
+              <path className="iso" d="M3 3l8 0l-8 8z" onClick={() => standard(STANDARD.NW)}><title>From the north-west</title></path>
+              {/* The height strip: the storeys, and the camera. */}
+              <g className="strip">
+                <line x1={STRIP} y1={0} x2={STRIP} y2={H} />
+                {ticks}
+                <path className="cam-h" d={`M${STRIP - 6} ${zToY(cam.position.z)}l-5 -4v8z`}><title>{`Camera at ${cam.position.z.toFixed(1)} m: drag`}</title></path>
+              </g>
+            </>
+          )}
+        </svg>
+        {mode === '3d' && (
+          <div className="hud-map-tools">
+            <button type="button" className="cad-toggle" title="The plan from above" onClick={() => standard(STANDARD.plan)}>PLAN</button>
+            <button type="button" className={`cad-toggle${cam.ortho ? ' on' : ''}`} title={cam.ortho ? 'Orthographic: click for perspective' : 'Perspective: click for orthographic'} onClick={() => api?.setOrtho(!cam.ortho)}>{cam.ortho ? 'ORTHO' : 'PERSP'}</button>
+            {/* Two-point perspective (decision 3132): verticals kept vertical; a perspective's only. */}
+            {!cam.ortho && api?.setTwoPoint && <button type="button" className={`cad-toggle${cam.twoPoint ? ' on' : ''}`} data-testid="two-point" aria-pressed={!!cam.twoPoint}
+              title="Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical" onClick={() => api.setTwoPoint?.(!cam.twoPoint)}>2P</button>}
+            <button type="button" className="cad-toggle" title="Frame everything" onClick={() => api?.fit(true)}>FIT</button>
+            <button type="button" className={`cad-toggle${linework ? ' on' : ''}`} title="CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework" aria-pressed={linework} onClick={toggleLinework}>LINES</button>
+            {sections.length > 0 && (
+              <select className="mini-select" value="" title="Stand at a section's line, looking its way" onChange={(e) => {
+                const n = nodes.get(e.target.value);
+                if (!n || !api) return;
+                const [s0, e0] = sectionPoints(n);
+                const s = [s0.x, s0.y], en = [e0.x, e0.y];
+                const dx = en[0] - s[0], dy = en[1] - s[1], l = Math.hypot(dx, dy) || 1;
+                const lookDir = { x: -dy / l, y: dx / l };
+                const mid = { x: (s[0] + en[0]) / 2, y: (s[1] + en[1]) / 2 };
+                const z = (levels[0]?.z ?? 0) + 1.6;
+                const pose: CameraPose = { azimuth: Math.atan2(lookDir.y, lookDir.x), pitch: 0, distance: Math.max(l, 8), target: { x: mid.x + lookDir.x * Math.max(l, 8) * 0.5, y: mid.y + lookDir.y * Math.max(l, 8) * 0.5, z } };
+                api.orbitTo(pose, true);
+              }}>
+                <option value="">Look from…</option>
+                {sectionOptions}
+              </select>
+            )}
+          </div>
+        )}
+      </div>
+    </Docked>
   );
 }

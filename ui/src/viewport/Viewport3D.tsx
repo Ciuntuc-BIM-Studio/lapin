@@ -156,6 +156,7 @@ import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoom
 import { motionOf, spaceNavBusy, still, useSpaceNav } from './spaceNav';
 import { navigationClaimed, type Box6, type Vec3 as NavVec3, type ViewNavigator } from './navProviders';
 import { useNavigator3d } from './useViewNavigator';
+import { Docked } from '../shell/OverlayDock';
 
 const CLEAR = { paper: 0xf3efe7, graphite: 0x1c1b19, classic: 0xffffff, contrast: 0xffffff } as const;
 /** How often the instances' copies are chosen again while the camera moves (ms). */
@@ -3756,21 +3757,26 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       <div ref={host} className={`viewport${tool?.gesture || zoomAreaOn ? ' picking' : ''}`} data-testid="view3d" />
       <PerformanceHud />
       {lightBudget.total > 0 && (
+        <Docked at="br" order={3} low>
         <div data-overlay="lights-budget" className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
         </div>
+        </Docked>
       )}
       {!walkStart && !renderMode.on && <ViewZoom />}
       {!walkStart && !renderMode.on && <DisplayMenu3D />}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (
+        <Docked at="br" order={4}>
         <button data-overlay="render-button" type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}
           title="Render this view as a photograph: light traced as it bounces, refining while the camera rests">
           <Aperture size={13} /><span>Render</span>
         </button>
+        </Docked>
       )}
       {zoomAreaBox && <svg className="region-3d"><rect className="select-box window" x={Math.min(zoomAreaBox.a.x, zoomAreaBox.b.x)} y={Math.min(zoomAreaBox.a.y, zoomAreaBox.b.y)} width={Math.abs(zoomAreaBox.b.x - zoomAreaBox.a.x)} height={Math.abs(zoomAreaBox.b.y - zoomAreaBox.a.y)} /></svg>}
       {regionDrag &&<svg className="region-3d">{<SelectRegion d={regionDrag} />}</svg>}
       {(sectionId || walkStart || box || storeysChip || layersText || regionOn || hiding || renderMode.on) && (
+        <Docked at="bc" order={2}>
         <div className="view3d-modes" data-overlay="view3d-modes">
           {renderMode.on && (
             <span className="mode-chip render" data-testid="render-chip">
@@ -3865,6 +3871,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
             </span>
           )}
         </div>
+        </Docked>
       )}
       {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}</div>}
       <Grips3D camera={camRef} canvas={host} scene={scene} />

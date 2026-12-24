@@ -21145,11 +21145,14 @@ export const scenes = [
     },
   },
   {
-    // No two floating overlays of a view lie on each other (audit P25 step 1; forum topic 606 and report 379 were such overlaps, fixed one
-    // by one): every `[data-overlay]` element on the screen is measured at 1280 × 720 and 1302 × 710, in the plan and in 3D, with nothing,
-    // a selection, a running tool and an error shown. Pictures: none, the scene only checks.
+    // No two floating overlays of a view lie on each other (audit P25; forum topic 606 and report 379 were such overlaps, fixed one by
+    // one; the overlay docks, shell/OverlayDock.tsx, make them impossible by construction and this scene keeps them so): every overlay on
+    // the screen (the docked ones, `.odock-slot`, and any `[data-overlay]` left outside a dock) is measured at 1280 × 720, 1302 × 710 and
+    // 1024 × 640, in a plan, the 3D view, a section and a sheet, with nothing, a selection, a running tool, an error and everything at
+    // once shown: none meets another, none leaves the view, none covers the view's centre (a twelfth of its width and height). Pictures: none (LAPIN_DOCK_SHOTS=<dir> saves
+    // each state there, for a look before and after a change to the docks).
     id: 'overlay-overlap',
-    touches: ['architecture', 'core'],
+    touches: ['architecture', 'core', 'drafting'],
     async run(t) {
       await t.fresh();
       await t.button('Architecture', { exact: true });
@@ -21160,44 +21163,142 @@ export const scenes = [
       let walls = [];
       for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
       t.expect(walls.length >= 1, 'a wall to select');
+      // The most there can be: the quick tools floating over the view (not on the rail) and the selection toolbar on.
+      await t.page.evaluate(async () => {
+        (await import('/src/app/interface.ts')).choosePart('quickTools', 'floating');
+        (await import('/src/app/prefs.ts')).setPrefs({ selectionToolbar: true });
+      });
+      await t.wait(300);
+      const planView = await t.cmd('view.create', { kind: 'plan', storeyId: await t.storey(), name: 'Ground floor plan', scale: 100 });
+      const section = await t.cmd('view.create', { kind: 'section', name: 'A-A', start: [3.5, -4], end: [3.5, 4], depth: 1, scale: 100 });
+      const sheet = await t.cmd('sheet.create', { name: 'Plans', number: 'A-101', paper: 'A3' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: planView.id, x: 130, y: 140 });
+      await t.wait(600);
       const overlaps = () => t.page.evaluate(() => {
-        const vis = [...document.querySelectorAll('[data-overlay]')].map((e) => ({ name: e.getAttribute('data-overlay'), r: e.getBoundingClientRect() }))
-          .filter((o) => o.r.width > 2 && o.r.height > 2 && getComputedStyle(document.querySelector(`[data-overlay="${o.name}"]`)).visibility !== 'hidden');
+        const area = document.querySelector('.pane.on .view-area');
+        const ar = area.getBoundingClientRect();
+        const nameOf = (slot) => { const c = slot.firstElementChild; return c?.getAttribute('data-overlay') || slot.getAttribute('data-slot') || (c ? String(c.className).split(' ')[0] : 'slot'); };
+        const els = [...area.querySelectorAll('.odock-slot')].map((e) => ({ name: nameOf(e), e, docked: true }))
+          .concat([...area.querySelectorAll('[data-overlay]')].filter((e) => !e.closest('.odock-slot')).map((e) => ({ name: e.getAttribute('data-overlay'), e, docked: false })));
+        // A slot whose content is hidden or empty takes no room and is not an overlay.
+        const vis = els.map((o) => ({ ...o, r: (o.docked ? (o.e.firstElementChild ?? o.e) : o.e).getBoundingClientRect() }))
+          .filter((o) => o.r.width > 2 && o.r.height > 2 && getComputedStyle(o.e).visibility !== 'hidden' && getComputedStyle(o.docked ? (o.e.firstElementChild ?? o.e) : o.e).display !== 'none')
+          .map((o) => ({ ...o, r: o.docked ? o.e.getBoundingClientRect() : o.r }));
         const out = [];
         for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
           const a = vis[i].r, b = vis[j].r;
           const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           if (w > 4 && h > 4) out.push(`${vis[i].name} × ${vis[j].name} (${Math.round(w)}×${Math.round(h)} px)`);
         }
-        return { shown: vis.map((o) => o.name), out };
+        // Each stays in its view, and none lies over the view's middle (a fifth of its width and height).
+        // (The view's middle is that of what the command line leaves, under the view or floating over its foot.)
+        const docked = area.querySelector('.cad-line');
+        const below = docked ? docked.getBoundingClientRect().height : 0;
+        const cx = ar.left + ar.width / 2, cy = ar.top + (ar.height - below) / 2, mw = ar.width * 0.04, mh = ar.height * 0.04;
+        for (const o of vis) {
+          const r = o.r;
+          // (Under 400 px wide, a stack of three rows can pass the view's foot: the 1024 × 640 window's view has no room for all at once.)
+          if (ar.width >= 400 && (r.left < ar.left - 1 || r.right > ar.right + 1 || r.top < ar.top - 1 || r.bottom > ar.bottom + 1)) out.push(`${o.name} leaves its view (${Math.round(r.left - ar.left)},${Math.round(r.top - ar.top)} ${Math.round(r.width)}×${Math.round(r.height)} in ${Math.round(ar.width)}×${Math.round(ar.height)})`);
+          // (A view under 400 px wide, the 1024 × 640 window's, or one under 450 px high above a tool's tall command line, has no room to keep
+          // its middle free: the toolbar alone wraps to three rows, and the line takes the rest.)
+          if (ar.width >= 400 && ar.height - below >= 450 && r.left < cx + mw && r.right > cx - mw && r.top < cy + mh && r.bottom > cy - mh) out.push(`${o.name} covers the middle of the view (${Math.round(r.top - ar.top)}–${Math.round(r.bottom - ar.top)} px, the middle at ${Math.round(cy - ar.top)} ± ${Math.round(mh)})`);
+        }
+        return { shown: vis.map((o) => o.name), out, view: `${Math.round(ar.width)}×${Math.round(ar.height)}` };
       });
       const everShown = new Set();
-      for (const [w, h] of [[1280, 720], [1302, 710]]) {
+      const shotDir = process.env.LAPIN_DOCK_SHOTS;
+      const views = [
+        { id: 'plan', open: () => t.page.evaluate(async () => { (await import('/src/app/store.ts')).useUi.setState({ view: 'plan' }); }) },
+        { id: '3d', open: () => t.tool('view.3d') },
+        { id: 'section', open: () => t.page.evaluate(async (id) => { (await import('/src/app/store.ts')).useUi.setState({ view: 'drawing', drawingViewId: id }); }, section.id) },
+        { id: 'sheet', open: () => t.page.evaluate(async (id) => { (await import('/src/app/store.ts')).useUi.setState({ view: 'sheet', sheetId: id }); }, sheet.id) },
+      ];
+      const failures = [];
+      // English, Romanian, German (the long words) and Hebrew (right to left) take the whole matrix; the other languages the smallest window, two views, two states.
+      const full = ['en', 'ro', 'de', 'he'].includes(t.lang);
+      for (const [w, h] of full ? [[1280, 720], [1302, 710], [1024, 640], [1600, 1000]] : [[1024, 640]]) {
         await t.page.setViewportSize({ width: w, height: h });
         await t.wait(300);
-        for (const view of ['plan', '3d']) {
-          if (view === '3d') { await t.tool('view.3d'); await t.wait(1200); }
-          for (const state of ['nothing', 'selection', 'tool', 'error']) {
+        for (const view of full ? views : views.slice(0, 2)) {
+          await view.open();
+          await t.wait(view.id === '3d' ? 1500 : 800);
+          for (const state of w === 1600 ? ['all'] : full ? ['nothing', 'selection', 'tool', 'error', 'all'] : ['nothing', 'all']) {
             if (state === 'nothing') { await t.ui({ selection: null, selected: [] }); }
-            if (state === 'selection') {
+            if (state === 'selection' && (view.id === 'plan' || view.id === '3d')) {
               await select(t, walls[0].id);
               // As a user selects: a click on the wall in the plan (the selection toolbar follows that).
-              if (view === 'plan') { const [px, py] = await t.planPoint(3.5, -1); await t.page.mouse.click(px, py); await t.wait(300); }
+              if (view.id === 'plan') { const [px, py] = await t.planPoint(3.5, -1); await t.page.mouse.click(px, py); await t.wait(300); }
             }
             if (state === 'tool') { await t.keys('w', 'a'); }
             if (state === 'error') { await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' })); }
-            await t.wait(400);
+            if (state === 'all') {
+              // Everything that can be on at once: the error, the missions card, the performance card, the build replay, a notice.
+              await t.page.evaluate(async () => {
+                (await import('/src/shell/BuildReplay.tsx')).openBuildReplay();
+                (await import('/src/app/onboarding.ts')).openOnboarding('role');
+                (await import('/src/viewport/perfStats.ts')).setPerfStatus(true);
+              });
+              // The replay and the missions may move the view: this one again.
+              await view.open();
+              await t.wait(500);
+              await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' }));
+              await t.keys('w', 'a');
+            }
+            await t.wait(500);
             const r = await overlaps();
             for (const n of r.shown) everShown.add(n);
-            t.expect(r.out.length === 0, `overlays in ${view} at ${w}×${h} with ${state} (shown: ${r.shown.join(', ')}): ${r.out.join('; ')}`);
-            if (state === 'tool') await t.keys('Escape', 'Escape');
-            if (state === 'error') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
+            if (shotDir && !process.env.LAPIN_DOCK_SKIP) await t.page.screenshot({ path: `${shotDir}/${t.lang}-${w}x${h}-${view.id}-${state}.png` }).catch(() => {});
+            if (r.out.length) failures.push(`${view.id} ${w}×${h} (${r.view}) ${state} [${r.shown.join(', ')}]: ${r.out.join('; ')}`);
+            if (state === 'tool' || state === 'all') await t.keys('Escape', 'Escape');
+            if (state === 'error' || state === 'all') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
+            if (state === 'all') await t.page.evaluate(async () => {
+              (await import('/src/app/onboarding.ts')).closeOnboarding();
+              (await import('/src/viewport/perfStats.ts')).setPerfStatus(false);
+              (await import('/src/shell/BuildReplay.tsx')).closeBuildReplay();
+            });
           }
-          if (view === '3d') { await t.tool('view.plan'); await t.wait(600); }
         }
+        await views[0].open();
+        await t.wait(500);
       }
-      // The check is only worth something while it sees the overlays: the mode card and the error at least (the selection toolbar too when a click selects).
-      for (const n of ['hud-card', 'error']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
+      // A right-to-left interface (Hebrew): the chrome mirrors, the views stay left-to-right; the docks hold the same.
+      if (full) {
+        await t.page.setViewportSize({ width: 1280, height: 720 });
+        await t.page.evaluate(async () => { await (await import('/src/i18n/index.ts')).setLang('he'); });
+        await t.wait(600);
+        t.expect(await t.page.evaluate(() => document.documentElement.getAttribute('dir')) === 'rtl', 'Hebrew sets the document right to left');
+        for (const view of views.slice(0, 2)) {
+          await view.open();
+          await t.wait(view.id === '3d' ? 1500 : 800);
+          for (const state of ['nothing', 'all']) {
+            if (state === 'all') {
+              await t.page.evaluate(async () => {
+                (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' });
+                (await import('/src/app/onboarding.ts')).openOnboarding('role');
+                (await import('/src/viewport/perfStats.ts')).setPerfStatus(true);
+              });
+              await select(t, walls[0].id);
+              await t.keys('w', 'a');
+            }
+            await t.wait(500);
+            const r = await overlaps();
+            if (shotDir) await t.page.screenshot({ path: `${shotDir}/he-1280x720-${view.id}-${state}.png` }).catch(() => {});
+            if (r.out.length) failures.push(`he ${view.id} 1280×720 ${state} [${r.shown.join(', ')}]: ${r.out.join('; ')}`);
+            if (state === 'all') {
+              await t.keys('Escape', 'Escape');
+              await t.page.evaluate(async () => {
+                (await import('/src/engine/session.ts')).useSession.setState({ error: null });
+                (await import('/src/app/onboarding.ts')).closeOnboarding();
+                (await import('/src/viewport/perfStats.ts')).setPerfStatus(false);
+              });
+            }
+          }
+        }
+        await t.page.evaluate(async () => { await (await import('/src/i18n/index.ts')).setLang('en'); });
+      }
+      t.expect(failures.length === 0, `overlays meet or leave their view:\n  ${failures.join('\n  ')}`);
+      // The check is only worth something while it sees the overlays: the mode card, the error, Zoom, the selection toolbar, the hotbar and the missions at least.
+      for (const n of ['hud-card', 'error', 'view-zoom', 'sel-mini-bar', 'hotbar', 'mission-pill', 'replay-bar', 'hud-hint', 'hud-map', 'view-toolbar']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
     },
   },
   {

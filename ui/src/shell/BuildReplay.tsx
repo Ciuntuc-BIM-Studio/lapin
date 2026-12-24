@@ -14,6 +14,7 @@ import { num } from '../engine/model';
 import type { NodeDto } from '../engine/protocol';
 import { setLooks, type Look } from '../platform/looks';
 import { useUi } from '../app/store';
+import { Docked } from './OverlayDock';
 
 const STAGE_ORDER: Record<string, number> = {
   IfcFooting: 1,
@@ -89,6 +90,7 @@ export function BuildReplay() {
   if (!open) return null;
   const shown = Math.min(step, total);
   return (
+    <Docked at="bc" order={5}>
     <div data-overlay="replay-bar" className="replay-bar" role="region" aria-label="Build replay" data-testid="build-replay">
       <button type="button" className="icon mini" title={playing ? 'Pause' : 'Play'} aria-label={playing ? 'Pause' : 'Play'}
         onClick={() => useBuildReplay.setState((s) => ({ playing: !s.playing, step: s.step >= total ? 0 : s.step }))}>
@@ -101,5 +103,6 @@ export function BuildReplay() {
       <button type="button" className="vc-chip" title="Replay speed" onClick={() => useBuildReplay.setState((s) => ({ speed: s.speed === 1 ? 2 : s.speed === 2 ? 4 : 1 }))}>{speed}×</button>
       <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={closeBuildReplay}><X size={13} /></button>
     </div>
+    </Docked>
   );
 }

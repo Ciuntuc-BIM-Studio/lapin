@@ -24,6 +24,7 @@ import { arrowLock3, SNAP_REACH_PX, type Snapped3 } from '../../viewport/snap3d'
 import { dragBy, dragTarget, redoneBy } from '../../viewport/subDrag';
 import { keptFlat, lineMoves, planeSnap, planeUnderCursor, previewMove, type V3 } from './subMove';
 import { checkSubMove, commitSubMove, endSubMove, redoSubMoveAs, useSubMove } from './subMoveStore';
+import { Docked } from '../../shell/OverlayDock';
 
 /** How long the pointer rests before the engine is asked whether the move would cross the body (§7). */
 const DRY_RUN_MS = 150;
@@ -253,12 +254,14 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
           {len > 1e-6 || job.text ? ` · ${job.text || formatLength(len)}` : ''}
         </div>
       )}
-      <div className={`subpick-chip mode-chip submove-chip${refused ? ' refused' : ''}`} data-submove="chip">
-        <span>{what}</span>
-        {refused ? <span className="error-text" data-submove="refused">{refused}</span>
-          : <span className="mode-hint">{preview?.folded ? <><span>Folds</span> {preview.folded}</> : null}{job.fold === 'other' ? <> · <span>the other diagonal</span></> : null}</span>}
-        <span className="mode-hint">Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc</span>
-      </div>
+      <Docked at="bc" order={4}>
+        <div className={`subpick-chip mode-chip submove-chip${refused ? ' refused' : ''}`} data-submove="chip">
+          <span>{what}</span>
+          {refused ? <span className="error-text" data-submove="refused">{refused}</span>
+            : <span className="mode-hint">{preview?.folded ? <><span>Folds</span> {preview.folded}</> : null}{job.fold === 'other' ? <> · <span>the other diagonal</span></> : null}</span>}
+          <span className="mode-hint">Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc</span>
+        </div>
+      </Docked>
     </>
   );
 }

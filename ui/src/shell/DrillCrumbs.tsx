@@ -12,6 +12,7 @@ import { setLooks, type Look } from '../platform/looks';
 import { drillEscape, drillInside, drillLevel, useDrill } from '../platform/assemblies';
 import { useScope } from '../platform/scope';
 import { useCad } from '../viewport/cad/session';
+import { Docked } from './OverlayDock';
 
 /** Esc read once for every pane's HUD, before the views' own (capture), so a drilled selection steps up instead of being let go. */
 let listening = 0;
@@ -43,7 +44,8 @@ export function DrillCrumbs() {
   const leaf = nodes.get(path[path.length - 1]);
   const storey = leaf?.storeyId ? nodes.get(leaf.storeyId) : undefined;
   return (
-    <nav className="drill-crumbs" aria-label="Assembly levels" data-testid="drill-crumbs">
+    <Docked at="tc" order={4}>
+    <nav className="drill-crumbs" data-overlay="drill-crumbs" aria-label="Assembly levels" data-testid="drill-crumbs">
       <button type="button" title="Select nothing" onClick={() => { useDrill.setState({ path: null }); select(null); }}>
         {storey ? <span data-no-i18n>{storey.name}</span> : 'Model'}
       </button>
@@ -56,5 +58,6 @@ export function DrillCrumbs() {
         </Fragment>
       ))}
     </nav>
+    </Docked>
   );
 }

@@ -13,6 +13,7 @@ import { executeReviewers, previewImpact, useSession } from '../engine/session';
 import { setLooks } from '../platform/looks';
 import type { Overlay3DProps } from '../platform/module';
 import { holdForReview, impactBoxes, impactLooks, impactSummary, isLevelMove, shouldReview, useImpactReview, type Impact } from './impactReview';
+import { Docked } from '../shell/OverlayDock';
 
 /** A level move held for review when the preference and its impact say so; anything else goes through at once. */
 function levelReviewer(command: string, args: Record<string, unknown>): Promise<boolean> | null {
@@ -58,7 +59,8 @@ export function ImpactReviewBar() {
   const s = impactSummary(review.impact);
   const row = (n: number, cls: string, text: string) => (n > 0 ? <span className={`impact-chip ${cls}`} data-impact={cls}><span data-no-i18n>{n}</span> <span>{text}</span></span> : null);
   return (
-    <div className="impact-review-bar" role="dialog" aria-label="Review the change" data-testid="impact-review">
+    <Docked at="tc" order={2}>
+    <div className="impact-review-bar" data-overlay="impact-review-bar" role="dialog" aria-label="Review the change" data-testid="impact-review">
       <span className="impact-what">Review the change</span>
       {row(s.removed, 'removed', 'removed or with a problem')}
       {row(s.grown, 'grown', 'extended or new')}
@@ -68,6 +70,7 @@ export function ImpactReviewBar() {
       <button type="button" className="btn" data-testid="impact-confirm" title="Make the change (Enter)" onClick={() => review.answer(true)}>Confirm</button>
       <button type="button" className="btn" data-testid="impact-cancel" title="Leave the model as it is (Esc)" onClick={() => review.answer(false)}>Cancel</button>
     </div>
+    </Docked>
   );
 }
 

@@ -19,6 +19,7 @@ import { flatView } from '../../viewport/sketch/sketchMode';
 import { DIMENSIONS, GEOMETRIC } from './constraintTools';
 import { usePrefs } from '../../app/prefs';
 import { recordsConstraints, switchRecordConstraints } from '../../viewport/cad/recordSwitch';
+import { Docked } from '../../shell/OverlayDock';
 
 type Icon = ComponentType<{ size?: number | string }>;
 
@@ -62,6 +63,7 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
     </button>
   );
   return (
+    <Docked at="tc" order={5}>
     <div className={`sketch-bar${in3d ? ' in3d' : ''}`} role="toolbar" aria-label="Sketch tools" data-testid={`${board.kind}-sketch-bar`} data-sketch-bar={board.kind}
       {...(board.kind === 'face' ? { 'data-draft3d': 'sketch' } : {})}>
       <span className="sketch-bar-title"><span>{board.kind === 'face' ? 'Sketching on' : 'Sketch of'}</span> <span data-no-i18n>{board.title}</span></span>
@@ -96,6 +98,7 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
         <button type="button" className="btn small" data-action={`cancel-${board.kind}`} title="Cancel: what this sketch drew is dropped" onClick={() => { if (useCad.getState().command) cancelCommand(true); void board.cancel(); }}><X size={12} />Cancel</button>
       </span>
     </div>
+    </Docked>
   );
 }
 

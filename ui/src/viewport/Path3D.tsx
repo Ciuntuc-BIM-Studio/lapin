@@ -22,6 +22,7 @@ import { insideView, projector, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3, type Lock3, type Snapped3 } from './snap3d';
 import { PrecisionPill } from './PrecisionPill';
 import { letterAxis, path3dArgs, toggleEdge, withEdge } from './path3dModel';
+import { Docked } from '../shell/OverlayDock';
 
 export type Path3DDone = (made: { pts: Vec3[]; edges: [Vec3, Vec3][]; args: Record<string, unknown> }) => void | Promise<void>;
 
@@ -195,13 +196,15 @@ export function Path3D({ camera, canvas, scene: sceneRef }: Pick<ViewRefs, 'came
           dataContainerAttr={{ 'data-path3d': 'value' }} dataTestAttr={{ 'data-path3d': 'vcb' }}
           onChange={(v) => usePath3d.setState({ text: v })} onEnter={() => void enter()} />
       )}
-      <div className="axis-drag-chip mode-chip" data-path3d="chip">
-        <span>{st.title}</span>
-        <span className="mode-hint">{hint}</span>
-        {base && st.mode === 'points' && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
-        {st.mode === 'points' && <label className="mode-hint"><input type="checkbox" checked={st.smooth} onChange={(e) => usePath3d.setState({ smooth: e.target.checked })} />Smooth curve</label>}
-        <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endPath3d}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip" data-path3d="chip">
+          <span>{st.title}</span>
+          <span className="mode-hint">{hint}</span>
+          {base && st.mode === 'points' && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
+          {st.mode === 'points' && <label className="mode-hint"><input type="checkbox" checked={st.smooth} onChange={(e) => usePath3d.setState({ smooth: e.target.checked })} />Smooth curve</label>}
+          <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endPath3d}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 }

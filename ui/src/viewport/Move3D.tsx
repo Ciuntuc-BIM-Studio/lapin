@@ -30,6 +30,7 @@ import { beginMove3d, carriedWith, endMove3d, moveArgs, moves, moveTarget, rowRe
 import { hitAt, insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3 } from './snap3d';
 import { letterAxis } from './path3dModel';
+import { Docked } from '../shell/OverlayDock';
 
 /** How long a press stays still on the selection before a drag moves it (ms). */
 const HOLD_MS = 350;
@@ -335,14 +336,16 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
           onEnter={() => enterRef.current()}
         />
       )}
-      <div className="axis-drag-chip mode-chip" data-move3d="chip">
-        <span>{title}</span>
-        <span className="mode-hint">{hint}</span>
-        {st.base && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
-        {rowHint && <span className="mode-hint" data-move3d="row">{rowHint}</span>}
-        {st.base && onLevel.current && !vertical(st.lock, at, st.text) && <span className="mode-hint" data-move3d="level">Kept on its level: ↑ (blue) or dx,dy,dz moves it up or down</span>}
-        <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endMove3d}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip" data-move3d="chip">
+          <span>{title}</span>
+          <span className="mode-hint">{hint}</span>
+          {st.base && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
+          {rowHint && <span className="mode-hint" data-move3d="row">{rowHint}</span>}
+          {st.base && onLevel.current && !vertical(st.lock, at, st.text) && <span className="mode-hint" data-move3d="level">Kept on its level: ↑ (blue) or dx,dy,dz moves it up or down</span>}
+          <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endMove3d}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 }

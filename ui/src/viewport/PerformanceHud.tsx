@@ -3,6 +3,7 @@ import { Download, X } from 'lucide-react';
 import { useSession } from '../engine/session';
 import { exportPerfLog } from './perfExport';
 import { perfSource, setPerfStatus, usePerfStatus, type PerfSnapshot } from './perfStats';
+import { Docked } from '../shell/OverlayDock';
 
 const ms = (x: number | undefined | null) => (x === undefined || x === null || !Number.isFinite(x) ? '–' : x.toFixed(1));
 const n = (x: number) => (x >= 1e6 ? `${(x / 1e6).toFixed(2)} M` : x >= 1e4 ? `${(x / 1e3).toFixed(1)} k` : String(x));
@@ -35,6 +36,7 @@ export function PerformanceHud() {
   const row = (label: string, value: string, key = label) => <div key={key} className="perf-row"><span>{label}</span><b>{value}</b></div>;
   const gpuNa = snap && !snap.gpuTimer;
   return (
+    <Docked at="bl" order={1} low>
     <div data-overlay="perf-hud" className="perf-hud" data-testid="perf-hud">
       <div className="perf-head">
         <span className="panel-title">Performance status</span>
@@ -63,5 +65,6 @@ export function PerformanceHud() {
       </div>
       <button type="button" className="btn small" onClick={() => void exportPerfLog(version)}><Download size={12} /> Export performance log</button>
     </div>
+    </Docked>
   );
 }

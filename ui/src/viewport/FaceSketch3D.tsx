@@ -21,6 +21,7 @@ import {
 } from './faceSketch';
 import { formatLength, parseLength } from './liveInput';
 import { claimValue } from '../app/valueOwner';
+import { Docked } from '../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
 
@@ -161,12 +162,14 @@ export function FaceSketch3D({ camera, canvas }: { camera: React.RefObject<THREE
             }} />
         </div>
       )}
-      <div className="axis-drag-chip mode-chip">
-        <span>{spec.shape === 'rect' ? 'Rectangle on face' : spec.shape === 'circle' ? 'Circle on face' : 'Polygon on face'}</span>
-        <span className="mode-hint">{hint}</span>
-        <span className="mode-hint">Esc cancels</span>
-        <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endFaceSketch}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip">
+          <span>{spec.shape === 'rect' ? 'Rectangle on face' : spec.shape === 'circle' ? 'Circle on face' : 'Polygon on face'}</span>
+          <span className="mode-hint">{hint}</span>
+          <span className="mode-hint">Esc cancels</span>
+          <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endFaceSketch}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 

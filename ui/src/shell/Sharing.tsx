@@ -14,6 +14,7 @@ import { BLOCKED_HERE, blockedHere, invitation, isGuest, join, leave, parseJoin,
 import { activeStorey, engineInBrowser } from '../engine/session';
 import { setPrefs, usePrefs } from '../app/prefs';
 import { prefsStart } from '../modules/core/firmFolders';
+import { Docked } from './OverlayDock';
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
 
@@ -271,12 +272,14 @@ export function GuestBar() {
     );
   }
   return (
+    <Docked at="bc" order={6}>
     <div data-overlay="guest-bar" className="guest-bar" role="status">
       <Users size={13} />
       {welcome ? <span>In {welcome.host}'s session{welcome.role === 'viewer' ? ', to look' : ''}</span> : <span>Joining {invitation() ? 'the session' : ''}…</span>}
       {!connected && welcome && <span className="muted">· reconnecting…</span>}
       <button type="button" className="link small" onClick={leave}><LogOut size={12} /> Leave</button>
     </div>
+    </Docked>
   );
 }
 

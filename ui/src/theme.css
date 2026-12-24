@@ -376,15 +376,13 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .grip-overlay .plan-grip, .grip-overlay .plan-grip-hit, .grip-overlay .grip3d { pointer-events: all; }
 
 /* HUD over the view (Atrium) */
-.hud-card { position: absolute; left: 10px; top: 10px; max-width: 200px; box-sizing: border-box; display: grid; grid-template-columns: auto auto; gap: 1px 10px; padding: 5px 9px; background: var(--hud-glass); border: 1px solid var(--rule); border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; backdrop-filter: blur(3px); pointer-events: none; }
+.hud-card { max-width: 200px; box-sizing: border-box; display: grid; grid-template-columns: auto auto; gap: 1px 10px; padding: 5px 9px; background: var(--hud-glass); border: 1px solid var(--rule); border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; backdrop-filter: blur(3px); pointer-events: none; }
 .hud-card .eyebrow { font-size: 9px; letter-spacing: 0.1em; }
 /* A view's toolbar (title, chips) starts right of the mode / level card, never under it. */
-.view-area:has(.hud-card) .view-toolbar:not(.schedule-pane *) { left: 220px; max-width: none; }
-.hud-map { position: absolute; right: 12px; top: 12px; width: 180px; padding: 8px 10px 10px; background: var(--hud-glass); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); backdrop-filter: blur(3px); transition: background .15s; }
+.hud-map { width: 180px; padding: 8px 10px 10px; background: var(--hud-glass); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); backdrop-filter: blur(3px); transition: background .15s; }
 .hud-map:hover { background: var(--hud); }
 .hud-map svg { display: block; width: 100%; margin-top: 6px; }
 .hud-map .you { fill: var(--accent); }
-.hud-map.under { top: 44px; }
 .hud-map .row { gap: 4px; }
 .hud-map svg { touch-action: none; user-select: none; cursor: crosshair; }
 .hud-map .map-box { fill: var(--bg); fill-opacity: 0.45; stroke: var(--rule); }
@@ -413,8 +411,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .chip.scale-pick { cursor: pointer; background: none; border-color: var(--rule-strong); color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 11px; font-variant-numeric: tabular-nums; margin: 0 0 4px 6px; max-width: 120px; }
 .chip.scale-pick:hover:not(:disabled) { border-color: var(--accent); }
 /* The tool's prompt banner stands below the view's toolbar row (top 8 px, one row about 30 px high), never under it (forum topic 152), and above the view's own chips. */
-.hud-hint { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 24px); text-align: center; pointer-events: none; padding: 6px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
-.hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; backdrop-filter: blur(4px); }
+.hud-hint { max-width: calc(100% - 24px); text-align: center; pointer-events: none; padding: 6px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
+.hotbar { display: flex; gap: 6px; padding: 6px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; backdrop-filter: blur(4px); }
 .slot { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); cursor: pointer; }
 .slot svg { color: var(--ink); }
 .slot:hover { border-color: var(--accent); }
@@ -475,7 +473,7 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .error-details { margin-top: 4px; font-size: 11px; color: var(--muted); }
 .error-details summary { cursor: pointer; }
 .error-details span { display: block; margin-top: 2px; word-break: break-word; user-select: text; }
-.error { position: absolute; left: 12px; bottom: 80px; max-width: 480px; padding: 8px 12px; background: var(--accent-wash); color: var(--err); border: 1px solid var(--accent); border-radius: 3px; }
+.error { max-width: 480px; padding: 8px 12px; background: var(--accent-wash); color: var(--err); border: 1px solid var(--accent); border-radius: 3px; }
 
 /* The plan: ink on paper; cut outlines heavy, the selection in the accent. */
 .view-pane { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -854,20 +852,17 @@ label.check { display: inline-flex; gap: 6px; align-items: center; margin-inline
 .drill-out { opacity: 0.5; }
 .plan-items.ghost.drilled .plan-item.in-drill:not(.selected) { stroke: var(--ink); fill: none; }
 .plan-items:not(.ghost).drilled .plan-item:not(.in-drill):not(.selected) { opacity: 0.45; }
-.scope-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; z-index: 5; }
+.scope-bar { display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
 .scope-bar button { background: var(--accent-ink); color: var(--accent); border: 0; border-radius: 2px; padding: 3px 10px; font-weight: 600; cursor: pointer; }
-.scope-bar + .hud-hint { top: 84px; }
-.drill-crumbs { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; max-width: calc(100% - 32px); overflow: hidden; padding: 3px 6px; background: var(--hud); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 999px; font-size: 12px; z-index: 5; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.drill-crumbs { display: flex; align-items: center; gap: 2px; max-width: calc(100% - 32px); overflow: hidden; padding: 3px 6px; background: var(--hud); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 999px; font-size: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 .drill-crumbs button { background: none; border: 0; color: inherit; padding: 2px 6px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18em; }
 .drill-crumbs button:hover { background: var(--wash); }
 .drill-crumbs button.current { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .drill-crumbs .drill-sep { opacity: 0.5; }
 .scope-bar ~ .drill-crumbs { top: 50px; }
-.hud-hint ~ .drill-crumbs { top: 88px; }
-.scope-bar ~ .hud-hint ~ .drill-crumbs { top: 126px; }
 .scope-bar .scope-what { display: flex; gap: 0.4em; text-transform: uppercase; }
 /* A level move reviewed in 3D before it is made (forum topic 404): over the scope bar, the counts in the 3D view's colours. */
-.impact-review-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 5px 6px 5px 12px; background: var(--hud); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 3px; font-size: 12px; z-index: 6; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.impact-review-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 5px 6px 5px 12px; background: var(--hud); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 3px; font-size: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 .impact-review-bar .impact-what { font-weight: 600; }
 .impact-review-bar .impact-chip { display: inline-flex; gap: 0.3em; align-items: center; padding: 1px 8px 1px 6px; border-radius: 999px; border-inline-start: 4px solid currentColor; background: var(--wash); }
 .impact-review-bar .impact-chip.removed { color: #d64545; }
@@ -1015,7 +1010,6 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .cad-line.floating { pointer-events: none; }
 .cad-line.floating .cad-history { min-height: 0; }
 .cad-line.floating button, .cad-line.floating select, .cad-line.floating input, .cad-line.floating .cad-prompt > * { pointer-events: auto; }
-.view-area:has(.cad-line.floating) .sel-card { bottom: 44px; }
 .cad-history { color: var(--ink-muted); min-height: 2.9em; white-space: pre; overflow: hidden; }
 .cad-prompt { display: flex; align-items: center; gap: 8px; }
 .cad-label { color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1072,7 +1066,6 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .layer-table td { padding: 3px 6px; border-bottom: 1px solid var(--rule); }
 .layer-table input:not([type]), .layer-table input[type=number] { width: 100%; box-sizing: border-box; }
 /* Over a 2D view the command line takes the bottom: the hotbar sits above it. */
-.view-area:has(.cad-line) .hotbar { bottom: 74px; }
 .vv-shared { border: 1px solid var(--accent, #b5532f); background: color-mix(in srgb, var(--accent, #b5532f) 10%, transparent); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 .vv-shared p { margin: 0; }
 .vv-shared.slim { padding: 4px 10px; flex-direction: row; gap: 4px; }
@@ -1174,7 +1167,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 /* The Autohold marker rides above the box, so it adds no width to it. */
 .live-tag { position: absolute; left: 0; bottom: 100%; margin-bottom: 2px; padding: 1px 5px; border-radius: 3px; background: var(--accent); color: #fff; font-size: 10px; white-space: nowrap; }
 .live-mode { font-size: 11px; padding: 1px 6px; white-space: nowrap; }
-.live-bar { position: absolute; z-index: 3; left: 50%; top: 52px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); white-space: nowrap; overflow-x: auto; display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); font-size: 11.5px; }
+.live-bar { width: max-content; max-width: calc(100% - 24px); white-space: nowrap; overflow-x: auto; display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); font-size: 11.5px; }
 .live-field { display: flex; align-items: center; gap: 5px; color: var(--ink-muted); white-space: nowrap; }
 .live-field input { width: 74px; padding: 2px 5px; font: 11.5px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 .live-field.on input { border-color: var(--accent); }
@@ -1390,7 +1383,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .daylight-backdrop .daylight-dialog { pointer-events: auto; width: min(620px, 48vw); min-width: 0; max-height: none; }
 .daylight-dialog .daylight-body { overflow: auto; }
 .daylight-dialog .fields dd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.daylight-legend { position: absolute; left: 12px; bottom: 12px; pointer-events: none; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.5; max-width: 260px; }
+.daylight-legend { pointer-events: none; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.5; max-width: 260px; }
 .daylight-legend-row { display: flex; align-items: center; gap: 6px; }
 .daylight-swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid rgba(0, 0, 0, 0.3); }
 .dialog-backdrop.clash-backdrop { background: transparent; pointer-events: none; place-items: stretch end; padding: 64px 12px 36px 0; }
@@ -1569,9 +1562,9 @@ input.invalid { outline: 1px solid var(--err); }
 .context-icon { width: 14px; display: inline-flex; justify-content: center; color: var(--accent); }
 
 /* A section shown in 3D, a walk: what is on, and how to leave it (Viewport3D). */
-.view3d-modes { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; pointer-events: none; }
+.view3d-modes { display: flex; gap: 8px; pointer-events: none; }
 /* The lights drawn now (docs/plan-render.md, S2): a small count in the 3D view's lower right corner. */
-.lights-budget { position: absolute; right: 12px; bottom: 44px; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 10px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font-size: 11px; backdrop-filter: blur(4px); pointer-events: auto; }
+.lights-budget { display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 10px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font-size: 11px; backdrop-filter: blur(4px); pointer-events: auto; }
 .mode-chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 12px; background: var(--hud); border: 1px solid var(--accent); border-radius: 999px; color: var(--ink); font: inherit; font-weight: 600; backdrop-filter: blur(4px); white-space: nowrap; }
 button.mode-chip { cursor: pointer; }
 button.mode-chip:hover { color: var(--accent); }
@@ -1591,10 +1584,10 @@ button.mode-chip:hover { color: var(--accent); }
 .participant { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .participant.me { cursor: default; outline: 2px solid var(--panel); }
 .avatar { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 600; line-height: 1; letter-spacing: 0.02em; border: 2px solid var(--panel); box-sizing: border-box; }
-.guest-bar { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-size: 12px; }
+.guest-bar { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-size: 12px; }
 .guest-bar .link { display: inline-flex; align-items: center; gap: 3px; }
 /* R7: a reference model opened from the CDE web, its IDS report beside the 3D. */
-.reference-band { position: fixed; left: 12px; bottom: 30px; z-index: 25; max-width: min(560px, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-size: 12px; }
+.reference-band { max-width: min(560px, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-size: 12px; }
 .reference-band-line { display: flex; align-items: center; gap: 6px; padding: 5px 10px; flex-wrap: wrap; }
 .reference-band-line .link { display: inline-flex; align-items: center; gap: 3px; }
 .reference-band-report { max-height: 50vh; overflow: auto; padding: 0 10px 8px; border-top: 1px solid var(--rule); }
@@ -1654,15 +1647,13 @@ button.mode-chip:hover { color: var(--accent); }
 /* The quick tools docked on the view's left edge, against the project browser (they move with it), small and see-through until the pointer comes (decision 358). */
 .hotbar.docked { left: 0; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; gap: 2px; padding: 3px 2px; border-inline-start: 0; border-radius: 0 4px 4px 0; background: var(--hud-glass); backdrop-filter: blur(3px); transition: background .15s; }
 .hotbar.docked:hover { background: var(--hud); }
-.view-area:has(.cad-line) .hotbar.docked { bottom: auto; }
 .hotbar.docked .slot { width: 28px; height: 28px; background: transparent; border-color: transparent; }
 .hotbar.docked .slot:hover { border-color: var(--accent); background: var(--panel); }
 .hotbar.docked .slot.on { background: var(--accent-wash); border-color: var(--accent); }
 .hotbar.docked .slot.empty { border-color: var(--rule-strong); }
 .hotbar.docked .slot-n { left: 1px; top: -1px; font-size: 7.5px; }
 /* The key plan as a button at the view's top right. */
-.key-plan-button { position: absolute; right: 12px; top: 12px; z-index: 2; background: var(--hud); border: 1px solid var(--rule); }
-.key-plan-button.under { top: 44px; }
+.key-plan-button { background: var(--hud); border: 1px solid var(--rule); }
 /* Property rows: normal or dense. */
 .rows-dense .props .fields dt, .rows-dense .props .fields dd { min-height: 21px; font-size: 11.5px; }
 .rows-dense .props .fields input, .rows-dense .props .fields select { padding-top: 1px; padding-bottom: 1px; }
@@ -1698,7 +1689,7 @@ button.mode-chip:hover { color: var(--accent); }
 .info-bar-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .info-bar-fields dd { margin: 0 6px 0 0; }
 .info-bar-prompt { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sel-card { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; flex-direction: column; gap: 6px; width: 260px; padding: 10px 12px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+.sel-card { display: flex; flex-direction: column; gap: 6px; width: 260px; padding: 10px 12px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-card .fields { border-inline-start: 0; }
 .sel-card button.link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
 /* Segmented choices (the Interface dialog). */
@@ -1957,7 +1948,7 @@ button.mode-chip:hover { color: var(--accent); }
 .gizmo3d-space button { border: 0; background: transparent; color: var(--ink); padding: 1px 6px; border-radius: 3px; cursor: pointer; }
 .gizmo3d-space button.active { background: var(--accent); color: #fff; }
 .axis-drag-axis { font: 700 11px/1 ui-sans-serif, system-ui, sans-serif; padding-inline-end: 2px; }
-.axis-drag-chip { position: absolute; bottom: 128px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); }
+.axis-drag-chip { max-width: calc(100% - 32px); }
 .axis-drag-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }
 .axis-drag-chip button { display: inline-flex; align-items: center; gap: 4px; }
 .face-sketch .face-sketch-face { fill: var(--accent, #b5532d); fill-opacity: 0.08; stroke: var(--accent, #b5532d); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -2612,10 +2603,9 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .hotbar-hide { align-self: stretch; display: grid; place-items: center; width: 18px; border: 0; border-inline-start: 1px solid var(--rule); background: transparent; color: var(--ink-muted); cursor: pointer; padding: 0; margin-inline-start: 2px; }
 .hotbar-hide:hover { color: var(--accent); }
 .hotbar.docked .hotbar-hide { width: auto; height: 18px; border-inline-start: 0; border-top: 1px solid var(--rule); margin: 2px 0 0; }
-.hotbar-handle { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 2px 10px 3px; background: var(--hud); border: 1px solid var(--rule); border-bottom: 0; border-radius: 4px 4px 0 0; color: var(--ink-muted); cursor: pointer; backdrop-filter: blur(4px); }
+.hotbar-handle { display: flex; align-items: center; gap: 4px; padding: 2px 10px 3px; background: var(--hud); border: 1px solid var(--rule); border-bottom: 0; border-radius: 4px 4px 0 0; color: var(--ink-muted); cursor: pointer; backdrop-filter: blur(4px); }
 .hotbar-handle:hover { color: var(--accent); }
 .hotbar-handle.docked { left: 0; top: 50%; bottom: auto; transform: translateY(-50%); padding: 10px 2px; border: 1px solid var(--rule); border-inline-start: 0; border-radius: 0 4px 4px 0; }
-.view-area:has(.cad-line) .hotbar-handle:not(.docked) { bottom: 60px; }
 /* A schedule's table editor, folded into a strip at the bottom: only the result shows. */
 .schedule-editor { display: flex; flex-direction: column; flex: 0 1 40%; min-height: 0; border-top: 1px solid var(--rule); background: var(--panel); }
 .schedule-editor .schedule-grid { flex: 1 1 auto; border-top: 0; }
@@ -3297,7 +3287,7 @@ input[aria-invalid="true"] { border-color: var(--err); outline-color: var(--err)
 .part-params-head.panel-head { flex-direction: row; align-items: center; justify-content: space-between; padding-inline-end: 34px; }
 .part-category { gap: 8px; }
 .part-category select { flex: 1; min-width: 0; }
-.view-area:has(.parts-editor-bar) :is(.hotbar, .hotbar-handle, .hud-card, .hud-map, .key-plan-button) { display: none; }
+.view-area:has(.parts-editor-bar) .odock-slot:has(> :is(.hotbar, .hotbar-handle, .hud-card, .hud-map, .key-plan-button)) { display: none; }
 .part-tree .part-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 2px; }
 .part-tree .part-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .part-tree .part-list li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -3337,7 +3327,7 @@ polygon.part-plane { fill: var(--accent); fill-opacity: 0.14; stroke: var(--acce
 .sketch-overlay .sk-edit { width: 100%; box-sizing: border-box; height: 24px; padding: 0 6px; border: 1px solid var(--accent); border-radius: 3px; background: var(--bg); color: var(--ink); font: 600 12px var(--font); text-align: center; }
 .sketch-overlay .cad-preview.refused { stroke: #d64545; stroke-dasharray: 4 3; }
 .sketch-overlay .sk-reason { fill: #d64545; font: 600 12px var(--font); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
-.sketch-chip { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 5; display: inline-flex; align-items: center; gap: 7px; padding: 3px 4px 3px 10px; background: var(--hud); border: 1px solid var(--rule); border-radius: 999px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.sketch-chip { display: inline-flex; align-items: center; gap: 7px; padding: 3px 4px 3px 10px; background: var(--hud); border: 1px solid var(--rule); border-radius: 999px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
 .sketch-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
 .sketch-chip.free .sketch-chip-dot { background: #2f6db5; }
 .sketch-chip.fixed .sketch-chip-dot { background: var(--ink); }
@@ -3601,10 +3591,10 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 /* The outline tools' shapes in the command line (forum topic 97): toggles in a row, as SNAP and ORTHO. */
 .outline-shape { display: inline-flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
 /* An outline sketched on its own plan (forum topic 97, stage 3): whose sketch it is, Finish and Cancel. */
-.outline-sketch-bar { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px; background: var(--hud); border: 1px solid var(--accent); border-radius: 6px; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); white-space: nowrap; }
+.outline-sketch-bar { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px; background: var(--hud); border: 1px solid var(--accent); border-radius: 6px; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); white-space: nowrap; }
 .outline-sketch-title { font-weight: 600; }
 /* The bar over every sketch board (audit S11, docs/plan-sketch-canvas.md): flat at the top of its view, over the 3D view at the bottom. */
-.sketch-bar { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; max-width: calc(100% - 360px); padding: 4px 8px; background: var(--hud); border: 1px solid var(--accent); border-radius: 8px; font-size: 12px; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+.sketch-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; max-width: calc(100% - 360px); padding: 4px 8px; background: var(--hud); border: 1px solid var(--accent); border-radius: 8px; font-size: 12px; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
 /* A board's fields beside its drawing (audit S11 stage 2: a symbol's, a title block's). */
 .board-panel { position: absolute; top: 104px; right: 12px; z-index: 6; width: 260px; max-height: calc(100% - 124px); overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--hud); border: 1px solid var(--line, #d0d4da); border-radius: 8px; font-size: 12px; backdrop-filter: blur(4px); }
 .board-panel .field { display: flex; flex-direction: column; gap: 2px; }
@@ -3631,7 +3621,7 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .sketch-board-panel .field-line { display: flex; flex-direction: column; gap: 2px; }
 .sketch-board-panel .problem { color: var(--warn, #b5651d); }
 .sketch-board-panel table.grid input { width: 64px; }
-.part-sketch-note.floating { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); z-index: 6; padding: 2px 10px; background: var(--hud); border-radius: 6px; }
+.part-sketch-note.floating { padding: 2px 10px; background: var(--hud); border-radius: 6px; }
 /* The Place catalogue (S15): one search over every source, the cards in a grid. */
 .place-catalog { width: min(860px, calc(100vw - 32px)); }
 .place-catalog-bar { gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -3780,7 +3770,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .subd-cage .subd-guide.red { stroke: #d33a2c; } .subd-cage .subd-guide.green { stroke: #2b9a3b; } .subd-cage .subd-guide.blue { stroke: #2f62d8; }
 .subd-bar .cell { width: auto; }
 /* The 3D view's Render button (docs/plan-render.md, S4), above the lights' readout. */
-.render-button { position: absolute; right: 12px; bottom: 72px; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
+.render-button { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
 .render-button:hover { border-color: var(--accent); color: var(--accent); }
 /* The 3D view's Fit button (report 207): the plan's "Fit the model", above Render. */
 .render-button.fit-button { bottom: 104px; padding: 4px 6px; }
@@ -3820,7 +3810,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 
 /* The profile editor (site grading T3): a panel docked under the plan, its graph, its cross sections, its marks in the plan. */
 .profile-panel { position: absolute; left: 12px; right: 12px; bottom: 12px; height: min(46%, 380px); min-height: 250px; z-index: 6; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 3px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16); }
-.view-area:has(.profile-panel) .sel-card { display: none; }
+.view-area:has(.profile-panel) .odock-slot:has(> .sel-card) { display: none; }
 .profile-head { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; }
 .profile-title { font-size: 13px; }
 .profile-head .icon { margin-inline-start: auto; }
@@ -3907,7 +3897,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .hud-hint .hint-key.on { background: var(--raised); color: var(--accent); border-color: var(--raised); transform: scale(1.06); }
 
 /* Hold-to-Peek X-Ray badge over the 3D view. */
-.xray-peek-badge { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 7; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--hud); color: var(--ink); font-size: 11.5px; font-weight: 600; backdrop-filter: blur(4px); pointer-events: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+.xray-peek-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--hud); color: var(--ink); font-size: 11.5px; font-weight: 600; backdrop-filter: blur(4px); pointer-events: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
 
 /* CommandPalette tool & recency icons. */
 .palette-icon { display: inline-grid; place-items: center; width: 16px; flex: none; color: var(--accent); }
@@ -3926,7 +3916,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .role-sandbox-btn:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
 .role-sandbox-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.mission-card { position: fixed; left: 16px; bottom: 44px; z-index: var(--z-dock); width: 310px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--hud); backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); }
+.mission-card { width: 310px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--hud); backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); }
 .mission-head { display: flex; align-items: center; gap: 6px; }
 .mission-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mission-count { font: 600 11px var(--mono); color: var(--accent); }
@@ -3947,14 +3937,13 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .mission-try:hover { background: var(--accent); color: var(--accent-ink); }
 .mission-foot { display: flex; justify-content: flex-end; }
 .mission-foot .btn { width: auto; padding: 4px 10px; font-size: 11px; text-transform: none; letter-spacing: 0; }
-.mission-pill { position: fixed; left: 16px; bottom: 44px; z-index: var(--z-dock); display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: var(--hud); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+.mission-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: var(--hud); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
 
 /* Contextual Selection Mini-Toolbar (non-Focus presets). */
-.sel-mini-bar { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+.sel-mini-bar { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-mini-bar .icon.mini { margin: 0; }
 .sel-mini-bar .icon.mini.danger:hover { color: var(--err); }
 .sel-mini-tag { padding: 0 6px 0 4px; margin-inline-end: 2px; border-inline-end: 1px solid var(--rule); font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.view-area:has(.cad-line.floating) .sel-mini-bar { bottom: 44px; }
 
 /* Radial Pie Menu (Alt+Q). */
 .pie-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.08); }
@@ -3971,12 +3960,10 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .cell-unit.scrubbable:hover { color: var(--accent); }
 
 /* Phase 3 game-like UX (docs/plan-ux-game-like.md): 3D ViewCube, Volumetric Ghost Preview, Model Health Radar, Build Replay & Sound Toggle. */
-.viewcube-host { position: absolute; right: 12px; top: 12px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud-glass); backdrop-filter: blur(4px); transition: background 0.15s ease; }
+.viewcube-host { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud-glass); backdrop-filter: blur(4px); transition: background 0.15s ease; }
 .viewcube-host:hover { background: var(--hud); }
 /* When KeyPlan sits at top-right too, push ViewCube cleanly to its left so they never overlap. */
-.view-area:has(.hud-map) .viewcube-host { right: 202px; }
 /* The key plan folded to its button (Compact, Focus, Flow): the cube left of the button, which stays clickable. */
-.view-area:has(.key-plan-button):not(:has(.hud-map)) .viewcube-host { right: 52px; }
 .viewcube-scene { width: 52px; height: 52px; display: block; overflow: visible; }
 .vc-face { cursor: pointer; outline: none; }
 .vc-face polygon { fill: var(--panel); stroke: var(--rule-strong); stroke-width: 1; stroke-linejoin: round; opacity: 0.5; }
@@ -4013,7 +4000,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .prompt-history { position: fixed; right: 24px; bottom: 64px; z-index: 46; width: min(640px, calc(100vw - 32px)); height: min(360px, 60vh); min-width: 280px; min-height: 140px; display: flex; flex-direction: column; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--panel, var(--hud)); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2); resize: both; overflow: hidden; }
 .prompt-history-head { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--rule); font-size: 12px; }
 .prompt-history-body { flex: 1; margin: 0; padding: 6px 10px; overflow: auto; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; line-height: 1.45; white-space: pre-wrap; user-select: text; -webkit-user-select: text; cursor: text; }
-.replay-bar { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: var(--z-dock); display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--hud); backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); }
+.replay-bar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--hud); backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); }
 .replay-bar input[type=range] { width: 180px; accent-color: var(--accent); }
 
 /* Reference documents (Manage → Reference documents…, docs/plan-cde-references.md). */
@@ -4199,7 +4186,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .archicad-part-detail .archicad-parts-table { max-height: 28vh; }
 
 /* The Parts editor (decision 1068): the bar over the view, the tool strip, the solid forms, the steps, the sizes, the Library's part cards. */
-.parts-editor-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 6; display: flex; flex-direction: column; background: var(--panel, var(--hud)); border-bottom: 1px solid var(--rule); }
+.parts-editor-bar { display: flex; flex-direction: column; background: var(--panel, var(--hud)); border-bottom: 1px solid var(--rule); }
 .parts-editor-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; }
 .parts-editor-row > [data-field=part-show-model] { margin-inline-start: auto; }
 .parts-editor-title { font-weight: 600; color: var(--accent); white-space: nowrap; }
@@ -4269,8 +4256,6 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .part-params-panel .part-params .cell-wrap { width: 100% !important; }
 .part-params-panel .part-params .cell-wrap .cell { flex: 1 1 auto; width: 0 !important; min-width: 3em; }
 .part-param-here { font-size: 11px; }
-.view-area:has(.parts-editor-bar) .viewcube-host { top: 104px; }
-.view-area:has(.parts-editor-bar) .hud-hint { top: 46px; z-index: 7; }
 .part-tree .part-list + .part-title { margin-top: 12px; }
 
 /* Safe mode's band (report 172): over the bottom of the window, above the status bar. */
@@ -4606,7 +4591,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .props-group-extra .icon.mini.on { color: var(--accent); }
 
 /* The 3D view's performance status (perfStats.ts, PerformanceHud.tsx). */
-.perf-hud { position: absolute; left: 12px; bottom: 44px; z-index: 6; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font-size: 11px; backdrop-filter: blur(4px); pointer-events: auto; min-width: 190px; }
+.perf-hud { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font-size: 11px; backdrop-filter: blur(4px); pointer-events: auto; min-width: 190px; }
 .perf-hud .perf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .perf-hud .perf-row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 .perf-hud .perf-row span { opacity: 0.7; }
@@ -4653,8 +4638,8 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .quad-foot { margin-top: auto; }
 
 /* Faces, edges and boundaries picked in 3D (decision 3222): the filter's bar, the picked part's chip, what is lit. */
-.subpick-bar { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); flex-wrap: wrap; }
-.subpick-chip { position: absolute; bottom: 168px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); }
+.subpick-bar { max-width: calc(100% - 32px); flex-wrap: wrap; }
+.subpick-chip { max-width: calc(100% - 32px); }
 .subpick-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }
 .subpick-overlay { pointer-events: none; }
 .subpick-face { fill: var(--accent, #b5532d); fill-opacity: 0.22; stroke: var(--accent, #b5532d); stroke-width: 2; }
@@ -4865,29 +4850,12 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .menu.undo-history button.on { background: var(--wash); }
 .menu.undo-history button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-history-foot { padding: 6px 14px 2px; border-top: 1px solid var(--rule); margin-top: 4px; }
-/* The on-view controls, one layout in every view (forum topic 551, docs/plan-viewport-pattern.md): the state card top left, the Display
-   control beside it, the orientation top right, Zoom and Fit bottom right. In a plan or a section these are the view's own toolbar. */
-.view3d-bar { position: absolute; top: 8px; left: 10px; z-index: 5; display: flex; align-items: center; gap: 8px; }
-.view-area:has(.hud-card) .view3d-bar { left: 220px; }
+.view3d-bar { display: flex; align-items: center; gap: 8px; }
 .view3d-bar .chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; box-sizing: border-box; background: var(--hud); backdrop-filter: blur(4px); cursor: pointer; }
 .view3d-bar .chip:hover { border-color: var(--accent); color: var(--accent); }
-.view-zoom { position: absolute; right: 12px; bottom: calc(var(--cad-line-h, 0px) + 12px); z-index: 6; display: flex; align-items: center; gap: 4px; }
+.view-zoom { display: flex; align-items: center; gap: 4px; }
 .view-zoom-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line, var(--rule)); border-radius: 12px; background: var(--hud); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
 .view-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
-/* What sat at the bottom right is lifted above the Zoom control; the 3D view's Render button and lights' readout already stood there. */
-.view-area:has(.view-zoom) .sel-card:not(.task-drag, .analysis-card, .sim-card) { bottom: 52px; }
-/* The Selection toolbar (forum topic 606) is lifted above Zoom the same way, and the 3D view's lights readout and Render button rise above the toolbar when it is there (the toolbar is about 38px high). */
-.view-area:has(.view-zoom) .sel-mini-bar { bottom: 52px; }
-.view-area:has(.view-zoom):has(.cad-line.floating) .sel-mini-bar { bottom: calc(var(--cad-line-h, 32px) + 52px); }
-.view-area:has(.sel-mini-bar) .lights-budget { bottom: 96px; }
-.view-area:has(.sel-mini-bar) .render-button { bottom: 124px; }
-.view-area:has(.sel-mini-bar):has(.cad-line.floating) .lights-budget { bottom: calc(var(--cad-line-h, 32px) + 96px); }
-.view-area:has(.sel-mini-bar):has(.cad-line.floating) .render-button { bottom: calc(var(--cad-line-h, 32px) + 124px); }
-/* The 3D view's command line floats along its bottom edge, a strip of its own (forum topic 606, Jason: "Zoom and Fit sit in the middle of what
-   appears to be another toolbar"): Zoom stands above it, as above a docked line, and the lights' readout and the Render button rise with it.
-   (The line publishes its height as --cad-line-h on the view's area, so Zoom's own rule puts it above however many lines it shows.) */
-.view-area:has(.view-zoom):has(.cad-line.floating):not(:has(.sel-mini-bar)) .lights-budget { bottom: calc(var(--cad-line-h, 32px) + 44px); }
-.view-area:has(.view-zoom):has(.cad-line.floating):not(:has(.sel-mini-bar)) .render-button { bottom: calc(var(--cad-line-h, 32px) + 72px); }
 /* Placed and derived support symbols on the plan, sections and 3D view. */
 .support-glyph text { font: 600 11px/1 system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .support-glyph.selected line, .support-glyph.selected polyline, .support-glyph.selected circle { stroke-width: 2.6; }
@@ -4920,3 +4888,50 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 
 /* Properties labels wrap to two lines instead of ending in an ellipsis (audit P22a: "Cut also the walls…" told nothing); the full text stays in the tooltip. */
 .props .fields dt:not(.wide) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; line-height: 1.25; padding-top: 4px; padding-bottom: 4px; overflow-wrap: anywhere; }
+
+/* ---- The overlay docks (audit P25; shell/OverlayDock.tsx) ----
+   Every floating thing a view shows registers into one of these stacks instead of carrying a pixel offset of its own, so overlays stand
+   one above the other by construction (forum topic 606, reports 379, 380, 382). Top: tf (a full-width bar: the Parts editor's) over a
+   grid of tl (the mode card, the Display button), tb (the view's toolbar), tc (banners and tool bars under it) and tr (the cube, the key
+   plan); bottom: bl, bc and br grow upward from the bottom edge, above the command line (--cad-line-h, published by the line itself).
+   The views stay left-to-right in a right-to-left interface (decision 3862), so the docks use the physical sides. */
+.odocks { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; display: flex; flex-direction: column; box-sizing: border-box;
+  padding: 10px 12px calc(var(--cad-line-h, 0px) + 12px) 10px; container-type: inline-size; direction: ltr; }
+.odock-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tl tb tb" "tl tc tr"; align-items: start; column-gap: 10px; }
+.odock-bottom { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: 10px; }
+.odock { display: flex; gap: 8px; min-width: 0; }
+.odock:empty { display: none; }
+.odock-tf { flex-direction: column; margin: -10px -12px 10px -10px; }
+.odock-tl { grid-area: tl; flex-direction: row; align-items: flex-start; gap: 10px; }
+.odock-tb { grid-area: tb; justify-content: flex-end; margin-bottom: 8px; }
+.odock-tc { grid-area: tc; flex-direction: column; align-items: center; justify-self: center; max-width: 100%; }
+.odock-tr { grid-area: tr; flex-direction: row; justify-content: flex-end; align-items: flex-start; gap: 10px; }
+/* The bottom stacks grow upward: the first (smallest order) slot stands on the edge. */
+.odock-bl, .odock-bc, .odock-br { flex-direction: column-reverse; }
+.odock-bl { align-items: flex-start; }
+.odock-bc { align-items: center; }
+.odock-br { align-items: flex-end; }
+.odock-slot { display: block; min-width: 0; max-width: 100%; pointer-events: none; }
+.odock-slot > * { position: relative; inset: auto; transform: none; z-index: auto; max-width: 100%; pointer-events: auto; }
+.odock-slot > :is(.hud-card, .hud-hint, .view3d-modes, .daylight-legend) { pointer-events: none; }
+.odock-slot > .view-toolbar { max-width: 100%; }
+/* A stack that would pass 40 % of the view's height gives up what is marked low (the lights' readout, the performance card). */
+.odock-slot[data-when-squeezed] { display: none; }
+[data-squeezed] .odock-slot[data-low] { display: none; }
+[data-squeezed] .odock-slot[data-when-squeezed] { display: block; }
+/* The bottom edge of a narrow view: the three stacks wrap instead of covering the middle; the top banners go under the corners. */
+@container (max-width: 1000px) {
+  .odock-bottom { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: flex-end; row-gap: 8px; }
+  .odock-bc { order: -1; margin-inline: auto; }
+}
+/* Medium: the toolbar right of the card with the cube and the key plan under it (where they stood), the banners under all, full width. */
+@container (max-width: 900px) {
+  .odock-top { grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-areas: "tl tb" "tl tr" "tc tc"; }
+  .odock-tc { margin-top: 8px; }
+  .odock-tr { justify-self: end; }
+  .odock-tl { flex-wrap: wrap; }
+}
+/* Narrow: all stacked. */
+@container (max-width: 520px) {
+  .odock-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tl" "tb" "tc" "tr"; }
+}

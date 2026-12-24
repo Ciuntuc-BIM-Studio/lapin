@@ -141,7 +141,8 @@ function LogLines({ history, px }: { history: string[]; px: number }) {
 function useLineHeight(ref: { current: HTMLDivElement | null }, on: boolean, floating = false): void {
   useEffect(() => {
     const el = ref.current;
-    const pane = floating ? el?.closest<HTMLElement>('.view-area') : el?.parentElement;
+    // Always the view's area: the overlay docks are its children, beside whatever wrapper the view has.
+    const pane = el?.closest<HTMLElement>('.view-area') ?? (floating ? null : el?.parentElement);
     if (!on || !el || !pane) return;
     const set = () => pane.style.setProperty('--cad-line-h', `${Math.round(el.getBoundingClientRect().height)}px`);
     set();

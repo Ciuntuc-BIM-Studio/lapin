@@ -12,6 +12,7 @@ import { setConstraintsHidden, useSketch } from '../../viewport/cad/sketchStore'
 import { constraintCommandOn } from './constraintTools';
 import { useSession } from '../../engine/session';
 import { boardOf } from '../../viewport/sketch/board';
+import { Docked } from '../../shell/OverlayDock';
 
 export function SketchChip() {
   const view = useUi((s) => s.view);
@@ -25,11 +26,13 @@ export function SketchChip() {
   if (!sketch?.constraints.length && !toolOn) return null;
   const chip = chipOf(sketch?.status ?? null);
   return (
-    <div className={`sketch-chip ${chip.tone}`} role="status" data-testid="sketch-chip" data-tone={chip.tone}>
+    <Docked at="bc" order={3}>
+    <div className={`sketch-chip ${chip.tone}`} data-overlay="sketch-chip" role="status" data-testid="sketch-chip" data-tone={chip.tone}>
       <span className="sketch-chip-dot" />
       <span data-testid="sketch-chip-text">{chip.text}</span>
       <button type="button" className="sketch-chip-eye" data-testid="sketch-constraints-toggle" aria-pressed={!hidden} title={hidden ? 'Show the constraints' : 'Hide the constraints'}
         onClick={() => setConstraintsHidden(shown, !hidden)}>{hidden ? <EyeOff size={13} /> : <Eye size={13} />}<span className="sketch-chip-word">{hidden ? 'Constraints hidden' : 'Constraints shown'}</span></button>
     </div>
+    </Docked>
   );
 }

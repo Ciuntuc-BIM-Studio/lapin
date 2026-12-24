@@ -125,6 +125,7 @@ import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, use
 import { endDirection, isArcChain, isMixedChain, keepsDot, pieceTail, pointsBack, runBefore } from './chainArcs';
 import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 import { isLinkedKey, useLinkedPicks, withLinked } from './linkedPicks';
+import { Docked } from '../shell/OverlayDock';
 
 type View = View2; // scale = px per metre
 /** Pixels per metre: from a site of kilometres (a railway, a road) to a detail. */
@@ -1728,98 +1729,100 @@ export function PlanView() {
 
   return (
     <div className="view-pane">
-      <div className="view-toolbar">
-{(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (
-          <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: ownPlan, orphans: true })}>
-            {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
-          </button>
-        )}
-                {(drawing?.problems?.length ?? 0) > 0 && (
-          <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
-        )}
-        {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
-          value={under ?? ''} onChange={(e) => {
-            const v = e.target.value || null;
-            if (v && isViewReference(nodes, v)) void execute('view.setUnderlay', { id: ownPlan ?? `plan:${storey.id}`, viewId: v });
-            else if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: v });
-            else setUnderlay(storey.id, v);
-            if (traceOff) toggleTrace(traceKey);
-          }}>
-          <option value="">No underlay</option>
-          {[...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && n.id !== storey.id)
-            .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
-            .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
-          {/* Any other plan view, or a reference (stage 4 of docs/plan-trace-reference.md). */}
-          {referenceViews(nodes, ownPlan).length > 0 && <optgroup label="Views and references">
-            {referenceViews(nodes, ownPlan).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-          </optgroup>}
-        </select>}
-        {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
-          title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
-        {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
-        {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
-        {under && !traceOff && !siteView && <>
-          <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
-            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
-          {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
-            onClick={() => keepUnderStyle({ color: null })}>×</button>}
-          <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
-            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
-        </>}
-        {!siteView && <button type="button" className="icon" title="View range" aria-label="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
-        <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'} aria-label={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
-          onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
-        <ScalePicker viewId={planViewOf} scale={shownScale} />
-        <StructurePicker viewId={planViewOf} kind="plan" />
-        <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
-        {planViewOf && (
-          <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
-            title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'} aria-label={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
-            onClick={(e) => {
+      <Docked at="tb" order={1}>
+        <div className="view-toolbar">
+  {(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (
+            <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: ownPlan, orphans: true })}>
+              {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
+            </button>
+          )}
+                  {(drawing?.problems?.length ?? 0) > 0 && (
+            <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
+          )}
+          {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
+            value={under ?? ''} onChange={(e) => {
+              const v = e.target.value || null;
+              if (v && isViewReference(nodes, v)) void execute('view.setUnderlay', { id: ownPlan ?? `plan:${storey.id}`, viewId: v });
+              else if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: v });
+              else setUnderlay(storey.id, v);
+              if (traceOff) toggleTrace(traceKey);
+            }}>
+            <option value="">No underlay</option>
+            {[...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && n.id !== storey.id)
+              .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
+              .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
+            {/* Any other plan view, or a reference (stage 4 of docs/plan-trace-reference.md). */}
+            {referenceViews(nodes, ownPlan).length > 0 && <optgroup label="Views and references">
+              {referenceViews(nodes, ownPlan).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+            </optgroup>}
+          </select>}
+          {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
+            title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+          {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
+          {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
+          {under && !traceOff && !siteView && <>
+            <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
+              onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
+            {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
+              onClick={() => keepUnderStyle({ color: null })}>×</button>}
+            <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
+              onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
+          </>}
+          {!siteView && <button type="button" className="icon" title="View range" aria-label="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
+          <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'} aria-label={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
+            onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
+          <ScalePicker viewId={planViewOf} scale={shownScale} />
+          <StructurePicker viewId={planViewOf} kind="plan" />
+          <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
+          {planViewOf && (
+            <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
+              title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'} aria-label={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const id = planViewOf;
+                const following = orientationValue === FOLLOW_UCS;
+                openContextMenu(r.left, r.bottom + 4, [
+                  { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
+                  { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
+                    const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
+                    if (v && Number.isFinite(Number(v.angle))) void setOrientation(id, Number(v.angle));
+                  } },
+                  { label: 'Rotate view to align with an edge', onSelect: () => void startCommand('ALIGNVIEW') },
+                  { label: 'Follow the UCS', checked: following, disabled: ucsAngle == null, onSelect: () => void setOrientation(id, FOLLOW_UCS) },
+                  ...(Math.abs(northAngle) > 1e-9 ? [{ label: 'True north up', checked: oriented && !following && Math.abs(normalizeDeg(orientation - northAngle)) < 1e-6, onSelect: () => void setOrientation(id, northAngle) }] : []),
+                ]);
+              }}><RotateCw size={14} /></button>
+          )}
+          {Math.abs(northAngle) > 1e-9 && !oriented && (
+            <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
+              title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff} aria-label={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
+              onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
+          )}
+          {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
+            onClick={async (e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              const id = planViewOf;
-              const following = orientationValue === FOLLOW_UCS;
-              openContextMenu(r.left, r.bottom + 4, [
-                { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
-                { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
-                  const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
-                  if (v && Number.isFinite(Number(v.angle))) void setOrientation(id, Number(v.angle));
-                } },
-                { label: 'Rotate view to align with an edge', onSelect: () => void startCommand('ALIGNVIEW') },
-                { label: 'Follow the UCS', checked: following, disabled: ucsAngle == null, onSelect: () => void setOrientation(id, FOLLOW_UCS) },
-                ...(Math.abs(northAngle) > 1e-9 ? [{ label: 'True north up', checked: oriented && !following && Math.abs(normalizeDeg(orientation - northAngle)) < 1e-6, onSelect: () => void setOrientation(id, northAngle) }] : []),
-              ]);
-            }}><RotateCw size={14} /></button>
-        )}
-        {Math.abs(northAngle) > 1e-9 && !oriented && (
-          <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
-            title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff} aria-label={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
-            onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
-        )}
-        {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
-          onClick={async (e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const id = ownPlan ?? `plan:${storey.id}`;
-            // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
-            const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
-            // The export profile last chosen (forum topic 361, decision 1512): its layers, colours, hatches and metadata.
-            const profiles = await dxfProfiles();
-            const loc = useLocation.getState().loc;
-            // Choosing a profile in its submenu keeps it and opens the menu again, to choose the coordinates.
-            const show = (profile: string) => {
-              const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords, ...profileArg(profile) }, name, 'dxf');
-              const chosen = profiles.find((p) => p.id === profile);
-              openContextMenu(r.left, r.bottom + 4, [
-                { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
-                { label: 'From the project base point (mm)', onSelect: () => run('project') },
-                { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
-                ...(profiles.length ? [{ label: 'DXF profile', hint: chosen && !chosen.builtIn ? undefined : chosen?.name, onSelect: () => {},
-                  submenu: profileItems(profiles, profile, show, false) }] : []),
-              ]);
-            };
-            show(currentDxfProfile(profiles));
-          }}><FileDown size={14} /><span className="small">DXF</span></button>}
-      </div>
+              const id = ownPlan ?? `plan:${storey.id}`;
+              // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
+              const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
+              // The export profile last chosen (forum topic 361, decision 1512): its layers, colours, hatches and metadata.
+              const profiles = await dxfProfiles();
+              const loc = useLocation.getState().loc;
+              // Choosing a profile in its submenu keeps it and opens the menu again, to choose the coordinates.
+              const show = (profile: string) => {
+                const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords, ...profileArg(profile) }, name, 'dxf');
+                const chosen = profiles.find((p) => p.id === profile);
+                openContextMenu(r.left, r.bottom + 4, [
+                  { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
+                  { label: 'From the project base point (mm)', onSelect: () => run('project') },
+                  { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
+                  ...(profiles.length ? [{ label: 'DXF profile', hint: chosen && !chosen.builtIn ? undefined : chosen?.name, onSelect: () => {},
+                    submenu: profileItems(profiles, profile, show, false) }] : []),
+                ]);
+              };
+              show(currentDxfProfile(profiles));
+            }}><FileDown size={14} /><span className="small">DXF</span></button>}
+        </div>
+      </Docked>
       <ViewZoom paper />
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />
       <svg ref={svgRef} className={`plan-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="plan" data-view={planViewAttr({ cx: view.cx, cy: view.cy, scale: view.scale, turn: rot })}

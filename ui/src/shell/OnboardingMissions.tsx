@@ -13,6 +13,7 @@ import { useSession } from '../engine/session';
 import { useUi } from '../app/store';
 import { activate, findTool } from '../platform/modules';
 import { useWalk } from '../viewport/walk';
+import { Docked } from './OverlayDock';
 
 export function OnboardingMissions() {
   const open = useOnboarding((s) => s.open);
@@ -52,16 +53,21 @@ export function OnboardingMissions() {
 
   if (minimized) {
     return (
-      <button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
+      <Docked at="bl" order={3}><button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
         <Sparkles size={13} />
         <span>Missions</span>
         <span className="mission-count">{totalDone}/{all.length}</span>
-      </button>
+      </button></Docked>
     );
   }
 
   return (
-    <aside data-overlay="mission-card" className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
+    <>
+    {/* Where the view is too short for the card, its pill stands in its place (shell/OverlayDock.tsx, `low`); a click puts the card away. */}
+    <Docked at="bl" order={3} whenSqueezed><button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" title="Missions: the window is too small for the card" onClick={() => setMinimized(true)}>
+      <Sparkles size={13} /><span>Missions</span><span className="mission-count">{totalDone}/{all.length}</span>
+    </button></Docked>
+    <Docked at="bl" order={3} low><aside data-overlay="mission-card" className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
       <header className="mission-head">
         <span className="mission-title"><Compass size={14} /><span>Missions</span><span data-no-i18n> · </span><span>{WORKSPACE_LABELS[workspace]}</span></span>
         <span className="mission-count">{totalDone}/{all.length}</span>
@@ -98,6 +104,7 @@ export function OnboardingMissions() {
           <Play size={12} /><span>Reset sandbox model</span>
         </button>
       </footer>
-    </aside>
+    </aside></Docked>
+    </>
   );
 }

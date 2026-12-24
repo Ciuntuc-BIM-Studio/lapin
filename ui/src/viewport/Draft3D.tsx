@@ -39,6 +39,7 @@ import { autoChoice, choosesPlane, draftNear, facePlaneArgs, flatFaceOf, hitKey,
 import './cplane';
 import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
+import { Docked } from '../shell/OverlayDock';
 
 /** How far from a drafted shape a pick over a face still takes the face's plane (pixels). */
 const PICK_REACH_PX = 10;
@@ -412,18 +413,20 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     : mode === 'auto' && !sketch ? 'The face under the first point, else the level; Shift: the previous plane'
       : mode === 'auto' ? 'Esc with no command goes back to auto' : null;
   const workChip = (!dragging && !board && (sketch || command)) ? (
-    <div className={`axis-drag-chip mode-chip work-plane-chip${mode === 'sketch' ? ' sketch-chip' : ''}`} data-draft3d={sketch && !sketch.auto && !sketch.cplane ? 'sketch' : 'plane'} data-workplane={mode}>
-      <span>Work plane:</span><span data-no-i18n>{planeName}</span>
-      <span className="mode-tag">{mode === 'auto' ? 'Auto' : mode === 'named' ? 'Named' : 'Sketch'}</span>
-      {chipHint && <span className="mode-hint">{chipHint}</span>}
-      {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
-        title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
-      {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
-      <DirectInputSwitch view3d />
-      {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
-      {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
-      {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}
-    </div>
+    <Docked at="bc" order={3}>
+      <div className={`axis-drag-chip mode-chip work-plane-chip${mode === 'sketch' ? ' sketch-chip' : ''}`} data-draft3d={sketch && !sketch.auto && !sketch.cplane ? 'sketch' : 'plane'} data-workplane={mode}>
+        <span>Work plane:</span><span data-no-i18n>{planeName}</span>
+        <span className="mode-tag">{mode === 'auto' ? 'Auto' : mode === 'named' ? 'Named' : 'Sketch'}</span>
+        {chipHint && <span className="mode-hint">{chipHint}</span>}
+        {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
+          title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
+        {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
+        <DirectInputSwitch view3d />
+        {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
+        {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
+        {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}
+      </div>
+    </Docked>
   ) : null;
   const facePathEl = sketchFace ? <svg className="grip-overlay face-sketch" data-draft3d="face"><path d={sketchFace} className="face-sketch-face" /></svg> : null;
   const inferPt = inferred && frame ? toScreen(inferred.point) : null;
@@ -442,9 +445,11 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   if (!active) {
     return (
       <>
-        <div className="axis-drag-chip mode-chip" data-draft3d="none">
-          <span>Choose a storey, or select a reference plane, to draft in 3D</span>
-        </div>
+        <Docked at="bc" order={3}>
+          <div className="axis-drag-chip mode-chip" data-draft3d="none">
+            <span>Choose a storey, or select a reference plane, to draft in 3D</span>
+          </div>
+        </Docked>
         <CommandLine floating />
       </>
     );

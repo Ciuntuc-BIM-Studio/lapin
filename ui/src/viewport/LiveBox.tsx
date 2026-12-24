@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import { autoholdOn, useAutohold } from '../app/autohold';
 import { useUi } from '../app/store';
 import { findTool } from '../platform/modules';
+import { Docked } from '../shell/OverlayDock';
 
 type ToScreen = (p: Vec2) => { x: number; y: number };
 
@@ -135,7 +136,8 @@ export function LiveBar({ inline }: { inline?: boolean }) {
     </label>
   );
   return (
-    <div ref={bar} className={`live-bar${inline ? ' inline' : ''}`} role="group" aria-label="Segment">
+    <Docked at="tc" order={5} off={inline}>
+    <div ref={bar} className={`live-bar${inline ? ' inline' : ''}`} data-overlay={inline ? undefined : 'live-bar'} role="group" aria-label="Segment">
       {live.rect && <button type="button" className="live-mode" title={t('Space switches length and angle with width and height')} onClick={liveToggleMode}>{live.mode === 'rect' ? t('Width × Height') : t('Length ∠ Angle')}</button>}
       {live.measure ? <>
         <span className="live-ro"><span>{t('Measured')}</span>{formatLength(m.len)}</span>
@@ -159,5 +161,6 @@ export function LiveBar({ inline }: { inline?: boolean }) {
       <span className="live-ro"><span>x</span>{formatLength(m.end.x)}</span>
       <span className="live-ro"><span>y</span>{formatLength(m.end.y)}</span>
     </div>
+    </Docked>
   );
 }

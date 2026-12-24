@@ -28,6 +28,7 @@ import { activeStorey } from '../engine/session';
 import { num } from '../engine/model';
 import { formatLength, parseLength } from './liveInput';
 import { PrecisionPill } from './PrecisionPill';
+import { Docked } from '../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
 const ADD = '#2f9e6a', CUT = '#d33f2f', PLANE = '#d99a1e', NEW = '#3a6fd8';
@@ -275,24 +276,26 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
           }}
         />
       )}
-      <div className="axis-drag-chip mode-chip">
-        <span>{spec.title}</span>
-        {spec.hint && <span className="mode-hint">{alt && spec.alternate ? spec.alternate.hint : spec.hint}</span>}
-        <span className="mode-hint">{spec.axes.length === 1 ? 'Move the mouse or type a distance · click or Enter applies · Esc cancels' : 'Drag an arrow or type a distance · Tab: next axis · Enter applies · Esc cancels'}</span>
-        {spec.options && (
-          <span className="axis-drag-options" title={spec.options.label}>
-            {spec.options.values.map((v) => (
-              <button key={v.value} type="button" className="mode-toggle" aria-pressed={option === v.value} onClick={() => { useAxisDrag.setState({ option: v.value }); input.current?.focus(); }}>{v.label}</button>
-            ))}
-          </span>
-        )}
-        {spec.alternate && (
-          <button type="button" className="mode-toggle" data-axis-drag="alternate" aria-pressed={alt} title="Hold Ctrl (⌘ on a Mac) to switch while you click"
-            onClick={() => { useAxisDrag.setState((s) => ({ alternate: !s.alternate })); input.current?.focus(); }}>{spec.alternate.label}</button>
-        )}
-        <button type="button" onClick={commitTyped} title="Apply (Enter)"><Check size={12} />Apply</button>
-        <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={cancelAxisDrag}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip">
+          <span>{spec.title}</span>
+          {spec.hint && <span className="mode-hint">{alt && spec.alternate ? spec.alternate.hint : spec.hint}</span>}
+          <span className="mode-hint">{spec.axes.length === 1 ? 'Move the mouse or type a distance · click or Enter applies · Esc cancels' : 'Drag an arrow or type a distance · Tab: next axis · Enter applies · Esc cancels'}</span>
+          {spec.options && (
+            <span className="axis-drag-options" title={spec.options.label}>
+              {spec.options.values.map((v) => (
+                <button key={v.value} type="button" className="mode-toggle" aria-pressed={option === v.value} onClick={() => { useAxisDrag.setState({ option: v.value }); input.current?.focus(); }}>{v.label}</button>
+              ))}
+            </span>
+          )}
+          {spec.alternate && (
+            <button type="button" className="mode-toggle" data-axis-drag="alternate" aria-pressed={alt} title="Hold Ctrl (⌘ on a Mac) to switch while you click"
+              onClick={() => { useAxisDrag.setState((s) => ({ alternate: !s.alternate })); input.current?.focus(); }}>{spec.alternate.label}</button>
+          )}
+          <button type="button" onClick={commitTyped} title="Apply (Enter)"><Check size={12} />Apply</button>
+          <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={cancelAxisDrag}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 

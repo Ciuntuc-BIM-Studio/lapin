@@ -19,6 +19,7 @@ import { startCommand } from '../viewport/cad/session';
 import { hideSelection, isolateSelection } from '../viewport/temporary';
 import { usePrefs } from '../app/prefs';
 import { findTool } from '../platform/modules';
+import { Docked } from './OverlayDock';
 
 export function SelectionCard() {
   const hidden = useInterface((s) => s.parts.panels === 'hidden');
@@ -41,12 +42,14 @@ export function SelectionCard() {
     const fields = mainFields(cls?.fields, node.props);
     const keys = bindingText('app.propsOverlay').split(', ')[0];
     return (
+      <Docked at="br" order={2}>
       <div data-overlay="sel-card" className="sel-card props" role="region" aria-label="Selection">
         <span className="eyebrow"><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 ? ` · ${count} selected` : ''}</span>
         <span className="panel-title">{node.name}</span>
         {node.editable && fields.length > 0 && <dl className="fields">{fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}
         <button type="button" className="link" onClick={() => showOverlay('props')}>All properties…{keys && <kbd data-no-i18n>{keys}</kbd>}</button>
       </div>
+      </Docked>
     );
   }
 
@@ -55,6 +58,7 @@ export function SelectionCard() {
   // Each button's keys as the user has them bound (Keyboard shortcuts…), not as written here.
   const tip = (label: string, id: string) => { const keys = bindingText(id).split(', ')[0] || findTool(id)?.shortcut; return keys ? `${label} — ${keys}` : label; };
   return (
+    <Docked at="br" order={2}>
     <div data-overlay="sel-mini-bar" className="sel-mini-bar" role="toolbar" aria-label="Selection actions" data-testid="selection-mini-bar">
       <span className="sel-mini-tag">
         <span data-i18n-ctx="class">{cls?.label ?? node.type}</span>
@@ -68,5 +72,6 @@ export function SelectionCard() {
       <button type="button" className="icon mini" title={tip('Hide', 'view.hide')} aria-label="Hide" onClick={hideSelection}><EyeOff size={13} /></button>
       <button type="button" className="icon mini danger" title={tip('Delete', 'app.delete')} aria-label="Delete" onClick={() => runCommand('app.delete')}><Trash2 size={13} /></button>
     </div>
+    </Docked>
   );
 }

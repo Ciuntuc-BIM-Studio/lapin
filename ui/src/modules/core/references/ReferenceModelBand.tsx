@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import { useCde } from '../../../engine/cdeServer';
 import { lazyPart } from '../../../platform/lazyPart';
+import { Docked } from '../../../shell/OverlayDock';
 
 const IdsReportView = lazyPart(() => import('../CdeIds').then((m) => m.IdsReportView), { inline: true });
 
@@ -17,6 +18,7 @@ export function ReferenceModelBand() {
   if (!r) return null;
   const n = r.ids?.summary;
   return (
+    <Docked at="bl" order={4}>
     <div data-overlay="reference-band" className="reference-band" data-cde-reference={r.document}>
       <div className="reference-band-line">
         <span className="chip">{r.withProject ? 'Linked, read-only' : 'Read-only'}</span>
@@ -27,5 +29,6 @@ export function ReferenceModelBand() {
       </div>
       {open && r.ids && <div className="reference-band-report"><IdsReportView ids={r.ids} /></div>}
     </div>
+    </Docked>
   );
 }
