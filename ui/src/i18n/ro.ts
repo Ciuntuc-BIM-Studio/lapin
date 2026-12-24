@@ -23,6 +23,12 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Trage: latura se mută paralel cu ea însăși · Ctrl/⌘-clic: un colț aici",
+  "Drag: the circle moves": "Trage: cercul se mută",
+  "Drag: the arc moves": "Trage: arcul se mută",
+  "Drag: the arc through its other end and its middle": "Trage: arcul prin celălalt capăt și prin mijloc",
+  "Drag: the arc through the point, its ends staying": "Trage: arcul prin punct, capetele rămân",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Mută în sus printre sarcinile de pe nivelul ei (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Mută în jos printre sarcinile de pe nivelul ei (Alt+↓)",

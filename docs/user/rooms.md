@@ -26,7 +26,9 @@ An open-plan kitchen and living room, the two ends of a hall, a gallery's landin
 
 ![An open-plan kitchen and living room parted by a room separation line, each room with its own area](shots/room-dividers.webp)
 
-The rooms around it find their outlines again at once, with no **Update rooms**: a 6 × 4 m room split by a line down its middle is two rooms of 3 × 4 m, each with its own area, stamp and finish; place a room on the other side with **Room**. Move the line (draw it again) or delete it and the rooms follow: deleted, the room is whole again. The rooms on either side meet exactly on the line, so their areas add up to the whole room. A line that stops in the middle of a room bounds nothing and changes nothing.
+The rooms around it find their outlines again at once, with no **Update rooms**: a 6 × 4 m room split by a line down its middle is two rooms of 3 × 4 m, each with its own area, stamp and finish; place a room on the other side with **Room**. Select the line and drag its grips (a line's ends, a polyline's corners and sides, a circle's centre and radius, an arc's ends and middle), or delete it, and the rooms follow: deleted, the room is whole again. The rooms on either side meet exactly on the line, so their areas add up to the whole room. A line that stops in the middle of a room bounds nothing and changes nothing.
+
+![The separation line selected, its east end dragged a metre south: the kitchen and the living room follow](shots/room-divider-grips.webp)
 
 A separation line bounds the floor but is not a wall: a room's **wall finish** and its **skirting** stop where they meet it and run along the walls only, and the finish's quantities (plaster, tiles, paint) leave the line's length out. The floor finish still covers the whole room up to the line.
 

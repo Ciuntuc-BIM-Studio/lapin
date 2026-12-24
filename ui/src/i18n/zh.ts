@@ -25,6 +25,12 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "拖动：边平行移动 · Ctrl/⌘ 单击：在此添加角点",
+  "Drag: the circle moves": "拖动：移动圆",
+  "Drag: the arc moves": "拖动：移动圆弧",
+  "Drag: the arc through its other end and its middle": "拖动：圆弧经过另一端与中点",
+  "Drag: the arc through the point, its ends staying": "拖动：圆弧经过该点，两端不动",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "在同级任务中上移 (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "在同级任务中下移 (Alt+↓)",

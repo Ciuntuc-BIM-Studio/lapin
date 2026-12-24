@@ -25,6 +25,12 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Тяните: сторона сдвигается параллельно себе · Ctrl/⌘-щелчок: угол здесь",
+  "Drag: the circle moves": "Тяните: окружность сдвигается",
+  "Drag: the arc moves": "Тяните: дуга сдвигается",
+  "Drag: the arc through its other end and its middle": "Тяните: дуга через другой конец и середину",
+  "Drag: the arc through the point, its ends staying": "Тяните: дуга через точку, концы остаются",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Вверх среди задач её уровня (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Вниз среди задач её уровня (Alt+↓)",

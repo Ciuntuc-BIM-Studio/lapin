@@ -25,6 +25,12 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "ລາກ: ດ້ານເລື່ອນຂະໜານກັບຕົວມັນເອງ · Ctrl/⌘-ຄລິກ: ມຸມຢູ່ນີ້",
+  "Drag: the circle moves": "ລາກ: ວົງມົນເລື່ອນ",
+  "Drag: the arc moves": "ລາກ: ເສັ້ນໂຄ້ງເລື່ອນ",
+  "Drag: the arc through its other end and its middle": "ລາກ: ເສັ້ນໂຄ້ງຜ່ານປາຍອີກຂ້າງ ແລະ ຈຸດກາງ",
+  "Drag: the arc through the point, its ends staying": "ລາກ: ເສັ້ນໂຄ້ງຜ່ານຈຸດ, ປາຍຄົງຢູ່",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "ຍ້າຍຂຶ້ນລະຫວ່າງໜ້າວຽກໃນລະດັບດຽວກັນ (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "ຍ້າຍລົງລະຫວ່າງໜ້າວຽກໃນລະດັບດຽວກັນ (Alt+↓)",

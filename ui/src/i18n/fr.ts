@@ -25,6 +25,12 @@ export const FR: Record<string, string> = {
   "model elements come in as drawing": "les éléments du modèle arrivent en dessin",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non collés, copiés là où aucun dessin n’est fait (copiez-les dans un plan, une coupe ou une élévation) :",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Collé en dessin : les éléments du modèle sont maintenant des lignes et des hachures, en un groupe.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Glisser : le côté se déplace parallèlement à lui-même · Ctrl/⌘-clic : un sommet ici",
+  "Drag: the circle moves": "Glisser : le cercle se déplace",
+  "Drag: the arc moves": "Glisser : l'arc se déplace",
+  "Drag: the arc through its other end and its middle": "Glisser : l'arc passant par son autre extrémité et son milieu",
+  "Drag: the arc through the point, its ends staying": "Glisser : l'arc passant par le point, ses extrémités restent",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Monter parmi les tâches de son niveau (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Descendre parmi les tâches de son niveau (Alt+↓)",

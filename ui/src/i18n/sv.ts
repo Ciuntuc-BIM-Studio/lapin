@@ -23,6 +23,12 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Dra: sidan flyttas parallellt med sig själv · Ctrl/⌘-klick: ett hörn här",
+  "Drag: the circle moves": "Dra: cirkeln flyttas",
+  "Drag: the arc moves": "Dra: bågen flyttas",
+  "Drag: the arc through its other end and its middle": "Dra: bågen genom dess andra ände och dess mitt",
+  "Drag: the arc through the point, its ends staying": "Dra: bågen genom punkten, ändarna stannar",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Flytta upp bland uppgifterna på dess nivå (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Flytta ned bland uppgifterna på dess nivå (Alt+↓)",

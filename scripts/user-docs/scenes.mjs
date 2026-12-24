@@ -8364,6 +8364,23 @@ export const scenes = [
       await t.wait(1200);
       await t.fit();
       await t.shot('room-dividers', { of: '[data-testid=plan]', pad: 0 });
+      // Selected, the line shows its grips: its east end dragged a metre south, the kitchen and the living room follow.
+      await select(t, line.id);
+      const end = t.page.locator('[data-testid=plan] [data-grip="end"]').first();
+      await t.until(async () => (await end.count()) === 1, 'a selected room separation line shows a grip at each end');
+      const r = await end.boundingBox();
+      const [gx, gy] = [r.x + r.width / 2, r.y + r.height / 2];
+      const [, y0] = await t.planPoint(7, 4.2), [, y1] = await t.planPoint(7, 3.2);
+      const shapeOf = async () => JSON.stringify((await t.nodes()).find((n) => n.id === line.id)?.props.shape);
+      const before = await shapeOf();
+      await t.page.mouse.move(gx, gy);
+      await t.page.mouse.down();
+      await t.page.mouse.move(gx, gy + (y1 - y0), { steps: 8 });
+      await t.page.mouse.up();
+      await t.until(async () => (await shapeOf()) !== before, 'dragging the end grip moves the line\'s end (architecture.updateRoomDivider)');
+      await t.page.mouse.move(gx + 60, gy + 60);
+      await t.wait(800);
+      await t.shot('room-divider-grips', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
@@ -10430,6 +10447,21 @@ export const scenes = [
       await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.9, pitch: 0.35, distance: 9, target: { x: 5, y: 1.8, z: 3.6 } }, false));
       await t.wait(1500);
       await t.shot('structure-beam-under-roof', { of: 'canvas', pad: 0 });
+      // A beam already drawn, level: selected, a right-click offers Put under the roof, and it rises under it.
+      const flat = (await t.cmd('structure.addBeam', { storeyId: s, x1: 9, y1: 0.6, x2: 9, y2: 2.6 })).id;
+      await t.ui({ selection: flat, selected: [flat] });
+      await t.wait(800);
+      // The menu a right-click on it opens (the roof covers the whole view from below, so it is opened where the view's corner is).
+      const box = await t.page.locator('[data-testid=view3d]').boundingBox();
+      await t.page.evaluate(async ([x, y]) => {
+        const items = (await import('/src/shell/selectionMenu.ts')).selectionItems();
+        (await import('/src/shell/ContextMenu.tsx')).openContextMenu(x, y, items);
+      }, [box.x + 60, box.y + 60]);
+      const item = t.page.locator('.context-menu .context-item', { hasText: 'Put under the roof' }).first();
+      await t.until(async () => (await item.count()) === 1, 'a selected beam\'s right-click offers Put under the roof');
+      await t.shot('structure-beam-under-roof-menu', { of: '.context-menu', pad: 8 });
+      await item.click();
+      await t.until(async () => { const b = (await t.nodes()).find((n) => n.id === flat)?.props; return typeof b?.topOffsetEnd === 'number' && b.topOffsetEnd !== b.topOffset; }, 'the beam now rises under the roof (structure.beamToPlanes)');
     },
   },
   {
@@ -10447,21 +10479,6 @@ export const scenes = [
       // The two raking halves from the columns' tops (3 · tan 8° in from their base points) up to a ridge 1.2 m higher.
       await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 4, y2: 0, topOffsetEnd: 1.2 });
       await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 8 - 3 * tan, y2: 0, topOffset: 1.2, topOffsetEnd: 0 });
-      // A beam already drawn, level: selected, a right-click offers Put under the roof, and it rises under it.
-      const flat = (await t.cmd('structure.addBeam', { storeyId: s, x1: 9, y1: 0.6, x2: 9, y2: 2.6 })).id;
-      await t.ui({ selection: flat, selected: [flat] });
-      await t.wait(800);
-      // The menu a right-click on it opens (the roof covers the whole view from below, so it is opened where the view's corner is).
-      const box = await t.page.locator('[data-testid=view3d]').boundingBox();
-      await t.page.evaluate(async ([x, y]) => {
-        const items = (await import('/src/shell/selectionMenu.ts')).selectionItems();
-        (await import('/src/shell/ContextMenu.tsx')).openContextMenu(x, y, items);
-      }, [box.x + 60, box.y + 60]);
-      const item = t.page.locator('.context-menu .context-item', { hasText: 'Put under the roof' }).first();
-      await t.until(async () => (await item.count()) === 1, 'a selected beam\'s right-click offers Put under the roof');
-      await t.shot('structure-beam-under-roof-menu', { of: '.context-menu', pad: 8 });
-      await item.click();
-      await t.until(async () => { const b = (await t.nodes()).find((n) => n.id === flat)?.props; return typeof b?.topOffsetEnd === 'number' && b.topOffsetEnd !== b.topOffset; }, 'the beam now rises under the roof (structure.beamToPlanes)');
       const cols = (await t.nodes()).filter((n) => n.type === 'IfcColumn');
       t.expect(cols.length === 2 && cols.every((c) => c.props.lean === 8), 'two columns leaning 8°');
       await open3d(t);
@@ -24743,6 +24760,21 @@ export const scenes = [
       await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -0.5, y: -4.5 }, { x: 18.5, y: 9 }));
       await t.wait(1000);
       await t.shot('curtain-system-plan', { of: '[data-testid=plan]', pad: 0 });
+      // Panels and members…: the lean-to's pieces in plan, two panels chosen and made opaque.
+      await t.ui({ selection: glazed, selected: [glazed] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-system-cells]').first().click();
+      const cells = t.page.locator('[data-testid=curtain-system-cells]');
+      await cells.waitFor({ timeout: 10000 });
+      await t.until(async () => (await cells.locator('[data-role=panel]').count()) > 4, 'the dialog draws the system\'s panels in plan');
+      await cells.locator('[data-role=panel]').nth(0).click();
+      await cells.locator('[data-role=panel]').nth(1).click({ modifiers: ['Shift'] });
+      await cells.locator('[data-field=system-panel-kind]').selectOption('opaque');
+      await cells.locator('[data-action=system-panel-apply]').click();
+      await t.until(async () => Object.keys((await t.nodes()).find((n) => n.id === glazed)?.props.cells ?? {}).length === 2, 'the two chosen panels are the system\'s own (architecture.setCurtainSystemPanels)');
+      await t.wait(600);
+      await t.shot('curtain-system-cells', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
     },
   },
   {
@@ -24775,21 +24807,6 @@ export const scenes = [
     touches: ['architecture'],
     async run(t) {
       await t.fresh();
-      // Panels and members…: the lean-to's pieces in plan, two panels chosen and made opaque.
-      await t.ui({ selection: glazed, selected: [glazed] });
-      await t.wait(800);
-      await t.page.locator('[data-action=curtain-system-cells]').first().click();
-      const cells = t.page.locator('[data-testid=curtain-system-cells]');
-      await cells.waitFor({ timeout: 10000 });
-      await t.until(async () => (await cells.locator('[data-role=panel]').count()) > 4, 'the dialog draws the system\'s panels in plan');
-      await cells.locator('[data-role=panel]').nth(0).click();
-      await cells.locator('[data-role=panel]').nth(1).click({ modifiers: ['Shift'] });
-      await cells.locator('[data-field=system-panel-kind]').selectOption('opaque');
-      await cells.locator('[data-action=system-panel-apply]').click();
-      await t.until(async () => Object.keys((await t.nodes()).find((n) => n.id === glazed)?.props.cells ?? {}).length === 2, 'the two chosen panels are the system\'s own (architecture.setCurtainSystemPanels)');
-      await t.wait(600);
-      await t.shot('curtain-system-cells', { of: '.dialog', pad: 0 });
-      await t.ui({ dialog: null });
       const { storey } = await house(t, { roof: false });
       const typeId = (await t.cmd('architecture.createCurtainWallType', { name: 'Shopfront', spec: { u: { mode: 'max', spacing: 1.5 }, v: { mode: 'offsets', offsets: [2.6] } } })).id;
       const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 6, y2: -4, height: 3, typeId })).id;

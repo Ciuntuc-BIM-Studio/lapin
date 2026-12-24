@@ -23,6 +23,12 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Σύρετε: η πλευρά μετακινείται παράλληλα · Ctrl/⌘-κλικ: μια γωνία εδώ",
+  "Drag: the circle moves": "Σύρετε: ο κύκλος μετακινείται",
+  "Drag: the arc moves": "Σύρετε: το τόξο μετακινείται",
+  "Drag: the arc through its other end and its middle": "Σύρετε: το τόξο μέσα από το άλλο του άκρο και το μέσο του",
+  "Drag: the arc through the point, its ends staying": "Σύρετε: το τόξο μέσα από το σημείο, τα άκρα μένουν",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Μετακίνηση πάνω μεταξύ των εργασιών του επιπέδου της (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Μετακίνηση κάτω μεταξύ των εργασιών του επιπέδου της (Alt+↓)",

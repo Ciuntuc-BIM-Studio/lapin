@@ -34,6 +34,12 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "ドラッグ：辺が平行に移動 · Ctrl/⌘ クリック：ここに頂点を追加",
+  "Drag: the circle moves": "ドラッグ：円が移動",
+  "Drag: the arc moves": "ドラッグ：円弧が移動",
+  "Drag: the arc through its other end and its middle": "ドラッグ：もう一方の端と中点を通る円弧",
+  "Drag: the arc through the point, its ends staying": "ドラッグ：端点を保ったまま点を通る円弧",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "同じ階層のタスク内で上へ (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "同じ階層のタスク内で下へ (Alt+↓)",

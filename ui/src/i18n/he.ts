@@ -39,6 +39,12 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "גררו: הצלע זזה במקביל לעצמה · Ctrl/⌘-לחיצה: פינה כאן",
+  "Drag: the circle moves": "גררו: המעגל זז",
+  "Drag: the arc moves": "גררו: הקשת זזה",
+  "Drag: the arc through its other end and its middle": "גררו: הקשת דרך הקצה השני שלה ואמצעה",
+  "Drag: the arc through the point, its ends staying": "גררו: הקשת דרך הנקודה, קצותיה נשארים",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "הזז למעלה בין המשימות ברמה שלה (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "הזז למטה בין המשימות ברמה שלה (Alt+↓)",

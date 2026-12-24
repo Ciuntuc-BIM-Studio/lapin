@@ -25,6 +25,12 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Тягніть: сторона зсувається паралельно собі · Ctrl/⌘-клацання: кут тут",
+  "Drag: the circle moves": "Тягніть: коло зсувається",
+  "Drag: the arc moves": "Тягніть: дуга зсувається",
+  "Drag: the arc through its other end and its middle": "Тягніть: дуга через інший кінець і середину",
+  "Drag: the arc through the point, its ends staying": "Тягніть: дуга через точку, кінці лишаються",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Вгору серед завдань її рівня (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Вниз серед завдань її рівня (Alt+↓)",

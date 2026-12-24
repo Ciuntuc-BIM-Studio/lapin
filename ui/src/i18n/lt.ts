@@ -33,6 +33,12 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Vilkite: kraštinė slenka lygiagrečiai sau · Ctrl/⌘-spustelėjimas: kampas čia",
+  "Drag: the circle moves": "Vilkite: apskritimas pasislenka",
+  "Drag: the arc moves": "Vilkite: lankas pasislenka",
+  "Drag: the arc through its other end and its middle": "Vilkite: lankas per kitą galą ir vidurį",
+  "Drag: the arc through the point, its ends staying": "Vilkite: lankas per tašką, galai lieka",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Perkelti aukštyn tarp to paties lygio užduočių (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Perkelti žemyn tarp to paties lygio užduočių (Alt+↓)",

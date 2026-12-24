@@ -42,6 +42,12 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Kéo: cạnh dời song song với chính nó · Ctrl/⌘-bấm: thêm góc tại đây",
+  "Drag: the circle moves": "Kéo: đường tròn di chuyển",
+  "Drag: the arc moves": "Kéo: cung di chuyển",
+  "Drag: the arc through its other end and its middle": "Kéo: cung qua đầu kia và điểm giữa",
+  "Drag: the arc through the point, its ends staying": "Kéo: cung qua điểm, hai đầu giữ nguyên",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Lên trên giữa các công việc cùng cấp (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Xuống dưới giữa các công việc cùng cấp (Alt+↓)",

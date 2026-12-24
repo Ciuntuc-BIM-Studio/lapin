@@ -26,7 +26,9 @@ O bucătărie deschisă spre living, cele două capete ale unui hol, palierul un
 
 ![O bucătărie deschisă spre living, despărțite de o linie de separare, fiecare încăpere cu aria ei](shots/room-dividers.webp)
 
-Încăperile din jur își găsesc imediat conturul din nou, fără **Actualizează încăperile**: o încăpere de 6 × 4 m tăiată de o linie pe mijloc devine două încăperi de 3 × 4 m, fiecare cu aria, eticheta și finisajul ei; pune o încăpere de cealaltă parte cu **Încăpere**. Muți linia (o desenezi din nou) sau o ștergi și încăperile urmează: ștearsă, încăperea e din nou întreagă. Încăperile de o parte și de alta se întâlnesc exact pe linie, așa că ariile lor se adună la încăperea întreagă. O linie care se oprește în mijlocul unei încăperi nu mărginește nimic și nu schimbă nimic.
+Încăperile din jur își găsesc imediat conturul din nou, fără **Actualizează încăperile**: o încăpere de 6 × 4 m tăiată de o linie pe mijloc devine două încăperi de 3 × 4 m, fiecare cu aria, eticheta și finisajul ei; pune o încăpere de cealaltă parte cu **Încăpere**. Selectezi linia și îi tragi de mânere (capetele unei linii, colțurile și laturile unei polilinii, centrul și raza unui cerc, capetele și mijlocul unui arc) sau o ștergi, și încăperile urmează: ștearsă, încăperea e din nou întreagă. Încăperile de o parte și de alta se întâlnesc exact pe linie, așa că ariile lor se adună la încăperea întreagă. O linie care se oprește în mijlocul unei încăperi nu mărginește nimic și nu schimbă nimic.
+
+![Linia de separare selectată, capătul ei de est tras un metru spre sud: bucătăria și livingul urmează](shots/room-divider-grips.webp)
 
 O linie de separare mărginește pardoseala, dar nu este un perete: **finisajul pereților** unei încăperi și **plinta** ei se opresc acolo unde o întâlnesc și merg doar de-a lungul pereților, iar cantitățile finisajului (tencuială, faianță, vopsea) nu includ lungimea liniei. Finisajul pardoselii acoperă în continuare toată încăperea, până la linie.
 

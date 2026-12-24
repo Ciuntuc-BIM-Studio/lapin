@@ -25,6 +25,12 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "Træk: siden flyttes parallelt med sig selv · Ctrl/⌘-klik: et hjørne her",
+  "Drag: the circle moves": "Træk: cirklen flyttes",
+  "Drag: the arc moves": "Træk: buen flyttes",
+  "Drag: the arc through its other end and its middle": "Træk: buen gennem dens anden ende og dens midte",
+  "Drag: the arc through the point, its ends staying": "Træk: buen gennem punktet, enderne bliver",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "Flyt op blandt opgaverne på samme niveau (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "Flyt ned blandt opgaverne på samme niveau (Alt+↓)",

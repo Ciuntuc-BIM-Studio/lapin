@@ -23,6 +23,12 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // A room separation line's grips (forum topic 80).
+  "Drag: the side moves parallel to itself · Ctrl/⌘-click: a corner here": "ลาก: ด้านเลื่อนขนานกับตัวเอง · Ctrl/⌘-คลิก: เพิ่มมุมที่นี่",
+  "Drag: the circle moves": "ลาก: วงกลมเคลื่อนที่",
+  "Drag: the arc moves": "ลาก: ส่วนโค้งเคลื่อนที่",
+  "Drag: the arc through its other end and its middle": "ลาก: ส่วนโค้งผ่านปลายอีกด้านและจุดกึ่งกลาง",
+  "Drag: the arc through the point, its ends staying": "ลาก: ส่วนโค้งผ่านจุด ปลายทั้งสองคงที่",
   // Tasks moved up and down in the Gantt.
   "Move up among the tasks at its level (Alt+↑)": "ย้ายขึ้นในงานระดับเดียวกัน (Alt+↑)",
   "Move down among the tasks at its level (Alt+↓)": "ย้ายลงในงานระดับเดียวกัน (Alt+↓)",
