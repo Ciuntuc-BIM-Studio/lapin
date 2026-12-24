@@ -202,21 +202,37 @@ public class LinkedModelTests
         File.Delete(path);
     }
 
-    [Fact]
-    public void A_saved_project_finds_its_link_again_by_its_file()
+    /// <summary>
+    /// A project opened in a new process reads its link's source from its file through the process's one reader of sources
+    /// (<see cref="LinkedModels.Loader"/>: the first engine's, in that engine's catalogue and product). Run apart from the parallel
+    /// tests, which make engines of every catalogue, and with a reader of its own: the reader was whichever test's engine came
+    /// first, and one without the architecture module read the source with no walls, so the plan showed nothing.
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Reopened : IDisposable
     {
-        var (path, bytes, _) = Source();
-        var host = new Fixture(new ArchitectureModule());
-        var r = Link(host, bytes, path, 10, 5);
-        var saved = Path.Combine(Path.GetTempPath(), $"linked-host-{Guid.NewGuid():N}.lapin");
-        PackageFiles.Save(host.Session, saved);
-        // A new process: nothing held.
-        LinkedModels.Release(new Fixture().Model, (string)r["hash"]!);
-        var again = new Fixture(new ArchitectureModule());
-        PackageFiles.Open(again.Session, saved);
-        Assert.Empty(again.Model.OfClass(IfcClass.Wall));
-        Assert.Single(LinkMarks(again));
-        File.Delete(path); File.Delete(saved);
+        readonly Func<byte[], Session>? _loader = LinkedModels.Loader;
+
+        public void Dispose() => LinkedModels.Loader = _loader;
+
+        [Fact]
+        public void A_saved_project_finds_its_link_again_by_its_file()
+        {
+            var (path, bytes, _) = Source();
+            var host = new Fixture(new ArchitectureModule());
+            var r = Link(host, bytes, path, 10, 5);
+            var saved = Path.Combine(Path.GetTempPath(), $"linked-host-{Guid.NewGuid():N}.lapin");
+            PackageFiles.Save(host.Session, saved);
+            // A new process: nothing held, and its engine installs the reader.
+            LinkedModels.Release(new Fixture().Model, (string)r["hash"]!);
+            LinkedModels.Loader = null;
+            var again = new Fixture(new ArchitectureModule());
+            HotLinks.Install(again.Session);
+            PackageFiles.Open(again.Session, saved);
+            Assert.Empty(again.Model.OfClass(IfcClass.Wall));
+            Assert.Single(LinkMarks(again));
+            File.Delete(path); File.Delete(saved);
+        }
     }
 
     [Fact]
