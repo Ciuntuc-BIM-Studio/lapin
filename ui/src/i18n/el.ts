@@ -23,6 +23,12 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Τα ύψη σχεδιάζονται τόσες φορές μεγαλύτερα από τα μήκη",
+  "How far each cross section reaches either side of the line": "Πόσο εκτείνεται κάθε διατομή εκατέρωθεν της γραμμής",
+  "A cross section every so many metres along the line; empty: only the stations below": "Μια διατομή κάθε τόσα μέτρα κατά μήκος της γραμμής· κενό: μόνο οι χιλιομετρικές θέσεις παρακάτω",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Δικές τους χιλιομετρικές θέσεις, σε μέτρα κατά μήκος της γραμμής, χωρισμένες με κενά ή ερωτηματικά",
+  "Profile drawing": "Σχέδιο μηκοτομής",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Τοποθέτηση κάτω από τη στέγη",
   "Put under the selected roof or slab": "Τοποθέτηση κάτω από την επιλεγμένη στέγη ή πλάκα",

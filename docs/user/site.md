@@ -321,7 +321,7 @@ A hardscape's profile is its top edge: its corners' heights can be changed (the 
 
 ![Cross sections every 10 m under the plan](shots/profile-cross-sections.webp)
 
-**On a sheet.** **Place on a sheet…** makes the **long profile** (and the cross sections, when shown) a drawing of its own, at the scale you choose (its horizontal 1:500 and heights exaggerated as in the panel) and puts it on a new sheet, or on one you pick. The drawing has the level grid with its datum, both grounds, the points and curves named, and under it a table of the stations, both grounds and the cut or fill; the sheet's PDF and DXF print what the sheet shows. The drawings are listed under **Profile drawings** in the project browser, and they stay in step with the line: change the line and the sheet changes.
+**On a sheet.** **Place on a sheet…** makes the **long profile** (and the cross sections, when shown) a drawing of its own, at the scale you choose (its horizontal 1:500 and heights exaggerated as in the panel) and puts it on a new sheet, or on one you pick. The drawing has the level grid with its datum, both grounds, the points and curves named, and under it a table of the stations, both grounds and the cut or fill; the sheet's PDF and DXF print what the sheet shows. The drawings are listed under **Profile drawings** in the project browser, and they stay in step with the line: change the line and the sheet changes. Select one there and its Properties change it afterwards, each in one undo step: its **Scale 1:** and **Vertical exaggeration**, and for cross sections their **Width** each way, a section **Every** so many metres, and **Stations** of their own (in metres, separated by spaces or semicolons).
 
 ![The long profile on a sheet](shots/profile-sheet.webp)
 

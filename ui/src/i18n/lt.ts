@@ -33,6 +33,12 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Aukščiai braižomi tiek kartų didesni už ilgius",
+  "How far each cross section reaches either side of the line": "Kiek kiekvienas skersinis pjūvis siekia į abi linijos puses",
+  "A cross section every so many metres along the line; empty: only the stations below": "Skersinis pjūvis kas tiek metrų išilgai linijos; tuščia: tik žemiau nurodyti piketai",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Savi piketai, metrais išilgai linijos, atskirti tarpais ar kabliataškiais",
+  "Profile drawing": "Profilio brėžinys",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Pakišti po stogu",
   "Put under the selected roof or slab": "Pakišti po pasirinktu stogu ar plokšte",

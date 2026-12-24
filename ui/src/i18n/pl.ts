@@ -25,6 +25,12 @@ export const PL: Record<string, string> = {
   "model elements come in as drawing": "elementy modelu wchodzą jako rysunek",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nie wklejono, skopiowane tam, gdzie nie powstaje rysunek (skopiuj je w rzucie, przekroju lub elewacji):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Wklejono jako rysunek: elementy modelu są teraz liniami i kreskowaniami, w jednej grupie.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Wysokości rysowane tyle razy większe od długości",
+  "How far each cross section reaches either side of the line": "Jak daleko każdy przekrój poprzeczny sięga po obu stronach linii",
+  "A cross section every so many metres along the line; empty: only the stations below": "Przekrój poprzeczny co tyle metrów wzdłuż linii; puste: tylko pikiety poniżej",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Własne pikiety, w metrach wzdłuż linii, rozdzielone spacjami lub średnikami",
+  "Profile drawing": "Rysunek profilu",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Umieść pod dachem",
   "Put under the selected roof or slab": "Umieść pod wybranym dachem lub stropem",

@@ -25,6 +25,12 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "高度相对长度放大的倍数",
+  "How far each cross section reaches either side of the line": "每个横断面向线两侧延伸的距离",
+  "A cross section every so many metres along the line; empty: only the stations below": "沿线每隔多少米一个横断面；留空：仅下方的桩号",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "自定桩号，沿线米数，以空格或分号分隔",
+  "Profile drawing": "纵横断面图",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "置于屋顶之下",
   "Put under the selected roof or slab": "置于所选屋顶或楼板之下",

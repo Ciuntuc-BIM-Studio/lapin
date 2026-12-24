@@ -42,6 +42,12 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Chiều cao vẽ lớn gấp bao nhiêu lần chiều dài",
+  "How far each cross section reaches either side of the line": "Mỗi mặt cắt ngang vươn ra mỗi bên của tuyến bao xa",
+  "A cross section every so many metres along the line; empty: only the stations below": "Một mặt cắt ngang mỗi chừng ấy mét dọc tuyến; để trống: chỉ các lý trình bên dưới",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Lý trình riêng, tính bằng mét dọc tuyến, cách nhau bằng dấu cách hoặc dấu chấm phẩy",
+  "Profile drawing": "Bản vẽ trắc dọc",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Đặt dưới mái",
   "Put under the selected roof or slab": "Đặt dưới mái hoặc sàn đã chọn",

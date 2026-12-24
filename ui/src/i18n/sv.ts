@@ -23,6 +23,12 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Höjder ritade så många gånger högre än längder",
+  "How far each cross section reaches either side of the line": "Hur långt varje tvärsektion når på var sida om linjen",
+  "A cross section every so many metres along the line; empty: only the stations below": "En tvärsektion var så många meter längs linjen; tomt: bara sektionerna nedan",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Egna sektioner, i meter längs linjen, åtskilda med mellanslag eller semikolon",
+  "Profile drawing": "Profilritning",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Lägg under taket",
   "Put under the selected roof or slab": "Lägg under det valda taket eller bjälklaget",

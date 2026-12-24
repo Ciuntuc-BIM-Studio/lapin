@@ -25,6 +25,12 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "ຄວາມສູງແຕ້ມສູງກວ່າຄວາມຍາວຈຳນວນເທົ່ານີ້",
+  "How far each cross section reaches either side of the line": "ແຕ່ລະໜ້າຕັດຂວາງໄປໄກເທົ່າໃດທັງສອງຂ້າງຂອງເສັ້ນ",
+  "A cross section every so many metres along the line; empty: only the stations below": "ໜ້າຕັດຂວາງທຸກໆຈຳນວນແມັດນີ້ຕາມເສັ້ນ; ວ່າງ: ສະເພາະສະຖານີຂ້າງລຸ່ມ",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "ສະຖານີຂອງມັນເອງ, ເປັນແມັດຕາມເສັ້ນ, ແຍກດ້ວຍຍະຫວ່າງ ຫຼື ຈ້ຳຈຸດ",
+  "Profile drawing": "ແບບແຕ້ມໂປຣໄຟລ໌",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "ວາງໃຕ້ຫຼັງຄາ",
   "Put under the selected roof or slab": "ວາງໃຕ້ຫຼັງຄາ ຫຼື ແຜ່ນພື້ນທີ່ເລືອກ",

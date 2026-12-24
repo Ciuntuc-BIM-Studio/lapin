@@ -23,6 +23,12 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Înălțimile desenate de atâtea ori mai mari decât lungimile",
+  "How far each cross section reaches either side of the line": "Cât de departe ajunge fiecare profil transversal de o parte și de alta a liniei",
+  "A cross section every so many metres along the line; empty: only the stations below": "Un profil transversal la fiecare atâția metri de-a lungul liniei; gol: doar pozițiile kilometrice de mai jos",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Poziții proprii, în metri de-a lungul liniei, despărțite prin spații sau punct și virgulă",
+  "Profile drawing": "Desen de profil",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Pune sub acoperiș",
   "Put under the selected roof or slab": "Pune sub acoperișul sau placa selectată",

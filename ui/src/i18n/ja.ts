@@ -34,6 +34,12 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "高さを長さの何倍で描くか",
+  "How far each cross section reaches either side of the line": "各横断面が線の両側にどこまで伸びるか",
+  "A cross section every so many metres along the line; empty: only the stations below": "線に沿って何 m ごとに横断面を作るか。空欄：下の測点のみ",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "独自の測点（線に沿った m、空白またはセミコロン区切り）",
+  "Profile drawing": "縦横断図",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "屋根の下に合わせる",
   "Put under the selected roof or slab": "選択した屋根または床の下に合わせる",

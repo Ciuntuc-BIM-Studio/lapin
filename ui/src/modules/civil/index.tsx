@@ -5,6 +5,7 @@
  * plantings that stand on it (docs/spec-site.md).
  */
 
+import { PROFILE_VIEW, ProfileViewSection } from './ProfileViewSection';
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
@@ -692,6 +693,8 @@ const civil: LapinModule = {
   },
   propertySections: [
     { id: 'terrain', label: 'Terrain', classes: ['IfcGeographicElement'], component: TerrainSection },
+    // A profile drawing changed after it is made (its scale, exaggeration, cross sections' width and stations).
+    { id: 'profileView', label: 'Profile drawing', classes: [PROFILE_VIEW], component: ProfileViewSection, replacesFields: () => true },
     { id: 'featureLine', label: 'Feature line', classes: ['LapinFeatureLine'], component: FeatureLineSection, replacesFields: () => true },
     { id: 'earthwork', label: 'Earthwork', classes: ['IfcEarthworksCut'], component: EarthworkSection, replacesFields: () => true },
     { id: 'path', label: 'Path', classes: ['IfcPavement'], component: PathSection, replacesFields: () => true },

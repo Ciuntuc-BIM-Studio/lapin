@@ -39,6 +39,12 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "גבהים משורטטים גבוהים פי כך וכך מאורכים",
+  "How far each cross section reaches either side of the line": "כמה רחוק כל חתך רוחב מגיע לכל צד של הקו",
+  "A cross section every so many metres along the line; empty: only the stations below": "חתך רוחב כל כך וכך מטרים לאורך הקו; ריק: רק התחנות שלמטה",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "תחנות משלהן, במטרים לאורך הקו, מופרדות ברווחים או בנקודה־פסיק",
+  "Profile drawing": "שרטוט חתך אורך",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "הצב מתחת לגג",
   "Put under the selected roof or slab": "הצב מתחת לגג או לתקרה שנבחרו",

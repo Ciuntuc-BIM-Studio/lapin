@@ -25,6 +25,12 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Висоти креслено у стільки разів більшими за довжини",
+  "How far each cross section reaches either side of the line": "Наскільки кожен поперечний профіль сягає по обидва боки лінії",
+  "A cross section every so many metres along the line; empty: only the stations below": "Поперечний профіль через кожні стільки метрів уздовж лінії; порожньо: лише пікети нижче",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Власні пікети, у метрах уздовж лінії, через пробіл або крапку з комою",
+  "Profile drawing": "Креслення профілю",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Поставити під дах",
   "Put under the selected roof or slab": "Поставити під вибраний дах або плиту",

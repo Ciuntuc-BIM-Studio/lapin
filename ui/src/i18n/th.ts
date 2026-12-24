@@ -23,6 +23,12 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "วาดความสูงให้สูงกว่าความยาวกี่เท่า",
+  "How far each cross section reaches either side of the line": "หน้าตัดขวางแต่ละหน้ายื่นออกไปแต่ละด้านของเส้นเท่าใด",
+  "A cross section every so many metres along the line; empty: only the stations below": "หน้าตัดขวางทุก ๆ กี่เมตรตามแนวเส้น ว่าง: เฉพาะสถานีด้านล่าง",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "สถานีของตนเอง เป็นเมตรตามแนวเส้น คั่นด้วยช่องว่างหรือเครื่องหมายอัฒภาค",
+  "Profile drawing": "แบบรูปตัด",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "วางใต้หลังคา",
   "Put under the selected roof or slab": "วางใต้หลังคาหรือพื้นที่เลือก",

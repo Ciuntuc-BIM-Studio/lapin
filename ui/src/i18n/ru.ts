@@ -25,6 +25,12 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Высоты рисуются во столько раз крупнее длин",
+  "How far each cross section reaches either side of the line": "Насколько каждый поперечный профиль простирается по обе стороны линии",
+  "A cross section every so many metres along the line; empty: only the stations below": "Поперечный профиль через каждые столько метров вдоль линии; пусто: только пикеты ниже",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Свои пикеты, в метрах вдоль линии, через пробел или точку с запятой",
+  "Profile drawing": "Чертёж профиля",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Поставить под крышу",
   "Put under the selected roof or slab": "Поставить под выбранную крышу или плиту",

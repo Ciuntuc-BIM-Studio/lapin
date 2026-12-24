@@ -25,6 +25,12 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // A profile drawing changed in its Properties.
+  "Heights drawn this many times taller than lengths": "Højder tegnet så mange gange højere end længder",
+  "How far each cross section reaches either side of the line": "Hvor langt hvert tværsnit når til hver side af linjen",
+  "A cross section every so many metres along the line; empty: only the stations below": "Et tværsnit for hver så mange meter langs linjen; tom: kun stationerne nedenfor",
+  "Stations of their own, in metres along the line, separated by spaces or semicolons": "Egne stationer, i meter langs linjen, adskilt af mellemrum eller semikolon",
+  "Profile drawing": "Profiltegning",
   // Beams already drawn put under the roof or a slab (decision 3783).
   "Put under the roof": "Læg under taget",
   "Put under the selected roof or slab": "Læg under det valgte tag eller dæk",
