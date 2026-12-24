@@ -11262,15 +11262,20 @@ export const scenes = [
     async run(t) {
       await t.fresh();
       const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
       const concrete = 'Concrete C25/30';
       const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
       const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const pad = (await t.cmd('structure.createPadType', { name: 'Pad 2.00 x 2.00 x 0.80', steps: [{ length: 2.0, width: 2.0, height: 0.8 }], material: concrete })).id;
       const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
       const columns = [];
       for (const [x, y] of corners) columns.push((await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col })).id);
       for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
-      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y, typeId: pad });
       await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 15 });
       await t.cmd('analysis.setDesign', { fireResistance: 90 });
       await t.wait(600);
       await t.tool('analysis.run');
