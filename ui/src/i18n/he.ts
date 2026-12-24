@@ -18037,6 +18037,8 @@ export const HE: Record<string, string> = {
   "Rename materials in renderer…": "שנה שמות חומרים במעבד הרינדור…",
   "Show in folder": "הצג בתיקייה",
   "Open in D5 Render": "פתח ב-D5 Render",
+  "Open in Godot": "פתיחה ב-Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin כותב לצד הקובץ את המציג שלו ל-Godot: פתחו את project.godot שלו ב-Godot 4.4 ומעלה ולחצו Run. המודל נטען מחדש מעצמו אחרי כל שמירה.",
   "Open in Twinmotion": "פתח ב-Twinmotion",
   "Stopped: the file stays where it is.": "נעצר: הקובץ נשאר במקומו.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "לתת לקובץ את שמות החומרים הנוכחיים מ-Lapin? {renderer} יראה כל חומר ששמו שונה כחדש בטעינה הבאה: מה שהוגדר עליו שם לא יועבר. ביטול מחזיר את המצב.",

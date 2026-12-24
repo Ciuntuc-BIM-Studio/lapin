@@ -236,6 +236,35 @@ public sealed class RenderRealisticTests
         Assert.NotNull(Call(p.D, "doc.execute", new JsonObject { ["command"] = "render.update", ["args"] = new JsonObject { ["id"] = id, ["plants"] = "leafy" } })["error"]);
     }
 
+    /// <summary>
+    /// A live viewer's partial export (docs/plan-godot-live.md L5): <c>project.exportMesh</c> with <c>realistic</c> brings the plants the
+    /// interface grew, as the link's file has them; without it, or with plants "simple", the planting's body.
+    /// </summary>
+    [Fact]
+    public void A_partial_export_asked_realistic_brings_the_plants_the_interface_grew()
+    {
+        var p = Make();
+        Realistic(p.D, Payload(p, p.Zone, p.Tree));
+        JsonElement Export(JsonObject extra)
+        {
+            var path = Path.Combine(p.Dir, $"part-{Guid.NewGuid():N}.glb");
+            var args = new JsonObject { ["format"] = "glb", ["ids"] = new JsonArray(p.Tree), ["path"] = path };
+            foreach (var (k, v) in extra) args[k] = v?.DeepClone();
+            Assert.Null((string?)Call(p.D, "project.exportMesh", args)["error"]);
+            return Root(path);
+        }
+        // An export's nodes carry their GlobalId in their extras (a link's file names them "… [GlobalId]" as well).
+        int Plants(JsonElement root)
+        {
+            var nodes = Arr(root, "nodes");
+            var tree = nodes.Single(n => n.TryGetProperty("extras", out var x) && x.TryGetProperty("globalId", out var g) && g.GetString() == p.Tree);
+            return tree.TryGetProperty("children", out var c) ? c.EnumerateArray().Count(i => nodes[i.GetInt32()].TryGetProperty("extras", out var x) && x.TryGetProperty("kind", out var k) && k.GetString() == "plant") : 0;
+        }
+        Assert.Equal(1, Plants(Export(new JsonObject { ["realistic"] = true })));
+        Assert.Equal(0, Plants(Export(new JsonObject())));
+        Assert.Equal(0, Plants(Export(new JsonObject { ["realistic"] = true, ["plants"] = "simple" })));
+    }
+
     [Fact]
     public void A_planting_changed_since_its_plants_were_grown_goes_as_its_body_and_says_so()
     {

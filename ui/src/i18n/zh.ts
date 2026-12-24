@@ -11843,6 +11843,8 @@ export const ZH: Record<string, string> = {
   "Rename materials in renderer…": "在渲染器中重命名材质…",
   "Show in folder": "在文件夹中显示",
   "Open in D5 Render": "在 D5 Render 中打开",
+  "Open in Godot": "在 Godot 中打开",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin 会在文件旁写入它的 Godot 查看器：用 Godot 4.4 或更高版本打开其中的 project.godot 并点击 Run。每次保存后模型会自动重新加载。",
   "Open in Twinmotion": "在 Twinmotion 中打开",
   "Stopped: the file stays where it is.": "已停止：文件留在原处。",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "让文件使用材质在 Lapin 中的当前名称？{renderer} 下次重新加载时会把每个重命名的材质视为新材质：在那里为它设置的内容不会保留。撤销可还原。",

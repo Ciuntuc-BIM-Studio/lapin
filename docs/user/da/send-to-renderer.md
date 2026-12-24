@@ -8,6 +8,7 @@ summary: En Twinmotion- eller D5 Render-scene følger modellen: Lapin skriver é
 
 - **Twinmotion** læser en GLB-fil. Det virker med Lapin, som det er.
 - **D5 Render** læser en FBX-fil, som Lapin skriver gennem den gratis **FBX-udvidelse**. Uden den er D5 gråtonet i dialogen; **Installér fra butikken** åbner udvidelsen under Filer → Udvidelser…, og derefter sender du til D5 igen.
+- **Godot** skriver den samme GLB med Lapins egen fremviser til den gratis Godot-motor ved siden af, som genindlæser modellen af sig selv efter hvert gem (se [Send til Godot](#send-til-godot) nedenfor).
 - **Anden (GLB)** skriver den samme GLB til ethvert andet program, der genindlæser en fil (Blender, en webfremviser).
 
 Send til renderer virker kun i desktop-appen: browseren har ingen fil, den kan holde opdateret. I browseren bruger du **Eksportér 3D…** (se [Import og eksport](import-export.md)).
@@ -55,7 +56,29 @@ Klik på det for dets menu:
 - **Rediger…** åbner dialogen på dette link.
 - **Omdøb materialer i rendereren…** giver filen materialernes nuværende navne (se ovenfor).
 - **Vis i mappe** åbner filens mappe.
-- **Åbn i Twinmotion** eller **Åbn i D5 Render** åbner filen med det program, din computer åbner den slags fil med.
+- **Åbn i Twinmotion** eller **Åbn i D5 Render** åbner filen med det program, din computer åbner den slags fil med. For et link til Godot åbner **Åbn i Godot** Lapins fremviserprojekt i Godot.
 - **Stop** fjerner linket. Filen bliver, hvor den er; rendereren beholder sin scene.
 
 Et link er en del af projektet: det gemmes med det, kommer tilbage, når projektet åbnes, og fortrydes som enhver ændring.
+
+## Send til Godot
+
+[Godot](https://godotengine.org) er en gratis spilmotor med åben kildekode (MIT). Når **Godot** er valgt som renderer, skriver Lapin GLB-filen og ved siden af et lille Godot-projekt af sin egen: for *Hus.render.glb* mappen *Hus.render-godot*. Du skal bruge Godot 4.4 eller nyere, fra godotengine.org (Lapin installerer det ikke).
+
+1. Send modellen til **Godot** som ovenfor, med **Hold opdateret** afkrydset.
+2. Åbn mappens *project.godot* i Godot (eller **Åbn i Godot** på linkets status) og tryk på **Run** (<kbd>F5</kbd>).
+3. Arbejd i Lapin som sædvanligt. Så længe Lapin har projektet åbent, følger fremviseren hver ændring, mens du laver den (en væg flyttet, et materiale ændret, en dør slettet), uden at du gemmer: den finder selv Lapin og skriver *Live with Lapin* under filen i sit panel. Uden Lapin viser den filen og genindlæser den efter hvert gem. Kameraet bliver, hvor det var, i begge tilfælde.
+
+Fremviserens panel sidder til venstre (<kbd>H</kbd> skjuler det) og er på engelsk:
+
+- **File**: filen, hvornår den sidst blev indlæst, hvor mange objekter og trekanter den har; **Reload**, **Open…** (en anden GLB), **Screenshot** (en PNG ved siden af filen) og **Reload when Lapin saves**.
+- **View**: hjørnevisningerne, øjenhøjde, oppefra og **Frame**; kameraerne fra de gemte 3D-visninger, når filen har dem; synsfeltet og hastigheden for <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (gå) og <kbd>Q</kbd> <kbd>E</kbd> (ned, op).
+- **Walk**: **Walk in first person** (eller <kbd>V</kbd>) sætter dig på benene: udefra på jorden foran det, midten af visningen viser; indenfor på gulvet, du ser på. Musen styrer blikket, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> går, <kbd>Shift</kbd> løber, <kbd>Space</kbd> hopper, et klik navngiver elementet under krydset, og <kbd>V</kbd> eller <kbd>Esc</kbd> forlader tilstanden. Gulve bærer dig, og vægge stopper dig; trin op til 40 cm bestiger du. Du indstiller øjenhøjde og gangfart; **Pass through doors and plants** lader dig gå gennem døre (slået til som standard); med **Floors and walls** slået fra flyver du gennem alt (<kbd>E</kbd> <kbd>Q</kbd> op og ned). **Carry a lantern** lyser rummene omkring dig op, mens du går, til en model uden egne lys; modellens egne lys (sendt med **modellens lys**) lyser den op, som de er.
+- **Sun**: **Lapin's sun** tager den sol, filen har med (sæt kryds ved **solen**, når du sender); eller indstil selv dens retning, højde, styrke og farvetemperatur samt skyggerne.
+- **Sky and light**: eksponering, himmellys, dis, global belysning, ambient okklusion, indirekte lys og glød.
+- **Ground**: en jordflade under modellen (øverst på modellens terræn, når den har et) og dens farve.
+- **Storeys**: skjul eller vis hver etage (ikke med **Flad (uden etager)**).
+- **Element**: klik på et element for at se dets navn, GlobalId, klasse, type og etage; **Hide**, **Isolate** og **Show all**.
+- **Quality**: Fast, Balanced eller Best, til langsommere eller hurtigere computere.
+
+I visningen trækker du med venstre knap for at dreje, med højre eller midterste for at panorere, og drejer hjulet for at zoome. Det, du indstiller i panelet, huskes til næste gang. Lapin skriver fremviserens scripts igen, når en nyere Lapin bringer en nyere fremviser, medmindre du selv har ændret dem; projektfilen og scenen kan du ændre i Godot, som du vil.

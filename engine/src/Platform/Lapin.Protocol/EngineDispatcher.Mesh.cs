@@ -34,6 +34,10 @@ public sealed partial class EngineDispatcher
             q["entourage"] = true;
             options = options with { Hidden = Lapin.Ifc.ModelSurvey.Excluded(session, q) };
         }
+        // The realistic look the interface gave the render links (R5): asked by a live viewer (docs/plan-godot-live.md L5), so a
+        // partial export brings a planting's plants and the drawn textures as the link's file has them; plants: "simple" keeps the bodies.
+        if (p["realistic"] is JsonValue rv && rv.TryGetValue<bool>(out var realistic) && realistic && _render is Lapin.Mesh.RenderLinkWriter writer)
+            options = options with { Realistic = writer.Look.For(session.Query, (string?)p["plants"] != "simple") };
         var (bytes, result) = Lapin.Mesh.MeshExport.Write(session, options);
         var name = $"{(session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project")}.{result.Extension ?? options.Extension}";
         var delivered = deliver(bytes, name);

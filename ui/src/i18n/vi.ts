@@ -18014,6 +18014,8 @@ export const VI: Record<string, string> = {
   "Rename materials in renderer…": "Đổi tên vật liệu trong trình kết xuất…",
   "Show in folder": "Hiện trong thư mục",
   "Open in D5 Render": "Mở trong D5 Render",
+  "Open in Godot": "Mở trong Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin ghi trình xem cho Godot bên cạnh tệp: mở project.godot của nó trong Godot 4.4 trở lên và nhấn Run. Mô hình tự tải lại sau mỗi lần lưu.",
   "Open in Twinmotion": "Mở trong Twinmotion",
   "Stopped: the file stays where it is.": "Đã dừng: tệp vẫn ở nguyên chỗ cũ.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Đặt cho tệp tên hiện tại của các vật liệu trong Lapin? {renderer} sẽ thấy mỗi vật liệu đã đổi tên như một vật liệu mới ở lần tải lại sau: những gì đã đặt ở đó không được giữ lại. Hoàn tác sẽ khôi phục.",

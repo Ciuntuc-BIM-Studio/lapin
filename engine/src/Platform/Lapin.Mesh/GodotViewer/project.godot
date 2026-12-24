@@ -1,0 +1,27 @@
+; lapin-viewer 2
+; Lapin's viewer for Godot: written by Lapin beside a GLB that Send to renderer → Godot keeps up to date.
+; Open this file in Godot 4.4 or newer and press Run (F5); the model reloads after each save in Lapin.
+config_version=5
+
+[application]
+
+config/name="Lapin viewer"
+config/description="Shows the GLB Lapin's Send to renderer keeps up to date, and reloads it after each save in Lapin."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=1000
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3

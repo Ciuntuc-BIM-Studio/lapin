@@ -11904,6 +11904,8 @@ export const LO: Record<string, string> = {
   "Rename materials in renderer…": "ປ່ຽນຊື່ວັດສະດຸໃນໂປຣແກຣມເຣັນເດີ…",
   "Show in folder": "ສະແດງໃນໂຟນເດີ",
   "Open in D5 Render": "ເປີດໃນ D5 Render",
+  "Open in Godot": "ເປີດໃນ Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin ຂຽນໂປຣແກຣມເບິ່ງສຳລັບ Godot ໄວ້ຂ້າງໄຟລ໌: ເປີດ project.godot ຂອງມັນໃນ Godot 4.4 ຂຶ້ນໄປ ແລ້ວກົດ Run. ແບບຈຳລອງຈະໂຫຼດໃໝ່ເອງຫຼັງການບັນທຶກທຸກຄັ້ງ.",
   "Open in Twinmotion": "ເປີດໃນ Twinmotion",
   "Stopped: the file stays where it is.": "ຢຸດແລ້ວ: ໄຟລ໌ຍັງຢູ່ບ່ອນເກົ່າ.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "ໃຫ້ໄຟລ໌ໃຊ້ຊື່ວັດສະດຸປັດຈຸບັນໃນ Lapin ບໍ? {renderer} ຈະເຫັນແຕ່ລະວັດສະດຸທີ່ປ່ຽນຊື່ເປັນວັດສະດຸໃໝ່ໃນການໂຫຼດຄືນຄັ້ງຕໍ່ໄປ: ສິ່ງທີ່ຕັ້ງໄວ້ໃນນັ້ນຈະບໍ່ຖືກນຳມາ. ຍົກເລີກການກະທຳຈະເອົາມັນຄືນ.",

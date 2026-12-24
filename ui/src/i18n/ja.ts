@@ -18201,6 +18201,8 @@ export const JA: Record<string, string> = {
   "Rename materials in renderer…": "レンダラーで材料名を変更…",
   "Show in folder": "フォルダで表示",
   "Open in D5 Render": "D5 Renderで開く",
+  "Open in Godot": "Godot で開く",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin はファイルの隣に Godot 用ビューアーを書き出します。その project.godot を Godot 4.4 以降で開き、Run を押してください。保存するたびにモデルが自動で再読み込みされます。",
   "Open in Twinmotion": "Twinmotionで開く",
   "Stopped: the file stays where it is.": "停止しました：ファイルはそのままの場所にあります。",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "ファイルの材料名を、現在のLapinでの名前にしますか？ {renderer}は、次回の再読み込みで名前が変わった各材料を新しいものとして扱い、そこで設定した内容は引き継がれません。元に戻すで取り消せます。",

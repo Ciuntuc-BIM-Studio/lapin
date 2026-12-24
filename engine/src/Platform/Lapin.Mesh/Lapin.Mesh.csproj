@@ -11,6 +11,10 @@
     <ProjectReference Include="../Lapin.Ifc/Lapin.Ifc.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Lapin's viewer for Godot, written beside a render link's GLB when the link sends to Godot (GodotViewer.cs). -->
+    <EmbeddedResource Include="GodotViewer/project.godot;GodotViewer/main.tscn;GodotViewer/main.gd;GodotViewer/panel.gd;GodotViewer/live.gd" LogicalName="GodotViewer/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Lapin.Engine.Tests" />
   </ItemGroup>
 </Project>

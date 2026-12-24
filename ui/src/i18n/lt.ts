@@ -17994,6 +17994,8 @@ export const LT: Record<string, string> = {
   "Rename materials in renderer…": "Pervadinti medžiagas atvaizdavimo programoje…",
   "Show in folder": "Rodyti aplanke",
   "Open in D5 Render": "Atidaryti D5 Render",
+  "Open in Godot": "Atidaryti Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin šalia failo įrašo savo Godot peržiūros programą: atidarykite jos project.godot su Godot 4.4 ar naujesne versija ir spauskite Run. Modelis po kiekvieno išsaugojimo įkeliamas iš naujo savaime.",
   "Open in Twinmotion": "Atidaryti Twinmotion",
   "Stopped: the file stays where it is.": "Sustabdyta: failas lieka ten, kur yra.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Suteikti failui dabartinius medžiagų pavadinimus iš Lapin? {renderer} kitą kartą įkėlusi kiekvieną pervadintą medžiagą matys kaip naują: tai, kas jai ten nustatyta, neperkeliama. Anuliavimas tai atšaukia.",

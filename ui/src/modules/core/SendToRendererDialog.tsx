@@ -1,6 +1,6 @@
 /**
  * File → Export → Send to renderer… (docs/plan-render-bridge.md R3, decision 1009): the model as a live file a renderer reloads.
- * Twinmotion and "Other" get a GLB, D5 Render an FBX (written by the free FBX extension: without it D5 is greyed, with a way to
+ * Twinmotion, Godot and "Other" get a GLB (Godot with Lapin's viewer project beside it), D5 Render an FBX (written by the free FBX extension: without it D5 is greyed, with a way to
  * the store). The file goes beside the project by default; the whole model or a saved 3D view, a phase, the origin, the lights,
  * the saved views' cameras, the sun (the Sun panel's day and hour), storeys or flat; "Keep up to date" rewrites it after each
  * save. A renderer already linked is edited here (render.update, then written), never linked twice; "New link…" makes another
@@ -159,7 +159,9 @@ export function SendToRendererDialog() {
             <dt>Updates</dt>
             <dd><label><input type="checkbox" data-field="render-live" style={{ width: 'auto', marginRight: 6 }} checked={options.live} onChange={(e) => set({ live: e.target.checked })} />Keep up to date (rewrite on save)</label></dd>
           </dl>
-          <p className="muted small">After saving in Lapin, press Reimport in Twinmotion or Reload in D5: the materials you set there are kept.</p>
+          {target === 'godot'
+            ? <p className="muted small">Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.</p>
+            : <p className="muted small">After saving in Lapin, press Reimport in Twinmotion or Reload in D5: the materials you set there are kept.</p>}
           {result?.failed && <p className="small render-failed" role="alert">{result.failed}</p>}
           {result && result.notes.length > 0 && <ul className="small muted render-notes">{result.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
           {plan.kind === 'unavailable' && available && <p className="small muted">{plan.reason}</p>}

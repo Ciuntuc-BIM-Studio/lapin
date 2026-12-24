@@ -8,6 +8,7 @@ summary: Keep a Twinmotion or D5 Render scene in step with the model: Lapin rewr
 
 - **Twinmotion** reads a GLB file. It works with Lapin as it is.
 - **D5 Render** reads an FBX file, which Lapin writes through the free **FBX extension**. Without it, D5 is greyed in the dialog; **Install from store** opens the extension in File → Extensions…, then send to D5 again.
+- **Godot** writes the same GLB with Lapin's own viewer for the free Godot engine beside it, which reloads the model by itself after each save (see [Send to Godot](#send-to-godot) below).
 - **Other (GLB)** writes the same GLB for any other program that reloads a file (Blender, a web viewer).
 
 Send to renderer works in the desktop app only: the browser has no file it could keep up to date. In the browser, use **Export 3D…** instead (see [Import and export](import-export.md#3d-models)).
@@ -63,10 +64,32 @@ Click it for its menu:
 - **Edit…** opens the dialog on this link.
 - **Rename materials in renderer…** gives the file the materials' current names (see above).
 - **Show in folder** opens the file's folder.
-- **Open in Twinmotion** or **Open in D5 Render** opens the file with the program your computer opens that kind of file with.
+- **Open in Twinmotion** or **Open in D5 Render** opens the file with the program your computer opens that kind of file with. For a link to Godot, **Open in Godot** opens Lapin's viewer project in Godot.
 - **Stop** removes the link. The file stays where it is; the renderer keeps its scene.
 
 A link is part of the project: it is saved with it, comes back when the project opens, and is undone like any change.
+
+## Send to Godot
+
+[Godot](https://godotengine.org) is a free, open-source game engine (MIT). With **Godot** chosen as the renderer, Lapin writes the GLB and, beside it, a small Godot project of its own: for *House.render.glb* the folder *House.render-godot*. You need Godot 4.4 or newer, from godotengine.org (Lapin does not install it).
+
+1. Send the model to **Godot** as above, with **Keep up to date** ticked.
+2. Open the folder's *project.godot* in Godot (or **Open in Godot** on the link's status) and press **Run** (<kbd>F5</kbd>).
+3. Work in Lapin as usual. While Lapin has the project open, the viewer follows each change as you make it (a wall moved, a material changed, a door deleted), without a save: it finds Lapin by itself and says *Live with Lapin* under the file in its panel. Without Lapin it shows the file and reloads it after each save. The camera stays where it was either way.
+
+The viewer's panel, on the left (<kbd>H</kbd> hides it):
+
+- **File**: the file, when it was last loaded, its meshes and triangles; **Reload**, **Open…** (another GLB), **Screenshot** (a PNG beside the file) and **Reload when Lapin saves**.
+- **View**: the corner views, eye level, top and **Frame**; the cameras of the saved 3D views, when the file carries them; the field of view and the speed of <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (move) and <kbd>Q</kbd> <kbd>E</kbd> (down, up).
+- **Walk**: **Walk in first person** (or <kbd>V</kbd>) puts you on your feet: from outside, on the ground before what the middle of the view shows; inside, on the floor you look at. The mouse looks, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk, <kbd>Shift</kbd> runs, <kbd>Space</kbd> jumps, a click names the element under the cross, and <kbd>V</kbd> or <kbd>Esc</kbd> leaves. Floors carry you and walls stop you; steps up to 40 cm are climbed. Set the eye height and the walking speed; **Pass through doors and plants** lets you walk through doors (on by default); with **Floors and walls** off you fly through everything (<kbd>E</kbd> <kbd>Q</kbd> up and down). **Carry a lantern** lights the rooms around you while you walk, for a model without lights of its own; the model's own lights (sent with **model lights**) light it as they are.
+- **Sun**: **Lapin's sun** takes the sun the file carries (tick **the sun** when sending); or set its direction, height, strength and colour temperature yourself, and the shadows.
+- **Sky and light**: exposure, sky light, haze, global illumination, ambient occlusion, indirect light and glow.
+- **Ground**: a ground plane under the model (at the top of the model's terrain, when it has one), and its colour.
+- **Storeys**: hide or show each storey (not with **Flat (no storeys)**).
+- **Element**: click an element to see its name, GlobalId, class, type and storey; **Hide**, **Isolate** and **Show all**.
+- **Quality**: Fast, Balanced or Best, for slower or faster computers.
+
+In the view, drag with the left button to orbit, with the right or middle one to pan, and turn the wheel to zoom. What you set in the panel is kept for the next time. Lapin rewrites the viewer's scripts when a newer Lapin brings a newer viewer, unless you changed them yourself; the project file and the scene you may change in Godot as you like.
 
 ## Send to Blender
 

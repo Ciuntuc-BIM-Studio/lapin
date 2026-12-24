@@ -11845,6 +11845,8 @@ export const DA: Record<string, string> = {
   "Rename materials in renderer…": "Omdøb materialer i rendereren…",
   "Show in folder": "Vis i mappe",
   "Open in D5 Render": "Åbn i D5 Render",
+  "Open in Godot": "Åbn i Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin skriver sin viewer til Godot ved siden af filen: åbn dens project.godot i Godot 4.4 eller nyere, og tryk Run. Modellen genindlæses af sig selv efter hver gemning.",
   "Open in Twinmotion": "Åbn i Twinmotion",
   "Stopped: the file stays where it is.": "Stoppet: filen bliver, hvor den er.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Give filen materialernes nuværende Lapin-navne? {renderer} ser hvert omdøbt materiale som et nyt ved næste genindlæsning: det, der blev sat på det der, føres ikke med. Fortryd tager det tilbage.",

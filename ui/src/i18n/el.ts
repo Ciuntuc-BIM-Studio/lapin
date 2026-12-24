@@ -17970,6 +17970,8 @@ export const EL: Record<string, string> = {
   "Rename materials in renderer…": "Μετονομασία υλικών στο πρόγραμμα φωτορεαλισμού…",
   "Show in folder": "Εμφάνιση στον φάκελο",
   "Open in D5 Render": "Άνοιγμα στο D5 Render",
+  "Open in Godot": "Άνοιγμα στο Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Το Lapin γράφει δίπλα στο αρχείο το πρόγραμμα προβολής του για το Godot: ανοίξτε το project.godot του στο Godot 4.4 ή νεότερο και πατήστε Run. Το μοντέλο ξαναφορτώνεται μόνο του μετά από κάθε αποθήκευση.",
   "Open in Twinmotion": "Άνοιγμα στο Twinmotion",
   "Stopped: the file stays where it is.": "Διακόπηκε: το αρχείο μένει όπου είναι.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Να πάρει το αρχείο τα τρέχοντα ονόματα των υλικών στο Lapin; Το {renderer} θα δει κάθε μετονομασμένο υλικό ως νέο στην επόμενη επαναφόρτωση: ό,τι ορίστηκε σε αυτό εκεί δεν μεταφέρεται. Η αναίρεση το επαναφέρει.",

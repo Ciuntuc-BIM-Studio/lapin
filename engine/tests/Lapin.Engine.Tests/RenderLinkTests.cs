@@ -334,4 +334,49 @@ public sealed class RenderLinkTests
         Assert.False((bool)updated["live"]!);
         Assert.True((bool)updated["sun"]!);
     }
+
+    [Fact]
+    public async Task A_link_to_Godot_writes_Lapins_viewer_beside_the_file_once_and_keeps_it_current()
+    {
+        var p = Make();
+        var path = Path.Combine(p.Dir, "house.render.glb");
+        var made = Link(p.D, path, target: "godot");
+        var link = made["link"]!;
+        Assert.Equal("glb", (string?)link["format"]);
+        Assert.StartsWith("Godot · ", (string?)link["name"]);
+        var folder = Path.Combine(p.Dir, "house.render-godot");
+        Assert.Equal(Path.Combine(folder, "project.godot"), (string?)link["viewer"]);
+        foreach (var name in new[] { "project.godot", "main.tscn", "main.gd", "panel.gd", "live.gd", "lapin.cfg" })
+            Assert.True(File.Exists(Path.Combine(folder, name)), name);
+        // lapin.cfg names the file relative to the viewer, and absolute.
+        var cfg = File.ReadAllText(Path.Combine(folder, "lapin.cfg"));
+        Assert.Contains("glb=\"../house.render.glb\"", cfg);
+        Assert.Contains(path.Replace('\\', '/'), cfg);
+        // Said once, when the viewer is made.
+        Assert.Contains((made["write"]!["notes"] as JsonArray)!, n => ((string?)n)!.Contains("house.render-godot"));
+        Assert.StartsWith("# lapin-viewer ", File.ReadLines(Path.Combine(folder, "main.gd")).First());
+
+        // A script of an older viewer is replaced; one the user rewrote (no lapin-viewer line) and the project file are kept.
+        File.WriteAllText(Path.Combine(folder, "main.gd"), "# lapin-viewer 0\nextends Node3D\n");
+        File.WriteAllText(Path.Combine(folder, "panel.gd"), "extends PanelContainer # mine\n");
+        File.WriteAllText(Path.Combine(folder, "project.godot"), "; changed in Godot\n");
+        p.F.Run("element.moveToStorey", new JsonObject { ["ids"] = new JsonArray(p.Moved), ["storeyId"] = p.Upper, ["keep"] = "world" });
+        Call(p.D, "project.save", new JsonObject { ["path"] = Path.Combine(p.Dir, "house.lapin") });
+        await ((RenderLinkWriter)p.D.RenderLinks!).Idle();
+        var state = Links(p.D).Single()!["state"]!;
+        Assert.Equal("written", (string?)state["state"]);
+        Assert.DoesNotContain((state["notes"] as JsonArray)!, n => ((string?)n)!.Contains("house.render-godot"));
+        Assert.Equal($"# lapin-viewer {GodotViewer.Version}", File.ReadLines(Path.Combine(folder, "main.gd")).First());
+        Assert.Equal("extends PanelContainer # mine\n", File.ReadAllText(Path.Combine(folder, "panel.gd")));
+        // The project file kept, a physics engine added when it names none (Jolt: the walker on floor meshes).
+        var project = File.ReadAllText(Path.Combine(folder, "project.godot"));
+        Assert.StartsWith("; changed in Godot\n", project);
+        Assert.Contains("3d/physics_engine=\"Jolt Physics\"", project);
+
+        // Godot reads glTF; another renderer's link has no viewer.
+        Assert.Contains("Godot reads glTF", Error(p.D, "render.link", new JsonObject { ["target"] = "godot", ["path"] = Path.Combine(p.Dir, "x.fbx"), ["format"] = "fbx" }));
+        var other = Link(p.D, Path.Combine(p.Dir, "plain.glb"), target: "other");
+        Assert.Null(other["link"]!["viewer"]);
+        Assert.False(Directory.Exists(Path.Combine(p.Dir, "plain-godot")));
+    }
 }

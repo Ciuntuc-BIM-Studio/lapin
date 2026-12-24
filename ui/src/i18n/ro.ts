@@ -11804,6 +11804,8 @@ export const RO: Record<string, string> = {
   "Rename materials in renderer…": "Redenumește materialele în randare…",
   "Show in folder": "Arată în dosar",
   "Open in D5 Render": "Deschide în D5 Render",
+  "Open in Godot": "Deschide în Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin scrie lângă fișier viewer-ul său pentru Godot: deschide project.godot în Godot 4.4 sau mai nou și apasă Run. Modelul se reîncarcă singur după fiecare salvare.",
   "Open in Twinmotion": "Deschide în Twinmotion",
   "Stopped: the file stays where it is.": "Oprit: fișierul rămâne unde e.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Dai fișierului numele de acum ale materialelor din Lapin? {renderer} va vedea fiecare material redenumit ca pe unul nou la următoarea reîncărcare: ce i s-a pus acolo nu se mai păstrează. Undo le aduce înapoi.",

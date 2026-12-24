@@ -18004,6 +18004,8 @@ export const UK: Record<string, string> = {
   "Rename materials in renderer…": "Перейменувати матеріали в рендерері…",
   "Show in folder": "Показати в теці",
   "Open in D5 Render": "Відкрити в D5 Render",
+  "Open in Godot": "Відкрити в Godot",
+  "Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.": "Lapin записує поруч із файлом свій переглядач для Godot: відкрийте його project.godot у Godot 4.4 або новішому й натисніть Run. Модель перезавантажується сама після кожного збереження.",
   "Open in Twinmotion": "Відкрити в Twinmotion",
   "Stopped: the file stays where it is.": "Зупинено: файл лишається на місці.",
   "Give the file the materials' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.": "Дати файлу поточні назви матеріалів із Lapin? {renderer} побачить кожен перейменований матеріал як новий під час наступного перезавантаження: задане для нього там не збережеться. Скасування поверне все назад.",
