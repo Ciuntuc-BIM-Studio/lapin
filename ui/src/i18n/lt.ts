@@ -8,19 +8,6 @@ const pl = (n: string, one: string, few: string, many: string): string => {
   if (d === 1 && h !== 11) return one;
   if (d >= 2 && (h < 11 || h > 19)) return few;
   return many;
-  // Global second-order effects (EN 1992-1-1 5.8.3.3).
-  "Global second-order effects": "Globalieji antrosios eilės efektai",
-  "Second-order effects": "Antrosios eilės efektai",
-  "May be ignored": "Galima nepaisyti",
-  "May not be ignored": "Negalima nepaisyti",
-  "The building's total vertical load: the largest of the ultimate combinations": "Visa vertikalioji pastato apkrova: didžiausia iš saugos ribinio būvio derinių",
-  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Apkrova, iki kurios globaliųjų antrosios eilės efektų galima nepaisyti (5.18 formulė, k1)",
-  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Ta pati riba su k2, kai patikrinta, kad sienos saugos ribiniame būvyje nesupleišėja",
-  "The number of storeys above the building's foot": "Aukštų skaičius virš pastato apačios",
-  "The height from the lowest wall or column foot to the top": "Aukštis nuo žemiausios sienos ar kolonos apačios iki viršaus",
-  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Sienų standumas, Ecm/γcE padauginta iš nesupleišėjusio skerspjūvio inercijos momento: mažiausias iš aukštų",
-  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "(5.18) formulė taip pat reikalauja pakankamai simetriško plano, pagrinde įtvirtintų sienų be didelių angų ir kiekviename aukšte maždaug vienodai didėjančios vertikaliosios apkrovos: čia netikrinama (H priedas apima kitus atvejus).",
-  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Sienos yra linijinės atramos, todėl jų svoris neįtrauktas į reakcijas: modeliuokite jas kaip kevalus (analysis.setOptions shells).",
 };
 
 export const LT: Record<string, string> = {
@@ -20622,6 +20609,19 @@ export const LT: Record<string, string> = {
   "Its end does not join automatically.": "Jo galas automatiškai nesijungia.",
   "Its body could not be built: {problem}": "Jo kūno sukurti nepavyko: {problem}",
   "Built with a problem: {problem}": "Sukurta su problema: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globalieji antrosios eilės efektai",
+  "Second-order effects": "Antrosios eilės efektai",
+  "May be ignored": "Galima nepaisyti",
+  "May not be ignored": "Negalima nepaisyti",
+  "The building's total vertical load: the largest of the ultimate combinations": "Visa vertikalioji pastato apkrova: didžiausia iš saugos ribinio būvio derinių",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Apkrova, iki kurios globaliųjų antrosios eilės efektų galima nepaisyti (5.18 formulė, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Ta pati riba su k2, kai patikrinta, kad sienos saugos ribiniame būvyje nesupleišėja",
+  "The number of storeys above the building's foot": "Aukštų skaičius virš pastato apačios",
+  "The height from the lowest wall or column foot to the top": "Aukštis nuo žemiausios sienos ar kolonos apačios iki viršaus",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Sienų standumas, Ecm/γcE padauginta iš nesupleišėjusio skerspjūvio inercijos momento: mažiausias iš aukštų",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "(5.18) formulė taip pat reikalauja pakankamai simetriško plano, pagrinde įtvirtintų sienų be didelių angų ir kiekviename aukšte maždaug vienodai didėjančios vertikaliosios apkrovos: čia netikrinama (H priedas apima kitus atvejus).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Sienos yra linijinės atramos, todėl jų svoris neįtrauktas į reakcijas: modeliuokite jas kaip kevalus (analysis.setOptions shells).",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
