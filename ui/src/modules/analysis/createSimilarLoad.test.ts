@@ -52,6 +52,7 @@ describe('Create similar on a load', () => {
     useSession.setState({ nodes: new Map([[zoned.id, zoned], [whole.id, whole]]) });
 
     similarFor(whole)!();
+    expect(useUi.getState().tool).toBe('analysis.lineLoad');
 
     const execute = vi.fn().mockResolvedValue(undefined);
     await findTool('analysis.lineLoad')!.complete!({ points: loads.IfcStructuralCurveAction.drawn.points }, { storeyId: 'storey', viewId: 'view', execute });
