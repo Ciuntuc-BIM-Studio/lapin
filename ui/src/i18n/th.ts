@@ -20427,7 +20427,7 @@ export const TH: Record<string, string> = {
   "Ribbon density": "ความหนาแน่นของริบบอน",
   "Essentials: each group shows its large tools and one More ▾": "สำคัญ: แต่ละกลุ่มแสดงเครื่องมือขนาดใหญ่และ เพิ่มเติม ▾ หนึ่งปุ่ม",
   "All: every tool of each group": "ทั้งหมด: ทุกเครื่องมือของแต่ละกลุ่ม",
-  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "การ์ดบทบาทในหน้าเริ่มต้นเริ่ม สถาปนิกและวิศวกร ที่ สำคัญ เครื่องมือใหญ่ยังคงมองเห็นได้ และเครื่องมือเล็กของแต่ละกลุ่มอยู่ห่างเพียงคลิกเดียวใต้ เพิ่มเติม ▾ ทั้งหมด แสดงทุกอย่างเหมือนเดิม",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "การ์ดบทบาทในหน้าเริ่มต้นเริ่ม สถาปนิกและวิศวกร ที่ สำคัญ เครื่องมือใหญ่ยังคงมองเห็นได้ และเครื่องมือเล็กของแต่ละกลุ่มอยู่ห่างเพียงคลิกเดียวใต้ เพิ่มเติม ▾ ทั้งหมด แสดงทุกอย่างเหมือนเดิม.",
 };
 
 /** Phrases with a number or a name in them. */
