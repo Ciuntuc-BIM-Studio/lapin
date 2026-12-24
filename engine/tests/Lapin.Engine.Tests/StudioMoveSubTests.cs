@@ -153,6 +153,28 @@ public class StudioMoveSubTests
     }
 
     [Fact]
+    public void A_body_solid_of_several_parts_is_not_moved_into_one()
+    {
+        // Audit E11: a window's slots, an OBJ's groups, each part its own name, colour and material.
+        var f = F();
+        var mesh = Id(f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcMember", ["storey"] = f.Storey, ["body"] = ExternalBodyTests.Box(2, 1, 1), ["name"] = "Block" }));
+        var solid = (string)f.Run("studio.fromElement", new JsonObject { ["ids"] = new JsonArray(mesh), ["keep"] = true })!["ids"]![0]!;
+        Vec3[] Cube(double x0) => [new(x0, 0, 0), new(x0 + 1, 0, 0), new(x0 + 1, 1, 0), new(x0, 1, 0), new(x0, 0, 1), new(x0 + 1, 0, 1), new(x0 + 1, 1, 1), new(x0, 1, 1)];
+        (int, int, int)[] tris = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)];
+        f.Session.Edit("two parts", ed =>
+        {
+            var e = ed.Model.Get(solid)!;
+            var a = e.CloneAttrs();
+            a[StudioModule.BodyKey] = StoredBodies.Write([("Frame", "#ffffff", Cube(0), tris), ("Glass", "#88ccee", Cube(2), tris)], ["Wood", "Glass"]);
+            ed.Replace(e.With(attrs: a));
+        });
+        var before = f.Model.Get(solid)!.Attrs[StudioModule.BodyKey]!.ToJsonString();
+        var ex = Assert.Throws<CommandException>(() => f.Run("studio.moveSub", Move(solid, Vertex(1, 0, 1), 0, 0, 0.5)));
+        Assert.Contains("2 parts", ex.Message);
+        Assert.Equal(before, f.Model.Get(solid)!.Attrs[StudioModule.BodyKey]!.ToJsonString());
+    }
+
+    [Fact]
     public void Two_moves_of_the_same_edge_in_a_row_are_one_step_and_two_undo_steps()
     {
         var (f, box, _) = Box();

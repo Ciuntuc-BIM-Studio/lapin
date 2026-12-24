@@ -187,6 +187,10 @@ public sealed partial class StudioModule
                 ? $"„{e.Name}” has steps on its body: the move is a step after them (leave the route out)."
                 : $"„{e.Name}” has a history (its sketch and steps): the move is a step of it; make it a plain body first to edit the body itself.");
         var bodyRoute = route == "body" || (route == "auto" && plain);
+        // A body of several parts (a window's frame, sash and glass; an imported OBJ's groups) would be written back as one, in the
+        // first part's name, colour and material (audit E11): refused, each part keeps its own.
+        if (bodyRoute && ((e.Attrs[BodyKey] as JsonObject)?["parts"] as JsonArray)?.Count is > 1 and var n)
+            throw new CommandException($"„{e.Name}” is made of {n} parts, each with its own name, colour and material: moving its corners would make them one. Move the parts' own corners in the element it was made from, or make a solid of one part.");
 
         // The model's points taken to where the move is done: the steps' frame (before the solid is placed), and for a body solid
         // its stored body's own frame (from the middle of its foot, turned by its rotation).
