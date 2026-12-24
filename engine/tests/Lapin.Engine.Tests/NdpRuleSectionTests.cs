@@ -288,6 +288,42 @@ public class NdpRuleSectionTests
     }
 
     [Fact]
+    public void A_profile_may_set_the_column_steel_cap_and_the_wall_horizontal_share_and_the_checks_read_them()
+    {
+        // GitHub #120: the values Spain's guide changes (eqs 9.14 and 9.20) are a profile's data, so an office's own may set them.
+        var s = NdpRuleSection.Instance;
+        JsonObject One(string key, double v) => Profiles(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { [key] = v } });
+        foreach (var (key, outside) in new[] { ("columnFycdMax", 100.0), ("wallHorizontalRatioB400", 0.1), ("wallHorizontalRatioB500", 0.1), ("wallHorizontalThicknessMax", 3.0) })
+            Assert.Contains("between", Assert.Throws<CommandException>(() => s.Check(One(key, outside))).Message);
+        var f = LoadCaseTests.F();
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Mine", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(
+                new JsonObject
+                {
+                    ["name"] = "office",
+                    ["values"] = new JsonObject
+                    {
+                        ["columnFycdMax"] = 420, ["wallHorizontalRatioB400"] = 0.003, ["wallHorizontalRatioB500"] = 0.0025,
+                        ["wallHorizontalThicknessMax"] = 0.2,
+                    },
+                },
+                new JsonObject { ["name"] = "plain" }),
+        });
+        var office = new ConcreteValues(25e6) { Ndp = ConcreteNdp.Of(f.Session.Reader.Model, "office") };
+        // fyd of B500 is 434.8 MPa, over the office's 420; a 250 mm wall counts the 200 mm the office allows.
+        Assert.Equal(420e3, ConcreteDesign.ColumnFycd(office), 6);
+        Assert.Equal(0.0025 * 0.2, ConcreteDesign.WallHorizontalMin(0.25, office)!.Value, 9);
+        Assert.Equal(0.003 * 0.2, ConcreteDesign.WallHorizontalMin(0.25, office with { Fyk = 400e6 })!.Value, 9);
+        // One that sets none keeps the recommended: fyd whole, and no share of its own for a wall.
+        var plain = new ConcreteValues(25e6) { Ndp = ConcreteNdp.Of(f.Session.Reader.Model, "plain") };
+        Assert.Equal(plain.Fyd, ConcreteDesign.ColumnFycd(plain), 6);
+        Assert.Null(ConcreteDesign.WallHorizontalMin(0.25, plain));
+    }
+
+    [Fact]
     public void A_value_that_is_not_text_and_a_pair_of_angles_the_wrong_way_round_are_refused_with_why()
     {
         var s = NdpRuleSection.Instance;

@@ -84,6 +84,22 @@ namespace Lapin.Analysis.Design;
 /// <param name="CotThetaFCompression">The largest cot θf of a compression flange, 6.2.4(4) (2.0 recommended).</param>
 /// <param name="CotThetaFTension">The largest cot θf of a tension flange, 6.2.4(4) (1.25 recommended).</param>
 /// <param name="FootingBarMin">The least bar diameter in a footing, in mm, 9.8.2.1(1) (8 mm recommended; 12 mm in Spain's <c>es</c> profile).</param>
+/// <param name="ColumnFycdMax">
+/// The most fyd (MPa) that a column's least longitudinal steel counts, As,min = 0.1 NEd/fyc,d (9.5.2(2)): null, EN 1992-1-1's, counts
+/// fyd whole; Spain's <c>es</c> profile takes 400 (the guide's eq. 9.14, and the Código Estructural's 9.5.2(2)).
+/// </param>
+/// <param name="WallHorizontalRatioB400">
+/// A wall's least horizontal steel over Ac, both faces together, with fyk under 500 MPa, in place of 9.6.3(1)'s rule: null, the
+/// recommended profile's, keeps that rule; Spain's is 0.004 (eq. 9.20).
+/// </param>
+/// <param name="WallHorizontalRatioB500">The same with fyk of 500 MPa or more: Spain's 0.0032.</param>
+/// <param name="WallHorizontalThicknessMax">
+/// The most thickness (m) Ac counts in those two ratios: Spain's 0.5; null counts the whole wall.
+/// </param>
+/// <param name="CrackControlTables">
+/// Spain's Tables 7.1.3.a and 7.1.3.b (the largest bar and spacing by σs and wk); null where the profile has none. Code only: a pack's
+/// data does not give one, and no check reads them yet, since the crack row computes the width by 7.3.4.
+/// </param>
 /// <param name="RibSpacingMax">
 /// The greatest spacing of the ribs of a ribbed or waffle slab, in metres, that 5.3.1(6) lets the slab be taken as a slab and
 /// not as discrete ribs (1.5 recommended, 1500 mm).
@@ -114,6 +130,8 @@ public sealed record ConcreteNdp(
     double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
     double FootingBarMin = 8,
+    double? ColumnFycdMax = null, double? WallHorizontalRatioB400 = null, double? WallHorizontalRatioB500 = null, double? WallHorizontalThicknessMax = null,
+    CrackControlTables? CrackControlTables = null,
     double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
     double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
 {
