@@ -18,8 +18,11 @@ namespace Lapin.Engine.Tests;
 /// crack checks read under the quasi-permanent combination. Those tests run.
 /// </para>
 /// <para>
+/// The <c>es</c> profile holds Tables 7.1.3.a and 7.1.3.b (<see cref="CrackControlTables"/>), which no check reads yet.
+/// </para>
+/// <para>
 /// What does not. The engine has no 7.3.2 rule of its own (As,min σs = kc k fct,ef Act, or the steel stress it gives for a provided
-/// As), no Table 7.1.3.a or 7.1.3.b, no skin steel for deep beams (7.7) and no exemption for slabs up to 200 mm: it checks every
+/// As), no skin steel for deep beams (7.7) and no exemption for slabs up to 200 mm: it checks every
 /// slab's crack width by 7.3.4, which is stricter than the guide asks. So those tests are skipped with the gap named, to be
 /// re-pointed at the check when it exists; they call the stubs at the end of this class, which say what each takes.
 /// </para>
@@ -48,9 +51,6 @@ public class Ec2SpainGuideCrackControlTests
     const string GapRestraint = "Gap: the engine has no 7.3.2 rule of its own: nothing computes the steel stress just after the first crack from a provided As "
         + "(eq. 7.2 solved for σs), which §7.1.3 reads in Table 7.1.3.a for cracks caused by restrained deformations. It checks only the cracks of loads, "
         + "by the crack width of 7.3.4 (ConcreteDesign.CrackWidth).";
-
-    const string GapTables = "Gap: the engine has no Table 7.1.3.a (largest bar) or 7.1.3.b (largest spacing): crack control is by the crack width of 7.3.4 only "
-        + "(ConcreteDesign.CrackWidth), never by the tables' simplified limits on a bar's diameter or spacing.";
 
     const string GapSlabExemption = "Gap: the engine has no exemption of slabs up to 200 mm from crack control: DesignRun.SlabCrack computes the 7.3.4 crack width "
         + "of every slab at every depth, so it is stricter than the guide asks; nothing reads the exemption's conditions.";
@@ -164,7 +164,7 @@ public class Ec2SpainGuideCrackControlTests
         Assert.Equal(195.04, StressAtCracking(0.3, 0.5, 339.292e-6, C25), 2);
     }
 
-    [Fact(Skip = GapTables)]
+    [Fact]
     public void Page_108_Table_7_1_3_a_the_largest_bar_by_the_steels_stress_and_the_crack_width()
     {
         // §7.1.3, printed page 108, Table 7.1.3.a (the Código Estructural's Table A19.7.2, BOE page 98397): the largest bar diameter,
@@ -178,9 +178,11 @@ public class Ec2SpainGuideCrackControlTests
         for (var i = 0; i < stress.Length; i++)
             for (var j = 0; j < wk.Length; j++)
                 Assert.Equal(table[i][j], MaxBarDiameter(stress[i], wk[j]));
+        // Neither text says how to read between two rows, so a stress with no row is refused rather than interpolated.
+        Assert.Throws<ArgumentOutOfRangeException>(() => MaxBarDiameter(220, 0.3));
     }
 
-    [Fact(Skip = GapTables)]
+    [Fact]
     public void Page_108_Table_7_1_3_b_the_largest_spacing_by_the_steels_stress_and_the_crack_width()
     {
         // §7.1.3, printed page 108, Table 7.1.3.b (the Código Estructural's Table A19.7.3, BOE page 98397): the largest spacing
@@ -222,15 +224,15 @@ public class Ec2SpainGuideCrackControlTests
         Assert.Null(SkinSteel(0.4, 0.95, C30));
     }
 
+    /// <summary>Table 7.1.3.a's largest bar (mm) at σs (N/mm²) and wk (mm); null where the table prints a dash.</summary>
+    static int? MaxBarDiameter(double sigmaS, double wk) => Es.CrackControlTables!.MaxBarDiameter(sigmaS, wk);
+
+    /// <summary>Table 7.1.3.b's largest spacing (mm) at σs (N/mm²) and wk (mm); null where the table prints a dash.</summary>
+    static int? MaxSpacing(double sigmaS, double wk) => Es.CrackControlTables!.MaxSpacing(sigmaS, wk);
+
     /// <summary>σs just after the first crack (MPa) of a b × h beam with As of tension steel: 0.4 k fct,ef Act/As (7.2) with k by h and Act = b h/2.</summary>
     static double StressAtCracking(double b, double h, double asProvided, ConcreteValues c) =>
         throw Missing("the steel stress just after cracking, eq. 7.2 solved for σs");
-
-    /// <summary>Table 7.1.3.a's largest bar (mm) at σs (N/mm²) and wk (mm); null where the table prints a dash.</summary>
-    static int? MaxBarDiameter(double sigmaS, double wk) => throw Missing("Table 7.1.3.a");
-
-    /// <summary>Table 7.1.3.b's largest spacing (mm) at σs (N/mm²) and wk (mm); null where the table prints a dash.</summary>
-    static int? MaxSpacing(double sigmaS, double wk) => throw Missing("Table 7.1.3.b");
 
     /// <summary>Whether a building slab of depth h (m) needs crack control: not when h ≤ 0.2 m in bending without tension and with 9.3's provisions.</summary>
     static bool CrackControlNeeded(double h, bool tension, bool clause93) => throw Missing("the slab exemption of 7.1.3");
