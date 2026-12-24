@@ -56,7 +56,8 @@ public static class SitePlans
 
     /// <summary>
     /// A project saved before decision 722 (its site plans drew their north arrow and scale bar themselves, <c>northArrow</c> and
-    /// <c>scaleBar</c> false leaving one out): each site view's keys made annotations of its own, standing where they stood.
+    /// <c>scaleBar</c> false leaving one out): each site view's keys made annotations of its own, standing where they stood, under
+    /// GlobalIds derived from the view's.
     /// </summary>
     public sealed class KeysUpgrade : IProjectUpgrade
     {
@@ -74,7 +75,12 @@ public static class SitePlans
                 attrs.Remove("scaleBar");
                 attrs[KeysKey] = true;
                 list.Add(e.With(attrs: attrs));
-                added.AddRange(DrawingKeys.SiteKeys(GlobalId.New, e.Id, arrow, bar));
+                // Ids derived from the view's and what each key is, so every load of the same file makes the same ones (a recovered
+                // journal's edits find them, audit 24.12.2026 E4).
+                var roles = new Queue<string>();
+                if (arrow) roles.Enqueue("northArrow");
+                if (bar) roles.Enqueue("scaleBar");
+                added.AddRange(DrawingKeys.SiteKeys(() => GlobalId.Derive(e.Id, "siteKeys/" + roles.Dequeue()), e.Id, arrow, bar));
             }
             list.AddRange(added);
             return (list, relations);

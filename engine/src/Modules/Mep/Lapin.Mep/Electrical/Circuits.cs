@@ -487,7 +487,8 @@ public sealed class CircuitsUpgrade : IProjectUpgrade
         foreach (var c in homes)
         {
             var legacy = Circuits.LegacyGid("lapin", c.Id + "/circuit");
-            var id = ids.Add(legacy) ? legacy : GlobalId.New();
+            // Taken: one derived from the circuit's own id instead, the same at every load (audit 24.12.2026, E4).
+            var id = ids.Add(legacy) ? legacy : GlobalId.Derive(c.Id, "circuit/record");
             var (rec, updates) = Circuits.Promoted(m, c, Current, id);
             added.Add(rec);
             foreach (var u in updates) changed[u.Id] = u;
