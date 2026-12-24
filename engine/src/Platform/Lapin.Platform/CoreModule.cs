@@ -708,6 +708,10 @@ public sealed class CoreModule : ILapinModule
             // What is pinned stays (decision 449).
             Pins.Refuse(ids.Concat(groups).Select(id => ctx.Model.Get(id)).OfType<Entity>());
             var groupsTouched = groups.Concat(ids.Select(id => Groups.Of(ctx.Model, id)?.Id).OfType<string>()).Distinct().ToList();
+            // A storey goes with its plan's own: the views saved of it and what is drawn on them (lines, texts, dimensions), which
+            // nothing could show, pick or delete once it is gone (audit 24.12.2026, E7). A site plan it hosted moves to the storey
+            // a site plan stands on among those left.
+            ids = WithStoreyPlans(ctx, ids);
             // What a module's elements still use stays (an entourage kind with figures, its picture), whatever the order asked.
             var deleting = ids.ToHashSet();
             // A view on a sheet stays until it is taken off the sheet (forum topic 207): the whole deletion is refused, one step.
@@ -751,6 +755,45 @@ public sealed class CoreModule : ILapinModule
             Groups.DropEmpty(ctx, groupsTouched);
             return null;
         });
+    }
+
+    /// <summary>
+    /// The ids to delete, with each storey's plan views (those saved of it, <c>storeyId</c>) and what is drawn on its plan
+    /// (<c>viewId</c> <c>plan:&lt;storey&gt;</c> or one of those views); a site plan it hosts moves to <see cref="SitePlans.Host"/>
+    /// of the storeys left instead. A storey that still has elements on it is refused later, as before.
+    /// </summary>
+    static List<string> WithStoreyPlans(ICommandContext ctx, List<string> ids)
+    {
+        var storeys = ids.Where(id => ctx.Model.Get(id) is { Class: IfcClass.BuildingStorey }).ToHashSet();
+        if (storeys.Count == 0) return ids;
+        var views = new HashSet<string>(storeys.Select(s => StoreyPlans.Prefix + s));
+        var sites = new List<Entity>();
+        foreach (var v in ctx.Model.OfClass(Views.Class))
+            if (v.Str("storeyId") is { } sid && storeys.Contains(sid))
+            {
+                if (SitePlans.Of(v) != null) sites.Add(v);
+                else views.Add(v.Id);
+            }
+        if (sites.Count > 0)
+        {
+            var left = Spatial.Storeys(ctx.Model).Where(s => !storeys.Contains(s.Id)).ToList();
+            var host = left.OrderBy(s => Math.Abs(s.Num("elevation"))).ThenBy(s => s.Num("elevation")).FirstOrDefault();
+            foreach (var v in sites)
+            {
+                if (host == null) { views.Add(v.Id); continue; }
+                var attrs = v.CloneAttrs();
+                attrs["storeyId"] = host.Id;
+                ctx.Replace(v.With(attrs: attrs));
+            }
+        }
+        var more = new List<string>();
+        foreach (var e in ctx.Model.Entities)
+            if (views.Contains(e.Id) || e.Str("viewId") is { } on && views.Contains(on)) more.Add(e.Id);
+        if (more.Count == 0) return ids;
+        var all = ids.ToHashSet();
+        var extra = more.Where(all.Add).ToList();
+        Pins.Refuse(extra.Select(ctx.Model.Get).OfType<Entity>());
+        return [.. ids, .. extra];
     }
 }
 

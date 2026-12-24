@@ -9,7 +9,7 @@
  * What it reads, per handler (`r.Command("name", "Label", …)` / `r.Query("name", …)`, up to the next one or the end of
  * the registering method): every `a["key"]` (or `a?["key"]`), `P(a, "x", "y")`, `Number(a, "k")`, and the keys read by the helpers it hands
  * its `a` to (`Args.Ids(a)`, `WallsAlong.Add(ctx, a, …)`: any static method of the engine taking a JsonObject, two levels
- * deep). A key's type is guessed from how it is read ((string?) → str, Json.Number → float, TryGetValue<bool> → bool,
+ * deep). A key's type is guessed from how it is read ((string?) or Args.Str → str, Json.Number → float, TryGetValue<bool> → bool,
  * `as JsonArray` → list, `as JsonObject` → dict), else left out. Keys read further away are not seen; the command's error
  * then names what is missing.
  *
@@ -83,7 +83,7 @@ const ARG = (name) => new RegExp(`\\b${name}\\??\\["(\\w+)"\\]`, 'g');
 
 /** The type a key seems read as, from the text round one of its reads: str, float, int, bool, list, dict; null when unclear. */
 function typeHint(before, after) {
-  if (/\(string\??\)\s*$/.test(before)) return 'str';
+  if (/\(string\??\)\s*$/.test(before) || /\b(?:Args\.)?Str\(\s*$/.test(before)) return 'str';
   if (/\((double|float)\??\)\s*$/.test(before) || /Number\(\s*$/.test(before)) return 'float';
   if (/\((int|long)\??\)\s*$/.test(before)) return 'int';
   if (/\(bool\??\)\s*$/.test(before)) return 'bool';

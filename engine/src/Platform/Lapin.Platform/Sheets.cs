@@ -950,7 +950,7 @@ public static class Sheets
             var attrs = sheet.CloneAttrs();
             var tb = attrs["titleBlock"] as JsonObject ?? new JsonObject();
             foreach (var (k, v) in a["fields"] as JsonObject ?? [])
-                if ((string?)v is { Length: > 0 } s) tb[k] = s; else tb.Remove(k);
+                if (Args.Str(v, $"The title block's {k}") is { Length: > 0 } s) tb[k] = s; else tb.Remove(k);
             attrs["titleBlock"] = tb;
             ctx.Replace(sheet.With(attrs: attrs));
             return null;

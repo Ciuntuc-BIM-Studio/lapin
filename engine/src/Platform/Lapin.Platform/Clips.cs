@@ -254,11 +254,12 @@ public static class Clips
         var refs = new HashSet<string>();
         TypePacks.PackItem PackItemOf(JsonNode? n)
         {
-            if (n is not JsonObject i || (string?)i["ref"] is not { Length: > 0 } r || (string?)i["class"] is not { Length: > 0 } cls
-                || (string?)i["name"] is not { } name || i["attrs"] is not JsonObject attrs)
-                throw new CommandException("Every item of a clip has a ref, a class, a name and its attrs.");
+            const string Shape = "Every item of a clip has a ref, a class, a name and its attrs.";
+            if (n is not JsonObject i || Args.Str(i["ref"], "A clip item's ref") is not { Length: > 0 } r || Args.Str(i["class"], "A clip item's class") is not { Length: > 0 } cls
+                || Args.Str(i["name"], "A clip item's name") is not { } name || i["attrs"] is not JsonObject attrs)
+                throw new CommandException(Shape);
             if (!refs.Add(r)) throw new CommandException($"The ref „{r}” is in the clip twice.");
-            return new TypePacks.PackItem(r, cls, name, (string?)i["predefinedType"], (JsonObject)attrs.DeepClone(), (string?)i["material"]);
+            return new TypePacks.PackItem(r, cls, name, Args.Str(i["predefinedType"], "A clip item's predefinedType"), (JsonObject)attrs.DeepClone(), Args.Str(i["material"], "A clip item's material"));
         }
         var entities = (o["entities"] as JsonArray ?? []).Select(n =>
         {
@@ -273,16 +274,16 @@ public static class Clips
         if (types.Concat(resources).FirstOrDefault(x => Structure.Contains(x.Class) || x.Class == IfcClass.Space) is { } bad)
             throw new CommandException($"„{bad.Name}” is a {bad.Class}: it cannot come as a resource.");
         var storeys = (o["storeys"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(s => new ClipStorey((string?)s["ref"] ?? "", (string?)s["name"] ?? "", Json.Number(s["elevation"]) ?? 0, Json.Number(s["height"]) ?? 3)).ToList();
+            .Select(s => new ClipStorey(Args.Str(s["ref"], "A clip storey's ref") ?? "", Args.Str(s["name"], "A clip storey's name") ?? "", Json.Number(s["elevation"]) ?? 0, Json.Number(s["height"]) ?? 3)).ToList();
         var relations = (o["relations"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(r => new ClipRelation((string?)r["class"] ?? "", (string?)r["relating"] ?? "", (r["related"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToList(), r["attrs"]?.DeepClone() as JsonObject))
+            .Select(r => new ClipRelation(Args.Str(r["class"], "A clip relation's class") ?? "", Args.Str(r["relating"], "A clip relation's relating") ?? "", (r["related"] as JsonArray ?? []).Select(x => Args.Str(x, "A clip's id")).OfType<string>().ToList(), r["attrs"]?.DeepClone() as JsonObject))
             .Where(r => r.Class.StartsWith("IfcRel", StringComparison.Ordinal) && r.Class != IfcClass.RelContainedInSpatialStructure && r.Relating.Length > 0 && r.Related.Count > 0).ToList();
         var groups = (o["groups"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(g => ((string?)g["name"] ?? "Group", (IReadOnlyList<string>)(g["members"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToList())).ToList();
+            .Select(g => (Args.Str(g["name"], "A clip group's name") ?? "Group", (IReadOnlyList<string>)(g["members"] as JsonArray ?? []).Select(x => Args.Str(x, "A clip's id")).OfType<string>().ToList())).ToList();
         var b = o["base"] as JsonArray;
         var at = new Vec3(Json.Number(b?[0]) ?? 0, Json.Number(b?.Count > 1 ? b[1] : null) ?? 0, Json.Number(b?.Count > 2 ? b[2] : null) ?? 0);
-        return new Clip((string?)o["project"], at, storeys, entities, relations, new TypePacks.Pack(null, types, resources),
-            o["styles"] as JsonObject ?? [], groups, (o["outside"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToHashSet());
+        return new Clip(Args.Str(o["project"], "A clip's project"), at, storeys, entities, relations, new TypePacks.Pack(null, types, resources),
+            o["styles"] as JsonObject ?? [], groups, (o["outside"] as JsonArray ?? []).Select(x => Args.Str(x, "A clip's id")).OfType<string>().ToHashSet());
     }
 
     // ------------------------------------------------------------ paste

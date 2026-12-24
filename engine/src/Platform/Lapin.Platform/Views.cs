@@ -615,14 +615,28 @@ public static class Views
         }
     }
 
+    /// <summary>
+    /// The storeys a view.setStoreys call ticks: those it gives, each checked; none given, those the view kept that are still in the
+    /// model (one deleted since it was ticked is dropped, not refused: audit 24.12.2026, E8).
+    /// </summary>
+    static HashSet<string> GivenOrKept(IModelView m, JsonObject a, IEnumerable<string> kept)
+    {
+        if (a["ids"] is JsonArray arr)
+        {
+            var given = arr.Select(n => (string?)n).OfType<string>().ToHashSet();
+            foreach (var id in given) Spatial.Require(m, id, IfcClass.BuildingStorey);
+            return given;
+        }
+        return kept.Where(id => m.Get(id) is { Class: IfcClass.BuildingStorey }).ToHashSet();
+    }
+
     /// <summary>A 3D view's storeys shown set: {id ("3d" or a saved 3D view), mode?, ids?, unplaced?, cut? (metres; null: no cut)}.</summary>
     static void SetStoreys3d(ICommandContext ctx, JsonObject a, Entity view, Action<JsonObject> write)
     {
         var old = Storeys3d.Of(view);
         var mode = (string?)a["mode"] ?? old.Mode;
         if (!Storeys3d.Modes.Contains(mode)) throw new CommandException($"„{mode}” is not all, some, active or below.");
-        var ids = a["ids"] is JsonArray arr ? arr.Select(n => (string?)n).OfType<string>().ToHashSet() : old.Storeys.ToHashSet();
-        foreach (var id in ids) Spatial.Require(ctx.Model, id, IfcClass.BuildingStorey);
+        var ids = GivenOrKept(ctx.Model, a, old.Storeys);
         if (mode == "some" && ids.Count == 0) throw new CommandException("Tick at least one storey.");
         var unplaced = a["unplaced"] is JsonValue uv && uv.TryGetValue<bool>(out var u) ? u : old.Unplaced;
         var cut = a.ContainsKey("cut") ? Json.Number(a["cut"]) : old.Cut;
@@ -2643,8 +2657,7 @@ public static class Views
             var old = StoreyDisplay.Of(v);
             var mode = (string?)a["mode"] ?? old.Mode;
             if (!StoreyDisplay.Modes.Contains(mode)) throw new CommandException($"„{mode}” is not home, some or all.");
-            var ids = a["ids"] is JsonArray arr ? arr.Select(n => (string?)n).OfType<string>().ToHashSet() : old.Storeys.ToHashSet();
-            foreach (var id in ids) Spatial.Require(ctx.Model, id, IfcClass.BuildingStorey);
+            var ids = GivenOrKept(ctx.Model, a, old.Storeys);
             ids.Remove(v.Str("storeyId") ?? "");
             var halftone = a["halftone"] is JsonValue hv && hv.TryGetValue<bool>(out var h) ? h : old.Halftone;
             var attrs = v.CloneAttrs();

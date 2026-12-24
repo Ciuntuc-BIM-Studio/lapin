@@ -1278,7 +1278,7 @@
     {"name":"view.setSectionBox","module":"core","label":"Section box","args":[{"name":"id","type":"str"},{"name":"box","type":"dict"}]},
     {"name":"view.setShadows","module":"core","label":"Sun shadows","args":[{"name":"id","type":"str"},{"name":"mode","type":"str"},{"name":"azimuth","type":"float"},{"name":"altitude","type":"float"},{"name":"date","type":"str"},{"name":"hour","type":"float"},{"name":"color","type":"str"}]},
     {"name":"view.setSite","module":"core","label":"Site plan","args":[{"name":"id","type":"str"},{"name":"site","type":"str"},{"name":"gridStep","type":"float"},{"name":"highlight","type":"bool"},{"name":"northArrow","type":"bool"},{"name":"scaleBar","type":"bool"}]},
-    {"name":"view.setStoreys","module":"core","label":"Storeys shown","args":[{"name":"id","type":"str"},{"name":"mode","type":"str"},{"name":"ids","type":"list"},{"name":"halftone","type":"bool"},{"name":"unplaced","type":"bool"},{"name":"cut","type":"float"}]},
+    {"name":"view.setStoreys","module":"core","label":"Storeys shown","args":[{"name":"id","type":"str"},{"name":"mode","type":"str"},{"name":"halftone","type":"bool"},{"name":"unplaced","type":"bool"},{"name":"cut","type":"float"},{"name":"ids","type":"list"}]},
     {"name":"view.setStyle","module":"core","label":"View style","args":[{"name":"id","type":"str"},{"name":"discipline","type":"str"},{"name":"style","type":"str"}]},
     {"name":"view.setSubject","module":"core","label":"Show only","args":[{"name":"viewId","type":"str"}]},
     {"name":"view.setSun","module":"core","label":"Sun and shadows","args":[{"name":"id","type":"str"},{"name":"on","type":"bool"},{"name":"date"},{"name":"hour","type":"float"}]},

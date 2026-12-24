@@ -72,13 +72,25 @@ public static class Args
         return [p, new Vec2(q.X, p.Y), q, new Vec2(p.X, q.Y)];
     }
 
-    /// <summary>The ids a command addresses: <c>ids</c> (a list) and <c>id</c> (one), each once, in that order; what is not a string is skipped.</summary>
+    /// <summary>The ids a command addresses: <c>ids</c> (a list) and <c>id</c> (one), each once, in that order; what is not a string in the list is skipped, an <c>id</c> that is no text refused.</summary>
     public static IReadOnlyList<string> Ids(JsonObject a)
     {
         var ids = a["ids"] is JsonArray arr ? arr.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToList() : [];
-        if ((string?)a["id"] is { } one) ids.Add(one);
+        if (Str(a["id"], "The id") is { } one) ids.Add(one);
         return ids.Distinct().ToList();
     }
+
+    /// <summary>
+    /// A text argument: null when absent (or JSON null), the text when it is one; anything else (a number, a list) refused with
+    /// "<paramref name="what"/> is a text." instead of the cast's InvalidOperationException, which the host takes for an engine bug
+    /// (audit 24.12.2026, E20: a script or an agent sending <c>{id: 123}</c>).
+    /// </summary>
+    public static string? Str(JsonNode? n, string what) => n switch
+    {
+        null => null,
+        JsonValue v when v.TryGetValue<string>(out var s) => s,
+        _ => throw new CommandException($"{what} is a text."),
+    };
 
     /// <summary>A join style by name: butt or mitre; null when not given.</summary>
     /// <summary>A path's arc: its rise off the chord (<c>arc</c>), or the arc through a third point (<c>x3</c>, <c>y3</c>); 0 for a straight one.</summary>
