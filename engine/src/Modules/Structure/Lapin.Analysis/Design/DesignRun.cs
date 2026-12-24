@@ -239,6 +239,16 @@ public sealed class DesignRun
         // How many bars and shells meet at each node.
         var at = new Dictionary<int, int>();
         foreach (var e in members) { at[e.I] = at.GetValueOrDefault(e.I) + 1; at[e.J] = at.GetValueOrDefault(e.J) + 1; }
+        // The vertical bars by the node they rise from, for a column to find the one standing on its top without searching them all.
+        var risingFrom = new Dictionary<int, List<int>>();
+        for (var o = 0; o < members.Count && o < sp.Frames.Count; o++)
+        {
+            var q = members[o];
+            if (Math.Abs((q.Pj - q.Pi).Normalized().Z) <= Math.Sqrt(0.5)) continue;
+            var lower = q.Pi.Z <= q.Pj.Z ? q.I : q.J;
+            if (!risingFrom.TryGetValue(lower, out var list)) risingFrom[lower] = list = [];
+            list.Add(o);
+        }
         var shellNodes = p.Shells.SelectMany(s => s.Nodes).ToHashSet();
         var slabNodes = sp.Model.Shells.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
@@ -269,6 +279,13 @@ public sealed class DesignRun
                 if (released) return End.Pinned;
                 if (p.Held[node] is { } h) return h[3] && h[4] && h[5] ? End.Fixed : End.Pinned;
                 return at.GetValueOrDefault(node) <= 1 && !shellNodes.Contains(node) ? End.Free : End.Joined;
+            }
+            // Whether another column stands on this piece's top: a vertical bar of another element that rises from its top node.
+            bool ColumnStandsAbove(int index)
+            {
+                var id = sp.Frames[index].Source.SourceId;
+                var top = members[index].Pj.Z >= members[index].Pi.Z ? members[index].J : members[index].I;
+                return risingFrom.TryGetValue(top, out var above) && above.Any(o => o != index && sp.Frames[o].Source.SourceId != id);
             }
             // The span a buckling or a lateral torsional length is taken over: the piece, or more where a support placed on the bar holds
             // nothing across it (strong-axis buckling bends the bar along its local 2 axis, weak-axis buckling and lateral torsional
@@ -370,7 +387,14 @@ public sealed class DesignRun
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
-                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    // The starter bars are lapped only where the column's bars go on into one above (the type's starter bars always, auto where a
+                    // column stands on this one's top); hooks end them, and so does auto at the top storey, where there is no lap to compare with.
+                    var laps = column && pbars is { } && (pbars.Top == "starter" || (pbars.Top == "auto" && ColumnStandsAbove(k)));
+                    cm = cm with
+                    {
+                        ProvidedStirrups = pst, ProvidedBars = column ? pbars?.Area : null,
+                        ProvidedBarDiameter = column ? pbars?.Diameter : null, ProvidedBarsPerFace = column ? pbars?.PerFace : null, ProvidedLap = laps ? pbars!.Lap : null,
+                    };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -654,14 +678,14 @@ public sealed class DesignRun
     /// What the element's type provides (the rebar module's settings on it, read as it lays them): the stirrups' Asw/s zone by zone
     /// over the bar's length <paramref name="l"/>, and a column's bars.
     /// </summary>
-    static (IReadOnlyList<StirrupZone>? Stirrups, double? Bars) Provided(IModelView m, string sourceId, double l)
+    static (IReadOnlyList<StirrupZone>? Stirrups, ColumnBarLayout? Bars) Provided(IModelView m, string sourceId, double l)
     {
         if (m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is not { } type) return (null, null);
         IReadOnlyList<StirrupZone>? st = null;
-        double? bars = null;
+        ColumnBarLayout? bars = null;
         if (type.Attrs[StirrupLayout.Key] is JsonObject s && StirrupLayout.From(s) is { Enabled: true } sl)
             st = sl.Along(l).Where(z => z.Step > 0).Select(z => new StirrupZone(z.From, z.To, sl.AswS(z.Step))).ToList();
-        if (type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bars = bl.Area;
+        if (type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bars = bl;
         return (st is { Count: > 0 } ? st : null, bars);
     }
 
