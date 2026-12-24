@@ -174,6 +174,9 @@ public sealed record PenPath(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulg
 /// </summary>
 public sealed record PenDimension(string Id, Vec2 P1, Vec2 P2, Vec2 OnLine, Vec2 Dir, Vec2 TextAt, string Text, IReadOnlyList<(Vec2 A, Vec2 B)> Strokes)
 {
+    /// <summary>Whether its value's superscript digits are raised millimetres (forum topic 625): DXF writes them with MTEXT's superscript stack.</summary>
+    public bool Raised { get; init; }
+
     /// <summary>Through an affine map (a sheet's placing, a turn, the page's flip).</summary>
     public PenDimension Map(Func<Vec2, Vec2> f)
     {

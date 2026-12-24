@@ -48,6 +48,16 @@ export const HE: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "השרטוטים רואים את החלק הפוך, לכל החלקים של הסימון שלו",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "החזרת המידה למקומה",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "מילימטרים",
+  "Centimetres below 1 m": "סנטימטרים מתחת ל־1 m",
+  "normal (2.14)": "רגיל (2.14)",
+  "raised (2.13⁵)": "בכתב עילי (2.13⁵)",
+  "point (2.50)": "נקודה (2.50)",
+  "comma (2,50)": "פסיק (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "הסימן העשרוני של המידות (ושל הגבהים מתחת לקו); לרגל ולאינץ' אין",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "במטרים: המילימטר נכתב כמו שאר הספרות, או בכתב עילי אחרי שתי ספרות עשרוניות כמו בשרטוטים גרמניים (2.135 → 2,13⁵, 2.250 → 2,25), והאורך מעוגל פעם אחת למילימטרים שלמים. רק כשהיחידה היא מטר; ספרות עשרוניות ואפסים בסוף אינם חלים אז",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "עם מילימטרים בכתב עילי: אורך של פחות ממטר בסנטימטרים (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "אילוצים מוסתרים",
   "Constraints shown": "אילוצים מוצגים",

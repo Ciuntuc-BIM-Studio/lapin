@@ -34,6 +34,16 @@ export const RU: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Её чертежи показывают деталь перевёрнутой, для всех деталей её марки",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Размер обратно на своё место",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Миллиметры",
+  "Centimetres below 1 m": "Сантиметры при длине меньше 1 м",
+  "normal (2.14)": "обычно (2.14)",
+  "raised (2.13⁵)": "надстрочно (2.13⁵)",
+  "point (2.50)": "точка (2.50)",
+  "comma (2,50)": "запятая (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Десятичный разделитель размеров (и высот под размерной линией); у футов и дюймов его нет",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "В метрах: миллиметр пишется как остальные цифры или надстрочно после двух знаков после запятой, как на немецких чертежах (2.135 → 2,13⁵, 2.250 → 2,25); длина округляется один раз до целых миллиметров. Только когда единица — метр; десятичные знаки и конечные нули тогда не учитываются",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "С надстрочными миллиметрами: длина меньше метра в сантиметрах (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Ограничения скрыты",
   "Constraints shown": "Ограничения показаны",

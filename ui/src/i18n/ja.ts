@@ -43,6 +43,16 @@ export const JA: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "図面で部材を上下反転して表示（同じ記号のすべての部材）",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "寸法を元の位置に戻す",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "ミリメートル",
+  "Centimetres below 1 m": "1 m 未満はセンチメートル",
+  "normal (2.14)": "通常 (2.14)",
+  "raised (2.13⁵)": "上付き (2.13⁵)",
+  "point (2.50)": "ピリオド (2.50)",
+  "comma (2,50)": "カンマ (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "寸法値（および寸法線の下の高さ）の小数点記号。フィート・インチにはありません",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "メートル単位で、ミリメートルを他の桁と同じに書くか、ドイツの図面のように小数2桁の後に上付きで書きます (2.135 → 2,13⁵、2.250 → 2,25)。長さは整数ミリメートルに一度だけ丸めます。単位がメートルのときのみ。小数桁数と末尾のゼロはそのとき使われません",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "上付きミリメートルのとき、1 メートル未満の長さをセンチメートルで書きます (0.885 → 88⁵、0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "拘束は非表示",
   "Constraints shown": "拘束を表示中",

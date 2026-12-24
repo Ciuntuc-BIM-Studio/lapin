@@ -32,6 +32,16 @@ export const EL: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Τα σχέδια δείχνουν το τεμάχιο ανάποδα, για όλα τα τεμάχια της σήμανσής του",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Η διάσταση πίσω στη θέση της",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Χιλιοστά",
+  "Centimetres below 1 m": "Εκατοστά κάτω από 1 m",
+  "normal (2.14)": "κανονικά (2.14)",
+  "raised (2.13⁵)": "εκθέτης (2.13⁵)",
+  "point (2.50)": "τελεία (2.50)",
+  "comma (2,50)": "κόμμα (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Η υποδιαστολή των διαστάσεων (και των υψών κάτω από τη γραμμή)· τα πόδια και οι ίντσες δεν έχουν",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Σε μέτρα: το χιλιοστό γράφεται όπως τα άλλα ψηφία ή ως εκθέτης μετά από δύο δεκαδικά, όπως στα γερμανικά σχέδια (2.135 → 2,13⁵, 2.250 → 2,25), με το μήκος στρογγυλεμένο μία φορά σε ακέραια χιλιοστά. Μόνο όταν η μονάδα είναι το μέτρο· τα δεκαδικά και τα μηδενικά στο τέλος τότε αγνοούνται",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Με χιλιοστά σε εκθέτη: ένα μήκος κάτω από ένα μέτρο σε εκατοστά (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Οι περιορισμοί είναι κρυφοί",
   "Constraints shown": "Οι περιορισμοί εμφανίζονται",

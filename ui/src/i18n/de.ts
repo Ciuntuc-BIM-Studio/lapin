@@ -34,6 +34,16 @@ export const DE: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Seine Zeichnungen zeigen das Teil kopfüber, für alle Teile seiner Marke",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Maß zurück an seinen Platz",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Millimeter",
+  "Centimetres below 1 m": "Zentimeter unter 1 m",
+  "normal (2.14)": "normal (2.14)",
+  "raised (2.13⁵)": "hochgestellt (2.13⁵)",
+  "point (2.50)": "Punkt (2.50)",
+  "comma (2,50)": "Komma (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Das Dezimalzeichen der Maßzahlen (und der Höhen unter der Maßlinie); Fuß und Zoll haben keines",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "In Metern: der Millimeter wie die übrigen Ziffern geschrieben oder nach zwei Dezimalstellen hochgestellt, wie in deutschen Zeichnungen (2.135 → 2,13⁵, 2.250 → 2,25); die Länge wird einmal auf ganze Millimeter gerundet. Nur wenn die Einheit Meter ist; Dezimalstellen und Nachkommanullen bleiben dann unberücksichtigt",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Mit hochgestellten Millimetern: eine Länge unter einem Meter in Zentimetern (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Abhängigkeiten ausgeblendet",
   "Constraints shown": "Abhängigkeiten eingeblendet",

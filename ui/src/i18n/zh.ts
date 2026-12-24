@@ -34,6 +34,16 @@ export const ZH: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "图纸将构件上下翻转显示，适用于同一编号的所有构件",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "尺寸放回原处",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "毫米",
+  "Centimetres below 1 m": "小于 1 m 时用厘米",
+  "normal (2.14)": "常规 (2.14)",
+  "raised (2.13⁵)": "上标 (2.13⁵)",
+  "point (2.50)": "点 (2.50)",
+  "comma (2,50)": "逗号 (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "尺寸值（及尺寸线下高度）的小数点符号；英尺和英寸没有",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "以米为单位时：毫米与其他数字同样书写，或像德国图纸那样在两位小数后上标书写 (2.135 → 2,13⁵，2.250 → 2,25)，长度只舍入一次到整毫米。仅当单位为米时；此时不考虑小数位数和尾随零",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "毫米上标时：不足一米的长度以厘米书写 (0.885 → 88⁵，0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "约束已隐藏",
   "Constraints shown": "约束已显示",

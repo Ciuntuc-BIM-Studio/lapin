@@ -34,6 +34,16 @@ export const LO: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "ແບບແຕ້ມເຫັນຊິ້ນສ່ວນກັບຫົວ, ສຳລັບທຸກຊິ້ນສ່ວນທີ່ມີເຄື່ອງໝາຍດຽວກັນ",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "ຂະໜາດກັບຄືນທີ່ເດີມ",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "ມິນລີແມັດ",
+  "Centimetres below 1 m": "ຊັງຕີແມັດເມື່ອຕ່ຳກວ່າ 1 m",
+  "normal (2.14)": "ປົກກະຕິ (2.14)",
+  "raised (2.13⁵)": "ຍົກສູງ (2.13⁵)",
+  "point (2.50)": "ຈຸດ (2.50)",
+  "comma (2,50)": "ເຄື່ອງໝາຍຈຸດ (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "ເຄື່ອງໝາຍທົດສະນິຍົມຂອງຄ່າຂະໜາດ (ແລະ ຄວາມສູງລຸ່ມເສັ້ນ); ຟຸດ ແລະ ນິ້ວບໍ່ມີ",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "ເປັນແມັດ: ຂຽນມິນລີແມັດຄືກັບຕົວເລກອື່ນ ຫຼື ຍົກສູງຫຼັງທົດສະນິຍົມສອງຕຳແໜ່ງ ຄືແບບແຕ້ມເຢຍລະມັນ (2.135 → 2,13⁵, 2.250 → 2,25), ປັດຄວາມຍາວເປັນມິນລີແມັດເຕັມພຽງເທື່ອດຽວ. ສະເພາະເມື່ອຫົວໜ່ວຍເປັນແມັດ; ຈຳນວນທົດສະນິຍົມ ແລະ ເລກສູນທ້າຍຈະບໍ່ຖືກນຳໃຊ້",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "ເມື່ອມິນລີແມັດຍົກສູງ: ຄວາມຍາວຕ່ຳກວ່າໜຶ່ງແມັດຂຽນເປັນຊັງຕີແມັດ (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ເງື່ອນໄຂຈຳກັດຖືກເຊື່ອງ",
   "Constraints shown": "ສະແດງເງື່ອນໄຂຈຳກັດ",

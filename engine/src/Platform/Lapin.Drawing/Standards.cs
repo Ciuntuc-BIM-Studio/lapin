@@ -53,8 +53,13 @@ public sealed record DimStyle(string Id, string Name, string TextStyle, string A
     string AutoText = "project", double? TextLeader = null,
     string? ExtSuppress = null, double? ExtFixed = null, double? ExtWeight = null, string? ExtColor = null, string? ExtLineType = null,
     double? DimLineWeight = null, string? DimLineColor = null, string? DimLineType = null, string? TextColor = null, double? TickWeight = null, string? OpeningText = null,
-    string ArrowFit = "inside")
+    string ArrowFit = "inside", string? Millimetres = null, bool? CmBelowOne = null, string? DecimalSeparator = null)
 {
+    /// <summary>Whether this (resolved) style writes metres with the millimetre raised (forum topic 625): asked for, and in metres.</summary>
+    [JsonIgnore] public bool RaisesMillimetres => Millimetres == "superscript" && Unit == "m";
+    /// <summary>The decimal mark its values are written with: a comma when asked (forum topic 625), else the point.</summary>
+    [JsonIgnore] public string DecimalMark => DecimalSeparator == "comma" ? "," : ".";
+
     /// <summary>The pen a tick or a dot is drawn with (paper mm, audit 22.11.2026 §5.3): the style's own, else 0.25 mm as always.</summary>
     public const double DefaultTickWeight = 0.25;
     public double TickWeightOr() => TickWeight is > 0 and var w ? w : DefaultTickWeight;
@@ -482,7 +487,8 @@ public static class Standards
     public static readonly string[] TextOverrides = ["height", "font", "bold", "italic", "color", "leaderEnd"];
     // The extension lines' and the dimension line's pens of issue #66, and the ticks' (audit 22.11.2026), may be overridden too.
     public static readonly string[] DimOverrides = ["arrow", "arrowSize", "placement", "textGap", "precision", "unit", "color", "openingHeight", "zeros", "autoText", "textLeader", "extSuppress", "extFixed",
-        "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText", "arrowFit"];
+        "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText", "arrowFit",
+        "millimetres", "cmBelowOne", "decimalSeparator"];
     public static readonly string[] AxisOverrides = ["bubble", "ends", "size", "lineType"];
 
     static string Str(JsonNode? v, string fallback) => v is JsonValue j && j.TryGetValue<string>(out var s) && s.Length > 0 ? s : fallback;
@@ -510,8 +516,13 @@ public static class Standards
             OneOf(v["zeros"], ZeroChoices, d.Zeros), OneOf(v["autoText"], AutoTextChoices, d.AutoText), TextLeaderOf(v["textLeader"]),
             ExtSuppressOf(v["extSuppress"]), Within(v["extFixed"], MaxExtFixed), Within(v["extWeight"], MaxDimPen), Color(v["extColor"]), LineType(v["extLineType"]),
             Within(v["dimLineWeight"], MaxDimPen), Color(v["dimLineColor"]), LineType(v["dimLineType"]), Color(v["textColor"]), Within(v["tickWeight"], MaxDimPen), OpeningTextOf(v["openingText"]),
-            OneOf(v["arrowFit"], ArrowFits, d.ArrowFit));
+            OneOf(v["arrowFit"], ArrowFits, d.ArrowFit),
+            OneOf(v["millimetres"], MillimetreChoices, "") is "superscript" ? "superscript" : null, True(v["cmBelowOne"]) ? true : null,
+            OneOf(v["decimalSeparator"], DecimalSeparators, "") is "comma" ? "comma" : null);
     }
+
+    /// <summary>How a dimension style writes the millimetres of a length in metres (forum topic 625): as the other digits, or raised.</summary>
+    public static readonly string[] MillimetreChoices = ["normal", "superscript"];
 
     static AxisStyle ReadAxis(JsonObject v) => ReadAxis(v, LineTypes);
 
@@ -898,6 +909,10 @@ public static class Standards
         if (s.ExtSuppress is not ("first" or "second" or "both")) s = s with { ExtSuppress = null };
         if (s.ExtFixed is not > 0) s = s with { ExtFixed = null };
         if (s.ArrowFit is not "auto") s = s with { ArrowFit = "inside" };
+        // German-style values (forum topic 625): a dimension's own "normal", "point" or false clears its style's choice.
+        if (s.Millimetres is not "superscript") s = s with { Millimetres = null };
+        if (s.CmBelowOne is not true) s = s with { CmBelowOne = null };
+        if (s.DecimalSeparator is not "comma") s = s with { DecimalSeparator = null };
         return s;
     }
 
@@ -930,6 +945,36 @@ public static class Standards
         var factor = unit switch { "mm" => 1000, "cm" => 100, "dm" => 10, _ => 1 };
         var text = FormatFixed(metres * factor, precision);
         return suppressZeros ? TrimZeros(text) : text;
+    }
+
+    /// <summary>
+    /// A length (metres) as a resolved dimension style writes it: with its millimetre raised when it asks (forum topic 625,
+    /// <see cref="FormatRaised"/>), else in its unit, decimals and trailing zeros (<see cref="FormatDimension(double, string, int, bool)"/>),
+    /// its decimal point a comma when it asks (metric units only: feet and inches have none).
+    /// </summary>
+    public static string FormatDimension(double metres, DimStyle style)
+    {
+        if (style.RaisesMillimetres) return FormatRaised(metres, style.CmBelowOne == true, style.DecimalMark);
+        var text = FormatDimension(metres, style.Unit, style.Precision, style.SuppressesZeros);
+        return style.DecimalSeparator == "comma" && !IsImperial(style.Unit) ? text.Replace('.', ',') : text;
+    }
+
+    /// <summary>
+    /// A length (metres) in metres with two decimals and its millimetre raised, as German drawings write it (forum topic 625):
+    /// rounded once to whole millimetres (a half up), then split, so the digits before the raised one are never rounded on their
+    /// own (2.135 → 2,13⁵, 2.1357 → 2,13⁶, 2.1996 → 2,20); no raised digit when the millimetre is 0 (2.250 → 2,25, 1.000 → 1,00).
+    /// With <paramref name="cmBelowOne"/> a length under a metre (once rounded) in whole centimetres with its raised millimetre
+    /// (0.885 → 88⁵, 0.250 → 25, 0.005 → 0⁵). Negative values keep their minus (−2.135 → -2,13⁵). The raised digit is a Unicode
+    /// superscript (⁵), which drawings write as a raised digit (<see cref="RaisedDigits"/>).
+    /// </summary>
+    public static string FormatRaised(double metres, bool cmBelowOne, string mark = ".")
+    {
+        var mm = (long)RoundHalfUp(Math.Abs(metres) * 1000);
+        var sign = metres < 0 && mm > 0 ? "-" : "";
+        var head = cmBelowOne && mm < 1000
+            ? (mm / 10).ToString(CultureInfo.InvariantCulture)
+            : (mm / 1000).ToString(CultureInfo.InvariantCulture) + mark + (mm % 1000 / 10).ToString("00", CultureInfo.InvariantCulture);
+        return sign + head + (mm % 10 is var d and > 0 ? RaisedDigits.Of((int)d) : "");
     }
 
     /// <summary>

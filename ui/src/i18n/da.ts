@@ -34,6 +34,16 @@ export const DA: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Tegningerne viser delen på hovedet, for alle dele med samme mærke",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Målet tilbage på sin plads",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Millimeter",
+  "Centimetres below 1 m": "Centimeter under 1 m",
+  "normal (2.14)": "normal (2.14)",
+  "raised (2.13⁵)": "hævet (2.13⁵)",
+  "point (2.50)": "punktum (2.50)",
+  "comma (2,50)": "komma (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Målenes decimaltegn (og højderne under linjen); fod og tommer har intet",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "I meter: millimeteren skrevet som de andre cifre, eller hævet efter to decimaler som på tyske tegninger (2.135 → 2,13⁵, 2.250 → 2,25), længden afrundet én gang til hele millimeter. Kun når enheden er meter; decimaler og afsluttende nuller ses der så bort fra",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Med hævede millimeter: en længde under én meter i centimeter (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Begrænsninger skjult",
   "Constraints shown": "Begrænsninger vist",

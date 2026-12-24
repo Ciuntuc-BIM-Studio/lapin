@@ -32,6 +32,16 @@ export const TH: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "แบบแสดงชิ้นส่วนกลับหัว สำหรับทุกชิ้นส่วนที่มีเครื่องหมายเดียวกัน",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "ย้ายมิติกลับที่เดิม",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "มิลลิเมตร",
+  "Centimetres below 1 m": "เซนติเมตรเมื่อต่ำกว่า 1 m",
+  "normal (2.14)": "ปกติ (2.14)",
+  "raised (2.13⁵)": "ยกสูง (2.13⁵)",
+  "point (2.50)": "จุด (2.50)",
+  "comma (2,50)": "จุลภาค (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "เครื่องหมายทศนิยมของค่ามิติ (และความสูงใต้เส้น) ฟุตและนิ้วไม่มี",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "หน่วยเมตร: เขียนมิลลิเมตรเหมือนตัวเลขอื่น หรือยกสูงหลังทศนิยมสองตำแหน่งแบบแบบก่อสร้างเยอรมัน (2.135 → 2,13⁵, 2.250 → 2,25) โดยปัดความยาวเป็นมิลลิเมตรเต็มเพียงครั้งเดียว ใช้เฉพาะเมื่อหน่วยเป็นเมตร และจะไม่ใช้ทศนิยมกับศูนย์ท้ายทศนิยม",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "เมื่อมิลลิเมตรยกสูง: ความยาวต่ำกว่าหนึ่งเมตรเขียนเป็นเซนติเมตร (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ซ่อนข้อจำกัดแล้ว",
   "Constraints shown": "แสดงข้อจำกัดอยู่",

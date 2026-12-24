@@ -1002,7 +1002,7 @@ public sealed class DxfWriter(double patternScale)
             var ang = Math.Atan2(dir.Y, dir.X) * 180 / Math.PI;
             if (ang < 0) ang += 360;
             var mapped = d.D with { P1 = p1, P2 = P(d.D.P2), Dir = dir };
-            w.Dimension(name, layer, P(d.D.OnLine), P(d.D.TextAt), p1, mapped.P2, ang, d.D.Text, mapped.Measure);
+            w.Dimension(name, layer, P(d.D.OnLine), P(d.D.TextAt), p1, mapped.P2, ang, d.D.Raised ? RaisedDigits.ForMText(d.D.Text) : d.D.Text, mapped.Measure);
         }
         foreach (var b in blockInserts)
         {

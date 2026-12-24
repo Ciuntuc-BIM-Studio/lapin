@@ -63,6 +63,9 @@ type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list:
 
 /** How a dimension writes an opening's height under its line (decision 338; one line and custom: forum topic 229). */
 const OPENING_HEIGHTS = ['off', 'number', 'h', 'hp', 'slash', 'line', 'custom'] as const;
+/** How a dimension style writes millimetres (forum topic 625), one phrase for the translations. */
+const MILLIMETRES_HELP = 'In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside';
+const CM_BELOW_ONE_HELP = 'With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)';
 /** The opening text's tokens, one phrase for the translations. */
 const OPENING_TEXT_HELP = 'When Opening height is custom: {h} the height, {p} the sill, | starts a new line, [ ] is written only when there is a sill (a door has none); e.g. H {h}[, S {p}]. Empty: h={h}|p={p}';
 const LINE_TYPES = ['continuous', 'dashed', 'dotted', 'dashdot', 'dashdotdot'];
@@ -107,6 +110,11 @@ const TABS: Tab[] = [
     { key: 'precision', label: 'Decimals', kind: 'decimals' },
     // Trailing zeros dropped (2.500 → 2.5, 3.000 → 3) or kept, or as the project's standards say (forum #81).
     { key: 'zeros', label: 'Trailing zeros', title: 'Whether a value drops its trailing zeros (2.500 → 2.5, 3.000 → 3) or keeps them; as the project: the Project tab says', kind: 'choice', choices: ['project', 'keep', 'suppress'] },
+    // German-style values (forum topic 625): in metres the millimetre raised after two decimals (2,13⁵), under a metre in
+    // centimetres (88⁵), and a decimal comma.
+    { key: 'millimetres', label: 'Millimetres', title: MILLIMETRES_HELP, kind: 'choice', choices: ['normal', 'superscript'], labels: { normal: 'normal (2.14)', superscript: 'raised (2.13⁵)' } },
+    { key: 'cmBelowOne', label: 'Centimetres below 1 m', title: CM_BELOW_ONE_HELP, kind: 'bool' },
+    { key: 'decimalSeparator', label: 'Decimal mark', title: 'The decimal mark of the values (and of the heights under the line); feet and inches have none', kind: 'choice', choices: ['point', 'comma'], labels: { point: 'point (2.50)', comma: 'comma (2,50)' } },
     // A segment across a door, a window or an opening writes its height under the line, and its sill in some forms (decision 338).
     { key: 'openingHeight', label: 'Opening height', title: 'Under a dimension segment across a door, window or opening: its height (and its sill), read from the model', kind: 'choice', choices: [...OPENING_HEIGHTS] },
     // Its own format, prefixes and all, when Opening height is custom (forum topic 229).
@@ -144,7 +152,7 @@ const TABS: Tab[] = [
  * list and the one picked shows its settings in groups, labels aligned. Each key is a column of the dimension tab above.
  */
 const DIM_GROUPS: { label: string; keys: string[] }[] = [
-  { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'zeros'] },
+  { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'zeros', 'millimetres', 'cmBelowOne', 'decimalSeparator'] },
   { label: 'Arrows and extension lines', keys: ['arrow', 'arrowSize', 'extGap', 'extOver', 'extSuppress', 'extFixed', 'extWeight', 'extColor', 'extLineType'] },
   { label: 'Dimension line', keys: ['dimLineWeight', 'dimLineColor', 'dimLineType'] },
   { label: 'Values that do not fit', keys: ['autoText', 'textLeader', 'arrowFit'] },
@@ -274,7 +282,7 @@ export function StandardsDialog() {
         const isLine = c.key === 'lineType' || c.lineType === true;
         const unset = isLine && (tab.id === 'layer' || c.lineType === true);
         const names = isLine ? withCurrent(lineTypeNames(lineTypes, c.choices), String(v ?? '') || null).filter((x) => !(unset && x === 'continuous')) : c.choices!;
-        return <select value={String(v ?? (c.key === 'extSuppress' ? 'none' : c.key === 'leaderEnd' ? 'arrow' : ''))} onChange={(ev) => put(c.lineType && !ev.target.value ? null : ev.target.value)}>{unset && <option value="">continuous</option>}{names.map((x) => <option key={x} value={x}>{c.labels?.[x] ?? CHOICE_LABELS[x] ?? x}</option>)}</select>;
+        return <select value={String(v ?? (c.key === 'extSuppress' ? 'none' : c.key === 'leaderEnd' ? 'arrow' : c.key === 'millimetres' ? 'normal' : c.key === 'decimalSeparator' ? 'point' : ''))} onChange={(ev) => put(c.lineType && !ev.target.value ? null : ev.target.value)}>{unset && <option value="">continuous</option>}{names.map((x) => <option key={x} value={x}>{c.labels?.[x] ?? CHOICE_LABELS[x] ?? x}</option>)}</select>;
       }
       // Lapin's three, or an installed font typed or picked from the list (decision 1601); one missing here or kept out of a PDF by its licence is flagged.
       case 'font': {

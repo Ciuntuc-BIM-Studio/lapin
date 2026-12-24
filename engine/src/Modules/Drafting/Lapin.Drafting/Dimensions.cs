@@ -743,7 +743,11 @@ public static class Dimensions
     }
 
     /// <summary>One segment's value as its style places it: the text, its angle, its place and baseline, its opening's height rows.</summary>
-    sealed record SegValue(string Text, double Readable, Vec2 Up, Vec2 Su, Vec2 Mid, Vec2 At, string Baseline, List<string>? Rows, double RowsTop);
+    sealed record SegValue(string Text, double Readable, Vec2 Up, Vec2 Su, Vec2 Mid, Vec2 At, string Baseline, List<string>? Rows, double RowsTop, bool Raised = false)
+    {
+        /// <summary>A text of this value's (the value, a row) as wide as it is drawn: its raised millimetres smaller (forum topic 625).</summary>
+        public double Width(string s, TextStyle text) => Raised ? RaisedDigits.Width(s, text.Height, null, text.Bold) : BuildupText.Measure(s, text.Height, text.Bold);
+    }
 
     /// <summary>
     /// Each segment's value (null: a segment of no length, or one left out of the drawing) as the style puts it, before anything
@@ -759,7 +763,7 @@ public static class Dimensions
             if (Math.Abs(Vec2.Dot(line[i + 1] - line[i], u)) < 1e-6 || looks?[i]?.Hide == true) { o.Add(null); continue; }
             var (qa, qb) = (line[i], line[i + 1]);
             var su = Vec2.Dot(qb - qa, u) >= 0 ? u : -u;
-            var value = DimensionSegments.Shown(texts[i], Standards.FormatDimension(Math.Abs(Vec2.Dot(qb - qa, u)), style.Unit, style.Precision, style.SuppressesZeros));
+            var value = DimensionSegments.Shown(texts[i], Standards.FormatDimension(Math.Abs(Vec2.Dot(qb - qa, u)), style));
             var angle = Math.Atan2(su.Y, su.X) * 180 / Math.PI;
             var readable = Standards.ReadableUpDeg(angle);
             var up = new Vec2(-Math.Sin(readable * Math.PI / 180), Math.Cos(readable * Math.PI / 180));
@@ -777,9 +781,9 @@ public static class Dimensions
             {
                 var h = text.Height * mm;
                 top = style.Placement switch { "centered" => h * 0.5 + style.TextGap * mm, "below" => style.TextGap * mm + h * OpeningHeights.Pitch, _ => style.TextGap * mm };
-                rows = OpeningHeights.Rows(style.OpeningHeight, opening, style.Unit, style.Precision, style.SuppressesZeros, style.OpeningText);
+                rows = OpeningHeights.Rows(opening, style);
             }
-            o.Add(new SegValue(value, readable, up, su, mid, tat, baseline, rows, top));
+            o.Add(new SegValue(value, readable, up, su, mid, tat, baseline, rows, top, style.RaisesMillimetres));
         }
         return o;
     }
@@ -793,7 +797,7 @@ public static class Dimensions
         {
             if (values[i] is not { } v) continue;
             var r = new Vec2(v.Up.Y, -v.Up.X);
-            var w = BuildupText.Measure(v.Text, text.Height, text.Bold) * mm;
+            var w = v.Width(v.Text, text) * mm;
             var length = (lay.Line[i + 1] - lay.Line[i]).Length;
             var centre = v.Baseline == "middle" ? v.At : v.At + v.Up * (h / 2);
             o.Add(new(i, v.Mid, length, r, v.Up, centre, w, h, DimensionTextPlacement.Fits(w, length, mm), moved[i] != null));
@@ -810,7 +814,7 @@ public static class Dimensions
         for (var k = 0; k < v.Rows.Count; k++)
         {
             var at = v.Mid - v.Up * (v.RowsTop + h + k * h * OpeningHeights.Pitch) + by;
-            yield return new TextRoom.Box(owner, TextRoom.Kind.Text, at + v.Up * (h / 2), r, v.Up, BuildupText.Measure(v.Rows[k], text.Height, text.Bold) * mm / 2, h / 2);
+            yield return new TextRoom.Box(owner, TextRoom.Kind.Text, at + v.Up * (h / 2), r, v.Up, v.Width(v.Rows[k], text) * mm / 2, h / 2);
         }
     }
 
@@ -823,7 +827,7 @@ public static class Dimensions
         var h = text.Height * mm;
         var r = new Vec2(v.Up.Y, -v.Up.X);
         var centre = v.Baseline == "middle" ? at : at + v.Up * (h / 2);
-        var boxes = new List<TextRoom.Box> { new(owner, TextRoom.Kind.Text, centre, r, v.Up, BuildupText.Measure(value, text.Height, text.Bold) * mm / 2, h / 2) };
+        var boxes = new List<TextRoom.Box> { new(owner, TextRoom.Kind.Text, centre, r, v.Up, v.Width(value, text) * mm / 2, h / 2) };
         boxes.AddRange(RowBoxes(owner, v, text, mm, by));
         return DimensionTextPlacement.LeaderEnd(boxes, v.Mid, DimensionTextPlacement.LeaderGap * mm);
     }
@@ -927,7 +931,7 @@ public static class Dimensions
             if (style.Arrow == "arrow")
             {
                 var s = style.ArrowSize * mm;
-                var outside = DimensionSegments.ArrowsOutside(looks[i], style.ArrowFit, values[i], s, BuildupText.Measure(v.Text, text.Height, text.Bold) * mm, mm);
+                var outside = DimensionSegments.ArrowsOutside(looks[i], style.ArrowFit, values[i], s, v.Width(v.Text, text) * mm, mm);
                 foreach (var (q, inward, first) in new[] { (qa, su, true), (qb, -su, false) })
                 {
                     if (looks[i]?.HidesHalf(first) == true) continue;
@@ -960,7 +964,9 @@ public static class Dimensions
                         mk.Line(mid, end, "DIMENSION", Pens.Default.Hatch, color);
                 }
             }
-            mk.Text(new PenText(tat, value, text.Height, readable, "middle", baseline, text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" }, textColor);
+            // Its raised millimetres (forum topic 625) as smaller digits lifted, each a text of the segment's.
+            void Put(PenText t) { foreach (var piece in v.Raised ? RaisedDigits.Pieces(t, mm) : [t]) mk.Text(piece, textColor); }
+            Put(new PenText(tat, value, text.Height, readable, "middle", baseline, text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" });
             dimTexts[i] = (tat, value);
             textAt.Add((JsonNode)J(tat));
             autoAt.Add(auto.TryGetValue(i, out var a) ? (JsonNode)J(a) : null);
@@ -970,10 +976,10 @@ public static class Dimensions
             {
                 var h = text.Height * mm;
                 for (var k = 0; k < rows.Count; k++)
-                    mk.Text(new PenText(mid - up * (v.RowsTop + h + k * h * OpeningHeights.Pitch) + (moved[i] ?? default), rows[k], text.Height, readable, "middle", "bottom", text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" }, textColor);
+                    Put(new PenText(mid - up * (v.RowsTop + h + k * h * OpeningHeights.Pitch) + (moved[i] ?? default), rows[k], text.Height, readable, "middle", "bottom", text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" });
             }
         }
-        DxfSegments(mk, owner, pts, line, u, ts, dimTexts, mm);
+        DxfSegments(mk, owner, pts, line, u, ts, dimTexts, mm, style.RaisesMillimetres);
         mk.Snaps.AddRange(line);
         // For the grips: the points as drawn now, and where each lands on the dimension line.
         mk.Data = new JsonObject
@@ -994,7 +1000,7 @@ public static class Dimensions
     /// one segment: a stroke at a station (its extension line, its tick) to the segment starting there (the last station's to the
     /// last segment), any other (a piece of the dimension line, a leader) to the segment whose span along the line holds its middle.
     /// </summary>
-    static void DxfSegments(ViewMark mk, string owner, IReadOnlyList<Vec2> pts, IReadOnlyList<Vec2> line, Vec2 u, IReadOnlyList<double> ts, (Vec2 At, string Text)?[] texts, double mm)
+    static void DxfSegments(ViewMark mk, string owner, IReadOnlyList<Vec2> pts, IReadOnlyList<Vec2> line, Vec2 u, IReadOnlyList<double> ts, (Vec2 At, string Text)?[] texts, double mm, bool raised = false)
     {
         var n = pts.Count - 1;
         if (n < 1) return;
@@ -1019,7 +1025,7 @@ public static class Dimensions
         }
         for (var i = 0; i < n; i++)
             if (texts[i] is { } tx)
-                mk.Dimensions.Add(new PenDimension($"{owner}#{i}", pts[i], pts[i + 1], line[i + 1], u, tx.At, tx.Text, strokes[i]));
+                mk.Dimensions.Add(new PenDimension($"{owner}#{i}", pts[i], pts[i + 1], line[i + 1], u, tx.At, tx.Text, strokes[i]) { Raised = raised });
     }
 
     /// <summary>
@@ -1037,7 +1043,7 @@ public static class Dimensions
             var at = v.At + (moved[i] ?? (auto.TryGetValue(i, out var a) ? a : default));
             // Moved off the line (by hand or by the placement): the line runs whole under it.
             if (Math.Abs(Vec2.Dot(at - o, n)) > h / 2) continue;
-            var half = BuildupText.Measure(v.Text, text.Height, text.Bold) * mm / 2 + style.TextGap * mm;
+            var half = v.Width(v.Text, text) * mm / 2 + style.TextGap * mm;
             var t = Vec2.Dot(at - o, u);
             gaps.Add((t - half, t + half));
         }

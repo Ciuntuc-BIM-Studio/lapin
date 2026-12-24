@@ -419,8 +419,12 @@ public static class DimensionKinds
             // The value's colour (forum topic 173): the dimension's, else its style's text colour, else its text style's, else the style's.
             var textColor = orphan ? color : Standards.DimTextColor(Dimensions.ParamsOf(dim), style, text) ?? color;
             var mk = new ViewMark(dim.Id);
-            void Label(Vec2 at, string s, double angleDeg = 0, string anchor = "middle", string baseline = "bottom") =>
-                mk.Text(new PenText(at, dim.Str("text") is { Length: > 0 } over ? over : s, text.Height, Standards.ReadableUpDeg(angleDeg), anchor, baseline, text.Bold, text.Font, text.Italic), textColor);
+            // Raised millimetres (forum topic 625) as smaller digits lifted.
+            void Label(Vec2 at, string s, double angleDeg = 0, string anchor = "middle", string baseline = "bottom")
+            {
+                var t = new PenText(at, dim.Str("text") is { Length: > 0 } over ? over : s, text.Height, Standards.ReadableUpDeg(angleDeg), anchor, baseline, text.Bold, text.Font, text.Italic);
+                foreach (var piece in style.RaisesMillimetres ? RaisedDigits.Pieces(t, mm) : [t]) mk.Text(piece, textColor);
+            }
             // The terminator pointing along dir at its tip (a string's own, DimArrow): its barbs back along it, its tick leaning 45°; "none" draws none.
             void Arrow(Vec2 tip, Vec2 dir) => DimArrow.Draw(mk, style, mm, tip, -dir, -dir.Perp, w, lineColor);
             // Where a radial extension line starts: from the gap (<paramref name="gapStart"/>), or a fixed length back from the
@@ -470,7 +474,7 @@ public static class DimensionKinds
                     mk.Line(from, to, "DIMENSION", w, lineColor, lineDash);
                     Arrow(onCircle, dir);
                     if (diameter) Arrow(centre - dir * r, -dir);
-                    var s = (diameter ? "Ø" : "R") + Standards.FormatDimension(value, style.Unit, style.Precision, style.SuppressesZeros);
+                    var s = (diameter ? "Ø" : "R") + Standards.FormatDimension(value, style);
                     var ang = Math.Atan2(dir.Y, dir.X) * 180 / Math.PI;
                     Label(to + dir * (style.TextGap * mm), s, ang, dir.X >= 0 ? "start" : "end", "middle");
                     mk.Snaps.AddRange([centre, onCircle]);
@@ -494,7 +498,7 @@ public static class DimensionKinds
                     Arrow(pts[0], (pts[0] - pts[1]).Normalized());
                     Arrow(pts[^1], (pts[^1] - pts[^2]).Normalized());
                     var mid = s0 + sw / 2;
-                    Label(centre + new Vec2(Math.Cos(mid), Math.Sin(mid)) * (off + style.TextGap * mm), "⌒" + Standards.FormatDimension(value, style.Unit, style.Precision, style.SuppressesZeros), mid * 180 / Math.PI - 90);
+                    Label(centre + new Vec2(Math.Cos(mid), Math.Sin(mid)) * (off + style.TextGap * mm), "⌒" + Standards.FormatDimension(value, style), mid * 180 / Math.PI - 90);
                     break;
                 }
                 case "slope" when c.Kind == "plan" && c.Services is { } cs && SlopeHost(c.Model, cs, c.View, dim) is { Host: { } sh } && SlopeAt(c.Model, cs, c.View, sh, a) is { } on:
@@ -586,7 +590,7 @@ public static class DimensionKinds
                 {
                     mk.Line(a, at, "DIMENSION", w, lineColor);
                     var dir = (at - a).Length > 1e-9 ? (at - a).Normalized() : new Vec2(0, 1);
-                    Label(at + dir * (style.TextGap * mm), Standards.FormatDimension(value, style.Unit, style.Precision, style.SuppressesZeros), Math.Atan2(dir.Y, dir.X) * 180 / Math.PI, dir.X >= 0 ? "start" : "end", "middle");
+                    Label(at + dir * (style.TextGap * mm), Standards.FormatDimension(value, style), Math.Atan2(dir.Y, dir.X) * 180 / Math.PI, dir.X >= 0 ? "start" : "end", "middle");
                     mk.Snaps.Add(a);
                     break;
                 }

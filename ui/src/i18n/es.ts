@@ -34,6 +34,16 @@ export const ES: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Sus planos ven la pieza del revés, para todas las piezas de su marca",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Cota de vuelta a su sitio",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Milímetros",
+  "Centimetres below 1 m": "Centímetros por debajo de 1 m",
+  "normal (2.14)": "normal (2.14)",
+  "raised (2.13⁵)": "en superíndice (2.13⁵)",
+  "point (2.50)": "punto (2.50)",
+  "comma (2,50)": "coma (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "El separador decimal de las cotas (y de las alturas bajo la línea); los pies y pulgadas no tienen",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "En metros: el milímetro escrito como las demás cifras, o en superíndice tras dos decimales, como en los planos alemanes (2.135 → 2,13⁵, 2.250 → 2,25), la longitud redondeada una sola vez a milímetros enteros. Solo cuando la unidad es el metro; los decimales y los ceros finales quedan entonces de lado",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Con milímetros en superíndice: una longitud menor de un metro en centímetros (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Restricciones ocultas",
   "Constraints shown": "Restricciones visibles",

@@ -42,6 +42,16 @@ export const LT: Record<string, string> = {
   "Its drawings see the part upside down, for every part of its mark": "Jos brėžiniai rodo detalę apverstą, visoms to paties ženklo detalėms",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Matmuo atgal į savo vietą",
+  // Dimensions in German style (forum topic 625).
+  "Millimetres": "Milimetrai",
+  "Centimetres below 1 m": "Centimetrai, kai mažiau nei 1 m",
+  "normal (2.14)": "įprastai (2.14)",
+  "raised (2.13⁵)": "pakeltas (2.13⁵)",
+  "point (2.50)": "taškas (2.50)",
+  "comma (2,50)": "kablelis (2,50)",
+  "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Matmenų (ir aukščių po linija) dešimtainis skirtukas; pėdos ir coliai jo neturi",
+  "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Metrais: milimetras rašomas kaip kiti skaitmenys arba pakeltas po dviejų dešimtainių skaitmenų, kaip vokiškuose brėžiniuose (2.135 → 2,13⁵, 2.250 → 2,25); ilgis vieną kartą suapvalinamas iki sveikų milimetrų. Tik kai vienetas yra metras; dešimtainiai skaitmenys ir galiniai nuliai tada nepaisomi",
+  "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Su pakeltais milimetrais: trumpesnis nei metras ilgis centimetrais (0.885 → 88⁵, 0.250 → 25)",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Apribojimai paslėpti",
   "Constraints shown": "Apribojimai rodomi",
