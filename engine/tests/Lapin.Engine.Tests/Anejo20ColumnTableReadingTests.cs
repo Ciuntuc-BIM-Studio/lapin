@@ -36,6 +36,9 @@ public sealed class Anejo20ColumnTableReadingTests
         Assert.Equal(30, FireResistance.MethodB(60, 150, 0.15, 0.1)!.Value, 6);
         // Narrower than the printed 150 mm, that entry has none.
         Assert.Null(FireResistance.MethodB(60, 149, 0.15, 0.1));
+        // A ratio worked out as 0.3 - 0.2 is 0.09999999999999998 in floating point and still is the printed 0.1; one a hundredth under is not in the table.
+        Assert.Equal(30, FireResistance.MethodB(60, 150, 0.15, 0.3 - 0.2)!.Value, 6);
+        Assert.Null(FireResistance.MethodB(60, 150, 0.15, 0.09));
     }
 
     [Fact]

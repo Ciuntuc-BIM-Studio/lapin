@@ -82,9 +82,9 @@ public static class FireResistance
     static (int Low, int High, double T)? Between(double[] grid, double v, bool clampLow)
     {
         if (v > grid[^1] + 1e-9) return null;
-        if (v < grid[0]) return clampLow ? (0, 0, 0) : null;
         for (var i = 0; i < grid.Length; i++)
             if (Math.Abs(v - grid[i]) <= 1e-9) return (i, i, 0);
+        if (v < grid[0]) return clampLow ? (0, 0, 0) : null;
         for (var i = 1; i < grid.Length; i++)
             if (v < grid[i]) return (i - 1, i, (v - grid[i - 1]) / (grid[i] - grid[i - 1]));
         return (grid.Length - 1, grid.Length - 1, 0);
