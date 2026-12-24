@@ -6,7 +6,7 @@ import { useUi } from '../../app/store';
 import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
-  filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
+  filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, parseFireResistance, projectText, projectValue,
   practiceText, practiceVerdict, practicesFor, practiceScopeLines, standardsFor, standardsLine, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
   type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
 } from './checks';
@@ -292,7 +292,7 @@ function DesignValues() {
       <div className="row wrap">
         {PROJECT_FIELDS.map((f) => (
           <Field key={f.key} label={f.label} title={f.title} test={`design-${f.key}`} value={projectText(own[f.key] as number | undefined, f.scale)}
-            placeholder={projectText(o.defaults[f.key], f.scale)} onApply={(text) => { const v = projectValue(text, f.scale); if (v !== undefined) set(f.key, v); return v !== undefined; }} />
+            placeholder={projectText(o.defaults[f.key], f.scale)} onApply={(text) => { const v = f.key === 'fireResistance' ? parseFireResistance(text) : projectValue(text, f.scale); if (v !== undefined) set(f.key, v); return v !== undefined; }} />
         ))}
         <label className="row small" title="The timber's service class (EN 1995-1-1 2.3.1.3): 1 dry, 2 humid, 3 outdoors; an element can have its own">
           <span>Timber service class</span>

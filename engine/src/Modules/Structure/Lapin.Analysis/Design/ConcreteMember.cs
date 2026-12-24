@@ -60,7 +60,7 @@ public static class ConcreteMembers
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
     static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
-    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null)
+    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null, double fireResistance = 0)
     {
         var N = NormOf(m);
         var need = new double[5]; // bottom, top, total, stirrups, side
@@ -86,6 +86,8 @@ public static class ConcreteMembers
         else if (m.ProvidedBars is { } pb)
             checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
+        if (fireResistance > 0)
+            checks.Add(FireResistance.Member(m, (int)Math.Ceiling(fireResistance), m.Column ? m.ProvidedBars ?? need[2] : need[0]));
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
     }
 
