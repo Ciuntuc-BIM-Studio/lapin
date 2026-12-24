@@ -219,6 +219,13 @@ async function step(method: 'doc.undo' | 'doc.redo', count = 1): Promise<unknown
 }
 export const undo = () => step('doc.undo');
 export const redo = () => step('doc.redo');
+
+/** Run an undo and say whether the engine took it (a refused undo answers undefined and leaves the version as it was). */
+export async function undoWorked(run: () => Promise<unknown> = undo): Promise<boolean> {
+  const before = useSession.getState().version;
+  const r = await run();
+  return r !== undefined && useSession.getState().version !== before;
+}
 /** `count` steps undone (or done again) in one call: the Undo and Redo lists' pick. */
 export const undoSteps = (count: number) => step('doc.undo', count);
 export const redoSteps = (count: number) => step('doc.redo', count);

@@ -6,7 +6,7 @@
 
 import { create } from 'zustand';
 import type { NodeDto } from '../../engine/protocol';
-import { execute, query, undo, useSession } from '../../engine/session';
+import { execute, query, redo, undo, undoWorked, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
 import { doubleClickHandlers, pickHandlers, tabHandlers } from '../../platform/scope';
 import type { Vec3 } from '../../viewport/camera';
@@ -128,7 +128,14 @@ export async function redoMoveAs(to: Vec3): Promise<boolean> {
   const a = useSubD.getState().after;
   if (!a) return false;
   useSubD.setState({ after: null });
-  if (useSession.getState().version === a.version) { await undo(); return applyMove(to); }
+  if (useSession.getState().version === a.version) {
+    // An undo the engine refused leaves the drop in place: no second move on top of it.
+    if (!(await undoWorked(undo))) return false;
+    if (await applyMove(to)) return true;
+    await redo();
+    await refreshCage();
+    return false;
+  }
   return applyMove({ x: to.x - a.by.x, y: to.y - a.by.y, z: to.z - a.by.z });
 }
 

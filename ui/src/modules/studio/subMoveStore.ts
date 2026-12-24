@@ -7,7 +7,7 @@
  */
 
 import { create } from 'zustand';
-import { execute, previewCommand, query, undo, useSession } from '../../engine/session';
+import { execute, previewCommand, query, redo, undo, undoWorked, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
 import type { Vec3 } from '../../viewport/camera';
 import type { Lock3, Snapped3 } from '../../viewport/snap3d';
@@ -159,9 +159,16 @@ export async function redoSubMoveAs(to: V3): Promise<boolean> {
   const a = useSubMove.getState().after;
   useSubMove.setState({ after: null });
   if (!a || useSession.getState().version !== a.version) return false;
-  await undo();
+  // An undo the engine refused leaves the first move in place: no second move on top of it.
+  if (!(await undoWorked(undo))) { const e = useSession.getState().error; notify(e ?? 'The move could not be undone, so the typed distance was not applied.'); return false; }
   const r = await execute('studio.moveSub', moveArgs(a.id, a.picks, to, a.fold));
-  if (r === null) { const e = useSession.getState().error; if (e) notify(e); return false; }
+  if (r === null) {
+    const e = useSession.getState().error;
+    // The typed move failed after a good undo: the first move comes back, not lost.
+    await redo();
+    if (e) notify(e);
+    return false;
+  }
   return true;
 }
 
