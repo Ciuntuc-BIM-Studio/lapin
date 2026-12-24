@@ -50,8 +50,8 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     /// </summary>
     public bool Instances { get; init; }
 
-    /// <summary>Whether the format carries the realistic plants (instanced nodes): glTF's.</summary>
-    public bool CarriesPlants => Format is "glb" or "gltf";
+    /// <summary>Whether the format carries the realistic plants (instanced: glTF's nodes, USD's PointInstancers).</summary>
+    public bool CarriesPlants => Format is "glb" or "gltf" or "usdz" or "usda";
 
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "stl", "3mf", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
@@ -375,7 +375,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         if (plantings.Simple > 0)
             notes.Add(o.CarriesPlants
                 ? $"{plantings.Simple} planting{(plantings.Simple == 1 ? "" : "s")} went as {(plantings.Simple == 1 ? "its simple body" : "their simple bodies")}: the realistic plants were grown for an earlier state of {(plantings.Simple == 1 ? "it" : "them")} (Write now, or the next save, takes them)."
-                : $"{o.Format.ToUpperInvariant()} carries the plantings as their simple bodies: the realistic plants go out in GLB and glTF.");
+                : $"{o.Format.ToUpperInvariant()} carries the plantings as their simple bodies: the realistic plants go out in GLB, glTF and USD.");
         if (layers != "all") notes.Add(layers == "core" ? "The layered elements with their cores only, as the 3D view shows them." : "The layered elements without their finishes, as the 3D view shows them.");
         if (planes.Length > 0) notes.Add($"Cut as the 3D view cuts it ({planes.Length} plane{(planes.Length == 1 ? "" : "s")}){(o.Caps ? ", the cuts closed in their materials" : "")}.");
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();

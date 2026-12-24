@@ -20,11 +20,16 @@ public static class UsdWriter
 {
     public const string LayerName = "model.usda";
 
-    public static byte[] Usda(MeshScene scene) => Encoding.UTF8.GetBytes(Text(scene));
+    public static byte[] Usda(MeshScene scene) => Encoding.UTF8.GetBytes(Text(scene, []));
 
     /// <summary>A USDZ package: an uncompressed zip whose files' data each start on a 64-byte boundary, the root layer first.</summary>
-    public static byte[] Usdz(MeshScene scene) =>
-        Package([(LayerName, Usda(scene)), .. MapFiles(scene).Where(t => t.Kind != "bump").Select(t => (t.Path, t.Texture.Bytes))]);
+    public static byte[] Usdz(MeshScene scene)
+    {
+        // The plants' leaves tinted in pictures of their own (Cycles' Hydra reader takes no texture scale), packed beside the rest.
+        var extra = new List<(string Name, byte[] Data)>();
+        var text = Encoding.UTF8.GetBytes(Text(scene, extra));
+        return Package([(LayerName, text), .. MapFiles(scene).Where(t => t.Kind != "bump").Select(t => (t.Path, t.Texture.Bytes)), .. extra]);
+    }
 
     /// <summary>The materials' own images as the layer refers to them (textures/…), packed beside it in a USDZ.</summary>
     public static List<(int Material, string Path, MeshTexture Texture)> TextureFiles(MeshScene scene) =>
@@ -81,7 +86,7 @@ public static class UsdWriter
         }
     }
 
-    static string Text(MeshScene scene)
+    static string Text(MeshScene scene, List<(string Name, byte[] Data)> extra)
     {
         var o = new StringBuilder();
         var root = Identifier(scene.Project);
@@ -130,7 +135,13 @@ public static class UsdWriter
             }
             if (Math.Abs(look.Ior - 1.5) > 1e-6) o.Append($"                float inputs:ior = {F((float)look.Ior)}\n");
             o.Append($"                float inputs:metallic = {F((float)look.Metalness)}\n");
-            if (m.Alpha < 1) o.Append($"                float inputs:opacity = {F(m.Alpha)}\n");
+            if (m.AlphaCutoff is { } cut && files.ContainsKey(mi))
+            {
+                // Cut out where its image's alpha is under the cut (leaves on cards, glTF's alphaMode MASK).
+                o.Append($"                float inputs:opacity.connect = <{path}/Image.outputs:a>\n");
+                o.Append($"                float inputs:opacityThreshold = {F(cut)}\n");
+            }
+            else if (m.Alpha < 1) o.Append($"                float inputs:opacity = {F(m.Alpha)}\n");
             // Its roughness map (raw, scaled by its roughness) and its occlusion map (docs/plan-render.md, S1).
             string? roughFile = mapFiles.Where(t => t.Material == mi && t.Kind == "roughness").Select(t => t.Path).FirstOrDefault();
             string? aoFile = mapFiles.Where(t => t.Material == mi && t.Kind == "ao").Select(t => t.Path).FirstOrDefault();
@@ -196,6 +207,7 @@ public static class UsdWriter
                 o.Append($"                float2 inputs:st.connect = <{path}/St.outputs:result>\n");
                 o.Append("                token inputs:wrapS = \"repeat\"\n                token inputs:wrapT = \"repeat\"\n");
                 o.Append("                float3 outputs:rgb\n");
+                if (m.AlphaCutoff != null) o.Append("                float outputs:a\n");
                 o.Append("            }\n");
                 o.Append("\n            def Shader \"St\"\n            {\n");
                 o.Append("                uniform token info:id = \"UsdPrimvarReader_float2\"\n");
@@ -212,7 +224,35 @@ public static class UsdWriter
             o.Append($"            token outputs:surface.connect = <{edgePath}/Surface.outputs:surface>\n");
             o.Append("\n            def Shader \"Surface\"\n            {\n                uniform token info:id = \"UsdPreviewSurface\"\n                color3f inputs:diffuseColor = (0, 0, 0)\n                token outputs:surface\n            }\n        }\n");
         }
+        var plants = PlantMaterials(scene, root, materialNames, materialPaths, files, o, extra);
         o.Append("    }\n");
+
+        // The plantings' plant prototypes (the realistic look, docs/plan-render-bridge.md R5), written once in an over (defined
+        // nowhere, so not drawn: a class's prims are drawn at the origin by readers that take every prim, Cycles' Hydra reader
+        // among them); each plant refers to one, placed, turned and scaled.
+        if (plants.Count > 0)
+        {
+            o.Append("\n    over \"_PlantPrototypes\"\n    {\n");
+            for (var pi = 0; pi < scene.Prototypes.Count; pi++)
+            {
+                var proto = scene.Prototypes[pi];
+                o.Append($"        def Xform \"P_{pi}\"\n        {{\n");
+                Mesh(o, "Leaves", PlantPart(proto.Leaves), null, "            ");
+                if (proto.Wood is { Indices.Length: > 0 } wood) Mesh(o, "Wood", PlantPart(wood), null, "            ");
+                o.Append("        }\n");
+            }
+            // A prototype per prototype, leaves' material and bark: the geometry referred to, its materials bound (opinions an
+            // instanceable plant could not hold on what it refers to).
+            foreach (var ((proto, leaves, bark), vi) in PlantVariants(scene, plants).Select((v, i) => (v, i)))
+            {
+                o.Append($"        def Xform \"V_{vi}\" (\n            prepend references = </{root}/_PlantPrototypes/P_{proto}>\n        )\n        {{\n");
+                o.Append($"            over \"Leaves\"\n            {{\n                rel material:binding = <{leaves}>\n            }}\n");
+                if (scene.Prototypes[proto].Wood is { Indices.Length: > 0 } && bark >= 0)
+                    o.Append($"            over \"Wood\"\n            {{\n                rel material:binding = <{materialPaths[bark]}>\n            }}\n");
+                o.Append("        }\n");
+            }
+            o.Append("    }\n");
+        }
 
         // Shared prototypes for repeated elements (USD native instancing, Amânate #42).
         var instancing = MeshInstancing.Analyze(scene);
@@ -234,6 +274,7 @@ public static class UsdWriter
         var top = new Names();
         top.Of("Materials");
         top.Of("_Prototypes");
+        top.Of("_PlantPrototypes");
         o.Append($"\n    def Xform {Quote(top.Of(scene.Building))} (\n        displayName = {Quote(scene.Building)}\n    )\n    {{\n");
         var groups = new Names();
         foreach (var g in scene.Groups)
@@ -243,7 +284,7 @@ public static class UsdWriter
             o.Append($"            custom string lapin:ifcClass = {Quote(g.IfcClass)}\n");
             o.Append($"            custom double lapin:elevation = {F(g.Elevation)}\n");
             var elements = new Names();
-            foreach (var e in g.Elements) Element(o, scene, root, instancing, e, elements, materialPaths, edgePath, "            ");
+            foreach (var e in g.Elements) Element(o, scene, root, instancing, e, elements, materialPaths, edgePath, "            ", plants);
             o.Append("        }\n");
         }
         o.Append("    }\n}\n");
@@ -251,7 +292,7 @@ public static class UsdWriter
     }
 
     /// <summary>An element as an Xform with its identity and a Mesh per material; repeated elements reference a shared prototype with instanceable = true.</summary>
-    static void Element(StringBuilder o, MeshScene scene, string root, InstancedScene instancing, MeshElement e, Names siblings, List<string> materialPaths, string edgePath, string indent)
+    static void Element(StringBuilder o, MeshScene scene, string root, InstancedScene instancing, MeshElement e, Names siblings, List<string> materialPaths, string edgePath, string indent, Dictionary<(int Leaves, int Prototype, string Tint), string> plants)
     {
         if (instancing.Instances.TryGetValue(e, out var inst))
         {
@@ -274,7 +315,137 @@ public static class UsdWriter
         var parts = new Names();
         foreach (var p in e.Parts) Mesh(o, parts.Of(scene.Materials[p.Material].Name), p, materialPaths[p.Material], indent + "    ");
         if (e.Edges.Length >= 6) Curves(o, parts.Of("Edges"), e.Edges, edgePath, indent + "    ");
-        foreach (var c in e.Children ?? []) Element(o, scene, root, instancing, c, parts, materialPaths, edgePath, indent + "    ");
+        foreach (var c in e.Children ?? []) Element(o, scene, root, instancing, c, parts, materialPaths, edgePath, indent + "    ", plants);
+        if (e.Plants is { Count: > 0 } grown) PlantInstancer(o, scene, root, grown, materialPaths, plants, parts.Of("Plants"), indent + "    ");
+        o.Append($"{indent}}}\n");
+    }
+
+    /// <summary>A plant's tint in steps of 5 % (the plants of a tint share one material and one picture).</summary>
+    static string TintKey(float[] t) => string.Join(",", t.Take(3).Select(v => (Math.Round(v * 20) / 20).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>A plant prototype's part as a mesh part (its own frame, Z up as the scene's; its texture coordinates as three gave them).</summary>
+    static MeshPart PlantPart(MeshPlantMesh m) => new(-1, m.Positions, UnitNormals(m.Normals), m.Indices, m.Uvs.Length > 0 ? m.Uvs : null);
+
+    static float[] UnitNormals(float[] n)
+    {
+        var o = new float[n.Length];
+        for (var i = 0; i + 2 < n.Length; i += 3)
+        {
+            var l = MathF.Sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]);
+            if (l < 1e-12f) { o[i + 2] = 1; continue; }
+            o[i] = n[i] / l; o[i + 1] = n[i + 1] / l; o[i + 2] = n[i + 2] / l;
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// A material per leaves' material, prototype and tint the plants use: UsdPreviewSurface has no vertex colours, so a plant's tint
+    /// times its prototype's mean shade (glTF's COLOR_0) goes into its image's scale (or its colour, plain leaves), cut out as its
+    /// base. Answers each key's material path.
+    /// </summary>
+    static Dictionary<(int Leaves, int Prototype, string Tint), string> PlantMaterials(MeshScene scene, string root, Names names, List<string> materialPaths, Dictionary<int, string> files, StringBuilder o, List<(string Name, byte[] Data)> extra)
+    {
+        var made = new Dictionary<(int, int, string), string>();
+        // A tinted picture per leaves' picture and tint (the tints in steps of 5 %, so a zone of hundreds of plants makes a few).
+        var tintedFiles = new Dictionary<(int, string), string>();
+        var shade = new Dictionary<int, (float R, float G, float B)>();
+        (float R, float G, float B) Shade(int pi)
+        {
+            if (shade.TryGetValue(pi, out var s)) return s;
+            var leaves = scene.Prototypes[pi].Leaves;
+            var n = leaves.Positions.Length / 3;
+            var stride = n > 0 ? leaves.Colors.Length / n : 0;
+            if (stride < 3 || scene.Prototypes[pi].OwnColour) return shade[pi] = (1, 1, 1);
+            double r = 0, g = 0, b = 0;
+            for (var i = 0; i < n; i++) { r += leaves.Colors[i * stride]; g += leaves.Colors[i * stride + 1]; b += leaves.Colors[i * stride + 2]; }
+            return shade[pi] = ((float)(r / n), (float)(g / n), (float)(b / n));
+        }
+        foreach (var p in scene.Groups.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).SelectMany(e => e.Plants ?? []))
+        {
+            var key = (p.Leaves, p.Prototype, TintKey(p.Tint));
+            if (made.ContainsKey(key)) continue;
+            var m = scene.Materials[p.Leaves];
+            var (sr, sg, sb) = Shade(p.Prototype);
+            var own = scene.Prototypes[p.Prototype].OwnColour;
+            var k = own ? (1f, 1f, 1f) : (p.Tint[0] * sr, p.Tint[1] * sg, p.Tint[2] * sb);
+            // The picture's own colour factor too (glTF's baseColorFactor: the species' leaf colour), in linear light.
+            var kPicture = own ? k : (k.Item1 * GltfWriter.Linear(m.R), k.Item2 * GltfWriter.Linear(m.G), k.Item3 * GltfWriter.Linear(m.B));
+            var name = names.Of($"{m.Name} {made.Count + 1}");
+            var path = $"/{root}/Materials/{name}";
+            made[key] = path;
+            o.Append($"        def Material {Quote(name)} (\n            displayName = {Quote(m.Name)}\n        )\n        {{\n");
+            o.Append($"            token outputs:surface.connect = <{path}/Surface.outputs:surface>\n");
+            o.Append("\n            def Shader \"Surface\"\n            {\n                uniform token info:id = \"UsdPreviewSurface\"\n");
+            var mapped = files.TryGetValue(p.Leaves, out var file);
+            if (mapped) o.Append($"                color3f inputs:diffuseColor.connect = <{path}/Image.outputs:rgb>\n");
+            else o.Append($"                color3f inputs:diffuseColor = ({F(GltfWriter.Linear(m.R) * k.Item1)}, {F(GltfWriter.Linear(m.G) * k.Item2)}, {F(GltfWriter.Linear(m.B) * k.Item3)})\n");
+            if (mapped && m.AlphaCutoff is { } cut)
+            {
+                o.Append($"                float inputs:opacity.connect = <{path}/Image.outputs:a>\n");
+                o.Append($"                float inputs:opacityThreshold = {F(cut)}\n");
+            }
+            o.Append("                float inputs:metallic = 0\n");
+            o.Append($"                float inputs:roughness = {F((float)m.Pbr.Roughness)}\n");
+            o.Append("                token outputs:surface\n            }\n");
+            if (mapped)
+            {
+                // Its own tinted picture where the image can be read (Cycles' Hydra reader ignores the scale below), else the scale.
+                var tk = $"{kPicture.Item1:0.000},{kPicture.Item2:0.000},{kPicture.Item3:0.000}";
+                if (!own && !tintedFiles.TryGetValue((p.Leaves, tk), out var tinted) && m.Texture is { } tex && MeshPng.Tinted(tex.Bytes, kPicture.Item1, kPicture.Item2, kPicture.Item3) is { } bytes)
+                {
+                    tinted = $"textures/{Identifier(m.Name)}_tint{tintedFiles.Count + 1}.png";
+                    tintedFiles[(p.Leaves, tk)] = tinted;
+                    extra.Add((tinted, bytes));
+                }
+                string? tf = null;
+                var useTinted = !own && tintedFiles.TryGetValue((p.Leaves, tk), out tf);
+                o.Append("\n            def Shader \"Image\"\n            {\n                uniform token info:id = \"UsdUVTexture\"\n");
+                o.Append($"                asset inputs:file = @{(useTinted ? tf : file)}@\n");
+                if (!useTinted) o.Append($"                float4 inputs:scale = ({F(kPicture.Item1)}, {F(kPicture.Item2)}, {F(kPicture.Item3)}, 1)\n");
+                o.Append($"                float2 inputs:st.connect = <{path}/St.outputs:result>\n");
+                o.Append("                token inputs:wrapS = \"repeat\"\n                token inputs:wrapT = \"repeat\"\n");
+                o.Append("                float3 outputs:rgb\n                float outputs:a\n            }\n");
+                o.Append("\n            def Shader \"St\"\n            {\n                uniform token info:id = \"UsdPrimvarReader_float2\"\n                string inputs:varname = \"st\"\n                float2 outputs:result\n            }\n");
+            }
+            o.Append("        }\n");
+        }
+        return made;
+    }
+
+    /// <summary>The prototype variants the plants use (prototype, leaves' material path, bark), in the order they are met.</summary>
+    static List<(int Prototype, string Leaves, int Bark)> PlantVariants(MeshScene scene, Dictionary<(int Leaves, int Prototype, string Tint), string> plants)
+    {
+        var list = new List<(int, string, int)>();
+        foreach (var p in scene.Groups.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).SelectMany(e => e.Plants ?? []))
+        {
+            var k = (p.Prototype, plants[(p.Leaves, p.Prototype, TintKey(p.Tint))], p.Bark);
+            if (!list.Contains(k)) list.Add(k);
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// A planting's plants: each an Xform referring to its prototype variant, at its place, turned about the vertical and scaled.
+    /// The file holds the geometry once; not instanceable, nor a PointInstancer: Cycles' Hydra reader (Lapin Render's final render)
+    /// resolves neither (it drew every plant at the prototype's place, or none).
+    /// </summary>
+    static void PlantInstancer(StringBuilder o, MeshScene scene, string root, List<MeshPlant> grown, List<string> materialPaths, Dictionary<(int Leaves, int Prototype, string Tint), string> plants, string name, string indent)
+    {
+        var variants = PlantVariants(scene, plants);
+        var a = indent + "    ";
+        o.Append($"\n{indent}def Xform {Quote(name)}\n{indent}{{\n");
+        var names = new Names();
+        foreach (var p in grown)
+        {
+            var vi = variants.IndexOf((p.Prototype, plants[(p.Leaves, p.Prototype, TintKey(p.Tint))], p.Bark));
+            o.Append($"{a}def Xform {Quote(names.Of(p.Name))} (\n{a}    prepend references = </{root}/_PlantPrototypes/V_{vi}>\n{a})\n{a}{{\n");
+            o.Append($"{a}    double3 xformOp:translate = ({F(p.X)}, {F(p.Y)}, {F(p.Z)})\n");
+            o.Append($"{a}    float xformOp:rotateZ = {F((float)(p.Turn * 180 / Math.PI))}\n");
+            o.Append($"{a}    float3 xformOp:scale = ({F((float)p.Scale)}, {F((float)p.Scale)}, {F((float)p.Scale)})\n");
+            o.Append($"{a}    uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateZ\", \"xformOp:scale\"]\n");
+            o.Append($"{a}    custom string lapin:species = {Quote(p.Species)}\n");
+            o.Append($"{a}}}\n");
+        }
         o.Append($"{indent}}}\n");
     }
 
@@ -298,7 +469,7 @@ public static class UsdWriter
     }
 
     /// <summary>A part as a Mesh under its element's Xform, which stands at <paramref name="indent"/>.</summary>
-    static void Mesh(StringBuilder o, string name, MeshPart p, string material, string indent)
+    static void Mesh(StringBuilder o, string name, MeshPart p, string? material, string indent)
     {
         var a = indent + "    ";
         o.Append($"\n{indent}def Mesh {Quote(name)} (\n{a}prepend apiSchemas = [\"MaterialBindingAPI\"]\n{indent})\n{indent}{{\n");
@@ -309,7 +480,7 @@ public static class UsdWriter
         o.Append($"{a}int[] faceVertexIndices = [");
         for (var i = 0; i < p.Indices.Length; i++) { if (i > 0) o.Append(", "); o.Append(p.Indices[i]); }
         o.Append("]\n");
-        o.Append($"{a}rel material:binding = <{material}>\n");
+        if (material != null) o.Append($"{a}rel material:binding = <{material}>\n");
         // Flat shaded: every vertex belongs to one face, so its normal is per vertex.
         Points(o, "normal3f[]", "normals", p.Normals, a, "interpolation = \"vertex\"");
         o.Append($"{a}uniform token orientation = \"rightHanded\"\n");
@@ -333,7 +504,7 @@ public static class UsdWriter
         for (var i = 0; i < segments.Length / 6; i++) o.Append(i > 0 ? ", 2" : "2");
         o.Append("]\n");
         Extent(o, segments, a);
-        o.Append($"{a}rel material:binding = <{material}>\n");
+        if (material != null) o.Append($"{a}rel material:binding = <{material}>\n");
         Points(o, "point3f[]", "points", segments, a);
         o.Append($"{a}float[] widths = [0.005] (\n{a}    interpolation = \"constant\"\n{a})\n");
         o.Append($"{indent}}}\n");
