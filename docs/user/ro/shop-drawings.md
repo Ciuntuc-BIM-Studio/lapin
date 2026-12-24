@@ -62,9 +62,15 @@ O bară metalică (o bară, sau o grindă ori un stâlp din profil metalic) se d
 
 Alege **Dimensiuni → Elementele (găuri, degajări)** pentru orice element; simplul **Total** dă doar lungimea și înălțimea. Găurile unei plăci și ale unei piese Studio se găsesc din corpul lor.
 
-Găurile se dau pe șiruri cu comanda `steel.addHoles` (stația, numărul, pasul, diametrul, prin inimă sau printr-o talpă), din Python sau din asistent; găurile unui fișier SDNF vin odată cu barele.
+Ca să dai găuri, selectează o bară metalică și, la **Găuri** în fila **Date / Info** a Proprietăților, apasă **Găuri…**: spune unde este prima (**De la început**), câte sunt (**Găuri**), **Distanța dintre găuri**, **Diametrul**, prin ce față trec (**Prin**: inima sau o talpă) și cât sunt **Față de mijloc**. **Executate** numără găurile barei, iar **Elimină găurile** le scoate pe toate. Fiecare șir de găuri este un singur pas de anulare. Găurile unui fișier SDNF vin odată cu barele, iar Python sau asistentul le pot da și ele.
 
-Cotele se calculează la fiecare desenare a vederii, deci urmează bara: dă o gaură în alt loc, lungește bara, și planșa arată asta. Un șir de cote pe care l-ai mutat rămâne unde l-ai pus când bara se schimbă (`drawing.moveDimension`).
+![Găuri…: unde e prima gaură, câte sunt, distanța dintre ele, diametrul și fața](shots/steel-holes-ask.webp)
+
+![Găurile barei în Proprietăți: câte sunt date, Găuri… și Elimină găurile](shots/steel-holes-properties.webp)
+
+Cotele se calculează la fiecare desenare a vederii, deci urmează bara: dă o gaură în alt loc, lungește bara, și planșa arată asta. Trage un șir de cote din locul lui pe vedere (se luminează sub cursor) și rămâne unde l-ai pus când bara se schimbă; clic dreapta pe un șir mutat și alege **Cota înapoi la locul ei** ca să-l readuci. Fiecare mutare este un singur pas de anulare.
+
+![Lanțul de cote al găurilor tras în jos pe vederea din față; își păstrează locul când bara se schimbă](shots/shop-drawing-dim-moved.webp)
 
 ## Mărci: piese identice
 

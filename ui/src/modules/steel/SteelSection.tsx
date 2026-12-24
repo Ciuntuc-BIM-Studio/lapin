@@ -14,6 +14,7 @@ import { execute, useSession } from '../../engine/session';
 import { ofClass, typeOf } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
 import { LengthField, NumberField } from '../../shell/cells';
+import { ask, choiceField, lengthField, numberField } from '../../shell/AskBox';
 import { sectionLabel, type SectionDto } from './sections';
 import { hallOf, type HaunchDto } from './hall';
 import { useHall } from './HallDialog';
@@ -77,6 +78,38 @@ function EndRules({ node, which, end, others }: { node: NodeDto; which: 'start' 
         <dt>Cope depth</dt>
         <dd><LengthField metres={end.copeDepth ?? 0} min={0.001} readOnly={ro} testId={`steel-${which}-cope-depth`} onCommit={(v) => { if (v != null) send({ copeDepth: v }); }} /></dd>
       </>}
+    </>
+  );
+}
+
+/** A run of holes asked for (decision 582): where it starts along the member, how many, their pitch, size and the face they go through. */
+export const HOLE_FACES: [string, string][] = [['web', 'the web'], ['top', 'the top flange'], ['bottom', 'the bottom flange']];
+export async function drillHoles(id: string): Promise<void> {
+  const v = await ask('Holes', [
+    lengthField('station', 'From the start', 0.1),
+    numberField('count', 'Holes', 1),
+    { ...lengthField('pitch', 'Spacing between holes', 0.08), show: (x) => Number(String(x.count).replace(',', '.')) > 1 },
+    lengthField('diameter', 'Diameter', 0.022),
+    choiceField('face', 'Through', 'web', HOLE_FACES.map(([value, label]) => ({ value, label }))),
+    lengthField('across', 'Off the middle', 0),
+  ], { check: (a) => (Number.isInteger(a.count) && Number(a.count) >= 1 ? null : { key: 'count', message: 'A whole number of holes, at least one.' }) });
+  if (!v) return;
+  await execute('steel.addHoles', { id, station: v.station, count: v.count, pitch: v.pitch ?? 0.08, diameter: v.diameter, face: v.face, across: v.across });
+}
+
+/** A member's holes: how many it has, a run drilled, all taken away; each one engine command (one undo step). */
+function HoleRules({ node }: { node: NodeDto }) {
+  const n = Array.isArray(node.props.holes) ? node.props.holes.length : 0;
+  const ro = !node.editable;
+  return (
+    <>
+      <dt className="eyebrow" title="Holes drilled through the web or a flange: its shop drawings dimension them">Holes</dt><dd />
+      <dt>Drilled</dt>
+      <dd className="row">
+        <span className="grow small" data-field="steel-holes-count">{n > 0 ? n : '—'}</span>
+        <button type="button" className="btn" data-field="steel-holes-add" disabled={ro} onClick={() => void drillHoles(node.id)}>Holes…</button>
+        {n > 0 && <button type="button" className="btn" data-field="steel-holes-clear" disabled={ro} onClick={() => void execute('steel.clearHoles', { ids: [node.id] })}>Remove holes</button>}
+      </dd>
     </>
   );
 }
@@ -189,6 +222,7 @@ export function SteelSection({ node }: { node: NodeDto }) {
         {TAPER_KINDS.includes(section?.kind ?? '') && <TaperRules node={node} />}
         {member && haunches.start && <HaunchRules node={node} which="start" h={haunches.start} />}
         {member && haunches.end && <HaunchRules node={node} which="end" h={haunches.end} />}
+        <HoleRules node={node} />
       </dl>
       {member && node.editable && (!haunches.start || !haunches.end) && (
         <p className="row small">

@@ -22871,6 +22871,59 @@ export const scenes = [
       await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
       await t.wait(1500);
 
+  {
+    // A steel member's holes from its Properties, and a dimension string dragged on its shop drawing's front view.
+    id: 'shop-drawing-holes',
+    touches: ['steel', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const member = (await t.cmd('steel.addMember', { storeyId: storey, x1: 0, y1: 0, z1: 1, x2: 4, y2: 0, z2: 1 })).id;
+      await t.ui({ view: '3d', selection: member, selected: [member] });
+      await t.wait(1200);
+      const add = page.locator('aside.props [data-field=steel-holes-add]');
+      await add.waitFor({ state: 'attached', timeout: 10000 });
+      // The steel rows are on their own tab of Properties: that tab in front.
+      const tab = await add.evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+      await page.locator(`[data-testid=props-tab-${tab}]`).click();
+      await add.waitFor({ timeout: 10000 });
+      await add.scrollIntoViewIfNeeded();
+      await add.click();
+      await page.locator('.ask-box').waitFor({ timeout: 5000 });
+      const count = page.locator('.ask-box input').nth(1);
+      await count.fill('5');
+      await t.wait(400);
+      await t.shot('steel-holes-ask', { of: '.ask-box', pad: 0 });
+      await t.keys('Enter');
+      await t.until(async () => ((await t.nodes()).find((n) => n.id === member)?.props.holes ?? []).length === 5, 'Holes… drills five holes (steel.addHoles)');
+      await t.wait(600);
+      await page.locator('aside.props [data-field=steel-holes-count]').scrollIntoViewIfNeeded();
+      await t.shot('steel-holes-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
+      // Its shop drawing; the front view opened, the hole chain found under the pointer and dragged down.
+      const made = await t.cmd('drawing.create', { element: member });
+      const front = made.views.front;
+      await t.ui({ view: 'drawing', drawingViewId: front, selection: null, selected: [] });
+      await page.locator('[data-testid=drawing]').waitFor({ timeout: 15000 });
+      await t.wait(1500);
+      await t.fit();
+      const svg = await page.locator('[data-testid=drawing]').boundingBox();
+      const hover = page.locator('[data-testid=part-dim-hover]');
+      let at = null;
+      for (let y = svg.y + 10; y < svg.y + svg.height - 10 && !at; y += 3) {
+        await page.mouse.move(svg.x + svg.width / 2, y);
+        if (await hover.count()) at = [svg.x + svg.width / 2, y];
+      }
+      t.expect(at, 'a dimension string of the part lights up under the pointer');
+      await page.mouse.down();
+      await page.mouse.move(at[0], at[1] + 40, { steps: 8 });
+      await page.mouse.up();
+      await t.until(async () => Object.keys((await t.nodes()).find((n) => n.id === front)?.props.partDimMoves ?? {}).length === 1, 'the dragged string keeps its move (drawing.moveDimension)');
+      await page.mouse.move(svg.x + 20, svg.y + 20);
+      await t.wait(800);
+      await t.shot('shop-drawing-dim-moved', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
       // Push/pull: the top picked, an arrow stands on it and the mouse pulls it up, what it adds drawn in green; half a metre typed
       // beside the arrow holds it, Enter applies it, and the extrusion's depth takes it.
       await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);

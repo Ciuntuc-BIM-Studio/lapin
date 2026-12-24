@@ -64,9 +64,15 @@ A steel member (a member, or a steel beam or column) is drawn by the **Steel mem
 
 Choose **Dimensions → Features (holes, notches)** for any element; the plain **Overall** gives the length and the height only. A plate's holes and a Studio part's are found from its body.
 
-Holes are drilled in a run with the command `steel.addHoles` (station, count, pitch, diameter, through the web or a flange), from Python or the assistant; an SDNF file's holes come in with their members.
+To drill holes, select a steel member and, under **Holes** on the **Data / Info** tab of its Properties, click **Holes…**: say where the first one is (**From the start**), how many (**Holes**), the **Spacing between holes**, the **Diameter**, which face they go through (**Through**: the web or a flange) and how far **Off the middle** they are. **Drilled** counts the member's holes, and **Remove holes** takes them all away. Each run of holes is one undo step. An SDNF file's holes come in with their members, and Python or the assistant can drill them too.
 
-The dimensions are worked out every time the view is drawn, so they follow the member: drill a hole elsewhere, lengthen it, and the sheet says so. A string you move stays where you put it as the member changes (`drawing.moveDimension`).
+![Holes…: where the first hole is, how many, their spacing, diameter and face](shots/steel-holes-ask.webp)
+
+![The member's Holes in its Properties: how many are drilled, Holes… and Remove holes](shots/steel-holes-properties.webp)
+
+The dimensions are worked out every time the view is drawn, so they follow the member: drill a hole elsewhere, lengthen it, and the sheet says so. Drag a string off its place on the view (it lights up under the pointer) and it stays where you put it as the member changes; right-click a moved string and choose **Dimension back in its place** to return it. Each move is one undo step.
+
+![The hole chain dragged down on the front view; it keeps its place as the member changes](shots/shop-drawing-dim-moved.webp)
 
 ## Marks: identical parts
 
