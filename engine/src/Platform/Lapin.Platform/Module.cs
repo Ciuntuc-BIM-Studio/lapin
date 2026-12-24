@@ -373,6 +373,18 @@ public sealed record Quantity(string Name, double Value, string Kind, string? La
 /// </summary>
 public sealed record QuantitySet(string Name, IReadOnlyList<Quantity> Quantities, string? Part = null, string? PartName = null, string? Material = null);
 
+/// <summary>What is done to quantity sets as a whole.</summary>
+public static class QuantitySets
+{
+    /// <summary>
+    /// The sets without their net values (NetVolume, NetSideArea, NetArea, …): what an element whose cuts were not made
+    /// (<see cref="ElementGeometry.CutsMissing"/>) measures, its gross values and counts kept (forum topic 612). A set left with
+    /// nothing goes.
+    /// </summary>
+    public static List<QuantitySet> WithoutNet(IEnumerable<QuantitySet> sets) =>
+        [.. sets.Select(s => s with { Quantities = [.. s.Quantities.Where(q => !q.Name.StartsWith("Net", StringComparison.Ordinal))] }).Where(s => s.Quantities.Count > 0)];
+}
+
 public interface IServices
 {
     T? Get<T>() where T : class;
@@ -831,6 +843,13 @@ public sealed record ElementGeometry(IReadOnlyList<GeometryPart> Parts, IReadOnl
     public bool FineShape { get; init; }
 
     /// <summary>
+    /// Cuts its body should have had were not made (no boolean library here, or a boolean that failed: an opening left uncut;
+    /// forum topic 612): the body is drawn whole and its <see cref="Diagnostics"/> say why, and its net quantities are left out
+    /// (<see cref="QuantitySets.WithoutNet"/>) rather than its gross ones given as net, so a takeoff never counts it silently.
+    /// </summary>
+    public bool CutsMissing { get; init; }
+
+    /// <summary>
     /// Its <see cref="Lines"/> are a ghost (a cutter body's edges, decision 1233): drawn through the faces that would hide them, in
     /// every display quality, and hidden with View → Cutters, which deletes nothing.
     /// </summary>
@@ -926,6 +945,14 @@ public sealed record GeometryOptions(bool CutOpenings = true, bool Fine = false,
 public interface IVoidShapes
 {
     Solid? Shape(Entity opening, IModelView model);
+
+    /// <summary>
+    /// The opening's void as the IFC export writes it (forum topic 612): what its host's body less it leaves is the host's native
+    /// cut body, <paramref name="hostCut"/>, so a reader measuring the voided body finds the native net volume (a door's reveals
+    /// and rebates cut, the lintel over it kept). <see cref="Shape"/> when it cannot be worked out (no boolean library, a boolean
+    /// that fails or leaves nothing), with what happened said in <paramref name="problems"/>; never throws for that.
+    /// </summary>
+    Solid? ExportShape(Entity opening, IModelView model, IServices services, ElementGeometry? hostCut, ICollection<string>? problems = null) => Shape(opening, model);
 
     /// <summary>
     /// The voids <paramref name="element"/> takes from openings other elements host (an opening cutting every wall it passes

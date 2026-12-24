@@ -61,7 +61,9 @@ public static partial class Walls
             if (Openings.Cutter(plumbFrame, o) is { } box) cutters.Add((o, Leaned(box)));
         if (!(services?.Get<GeometryOptions>()?.CutOpenings ?? true)) cutters.Clear();
         var booleans = services?.Get<ISolidBooleans>();
-        if (cutters.Count > 0 && booleans == null) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut.");
+        // Its openings uncut (no boolean library, or a cut that failed): its net quantities withheld, not its gross ones given as net (forum topic 612).
+        var uncut = cutters.Count > 0 && booleans == null;
+        if (uncut) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut, and its net quantities are left out.");
         var lintelBoxes = new List<(Lintel Lintel, int Piece, Solid Box)>();
         var lintelsIn = LintelJoins.Resolve(wall, LintelPieces(wall, m, services, through), m, services, out var intoCore);
         foreach (var r in lintelsIn)
@@ -98,7 +100,7 @@ public static partial class Walls
                 .ToList();
             if (reach.Count == 0) return part;
             try { return booleans.Difference(part.Solid, reach, part.Solid.Tag) is { } cut ? part with { Solid = cut } : part; }
-            catch (InvalidOperationException ex) { problems.Add($"{part.Name}: an opening could not be cut ({ex.Message})."); return part; }
+            catch (InvalidOperationException ex) { uncut = true; problems.Add($"{part.Name}: an opening could not be cut ({ex.Message}); the wall's net quantities are left out."); return part; }
         }
         var layered = LayerSets.BandsOf(m, wall.Id);
         var planCut = PlanCutAbove(m, wall);
@@ -188,7 +190,7 @@ public static partial class Walls
         foreach (var o in openings)
             if (BareOpenings.Lining(m, o, plumbFrame, o.Along) is { } lining) parts.Add(lining with { Solid = Leaned(lining.Solid) });
         parts = LayerExtents.CutBy(wall, m, services, parts, problems);
-        return new ElementGeometry(parts, plan, [start, bottom.End], problems.Count > 0 ? problems : null);
+        return new ElementGeometry(parts, plan, [start, bottom.End], problems.Count > 0 ? problems : null) { CutsMissing = uncut };
     }
 
     /// <summary>The top's piece turned to start at the vertex nearest the base's first: the two the same piece, vertex for vertex.</summary>

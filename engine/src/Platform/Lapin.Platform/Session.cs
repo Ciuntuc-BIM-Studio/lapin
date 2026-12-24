@@ -811,7 +811,10 @@ public sealed partial class Session
         // A reference (its body from a file) measures by its file's quantities and its body, not by its class's native rules (ReferenceQuantities).
         if (ReferenceQuantities.Applies(e)) return ReferenceQuantities.Quantities(e, Geometry(id), _store);
         if (_catalog.QuantitiesOf(e.Class) is not { } producer) return [];
-        var sets = producer(e, Geometry(id), _store).ToList();
+        var geometry = Geometry(id);
+        var sets = producer(e, geometry, _store).ToList();
+        // Cuts it should have had were not made (an opening left uncut, forum topic 612): no net values, rather than its gross ones as net.
+        if (geometry is { CutsMissing: true }) sets = QuantitySets.WithoutNet(sets);
         // What other modules measure on it (a roof's panels and their accessories, IQuantityFilter).
         foreach (var f in _catalog.All<IQuantityFilter>()) sets.AddRange(f.Add(e, _store));
         return sets;

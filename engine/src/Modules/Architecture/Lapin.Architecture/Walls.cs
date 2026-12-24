@@ -486,7 +486,9 @@ public static partial class Walls
         // An export wants the body the openings have not cut: IFC writes the openings and subtracts them itself.
         if (!(services?.Get<GeometryOptions>()?.CutOpenings ?? true)) cutters.Clear();
         var booleans = services?.Get<ISolidBooleans>();
-        if (cutters.Count > 0 && booleans == null) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut.");
+        // Its openings uncut (no boolean library, or a cut that failed): its net quantities withheld, not its gross ones given as net (forum topic 612).
+        var uncut = cutters.Count > 0 && booleans == null;
+        if (uncut) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut, and its net quantities are left out.");
         // Lintels over the openings, through the core; the ring beam coming down over an opening close under it; at a corner, the longer of two that meet runs through.
         var shift = Vec2.Dot(start - Start(wall), dir);
         var lintelBoxes = new List<(Lintel Lintel, int Piece, Solid Box, Solid Cutter)>();
@@ -521,7 +523,7 @@ public static partial class Walls
                 .ToList();
             if (reach.Count == 0) return part;
             try { return booleans.Difference(part.Solid, reach, part.Solid.Tag) is { } cut ? part with { Solid = cut } : part; }
-            catch (InvalidOperationException ex) { problems.Add($"{part.Name}: an opening could not be cut ({ex.Message})."); return part; }
+            catch (InvalidOperationException ex) { uncut = true; problems.Add($"{part.Name}: an opening could not be cut ({ex.Message}); the wall's net quantities are left out."); return part; }
         }
         var layered = LayerSets.BandsOf(m, wall.Id);
         // At a node of three walls or more, the gap the cores leave there, filled by one of them.
@@ -736,7 +738,7 @@ public static partial class Walls
             if (BareOpenings.Lining(m, o, frame, o.Along - shift) is { } lining) parts.Add(lining);
         // The layers of the walls and floors round reaching into this one and set to cut what they meet (forum topic 89).
         parts = LayerExtents.CutBy(wall, m, services, parts, problems);
-        return new ElementGeometry(parts, plan, [start, end], problems.Count > 0 ? problems : null);
+        return new ElementGeometry(parts, plan, [start, end], problems.Count > 0 ? problems : null) { CutsMissing = uncut };
     }
 
     /// <summary>
@@ -1602,7 +1604,9 @@ public static partial class Walls
         var cutters = (services?.Get<GeometryOptions>()?.CutOpenings ?? true)
             // With the room each door's or window's details need (forum topic 288), as a straight wall gives it.
             ? openings.SelectMany(o => Openings.ArcCutters(m, wall, c, z, yMin, yMax, o)).Select(x => (o: x.Reach, Box: (Solid?)x.Box)).ToList() : [];
-        if (cutters.Count > 0 && booleans == null) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut.");
+        // Its openings uncut (no boolean library, or a cut that failed): its net quantities withheld, not its gross ones given as net (forum topic 612).
+        var uncut = cutters.Count > 0 && booleans == null;
+        if (uncut) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut, and its net quantities are left out.");
 
         // Lintels over the openings, through the core, along the arc.
         var core = bands.FirstOrDefault(b => b.Core);
@@ -1630,7 +1634,7 @@ public static partial class Walls
                 .ToList();
             if (reach.Count == 0) return part;
             try { return booleans.Difference(part.Solid, reach, part.Solid.Tag) is { } cut ? part with { Solid = cut } : part; }
-            catch (InvalidOperationException ex) { problems.Add($"{part.Name}: an opening could not be cut ({ex.Message})."); return part; }
+            catch (InvalidOperationException ex) { uncut = true; problems.Add($"{part.Name}: an opening could not be cut ({ex.Message}); the wall's net quantities are left out."); return part; }
         }
         var cutAt = PlanCutAbove(m, wall);
         var gaps = openings.Where(o => o.Sill < cutAt && o.Sill + o.Height > cutAt).Select(o => (From: o.Along - o.Width / 2, To: o.Along + o.Width / 2)).OrderBy(g => g.From).ToList();
@@ -1716,7 +1720,7 @@ public static partial class Walls
         }
         // The layers of the walls and floors round reaching into this one and set to cut what they meet (forum topic 89).
         parts = LayerExtents.CutBy(wall, m, services, parts, problems);
-        return new ElementGeometry(parts, plan, [c.Start, c.End, c.PointAt(length / 2)], problems.Count > 0 ? problems : null);
+        return new ElementGeometry(parts, plan, [c.Start, c.End, c.PointAt(length / 2)], problems.Count > 0 ? problems : null) { CutsMissing = uncut };
     }
 
     /// <summary>How much wider across the wall a lintel is where it cuts the core than as drawn: no face of the two shared.</summary>

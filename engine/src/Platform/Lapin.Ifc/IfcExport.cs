@@ -356,6 +356,15 @@ public static partial class IfcExport
             ClassedGroupElements();
             if (CoveredFloors > 0) Notes.Add($"{CoveredFloors} floor{(CoveredFloors == 1 ? "'s plain body covers its" : "s' plain bodies cover their")} edge beams, overlapping them; the floors' and the beams' quantities are as before.");
             if (ExactBodies > 0) Notes.Add($"{ExactBodies} bod{(ExactBodies == 1 ? "y" : "ies")} written exactly, as IfcAdvancedBrep.");
+            // Openings whose void could not be the native cut's (forum topic 612): said once, the first few named; a takeoff
+            // from the voided bodies would not be the native one there.
+            if (voidProblems.Count > 0)
+            {
+                var said = $"{voidProblems.Count} opening{(voidProblems.Count == 1 ? " was" : "s were")} written as {(voidProblems.Count == 1 ? "its" : "their")} nominal box, not as the wall's body is cut: the voided body's volume differs from the net quantities there. "
+                    + string.Join(" ", voidProblems.Take(3)) + (voidProblems.Count > 3 ? " …" : "");
+                Notes.Add(said);
+                Warnings.Add(said);
+            }
             ProvisionVoids();
             Assemblies();
             CurtainWallParts();
@@ -2428,10 +2437,13 @@ public static partial class IfcExport
             }
             if (grouped) return;
             // A script's element (element.createBody): a part naming no material is of its element's; its parts of several, a constituent set.
+            // So too any element Lapin builds of parts in several materials (forum topic 612, first patched by Trauma for furniture,
+            // sanitary ware and ceilings), not written over its parts. A reference's body (a file's, kept as it was) is left as its
+            // file had it: nothing is added to it.
             var ownMaterial = ExternalBodies.MaterialOfElement(m, e);
             var mats = parts.Select(p => p.Material ?? ownMaterial).OfType<string>().Distinct().ToList();
             if (mats.Count == 1) UseMaterial(mats[0], entity);
-            else if (mats.Count > 1 && ExternalBodies.IsOwned(e) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
+            else if (mats.Count > 1 && (ExternalBodies.IsOwned(e) || !StoredBodies.Has(e)) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
         }
 
         /// <summary>Whether a wall's thickness varies along its length (<c>thicknessEnd</c> other than its layers' total, decision 1480).</summary>
@@ -2442,7 +2454,7 @@ public static partial class IfcExport
             || s.Catalog.All<IIfcLayerSets>().Any(x => x.ThicknessVaries(m, e));
 
         /// <summary>
-        /// A script's element of several materials (element.createBody, its parts' own): an IfcMaterialConstituentSet, one constituent per
+        /// An element of several materials (a script's, element.createBody, its parts' own; or one Lapin builds of parts, forum topic 612): an IfcMaterialConstituentSet, one constituent per
         /// part that is made of a project material (named by the part, a part with none of its own in its element's), one set per
         /// combination, shared. Null when fewer than two parts are.
         /// </summary>
@@ -2781,6 +2793,17 @@ public static partial class IfcExport
         }
 
         /// <summary>The element's openings with their bodies, voiding it; a void that is an element of its own (a platform in the terrain) is related at the end, in IFC 4.3.</summary>
+        /// <summary>What the openings' voids could not be made as the native cut (forum topic 612): said once in the notes.</summary>
+        readonly List<string> voidProblems = [];
+
+        /// <summary>A host's body as its openings cut it (the native one, the quantities'), which its IFC voids are made to leave; null for one without wall openings.</summary>
+        ElementGeometry? NativeCut(Entity host)
+        {
+            if (host.Class != IfcClass.Wall) return null;
+            try { return s.Geometry(host.Id); }
+            catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { return null; }
+        }
+
         void Openings(Entity e, string entity, string place, double z0, IVoidShapes? voids)
         {
             foreach (var rel in m.RelationsOf(e.Id, IfcClass.RelVoidsElement).Where(r => r.Relating == e.Id).ToList())
@@ -2817,7 +2840,8 @@ public static partial class IfcExport
                         pendingVoids.Add((rel, e.Id, oid));
                         continue;
                     }
-                    var solid = voids?.Shape(op, m);
+                    // Its void as the wall's native cut has it (forum topic 612): the host's body less it is the host's net body.
+                    var solid = voids?.ExportShape(op, m, s.Catalog, NativeCut(e), voidProblems);
                     var shape = solid != null ? f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { BodyOf([Brep(solid, null, Frame.AtZ(z0))]) })) : Null;
                     var opening = f.Add("IFCOPENINGELEMENT", Gid(op.Id), Null, S(op.Name), Null, Null, Place(place, 0), shape, S(op.Id), E("OPENING"));
                     written[op.Id] = opening;

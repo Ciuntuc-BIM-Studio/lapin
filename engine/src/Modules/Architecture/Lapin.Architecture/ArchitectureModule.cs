@@ -2667,6 +2667,46 @@ sealed class VoidShapes : IVoidShapes
         };
     }
 
+    /// <summary>
+    /// A wall opening's void for IFC (forum topic 612, first patched by Trauma): everything the opening cuts the wall with
+    /// (<see cref="Openings.AllCutters"/>: its box, its reveals, sills and rebates), less what the wall keeps of its native cut
+    /// body. The wall's body written uncut less this is then exactly its native body, whatever kept a part whole there (a
+    /// lintel or a downstand over the opening, a part the cutters reach but do not cut) and whatever its shape (straight,
+    /// curved, leaning, of varying thickness); overlapping openings each keep their own. Without the boolean library, or when a
+    /// boolean fails or leaves nothing, the opening's box (<see cref="Shape"/>), with the problem said.
+    /// </summary>
+    public Solid? ExportShape(Entity opening, IModelView m, IServices services, ElementGeometry? hostCut, ICollection<string>? problems = null)
+    {
+        var plain = Shape(opening, m);
+        if (plain == null || m.RelatingOf(opening.Id, IfcClass.RelVoidsElement) is not { Class: IfcClass.Wall } wall) return plain;
+        if (services.Get<ISolidBooleans>() is not { } ops)
+        {
+            problems?.Add($"„{opening.Name}” in „{wall.Name}”: written as its nominal box (the boolean library, manifold, is missing here).");
+            return plain;
+        }
+        if (hostCut is not { Parts.Count: > 0 }) return plain;
+        try
+        {
+            var cutters = Openings.AllCutters(m, wall, Openings.Place(m, opening));
+            if (cutters.Count == 0) return plain;
+            var whole = cutters.Count == 1 ? cutters[0] : ops.Union(cutters, "opening");
+            if (whole == null || Measure.Bounds(whole) is not { } reach) return Fallback("its cutters' union is empty");
+            // What the wall keeps where the cutters reach: its cut parts there.
+            var (lo, hi) = reach;
+            var kept = hostCut.Parts.Where(p => Measure.Bounds(p.Solid) is { } q
+                && q.Min.X < hi.X && q.Max.X > lo.X && q.Min.Y < hi.Y && q.Max.Y > lo.Y && q.Min.Z < hi.Z && q.Max.Z > lo.Z).Select(p => p.Solid).ToList();
+            var body = kept.Count == 0 ? whole : ops.Difference(whole, kept, "opening");
+            return body != null && Measure.Volume(body) > 1e-12 ? body : Fallback("nothing is left of it once the wall's body is kept");
+        }
+        catch (InvalidOperationException ex) { return Fallback(ex.Message); }
+
+        Solid? Fallback(string why)
+        {
+            problems?.Add($"„{opening.Name}” in „{wall.Name}”: written as its nominal box ({why}).");
+            return plain;
+        }
+    }
+
     /// <summary>The openings of the walls along a wall that pass through it (forum topic 64), each its box through this wall.</summary>
     public IEnumerable<(string OpeningId, Solid Body)> Through(Entity element, IModelView m)
     {

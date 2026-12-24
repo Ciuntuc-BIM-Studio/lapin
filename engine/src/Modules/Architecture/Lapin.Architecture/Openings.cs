@@ -757,6 +757,30 @@ public static class Openings
     }
 
     /// <summary>
+    /// Everything an opening cuts its wall with, as the wall's body is cut (forum topic 612): its box through the wall
+    /// (<see cref="CutterIn"/>, past the layers beyond the faces too) and the room its door's or window's details need (the
+    /// reveals, the sills let in, the rebates; <see cref="Cutters"/> or <see cref="ArcCutters"/>), leaned with a leaning wall.
+    /// What IFC's void for the opening is made from (<c>VoidShapes.ExportShape</c>), less what the wall keeps.
+    /// </summary>
+    public static List<Solid> AllCutters(IModelView m, Entity wall, Placed p)
+    {
+        var o = new List<Solid>();
+        if (CutterIn(m, wall, p) is { } box) o.Add(box);
+        if (p.Spec == null || p.Fill == null) return o;
+        if (PathCurve.Of(wall) is { IsArc: true } c)
+        {
+            var f = FrameOf(m, wall, p.Along);
+            o.AddRange(ArcCutters(m, wall, c, f.Base, f.YMin, f.YMax, p).Select(x => x.Box));
+            return o;
+        }
+        // A leaning wall's are the plumb wall's leaned with it (WallsLean), a straight one's in its frame where the opening is.
+        var lean = WallLean.Of(m, wall) != null;
+        foreach (var (_, b) in Cutters(m, wall, FrameOf(m, wall, lean ? 0 : p.Along), p))
+            if ((lean ? WallLean.Leaned(m, wall, b) : b) is { } x) o.Add(x);
+        return o;
+    }
+
+    /// <summary>
     /// What an opening takes out of a straight wall: its box through the whole
     /// thickness, and the room its details need (the reveal's finish on each
     /// side, widening the opening by the skin; the sills let into the wall),

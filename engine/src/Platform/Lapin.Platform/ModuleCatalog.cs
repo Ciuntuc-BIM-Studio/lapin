@@ -153,6 +153,16 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     public GeometryProducer? Geometry(string ifcClass) => _geometry.GetValueOrDefault(ifcClass);
     public QuantityProducer? QuantitiesOf(string ifcClass) => _quantities.GetValueOrDefault(ifcClass);
 
+    /// <summary>
+    /// The catalogue as a host whose native boolean library would not load has it (no <see cref="Lapin.Geometry.ISolidBooleans"/>):
+    /// what checks of how the engine degrades there run against (forum topic 612). Before any session uses it.
+    /// </summary>
+    public ModuleCatalog WithoutBooleans()
+    {
+        _services.RemoveAll(s => s.Contract == typeof(Lapin.Geometry.ISolidBooleans));
+        return this;
+    }
+
     public T? Get<T>() where T : class =>
         typeof(T) == typeof(ICutters) || typeof(T) == typeof(IPathElements) || typeof(T) == typeof(IGeometryProducers) ? (T)(object)this : _services.Where(s => s.Contract == typeof(T)).Select(s => (T)s.Implementation).FirstOrDefault();
 
