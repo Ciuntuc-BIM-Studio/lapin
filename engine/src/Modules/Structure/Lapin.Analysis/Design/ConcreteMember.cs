@@ -94,10 +94,10 @@ public static class ConcreteMembers
             };
             // The guide's pre-sizing reading, beside the limit: the utilisation is the formula's, which reads the concrete's strength.
             if (c.Ndp.SpanDepthTable?.Reading(m.SystemKey, rho) is { } printed) values.Add(new("Table 7.2.2.a", printed, ""));
-            var steel = fromMoments ? "σs = fyd Mqp/MEd × As,req/As,prov" : "σs by eq. 7.17 from As,req/As,prov";
-            var bars = (need[0] >= need[1] ? m.ProvidedBottom : m.ProvidedTop) is > 0 ? "" : " (no bars given: As,prov is the steel the row asks for)";
+            var steel = fromMoments ? "σs from Mqp/MEd" : "σs by eq. 7.17";
+            var bars = (need[0] >= need[1] ? m.ProvidedBottom : m.ProvidedTop) is > 0 ? "" : ", no bars laid";
             checks.Add(new Check("concrete.deflection", "Deflection (span/depth)", $"{N} 7.4.2, eq. 7.16", actual / limit, values,
-                $"{m.System} (Table 7.4N); F1 flange, F2 long span with partitions, F3 = 310/σs of 7.4.2(2), {steel}{bars}."));
+                $"{m.System} (Table 7.4N); F1 flange, F2 long span, F3 = 310/σs (7.4.2(2)); {steel}{bars}."));
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
             if (quasiPermanent is { Count: > 0 })
             {
