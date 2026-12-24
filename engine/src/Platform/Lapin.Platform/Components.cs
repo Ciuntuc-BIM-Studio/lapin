@@ -437,6 +437,9 @@ public static class Components
         var hooks = ctx.Services.All<IInstanceMembers>();
         foreach (var h in hooks) h.Edited(ctx, edit);
         var changed = edit.EntityChanges;
+        // A group made, changed or taken away, a component's own entity, or a member joining or leaving a group.
+        var groupsChanged = changed.Any(c => (c.After ?? c.Before)?.Class is Groups.Class or Class)
+            || edit.RelationChanges.Any(r => (r.After ?? r.Before)?.Class == Groups.Rel);
         // Instances this command made, moved or took away: their members changed with them.
         var whole = changed.Where(c => (c.After ?? c.Before)?.Class == Groups.Class && (c.After?.Str(Key) != null || c.Before?.Str(Key) != null)
             && (c.Before == null || c.After == null || c.Before.Attrs[XfKey]?.ToJsonString() != c.After.Attrs[XfKey]?.ToJsonString() || c.Before.Str(Key) != c.After.Str(Key))).Select(c => c.Id).ToHashSet();
@@ -490,10 +493,15 @@ public static class Components
                 foreach (var e in (r.After?.Related ?? []).Except(r.Before?.Related ?? []))
                     if (Groups.Of(m, e) is { } g && Of(g) != null) placed.Add(g.Id);
         }
-        // A member's sketch redrawn: the solid itself did not change.
-        foreach (var g in Groups.All(m).Where(g => Of(g) != null).ToList())
-            foreach (var id in Groups.MembersOf(m, g.Id).ToList())
-                if (m.Get(id) is { } member && DependentsOf(ctx, member).Any(ids.Contains)) Touch(g.Id, id);
+        // A member's sketch redrawn: the solid itself did not change. Looked for only when the command changed something that is in
+        // no instance (a sketch is not a member), and only on the members a placement gives dependents to (audit E19).
+        if (changed.Any(c => c.After != null && !InInstance(m, c.Id)))
+        {
+            var placements = ctx.Services.All<IElementPlacement>();
+            foreach (var g in Groups.All(m).Where(g => Of(g) != null).ToList())
+                foreach (var id in Groups.MembersOf(m, g.Id).ToList())
+                    if (m.Get(id) is { } member && placements.FirstOrDefault(p => p.Handles(member)) is { } p && p.Dependents(m, member).Any(ids.Contains)) Touch(g.Id, id);
+        }
         foreach (var source in touched)
         {
             placed.Add(source.Id);
@@ -506,8 +514,13 @@ public static class Components
                 StopInnerWalls(ctx, g);
                 foreach (var h in hooks) h.Placed(ctx, m.Get(id)!);
             }
-        Unkeep(ctx, edit);
-        foreach (var c in m.OfClass(Class).ToList()) if (!Instances(m, c.Id).Any()) ctx.Remove(c.Id);
+        // What leaves an instance, and a component left with none, only when a group or its members changed (audit E19).
+        if (groupsChanged)
+        {
+            Unkeep(ctx, edit);
+            var used = Groups.All(m).Select(Of).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            foreach (var c in m.OfClass(Class).ToList()) if (!used.Contains(c.Id)) ctx.Remove(c.Id);
+        }
     }
 
     /// <summary>Whether an element is a member of an instance of a component.</summary>
