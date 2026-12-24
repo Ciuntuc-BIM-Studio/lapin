@@ -533,18 +533,6 @@ public static class Railings
             return null;
         });
 
-        // A segment bent into an arc or made straight: {id, index (the segment, from point index), rise (m off its chord, left positive; 0 straight)}.
-        r.Command("setRailingArc", "Railing arc", (ctx, a) =>
-        {
-            var e = Require(ctx.Model, (string?)a["id"]);
-            var pts = Points(e);
-            var rises = Rises(e, pts.Count);
-            var i = Json.Number(a["index"]) is { } k && k >= 0 && k < rises.Length ? (int)k : throw new CommandException($"Which segment? The railing has {rises.Length}, from 0.");
-            rises[i] = PathCurve.CheckRise(Json.Number(a["rise"]) ?? 0, (pts[i + 1] - pts[i]).Length);
-            Write(ctx, e, pts, rises);
-            return null;
-        });
-
         // A corner of a railing rounded or cut: {id, index (the point between the two segments), radius | distance}.
         r.Command("roundRailingCorner", "Fillet railing corner", (ctx, a) =>
         {

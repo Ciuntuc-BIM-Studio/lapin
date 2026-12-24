@@ -1022,13 +1022,8 @@ public static class Sunshades
             return null;
         });
 
-        r.Command("duplicateSunshadeType", "Duplicate sunshade type", (ctx, a) =>
-        {
-            var type = RequireType(ctx.Model, (string?)a["id"]);
-            var copy = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : Unique(ctx.Model, type.Name + " copy"), type.CloneAttrs(), type.PredefinedType);
-            ctx.Add(copy);
-            return new JsonObject { ["id"] = copy.Id };
-        });
+        // Its old name, kept for one release (the command triage of 24.12.2026): every type is copied by types.duplicate.
+        r.Alias("duplicateSunshadeType", "types.duplicate");
 
         r.Command("setSunshadeType", "Change type", (ctx, a) =>
         {
@@ -1129,6 +1124,7 @@ public static class Sunshades
         });
 
         // The noon helper: {id} → the projection for full shade at noon on 21 June (and the sun then).
+        // catalogue description: The projection a sunshade needs for full shade at noon on 21 June, and the sun then: {id}. Nothing changes; architecture.shadeAtNoon sets it.
         r.Query("noonShade", (q, a) => NoonShade(q.Model, q.Model.Get((string?)a["id"] ?? "") is { Class: Class } e ? e : throw new CommandException("Pick a sunshade.")));
         // ... and set as the sunshades' own projection, rounded up to the centimetre: {ids} → {results: [{id, depth}]}.
         r.Command("shadeAtNoon", "Full shade at noon", (ctx, a) =>

@@ -74,7 +74,7 @@ public class BeamBlockTests
         var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts(outline) })!["id"]!;
         if (hole != null) f.Run("architecture.addSlabOpening", new JsonObject { ["slabId"] = slab, ["points"] = Pts(hole) });
         var type = f.Model.RelatingOf(slab, IfcClass.RelDefinesByType)!.Id;
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = (spec ?? Spec).ToJson() });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = (spec ?? Spec).ToJson() });
         return (f, slab, type);
     }
 
@@ -165,16 +165,16 @@ public class BeamBlockTests
         var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts(Rect) })!["id"]!;
         var type = f.Model.RelatingOf(slab, IfcClass.RelDefinesByType)!.Id;
         var core = LayerSets.LayersOf(f.Model, type).Single(l => l.Core).Thickness;
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = Spec.ToJson() });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = Spec.ToJson() });
         Assert.NotNull(BeamBlockSpec.Of(f.Model.Get(type)));
         f.Session.Undo();
         Assert.Null(BeamBlockSpec.Of(f.Model.Get(type)));
         Assert.Equal(core, LayerSets.LayersOf(f.Model, type).Single(l => l.Core).Thickness, 9);
         Assert.Contains(f.Session.Geometry(slab)!.Parts, p => p.Key == "layer:2");
-        Assert.Throws<CommandException>(() => f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = (Spec with { Spacing = 0.2 }).ToJson() }));
+        Assert.Throws<CommandException>(() => f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = (Spec with { Spacing = 0.2 }).ToJson() }));
         // Back to layers.
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = Spec.ToJson() });
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = Spec.ToJson() });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = null });
         Assert.Contains(f.Session.Geometry(slab)!.Parts, p => p.Key == "layer:2");
     }
 

@@ -59,7 +59,7 @@ public class ConcreteVolumeTakeoffTests
         var pts = new JsonArray(new JsonArray(0, 0), new JsonArray(5, 0), new JsonArray(5, 4), new JsonArray(0, 4));
         var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = pts })!["id"]!;
         var type = f.Model.RelatingOf(slab, IfcClass.RelDefinesByType)!.Id;
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = BeamBlockSpec.Default.ToJson() });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = BeamBlockSpec.Default.ToJson() });
         var g = f.Session.Geometry(slab)!;
         var net = g.Parts.Sum(p => Measure.Volume(p.Solid));
         var concrete = Measure.Volume(g.Parts.Single(p => p.Key == "bb-concrete").Solid);

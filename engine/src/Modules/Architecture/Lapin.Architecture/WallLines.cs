@@ -6,44 +6,12 @@ using Lapin.Platform;
 namespace Lapin.Architecture;
 
 /// <summary>
-/// What a wall's temporary dimensions measure to (decision 693): the storey's straight walls as lines, each with its axis
-/// (start, end), how far its faces and its core's faces lie left of the axis (the core's only when it is not the whole wall),
-/// and the walls joined at its start, at its end and along it. The interface finds from these the parallel walls either side
-/// of a wall selected or being drawn, and the walls each of its ends runs toward. Curved walls are left out. Asked for a storey
-/// (<c>storeyId</c>) or a wall's (<c>id</c>). Nothing changes in the model.
+/// What a wall's temporary dimensions measure to (decisions 693, 733): the storey's walls as lines for <c>view.dimLines</c>
+/// (<see cref="DimLines"/>). The older query <c>architecture.wallLines</c>, the straight walls alone, went with the command
+/// triage of 24.12.2026: view.dimLines gives the same numbers, curved walls too.
 /// </summary>
 public static class WallLines
 {
-    static JsonArray J(Vec2 p) => new(Math.Round(p.X, 9), Math.Round(p.Y, 9));
-
-    public static JsonObject Of(IQueryContext q, JsonObject a)
-    {
-        var m = q.Model;
-        string storeyId;
-        if ((string?)a["id"] is { } id)
-        {
-            var wall = Spatial.Require(m, id, IfcClass.Wall);
-            storeyId = Spatial.StoreyOf(m, wall.Id)?.Id ?? throw new CommandException("The wall is on no storey.");
-        }
-        else storeyId = (string?)a["storeyId"] is { Length: > 0 } s ? s : throw new CommandException("Which storey (storeyId) or wall (id)?");
-
-        var walls = new JsonArray();
-        foreach (var l in LinesOf(m, storeyId))
-        {
-            if (l.IsArc) continue; // this older query keeps to straight walls
-            var entry = new JsonObject
-            {
-                ["id"] = l.Id, ["name"] = l.Name, ["start"] = J(l.Start), ["end"] = J(l.End),
-                ["faces"] = new JsonArray(Math.Round(l.FaceMin, 9), Math.Round(l.FaceMax, 9)),
-            };
-            if (l.CoreMin > l.FaceMin + 1e-6 || l.CoreMax < l.FaceMax - 1e-6) entry["core"] = new JsonArray(Math.Round(l.CoreMin, 9), Math.Round(l.CoreMax, 9));
-            JsonArray Ids(IReadOnlyList<string>? ids) => new([.. (ids ?? []).Select(x => (JsonNode)x)]);
-            entry["joins"] = new JsonObject { ["start"] = Ids(l.JoinsStart), ["end"] = Ids(l.JoinsEnd), ["path"] = Ids(l.JoinsPath) };
-            walls.Add((JsonNode)entry);
-        }
-        return new JsonObject { ["storeyId"] = storeyId, ["walls"] = walls };
-    }
-
     /// <summary>
     /// The storey's straight walls as temporary-dimension lines (decision 733, <see cref="DimLines"/>): axis, faces, core faces
     /// (the whole wall when no layer is core), the reference line it keeps, its joins. Curved walls come with their arc

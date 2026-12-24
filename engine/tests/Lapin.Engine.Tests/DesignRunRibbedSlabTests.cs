@@ -239,7 +239,7 @@ public class DesignRunRibbedSlabTests
         var t = Loaded();
         var spec = BeamBlockSpec.Default;
         var type = t.F.Model.OfClass(IfcClass.SlabType).Single();
-        t.F.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type.Id, ["spec"] = spec.ToJson() });
+        t.F.Run("architecture.updateSlabType", new JsonObject { ["id"] = type.Id, ["beamBlock"] = spec.ToJson() });
         // The analytical shell is still the type's solid core (the owner's choice), and carries the joists' way, the rib every
         // 625 mm, the 160 mm joist foot between the blocks, the 60 mm topping and the blocks that stay in the slab.
         var shell = AnalysisRun.Of(t.F.Session.Reader).Problem.Model.Shells.Single(s => s.Source.SourceId == t.Slab).Source;
@@ -283,7 +283,7 @@ public class DesignRunRibbedSlabTests
 
         var joists = Loaded();
         var type = joists.F.Model.OfClass(IfcClass.SlabType).Single();
-        joists.F.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type.Id, ["spec"] = BeamBlockSpec.Default.ToJson() });
+        joists.F.Run("architecture.updateSlabType", new JsonObject { ["id"] = type.Id, ["beamBlock"] = BeamBlockSpec.Default.ToJson() });
         var notes = Surface(joists.F, joists.Slab)["notes"]!.AsArray().Select(n => (string)n!).ToList();
         Assert.Contains(notes, n => n.Contains("beam-and-block") && n.Contains("plain reinforced-concrete ribs") && n.Contains("prestressed joists (EN 15037)"));
     }

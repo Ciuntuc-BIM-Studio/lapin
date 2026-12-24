@@ -576,13 +576,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return null;
         });
 
-        // A beam-and-block floor type (report #134): {id (a floor type), spec (null: a layered floor again)}.
-        r.Command("setBeamBlock", "Beam and block floor", (ctx, a) =>
-        {
-            var type = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.SlabType);
-            BeamBlock.Set(ctx, type, a["spec"] is JsonObject o ? BeamBlockSpec.From(o) : null);
-            return null;
-        });
+        // Its old name, kept for one release (the command triage of 24.12.2026): {id, spec} is updateSlabType's {id, beamBlock}.
+        // catalogue description: Deprecated: use architecture.updateSlabType {id, beamBlock} (spec is its beamBlock; none: a layered floor again).
+        r.Alias("setBeamBlock", "architecture.updateSlabType", a => new JsonObject { ["id"] = a["id"]?.DeepClone(), ["beamBlock"] = a["spec"]?.DeepClone() });
 
         // A beam-and-block floor's own span direction: {ids, angle (degrees, the joists' way) | edge (an index of its outline: the joists across it) | neither: the type's}.
         r.Command("setFloorSpan", "Span direction", (ctx, a) =>
@@ -1430,8 +1426,6 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // What a selected door's, window's or opening's temporary dimensions measure to along its wall (decision 511):
         // {id (the opening, or the door or window filling it) | wallId (one being placed)}.
         r.Query("openingReferences", (q, a) => OpeningReferences.Of(q, a));
-        // What a wall's temporary dimensions measure to (decision 693): the storey's straight walls, their faces and joins; {storeyId | id}.
-        r.Query("wallLines", (q, a) => WallLines.Of(q, a));
         r.Service<IDimLineProvider>(new WallDimLines());
 
         r.Command("flipJoinery", "Flip", (ctx, a) =>
