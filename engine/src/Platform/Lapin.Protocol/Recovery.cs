@@ -224,7 +224,7 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
         IReadOnlyList<Entity> entities;
         IReadOnlyList<Relation> relations;
         IReadOnlyDictionary<string, string>? classes;
-        RestoredFrom = null;
+        string? restoredFrom = null;
         if (path != null)
         {
             var started = (string?)start["sha256"];
@@ -236,7 +236,7 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
             if (now != null && started != null && now != started) throw new CommandException($"{System.IO.Path.GetFileName(path)} changed since: the unsaved work no longer fits it.");
             var content = _store.ReadProject(copy ?? path);
             (entities, relations, classes) = (content.Entities, content.Relations, content.Classes);
-            RestoredFrom = copy;
+            restoredFrom = copy;
         }
         else
         {
@@ -246,7 +246,9 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
             classes = b["classes"].Deserialize(ModelJson.Default.DictionaryStringString);
         }
         var edits = parsed.Skip(1).Select(ReadEvent).ToList();
+        // A recovery that fails partway puts the open project back as it was, journal and all (audit 24.12.2026, E1).
         var diff = _session.Recover(entities, relations, path, classes, edits);
+        RestoredFrom = restoredFrom;
 
         // Go on in that journal: a second crash still has everything. Unsaved work of this session's own stays in its journal.
         Close(delete: _edits == 0);

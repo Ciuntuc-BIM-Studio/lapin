@@ -318,5 +318,55 @@ public sealed class RecoveryTests : IDisposable
         var ex = Assert.Throws<CommandException>(() => next.Restore(work.File));
         Assert.Contains("changed since", ex.Message);
     }
+    /// <summary>
+    /// A recovery that fails partway (its import's file changed since, after its starting model was loaded) puts the open project back as
+    /// it was: its model, undo steps, unsaved state and file, and its own journal goes on recording (audit 24.12.2026, E1).
+    /// </summary>
+    [Fact]
+    public void A_recovery_that_fails_partway_leaves_the_open_project_as_it_was()
+    {
+        var ifc = Path.Combine(_dir, "cubes.ifc");
+        File.WriteAllText(ifc, SharedBodyTests.Cubes(2));
+        // An earlier session ended with its import unsaved (closed, not crashed, so no collection is waited for: its journal stays).
+        var f0 = new Fixture();
+        using (var r0 = new Recovery(_dir, f0.Session))
+            new EngineDispatcher(f0.Session, PackageFiles.Create(), r0).Handle(new JsonObject { ["id"] = 1, ["method"] = "project.importIfc", ["params"] = new JsonObject { ["path"] = ifc } }.ToJsonString());
+        File.WriteAllText(ifc, SharedBodyTests.Cubes(4));
+
+        var path = Path.Combine(_dir, "mine.lapin");
+        var g = new Fixture();
+        var next = new Recovery(_dir, g.Session);
+        var stale = Assert.Single(next.List());
+        g.Wall(0, 0, 5, 0);
+        PackageFiles.Create().Save(g.Session, path);
+        var w = g.Wall(5, 0, 5, 4);   // unsaved, in this session's own journal
+        var own = next.CurrentFile!;
+        var before = g.Model.Entities.Select(e => e.Id).ToList();
+
+        Assert.Throws<CommandException>(() => next.Restore(stale.File));
+
+        Assert.Equal(before, g.Model.Entities.Select(e => e.Id));
+        Assert.NotNull(g.Model.Get(w));
+        Assert.Equal(path, g.Session.Path);
+        Assert.True(g.Session.History.Dirty);
+        Assert.True(g.Session.History.CanUndo);
+        Assert.Equal(own, next.CurrentFile);
+        g.Session.Undo();
+        Assert.Null(g.Model.Get(w));
+        Assert.False(g.Session.History.Dirty);
+        g.Session.Redo();
+        g.Wall(0, 4, 5, 4);
+        var model = g.Model;
+        Assert.Equal(3, model.OfClass(IfcClass.Wall).Count());
+
+        // This session's journal still brings its own work back on top of its file, the edits after the failed restore included.
+        next.Dispose();   // closed with the work unsaved: its journal stays
+        var h = new Fixture();
+        using var third = new Recovery(_dir, h.Session);
+        var work = Assert.Single(third.List(), x => x.File == own);
+        third.Restore(work.File);
+        Assert.Equal(3, h.Model.OfClass(IfcClass.Wall).Count());
+        Assert.Equal(path, h.Session.Path);
+    }
 }
 

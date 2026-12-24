@@ -882,6 +882,44 @@ public sealed class History(ModelStore store)
 
     public void MarkSaved() => _savedAt = Top;
 
+    /// <summary>The model and its history as they stand, to be put back by <see cref="PutBack"/> (a recovery that fails partway, audit 24.12.2026 E1).</summary>
+    public sealed class Kept
+    {
+        internal IReadOnlyList<Entity> Entities = [];
+        internal IReadOnlyList<Relation> Relations = [];
+        internal Transaction[] Undo = [], Redo = [];
+        internal string[] Authors = [];
+        internal long[] Undone = [];
+        internal KeyValuePair<long, long>[] Replayed = [];
+        internal long Seq, SavedAt, Floor;
+    }
+
+    /// <summary>What <see cref="PutBack"/> restores: the model's entities and relations, the undo and redo steps, what is saved. Not while a step is open.</summary>
+    public Kept Keep()
+    {
+        if (_open != null) throw new InvalidOperationException("A step is open.");
+        return new Kept
+        {
+            Entities = [.. store.Entities], Relations = [.. store.Relations],
+            Undo = [.. _undo], Redo = [.. _redo], Authors = [.. _authors], Undone = [.. _undone], Replayed = [.. _replayed],
+            Seq = _seq, SavedAt = _savedAt, Floor = _floor,
+        };
+    }
+
+    /// <summary>The model and history <see cref="Keep"/> took, back as they were.</summary>
+    public void PutBack(Kept k)
+    {
+        Load(k.Entities, k.Relations);
+        _undo.AddRange(k.Undo);
+        _redo.AddRange(k.Redo);
+        _authors.UnionWith(k.Authors);
+        _undone.UnionWith(k.Undone);
+        foreach (var (a, b) in k.Replayed) _replayed[a] = b;
+        _seq = k.Seq;
+        _savedAt = k.SavedAt;
+        _floor = k.Floor;
+    }
+
     /// <summary>Loads entities and relationships as they were saved: no transaction, no undo step.</summary>
     public void Load(IEnumerable<Entity> entities, IEnumerable<Relation> relations)
     {

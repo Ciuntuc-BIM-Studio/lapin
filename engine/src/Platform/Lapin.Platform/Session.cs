@@ -359,8 +359,15 @@ public sealed partial class Session
     /// redos done again. The undo history comes back with them; the project
     /// is unsaved.
     /// </summary>
+    /// <remarks>
+    /// An edit that cannot be done again (an imported file changed since) refuses the whole recovery: the project open before
+    /// it comes back as it was, its model, undo steps, unsaved state and file, and its journal goes on (audit 24.12.2026, E1).
+    /// </remarks>
     public Diff Recover(IEnumerable<Entity> entities, IEnumerable<Relation> relations, string? path, IReadOnlyDictionary<string, string>? classModules, IEnumerable<HistoryEvent> edits)
     {
+        RefuseDuringStep(ownerToo: true);
+        var kept = _history.Keep();
+        var (keptPath, keptClasses, keptExtensions) = (Path, _foreignClasses.ToList(), _fileExtensions.ToList());
         _quiet = true;
         try
         {
@@ -376,6 +383,19 @@ public sealed partial class Session
                     case "undo": _history.Undo(e.Author ?? History.Me); break;
                     case "redo": _history.Redo(e.Author ?? History.Me); break;
                 }
+        }
+        catch
+        {
+            _history.PutBack(kept);
+            _foreignClasses.Clear();
+            foreach (var (k, v) in keptClasses) _foreignClasses[k] = v;
+            _fileExtensions.Clear();
+            foreach (var (k, v) in keptExtensions) _fileExtensions[k] = v;
+            Path = keptPath;
+            StartOver();
+            ForgetAll();
+            ForgetMeshes();
+            throw;
         }
         finally { _quiet = false; }
         ForgetAll();
