@@ -20448,6 +20448,17 @@ export const SV: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fäst som panel bredvid egenskaperna, ändringar gäller direkt",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Inget är fäst. Använd Fäst som panel i huvudet på Material eller Synlighet / Grafik.",
   "Close the pinned panel": "Stäng den fästa panelen",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Ersättningsramar (EN 1992-1-1 bilaga I)",
+  "Column strip": "Pelarstrimla",
+  "Middle strip": "Mittstrimla",
+  "Top steel at supports, bottom steel in spans.": "Överkantsarmering vid stöd, underkantsarmering i fält.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Strimlornas andelar: Guía CE tabell 5.5.2.a; totalmoment: Guía CE figur 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Strimlornas andelar: mitten av intervallen i EN 1992-1-1 tabell I.1; totalmoment: Guía CE figur 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Intilliggande spännvidder skiljer sig mer än 15 %: vägledningens momentfördelning passar dem sämre.",
+  "Walls carry this slab too: the frames read the columns only.": "Även väggar bär denna platta: ramarna räknar bara pelarna.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Pelarna bildar inget rätvinkligt rutnät, så det finns inga ersättningsramar.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "En handmetod vid sidan av analysen: kontrollerna ovan kommer från finita elementmodellen.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Börja med",
   "Place a door": "Placera en dörr",
@@ -21208,6 +21219,13 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'En dörr' : 'Ett fönster'} ${m[2]} × ${m[3]} ryms inte inom öppningens hål (${m[4]} × ${m[5]}, överdelen behållen): välj en mindre typ.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Stöd ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Fält ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Ram längs ${m[1]}, pelarrad ${m[2]} av ${m[3]}: ${m[4]} m bred`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Över pelaren, inom ${m[1]} m från dess linje: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Begränsat till vad kantpelaren tar, ${m[1]} kN·m; överskottet går till ändfältet.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Konsolens moment är större än vad kantpelaren tar, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Läses ännu inte från en DWG: ${m[1]}. Sparad som DXF tar samma ritning med det Lapin läser av dem (skrafferingar, måttsättningar, ellipser, splines, attribut).`],
 ];

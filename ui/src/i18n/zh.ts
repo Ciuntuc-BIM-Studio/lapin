@@ -14264,6 +14264,17 @@ export const ZH: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "固定为属性旁的面板，更改即时生效",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "没有固定的内容。请使用材料或可见性 / 图形标题栏中的“固定为面板”。",
   "Close the pinned panel": "关闭固定的面板",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "等代框架（EN 1992-1-1 附录I）",
+  "Column strip": "柱上板带",
+  "Middle strip": "跨中板带",
+  "Top steel at supports, bottom steel in spans.": "支座处配上部钢筋，跨内配下部钢筋。",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "板带分配：Guía CE 表5.5.2.a；总弯矩：Guía CE 图5.5.2.a。",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "板带分配：取EN 1992-1-1 表I.1范围的中值；总弯矩：Guía CE 图5.5.2.a。",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "相邻跨度相差超过15 %：指南的弯矩分配对其适用性较差。",
+  "Walls carry this slab too: the frames read the columns only.": "该板同时由墙支承：框架只计入柱。",
+  "The columns make no rectangular grid, so there are no virtual frames.": "柱未形成矩形轴网，因此没有等代框架。",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "与分析并列的手算方法：上面的验算来自有限元模型。",
   // The first hour (audit P9, P27, P37).
   "Start with": "从这里开始",
   "Place a door": "放置门",
@@ -15024,6 +15035,13 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `平面分区 ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? '门' : '窗'} ${m[2]} × ${m[3]} 放不进洞口（${m[4]} × ${m[5]}，保留其顶部）：请选择更小的类型。`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `支座${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `跨${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `沿${m[1]}的框架，柱列${m[2]}/${m[3]}：宽${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `柱顶处，距柱列${m[1]} m范围内：${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `限制为边柱可承受的${m[1]} kN·m，超出部分转入端跨。`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `悬臂弯矩超过边柱可承受的${m[1]} kN·m。`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `尚不能从 DWG 读取：${m[1]}。另存为 DXF 后，同一图纸会带入 Lapin 能读取的内容（填充图案、尺寸、椭圆、样条曲线、属性）。`],
 ];

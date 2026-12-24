@@ -20470,6 +20470,17 @@ export const VI: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Ghim thành bảng bên cạnh thuộc tính, thay đổi được áp dụng ngay",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Chưa ghim gì. Dùng Ghim thành bảng ở phần đầu của Vật liệu hoặc Hiển thị / Đồ họa.",
   "Close the pinned panel": "Đóng bảng đã ghim",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Khung tương đương (EN 1992-1-1 Phụ lục I)",
+  "Column strip": "Dải trên cột",
+  "Middle strip": "Dải giữa nhịp",
+  "Top steel at supports, bottom steel in spans.": "Thép trên tại gối, thép dưới trong nhịp.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Phân phối cho các dải: Guía CE Bảng 5.5.2.a; mômen tổng: Guía CE Hình 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Phân phối cho các dải: giữa khoảng của EN 1992-1-1 Bảng I.1; mômen tổng: Guía CE Hình 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Các nhịp kề nhau chênh hơn 15 %: cách phân phối mômen của hướng dẫn kém phù hợp hơn.",
+  "Walls carry this slab too: the frames read the columns only.": "Tường cũng đỡ sàn này: khung chỉ xét các cột.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Các cột không tạo thành lưới chữ nhật nên không có khung tương đương.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Một phương pháp tính tay bên cạnh phân tích: các kiểm tra ở trên lấy từ mô hình phần tử hữu hạn.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Bắt đầu với",
   "Place a door": "Đặt cửa đi",
@@ -21234,6 +21245,13 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Vùng mặt bằng ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Cửa đi' : 'Cửa sổ'} ${m[2]} × ${m[3]} không nằm gọn trong lỗ mở (${m[4]} × ${m[5]}, giữ nguyên đỉnh): hãy chọn loại nhỏ hơn.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Gối ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Nhịp ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Khung theo ${m[1]}, hàng cột ${m[2]} trong ${m[3]}: rộng ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Trên đầu cột, trong phạm vi ${m[1]} m từ trục cột: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Giới hạn ở mức cột biên chịu được, ${m[1]} kN·m; phần dư chuyển sang nhịp biên.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Mômen công xôn lớn hơn mức cột biên chịu được, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Chưa đọc được từ DWG: ${m[1]}. Lưu thành DXF, cùng bản vẽ đó sẽ mang vào những gì Lapin đọc được (mẫu tô, kích thước, elip, spline, thuộc tính).`],
 ];

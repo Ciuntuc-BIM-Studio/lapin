@@ -20548,6 +20548,17 @@ export const HE: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "הצמד כלוח ליד המאפיינים, שינויים חלים מיד",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "שום דבר אינו מוצמד. השתמשו ב״הצמד כלוח״ בכותרת של חומרים או של נראות / גרפיקה.",
   "Close the pinned panel": "סגור את הלוח המוצמד",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "מסגרות וירטואליות (EN 1992-1-1 נספח I)",
+  "Column strip": "רצועת עמודים",
+  "Middle strip": "רצועה אמצעית",
+  "Top steel at supports, bottom steel in spans.": "זיון עליון בסמכים, זיון תחתון במפתחים.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "חלוקה לרצועות: Guía CE טבלה 5.5.2.a; מומנטים כוללים: Guía CE איור 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "חלוקה לרצועות: אמצע הטווחים של EN 1992-1-1 טבלה I.1; מומנטים כוללים: Guía CE איור 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "מפתחים סמוכים שונים ביותר מ-15 %: חלוקת המומנטים של המדריך מתאימה להם פחות.",
+  "Walls carry this slab too: the frames read the columns only.": "גם קירות נושאים את התקרה הזו: המסגרות מביאות בחשבון את העמודים בלבד.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "העמודים אינם יוצרים רשת מלבנית, ולכן אין מסגרות וירטואליות.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "שיטת חישוב ידנית לצד הניתוח: הבדיקות שלמעלה באות ממודל האלמנטים הסופיים.",
   // The first hour (audit P9, P27, P37).
   "Start with": "התחילו עם",
   "Place a door": "הצבת דלת",
@@ -21306,6 +21317,13 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `אזור תוכנית ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'דלת' : 'חלון'} ${m[2]} × ${m[3]} לא נכנס/ת לתוך חור הפתח (${m[4]} × ${m[5]}, ראשו נשמר): בחר סוג קטן יותר.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `סמך ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `מפתח ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `מסגרת לאורך ${m[1]}, קו עמודים ${m[2]} מתוך ${m[3]}: רוחב ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `מעל העמוד, עד ${m[1]} m מקו העמוד: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `מוגבל למה שעמוד הקצה לוקח, ${m[1]} kN·m; העודף עובר למפתח הקצה.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `מומנט הזיז גדול ממה שעמוד הקצה לוקח, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `עדיין לא נקרא מ-DWG: ${m[1]}. כשהוא נשמר כ-DXF, אותו שרטוט מביא את מה ש-Lapin קורא מהם (מילויים, מידות, אליפסות, ספליינים, תכונות).`],
 ];

@@ -20391,6 +20391,17 @@ export const EL: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Καρφίτσωμα ως πάνελ δίπλα στις ιδιότητες, οι αλλαγές εφαρμόζονται αμέσως",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Τίποτα δεν είναι καρφιτσωμένο. Χρησιμοποιήστε το Καρφίτσωμα ως πάνελ στην κεφαλίδα των Υλικών ή της Ορατότητας / Γραφικών.",
   "Close the pinned panel": "Κλείσιμο του καρφιτσωμένου πάνελ",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Ισοδύναμα πλαίσια (EN 1992-1-1 Παράρτημα I)",
+  "Column strip": "Λωρίδα υποστυλωμάτων",
+  "Middle strip": "Μεσαία λωρίδα",
+  "Top steel at supports, bottom steel in spans.": "Άνω οπλισμός στις στηρίξεις, κάτω οπλισμός στα ανοίγματα.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Κατανομή στις λωρίδες: Guía CE Πίνακας 5.5.2.a· συνολικές ροπές: Guía CE Σχήμα 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Κατανομή στις λωρίδες: το μέσο των ορίων του EN 1992-1-1 Πίνακα I.1· συνολικές ροπές: Guía CE Σχήμα 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Τα γειτονικά ανοίγματα διαφέρουν πάνω από 15 %: η κατανομή των ροπών του οδηγού τα εκφράζει λιγότερο.",
+  "Walls carry this slab too: the frames read the columns only.": "Την πλάκα αυτή τη φέρουν και τοίχοι: τα πλαίσια λαμβάνουν μόνο τα υποστυλώματα.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Τα υποστυλώματα δεν σχηματίζουν ορθογωνικό κάναβο, οπότε δεν υπάρχουν ισοδύναμα πλαίσια.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Μια μέθοδος με το χέρι δίπλα στην ανάλυση: οι έλεγχοι παραπάνω προέρχονται από το μοντέλο πεπερασμένων στοιχείων.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Ξεκινήστε με",
   "Place a door": "Τοποθέτηση πόρτας",
@@ -21119,6 +21130,13 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Περιοχή κάτοψης ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Μια πόρτα' : 'Ένα παράθυρο'} ${m[2]} × ${m[3]} δεν χωράει μέσα στην οπή του ανοίγματος (${m[4]} × ${m[5]}, με την κεφαλή της): επιλέξτε μικρότερο τύπο.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Στήριξη ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Άνοιγμα ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Πλαίσιο κατά ${m[1]}, σειρά υποστυλωμάτων ${m[2]} από ${m[3]}: πλάτος ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Πάνω από το υποστύλωμα, έως ${m[1]} m από τον άξονά του: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Περιορίζεται σε όσο παίρνει το ακραίο υποστύλωμα, ${m[1]} kN·m· το περίσσευμα πάει στο ακραίο άνοιγμα.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Η ροπή του προβόλου ξεπερνά όση παίρνει το ακραίο υποστύλωμα, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Δεν διαβάζονται ακόμη από DWG: ${m[1]}. Αποθηκευμένο ως DXF, το ίδιο σχέδιο φέρνει ό,τι διαβάζει το Lapin από αυτά (διαγραμμίσεις, διαστάσεις, ελλείψεις, splines, χαρακτηριστικά).`],
 ];

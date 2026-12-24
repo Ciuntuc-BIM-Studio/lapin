@@ -20416,6 +20416,17 @@ export const LT: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Prisegti kaip skydelį šalia savybių, pakeitimai taikomi iškart",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Niekas neprisegta. Naudokite Prisegti kaip skydelį Medžiagų arba Matomumo / Grafikos antraštėje.",
   "Close the pinned panel": "Uždaryti prisegtą skydelį",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Virtualieji rėmai (EN 1992-1-1 I priedas)",
+  "Column strip": "Kolonų juosta",
+  "Middle strip": "Vidurio juosta",
+  "Top steel at supports, bottom steel in spans.": "Viršutinė armatūra ties atramomis, apatinė tarpatramiuose.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Juostų dalys: Guía CE 5.5.2.a lentelė; suminiai momentai: Guía CE 5.5.2.a pav.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Juostų dalys: EN 1992-1-1 I.1 lentelės ribų vidurys; suminiai momentai: Guía CE 5.5.2.a pav.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Gretimi tarpatramiai skiriasi daugiau nei 15 %: vadovo momentų dalys jiems tinka prasčiau.",
+  "Walls carry this slab too: the frames read the columns only.": "Šią plokštę laiko ir sienos: rėmai vertina tik kolonas.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Kolonos nesudaro stačiakampio tinklo, todėl virtualiųjų rėmų nėra.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Rankinis metodas greta analizės: aukščiau pateiktos patikros gautos iš baigtinių elementų modelio.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Pradėkite nuo",
   "Place a door": "Įdėti duris",
@@ -21124,6 +21135,13 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Plano sritis ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Durys' : 'Langas'} ${m[2]} × ${m[3]} netelpa angos kiaurymėje (${m[4]} × ${m[5]}, viršus išlaikytas): pasirinkite mažesnį tipą.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Atrama ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Tarpatramis ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Rėmas išilgai ${m[1]}, kolonų eilė ${m[2]} iš ${m[3]}: plotis ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Virš kolonos, iki ${m[1]} m nuo jos ašies: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Apribota tuo, ką perima kraštinė kolona, ${m[1]} kN·m; perteklius tenka galiniam tarpatramiui.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Gembės momentas didesnis už tą, kurį perima kraštinė kolona, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Iš DWG dar neskaitoma: ${m[1]}. Išsaugotas kaip DXF, tas pats brėžinys atneša tai, ką Lapin iš jų skaito (užbrūkšniavimus, matmenis, elipses, splainus, atributus).`],
 ];

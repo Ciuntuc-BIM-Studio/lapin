@@ -16,11 +16,14 @@ namespace Lapin.Engine.Tests;
 /// a beam of b = 1 m, K = 1.2 of Table 7.4N for a flat slab) take. Those tests run, on the moments per metre the book prints.
 /// </para>
 /// <para>
+/// The apportionment of a panel's moment to column and middle strips (Table I.1), the 9.4.1(2) concentration of the support steel
+/// over the column and the 9.4.2(1) transfer moment at an edge column are the virtual frames' (<see cref="FlatSlab"/>).
+/// </para>
+/// <para>
 /// What does not. The engine takes its slab moments from an analysis, so it has no coefficient method (Tables C2 and C3 of the book's
-/// appendix, which presume 15 % redistribution at the supports), no effective span of 5.3.2.2(1), no apportionment of a panel's moment to column and middle strips
-/// (Table I.1), no 9.4.1(2) concentration of the support steel over the column, no 9.4.2(1) transfer moment at an edge column and no
-/// 310/σs factor on the span/depth limit (7.17). Those tests are skipped with the gap named, to be pointed at the check when it
-/// exists; they call the stubs at the end of this class, which say what each takes.
+/// appendix, which presume 15 % redistribution at the supports), no effective span of 5.3.2.2(1) and no 310/σs factor on the
+/// span/depth limit (7.17). Those tests are skipped with the gap named, to be pointed at the check when it exists; they call the
+/// stubs at the end of this class, which say what each takes.
 /// </para>
 /// <para>
 /// Where the book reads differently from the engine. Its z/d comes from Table C5 to two decimals (0.94, 0.89, 0.95) and where it
@@ -268,7 +271,7 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         Assert.Equal(453.2, EndSpanMoment(151.4, 5.9), 0.1);
     }
 
-    [Fact(Skip = GapApportionment)]
+    [Fact]
     public void Table_I_1_the_CCIP_flat_slab_moments_between_column_and_middle_strips()
     {
         // §3.4.4, printed page 73, §3.4.6, page 77 and §3.4.8, page 81, after the Concrete Society's flat slab guide (Table I.1, Figure
@@ -296,7 +299,7 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         Assert.Equal(37.1, two.MiddleSagging, 0.1);
     }
 
-    [Fact(Skip = GapConcentration)]
+    [Fact]
     public void Clause_9_4_1_2_the_CCIP_flat_slab_support_steel_is_concentrated_over_the_column()
     {
         // §3.4.5 e) i)-ii), printed page 75, §3.4.7 f), pages 79-80 and §3.4.9 e), page 82: 50 % of the top steel At must lie within 0.125
@@ -319,7 +322,7 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         Assert.Equal(746, RestOfColumnStrip(3.0, 1158, 1.5 * 1570, 1.5), 0.5);
     }
 
-    [Fact(Skip = GapTransferMoment)]
+    [Fact]
     public void Clause_9_4_2_1_the_CCIP_flat_slab_edge_column_takes_a_transfer_moment_of_0_17_be_d2_fck()
     {
         // §3.4.5 e) iv), printed page 76 (Annex I.1.2(5), Figure 9.9): the moment a slab can transfer to an edge column through its
@@ -348,13 +351,8 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         + "all-spans-loaded coefficients that presume 15 % redistribution at the supports) and no effective span of 5.3.2.2(1): its slab moments come from "
         + "an analysis, and its member rows read the span the model gives.";
 
-    const string GapApportionment = "Gap: the engine has no apportionment of a panel's moment to column and middle strips (Table I.1 of the Concrete Society's flat slab "
-        + "guide): a flat slab's strips are read from an analysis, not split by a percentage table.";
 
-    const string GapConcentration = "Gap: the engine has no EN 1992-1-1 9.4.1(2) rule that puts 50 % of a flat slab's support steel within 0.125 of the panel width either side "
-        + "of the column.";
 
-    const string GapTransferMoment = "Gap: the engine has no 9.4.2(1) / Annex I.1.2(5) transfer moment to an edge or corner column, Mt = 0.17 be d² fck.";
 
     const string GapSigma = "Gap: the engine has no 310/σs factor on the span/depth limit: the concrete.deflection row says it is \"without the 310/σs and long-span "
         + "factors (7.17)\".";
@@ -382,22 +380,27 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
     /// (the middle strip has the rest; sagging splits half and half), the strips' widths (m) and an extra moment the column strip alone carries (kN·m).
     /// </summary>
     static (double ColumnHogging, double MiddleHogging, double ColumnSagging, double MiddleSagging) Apportion(
-        double hogging, double sagging, double columnShare, double columnWidth, double middleWidth, double extraColumn) =>
-        throw Missing("Table I.1's strip apportionment");
+        double hogging, double sagging, double columnShare, double columnWidth, double middleWidth, double extraColumn)
+    {
+        var top = FlatSlab.PerMetre(hogging, (columnShare, 1 - columnShare), columnWidth, middleWidth, extraColumn);
+        var bottom = FlatSlab.PerMetre(sagging, (0.5, 0.5), columnWidth, middleWidth, extraColumn);
+        return (top.Column, top.Middle, bottom.Column, bottom.Middle);
+    }
 
     /// <summary>
     /// 9.4.1(2): half the support steel of the two strips, Σ(width × As)/2 (mm², widths in m, As in mm²/m), which must lie within
     /// 0.125 of the panel width either side of the column (one or two bands), and its area per metre over those bands.
     /// </summary>
     static (double Required, double PerMetre) ConcentratedSteel((double Column, double Middle) stripWidths, (double Column, double Middle) steel, int bandsEitherSide, double panel) =>
-        throw Missing("9.4.1(2)'s concentration over the column");
+        FlatSlab.Concentrated(stripWidths, steel, bandsEitherSide, panel);
 
     /// <summary>What the column strip still needs per metre (mm²/m) past the concentrated bars: (strip width × As − the bars' area in mm²)/the width left (m).</summary>
     static double RestOfColumnStrip(double stripWidth, double asColumn, double concentratedArea, double widthLeft) =>
-        throw Missing("9.4.1(2)'s remaining column strip steel");
+        FlatSlab.RestOfColumnStrip(stripWidth, asColumn, concentratedArea, widthLeft);
 
     /// <summary>9.4.2(1)'s Mt = 0.17 be d² fck (kN·m) at an edge column: be = cz + y (m, y the distance of Figure 9.9 from the column's face to the slab's edge), d (m), fck (MPa); a hole on the column's face (its side, m) takes that off be.</summary>
-    static double EdgeColumnTransferMoment(double cz, double y, double d, double fck, double holeOnFace = 0) => throw Missing("9.4.2(1)'s transfer moment");
+    static double EdgeColumnTransferMoment(double cz, double y, double d, double fck, double holeOnFace = 0) =>
+        FlatSlab.TransferMoment(FlatSlab.EffectiveWidth(false, cz, y, 0) - holeOnFace, d, fck);
 
     /// <summary>7.17's F3 = 310/σs ≤ 1.5, σs = σsu (As,req/As,prov)/δ (σsu in MPa, the areas in mm²/m, δ the redistribution ratio).</summary>
     static double SteelStressFactor(double sigmaSu, double asReq, double asProv, double delta) => throw Missing("7.17's 310/σs factor");

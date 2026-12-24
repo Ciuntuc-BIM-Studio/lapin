@@ -20426,6 +20426,17 @@ export const RU: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Закрепить как панель рядом со свойствами, изменения применяются сразу",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Ничего не закреплено. Используйте «Закрепить как панель» в заголовке «Материалов» или «Видимости / Графики».",
   "Close the pinned panel": "Закрыть закреплённую панель",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Виртуальные рамы (EN 1992-1-1 приложение I)",
+  "Column strip": "Надколонная полоса",
+  "Middle strip": "Пролётная полоса",
+  "Top steel at supports, bottom steel in spans.": "Верхняя арматура над опорами, нижняя в пролётах.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Доли полос: Guía CE таблица 5.5.2.a; суммарные моменты: Guía CE рисунок 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Доли полос: середина диапазонов EN 1992-1-1 таблицы I.1; суммарные моменты: Guía CE рисунок 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Соседние пролёты различаются более чем на 15 %: доли моментов из руководства подходят им хуже.",
+  "Walls carry this slab too: the frames read the columns only.": "Эту плиту несут и стены: рамы учитывают только колонны.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Колонны не образуют прямоугольную сетку, поэтому виртуальных рам нет.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Ручной метод рядом с расчётом: проверки выше получены из конечно-элементной модели.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Начните с",
   "Place a door": "Поставить дверь",
@@ -21191,6 +21202,13 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Область плана ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Дверь' : 'Окно'} ${m[2]} × ${m[3]} не помещается в проём (${m[4]} × ${m[5]}, верх сохранён): выберите тип меньше.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Опора ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Пролёт ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Рама вдоль ${m[1]}, ряд колонн ${m[2]} из ${m[3]}: ширина ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Над колонной, до ${m[1]} m от её оси: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Ограничено тем, что воспринимает крайняя колонна, ${m[1]} kN·m; излишек переходит в крайний пролёт.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Момент консоли больше того, что воспринимает крайняя колонна, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Из DWG пока не читается: ${m[1]}. Сохранённый как DXF, тот же чертёж приносит то, что Lapin из них читает (штриховки, размеры, эллипсы, сплайны, атрибуты).`],
 ];

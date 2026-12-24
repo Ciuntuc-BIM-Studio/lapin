@@ -14271,6 +14271,17 @@ export const PL: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Przypnij jako panel obok właściwości, zmiany działają od razu",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nic nie jest przypięte. Użyj Przypnij jako panel w nagłówku Materiałów lub Widoczności / Grafiki.",
   "Close the pinned panel": "Zamknij przypięty panel",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Ramy zastępcze (EN 1992-1-1 załącznik I)",
+  "Column strip": "Pasmo słupowe",
+  "Middle strip": "Pasmo środkowe",
+  "Top steel at supports, bottom steel in spans.": "Zbrojenie górne nad podporami, dolne w przęsłach.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Podział na pasma: Guía CE tablica 5.5.2.a; momenty całkowite: Guía CE rysunek 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Podział na pasma: środek przedziałów z EN 1992-1-1 tablica I.1; momenty całkowite: Guía CE rysunek 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Sąsiednie przęsła różnią się o więcej niż 15 %: podział momentów z poradnika pasuje do nich gorzej.",
+  "Walls carry this slab too: the frames read the columns only.": "Tę płytę niosą także ściany: ramy uwzględniają tylko słupy.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Słupy nie tworzą prostokątnej siatki, więc nie ma ram zastępczych.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Metoda ręczna obok analizy: powyższe sprawdzenia pochodzą z modelu elementów skończonych.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Zacznij od",
   "Place a door": "Umieść drzwi",
@@ -15039,6 +15050,13 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Region rzutu ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Drzwi' : 'Okno'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'nie mieszczą' : 'nie mieści'} się w otworze (${m[4]} × ${m[5]}, zwieńczenie zachowane): wybierz mniejszy typ.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Podpora ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Przęsło ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Rama wzdłuż ${m[1]}, linia słupów ${m[2]} z ${m[3]}: szerokość ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Nad słupem, do ${m[1]} m od jego osi: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Ograniczone do tego, co przyjmuje słup krawędziowy, ${m[1]} kN·m; nadmiar trafia do przęsła skrajnego.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Moment wspornika przekracza to, co przyjmuje słup krawędziowy, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Jeszcze nie odczytywane z DWG: ${m[1]}. Zapisany jako DXF, ten sam rysunek wnosi to, co Lapin z nich odczytuje (kreskowania, wymiary, elipsy, splajny, atrybuty).`],
 ];
