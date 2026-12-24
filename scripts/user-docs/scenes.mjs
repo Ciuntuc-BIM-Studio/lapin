@@ -11404,8 +11404,8 @@ export const scenes = [
     },
   },
   {
-    // Fire resistance of a concrete column (the guide's Table 4.2.1.a, docs/plan-fem.md §12.3): the project's R 90 gives each bar of
-    // the frame a Fire resistance row, read in the column's properties.
+    // Fire resistance (docs/plan-fem.md §12.3): the project's R 90 gives each bar and slab of the frame a Fire resistance row, read
+    // here in a column's properties.
     id: 'analysis-fire',
     touches: ['core', 'structure', 'analysis'],
     async run(t) {
@@ -11436,7 +11436,7 @@ export const scenes = [
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) > 0, 'a column lists its checks in its properties');
       const found = await t.call('doc.query', { name: 'analysis.check', args: { id: columns[0] } });
       const fire = found.members[0].checks.find((c) => c.key === 'concrete.fire');
-      t.expect(fire && fire.done && fire.ok, `the column holds R 90 by Table 4.2.1.a (${JSON.stringify(fire)})`);
+      t.expect(fire && fire.done && fire.ok, `the column holds R 90 (${JSON.stringify(fire)})`);
       await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
       await t.shot('analysis-fire', { of: '[data-group=analysisChecks]', pad: 6 });
     },

@@ -437,8 +437,8 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
     const string GapCover = "Gap: the engine derives no cover: it takes the one the user gives and has no cmin from bond, durability and fire, no Δcdev and no aggregate size "
         + "(Ec2SpainGuideExposureCoverTests names the same gap for the Spanish guide); only ConcreteValues.Edge, the distance of a bar's axis from the face, exists.";
     const string GapFire = "Gap: EN 1992-1-2 Annex C (Table C.8, the zone method of 5.3.3 for the column's eccentricity and slenderness) is not in the engine. The Código Estructural's "
-        + "Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), so the table is not in the sources at hand; "
-        + "FireResistance has Methods A and B (Tables A20.5.2a and A20.5.2b).";
+        + "Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), and no other source may be copied here: the 2004 "
+        + "standard is CEN's copyright, and its amendment A1:2019 replaced the whole annex with other tables. FireResistance has Methods A and B (Tables A20.5.2a and A20.5.2b).";
     const string GapEffectiveLength = "Gap: the engine takes a column's buckling length from the user, from k L or from the structure's αcr; it does not compute Exp. (5.15)'s l0 "
         + "from the flexibilities of the restraints at the two ends (k1 and k2) of the beams meeting it.";
     const string GapCreep = "Gap: Lapin's nominal-curvature check takes Kφ = 1: it has no β, no final creep coefficient φ(∞, t0) and no effective creep ratio φef from the quasi-permanent "

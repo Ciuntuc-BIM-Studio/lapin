@@ -1,15 +1,17 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis.Design;
+using Lapin.Analysis.Solver;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The design run's fire-resistance row of a rectangular concrete beam or column (GitHub #120): the tabulated method of the Spanish
-/// guide's §4.2, Tables 4.2.1.a (columns on three or four faces) and 4.2.2.a (beams on three faces), asked for by the project's or
-/// the bar's own R in minutes. The tables are read in <see cref="Ec2SpainGuideFireResistanceTests"/>; here the member's size, its
-/// bars' axis distance and the row that comes of them. The model's bars are not laid out, so a_m is cover 30 + link 8 + half a 16 mm
-/// bar = 46 mm less 10 mm for a corner bar and 5 mm for any other (guide page 46), by a bar count taken from the steel.
+/// The design run's fire-resistance rows of concrete members (GitHub #120): the tabulated method of the Spanish guide's §4.2 and of
+/// Anejo 20's Methods A and B, asked for by the project's or an element's own R in minutes. The tables are read in
+/// <see cref="Ec2SpainGuideFireResistanceTests"/>; here the member's size, its bars' axis distance and the row that comes of them.
+/// The model's bars are not laid out, so a_m is cover 30 + link 8 + half a 16 mm bar = 46 mm less 10 mm for a corner bar and 5 mm
+/// for any other (guide page 46), by a bar count taken from the steel; a slab's and a wall's bars have no link outside them, so
+/// theirs is 30 + 8 = 38 mm less the same.
 /// </summary>
 public class DesignRunFireResistanceTests
 {
@@ -39,11 +41,20 @@ public class DesignRunFireResistanceTests
     [Fact]
     public void Table_4_2_1_a_the_lesser_side_of_a_column_is_the_one_read()
     {
-        // 500 × 200 is a 200 mm column: R 60 asks 200/20, so the side just holds (200/200 = 1) with a_m 36 well over 20.
-        Assert.Equal(1.0, FireResistance.Member(Column(0.5, 0.2), 60, 0).Utilisation, 9);
-        Assert.Equal(1.0, FireResistance.Member(Column(0.2, 0.5), 60, 0).Utilisation, 9);
-        // R 90 asks 250/30: 250/200 = 1.25.
-        Assert.Equal(1.25, FireResistance.Member(Column(0.5, 0.2), 90, 0).Utilisation, 9);
+        // 500 × 200 is a 200 mm column: R 180 asks 350/45, so the side is 350/200 = 1.75, either way round.
+        Assert.Equal(1.75, FireResistance.Member(Column(0.5, 0.2), 180, 0).Utilisation, 9);
+        Assert.Equal(1.75, FireResistance.Member(Column(0.2, 0.5), 180, 0).Utilisation, 9);
+    }
+
+    [Fact]
+    public void Table_4_2_1_a_note_2_a_column_cast_in_place_under_250_mm_fails_any_R()
+    {
+        // R 30 asks only 150/15, which a 200 × 500 column holds (0.75), but 250/200 = 1.25 is the cast-in-place least side.
+        var c = FireResistance.Member(Column(0.2, 0.5), 30, 0);
+        Assert.Equal(1.25, c.Utilisation, 9);
+        Assert.StartsWith("The lesser side, 200 mm, against the 250 mm", c.Note);
+        // 250 mm itself holds it.
+        Assert.Equal(1.0, FireResistance.Member(Column(0.25, 0.4), 30, 0).Utilisation, 9);
     }
 
     [Fact]
@@ -93,10 +104,114 @@ public class DesignRunFireResistanceTests
     }
 
     [Fact]
-    public void Clause_4_2_2_from_R_90_the_negative_bars_of_a_continuous_beam_are_named_and_not_checked()
+    public void Clause_4_2_2_from_R_90_a_continuous_beams_negative_bars_are_laid_out_and_left_unverified()
     {
-        Assert.DoesNotContain("negative bars", FireResistance.Member(Beam(), 60, 0).Note);
-        Assert.Contains("negative bars", FireResistance.Member(Beam(), 90, 0).Note);
+        // 33 % of a 6 m span is 1.98 m, and 25 % of 10 cm² of support steel is 2.5 cm².
+        var row = FireResistance.NegativeBars(90, 6.0, 10e-4)!;
+        Assert.Equal("concrete.fireNegatives", row.Key);
+        Assert.False(row.Done);
+        Assert.Equal(1.98, Value(row, "length"), 9);
+        Assert.Equal(2.5, Value(row, "As min"), 9);
+        Assert.Contains("1980 mm", row.Note);
+        Assert.Null(FireResistance.NegativeBars(60, 6.0, 10e-4));
+        Assert.Null(FireResistance.NegativeBars(300, 6.0, 10e-4));
+    }
+
+    // A column in compression with no moment, its sections at its foot and head.
+    static ForceSet Load(double n, double mz = 0, bool seismic = false) =>
+        new("uls/1", "ULS 1", [new Section(0, -n, 0, 0, 0, 0, mz), new Section(3, -n, 0, 0, 0, 0, mz)], 3) { Seismic = seismic };
+    static ConcreteMember Square(double side, double l0 = 3.0) => new(side, side, l0, true, new ConcreteValues(25e6), l0, l0);
+
+    [Fact]
+    public void Anejo_20_Method_B_governs_where_it_asks_less_than_the_guides_table_and_Method_A()
+    {
+        // 400 × 400, l0 3 m, 8 bars of 16 (1608.5 mm²), N 400 kN, R 180. Table 4.2.1.a: a_m 46 − 7.5 = 38.5, 45/38.5 = 1.169 (fails).
+        // Method A: "350/45**" asks 45 mm of the 46 (0.978). Method B at n = 400/(2666.7 + 699.3) = 0.119, so the 0.15 column, and
+        // ω = 699.3/2666.7 = 0.2623: 50 mm at ω 0.1 and 45 − 20·(100/150) = 31.67 mm at ω 0.5, so 42.56 mm.
+        var row = FireResistance.Member(Square(0.4), 180, BarsOf(8), [Load(400)]);
+        Assert.Equal(0.2623, Value(row, "ω"), 4);
+        Assert.Equal(0.1188, Value(row, "n"), 4);
+        Assert.Equal(46, Value(row, "a"), 9);
+        Assert.Equal(45, Value(row, "a min (Method A)"), 9);
+        Assert.Equal(42.563, Value(row, "a min (Method B)"), 3);
+        Assert.Equal(42.563 / 46, row.Utilisation, 4);
+        Assert.Equal("EN 1992-1-2 5.3, Anejo 20 Table A20.5.2b", row.Clause);
+    }
+
+    [Fact]
+    public void Table_A20_5_2a_an_entry_with_two_stars_asks_at_least_8_bars()
+    {
+        // 350 × 350, R 180, "350/45**": with 8 bars Method A's 45 mm of 46 governs; Method B has no entry (ω = 0.34 needs ω 0.1's
+        // cell, which takes no width under 400 mm). A seismic combination is not a fire's and is left out.
+        var eight = FireResistance.Member(Square(0.35), 180, BarsOf(8), [Load(400), Load(400, 500, seismic: true)]);
+        Assert.Equal(45.0 / 46, eight.Utilisation, 9);
+        Assert.Equal("EN 1992-1-2 5.3, Anejo 20 Table A20.5.2a", eight.Clause);
+        Assert.DoesNotContain(eight.Values, v => v.Name == "a min (Method B)");
+        // With 4 bars the entry is not read, and the guide's table governs: a_m 36 against 45.
+        var four = FireResistance.Member(Square(0.35), 180, BarsOf(4), [Load(400)]);
+        Assert.Equal(1.25, four.Utilisation, 9);
+        Assert.Equal("CTE DB SI C.2.2, guide Table 4.2.1.a", four.Clause);
+        Assert.Contains("Method A not read: its entry asks at least 8 bars and the steel makes 4.", four.Note);
+    }
+
+    [Fact]
+    public void Clause_5_3_a_method_is_read_only_within_its_limits()
+    {
+        // l0,fi 3.5 m: over Method A's 3 m, and λfi = 3500/(350/√12) = 34.6 over Method B's 30; the table's 45/38.5 is left.
+        var tall = FireResistance.Member(Square(0.35, 3.5), 180, BarsOf(8), [Load(400)]);
+        Assert.Contains("Method A not read: l0,fi is over 3 m. Method B not read: λfi is over 30.", tall.Note);
+        Assert.Equal(45 / 38.5, tall.Utilisation, 9);
+        // e = 100/400 + 3000/400 mm = 257.5 mm, over 0.15 of 350 mm and 100 mm.
+        var eccentric = FireResistance.Member(Square(0.35), 180, BarsOf(8), [Load(400, 100)]);
+        Assert.Contains("Method A not read: e is over 0.15 of the side. Method B not read: e is over 0.25 of the side or 100 mm.", eccentric.Note);
+        Assert.DoesNotContain(eccentric.Values, v => v.Name == "μfi");
+    }
+
+    [Fact]
+    public void Clause_5_3_2_the_load_level_is_against_the_columns_own_resistance()
+    {
+        // 400 × 400 with 1 % of steel, 1600 mm². μfi = 0.7 NEd/NRd, so NRd = 0.7 × 400 / μfi: the column check must need just those
+        // bars under a load just under NRd and more just over it.
+        var column = Square(0.4);
+        var row = FireResistance.Member(column, 120, 16e-4, [Load(400)]);
+        var nRd = 0.7 * 400 / Value(row, "μfi");
+        double Required(double n) => Value(ConcreteMembers.Check(column, [Load(n)]).Checks.Single(c => c.Key == "concrete.column"), "As required");
+        Assert.Equal(16.0, Required(nRd * 0.999), 9);
+        Assert.True(Required(nRd * 1.005) > 16.0);
+    }
+
+    // The bars of a slab and a wall: cover 30 and half a 16 mm bar, 38 mm, less 5 mm for a wall's or a solid slab's and 10 for a rib's.
+    static readonly ConcreteValues C25 = new(25e6);
+
+    [Fact]
+    public void Table_4_2_1_a_a_wall_is_read_as_exposed_on_both_faces()
+    {
+        // t 200, a_m 33: R 90 asks 160/25, the thickness's 160/200 = 0.8 the worse; R 120 180/35, 35/33.
+        Assert.Equal(0.8, FireResistance.Wall(C25, 90, 0.2).Utilisation, 9);
+        Assert.Equal(35.0 / 33, FireResistance.Wall(C25, 120, 0.2).Utilisation, 9);
+        Assert.False(FireResistance.Wall(C25, 300, 0.2).Done);
+    }
+
+    [Fact]
+    public void Table_4_2_3_a_a_solid_slab_is_read_in_the_one_way_column_with_its_least_thickness()
+    {
+        // 200 mm, a_m 33: R 90 asks 100/25, 25/33; R 180 150/50, 50/33. An 80 mm slab is thinner than R 90's 100: 1.25.
+        Assert.Equal(25.0 / 33, FireResistance.SolidSlab(C25, 90, 0.2).Utilisation, 9);
+        Assert.Equal(50.0 / 33, FireResistance.SolidSlab(C25, 180, 0.2).Utilisation, 9);
+        Assert.Equal(1.25, FireResistance.SolidSlab(C25, 90, 0.08).Utilisation, 9);
+    }
+
+    [Fact]
+    public void Clauses_4_2_4_and_4_2_5_a_one_way_rib_is_read_as_a_beam_and_a_waffles_in_Table_4_2_4_a()
+    {
+        // Rib 100, flange 80, a_m 28, R 90. One way, the beam's option 1 (150/40): 150/100 = 1.5 is the worse; the flange's 100/80.
+        var oneWay = FireResistance.RibbedFloor(C25, 90, 0.1, 0.08, false);
+        Assert.Equal(1.5, oneWay.Utilisation, 9);
+        Assert.Equal("CTE DB SI C.2.3.5, guide 4.2.5 and Table 4.2.2.a", oneWay.Clause);
+        // Waffle, option 1 (120/40): 40/28 is the worse of 120/100 and it.
+        var waffle = FireResistance.RibbedFloor(C25, 90, 0.1, 0.08, true);
+        Assert.Equal(40.0 / 28, waffle.Utilisation, 9);
+        Assert.Equal("CTE DB SI C.2.3.4, guide Table 4.2.4.a", waffle.Clause);
     }
 
     [Fact]
@@ -124,11 +239,12 @@ public class DesignRunFireResistanceTests
         Assert.Null(Fire(Checked(f, t.Beams[0])));
 
         f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 60 });
-        // A 300 mm column at R 60 asks 200/20 (0.6667 by the side), a 300 × 500 beam option 3, 200/20, by the same ratio.
+        // A 300 mm column at R 60 holds 200/20, so the cast-in-place 250 mm is what it is nearest (250/300); a 300 × 500 beam option 3,
+        // 200/20 (200/300).
         var column = Fire(Checked(f, t.Columns[0]))!;
         Assert.Equal(60, Num(column, "R"));
         Assert.Equal(300, Num(column, "b"));
-        Assert.Equal(200.0 / 300, (double)column["utilisation"]!, 4);
+        Assert.Equal(250.0 / 300, (double)column["utilisation"]!, 4);
         Assert.Equal("CTE DB SI C.2.2, guide Table 4.2.1.a", (string?)column["clause"]);
         var beam = Fire(Checked(f, t.Beams[0]))!;
         Assert.Equal(60, Num(beam, "R"));
@@ -159,5 +275,77 @@ public class DesignRunFireResistanceTests
 
         Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 300 }));
         Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = -30 }));
+    }
+
+    static JsonObject Surface(Fixture f, string id) => f.Session.Query("analysis.check", new JsonObject { ["id"] = id })!["surfaces"]!.AsArray()[0]!.AsObject();
+
+    static string Wall(AnalysisRunTests.Frame t)
+    {
+        var type = (string)t.F.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Concrete 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        return (string)t.F.Run("architecture.addWall", new JsonObject { ["storeyId"] = t.Ground, ["typeId"] = type, ["x1"] = 2.0, ["y1"] = 0.5, ["x2"] = 2.0, ["y2"] = 3.5 })!["id"]!;
+    }
+
+    [Fact]
+    public void A_concrete_slab_and_wall_get_their_fire_row_from_the_projects_R_or_their_own()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var wall = Wall(t);
+        Assert.Null(Fire(Surface(f, t.Slab)));
+
+        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        // A 200 mm slab at R 90, and a 200 mm wall on both faces, both with a_m 33.
+        Assert.Equal(25.0 / 33, (double)Fire(Surface(f, t.Slab))!["utilisation"]!, 4);
+        Assert.Equal(0.8, (double)Fire(Surface(f, wall))!["utilisation"]!, 4);
+
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Slab), ["fireResistance"] = 180 });
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(wall), ["fireResistance"] = 0 });
+        Assert.Equal(50.0 / 33, (double)Fire(Surface(f, t.Slab))!["utilisation"]!, 4);
+        Assert.Null(Fire(Surface(f, wall)));
+    }
+
+    [Fact]
+    public void A_ribbed_slab_is_read_by_its_ribs_fire_table()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Slab), ["ribSpacing"] = 0.6, ["ribWidth"] = 0.1, ["ribFlange"] = 0.08 });
+        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        var oneWay = Fire(Surface(f, t.Slab))!;
+        Assert.Equal(1.5, (double)oneWay["utilisation"]!, 4);
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Slab), ["ribWays"] = "two" });
+        Assert.Equal(40.0 / 28, (double)Fire(Surface(f, t.Slab))!["utilisation"]!, 4);
+    }
+
+    static JsonObject? Negative(JsonObject member) => member["checks"]!.AsArray().Select(c => c!.AsObject()).SingleOrDefault(c => (string?)c["key"] == FireResistance.NegativeCheckKey);
+
+    [Fact]
+    public void A_continuous_beams_negative_bars_are_laid_out_from_R_90_over_its_span_between_supports()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        // The frame's beams each end on a column with no beam in line beyond it: simply supported, no negative bars to lay.
+        Assert.Null(Negative(Checked(f, t.Beams[0])));
+
+        // A second bay beside the first: the beam along y = 0 runs on over the column at (6, 0), so both its spans are continuous.
+        var type = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "C30x30 again", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 10.0, ["y"] = 0.0, ["typeId"] = type });
+        var next = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 6.0, ["y1"] = 0.0, ["x2"] = 10.0, ["y2"] = 0.0, ["typeId"] = t.BeamType })!["id"]!;
+        var row = Negative(Checked(f, t.Beams[0]))!;
+        Assert.Equal(6.0, Num(row, "span"), 3);
+        Assert.Equal(1.98, Num(row, "length"), 3);
+        Assert.Equal(4.0, Num(Negative(Checked(f, next))!, "span"), 3);
+
+        // A secondary beam framing in half way along the first span cuts it in two pieces; the span stays the 6 m between columns.
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3.0, ["y"] = 4.0, ["typeId"] = type });
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 3.0, ["y1"] = 0.0, ["x2"] = 3.0, ["y2"] = 4.0, ["typeId"] = t.BeamType });
+        var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = t.Beams[0] })!["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        var spans = members.Select(Negative).Where(c => c != null).Select(c => Num(c!, "span")).ToList();
+        Assert.NotEmpty(spans);
+        Assert.All(spans, s => Assert.Equal(6.0, s, 3));
     }
 }

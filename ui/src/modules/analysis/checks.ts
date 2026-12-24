@@ -378,7 +378,7 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
-  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked; rectangular sections, EN 1992-1-1), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
+  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam, column, slab or wall must hold (30, 60, 90, 120, 180 or 240; 0: not checked; beams and columns of rectangular section, EN 1992-1-1), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },
   { key: 'fyk', label: 'fyk (MPa)', scale: 1e-6, title: 'The reinforcement\'s characteristic yield strength' },

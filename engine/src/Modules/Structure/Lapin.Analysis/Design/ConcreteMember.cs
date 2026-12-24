@@ -26,6 +26,11 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     /// <summary>The source bar's physical length, summed over its pieces when the analysis splits it.</summary>
     public double SourceLength { get; init; }
     /// <summary>
+    /// The span between what carries the beam (m), for a piece of a continuous beam that reaches one of those: where its negative
+    /// bars in a fire are laid out from (4.2.2). Null for any other member.
+    /// </summary>
+    public double? ContinuousSpan { get; init; }
+    /// <summary>
     /// The slab's thickness over each overhang (m), the flange's hf that 6.2.4 takes, 0 where the beam carries no slab on that
     /// side (or the slab's thickness is not known), and then that junction is not checked. Kept per side: two slabs of different
     /// depths may meet one beam.
@@ -87,7 +92,13 @@ public static class ConcreteMembers
             checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
         if (fireResistance > 0)
-            checks.Add(FireResistance.Member(m, (int)Math.Ceiling(fireResistance), m.Column ? m.ProvidedBars ?? need[2] : need[0]));
+        {
+            var r = (int)Math.Ceiling(fireResistance);
+            checks.Add(FireResistance.Member(m, r, m.Column ? m.ProvidedBars ?? need[2] : need[0], sets));
+            // need[1] is the most top steel the piece needs, which is at the support it reaches.
+            if (m.ContinuousSpan is { } span && FireResistance.NegativeBars(r, span, need[1]) is { } negatives)
+                checks.Add(negatives);
+        }
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
     }
 
@@ -551,6 +562,55 @@ public static class ConcreteMembers
         return (Math.Max(md, Math.Abs(mSpan) + nEd * ei + m2), m2, true, lambda, lim);
     }
 
+    /// <summary>A column's section with a given steel area under a force and its first-order moments: the design moments, the resistances and the biaxial utilisation U (5.39).</summary>
+    readonly record struct Interaction(double U, double MStrong, double MWeak, double MRdStrong, double MRdWeak, double M2Strong, double M2Weak,
+        bool SlenderStrong, bool SlenderWeak, double LambdaStrong, double LambdaWeak, double LambdaLimStrong);
+
+    /// <summary>
+    /// The column check at one steel area: <paramref name="strong"/> and <paramref name="weak"/> are the first-order moments about each
+    /// axis, the two ends and the largest along (<see cref="DesignMoment"/> adds the imperfection, e0 and the second order).
+    /// </summary>
+    static Interaction Interact(ConcreteMember m, double nEd, double asT, (double I, double J, double Span) strong, (double I, double J, double Span) weak)
+    {
+        var c = m.C;
+        // About the strong axis (Lapin's Mz, the depth H the lever) and the weak one (My, the width B).
+        var (my, m2y, sy, ly, limy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, strong.I, strong.J, strong.Span, asT);
+        var (mz, m2z, sz, lz, _) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, weak.I, weak.J, weak.Span, asT);
+        var mry = ConcreteDesign.MomentResistance(nEd, m.B, m.H, c.Edge, asT, c);
+        var mrz = ConcreteDesign.MomentResistance(nEd, m.H, m.B, c.Edge, asT, c);
+        var nrd = m.Ac * c.Fcd + asT * c.Fyd;
+        var a = ConcreteDesign.BiaxialA(Math.Max(0, nEd) / nrd);
+        var u = mry is not { } ry || mrz is not { } rz ? 99 : Math.Pow(Math.Pow(my / Math.Max(ry, 1e-9), a) + Math.Pow(mz / Math.Max(rz, 1e-9), a), 1 / a);
+        return new Interaction(u, my, mz, mry ?? 0, mrz ?? 0, m2y, m2z, sy, sz, ly, lz, limy);
+    }
+
+    /// <summary>
+    /// The largest compression (kN) a column with this steel holds when it acts at the first-order eccentricities
+    /// <paramref name="eStrong"/> and <paramref name="eWeak"/> (m), the imperfection and the second order added as the column
+    /// check adds them: the NRd that a fire's load level μfi = N0Ed,fi/NRd is taken against (EN 1992-1-2 5.3.2). It is the first load
+    /// at which the check fails, found by steps and then halving, because second order starts at λlim and so the check jumps there.
+    /// </summary>
+    internal static double AxialResistance(ConcreteMember m, double asTotal, double eStrong, double eWeak)
+    {
+        var top = m.Ac * m.C.Fcd + asTotal * m.C.Fyd;
+        bool Holds(double n) => Interact(m, n, asTotal, (n * eStrong, n * eStrong, n * eStrong), (n * eWeak, n * eWeak, n * eWeak)).U <= 1;
+        const int steps = 20;
+        var (low, high) = (0.0, 0.0);
+        for (var k = 1; k <= steps; k++)
+        {
+            high = top * k / steps;
+            if (!Holds(high)) break;
+            low = high;
+        }
+        if (low >= top - 1e-9) return top;
+        for (var i = 0; i < 25; i++)
+        {
+            var mid = (low + high) / 2;
+            if (Holds(mid)) low = mid; else high = mid;
+        }
+        return low;
+    }
+
     static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need)
     {
         var N = NormOf(m);
@@ -562,31 +622,21 @@ public static class ConcreteMembers
         var asMin = Math.Max(0.10 * Math.Max(0, nEd) / c.Fyd, 0.002 * m.Ac);
         var asMax = 0.04 * m.Ac;
         double? found = null;
-        (double U, double MY, double MZ, double MRY, double MRZ, double A, double M2Y, double M2Z, bool SY, bool SZ, double LY, double LZ, double LimY) last = default;
+        Interaction last = default;
         for (var k = 0; k <= 400; k++)
         {
             var asT = Math.Max(asMin, m.Ac * 0.001 * k);
             if (asT > asMax + 1e-12) break;
-            // About the strong axis (Lapin's Mz, the depth H the lever) and the weak one (My, the width B).
-            var (my, m2y, sy, ly, limy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, a0.Mz, a1.Mz, spanY, asT);
-            var (mz, m2z, sz, lz, _) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, a0.My, a1.My, spanZ, asT);
-            var mry = ConcreteDesign.MomentResistance(nEd, m.B, m.H, c.Edge, asT, c);
-            var mrz = ConcreteDesign.MomentResistance(nEd, m.H, m.B, c.Edge, asT, c);
-            var nrd = m.Ac * c.Fcd + asT * c.Fyd;
-            double u;
-            var a = ConcreteDesign.BiaxialA(Math.Max(0, nEd) / nrd);
-            if (mry is not { } ry || mrz is not { } rz) u = 99;
-            else u = Math.Pow(Math.Pow(my / Math.Max(ry, 1e-9), a) + Math.Pow(mz / Math.Max(rz, 1e-9), a), 1 / a);
-            last = (u, my, mz, mry ?? 0, mrz ?? 0, asT, m2y, m2z, sy, sz, ly, lz, limy);
-            if (u <= 1) { found = asT; break; }
+            last = Interact(m, nEd, asT, (a0.Mz, a1.Mz, spanY), (a0.My, a1.My, spanZ));
+            if (last.U <= 1) { found = asT; break; }
         }
         var need2 = found ?? asMax;
         need[2] = Math.Max(need[2], need2);
         yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} 5.8.8, 6.1, 5.39, 9.5.2", found is { } fa ? fa / asMax : Math.Max(1.0001, last.U),
-            [new("NEd", nEd, "kN"), new("My,Ed (strong)", last.MY, "kN·m"), new("Mz,Ed (weak)", last.MZ, "kN·m"), new("MRd,y", last.MRY, "kN·m"), new("MRd,z", last.MRZ, "kN·m"),
-             new("M2 (strong)", last.M2Y, "kN·m"), new("M2 (weak)", last.M2Z, "kN·m"), new("λ (strong)", last.LY, ""), new("λ (weak)", last.LZ, ""), new("λlim", double.IsFinite(last.LimY) ? last.LimY : 0, ""),
+            [new("NEd", nEd, "kN"), new("My,Ed (strong)", last.MStrong, "kN·m"), new("Mz,Ed (weak)", last.MWeak, "kN·m"), new("MRd,y", last.MRdStrong, "kN·m"), new("MRd,z", last.MRdWeak, "kN·m"),
+             new("M2 (strong)", last.M2Strong, "kN·m"), new("M2 (weak)", last.M2Weak, "kN·m"), new("λ (strong)", last.LambdaStrong, ""), new("λ (weak)", last.LambdaWeak, ""), new("λlim", double.IsFinite(last.LambdaLimStrong) ? last.LambdaLimStrong : 0, ""),
              new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
-            (found == null ? "Over 4 %: the section is too small. " : "") + (last.SY || last.SZ ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
+            (found == null ? "Over 4 %: the section is too small. " : "") + (last.SlenderStrong || last.SlenderWeak ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
             "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " + m.LengthsSource);
         // Shear in a column: the larger of the two directions, at the section where it is largest, VRd,c with that section's axial
         // stress deciding whether the shear asks for more than 9.5.3's minimum links; ρl is the bars on the tension side, half the

@@ -33,10 +33,17 @@ public enum FireLayer
 /// Apéndice C says it sets no criteria for the buckling of columns in a fire, and is not here.
 /// </para>
 /// <para>
+/// The design run reads a column in Table 4.2.1.a and in Methods A and B and keeps the one that asks least, never under the
+/// 250 mm of a column cast in place (note 2 of the table); a wall in Table 4.2.1.a as exposed on both faces; a solid slab in
+/// Table 4.2.3.a's one-way column; a one-way ribbed floor as a beam (4.2.5) and a waffle in Table 4.2.4.a; and lays out a
+/// continuous beam's negative bars from R 90. Table A20.5.4 (a wall by its load level) is here and not read by the run, which
+/// has no resistance of a slender wall to take μfi against.
+/// </para>
+/// <para>
 /// Left out: the isotherm method (Anejo 20 Apéndice B), Table A20.5.2a's equation (5.7) for values the table does not print, the
-/// 250 mm least size of a column cast in place (guide Table 4.2.1.a, note 2), the reading of a wall exposed on one face as REI,
-/// the width of a tapered beam read at the tension steel's height, the four supported edges of a two-way slab (Anejo 20 asks it,
-/// the guide does not), and the protective layers by test (UNE ENV 13381-3).
+/// reading of a wall exposed on one face, the width of a tapered beam read at the tension steel's height, the four supported edges
+/// of a two-way slab (Anejo 20 asks it, the guide does not), finishes and ceramic infill as equivalent concrete (4.2.6), and the
+/// protective layers by test (UNE ENV 13381-3).
 /// </para>
 /// </summary>
 public static class FireResistance
@@ -46,6 +53,9 @@ public static class FireResistance
 
     /// <summary>The key of the design check this method makes.</summary>
     public const string CheckKey = "concrete.fire";
+
+    /// <summary>The key of the row that lays out a continuous beam's negative bars.</summary>
+    public const string NegativeCheckKey = "concrete.fireNegatives";
 
     // The table's row for a resistance: the first that reaches it; none above R 240 or for a requirement of nothing.
     static int RowOf(int r) => r <= 0 || r > Ratings[^1] ? -1 : Array.FindIndex(Ratings, x => x >= r);
@@ -178,14 +188,27 @@ public static class FireResistance
         return (o.Option, Math.Max(o.U, BeamWeb[i] / web), o.B, o.A);
     }
 
+    /// <summary>The least side (mm) of a column cast in place, note 2 of Table 4.2.1.a (EHE). The model has no precast columns.</summary>
+    public const double CastInPlaceColumnLeast = 250;
+
+    /// <summary>ηfi, the load a fire's situation takes of the design's (EN 1992-1-2 2.4.2(3), the recommended simplification).</summary>
+    public const double FireLoadFactor = 0.7;
+
+    static string Num(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    static string RowName(int r) => $"Fire resistance R {r}";
+
+    const string DurabilityCover = "Durability may ask a larger cover.";
+
     /// <summary>
     /// The design row of a rectangular concrete beam or column for the resistance R (minutes): its least size and a_m against Table
-    /// 4.2.1.a (a column, three or four faces exposed) or 4.2.2.a (a beam, three faces, the slab on the fourth). The bars are not
-    /// laid out in the model, so a_m is every bar's axis distance, cover plus link plus half a bar, less the corner and other
-    /// reductions of a bar count taken from the steel (<paramref name="barsArea"/>, m²: provided, else required): four corner bars
-    /// and the rest for a column, the two corner bars of the tension face and the rest for a beam.
+    /// 4.2.1.a (a column, three or four faces exposed) or 4.2.2.a (a beam, three faces, the slab on the fourth). A column is also read
+    /// by Anejo 20's Methods A and B when its <paramref name="sets"/> are given. The bars are not laid out in the model, so a_m is
+    /// every bar's axis distance, cover plus link plus half a bar, less the corner and other reductions of a bar count taken from the
+    /// steel (<paramref name="barsArea"/>, m²: provided, else required): four corner bars and the rest for a column, the two corner
+    /// bars of the tension face and the rest for a beam.
     /// </summary>
-    public static Check Member(ConcreteMember m, int r, double barsArea)
+    public static Check Member(ConcreteMember m, int r, double barsArea, IReadOnlyList<ForceSet>? sets = null)
     {
         var c = m.C;
         var corners = m.Column ? 4 : 2;
@@ -193,26 +216,184 @@ public static class FireResistance
         var count = Math.Max(corners, double.IsFinite(barsArea) && area > 0 ? (int)Math.Ceiling(barsArea / area - 1e-9) : 0);
         var correction = MeanCorrection(corners, count - corners);
         var am = c.Edge * 1000 - correction;
-        var b = (m.Column ? Math.Min(m.B, m.H) : m.B) * 1000;
-        var clause = m.Column ? "CTE DB SI C.2.2, guide Table 4.2.1.a" : "CTE DB SI C.2.3, guide Table 4.2.2.a";
-        var name = $"Fire resistance R {r}";
-        var bars = $"{count} bars, {corners} in the corners ({Math.Round(correction, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm off the axis distance of {Math.Round(c.Edge * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm)";
-        const string cover = "Durability may ask a larger cover.";
-        if (m.Column)
-        {
-            if (ColumnLeast(r) is not { } col)
-                return new Check(CheckKey, name, clause, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
-            var extra = BarsOnAllFaces(r, barsArea, m.Ac) ? " Over R 90 with more than 2 % of steel, the bars go on every face (4.2.1)." : "";
-            return new Check(CheckKey, name, clause, Math.Max(col.B / b, col.A / am),
-                [new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", col.B, "mm"), new("a_m min", col.A, "mm")],
-                $"Exposed on three or four faces; {bars}. {cover}{extra} Cast in place, 250 mm is the least side (EHE).");
-        }
-        if (BeamUse(r, b, am, m.B * 1000) is not { } beam)
-            return new Check(CheckKey, name, clause, 0, [new("R", r, "min")], "Table 4.2.2.a stops at R 240: not verified.", false);
-        var negatives = r >= 90 ? " From R 90 the negative bars of a continuous beam run to 33 % of the span with 25 % of the support's (4.2.2); not laid out here." : "";
-        return new Check(CheckKey, name, clause, beam.Utilisation,
+        var bars = $"{count} bars, {corners} in the corners ({Num(correction)} mm off the axis distance of {Num(c.Edge * 1000)} mm)";
+        if (m.Column) return Column(m, r, barsArea, count, am, bars, sets);
+        var b = m.B * 1000;
+        const string clause = "CTE DB SI C.2.3, guide Table 4.2.2.a";
+        if (BeamUse(r, b, am, b) is not { } beam)
+            return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "Table 4.2.2.a stops at R 240: not verified.", false);
+        return new Check(CheckKey, RowName(r), clause, beam.Utilisation,
             [new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", beam.B, "mm"), new("a_m min", beam.A, "mm"), new("option", beam.Option, "")],
-            $"Exposed on three faces, option {beam.Option}; the tension bars, {bars}. {cover}{negatives}");
+            $"Exposed on three faces, option {beam.Option}; the tension bars, {bars}. {DurabilityCover}");
+    }
+
+    static Check Column(ConcreteMember m, int r, double barsArea, int count, double am, string bars, IReadOnlyList<ForceSet>? sets)
+    {
+        const string table = "CTE DB SI C.2.2, guide Table 4.2.1.a";
+        if (ColumnLeast(r) is not { } col)
+            return new Check(CheckKey, RowName(r), table, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
+        var b = Math.Min(m.B, m.H) * 1000;
+        var a = m.C.Edge * 1000;
+        var best = (Utilisation: Math.Max(col.B / b, col.A / am), Clause: table, By: "Table 4.2.1.a");
+        var values = new List<Shown> { new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", col.B, "mm"), new("a_m min", col.A, "mm") };
+        var methods = "";
+        if (sets != null)
+        {
+            var read = ReadColumn(m, r, barsArea, count, sets);
+            if (read.N > 0)
+            {
+                values.AddRange([new("a", a, "mm"), new("n", read.N, ""), new("ω", read.Omega, ""), new("e", read.E, "mm"), new("l0,fi", read.L0Fi / 1000, "m"), new("λfi", read.Lambda, "")]);
+                if (read.MuFi is { } muFi) values.Add(new("μfi", muFi, ""));
+            }
+            string Say(string name, string sheet, double? axis, string? not)
+            {
+                if (axis is not { } need) return $" {name} not read: {not}.";
+                values.Add(new($"a min ({name})", need, "mm"));
+                if (need / a < best.Utilisation) best = (need / a, $"EN 1992-1-2 5.3, Anejo 20 Table {sheet}", $"{name} (Table {sheet})");
+                return $" {name} asks an axis distance of {Num(need)} mm.";
+            }
+            methods = Say("Method A", "A20.5.2a", read.AxisA, read.NotA) + Say("Method B", "A20.5.2b", read.AxisB, read.NotB)
+                + " In both, N0Ed,fi = 0.7 NEd of the non-seismic combinations and l0,fi is the buckling length at room temperature; μfi is against the axial resistance at the same eccentricity, second order in.";
+        }
+        var side = CastInPlaceColumnLeast / b;
+        var narrow = side > best.Utilisation;
+        var every = BarsOnAllFaces(r, barsArea, m.Ac) ? " Over R 90 with more than 2 % of steel, the bars go on every face (4.2.1)." : "";
+        return new Check(CheckKey, RowName(r), narrow ? table : best.Clause, Math.Max(side, best.Utilisation), values,
+            (narrow ? $"The lesser side, {Num(b)} mm, against the 250 mm a column cast in place must have (Table 4.2.1.a, note 2). " : $"Read by {best.By}, the reading that asks least; cast in place, 250 mm is the least side (note 2). ")
+            + $"Exposed on three or four faces; {bars}.{methods} {DurabilityCover}{every}");
+    }
+
+    /// <summary>What Methods A and B ask of a column (the axis distance in mm, or why not) and what they were read at; n is 0 when no combination compresses it, and μfi is null where Method A cannot be read at all.</summary>
+    readonly record struct ColumnReading(double? MuFi, double N, double Omega, double E, double L0Fi, double Lambda, double? AxisA, string? NotA, double? AxisB, string? NotB);
+
+    // The non-seismic ULS sets that compress the column; a method is read once, at the worst of them, and only within its limits for all.
+    static ColumnReading ReadColumn(ConcreteMember m, int r, double barsArea, int count, IReadOnlyList<ForceSet> sets)
+    {
+        var c = m.C;
+        var width = Math.Min(m.B, m.H) * 1000;
+        var (acFcd, asFyd) = (m.Ac * c.Fcd, barsArea * c.Fyd);
+        var omega = asFyd / acFcd;
+        var l0 = Math.Max(m.L0Y, m.L0Z) * 1000;
+        var lambda = Math.Max(Slenderness(m.L0Y, m.H), Slenderness(m.L0Z, m.B));
+        var loads = sets.Where(f => !f.Seismic)
+            .Select(f => (N: f.Sections.Max(s => -s.N), Strong: f.Sections.Max(s => Math.Abs(s.Mz)), Weak: f.Sections.Max(s => Math.Abs(s.My))))
+            .Where(x => x.N > 0).Select(x => (x.N, Strong: x.Strong / x.N, Weak: x.Weak / x.N)).Distinct().ToList();
+        if (loads.Count == 0)
+            return new ColumnReading(null, 0, omega, 0, l0, lambda, null, "no combination compresses the column", null, "no combination compresses the column");
+        // Only a load that no other matches in force and both eccentricities can govern: NRd falls as e grows, and the tables ask more of more load.
+        var governing = loads.Where(x => !loads.Any(o => o != x && o.N >= x.N && o.Strong >= x.Strong && o.Weak >= x.Weak)).ToList();
+        // The first-order eccentricity carries the imperfection l0/400, as the column's own check does (5.2(7)).
+        var eStrong = (governing.Max(x => x.Strong) + m.L0Y / 400) * 1000;
+        var eWeak = (governing.Max(x => x.Weak) + m.L0Z / 400) * 1000;
+        var n = LoadLevel(FireLoadFactor * governing.Max(x => x.N), acFcd, asFyd);
+
+        double? muFi = null, axisA = null, axisB = null;
+        string? notA = null, notB = null;
+        if (!MethodAValid(l0, eStrong, m.H * 1000, barsArea, m.Ac) || !MethodAValid(l0, eWeak, m.B * 1000, barsArea, m.Ac))
+            notA = l0 > MethodAMaxEffectiveLength + 1e-9 ? "l0,fi is over 3 m" : barsArea >= 0.04 * m.Ac ? "the steel is 4 % of the concrete or more" : "e is over 0.15 of the side";
+        else
+        {
+            muFi = governing.Max(x => FireLoadFactor * x.N / ConcreteMembers.AxialResistance(m, barsArea, x.Strong, x.Weak));
+            if (MethodA(r, width, muFi.Value) is not { } need)
+                notA = muFi > 0.7 + 1e-9 ? "μfi is over 0.7" : "the table has no entry for this width and load level";
+            else if (need.MinEightBars && count < 8)
+                notA = $"its entry asks at least 8 bars and the steel makes {count}";
+            else axisA = need.Axis;
+        }
+
+        if (!MethodBValid(eStrong, m.H * 1000, lambda) || !MethodBValid(eWeak, m.B * 1000, lambda))
+            notB = lambda > 30 + 1e-9 ? "λfi is over 30" : "e is over 0.25 of the side or 100 mm";
+        else if (MethodB(r, width, n, omega) is not { } axis)
+            notB = "the table has no entry for this width, load level and ω";
+        else axisB = axis;
+        return new ColumnReading(muFi, n, omega, Math.Max(eStrong, eWeak), l0, lambda, axisA, notA, axisB, notB);
+    }
+
+    // A slab's and a wall's bars have no links outside them: their axis lies the cover and half a bar from the face.
+    static double SurfaceAxis(ConcreteValues c, double reduction) => (c.Cover + c.Bar / 2) * 1000 - reduction;
+
+    static string SurfaceBars(ConcreteValues c, double reduction) => $"a_m is the cover and half a bar, {Num((c.Cover + c.Bar / 2) * 1000)} mm, less {Num(reduction)} mm (guide page 46).";
+
+    /// <summary>
+    /// The row of a load-bearing concrete wall (thickness in m) for R: Table 4.2.1.a exposed on both faces, as the model does not say
+    /// which faces the fire reaches.
+    /// </summary>
+    public static Check Wall(ConcreteValues c, int r, double thickness)
+    {
+        const string clause = "CTE DB SI C.2.2, guide Table 4.2.1.a";
+        var i = RowOf(r);
+        if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
+        var (both, one) = (WallsBothFaces[i], WallsOneFace[i]);
+        var (t, am) = (thickness * 1000, SurfaceAxis(c, OtherReduction));
+        return new Check(CheckKey, RowName(r), clause, Math.Max(both.B / t, both.A / am),
+            [new("R", r, "min"), new("t", t, "mm"), new("a_m", am, "mm"), new("t min", both.B, "mm"), new("a_m min", both.A, "mm")],
+            $"Load bearing, taken exposed on both faces (on one face only the table asks {Num(one.B)} mm and a_m {Num(one.A)} mm, not read here). {SurfaceBars(c, OtherReduction)} {DurabilityCover}");
+    }
+
+    /// <summary>
+    /// The row of a solid concrete slab (thickness in m) for R: Table 4.2.3.a's one-way column, the strictest, as the model does not
+    /// say which edges carry the panel; h_min as a floor that separates.
+    /// </summary>
+    public static Check SolidSlab(ConcreteValues c, int r, double thickness)
+    {
+        const string clause = "CTE DB SI C.2.3.3, guide Table 4.2.3.a";
+        var i = RowOf(r);
+        if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "Table 4.2.3.a stops at R 240: not verified.", false);
+        var row = Slabs[i];
+        var (h, am) = (thickness * 1000, SurfaceAxis(c, OtherReduction));
+        return new Check(CheckKey, RowName(r), clause, Math.Max(row.H / h, row.One / am),
+            [new("R", r, "min"), new("h", h, "mm"), new("a_m", am, "mm"), new("h min", row.H, "mm"), new("a_m min", row.One, "mm")],
+            "The lower bars, read as bending one way, the table's strictest column (a panel carried on four sides may ask less). h_min is a floor's that separates (REI); finishes are not counted (4.2.6). "
+            + $"{SurfaceBars(c, OtherReduction)} {DurabilityCover}{TopBars(r)}");
+    }
+
+    // What 4.2.3 and 4.2.4 ask of a slab's top bars from R 90; their lengths are not in the model.
+    static string TopBars(int r) => r >= 90
+        ? " From R 90 the top bars run 33 % of the span with 25 % of the support's (on point supports, 20 % of the support's over the whole span): not checked here."
+        : "";
+
+    /// <summary>
+    /// The row of a ribbed floor (rib width and flange in m) for R: one way, the beam's table on three faces (4.2.5 sends a floor there
+    /// unless its infill and lower finish are known, which they are not); both ways (waffle), Table 4.2.4.a. The flange is read as the
+    /// floor that separates, h_min of the solid slabs'.
+    /// </summary>
+    public static Check RibbedFloor(ConcreteValues c, int r, double rib, double flange, bool twoWays)
+    {
+        var clause = twoWays ? "CTE DB SI C.2.3.4, guide Table 4.2.4.a" : "CTE DB SI C.2.3.5, guide 4.2.5 and Table 4.2.2.a";
+        var i = RowOf(r);
+        if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "The tables stop at R 240: not verified.", false);
+        var (b, hf, am) = (rib * 1000, flange * 1000, SurfaceAxis(c, CornerReduction));
+        var options = (twoWays ? RibOptions[i] : BeamOptions[i]).Split(' ');
+        (int Option, double U, double B, double A)? best = null;
+        for (var k = 0; k < options.Length; k++)
+        {
+            var pairs = Pairs(options[k]);
+            if (pairs.Length != 1) continue;
+            var u = Math.Max(pairs[0].B / b, pairs[0].A / am);
+            if (best is not { } cur || u < cur.U) best = (k + 1, u, pairs[0].B, pairs[0].A);
+        }
+        var o = best!.Value;
+        var hMin = Slabs[i].H;
+        // A one-way rib is a beam, so its web is at least the beam table's b0,min.
+        var web = twoWays ? 0 : BeamWeb[i] / b;
+        return new Check(CheckKey, RowName(r), clause, Math.Max(Math.Max(o.U, web), hMin / hf),
+            [new("R", r, "min"), new("rib", b, "mm"), new("flange", hf, "mm"), new("a_m", am, "mm"), new("b min", o.B, "mm"), new("a_m min", o.A, "mm"), new("h min", hMin, "mm"), new("option", o.Option, "")],
+            (twoWays ? "The ribs both ways, " : "Read as a beam on three faces, as the floor's infill and lower finish are not known, ")
+            + $"option {o.Option}; the flange against the h_min of a floor that separates (REI), finishes and infill not counted (4.2.6). {SurfaceBars(c, CornerReduction)} {DurabilityCover}{TopBars(r)}");
+    }
+
+    /// <summary>
+    /// The row that lays out a continuous beam's negative bars from R 90 (4.2.2): how far they run and the least steel there, from
+    /// the top steel the beam needs (<paramref name="supportSteel"/>, m²); null below R 90 or past the tables. The model holds no bar
+    /// lengths, so it is not verified.
+    /// </summary>
+    public static Check? NegativeBars(int r, double span, double supportSteel)
+    {
+        if (RowOf(r) < 0 || NegativeSteel(r, span, supportSteel) is not { } rule) return null;
+        return new Check(NegativeCheckKey, $"Negative bars in a fire R {r}", "CTE DB SI C.2.3, guide 4.2.2", 0,
+            [new("R", r, "min"), new("span", span, "m"), new("length", rule.Length, "m"), new("As support", supportSteel * 1e4, "cm²"), new("As min", rule.MinArea * 1e4, "cm²")],
+            $"A continuous beam: the top bars run {Num(rule.Length * 1000)} mm (33 % of the span) from each support it continues over, at least {Num(rule.MinArea * 1e4)} cm² (25 % of the support's). "
+            + "The model holds no bar lengths: lay them in the rebar module or on the drawings.", false);
     }
 
     /// <summary>Clauses 4.2.2 to 4.2.5: from R 90 a continuous member's negative steel runs to 33 % of the span with at least 25 % of the steel at the support.</summary>

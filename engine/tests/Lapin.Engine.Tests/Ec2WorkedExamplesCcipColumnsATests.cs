@@ -279,8 +279,9 @@ public class Ec2WorkedExamplesCcipColumnsATests
         + "cnom = 25 + 10 = 35 mm to the links. ConcreteValues.Cover is an input that the checks take, never one they derive from a bar or an exposure class.";
 
     const string GapFire = "Gap: EN 1992-1-2 Annex C (Tables C.1 to C.9, the zone method for the slender or eccentric columns of 5.3.3) is not in the engine. "
-        + "The Código Estructural's Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), so the "
-        + "tables are not in the sources at hand; the book (5.2.2, pp. 140-141) reads Tables C.5 and C.8 at w = 0.56, n = 0.47 and λ = 30.";
+        + "The Código Estructural's Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), and no other "
+        + "source may be copied here: the 2004 standard is CEN's copyright, and its amendment A1:2019 replaced the whole annex with other tables. The book "
+        + "(5.2.2, pp. 140-141) reads the 2004 Tables C.5 and C.8 at w = 0.56, n = 0.47 and λ = 30.";
 
     const string GapLinks = "Gap: Lapin designs no column links beyond the shear check's Asw/s. The book (5.1.6, p. 138; 5.2.7, p. 144) takes the link diameter "
         + "from 9.5.3(1), at least 6 mm or a quarter of the largest bar, and their spacing from 9.5.3(3) and (4), 0.6 min(20 φ, b, 400 mm) "

@@ -13,6 +13,8 @@ import {
 } from './checks';
 import { BAR_CLASSES } from './results';
 
+const SURFACE_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as const;
+
 /**
  * What analysis.check says of an element, asked again for every run (the checks are derived, never kept). The answer carries the
  * id it was asked for: this component keeps its instance when the selection moves to another element, and until that element's
@@ -50,6 +52,7 @@ export function ChecksProps({ node }: { node: NodeDto }) {
         <p className="muted small">Indicative: the Eurocodes&apos; recommended values and CR 6-2013; the checks are yours to verify.</p>
       </div>
       {isBar && <DesignFields node={node} />}
+      {(SURFACE_CLASSES as readonly string[]).includes(node.type) && <SurfaceFields node={node} />}
       {node.type === 'IfcSlab' && <RibFields node={node} />}
     </>
   );
@@ -154,6 +157,24 @@ function DesignFields({ node }: { node: NodeDto }) {
       </div>
       <p className="muted small">An empty field takes the default. Each change is one undo step; run the analysis again to check with it.</p>
       <BucklingLengths node={node} />
+    </>
+  );
+}
+
+/** A concrete slab's or wall's own fire resistance: empty is the project's. */
+function SurfaceFields({ node }: { node: NodeDto }) {
+  const own = ownDesign(node.props.analysisDesign);
+  const ids = selectionWith(node, (n) => (SURFACE_CLASSES as readonly string[]).includes(n.type));
+  return (
+    <>
+      <dl className="fields" data-testid="surface-design-values">
+        <dt className="eyebrow">Design values</dt><dd />
+      </dl>
+      <div className="row wrap">
+        <Field label="Fire resistance R (min)" title="The fire resistance R, in minutes, this concrete slab or wall must hold (30, 60, 90, 120, 180 or 240; 0: not checked; EN 1992-1-1); empty: the project's"
+          test="design-own-fireResistance" value={own.fireResistance === undefined ? '' : String(own.fireResistance)}
+          onApply={(text) => { const v = parseFireResistance(text); if (v === undefined) return false; void execute('analysis.setDesign', { ids, fireResistance: v }); return true; }} />
+      </div>
     </>
   );
 }

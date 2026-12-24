@@ -31,7 +31,7 @@ public static class DesignSettings
         new("serviceClass", 1, 3, true, true, "the timber's service class (1, 2 or 3)"),
         new("cover", 0.005, 0.1, true, false, "the concrete cover to the stirrups (m)"),
         new("footingCover", 0.02, 0.15, true, false, "the nominal cover of a footing's bottom bars (m)"),
-        new("fireResistance", 0, 240, true, true, "the fire resistance R a concrete beam or column must hold (minutes; 0: not checked), by the tabulated method"),
+        new("fireResistance", 0, 240, true, true, "the fire resistance R a concrete beam, column, slab or wall must hold (minutes; 0: not checked), by the tabulated method"),
         new("bar", 0.006, 0.05, true, false, "the main bars' diameter (m)"),
         new("stirrup", 0.004, 0.02, true, false, "the stirrups' diameter (m)"),
         new("fyk", 200e6, 700e6, true, false, "the reinforcement's characteristic yield strength (Pa)"),
