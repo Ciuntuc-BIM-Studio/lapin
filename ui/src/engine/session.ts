@@ -17,7 +17,7 @@ import { withPartRefs } from './partRefs';
 import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
-import { useUi } from '../app/store';
+import { forgetViews, useUi } from '../app/store';
 import { DEFAULT_VIEW_SCALES, useStandards, type AreaStep, type AreaUnit, type Unit, type VolumeUnit } from './unitsStore';
 import { begin, callLabel, commandLabel, haveCommandLabels, setCommandLabels, SlowCalls, stillRunning } from './running';
 
@@ -96,6 +96,8 @@ export function applyDiff(d: Diff): void {
   for (const k of REMEMBERED_IDS)
     if (ui[k] && !nodes.has(ui[k]!)) useUi.setState({ [k]: null });
   if (ui.insetAt && !nodes.has(ui.insetAt.viewId)) useUi.setState({ insetAt: null });
+  // A view that went leaves no tab and no pane behind (an undone section, a deleted drawing or plan view).
+  if (!d.reset && d.removedNodes.length) forgetViews(new Set(d.removedNodes));
 }
 
 /** The ids the interface keeps for the tools (the types they build with, the roof being configured): cleared when their node goes. */

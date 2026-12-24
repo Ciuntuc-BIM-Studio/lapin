@@ -197,13 +197,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   };
   // The "+" list of schedules: Lapin's own kinds, then every module's schedule sources (an extension's too) the engine makes.
   const scheduleKinds = browserScheduleKinds(useScheduleKinds(hasModule('architecture')));
-  const remove = (id: string) => void execute('element.delete', { id }).then(() => {
-    const s = useUi.getState();
-    if (s.drawingViewId === id || s.planViewId === id) useUi.setState({ view: 'plan', drawingViewId: null, planViewId: null });
-    if (s.view3dId === id) useUi.setState({ view3dId: null });
-    if (s.sheetId === id) useUi.setState({ view: 'plan', sheetId: null });
-    if (s.scheduleId === id) useUi.setState({ view: 'plan', scheduleId: null });
-  });
+  // The tabs and panes of a deleted view are cleaned when the engine's diff arrives (applyDiff → forgetViews), so a refused delete leaves the view as it is.
+  const remove = (id: string) => void execute('element.delete', { id });
   const duplicateView = (item: BrowserItem, withDetailing: boolean) => void execute('view.duplicate', { id: item.id, withDetailing }).then((r) => {
     const id = made(r);
     if (!id) return;
