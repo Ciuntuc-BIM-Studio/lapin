@@ -26344,7 +26344,7 @@ export const scenes = [
       // The sculptural & CNC group, last (docs/plan-parts-sculptural.md): Braid, Carve, Relief, Deform, Flow, Trace and CNC.
       const sculpt = ['braid', 'carve', 'relief', 'deform', 'flow', 'trace', 'cnc'];
       for (const id of sculpt) t.expect((await editorBar.locator(`[data-part-tool=${id}]`).count()) === 1, `the bar has its ${id} tool`);
-      t.expect((await editorBar.locator('[data-part-tool]').count()) === 17 + sculpt.length, 'the bar has the seventeen tools and the seven sculptural ones');
+      t.expect((await editorBar.locator('[data-part-tool]').count()) === 19 + sculpt.length, 'the bar has the nineteen tools (Sphere and Torus among them) and the seven sculptural ones');
       // CNC opens its panel with the 3-axis check, and Close puts it away.
       await editorBar.locator('[data-part-tool=cnc]').click();
       await page.locator('[data-testid=part-form-cnc]').waitFor({ timeout: 10_000 });
