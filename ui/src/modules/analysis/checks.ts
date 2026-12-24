@@ -76,7 +76,7 @@ export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
   /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
   steel?: string; steelFyk?: number | null;
-  defaults: { serviceClass: number; cover: number; footingCover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
+  defaults: { serviceClass: number; cover: number; footingCover: number; fireResistance: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];
   systems: string[];
@@ -319,14 +319,14 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; fireResistance?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
   if (!attr || typeof attr !== 'object') return {};
   const a = attr as Record<string, unknown>;
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
-  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
+  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), fireResistance: n('fireResistance'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
     ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined,
     ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2') };
 }
@@ -364,6 +364,7 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
+  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },
   { key: 'fyk', label: 'fyk (MPa)', scale: 1e-6, title: 'The reinforcement\'s characteristic yield strength' },
