@@ -17,6 +17,25 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "אילוצים מוסתרים",
+  "Constraints shown": "אילוצים מוצגים",
+  "Destination": "יעד",
+  "Hide this": "הסתר זאת",
+  "Previous": "הקודם",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "השתמשו בפריסה קומפקטית. החלון שלכם קטן: הפריסה הקומפקטית משאירה יותר מקום לשרטוט.",
+  "What is this?": "מה זה?",
+  "an element that is not in the model any more": "אלמנט שאינו קיים עוד במודל",
+  "cancels the drag": "מבטל את הגרירה",
+  "constrains the move": "מגביל את התנועה",
+  "copies while dragging": "מעתיק בזמן גרירה",
+  "deletes the selection": "מוחק את הבחירה",
+  "deselects": "מבטל את הבחירה",
+  "held, lists what is under the pointer": "בלחיצה ממושכת, מציג את מה שנמצא מתחת למצביע",
+  "moves this one alone": "מזיז רק את זה",
+  "picks the next one": "בוחר את הבא",
+  "such element": "אלמנט כזה",
+  "that is not in the model any more": "שאינו קיים עוד במודל",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "רדיוס הטבעת",
   "Tube radius": "רדיוס הצינור",

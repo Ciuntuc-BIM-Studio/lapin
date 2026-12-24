@@ -29,7 +29,7 @@ export function SketchChip() {
       <span className="sketch-chip-dot" />
       <span data-testid="sketch-chip-text">{chip.text}</span>
       <button type="button" className="sketch-chip-eye" data-testid="sketch-constraints-toggle" aria-pressed={!hidden} title={hidden ? 'Show the constraints' : 'Hide the constraints'}
-        onClick={() => setConstraintsHidden(shown, !hidden)}>{hidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>
+        onClick={() => setConstraintsHidden(shown, !hidden)}>{hidden ? <EyeOff size={13} /> : <Eye size={13} />}<span className="sketch-chip-word">{hidden ? 'Constraints hidden' : 'Constraints shown'}</span></button>
     </div>
   );
 }

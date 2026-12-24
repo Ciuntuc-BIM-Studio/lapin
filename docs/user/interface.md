@@ -87,6 +87,16 @@ Two more stand on their own, off until chosen there: **Quick tools chosen for th
 
 Whatever the mode, Commands… (<kbd>Ctrl</kbd> <kbd>K</kbd>) holds **Radial menu** (<kbd>Alt</kbd> <kbd>Q</kbd>: the common tools, or the selection's actions, in a ring at the pointer), **Pick & create similar** (<kbd>Alt</kbd> <kbd>I</kbd>: the selected element's tool with its type), **Build replay (time-lapse)** and the camera bookmarks: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> keeps the 3D view in a bookmark, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> goes back to it. All of them can be bound to other keys in Keyboard shortcuts….
 
+### Small touches that help everywhere
+
+- **Words from other programs.** In **Commands…** type the word you know from Revit, Archicad, AutoCAD or SketchUp (*grid*, *xref*, *zone*, *push pull*, *visibility graphics*…): the command comes up by its Lapin name, and its row says which word found it (*Revit: grid →*). About 170 such words are known; none replaces a name, a shortcut or a typed command.
+- **Enter accepts a dialog.** In a one-line field of a dialog, <kbd>Enter</kbd> does what the dialog's main button does (<kbd>Ctrl</kbd> <kbd>Enter</kbd> in a text box). A field that uses <kbd>Enter</kbd> for itself (a table cell, a search box) keeps it. <kbd>Esc</kbd> closes, as before.
+- **Hints with no tool on.** The banner over the view also names the keys that work now: with a selection, <kbd>Delete</kbd>, <kbd>Esc</kbd> and <kbd>Tab</kbd> held; over a grip, <kbd>Shift</kbd> and <kbd>Ctrl</kbd>; over a grip several elements share, <kbd>Tab</kbd> to pick the next one and <kbd>Alt</kbd> to move one alone. It is one of the Flow extras (*Keys shown as keycaps in the tool hint*).
+- **What is this?** Right-click the selection toolbar, the key hint or the mode card over the view: **What is this?** opens the guide, and **Hide this** (where a Flow extra switches it) turns it off.
+- **Errors in words.** A message that named an element by its code now says its name; the engine's own text is under **Details**.
+- **Small windows.** On a window under 1400 × 820, the interface style dialog offers the **Compact** layout, ticked.
+- **Updating…** shows in the status bar when an edit takes longer than a moment, so you know it was taken. The status bar leaves out whole chips (the last ones first) when the window is narrow, never half of one.
+
 ## The Info bar layout (optional)
 
 **View → Interface… → Layout** offers a second arrangement beside Lapin's own: **Info bar layout**. It is off unless you turn it on, it is kept for you on this computer (the desktop app and the browser apart), and it never changes a project. The ribbon, the command line, the panels and the rails stay where they are; the layout only adds parts. **Lapin (as it is)** turns it off again.

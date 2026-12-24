@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Begrænsninger skjult",
+  "Constraints shown": "Begrænsninger vist",
+  "Destination": "Destination",
+  "Hide this": "Skjul dette",
+  "Previous": "Forrige",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Brug kompakt layout. Dit vindue er småt: Kompakt giver mere plads til tegningen.",
+  "What is this?": "Hvad er dette?",
+  "an element that is not in the model any more": "et element, der ikke længere findes i modellen",
+  "cancels the drag": "annullerer trækket",
+  "constrains the move": "begrænser flytningen",
+  "copies while dragging": "kopierer under træk",
+  "deletes the selection": "sletter markeringen",
+  "deselects": "fjerner markeringen",
+  "held, lists what is under the pointer": "vist nede, viser en liste over det, der er under markøren",
+  "moves this one alone": "flytter kun dette element",
+  "picks the next one": "vælger det næste",
+  "such element": "et sådant element",
+  "that is not in the model any more": "som ikke længere findes i modellen",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Ringradius",
   "Tube radius": "Rørradius",

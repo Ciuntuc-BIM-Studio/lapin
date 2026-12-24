@@ -5,6 +5,7 @@
  * is an engine command (one undo step); nothing is modelled here.
  */
 
+import { trackPending } from './pending';
 import { setLibraryApp } from '../platform/libraryFile';
 import { create } from 'zustand';
 import { EngineClient, engineUrl, LONG_TIMEOUT_MS } from './client';
@@ -124,6 +125,7 @@ export async function execute(command: string, args: Record<string, unknown> = {
   const end = begin(command, args);
   if (!end) { notify(stillRunning(commandLabel(command))); return null; }
   void loadCommandLabels();
+  const landed = trackPending();
   try {
     const result = await engine.call('doc.execute', { command, args });
     editSeq++;
@@ -134,6 +136,7 @@ export async function execute(command: string, args: Record<string, unknown> = {
     useSession.setState({ error: e instanceof Error ? e.message : String(e) });
     return null;
   } finally {
+    landed();
     end();
   }
 }

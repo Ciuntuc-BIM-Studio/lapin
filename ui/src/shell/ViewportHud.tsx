@@ -109,7 +109,7 @@ function IdleHintBar({ tool }: { tool: string | null }) {
   useBelowToolbar(box);
   if (!keys) return null;
   return (
-    <div ref={box} className="hud-hint idle" data-testid="idle-hint">
+    <div ref={box} className="hud-hint idle" data-testid="idle-hint" data-widget="idle-hint">
       {keys.map((k, i) => <span key={k.key}>{i > 0 && ' · '}<kbd className="hint-key" data-no-i18n>{k.key}</kbd> {t(k.does)}</span>)}
     </div>
   );

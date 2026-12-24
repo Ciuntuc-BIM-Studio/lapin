@@ -1,6 +1,25 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Constrângeri ascunse",
+  "Constraints shown": "Constrângeri afișate",
+  "Destination": "Destinație",
+  "Hide this": "Ascunde acest element",
+  "Previous": "Anterior",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Folosește aspectul compact. Fereastra este mică: aspectul compact lasă mai mult loc desenului.",
+  "What is this?": "Ce este acesta?",
+  "an element that is not in the model any more": "un element care nu mai există în model",
+  "cancels the drag": "anulează tragerea",
+  "constrains the move": "constrânge mutarea",
+  "copies while dragging": "copiază în timpul tragerii",
+  "deletes the selection": "șterge selecția",
+  "deselects": "anulează selecția",
+  "held, lists what is under the pointer": "ținută apăsată, listează ce se află sub cursor",
+  "moves this one alone": "mută doar acest element",
+  "picks the next one": "alege următorul",
+  "such element": "un astfel de element",
+  "that is not in the model any more": "care nu mai există în model",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Raza inelului",
   "Tube radius": "Raza tubului",

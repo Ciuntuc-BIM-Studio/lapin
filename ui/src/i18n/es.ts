@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Restricciones ocultas",
+  "Constraints shown": "Restricciones visibles",
+  "Destination": "Destino",
+  "Hide this": "Ocultar esto",
+  "Previous": "Anterior",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Usa el diseño compacto. Tu ventana es pequeña: el diseño compacto deja más espacio para el dibujo.",
+  "What is this?": "¿Qué es esto?",
+  "an element that is not in the model any more": "un elemento que ya no está en el modelo",
+  "cancels the drag": "cancela el arrastre",
+  "constrains the move": "restringe el movimiento",
+  "copies while dragging": "copia al arrastrar",
+  "deletes the selection": "elimina la selección",
+  "deselects": "anula la selección",
+  "held, lists what is under the pointer": "mantenida, muestra lo que hay bajo el puntero",
+  "moves this one alone": "mueve solo este elemento",
+  "picks the next one": "elige el siguiente",
+  "such element": "tal elemento",
+  "that is not in the model any more": "que ya no está en el modelo",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Radio del anillo",
   "Tube radius": "Radio del tubo",

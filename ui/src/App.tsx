@@ -41,6 +41,8 @@ import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
 import { activeStorey, engine, useSession } from './engine/session';
+import { usePending, UPDATING_AFTER_MS } from './engine/pending';
+import { installWidgetMenu } from './shell/widgetMenu';
 import { fitChips } from './shell/statusFit';
 import { humanizeError } from './engine/humanizeError';
 import { watchImageAverages } from './viewport/imageAverage';
@@ -157,6 +159,7 @@ function RightPanel() {
  * the level and view (the HUD's), then the project.
  */
 function StatusBar() {
+  useEffect(() => installWidgetMenu(), []);
   const units = useStandards((s) => s.units);
   const connected = useSession((s) => s.connected);
   const elements = useSession((s) => s.render.size);
@@ -184,6 +187,7 @@ function StatusBar() {
       {merged
         ? <span className={`status-mode ${connected ? 'ok' : 'off'}`} title={connected ? 'Engine connected' : 'Engine offline'}>{facts.mode}</span>
         : <span className={connected ? 'ok' : 'off'}>{connected ? 'Engine connected' : 'Engine offline'}</span>}
+      <UpdatingChip />
       {merged && <CadPrompt inline />}
       {parts.hud === 'status' && <span className="status-hud">{facts.level} <span className="accent">{facts.elevation}</span> · {facts.view}</span>}
       <CursorCoords />
@@ -204,6 +208,19 @@ function StatusBar() {
       {!merged && <><span className="grow" /><span className="mods" title={`${productInfo.name} · ${modules.map((m) => m.id).join(' · ')}`}>{productInfo.name} · {modules.map((m) => m.id).join(' · ')}</span></>}
     </footer>
   );
+}
+
+/** "Updating…" in the status bar once an edit has been on its way for a moment (audit P19): the input was taken. */
+function UpdatingChip() {
+  const n = usePending((s) => s.n);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (n === 0) { setLate(false); return; }
+    const id = setTimeout(() => setLate(true), UPDATING_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [n > 0]);
+  if (n === 0 || !late) return null;
+  return <span className="status-updating" role="status" data-keep data-testid="status-updating"><span className="spinner" aria-hidden="true" />{tr('Updating…')}</span>;
 }
 
 /** The engine has been unreachable for a while, or could not be restarted: said until it is back. */

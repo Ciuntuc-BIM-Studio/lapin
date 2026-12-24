@@ -1,6 +1,25 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Οι περιορισμοί είναι κρυφοί",
+  "Constraints shown": "Οι περιορισμοί εμφανίζονται",
+  "Destination": "Προορισμός",
+  "Hide this": "Απόκρυψη",
+  "Previous": "Προηγούμενο",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Χρησιμοποιήστε τη συμπαγή διάταξη. Το παράθυρό σας είναι μικρό: η συμπαγής διάταξη αφήνει περισσότερο χώρο για το σχέδιο.",
+  "What is this?": "Τι είναι αυτό;",
+  "an element that is not in the model any more": "ένα στοιχείο που δεν υπάρχει πλέον στο μοντέλο",
+  "cancels the drag": "ακυρώνει τη μεταφορά",
+  "constrains the move": "περιορίζει τη μετακίνηση",
+  "copies while dragging": "αντιγράφει κατά τη μεταφορά",
+  "deletes the selection": "διαγράφει την επιλογή",
+  "deselects": "αποεπιλέγει",
+  "held, lists what is under the pointer": "όταν κρατιέται πατημένο, εμφανίζει τι υπάρχει κάτω από τον δείκτη",
+  "moves this one alone": "μετακινεί μόνο αυτό το στοιχείο",
+  "picks the next one": "επιλέγει το επόμενο",
+  "such element": "τέτοιο στοιχείο",
+  "that is not in the model any more": "που δεν υπάρχει πλέον στο μοντέλο",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Ακτίνα δακτυλίου",
   "Tube radius": "Ακτίνα σωλήνα",

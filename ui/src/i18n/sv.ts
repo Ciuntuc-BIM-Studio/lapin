@@ -1,6 +1,25 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Begränsningar dolda",
+  "Constraints shown": "Begränsningar visas",
+  "Destination": "Mål",
+  "Hide this": "Dölj detta",
+  "Previous": "Föregående",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Använd kompakt layout. Fönstret är litet: kompakt layout ger mer plats åt ritningen.",
+  "What is this?": "Vad är detta?",
+  "an element that is not in the model any more": "ett element som inte längre finns i modellen",
+  "cancels the drag": "avbryter dragningen",
+  "constrains the move": "begränsar förflyttningen",
+  "copies while dragging": "kopierar vid dragning",
+  "deletes the selection": "raderar markeringen",
+  "deselects": "avmarkerar",
+  "held, lists what is under the pointer": "nedtryckt, listar vad som finns under pekaren",
+  "moves this one alone": "flyttar bara detta element",
+  "picks the next one": "väljer nästa",
+  "such element": "något sådant element",
+  "that is not in the model any more": "som inte längre finns i modellen",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Ringradie",
   "Tube radius": "Rörradie",

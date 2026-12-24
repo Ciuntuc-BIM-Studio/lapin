@@ -85,6 +85,16 @@ Flow este și al patrulea mod din **View → Interfață…**: alegerea lui porn
 
 În orice mod, Comenzi… (<kbd>Ctrl</kbd> <kbd>K</kbd>) are **Meniu radial** (<kbd>Alt</kbd> <kbd>Q</kbd>: uneltele obișnuite sau acțiunile selecției, într-un cerc la cursor), **Preia și creează similar** (<kbd>Alt</kbd> <kbd>I</kbd>: unealta elementului selectat, cu tipul lui), **Reluare construcție (time-lapse)** și pozițiile de cameră: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> păstrează vederea 3D ca poziție, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> revine la ea. Toate se pot lega de alte taste din Scurtături de tastatură….
 
+### Mici ajutoare peste tot
+
+- **Cuvinte din alte programe.** În **Comenzi…** scrie cuvântul pe care îl știi din Revit, Archicad, AutoCAD sau SketchUp (*grid*, *xref*, *zone*, *push pull*, *visibility graphics*…): comanda apare cu numele ei din Lapin, iar rândul ei spune ce cuvânt a găsit-o (*Revit: grid →*). Sunt cunoscute vreo 170 de astfel de cuvinte; niciunul nu înlocuiește un nume, o scurtătură sau o comandă scrisă.
+- **Enter acceptă un dialog.** Într-un câmp pe o singură linie dintr-un dialog, <kbd>Enter</kbd> face ce face butonul principal al dialogului (<kbd>Ctrl</kbd> <kbd>Enter</kbd> într-un câmp cu mai multe rânduri). Un câmp care folosește <kbd>Enter</kbd> pentru el (o celulă de tabel, o căsuță de căutare) îl păstrează. <kbd>Esc</kbd> închide, ca până acum.
+- **Indicii fără nicio unealtă pornită.** Banda de deasupra vederii spune și tastele care merg acum: cu o selecție, <kbd>Delete</kbd>, <kbd>Esc</kbd> și <kbd>Tab</kbd> ținut; peste un mâner, <kbd>Shift</kbd> și <kbd>Ctrl</kbd>; peste un mâner pe care îl împart mai multe elemente, <kbd>Tab</kbd> alege următorul, iar <kbd>Alt</kbd> mută doar unul. E unul dintre extrasele Flow (*Taste afișate ca butoane de tastatură în indiciul uneltei*).
+- **Ce este acesta?** Click dreapta pe bara de selecție, pe indiciul de taste sau pe cardul de mod de deasupra vederii: **Ce este acesta?** deschide ghidul, iar **Ascunde acest element** (unde un extra Flow îl comută) îl oprește.
+- **Erori pe înțelesul tău.** Un mesaj care numea un element prin codul lui spune acum numele; textul propriu al motorului e sub **Detalii**.
+- **Ferestre mici.** Într-o fereastră sub 1400 × 820, dialogul stilului de interfață oferă aspectul **Compact**, bifat.
+- **Se actualizează…** apare în bara de stare când o modificare durează mai mult de o clipă, ca să știi că a fost primită. Bara de stare lasă la o parte chipuri întregi (ultimele întâi) când fereastra e îngustă, niciodată jumătate de chip.
+
 ## Aranjamentul cu bară de informații (opțional)
 
 **View → Interface… → Dispunere** oferă un al doilea aranjament alături de cel al lui Lapin: **Aranjament cu bară de informații**. E oprit dacă nu-l pornești tu, se păstrează pentru tine pe acest calculator (aplicația desktop și browserul separat) și nu schimbă niciodată un proiect. Panglica, linia de comandă, panourile și barele laterale rămân unde sunt; aranjamentul doar adaugă piese. **Lapin (așa cum este)** îl oprește din nou.

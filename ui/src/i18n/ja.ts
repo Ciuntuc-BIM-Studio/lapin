@@ -12,6 +12,25 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "拘束は非表示",
+  "Constraints shown": "拘束を表示中",
+  "Destination": "配置先",
+  "Hide this": "これを非表示",
+  "Previous": "前へ",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "コンパクト レイアウトを使用してください。ウィンドウが小さいため、コンパクト レイアウトにすると作図領域を広く使えます。",
+  "What is this?": "これは何ですか?",
+  "an element that is not in the model any more": "モデルに存在しなくなった要素",
+  "cancels the drag": "ドラッグを取り消します",
+  "constrains the move": "移動を拘束します",
+  "copies while dragging": "ドラッグ中にコピーします",
+  "deletes the selection": "選択を削除します",
+  "deselects": "選択を解除します",
+  "held, lists what is under the pointer": "押し続けると、ポインタの下にあるものを一覧表示します",
+  "moves this one alone": "この要素だけを移動します",
+  "picks the next one": "次の要素を選択します",
+  "such element": "そのような要素",
+  "that is not in the model any more": "モデルに存在しなくなった",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "リング半径",
   "Tube radius": "チューブ半径",

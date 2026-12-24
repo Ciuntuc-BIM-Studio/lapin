@@ -1,6 +1,25 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "ซ่อนข้อจำกัดแล้ว",
+  "Constraints shown": "แสดงข้อจำกัดอยู่",
+  "Destination": "ปลายทาง",
+  "Hide this": "ซ่อนสิ่งนี้",
+  "Previous": "ก่อนหน้า",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "ใช้เลย์เอาต์แบบกะทัดรัด หน้าต่างของคุณมีขนาดเล็ก: แบบกะทัดรัดช่วยให้มีพื้นที่สำหรับแบบมากขึ้น",
+  "What is this?": "นี่คืออะไร",
+  "an element that is not in the model any more": "องค์ประกอบที่ไม่อยู่ในโมเดลอีกต่อไป",
+  "cancels the drag": "ยกเลิกการลาก",
+  "constrains the move": "จำกัดการเคลื่อนย้าย",
+  "copies while dragging": "คัดลอกขณะลาก",
+  "deletes the selection": "ลบรายการที่เลือก",
+  "deselects": "ยกเลิกการเลือก",
+  "held, lists what is under the pointer": "เมื่อกดค้างไว้ จะแสดงรายการสิ่งที่อยู่ใต้ตัวชี้",
+  "moves this one alone": "ย้ายเฉพาะรายการนี้",
+  "picks the next one": "เลือกรายการถัดไป",
+  "such element": "องค์ประกอบดังกล่าว",
+  "that is not in the model any more": "ที่ไม่อยู่ในโมเดลอีกต่อไป",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "รัศมีวงแหวน",
   "Tube radius": "รัศมีท่อ",

@@ -60,6 +60,12 @@ export const openLink = (which: keyof typeof LINKS) => {
   void engine.call('support.open', { link: which === 'guide' ? guideLink(lang) : which }).catch(() => notify('The link could not be opened.'));
 };
 
+/** A page of the guide (`interface/#flow-and-its-extras`): in the browser's tab where the build runs in one, else the guide's start page (the engine opens the system's browser by name only). */
+export const openGuidePage = (page: string): void => {
+  if (engineInBrowser) window.open(`${guideUrl(useLang.getState().lang)}${page}`, '_blank', 'noopener');
+  else openLink('guide');
+};
+
 /** The forum's category for Lapin's topics. */
 export const FORUM_CATEGORY = 'lapin';
 

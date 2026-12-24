@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Обмеження приховано",
+  "Constraints shown": "Обмеження показано",
+  "Destination": "Призначення",
+  "Hide this": "Приховати це",
+  "Previous": "Попередній",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Скористайтеся компактним компонуванням. Вікно невелике: компактне компонування залишає більше місця для креслення.",
+  "What is this?": "Що це?",
+  "an element that is not in the model any more": "елемент, якого більше немає в моделі",
+  "cancels the drag": "скасовує перетягування",
+  "constrains the move": "обмежує переміщення",
+  "copies while dragging": "копіює під час перетягування",
+  "deletes the selection": "видаляє виділене",
+  "deselects": "знімає виділення",
+  "held, lists what is under the pointer": "утримувана, показує список об’єктів під вказівником",
+  "moves this one alone": "переміщує лише цей елемент",
+  "picks the next one": "вибирає наступний",
+  "such element": "такого елемента",
+  "that is not in the model any more": "якого більше немає в моделі",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Радіус кільця",
   "Tube radius": "Радіус трубки",

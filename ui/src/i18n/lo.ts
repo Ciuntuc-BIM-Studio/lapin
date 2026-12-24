@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "ເງື່ອນໄຂຈຳກັດຖືກເຊື່ອງ",
+  "Constraints shown": "ສະແດງເງື່ອນໄຂຈຳກັດ",
+  "Destination": "ປາຍທາງ",
+  "Hide this": "ເຊື່ອງອັນນີ້",
+  "Previous": "ກ່ອນໜ້າ",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "ໃຊ້ໂຄງຮ່າງແບບກະທັດຮັດ. ໜ້າຕ່າງຂອງທ່ານນ້ອຍ: ແບບກະທັດຮັດຈະເຫຼືອພື້ນທີ່ສຳລັບແບບແຕ້ມຫຼາຍຂຶ້ນ.",
+  "What is this?": "ນີ້ແມ່ນຫຍັງ?",
+  "an element that is not in the model any more": "ອົງປະກອບທີ່ບໍ່ຢູ່ໃນແບບຈຳລອງອີກແລ້ວ",
+  "cancels the drag": "ຍົກເລີກການລາກ",
+  "constrains the move": "ຈຳກັດການເຄື່ອນຍ້າຍ",
+  "copies while dragging": "ສຳເນົາຂະນະລາກ",
+  "deletes the selection": "ລຶບສິ່ງທີ່ເລືອກ",
+  "deselects": "ຍົກເລີກການເລືອກ",
+  "held, lists what is under the pointer": "ກົດຄ້າງໄວ້ເພື່ອສະແດງລາຍການສິ່ງທີ່ຢູ່ກ້ອງຕົວຊີ້",
+  "moves this one alone": "ເຄື່ອນຍ້າຍສະເພາະອັນນີ້",
+  "picks the next one": "ເລືອກອັນຖັດໄປ",
+  "such element": "ອົງປະກອບດັ່ງກ່າວ",
+  "that is not in the model any more": "ທີ່ບໍ່ຢູ່ໃນແບບຈຳລອງອີກແລ້ວ",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "ລັດສະໝີຂອງວົງແຫວນ",
   "Tube radius": "ລັດສະໝີຂອງທໍ່",

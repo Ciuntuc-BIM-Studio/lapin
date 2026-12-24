@@ -20,6 +20,25 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Đã ẩn ràng buộc",
+  "Constraints shown": "Đang hiện ràng buộc",
+  "Destination": "Đích đến",
+  "Hide this": "Ẩn mục này",
+  "Previous": "Trước",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Hãy dùng bố cục Gọn. Cửa sổ của bạn nhỏ: bố cục Gọn dành nhiều chỗ hơn cho bản vẽ.",
+  "What is this?": "Đây là gì?",
+  "an element that is not in the model any more": "một phần tử không còn trong mô hình",
+  "cancels the drag": "hủy thao tác kéo",
+  "constrains the move": "giới hạn chuyển động",
+  "copies while dragging": "sao chép khi kéo",
+  "deletes the selection": "xóa vùng chọn",
+  "deselects": "bỏ chọn",
+  "held, lists what is under the pointer": "khi giữ, liệt kê những gì dưới con trỏ",
+  "moves this one alone": "chỉ di chuyển phần tử này",
+  "picks the next one": "chọn phần tử kế tiếp",
+  "such element": "phần tử như vậy",
+  "that is not in the model any more": "không còn trong mô hình",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Bán kính vòng",
   "Tube radius": "Bán kính ống",

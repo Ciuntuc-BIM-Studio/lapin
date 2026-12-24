@@ -11,6 +11,25 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "Apribojimai paslėpti",
+  "Constraints shown": "Apribojimai rodomi",
+  "Destination": "Paskirtis",
+  "Hide this": "Slėpti tai",
+  "Previous": "Ankstesnis",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Naudokite kompaktišką išdėstymą. Jūsų langas mažas: kompaktiškas išdėstymas palieka daugiau vietos brėžiniui.",
+  "What is this?": "Kas tai?",
+  "an element that is not in the model any more": "elementas, kurio modelyje nebėra",
+  "cancels the drag": "atšaukia vilkimą",
+  "constrains the move": "apriboja judinimą",
+  "copies while dragging": "vilkdamas kopijuoja",
+  "deletes the selection": "ištrina pažymėtus objektus",
+  "deselects": "panaikina pažymėjimą",
+  "held, lists what is under the pointer": "laikomas nuspaustas, išvardija, kas yra po žymekliu",
+  "moves this one alone": "perkelia tik šį elementą",
+  "picks the next one": "pasirenka kitą",
+  "such element": "toks elementas",
+  "that is not in the model any more": "kurio modelyje nebėra",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "Žiedo spindulys",
   "Tube radius": "Vamzdžio spindulys",

@@ -4905,3 +4905,18 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 
 /* A status bar chip that does not fit is left out whole (audit P29, shell/statusFit.ts). */
 .status > [data-fit=off] { display: none; }
+
+/* The sketch chip says in words whether the constraints are drawn (audit P35: the blue shapes were taken for a bug, reports 363 and 364). */
+.sketch-chip-eye { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0 6px; border-radius: 11px; }
+.sketch-chip-word { font-size: 10.5px; }
+/* A switch that is on shows a dot as well as its colour (audit P35). */
+.cad-toggle.on::before, .status-pill.on::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 4px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+
+/* "Updating…" in the status bar while an edit is on its way (audit P19). */
+.status-updating { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+.status-updating .spinner { width: 9px; height: 9px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: status-spin 0.8s linear infinite; }
+@keyframes status-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .status-updating .spinner { animation-duration: 3s; } }
+
+/* Properties labels wrap to two lines instead of ending in an ellipsis (audit P22a: "Cut also the walls…" told nothing); the full text stays in the tooltip. */
+.props .fields dt:not(.wide) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; line-height: 1.25; padding-top: 4px; padding-bottom: 4px; overflow-wrap: anywhere; }

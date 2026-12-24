@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Audit 24.12.2026 quick wins (UI/UX).
+  "Constraints hidden": "约束已隐藏",
+  "Constraints shown": "约束已显示",
+  "Destination": "目标位置",
+  "Hide this": "隐藏此项",
+  "Previous": "上一个",
+  "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "请使用紧凑布局。窗口较小:紧凑布局可为绘图留出更多空间。",
+  "What is this?": "这是什么?",
+  "an element that is not in the model any more": "模型中已不存在的图元",
+  "cancels the drag": "取消拖动",
+  "constrains the move": "限制移动",
+  "copies while dragging": "拖动时复制",
+  "deletes the selection": "删除所选内容",
+  "deselects": "取消选择",
+  "held, lists what is under the pointer": "按住时,列出指针下方的对象",
+  "moves this one alone": "仅移动此图元",
+  "picks the next one": "选择下一个",
+  "such element": "这样的图元",
+  "that is not in the model any more": "在模型中已不存在",
   // Light strings and round part bodies (the Christmas model's gap 3).
   "Ring radius": "环半径",
   "Tube radius": "管半径",
