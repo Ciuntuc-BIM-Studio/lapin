@@ -8,7 +8,7 @@
  */
 
 import { confirmAction } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Paintbrush, Plus, Trash2, X } from 'lucide-react';
@@ -144,13 +144,12 @@ export function RoomColorsDialog() {
             <label className="row small muted"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />Also the values no room has yet</label>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}
+        <DialogFooter mode="live" onClose={close} extra={<>
+{error && <p className="error-text" role="alert">{error}</p>}
           {scheme && <button type="button" className="btn" title="Every value the rooms have gets an entry, and every entry without a look a colour of the palette"
             onClick={() => void (execute('architecture.fillColorScheme', { id: scheme.id }) as Promise<{ added?: number } | null>).then((r) => r && notify(r.added ? `${r.added} value(s) added.` : 'Every value has its colour.'))}><Paintbrush size={13} />Fill missing colours</button>}
           {scheme && view && <button type="button" className="btn" title="Click where the legend goes on the plan" onClick={() => { if (s.viewScheme !== scheme.id) showInView(scheme.id); close(); activate(colorLegend); }}>Place a legend</button>}
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

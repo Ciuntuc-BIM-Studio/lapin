@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { Copy, Plus, Trash2, X } from 'lucide-react';
 import { confirmAction } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { NumberField } from '../../shell/cells';
 import { notify, useUi } from '../../app/store';
@@ -175,13 +175,12 @@ export function AreaSchemesDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}
+        <DialogFooter mode="live" onClose={close} extra={<>
+{error && <p className="error-text" role="alert">{error}</p>}
           {scheme && storey && <button type="button" className="btn" title="A plan of this storey showing this scheme's areas; then click inside the building to place one" onClick={() => void newPlan()}>New area plan</button>}
           {scheme && <button type="button" className="btn" title="A schedule of this scheme's areas with totals per storey, type and category, and its checks" onClick={() => void newSchedule()}>Area schedule</button>}
           {scheme && s.viewScheme === scheme.id && <button type="button" className="btn" title="Click where the legend goes on the area plan" onClick={() => { close(); activate(areaLegend); }}>Place a legend</button>}
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

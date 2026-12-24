@@ -20373,6 +20373,13 @@ export const UK: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ вибрати · Tab ввести · Enter виконати · Esc вийти",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Кома між цифрами з пробілами навколо (як у 0 0 100,50) читається як два числа. Використовуйте крапку для десяткових дробів або поставте ; між полями.",
   "The move could not be undone, so the typed distance was not applied.": "Переміщення не вдалося скасувати, тому введену відстань не застосовано.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Закріпити як панель",
+  "Open as a dialog": "Відкрити як діалог",
+  "Pin as a panel beside the properties, changes apply as you make them": "Закріпити як панель поруч із властивостями, зміни застосовуються одразу",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Нічого не закріплено. Скористайтеся «Закріпити як панель» у заголовку «Матеріалів» або «Видимості / Графіки».",
+  "Close the pinned panel": "Закрити закріплену панель",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

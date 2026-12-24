@@ -10,7 +10,7 @@
  */
 
 import { confirmAction } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, ExternalLink, GitCompareArrows, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import { notify, select, useUi } from '../../app/store';
@@ -153,7 +153,7 @@ export function VersionsDialog() {
           )}
           <p className="muted small">A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

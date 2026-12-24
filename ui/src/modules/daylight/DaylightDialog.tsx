@@ -9,6 +9,7 @@ import { Download, Eye, EyeOff, Play, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { activeStorey, query, useSession } from '../../engine/session';
 import { saveFile } from '../../engine/files';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   MODE_LABEL, NOTICE, addStudy, clock, deleteStudy, figure, loadShown, parseClock, presets, runStudy, setStudy, studies, useDaylight,
   type Mode, type OwnerDto, type PresetDto, type StudyDto, type StudySettings,
@@ -83,7 +84,7 @@ export function DaylightDialog() {
           {study && <StudyForm key={study.id} study={study} />}
           {study?.result && <Results study={study} />}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="daylight-run" disabled={busy || !study} onClick={() => void run()}><Play size={13} /> Run</button>
           <button type="button" className="btn" data-testid="daylight-show3d" disabled={!study?.result} onClick={toggle3d}>
             {shown && shown === study?.id ? <><EyeOff size={13} /> Hide in 3D</> : <><Eye size={13} /> Show in 3D</>}
@@ -92,7 +93,7 @@ export function DaylightDialog() {
           {busy && <span className="muted">Computing…</span>}
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

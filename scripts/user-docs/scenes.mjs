@@ -16542,11 +16542,39 @@ export const scenes = [
       t.expect(await t.page.getByText('My patterns').count() > 0, 'My patterns keeps the imported file');
       await t.shot('materials-dialog', { of: '.dialog', pad: 0 });
       await t.shot('own-image', { of: '.own-image', pad: 10 });
+      // On the frame (the default) the patterns are in the 2D graphics tab.
+      await t.page.locator('.dialog [data-tab=graphics]').first().click();
+      await t.wait(400);
       await t.shot('my-patterns', { of: '.my-patterns', pad: 10 });
       await t.page.locator('.dialog button[title="Close"]').first().click();
       await t.wait(300);
       await open3d(t);
       await t.shot('own-image-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // A dialog pinned as a panel of the Properties dock (audit P23): Visibility / Graphics beside the plan, a change applying at once.
+    id: 'pinned-panel',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Ground floor V/G' })).id;
+      await t.ui({ view: 'plan', planViewId: plan, keyPlan: false });
+      await t.wait(1200);
+      await t.tool('view.layers');
+      await t.page.locator('[data-testid=vv-dialog]').waitFor({ timeout: 10_000 });
+      await t.page.locator('[data-action=dialog-pin]').click();
+      await t.page.locator('[data-testid=pinned-panel]').waitFor({ timeout: 5000 });
+      t.expect(await t.page.locator('.dialog-backdrop:not(.dialog-pinned .dialog-backdrop)').count() === 0, 'no modal dialog is left over the plan');
+      t.expect(await t.page.locator('[data-testid=pinned-panel] [data-testid=vv-dialog]').count() === 1, 'Visibility / Graphics is in the dock');
+      await t.wait(500);
+      await t.page.mouse.move(700, 800);
+      await t.wait(300);
+      await t.shot('pinned-panel');
+      await t.page.locator('[data-action=dialog-unpin]').click();
+      await t.page.locator('[data-testid=vv-dialog]').waitFor({ timeout: 5000 });
+      t.expect(await t.page.locator('[data-testid=pinned-panel]').count() === 0, 'Open as a dialog takes it out of the dock');
     },
   },
   {
@@ -21766,14 +21794,14 @@ export const scenes = [
       // The window's title names the project, with a dot while it holds unsaved changes (forum topic 257).
       t.expect(/House/.test(await t.page.title()) && !(await t.page.title()).includes('•'), `the project is saved after the issue (${await t.page.title()})`);
       await t.shot('cde-issued', { of: '.dialog', pad: 0 });
-      await t.button('Done', { exact: true });
+      await t.button('Close', { exact: true });
       await t.tool('manage.projectFolder');
       await t.page.waitForSelector('[data-testid=cde-issues]', { timeout: 10_000 });
       await t.page.locator('[data-testid=cde-issues] tbody tr button.link').first().click();
       await t.wait(400);
       t.expect((await t.page.locator('[data-testid=cde-storage]').innerText()).match(/\d/) != null, 'the size the issues take in the project file is shown');
       await t.shot('cde-issues', { of: '.dialog', pad: 0 });
-      await t.button('Done', { exact: true });
+      await t.button('Close', { exact: true });
       // The same sheet again: Issue… proposes a new revision of issue 1 (decision 824), P02, "New issue" still a choice.
       await t.wait(300);
       await t.tool('manage.issue');
@@ -28715,7 +28743,7 @@ export const scenes = [
       await t.wait(500);
       t.expect((await t.page.locator('[data-testid=refs-list] tbody').innerText()).includes('Fire safety permit'), 'the permits folder lists the permit');
       await t.shot('reference-documents', { of: '.dialog', pad: 0 });
-      await t.page.getByRole('button', { name: 'Done', exact: true }).click();
+      await t.page.getByRole('button', { name: 'Close', exact: true }).click();
       await t.wait(500);
       t.expect(await t.page.locator('[data-testid=refs-expiring]').count() === 1, 'the status bar counts the permit that expires within 30 days');
       await t.shot('reference-expiring', { of: 'footer.status', pad: 0 });

@@ -12,6 +12,7 @@ import { select, useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { FaceCoverageLine } from './FaceCoverageLine';
 import { checkElements, formatMm, formatShare, scanOptions, setTolerance, showMap, stopMap, useScan, verdictDisplay, type ScanOptions } from './scan';
+import { DialogFooter } from '../../shell/Dialog';
 
 export function ScanDialog() {
   const { results, order, tolerance, seconds, running, map, loading } = useScan();
@@ -121,11 +122,11 @@ export function ScanDialog() {
           )}
           <p className="muted small">Distances to the element's exact surface; inside the element is negative on the colour map. Derived on every check, never stored in the model.</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="scan-recheck" disabled={running || order.length === 0} onClick={() => void checkElements(order)}><RefreshCw size={13} /> Check again</button>
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

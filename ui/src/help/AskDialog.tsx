@@ -6,7 +6,7 @@
  * interface's translator, in every language; the FAQ's are marked to be left.
  */
 
-import { backdropClose } from '../shell/Dialog';
+import { backdropClose, DialogFooter } from '../shell/Dialog';
 import { useEffect, useRef, useState } from 'react';
 import { Send, X } from 'lucide-react';
 import { BunnyIcon } from '../icons';
@@ -96,11 +96,11 @@ export function AskDialog({ onClose, onReport }: { onClose: () => void; onReport
           ))}
           <div ref={end} />
         </div>
-        <footer className="dialog-foot ask-foot">
+        <DialogFooter className="ask-foot">
           <input className="grow" autoFocus value={text} placeholder="Your question…" aria-label="Your question"
             onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
           <button type="button" className="btn primary" onClick={send} disabled={!text.trim()}><Send size={13} /> Ask</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@
  * as one step and are remembered for the next projects.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -148,12 +148,10 @@ export function MapArticlesDialog() {
             </tbody>
           </table>
         </div>
-        <footer className="dialog-foot">
-          <span className="muted small">An empty code takes the article or the rule off.</span>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" onClick={() => void apply()} data-testid="map-apply">Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', onClick: () => void apply(), 'data-testid': 'map-apply' }}
+          extra={<><span className="muted small">An empty code takes the article or the rule off.</span></>} />
       </div>
     </div>
   );

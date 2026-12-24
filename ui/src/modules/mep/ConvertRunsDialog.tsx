@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength } from '../../engine/unitsStore';
@@ -104,10 +104,9 @@ export function ConvertRunsDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" data-testid="convert-runs-apply" disabled={busy || !preview || preview.convert === 0} onClick={() => void convert()}>Convert</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: 'Convert', 'data-testid': 'convert-runs-apply', disabled: busy || !preview || preview.convert === 0, onClick: () => void convert() }} />
       </div>
     </div>
   );

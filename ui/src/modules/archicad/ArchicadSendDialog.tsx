@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { DISCIPLINES } from '../../shell/browserSets';
 import { need } from '../../engine/atrium';
 import { historyStatus, serverOf, signedIn } from '../../engine/remote';
@@ -157,11 +157,11 @@ export function ArchicadSendDialog() {
           )}
           {error && <p className="error small" data-testid="archicad-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{sent ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="archicad-send" disabled={busy || problems.length > 0 || notConnected} title={problems[0] ? t(problems[0]) : undefined} onClick={() => void doSend()}>{busy ? 'Sending…' : 'Send'}</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

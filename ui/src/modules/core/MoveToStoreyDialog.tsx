@@ -4,7 +4,7 @@
  * kept where it is in space (its heights make up the difference).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -41,12 +41,10 @@ export function MoveToStoreyDialog() {
             <label className="field-line"><input type="radio" checked={keep === 'world'} onChange={() => setKeep('world')} /> Kept in place: they stay where they are in space</label>
           </>}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ids.length || !target} onClick={() => void move()}>Move</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Move', disabled: !ids.length || !target, onClick: () => void move() }}
+          error={error} />
       </div>
     </div>
   );

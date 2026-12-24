@@ -8,7 +8,7 @@
  * tab lists the openings' voids; Settings holds which openings are voids, their offset, the clearance, empty voids.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Cloud, Download, Eye, FileText, Hammer, MessageSquareText, Play, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -250,7 +250,7 @@ export function CoordinationPanel() {
             </dl>
           )}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="clash-run" disabled={busy || !valid} onClick={() => void run()}><Play size={13} /> Run clash check</button>
           <button type="button" className="btn" data-testid="clash-marks" onClick={() => void marks()} title="The view in front marks the open clashes with red clouds and their numbers, on the screen only (View → Clash marks)"><Cloud size={13} /> Mark in view</button>
           <button type="button" className="btn" data-testid="clash-bcf" disabled={busy || !report || open === 0} onClick={() => void bcf()} title="Each open clash a remark of type Clash with its viewpoint, sent as a BCF file (run again: the same remarks updated)"><MessageSquareText size={13} /> BCF</button>
@@ -259,7 +259,7 @@ export function CoordinationPanel() {
           <button type="button" className="btn" onClick={() => { void keep(); useUi.setState({ openingVoids: true, view: '3d', dialog: null }); }}><Eye size={13} /> Voids in 3D</button>
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
     </>
   );
 }

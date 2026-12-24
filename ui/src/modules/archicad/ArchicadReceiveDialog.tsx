@@ -8,7 +8,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { engine } from '../../engine/session';
 import { begin, end } from '../../engine/ifcImport';
 import { t } from '../../i18n';
@@ -191,11 +191,11 @@ export function ArchicadReceiveDialog() {
           )}
           {error && <p className="error small" data-testid="archicad-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{received ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="archicad-receive" disabled={busy || !chosen?.ok} onClick={() => void doReceive()}>{busy ? 'Receiving…' : 'Receive'}</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

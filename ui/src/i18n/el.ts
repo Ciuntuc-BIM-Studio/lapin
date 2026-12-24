@@ -20338,6 +20338,13 @@ export const EL: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ επιλογή · Tab πληκτρολόγηση · Enter εκτέλεση · Esc έξοδος",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Ένα κόμμα ανάμεσα σε ψηφία με κενά γύρω του (όπως 0 0 100,50) διαβάζεται ως δύο αριθμοί. Χρησιμοποιήστε τελεία για τα δεκαδικά ή βάλτε ; ανάμεσα στα πεδία.",
   "The move could not be undone, so the typed distance was not applied.": "Η μετακίνηση δεν μπόρεσε να αναιρεθεί, γι' αυτό η πληκτρολογημένη απόσταση δεν εφαρμόστηκε.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Καρφίτσωμα ως πάνελ",
+  "Open as a dialog": "Άνοιγμα ως διάλογος",
+  "Pin as a panel beside the properties, changes apply as you make them": "Καρφίτσωμα ως πάνελ δίπλα στις ιδιότητες, οι αλλαγές εφαρμόζονται αμέσως",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Τίποτα δεν είναι καρφιτσωμένο. Χρησιμοποιήστε το Καρφίτσωμα ως πάνελ στην κεφαλίδα των Υλικών ή της Ορατότητας / Γραφικών.",
+  "Close the pinned panel": "Κλείσιμο του καρφιτσωμένου πάνελ",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

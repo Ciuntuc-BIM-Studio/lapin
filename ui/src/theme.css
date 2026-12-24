@@ -4935,3 +4935,26 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 @container (max-width: 520px) {
   .odock-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tl" "tb" "tc" "tr"; }
 }
+
+/* Materials (audit P3, report R382): the name, category and "Draws as" share a row without squeezing their boxes; a map's label sits
+   level with its picture and the labels line up in a column. */
+.type-edit > .material-head-row { flex-wrap: wrap; align-items: end; }
+.type-edit > .material-head-row .field-line { grid-template-columns: minmax(0, 1fr); gap: 3px; flex: 1 1 170px; min-width: 0; }
+.type-edit > .material-head-row .field-line.grow { flex-basis: 230px; }
+.material-head-row .field-line :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.material-look-fields .own-image .row, .dframe-panel .own-image .row { align-items: center; }
+.own-image .row > .eyebrow { flex: 0 0 112px; }
+
+/* A dialog pinned as a tab of the Properties dock (audit P23): its backdrop and box fill the tab, the modal's frame and its own
+   close and corner are not used (the tab has its own). */
+.dialog-pinned { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dialog-pinned .dialog-backdrop { position: static; inset: auto; z-index: auto; display: flex; flex: 1; min-height: 0; background: none; place-items: initial; }
+.dialog-pinned .dialog { flex: 1; width: 100%; min-width: 0; max-width: none; height: auto; max-height: none; min-height: 0; box-shadow: none; border: 0; border-radius: 0; resize: none; }
+.dialog-pinned .dialog-head { padding-right: 34px; }
+.dialog-pinned .dialog-head .icon[aria-label="Close"], .dialog-pinned .dialog-head [data-action="dframe-roll"] { display: none; }
+.dialog-pinned .dialog-body { flex: 1; min-height: 0; overflow: auto; }
+.dialog-pinned .dframe-body { overflow: auto; }
+.dialog-pinned .dframe-right { display: none; }
+.dialog-pinned .pinned-close { position: absolute; top: 9px; right: 8px; }
+.pinned-empty { padding: 12px; }
+.dialog-pinned .dialog-foot [data-action="dialog-close"] { display: none; }

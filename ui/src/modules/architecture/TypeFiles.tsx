@@ -7,7 +7,7 @@
  * chooses (LibraryChoices). A whole library of any kind of type is a type pack: the button opens Type packs.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { FileDown, FileUp, PackageOpen } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -72,11 +72,11 @@ export function TypeFiles({ kind, onImported }: { kind: 'wall' | 'floor'; onImpo
               <p className="muted small">The file has types or materials the project already has under the same name, made otherwise. Choose for each what the import does.</p>
               <LibraryChoices materials={pending.preview.materials} types={pending.types} value={pending.choices} onChange={(choices) => setPending({ ...pending, choices })} />
             </div>
-            <footer className="dialog-foot">
+            <DialogFooter>
               <button type="button" className="btn" onClick={() => setPending(null)}>Cancel</button>
               <span className="grow" />
               <button type="button" className="btn primary" onClick={() => void finish(pending.text, pending.preview, pending.choices)} data-action="types-import-go">Import</button>
-            </footer>
+            </DialogFooter>
           </div>
         </div>
       )}

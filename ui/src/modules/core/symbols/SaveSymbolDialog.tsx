@@ -1,6 +1,6 @@
 /** Save as symbol… (docs/plan-user-extensibility.md §3): the name, category and scale of the symbol made from the drafting chosen. */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, select, useUi } from '../../../app/store';
@@ -52,11 +52,9 @@ export function SaveSymbolDialog() {
             </select></label>
           <label className="row"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} data-field="sy-save-replace" />Replace the drafting with the symbol</label>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!name.trim() || busy} onClick={() => void go()} data-field="sy-save-go">Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Save', disabled: !name.trim() || busy, onClick: () => void go(), 'data-field': 'sy-save-go' }} />
       </div>
     </div>
   );

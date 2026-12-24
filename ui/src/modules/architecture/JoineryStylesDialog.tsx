@@ -19,6 +19,7 @@ import { SymbolPicker, useSymbolList } from '../core/symbols/SlotPicker';
 import { PendingDialog } from '../core/PendingDialog';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 import { Strokes, type Drawing } from './JoineryDialog';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   CATEGORY_LABELS, MODE_LABELS, classLabel, familiesIn, familyOf, geometryOffer, lodLabel, reclassified, shows, useJoineryTaxonomy, withLod,
   type JoineryClass, type Mismatch, type PlanSymbol, type Representations,
@@ -211,12 +212,13 @@ export function JoineryStylesDialog() {
             </div>
           ) : <div className="joinery-edit muted">Pick a door or window type.</div>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" data-action="style-edit-geometry" disabled={!picked} onClick={() => openTypeDialog('joinery', picked)}><Pencil size={13} /> Edit geometry…</button>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: 'Apply', 'data-action': 'style-apply', disabled: !picked || busy, onClick: () => void apply() }}
+          extra={<>
+<button type="button" className="btn" data-action="style-edit-geometry" disabled={!picked} onClick={() => openTypeDialog('joinery', picked)}><Pencil size={13} /> Edit geometry…</button>
           <span className="spacer" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" data-action="style-apply" disabled={!picked || busy} onClick={() => void apply()}>Apply</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

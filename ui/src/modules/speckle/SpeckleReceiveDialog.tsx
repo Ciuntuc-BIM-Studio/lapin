@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { engine } from '../../engine/session';
 import { begin, end } from '../../engine/ifcImport';
 import {
@@ -175,13 +175,13 @@ export function SpeckleReceiveDialog() {
           )}
           {error && <p className="error small" data-testid="speckle-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{received ? 'Close' : 'Cancel'}</button>
           {!checking && !account && <SignInButton form={form} />}
           {account && own && <button type="button" className="btn primary" data-action="speckle-receive-copy" disabled={busy} onClick={() => void doReceive(true)}>Receive as a copy</button>}
           {account && !own && <button type="button" className="btn primary" data-action="speckle-receive" disabled={busy || !project || !model} onClick={() => void doReceive(false)}>{busy ? 'Receiving…' : 'Receive'}</button>}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

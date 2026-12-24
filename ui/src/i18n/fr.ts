@@ -14180,6 +14180,13 @@ export const FR: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ choisir · Tab saisir · Enter exécuter · Esc quitter",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Une virgule entre des chiffres, entourée d'espaces (comme 0 0 100,50), est lue comme deux nombres. Utilisez un point pour les décimales, ou placez ; entre les champs.",
   "The move could not be undone, so the typed distance was not applied.": "Le déplacement n'a pas pu être annulé, la distance saisie n'a donc pas été appliquée.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Épingler comme panneau",
+  "Open as a dialog": "Ouvrir comme boîte de dialogue",
+  "Pin as a panel beside the properties, changes apply as you make them": "Épingler comme panneau à côté des propriétés, les changements s'appliquent au fur et à mesure",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Rien n'est épinglé. Utilisez Épingler comme panneau dans l'en-tête de Matériaux ou de Visibilité / Graphismes.",
+  "Close the pinned panel": "Fermer le panneau épinglé",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

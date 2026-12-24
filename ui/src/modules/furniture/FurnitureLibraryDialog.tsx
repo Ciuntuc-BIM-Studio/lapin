@@ -19,6 +19,7 @@ import { addFurnitureToTemplate, refreshTemplates, useTemplates } from '../../en
 import { specOf, TYPE_CLASS } from './furniture';
 import { FirmFolderFiles } from '../core/FirmFolderFiles';
 import { t as tr } from '../../i18n';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   CATEGORIES, CATEGORY_LABELS, allTags, deleteEntry, duplicateEntry, exportEntries, filterEntries, importLibraryChosen, parseTags, refreshLibrary,
   guessCategory, saveToLibrary, takeEntry, thumbnailOf, updateEntry, useFurnitureLibrary, useSaveToLibrary, type Category, type LibraryEntry,
@@ -302,10 +303,9 @@ export function SaveToLibraryDialog() {
           </div>
           <p className="muted small">The type goes with its materials. Inserted into a project, a material the project has by name is used, the others are made; an identical type already there is reused. The price is yours, indicative.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" />
-          <button type="button" className="btn" onClick={back}>Cancel</button>
-          <button type="button" className="btn primary" data-action="library-save" disabled={!name.trim() || busy} onClick={() => void save()}>Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={back}
+          primary={{ label: 'Save', 'data-action': 'library-save', disabled: !name.trim() || busy, onClick: () => void save() }} />
       </div>
     </div>
   );

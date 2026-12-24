@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { t as tr } from '../../i18n';
@@ -79,11 +79,9 @@ export function SavePartDialog() {
           )}
           <p className="muted small">{keep ? 'The originals stay where they are, and the part is placed over them.' : 'One placed part replaces them, in one undo step. The first solid keeps its GlobalId.'}</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ready} onClick={() => void go()} data-field="sp-go">Save as part</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Save as part', disabled: !ready, onClick: () => void go(), 'data-field': 'sp-go' }} />
       </div>
     </div>
   );

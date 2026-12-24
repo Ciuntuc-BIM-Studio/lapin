@@ -18,6 +18,7 @@ import {
   type GreenhouseKind, type GreenhouseType, type Profile, type TypeField,
 } from './greenhouse';
 import { call, useGreenhouseTool, useGreenhouseTypes } from './state';
+import { DialogFooter } from '../../shell/Dialog';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const run = (command: string, args: Record<string, unknown>) => call<Record<string, unknown> | null>('doc.execute', { command, args });
@@ -184,9 +185,9 @@ export function GreenhouseTypesDialog() {
               caption={t('Drawn by the engine, as the model builds it: a greenhouse of this type, its own size, cut across its middle.')} />
           </div>
         )}
-        <footer className="dialog-foot">
+        <DialogFooter>
           <p className="muted small garden-note">{source ? 'Lapin\'s values are indicative, not a structural design: check the frame, anchoring and covering for your site\'s wind and snow.' : ''} Experimental, non-commercial module.</p>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

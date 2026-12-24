@@ -48,6 +48,7 @@ import { TempDimSettings } from '../viewport/TempDimSettings';
 import { SnapMarkerSettings } from './SnapMarkerSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
+import { DialogFooter } from './Dialog';
 
 const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', gizmo3d: 'gizmo-3d', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
 const DRAWING_TOGGLES: Partial<Record<keyof Display, string>> = { grid: 'grid-show', thinLines: 'thin-lines', drafts3d: 'drafts-3d', dxf3d: 'dxf-3d' };
@@ -525,7 +526,7 @@ export function PreferencesDialog() {
             </>}
           </section>
         </div>
-        <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} extra={<><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span></>} />
       </div>
     </div>
   );

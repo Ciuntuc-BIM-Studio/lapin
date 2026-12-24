@@ -11,7 +11,7 @@
  */
 
 import { promptText } from '../../../shell/prompts';
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { BookMarked, Download, FileUp, FolderPlus, Library, PenLine, RefreshCw, Save, Search, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -442,7 +442,7 @@ export function ProfileLibrariesDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot"><span className="muted small">Lapin ships a small EN set; import your own libraries (tables, IFC) for the rest.</span><span className="grow" /><button type="button" className="btn" onClick={close}>Close</button></footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} extra={<><span className="muted small">Lapin ships a small EN set; import your own libraries (tables, IFC) for the rest.</span></>} />
       </div>
     </div>
   );

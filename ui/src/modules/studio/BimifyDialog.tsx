@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength } from '../../engine/unitsStore';
@@ -111,7 +111,7 @@ export function BimifyDialog() {
               </>
             )}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           {error && !result && <p className="error-text" role="alert">{error}</p>}
           <span className="grow" />
           {result
@@ -120,7 +120,7 @@ export function BimifyDialog() {
               <button type="button" className="btn" onClick={close}>Cancel</button>
               <button type="button" className="btn primary" disabled={!request || busy} onClick={() => void apply()}>Classify</button>
             </>}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

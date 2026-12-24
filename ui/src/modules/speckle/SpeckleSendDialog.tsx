@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { engine, useSession } from '../../engine/session';
 import { projectTitle } from '../../engine/files';
 import { begin, end } from '../../engine/ifcImport';
@@ -129,12 +129,12 @@ export function SpeckleSendDialog() {
           )}
           {error && <p className="error small" data-testid="speckle-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{sent ? 'Close' : 'Cancel'}</button>
           {!checking && !account && <SignInButton form={form} />}
           {account && <button type="button" className="btn primary" data-action="speckle-send" disabled={busy || !canSend} onClick={() => void doSend()}>{busy ? 'Sending…' : 'Send'}</button>}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

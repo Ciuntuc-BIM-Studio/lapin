@@ -9,7 +9,7 @@
  */
 
 import { confirmAction, promptText } from '../../../shell/prompts';
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, ArchiveX, Download, FolderOpen, FolderOutput, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -109,7 +109,7 @@ export function ProjectFolderDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

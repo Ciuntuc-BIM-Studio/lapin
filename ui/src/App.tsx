@@ -60,6 +60,8 @@ import { LeftRail, RightRail } from './shell/SideRails';
 import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
 import { ToolPropertiesPanel } from './shell/ToolPropertiesPanel';
+import { PinnedPanel } from './shell/PinnedPanel';
+import { PINNED_NAME, usePinned } from './app/pinned';
 import { Ribbon } from './shell/Ribbon';
 import { ToolTipHost } from './shell/ToolTipHost';
 import { StartScreen } from './shell/StartScreen';
@@ -140,15 +142,17 @@ function RightPanel() {
   const hasToolProps = !!(tool && (tool.typed || tool.options || tool.properties));
   useEffect(() => { syncToolPropsTab(hasToolProps); }, [hasToolProps]);
   const hasAssistant = !!(AssistantPanel && assistantAvailable());
-  if (!hasAssistant && !hasToolProps && tab !== 'tool') return <PropertiesPanel />;
+  const pinned = usePinned((s) => s.id);
+  if (!hasAssistant && !hasToolProps && tab !== 'tool' && !pinned) return <PropertiesPanel />;
   return (
     <div className="side-tabbed">
       <div className="side-tabs" role="tablist">
         <button type="button" role="tab" className={`browser-tab${tab === 'properties' ? ' on' : ''}`} aria-selected={tab === 'properties'} onClick={() => showPropsTab('properties')}>Properties</button>
         {(hasToolProps || tab === 'tool') && <button type="button" role="tab" className={`browser-tab${tab === 'tool' ? ' on' : ''}`} aria-selected={tab === 'tool'} onClick={() => showPropsTab('tool')}>Tool Properties</button>}
+        {pinned && <button type="button" role="tab" className={`browser-tab${tab === 'pinned' ? ' on' : ''}`} aria-selected={tab === 'pinned'} data-tab="pinned" onClick={() => showPropsTab('pinned')}>{PINNED_NAME[pinned]}</button>}
         {hasAssistant && <button type="button" role="tab" className={`browser-tab${tab === 'assistant' ? ' on' : ''}`} aria-selected={tab === 'assistant'} onClick={() => showPropsTab('assistant')}>Assistant</button>}
       </div>
-      {tab === 'assistant' && AssistantPanel ? <Suspense fallback={null}><AssistantPanel /></Suspense> : tab === 'tool' ? <ToolPropertiesPanel /> : <PropertiesPanel />}
+      {tab === 'assistant' && AssistantPanel ? <Suspense fallback={null}><AssistantPanel /></Suspense> : tab === 'pinned' && pinned ? <PinnedPanel /> : tab === 'tool' ? <ToolPropertiesPanel /> : <PropertiesPanel />}
     </div>
   );
 }

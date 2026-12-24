@@ -6,7 +6,7 @@
  * Visibility / Graphics and an element's own override them.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -158,7 +158,7 @@ export function ObjectStylesDialog() {
             </div>
           </>)}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

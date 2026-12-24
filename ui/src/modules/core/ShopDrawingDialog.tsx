@@ -8,7 +8,7 @@
 
 import { scaleText, useStandards } from '../../engine/unitsStore';
 import { scaleOptions } from '../../viewport/viewScale';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -160,12 +160,10 @@ export function ShopDrawingDialog() {
             {c && nothingChosen(c) && <p className="muted small">Tick at least one view or add a section.</p>}
           </div>
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-testid="shop-create" disabled={!c || nothingChosen(c)} onClick={() => void create()}>{rules?.drawing ? 'Update' : 'Create'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: rules?.drawing ? 'Update' : 'Create', 'data-testid': 'shop-create', disabled: !c || nothingChosen(c), onClick: () => void create() }}
+          error={error} />
       </div>
     </div>
   );

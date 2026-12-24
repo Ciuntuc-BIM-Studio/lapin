@@ -7,7 +7,7 @@
  * which writes the page; the model is not changed.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -115,11 +115,9 @@ export function ExportHtmlDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || !plan} onClick={() => void run()}>{busy ? 'Exporting…' : 'Export'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Exporting…' : 'Export', disabled: busy || !plan, onClick: () => void run() }} />
       </div>
     </div>
   );

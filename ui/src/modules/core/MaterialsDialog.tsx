@@ -19,6 +19,7 @@ import { ColourField } from '../../shell/ColourField';
 import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
 import { FrameBrowser } from '../../shell/FrameBrowser';
 import { useDialogFrames } from '../../shell/dialogFrameState';
+import { PinButton } from '../../shell/PinButton';
 import { ProfilePreview, profileShape } from './ProfilesDialog';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Boxes, Shapes, Copy, ClipboardCopy, FileDown, FileSpreadsheet, FileUp, Library, MousePointerClick, Plus, Replace, RotateCcw, Search, Trash2, X } from 'lucide-react';
@@ -419,7 +420,7 @@ export function MaterialsDialog() {
       { id: 'data', label: 'Data', content: node ? <MaterialDataTab node={node} /> : null },
     ] : [];
     return (
-      <DialogFrame id="materials" title="Materials" onClose={() => useUi.setState({ dialog: null })}
+      <DialogFrame id="materials" pin="materials" title="Materials" onClose={() => useUi.setState({ dialog: null })}
         rail={[{ id: 'materials', label: 'Materials', icon: <Boxes size={15} /> }, { id: 'library', label: 'Library', icon: <Library size={15} /> }, { id: 'profiles', label: 'Profiles', icon: <Shapes size={15} /> }]}
         browser={browser}
         centre={multi.length > 1 ? <div className="dframe-panel" data-testid="material-multi">{multiBody}</div> : m ? (
@@ -446,6 +447,7 @@ export function MaterialsDialog() {
           {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{backLabelFor(returnTo)}</button>}
           <span className="grow" />
           <button type="button" className="btn compact" data-action="material-standards" title="How materials draw by standard: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'materials', material: m?.name ?? null, tab })}>Material standards…</button>
+          <PinButton id="materials" />
           <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">

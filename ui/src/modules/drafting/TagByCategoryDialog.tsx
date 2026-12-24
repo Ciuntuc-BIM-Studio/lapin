@@ -12,6 +12,7 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
 import { frontView } from '../../viewport/frontView';
+import { DialogFooter } from '../../shell/Dialog';
 
 interface Category { id: string; label: string }
 
@@ -70,11 +71,9 @@ export function TagByCategoryDialog() {
           )}
           <p className="muted small">Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-tag-by-category-go disabled={!cats?.some((c) => ticked.has(c.id))} onClick={() => void go()}>Tag</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Tag', 'data-tag-by-category-go': true, disabled: !cats?.some((c) => ticked.has(c.id)), onClick: () => void go() }} />
       </div>
     </div>
   );

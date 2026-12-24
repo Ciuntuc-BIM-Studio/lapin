@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ListOrdered, RotateCcw, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { FieldPicker } from '../../shell/FieldPicker';
 
 /** A rule as the dialog edits it; `variantBy` (issue #148): the fields that tell one variant of a type from another, empty: the category's own. */
@@ -161,10 +161,9 @@ export function MarkRulesDialog() {
           </div>
           <p className="muted small">Renumbering uses the rules as applied. Elements brought by an IFC file keep the file's marks.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ok} data-testid="mark-rules-apply" onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', disabled: !ok, 'data-testid': 'mark-rules-apply', onClick: () => void apply() }} />
       </div>
     </div>
   );

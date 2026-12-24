@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { Download, Plus, Trash2, X } from 'lucide-react';
 import { notify } from '../../../app/store';
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { cleanPeople, exportRemarkLists, linesOf, setRemarkLists, type Person, type RemarkLists } from './remarks';
 
 const LISTS = [['types', 'Types'], ['statuses', 'Statuses'], ['priorities', 'Priorities'], ['labels', 'Labels'], ['stages', 'Stages']] as const;
@@ -60,12 +60,10 @@ export function RemarkListsDialog({ lists, version, onClose, onSaved }: { lists:
             ))}
           </div>
         </div>
-        <footer className="dialog-foot row">
-          <button type="button" className="btn" onClick={() => void save(() => exportRemarkLists(version))} disabled={busy} title="Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices"><Download size={13} /> Save as BCF…</button>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn primary" onClick={() => void save()} disabled={busy}>Save</button>
-        </footer>
+        <DialogFooter className="row" mode="commit"
+          onClose={onClose}
+          primary={{ label: 'Save', onClick: () => void save(), disabled: busy }}
+          extra={<><button type="button" className="btn" onClick={() => void save(() => exportRemarkLists(version))} disabled={busy} title="Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices"><Download size={13} /> Save as BCF…</button></>} />
       </div>
     </div>
   );

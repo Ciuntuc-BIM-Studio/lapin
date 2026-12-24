@@ -5,7 +5,7 @@
  * paired or single, in a plane, over the system's defaults.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -142,7 +142,7 @@ export function SystemsDialog() {
           </dl>
           <p className="muted small">Nodes and runs take the system's defaults unless a value is set on them.</p>
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

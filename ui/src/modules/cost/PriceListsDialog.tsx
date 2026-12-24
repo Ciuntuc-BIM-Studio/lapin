@@ -7,7 +7,7 @@
  * each added to the project only when asked.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { BookMarked, Download, FileDown, FileUp, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -182,10 +182,7 @@ export function PriceListsDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          {file && <button type="button" className="btn" onClick={() => setFile(null)}>Back</button>}
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} extra={<>{file && <button type="button" className="btn" onClick={() => setFile(null)}>Back</button>}</>} />
       </div>
     </div>
   );

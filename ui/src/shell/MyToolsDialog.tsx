@@ -23,6 +23,7 @@ import { NameEdit } from './NameEdit';
 import { useExtraTools } from '../platform/extraTools';
 import { useFlip } from './flip';
 import type { ToolDef } from '../platform/module';
+import { DialogFooter } from './Dialog';
 
 type Over = { kind: 'tool'; group: string; index: number } | { kind: 'group'; index: number } | { kind: 'catalogue' } | null;
 
@@ -235,14 +236,12 @@ export function MyToolsDialog() {
           </div>
           <p className="muted small my-keys">Alt+↑ ↓ moves a tool, Alt+← → moves it to the group before or after, Delete removes it, Ctrl+Z undoes the last change.</p>
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={() => { undoMyTools(); }} disabled={!canUndo}><Undo2 size={13} />Undo</button>
+        <DialogFooter mode="live" onClose={close} extra={<>
+<button type="button" className="btn" onClick={() => { undoMyTools(); }} disabled={!canUndo}><Undo2 size={13} />Undo</button>
           <button type="button" className="btn" onClick={() => resetMyTab(tabId)} disabled={tab.groups.length === 0}><RotateCcw size={13} />Reset</button>
           <button type="button" className="btn" onClick={() => void exportMyTools(tabId)}><Download size={13} />Export…</button>
           <button type="button" className="btn" onClick={() => void importMyTools(tabId)}><Upload size={13} />Import…</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

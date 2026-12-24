@@ -13,6 +13,7 @@ import { pickFile, saveFile } from '../../../engine/files';
 import { layerMappingText, mergeOptions, parseMappingFile, recallLayer, rememberLayers, type LayerEntry } from '../../core/tables/tableModel';
 import { convertDrafting, convertedMessage, listConverters, previewConversion, useConvert, type Converter, type ConvertPreview, type DraftLayer } from './convert';
 import { OptionFields, PreviewList } from './OptionFields';
+import { DialogFooter } from '../../../shell/Dialog';
 
 type Row = LayerEntry & { shapes: number };
 
@@ -129,12 +130,10 @@ export function ConvertLayersDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <label title="The drafted shapes stay as the underlay the elements were made from"><input type="checkbox" data-field="layers-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label>
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-field="layers-run" disabled={busy || map.length === 0 || !preview || preview.ok === 0} onClick={() => void run()}>{busy ? 'Converting…' : 'Convert'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Converting…' : 'Convert', 'data-field': 'layers-run', disabled: busy || map.length === 0 || !preview || preview.ok === 0, onClick: () => void run() }}
+          extra={<><label title="The drafted shapes stay as the underlay the elements were made from"><input type="checkbox" data-field="layers-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label></>} />
       </div>
     </div>
   );

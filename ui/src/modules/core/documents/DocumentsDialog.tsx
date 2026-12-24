@@ -10,7 +10,7 @@
  */
 
 import { confirmAction, promptText } from '../../../shell/prompts';
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Eye, FileDown, FilePlus2, FileText, Pencil, RefreshCw, RotateCcw, SquarePen, Trash2, X } from 'lucide-react';
 import { useUi } from '../../../app/store';
@@ -279,7 +279,7 @@ export function DocumentsDialog() {
             )}
           </aside>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           {current && <>
             <button type="button" className={`btn${editing ? ' on' : ''}`} data-field="doc-edit" aria-pressed={editing} disabled={!shown}
               title={editing ? 'The document on its pages, as it prints' : 'Edit the document\'s text, fields, tables and pictures'} onClick={() => setEditing(!editing)}>
@@ -297,7 +297,7 @@ export function DocumentsDialog() {
           </>}
           {!current && <span className="grow" />}
           <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

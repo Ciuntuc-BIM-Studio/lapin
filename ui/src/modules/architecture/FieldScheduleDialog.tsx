@@ -6,7 +6,7 @@
  */
 
 import { NumberField } from '../../shell/cells';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Plus, TableCellsMerge, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -185,10 +185,9 @@ export function FieldScheduleDialog() {
             {!o.source && <label className="check" title="The elements of the linked projects held apart, read-only rows, their link named in the Link field"><input type="checkbox" checked={o.links === true} onChange={(e) => setO({ ...o, links: e.target.checked || undefined })} data-testid="fs-links" />Linked elements</label>}
           </div>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-testid="fs-apply" onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', 'data-testid': 'fs-apply', onClick: () => void apply() }} />
       </div>
     </div>
   );

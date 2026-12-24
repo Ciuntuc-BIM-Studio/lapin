@@ -14,7 +14,9 @@
 import { createContext, useContext, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUp, ChevronsDown, Pencil, RotateCcw, Search, X } from 'lucide-react';
 import { EMPTY_FRAME, isCollapsed, shownTab, tabKeyTarget, toggleGroup, useFrameState, withHidden, withTab, type FrameState } from './dialogFrameState';
+import { PinButton } from './PinButton';
 import './dialogFrame.css';
+import { DialogFooter } from './Dialog';
 
 interface FrameCtx { state: FrameState; update: (f: (s: FrameState) => FrameState) => void }
 const Ctx = createContext<FrameCtx | null>(null);
@@ -127,11 +129,11 @@ export function FrameRow({ label, children, pick, pickNode, edit, editNode, diff
 /** The footer's action bar: a status at the left, the buttons at the right. */
 export function ActionBar({ status, children }: { status?: ReactNode; children: ReactNode }) {
   return (
-    <footer className="dialog-foot dframe-actionbar">
+    <DialogFooter className="dframe-actionbar">
       <span className="dframe-status muted small" role="status" aria-live="polite">{status}</span>
       <span className="grow" />
       {children}
-    </footer>
+    </DialogFooter>
   );
 }
 
@@ -149,8 +151,9 @@ export function PreviewPane({ id, views, active, onSelect, label, children }: { 
  * The dialog: header (title, roll up, close), the three zones, the footer. `rail` and `browser` are the left zone (omitted: no
  * left zone); `centre` and `preview` the others; `footer` is an `ActionBar`. `id` names the dialog for what it remembers.
  */
-export function DialogFrame({ id, title, onClose, rail, browser, centre, preview, footer, className, labels, dataDialog }: {
+export function DialogFrame({ id, pin, title, onClose, rail, browser, centre, preview, footer, className, labels, dataDialog }: {
   id: string; title: string; onClose: () => void;
+  /** The dialog's id in `useUi.dialog` when it may be pinned as a panel of the Properties dock (audit P23). */ pin?: string;
   /** The `data-dialog` the old dialog had, when it had one (scenes, tests and tools find the dialog by it); else the id. */ dataDialog?: string;
   rail?: readonly RailItem[]; browser?: (railId: string) => ReactNode;
   centre: ReactNode; preview?: ReactNode; footer?: ReactNode; className?: string;
@@ -170,6 +173,7 @@ export function DialogFrame({ id, title, onClose, rail, browser, centre, preview
           <span className="panel-title">{title}</span>
           <button type="button" className="icon" title={rolled ? words.unroll : words.roll} aria-label={rolled ? words.unroll : words.roll} aria-expanded={!rolled} data-action="dframe-roll" onClick={() => setRolled(!rolled)}>
             {rolled ? <ChevronsDown size={14} /> : <ChevronsUp size={14} />}</button>
+          {pin && <PinButton id={pin} />}
           <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         {!rolled && (

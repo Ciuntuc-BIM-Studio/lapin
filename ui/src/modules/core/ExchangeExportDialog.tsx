@@ -17,7 +17,7 @@
  * The storeys list every storey, an empty one unticked; a storey unticked is not in the IFC at all (issue #196, decision 1610).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -212,11 +212,9 @@ export function ExchangeExportDialog() {
             )}
           </dl>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || !valid || !survey || nothingChosen(survey, offKinds, offStoreys)} onClick={() => void run()}>{busy ? 'Exporting…' : 'Export'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Exporting…' : 'Export', disabled: busy || !valid || !survey || nothingChosen(survey, offKinds, offStoreys), onClick: () => void run() }} />
       </div>
     </div>
   );

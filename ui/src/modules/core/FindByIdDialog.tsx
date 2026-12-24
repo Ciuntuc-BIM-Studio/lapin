@@ -5,7 +5,7 @@
  * project does not hold are listed. From View → Select, and Ask / the command line as "Find by GlobalId".
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -88,10 +88,10 @@ export function FindByIdDialog() {
             </p>
           )}
         </div>
-        <footer className="dialog-foot">{problem && <p className="error-text" role="alert">{problem}</p>}<span className="grow" />
+        <DialogFooter>{problem && <p className="error-text" role="alert">{problem}</p>}<span className="grow" />
           <button type="button" onClick={close}>Close</button>
           <button type="button" className="primary" disabled={busy || !parseGlobalIds(text).length} onClick={() => void find()}>Find</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

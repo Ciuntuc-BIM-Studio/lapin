@@ -6,7 +6,7 @@
  * each. Manage → Project information… shows it alone; the Documents dialog shows it in its second tab.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { Fragment, useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../../app/store';
@@ -162,7 +162,7 @@ export function ProjectInfoDialog() {
       <div className="dialog project-info" role="dialog" aria-label="Project information" data-dialog="project-info" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Project information</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body"><ProjectInfoForm info={info} /></div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn" onClick={close}>Close</button></footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} />
       </div>
     </div>
   );

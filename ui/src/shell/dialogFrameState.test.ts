@@ -64,7 +64,11 @@ describe('what the frame remembers', () => {
     expect(s.newFrame).toBe(true);
     expect(s.dialogs?.joinery).toEqual({ hidden: true, rail: null, tab: 'look', view: null, collapsed: { 'joinery.frame': true } });
     expect(s.dialogs?.broken).toBeUndefined();
-    expect(parseStored(JSON.stringify({ newFrame: 'yes' })).newFrame).toBe(false);
+    expect(parseStored(JSON.stringify({ newFrame: 'yes', chosen: true })).newFrame).toBe(false);
+    // Not chosen by the user (an older build stored its default, off): the frame is on, the default since the audit P3.
+    expect(parseStored(JSON.stringify({ newFrame: false })).newFrame).toBe(true);
+    expect(parseStored(JSON.stringify({ newFrame: false, chosen: true })).newFrame).toBe(false);
+    expect(parseStored(null).newFrame ?? true).toBe(true);
   });
 });
 

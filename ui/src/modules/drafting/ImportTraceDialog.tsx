@@ -5,7 +5,7 @@
  * true afterwards with Scale image (two points and the distance between them).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -117,11 +117,9 @@ export function ImportTraceDialog() {
           <label className="field-line check" title="Two points on it a known distance apart, then their true distance (Esc skips)"><input type="checkbox" data-field="trace-scale-now" checked={scaleNow} onChange={(e) => setScaleNow(e.target.checked)} /><span>Then scale it to a known distance</span></label>
           {isPdf && <p className="muted small">It comes in as one group: Move, Rotate and Scale take it whole; double-click it to work on its parts.</p>}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="import-trace" disabled={!viewId || busy || Boolean(problem)} onClick={() => void go()}>Import</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Import', 'data-action': 'import-trace', disabled: !viewId || busy || Boolean(problem), onClick: () => void go() }} />
       </div>
     </div>
   );

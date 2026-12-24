@@ -10,7 +10,7 @@
  * closed, reopened or deleted.
  */
 
-import { backdropClose } from '../../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../../shell/Dialog';
 import { useState } from 'react';
 import { FileSearch, FolderSearch, X } from 'lucide-react';
 import { notify, useUi } from '../../../../app/store';
@@ -138,7 +138,7 @@ export function RemarksDialog() {
             ))}
           </div>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

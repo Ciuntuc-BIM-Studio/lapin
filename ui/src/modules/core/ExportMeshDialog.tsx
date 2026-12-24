@@ -23,7 +23,7 @@
  */
 
 import { nodesOfType } from '../../shell/nodeIndex';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { isCloudLink } from '../../viewport/pointClouds';
 import { X } from 'lucide-react';
@@ -130,11 +130,9 @@ export function ExportMeshDialog() {
           <p className="muted small">Surfaces for rendering, visualisation and AR: each element a node with its GlobalId, IFC class and type, a mesh per material. To exchange the model itself, use Export IFC.</p>
           <p className="muted small">Each material goes out once under its name, with its colour, texture, roughness, metalness and glass, so a renderer such as Twinmotion can swap it by name (Manage → Materials).</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void run()}>{busy ? 'Exporting…' : 'Export'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Exporting…' : 'Export', disabled: busy, onClick: () => void run() }} />
       </div>
     </div>
   );

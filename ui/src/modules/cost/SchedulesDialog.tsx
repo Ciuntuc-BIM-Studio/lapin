@@ -3,7 +3,7 @@
  * opening it; the quantity takeoff first (decision 287, the tester's report #75).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { FileUp, X } from 'lucide-react';
 import { openImportTable } from '../core/tables/tables';
@@ -38,7 +38,7 @@ export function SchedulesDialog() {
             </ul>
           </>}
         </div>
-        <footer className="dialog-foot"><button type="button" className="btn" data-field="import-properties" title="Property values from a CSV or Excel file or pasted cells, onto elements by GlobalId, mark or name" onClick={() => openImportTable('core.properties', 'Import property values')}><FileUp size={14} />Import property values…</button><span className="grow" /><button type="button" className="btn" onClick={close}>Close</button></footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} extra={<><button type="button" className="btn" data-field="import-properties" title="Property values from a CSV or Excel file or pasted cells, onto elements by GlobalId, mark or name" onClick={() => openImportTable('core.properties', 'Import property values')}><FileUp size={14} />Import property values…</button></>} />
       </div>
     </div>
   );

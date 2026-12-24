@@ -14272,6 +14272,13 @@ export const LO: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ ເລືອກ · Tab ພິມ · Enter ແລ່ນ · Esc ອອກ",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "ເຄື່ອງໝາຍຈຸດ​ຂັ້ນລະຫວ່າງຕົວເລກທີ່ມີຊ່ອງວ່າງອ້ອມ (ເຊັ່ນ 0 0 100,50) ຈະຖືກອ່ານເປັນເລກສອງຄ່າ. ໃຊ້ຈຸດສຳລັບທົດສະນິຍົມ, ຫຼື ໃສ່ ; ລະຫວ່າງຊ່ອງ.",
   "The move could not be undone, so the typed distance was not applied.": "ບໍ່ສາມາດຍົກເລີກການຍ້າຍໄດ້, ດັ່ງນັ້ນໄລຍະທີ່ພິມຈຶ່ງບໍ່ຖືກນຳໃຊ້.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "ປັກໝຸດເປັນແຜງ",
+  "Open as a dialog": "ເປີດເປັນກ່ອງໂຕ້ຕອບ",
+  "Pin as a panel beside the properties, changes apply as you make them": "ປັກໝຸດເປັນແຜງຂ້າງຄຸນສົມບັດ ການປ່ຽນແປງມີຜົນທັນທີ",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ບໍ່ມີຫຍັງຖືກປັກໝຸດ. ໃຊ້ ປັກໝຸດເປັນແຜງ ທີ່ຫົວຂອງວັດສະດຸ ຫຼື ການເບິ່ງເຫັນ / ກຣາຟິກ.",
+  "Close the pinned panel": "ປິດແຜງທີ່ປັກໝຸດ",
 };
 
 /** Phrases with a number or a name in them. */

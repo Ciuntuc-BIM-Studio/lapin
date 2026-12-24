@@ -6,7 +6,7 @@
  * grid changes; the doors are doors and the windows windows (tags, schedules, IFC).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { AppWindow, Blinds, DoorOpen, Layers, PanelTop, Plus, Save, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -329,10 +329,7 @@ export function CurtainCellsDialog() {
           </div>
         </div>
         {error && <p className="error-text" role="alert" style={{ margin: '0 12px' }}>{error}</p>}
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} />
       </div>
     </div>
   );

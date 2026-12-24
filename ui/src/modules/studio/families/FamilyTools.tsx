@@ -4,7 +4,7 @@
  * Edit part, Parts…), and Make part from sketch… (closed outlines drafted on a view, by the ribbon or a right-click).
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { Component, FlipHorizontal2, Pencil, PencilRuler, RotateCw, X } from 'lucide-react';
 import type { NodeDto } from '../../../engine/protocol';
@@ -225,11 +225,9 @@ export function PartFromSketchDialog() {
           <p className="muted small">{`${request.ids.length} ${tr(request.ids.length === 1 ? 'outline' : 'outlines')}`}</p>
           <p className="muted small">A plan's outlines lie flat, a section's or an elevation's stand. The drafting stays.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || d == null || d <= 0} onClick={() => void go()} data-field="fs-go">Make part</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Make part', disabled: busy || d == null || d <= 0, onClick: () => void go(), 'data-field': 'fs-go' }} />
       </div>
     </div>
   );

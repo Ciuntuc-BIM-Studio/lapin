@@ -5,7 +5,7 @@
  */
 
 import { promptText } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, FileDown, FileUp, HardDriveDownload, Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -106,10 +106,9 @@ export function FieldAliasesDialog() {
           <FirmFolderFiles ext={ALIASES_EXT} onPick={(f) => bring(new TextDecoder().decode(f.bytes))}
             save={{ get: async () => { const r = await exported(); return r ? { text: r.text, name: 'Field names' } : null; } }} />
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ok} data-testid="alias-apply" onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', disabled: !ok, 'data-testid': 'alias-apply', onClick: () => void apply() }} />
       </div>
     </div>
   );

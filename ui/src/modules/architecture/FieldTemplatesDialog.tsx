@@ -5,7 +5,7 @@
  * A template names the types, storeys, materials, groups and phases of its filter, so it works in another project.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { FileUp, HardDriveDownload, Package, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -75,7 +75,7 @@ export function FieldTemplatesDialog() {
           <FirmFolderFiles ext={TEMPLATE_EXT} onPick={async (f) => { if (!(await make(new TextDecoder().decode(f.bytes)))) notify('That file is not a schedule template.'); }}
             save={{ disabled: kept.length === 0, choices: kept.map((f) => f.name), get: async (name) => { const f = kept.find((x) => x.name === name); return f ? { text: f.text, name: f.name } : null; } }} />
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn" onClick={close}>Close</button></footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} />
       </div>
     </div>
   );

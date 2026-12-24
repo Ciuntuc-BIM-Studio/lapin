@@ -5,7 +5,7 @@
  * the depth, faint ("beyond"). The range's problems are shown as it is set.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -84,11 +84,7 @@ export function ViewRangeDialog() {
             ? <p className="muted small">Seen from below: the cut, and above it up to Top drawn as seen (soffits, beams, formwork), lying the way the plan does.</p>
             : <p className="muted small">Above the cut, up to Top: dashed (overhead). From the cut down to Bottom: drawn. Below Bottom, down to the depth: faint (beyond).</p>}
         </div>
-        <footer className="dialog-foot">
-          {r.custom && <button type="button" className="btn" onClick={() => void execute('view.setRange', { id, reset: true })}>Back to the default</button>}
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} extra={<>{r.custom && <button type="button" className="btn" onClick={() => void execute('view.setRange', { id, reset: true })}>Back to the default</button>}</>} />
       </div>
     </div>
   );

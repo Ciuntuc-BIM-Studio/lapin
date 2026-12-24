@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { Camera, Plus, Trash2, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { DecimalInput } from '../../shell/DecimalInput';
 import { notify, useUi } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
@@ -165,13 +165,13 @@ export function RenderMovieDialog() {
             <span className="muted small" data-no-i18n>{`${progress.done} / ${progress.total}`}</span>
           </div>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           {running
             ? <button type="button" className="btn" onClick={stopMovie} data-testid="movie-stop">Stop</button>
             : <button type="button" className="btn primary" disabled={noRender} onClick={() => void run(st.tab)} data-testid="movie-run">{st.tab === 'panorama' ? 'Render panorama' : 'Render video'}</button>}
           <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ import {
   ANCHORS, bounds, dragHandle, handles, insertToken, itemAt, moveItem, newItem, round, snap, textRuns, type Pt, type TbItem, type TbTemplate, type TbType,
 } from './titleBlockModel';
 import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
+import { DialogFooter } from '../../../shell/Dialog';
 
 type Tool = 'select' | TbType;
 
@@ -551,12 +552,10 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
             </div>
           </aside>
         </div>
-        <footer className="dialog-foot">
-          <span className="muted small">{dirty ? tr('Not saved yet') : ''}</span>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" onClick={() => void save()} data-field="tb-save"><Save size={13} />Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><Save size={13} />Save</>, onClick: () => void save(), 'data-field': 'tb-save' }}
+          extra={<><span className="muted small">{dirty ? tr('Not saved yet') : ''}</span></>} />
       </div>
     </div>
   );

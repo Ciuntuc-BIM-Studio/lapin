@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Copy, FolderPlus, KeyRound, RefreshCw, ShieldCheck, UserPlus, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { confirmAction } from '../../shell/prompts';
 import { notify, useUi } from '../../app/store';
 import { when } from './format';
@@ -128,7 +128,7 @@ export function CdeAdminDialog() {
       <div data-enter="own" className="dialog wide" role="dialog" aria-label="Administration" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title"><ShieldCheck size={14} /> Administration · <span data-no-i18n>{server}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">{server ? <AdminPanel server={server} /> : <p className="muted">No server.</p>}</div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

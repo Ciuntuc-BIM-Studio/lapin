@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, FolderOpen, GitCommitHorizontal, Globe, KeyRound, LogIn, LogOut, MessageSquare, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { confirmAction } from '../../shell/prompts';
 import { notify, useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
@@ -161,7 +161,7 @@ export function RemoteDialog() {
           {isDesktop() && <p><button type="button" className="link" onClick={() => useUi.setState({ dialog: 'remoteClone' })}>Open a project from a server…</button></p>}
           <p className="muted small">A commit stays in the project's file. Push sends the commits to the remote; pull brings the remote's in, in one undo step. Sign-ins are kept by this computer, never in the project.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );
@@ -389,7 +389,7 @@ export function OpenFromServerDialog() {
           <p className="muted small">The project is copied from the server or folder into a new file on this computer, and opened.</p>
           <CloneForm busy={busy} setBusy={setBusy} />
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" onClick={close}>Cancel</button></footer>
+        <DialogFooter><span className="grow" /><button type="button" onClick={close}>Cancel</button></DialogFooter>
       </div>
     </div>
   );
@@ -444,11 +444,9 @@ export function SaveToServerDialog() {
             <input autoFocus placeholder="What changed? (a short note)" value={message} onChange={(e) => setMessage(e.target.value)} aria-label="Note for this save" onKeyDown={(e) => { if (e.key === 'Enter' && message.trim()) void go(); }} />
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || !status || (status.uncommitted && !message.trim())} onClick={() => void go()}><ArrowUp size={13} /> Save to server</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><ArrowUp size={13} /> Save to server</>, disabled: busy || !status || (status.uncommitted && !message.trim()), onClick: () => void go() }} />
       </div>
     </div>
   );

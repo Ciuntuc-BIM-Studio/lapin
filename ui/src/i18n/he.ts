@@ -20495,6 +20495,13 @@ export const HE: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ בחירה · Tab הקלדה · Enter הרצה · Esc יציאה",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "פסיק בין ספרות עם רווחים סביבו (כמו 0 0 100,50) נקרא כשני מספרים. השתמשו בנקודה לשברים עשרוניים, או הוסיפו ; בין השדות.",
   "The move could not be undone, so the typed distance was not applied.": "לא ניתן היה לבטל את ההזזה, ולכן המרחק שהוקלד לא הוחל.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "הצמד כלוח",
+  "Open as a dialog": "פתח כחלון דו-שיח",
+  "Pin as a panel beside the properties, changes apply as you make them": "הצמד כלוח ליד המאפיינים, שינויים חלים מיד",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "שום דבר אינו מוצמד. השתמשו ב״הצמד כלוח״ בכותרת של חומרים או של נראות / גרפיקה.",
+  "Close the pinned panel": "סגור את הלוח המוצמד",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

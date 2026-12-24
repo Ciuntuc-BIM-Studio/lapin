@@ -20,6 +20,7 @@ import { parseSlot } from '../app/hotbar';
 import { useSession } from '../engine/session';
 import type { ToolDef } from '../platform/module';
 import { extraTools } from '../platform/extraTools';
+import { DialogFooter } from './Dialog';
 
 /** The tools to choose from: each ribbon tab's, then the quick tools no tab has. */
 export function choices(): { label: string; tools: ToolDef[] }[] {
@@ -105,12 +106,10 @@ export function QuickToolsDialog() {
           <p className="muted small"><span>The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).</span></p>
           <SlotList slots={rail} label="General tool" typed={false} least={1} put={putInRail} />
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={resetSlots}>Reset to the edition's</button>
+        <DialogFooter mode="live" onClose={close} extra={<>
+<button type="button" className="btn" onClick={resetSlots}>Reset to the edition's</button>
           <button type="button" className="btn" onClick={resetRail}>Reset the general tools</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

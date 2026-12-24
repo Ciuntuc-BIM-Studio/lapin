@@ -20728,6 +20728,13 @@ export const JA: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ 選択 · Tab 入力 · Enter 実行 · Esc 閉じる",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "数字の間にあり前後にスペースがあるカンマ（例：0 0 100,50）は、2つの数値として読み取られます。小数には小数点を使うか、フィールドの間に ; を入れてください。",
   "The move could not be undone, so the typed distance was not applied.": "移動を元に戻せなかったため、入力した距離は適用されませんでした。",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "パネルとして固定",
+  "Open as a dialog": "ダイアログとして開く",
+  "Pin as a panel beside the properties, changes apply as you make them": "プロパティの横にパネルとして固定します。変更はその場で反映されます",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "固定されたものはありません。マテリアルまたは表示 / グラフィックスの見出しにある「パネルとして固定」を使ってください。",
+  "Close the pinned panel": "固定したパネルを閉じる",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

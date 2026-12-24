@@ -25,6 +25,7 @@ import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
 import { setToolColumnOpen, useToolColumnShown } from './toolColumnState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 import { LayoutStyleChoice } from './layoutParts';
+import { DialogFooter } from './Dialog';
 
 const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = {
   comfortable: { label: 'Comfortable', note: 'The ribbon with names, a command line under each drawing, the HUD over the view.' },
@@ -238,13 +239,13 @@ export function InterfaceDialog() {
           </div>
           <p className="muted small"><span>The side panels fold in every mode: the button on their header, a double-click on their edge, or the keyboard.</span> <kbd data-no-i18n>{bindingText('app.toggleBrowser') || '—'}</kbd> <kbd data-no-i18n>{bindingText('app.toggleProps') || '—'}</kbd></p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'shortcuts' })}>Keyboard shortcuts…</button>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'quickTools' })}>Quick tools…</button>
           <span className="grow" />
           {keys && <span className="muted small"><span>This dialog:</span> <kbd data-no-i18n>{keys}</kbd></span>}
           <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

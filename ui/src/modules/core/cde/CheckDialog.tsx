@@ -5,7 +5,7 @@
  * shows in Manage → Issue… before an issue goes.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, OctagonAlert, RefreshCw, X } from 'lucide-react';
 import { useUi } from '../../../app/store';
@@ -37,11 +37,7 @@ export function CheckDialog() {
           {r === undefined && <p className="muted">Checking…</p>}
           {r === null && !busy && <p className="error-text" role="alert">The checks could not run: check again.</p>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" disabled={busy} onClick={() => void run()}><RefreshCw size={13} /> Check again</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} extra={<><button type="button" className="btn" disabled={busy} onClick={() => void run()}><RefreshCw size={13} /> Check again</button></>} />
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { NumberField } from '../../shell/cells';
 import { frontView } from '../../viewport/frontView';
@@ -137,12 +137,10 @@ export function ElementGraphicsDialog() {
           </dl>
           {error && <p className="error-text" role="alert">{error}</p>}
         </div>
-        <footer className="dialog-foot row">
-          <button type="button" className="btn" data-action="element-graphics-reset" title="Back to the material's and the view's graphics" onClick={() => void apply(null)}>Reset</button>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="element-graphics-apply" onClick={() => void apply(row)}>Apply</button>
-        </footer>
+        <DialogFooter className="row" mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', 'data-action': 'element-graphics-apply', onClick: () => void apply(row) }}
+          extra={<><button type="button" className="btn" data-action="element-graphics-reset" title="Back to the material's and the view's graphics" onClick={() => void apply(null)}>Reset</button></>} />
       </div>
     </div>
   );

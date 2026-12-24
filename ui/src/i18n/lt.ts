@@ -20363,6 +20363,13 @@ export const LT: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ rinktis · Tab įvesti · Enter vykdyti · Esc išeiti",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Kablelis tarp skaitmenų su tarpais aplink (kaip 0 0 100,50) skaitomas kaip du skaičiai. Dešimtainėms dalims naudokite tašką arba tarp laukų įrašykite ;.",
   "The move could not be undone, so the typed distance was not applied.": "Perkėlimo nepavyko atšaukti, todėl įvestas atstumas nebuvo pritaikytas.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Prisegti kaip skydelį",
+  "Open as a dialog": "Atidaryti kaip dialogą",
+  "Pin as a panel beside the properties, changes apply as you make them": "Prisegti kaip skydelį šalia savybių, pakeitimai taikomi iškart",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Niekas neprisegta. Naudokite Prisegti kaip skydelį Medžiagų arba Matomumo / Grafikos antraštėje.",
+  "Close the pinned panel": "Uždaryti prisegtą skydelį",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

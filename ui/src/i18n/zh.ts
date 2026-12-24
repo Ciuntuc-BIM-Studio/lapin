@@ -14211,6 +14211,13 @@ export const ZH: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ 选择 · Tab 输入 · Enter 运行 · Esc 退出",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "数字之间、两侧带空格的逗号（如 0 0 100,50）会被读作两个数字。小数请使用小数点，或在字段之间加上 ;。",
   "The move could not be undone, so the typed distance was not applied.": "无法撤销该移动，因此未应用所输入的距离。",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "固定为面板",
+  "Open as a dialog": "作为对话框打开",
+  "Pin as a panel beside the properties, changes apply as you make them": "固定为属性旁的面板，更改即时生效",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "没有固定的内容。请使用材料或可见性 / 图形标题栏中的“固定为面板”。",
+  "Close the pinned panel": "关闭固定的面板",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

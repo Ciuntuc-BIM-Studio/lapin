@@ -15,6 +15,7 @@ import { level } from './format';
 import { parseSpans } from './spans';
 import { levelPlan, namesApart } from './newLevels';
 import { HEIGHTS_HINT, SpansHint } from './SpansHint';
+import { DialogFooter } from '../../shell/Dialog';
 
 export function NewLevelsDialog() {
   const units = useStandards((s) => s.units);
@@ -60,13 +61,13 @@ export function NewLevelsDialog() {
             {plan.slice().reverse().map((l, i) => <li key={i}>{l.name} · {level(l.elevation)}</li>)}
           </ul>
         </div>
-        <footer className="dialog-foot">
-          {!read.ok && <span className="error-text" data-levels-error>{read.error} <code data-no-i18n>{read.token}</code></span>}
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Make the levels', 'data-levels-make': true, disabled: !ok, onClick: () => void make() }}
+          extra={<>
+{!read.ok && <span className="error-text" data-levels-error>{read.error} <code data-no-i18n>{read.token}</code></span>}
           {read.ok && !apart && <span className="error-text">Name several storeys with {'{n}'} in the name.</span>}
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-levels-make disabled={!ok} onClick={() => void make()}>Make the levels</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

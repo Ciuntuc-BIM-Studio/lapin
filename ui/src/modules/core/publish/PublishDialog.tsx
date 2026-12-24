@@ -5,7 +5,7 @@
  * records nothing: an issue with its revision and transmittal is Manage → Issue…, which can start from a set's sheets.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Printer, Save, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -160,12 +160,9 @@ export function PublishDialog() {
           </label>
           <p className="muted small" data-field="publish-count">{count === 0 ? <span>Tick a sheet or a view and a format.</span> : <><span data-no-i18n>{count}</span> <span>{count === 1 ? 'file' : 'files'}</span></>}</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={count === 0 || busy} onClick={() => void go()} data-field="publish-export"
-            title="On the desktop into a folder you pick; in a browser as one file, or one zip"><Printer size={13} /> {busy ? 'Exporting…' : 'Export…'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><Printer size={13} /> {busy ? 'Exporting…' : 'Export…'}</>, disabled: count === 0 || busy, onClick: () => void go(), 'data-field': 'publish-export', title: 'On the desktop into a folder you pick; in a browser as one file, or one zip' }} />
       </div>
     </div>
   );

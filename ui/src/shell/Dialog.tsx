@@ -13,15 +13,16 @@
  * (issue #171); `back` puts a way back to the dialog this one was opened from beside the title.
  */
 
-import { useEffect, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
+import { useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
 import { ArrowLeft, X } from 'lucide-react';
+import { PinButton } from './PinButton';
 
 /** The backdrop's press handler: closes when the press began on the backdrop itself. */
 export const backdropClose = (close: () => void) => (e: RMouseEvent<HTMLElement>) => { if (e.target === e.currentTarget) close(); };
 
-export function Dialog({ title, onClose, children, footer, className, backdropClassName, dataDialog, testId, resizable, back, ...rest }: {
+export function Dialog({ title, onClose, children, footer, className, backdropClassName, dataDialog, testId, resizable, back, pin, ...rest }: {
   title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; className?: string; backdropClassName?: string;
-  dataDialog?: string; testId?: string; resizable?: boolean; back?: { label: string; onBack: () => void } | null;
+  dataDialog?: string; testId?: string; resizable?: boolean; /** The dialog's id when it may be pinned as a panel (audit P23). */ pin?: string; back?: { label: string; onBack: () => void } | null;
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onClick'>) {
   return (
     <div className={`dialog-backdrop${backdropClassName ? ` ${backdropClassName}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}
@@ -30,12 +31,62 @@ export function Dialog({ title, onClose, children, footer, className, backdropCl
         <header className="dialog-head">
           {back && <button type="button" className="btn compact" data-action="dialog-back" onClick={back.onBack}><ArrowLeft size={13} />{back.label}</button>}
           <span className="panel-title">{title}</span>
+          {resizable && pin && <PinButton id={pin} />}
           <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">{children}</div>
-        {footer && <footer className="dialog-foot">{footer}</footer>}
+        {footer && <DialogFooter>{footer}</DialogFooter>}
       </div>
     </div>
+  );
+}
+
+/**
+ * The one footer of every dialog (audit P1): the only place that renders `.dialog-foot` (a test fails on any other).
+ *  - `mode="live"`: the changes apply as they are made, so there is a single **Close** (no Cancel, which would be a lie).
+ *  - `mode="commit"`: a **Cancel** and a verb-named primary (`primary.label`: Apply, Save, Import…), the primary LAST at the right,
+ *    the same order on every OS. Enter in a field clicks the primary (audit P2).
+ *  - `extra` goes left of a spacer (a Reset, an Import…), `note` is a line of text there too, `error` is an alert beside them.
+ * Without a mode it draws its children as they come (a footer with buttons of its own, e.g. a wizard's Back / Next).
+ */
+type FooterButton = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'className'> & { [k: `data-${string}`]: string | boolean | undefined };
+
+export interface DialogFooterProps {
+  mode?: 'live' | 'commit';
+  /** Live: closes. Commit: the Cancel button's click (unless `cancel` has its own). */
+  onClose?: () => void;
+  /** Live: the label of the single button (default Close). */
+  closeLabel?: ReactNode;
+  /** Live: the button is the primary one, so Enter in a field closes the dialog (default); false where Enter must not close it. */
+  livePrimary?: boolean;
+  /** Commit: the primary button, last at the right (its label a verb: Apply, Save, Import…). */
+  primary?: FooterButton & { label: ReactNode };
+  /** Commit: the Cancel button when it needs more than `onClose` (a label, a test id). */
+  cancel?: FooterButton & { label?: ReactNode };
+  /** Left of the spacer: an action of the dialog (Reset, Import…) or its option. */
+  extra?: ReactNode;
+  /** A line of text left of the spacer. */
+  note?: ReactNode;
+  /** An alert left of the spacer. */
+  error?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
+
+export function DialogFooter({ mode, onClose, closeLabel, livePrimary = true, primary, cancel, extra, note, error, className, children, ...rest }: DialogFooterProps & Omit<HTMLAttributes<HTMLElement>, 'children'>) {
+  const { label: primaryLabel, ...primaryProps } = primary ?? { label: null };
+  const { label: cancelLabel, ...cancelProps } = cancel ?? {};
+  return (
+    <footer className={`dialog-foot${className ? ` ${className}` : ''}`} {...rest}>
+      {mode && extra}
+      {mode && note && <span className="muted small">{note}</span>}
+      {mode && error && <p className="error-text" role="alert">{error}</p>}
+      {mode && <span className="grow" />}
+      {mode === 'live' && <button type="button" className={livePrimary ? 'btn primary' : 'btn'} data-action="dialog-close" onClick={onClose}>{closeLabel ?? 'Close'}</button>}
+      {mode === 'commit' && <button type="button" className="btn" data-action="dialog-cancel" onClick={onClose} {...cancelProps}>{cancelLabel ?? 'Cancel'}</button>}
+      {mode === 'commit' && primary && <button type="button" className="btn primary" data-action="dialog-primary" {...primaryProps}>{primaryLabel}</button>}
+      {children}
+    </footer>
   );
 }
 
@@ -61,7 +112,7 @@ export function ctrlEnterAccepts(k: { key: string; defaultPrevented: boolean; ct
 }
 
 /** The backdrops now on the screen, newest last. */
-const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdrop:not(.clash-backdrop):not(.palette-backdrop)')];
+const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdrop:not(.clash-backdrop):not(.palette-backdrop):not(.dialog-pinned .dialog-backdrop)')];
 
 /**
  * Whether the top dialog takes the focus back after the page changed: when it is new (it just opened), or when the focus fell to

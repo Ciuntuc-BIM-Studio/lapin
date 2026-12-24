@@ -9,7 +9,7 @@
  * draws and edits.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../../app/store';
@@ -473,7 +473,7 @@ export function CorridorDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">{error ? <p className="error-text grow" role="alert">{error}</p> : <span className="muted small grow">Each change is one undo step.</span>}<button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} extra={<>{error ? <p className="error-text grow" role="alert">{error}</p> : <span className="muted small grow">Each change is one undo step.</span>}</>} />
       </div>
     </div>
   );

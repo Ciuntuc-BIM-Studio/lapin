@@ -20395,6 +20395,13 @@ export const SV: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ välj · Tab skriv det · Enter kör · Esc lämna",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Ett komma mellan siffror med mellanslag runt (som 0 0 100,50) tolkas som två tal. Använd punkt för decimaler, eller sätt ; mellan fälten.",
   "The move could not be undone, so the typed distance was not applied.": "Flytten kunde inte ångras, så det inskrivna avståndet tillämpades inte.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Fäst som panel",
+  "Open as a dialog": "Öppna som dialog",
+  "Pin as a panel beside the properties, changes apply as you make them": "Fäst som panel bredvid egenskaperna, ändringar gäller direkt",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Inget är fäst. Använd Fäst som panel i huvudet på Material eller Synlighet / Grafik.",
+  "Close the pinned panel": "Stäng den fästa panelen",
 };
 
 /** Phrases with a number or a name in them. */

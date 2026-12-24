@@ -1,6 +1,6 @@
 /** The terrain brush's settings: the radius of a stroke, how much it raises or lowers, the level it flattens to (blank: the ground where you click), how hard it smooths. */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { setBrush, useBrush } from './prefs';
@@ -23,7 +23,7 @@ export function BrushDialog() {
           </dl>
           <p className="muted small">Each click of a brush tool is one stroke, undone with Ctrl Z; a terrain's strokes can be cleared in the inspector.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

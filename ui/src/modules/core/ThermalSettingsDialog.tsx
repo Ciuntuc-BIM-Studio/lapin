@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { MonthlyClimateEditor } from './MonthlyClimate';
@@ -113,10 +113,7 @@ export function ThermalSettingsDialog() {
           {settings && <MonthlyClimateEditor climate={settings.climate ?? null} />}
           <p className="muted small">Lapin’s values follow EN ISO 6946 and are indicative: they are yours to check against the norm and your project’s requirements.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

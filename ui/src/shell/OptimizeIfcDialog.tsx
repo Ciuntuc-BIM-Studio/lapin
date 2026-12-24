@@ -6,7 +6,7 @@
  */
 
 import { confirmAction } from './prompts';
-import { backdropClose } from './Dialog';
+import { backdropClose, DialogFooter } from './Dialog';
 import { useEffect, useState } from 'react';
 import { FilePlus2, FolderOpen, ExternalLink, X } from 'lucide-react';
 import { notify, useUi } from '../app/store';
@@ -169,12 +169,12 @@ export function OptimizeIfcDialog() {
             <Check on={c.zip} set={(v) => set({ zip: v })} name="zip" label="Write .ifczip" />
           </div>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           {running && !engineInBrowser && <button type="button" className="btn" data-optimize="cancel" onClick={cancel}>Cancel</button>}
           {!running && <button type="button" className="btn" onClick={close}>Close</button>}
           <button type="button" className="btn primary" data-optimize="run" disabled={running || !valid} onClick={() => void run()}>{running ? 'Optimizing…' : 'Optimize'}</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

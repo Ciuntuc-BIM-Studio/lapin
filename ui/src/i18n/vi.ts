@@ -20417,6 +20417,13 @@ export const VI: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ chọn · Tab nhập · Enter chạy · Esc thoát",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Dấu phẩy giữa các chữ số có khoảng trắng hai bên (như 0 0 100,50) được đọc là hai số. Hãy dùng dấu chấm cho số thập phân, hoặc đặt ; giữa các trường.",
   "The move could not be undone, so the typed distance was not applied.": "Không thể hoàn tác thao tác di chuyển, nên khoảng cách đã nhập không được áp dụng.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Ghim thành bảng",
+  "Open as a dialog": "Mở thành hộp thoại",
+  "Pin as a panel beside the properties, changes apply as you make them": "Ghim thành bảng bên cạnh thuộc tính, thay đổi được áp dụng ngay",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Chưa ghim gì. Dùng Ghim thành bảng ở phần đầu của Vật liệu hoặc Hiển thị / Đồ họa.",
+  "Close the pinned panel": "Đóng bảng đã ghim",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

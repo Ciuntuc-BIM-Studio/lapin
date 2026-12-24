@@ -17,6 +17,7 @@ import { formatMm } from './scan';
 import { useAssistantSettings } from '../../assistant/ollama';
 import { applySuggestion, hintFigure, hintVerdict, LABEL_TEXT, MAX_LOOK, type Suggestion } from './vision';
 import { lookFromPanel, visionBuild } from './visionEnv';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   acceptTicked, confidencePercent, detect, focusCandidate, groupCandidates, isAccepted, isOpening, isRiser, isRun, kindOf, needsExteriorAnswer, needsSystem, oneSided, parseThicknessMm,
   rejectTicked, setExteriorThickness, setOpeningKind, setTicked, stopDetect, tickAll, tickTheirWalls, tickedOf, useDetect, wallsMissing, zones, cropBoxOf,
@@ -342,14 +343,14 @@ export function DetectPanel() {
           )}
           <p className="muted small">The ghosts are on screen only, never printed. Accepting makes the elements in one undo step, each measured against the scan.</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="scan-accept" disabled={busy || batch.length === 0 || ask || orphans.length > 0 || noSystem} onClick={() => { commitThickness(); void acceptTicked(); }}
             title={ask ? 'Give the thickness of the walls seen from one side first' : orphans.length > 0 ? 'Some openings need their walls, which are not in the model yet: tick the walls too, or accept them first.'
               : noSystem ? 'Choose the system the pipes and ducts go in, or the service of a new one.' : undefined}><Check size={13} /> Accept selected</button>
           <button type="button" className="btn" data-testid="scan-reject" disabled={busy || batch.length === 0} onClick={() => void rejectTicked()}><Trash2 size={13} /> Reject</button>
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

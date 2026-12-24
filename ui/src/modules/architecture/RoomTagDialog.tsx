@@ -9,7 +9,7 @@
  * Report #215: the lines' spacing, the area's decimals and decimal mark, the scales each line shows at and its DXF layer.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -169,10 +169,7 @@ export function RoomTagDialog() {
           </table>
           <button type="button" className="btn small" onClick={() => save([...lines, `{${(unused ?? ROOM_FIELDS[0]!).key}}`])}><Plus size={12} />Add a line</button>
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={() => { setRows(readLines('{name}|{number}|{area}')); set({ template: '{name}|{number}|{area}', lines: null, lineSpacing: null, areaDecimals: null, decimalSeparator: null, lineLayers: null }); }}>As at first</button>
-          <button type="button" className="btn primary" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} extra={<><button type="button" className="btn" onClick={() => { setRows(readLines('{name}|{number}|{area}')); set({ template: '{name}|{number}|{area}', lines: null, lineSpacing: null, areaDecimals: null, decimalSeparator: null, lineLayers: null }); }}>As at first</button></>} />
       </div>
     </div>
   );

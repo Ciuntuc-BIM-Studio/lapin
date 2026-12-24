@@ -5,7 +5,7 @@
  * hide and isolate count as its drawing has them. From the right-click menu of a view and View → Select.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -70,10 +70,10 @@ export function QuickSelectDialog() {
           </p>
           <label className="check"><input type="checkbox" checked={add} onChange={(e) => setAdd(e.target.checked)} /> Add to the selection</label>
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-testid="qs-select" disabled={!found?.ids.length} onClick={choose}>Select</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Select', 'data-testid': 'qs-select', disabled: !found?.ids.length, onClick: choose }}
+          error={error} />
       </div>
     </div>
   );

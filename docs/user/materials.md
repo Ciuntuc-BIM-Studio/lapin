@@ -8,6 +8,8 @@ summary: Set each material's colour, hatches and joints, put your own image on i
 
 ![The Materials dialog](shots/materials-dialog.webp)
 
+To tune a material while watching the plan, press **Pin as panel** beside the dialog's cross: Materials becomes a tab of the Properties dock, with every change applied as you make it (**Open as a dialog** takes it back).
+
 ## 3D appearance: how a material renders
 
 The **3D appearance** tab sets how the material looks in 3D and in the renderers you export to. The **2D graphics** tab sets its hatches, fills, lines and pens; see [Material graphics](material-graphics.md).

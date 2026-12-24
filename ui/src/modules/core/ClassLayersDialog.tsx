@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { FileDown, FileUp, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { pickFile, saveFile } from '../../engine/files';
@@ -97,13 +97,13 @@ export function ClassLayersDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           {error && <p className="error-text" role="alert">{error}</p>}
           <span className="grow" />
           <button type="button" className="btn" disabled={!changed || busy} onClick={() => void save()}>Save mapping</button>
           <button type="button" className="btn" disabled={!selection.length || busy} onClick={() => void apply(selection)}>Apply to the selection</button>
           <button type="button" className="btn primary" disabled={busy || !map} data-testid="class-layers-apply" onClick={() => void apply(null)}>Apply to every element</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

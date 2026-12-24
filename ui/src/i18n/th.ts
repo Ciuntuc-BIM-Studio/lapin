@@ -20395,6 +20395,13 @@ export const TH: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ เลือก · Tab พิมพ์ · Enter รัน · Esc ออก",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "เครื่องหมายจุลภาคระหว่างตัวเลขที่มีช่องว่างล้อมรอบ (เช่น 0 0 100,50) จะถูกอ่านเป็นตัวเลขสองค่า ใช้จุดสำหรับทศนิยม หรือใส่ ; ระหว่างช่อง.",
   "The move could not be undone, so the typed distance was not applied.": "ไม่สามารถเลิกทำการย้ายได้ จึงไม่ได้ใช้ระยะที่พิมพ์.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "ปักหมุดเป็นแผง",
+  "Open as a dialog": "เปิดเป็นกล่องโต้ตอบ",
+  "Pin as a panel beside the properties, changes apply as you make them": "ปักหมุดเป็นแผงข้างคุณสมบัติ การเปลี่ยนแปลงมีผลทันที",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ไม่มีสิ่งที่ปักหมุดไว้ ใช้ ปักหมุดเป็นแผง ที่ส่วนหัวของวัสดุหรือการมองเห็น / กราฟิก.",
+  "Close the pinned panel": "ปิดแผงที่ปักหมุด",
 };
 
 /** Phrases with a number or a name in them. */

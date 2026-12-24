@@ -15,6 +15,7 @@ import { collect, initialState, isDisplay, type AskQuestion, type FieldState } f
 import { Field, useFacts } from '../../shell/AskField';
 import { answer, answerToolTrust, useScriptTools } from './scriptTools';
 import { trustQuestion, TRUST_WARNING } from './trust';
+import { DialogFooter } from '../../shell/Dialog';
 
 function Question({ q }: { q: AskQuestion }) {
   const facts = useFacts();
@@ -46,12 +47,12 @@ function Question({ q }: { q: AskQuestion }) {
         {wrong && <p className="error-text small" data-field="ask-error">{wrong.error}</p>}
         <p className="muted small">{onlyShows ? 'Shown by a script. It waits until you close it.' : 'Asked by a script. It waits for your answer.'}</p>
       </div>
-      <footer className="dialog-foot">
+      <DialogFooter>
         <span className="grow" />
         {!onlyShows && <button type="button" className="btn" data-action="ask-cancel" onClick={cancel}>Cancel</button>}
         <button type="button" className="btn primary" data-action={onlyShows ? 'ask-close' : 'ask-ok'} onClick={ok}>
           {q.ok ? <span data-no-i18n>{q.ok}</span> : onlyShows ? 'Close' : 'OK'}</button>
-      </footer>
+      </DialogFooter>
     </section>
   );
 }
@@ -70,12 +71,12 @@ function ToolTrust() {
           <p><b>{question}</b></p>
           <p className="small">{TRUST_WARNING}</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" className="btn" data-action="script-trust-cancel" onClick={() => void answerToolTrust('cancel')}>Cancel</button>
           <button type="button" className="btn" data-action="script-trust-once" onClick={() => void answerToolTrust('once')}>Run once</button>
           <button type="button" className="btn primary" data-action="script-trust" onClick={() => void answerToolTrust('trust')}>Trust</button>
-        </footer>
+        </DialogFooter>
       </section>
     </div>
   );

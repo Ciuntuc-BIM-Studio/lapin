@@ -5,7 +5,7 @@
  * opens on, the participants in the top bar, and a guest's bar with Leave.
  */
 
-import { backdropClose } from './Dialog';
+import { backdropClose, DialogFooter } from './Dialog';
 import { useEffect, useState } from 'react';
 import { Copy, LogOut, Users, X } from 'lucide-react';
 import { useUi, notify } from '../app/store';
@@ -139,12 +139,9 @@ export function ShareDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">
-          {status?.active
-            ? <button type="button" className="btn" disabled={busy} onClick={() => void call('share.stop')}>Stop sharing</button>
-            : <button type="button" className="btn primary" disabled={busy || !name.trim()} onClick={start}>{busy ? 'Opening…' : 'Share'}</button>}
-          <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="commit" onClose={close} cancel={{ label: 'Close', onClick: close }}
+          extra={status?.active ? <button type="button" className="btn" disabled={busy} onClick={() => void call('share.stop')}>Stop sharing</button> : undefined}
+          primary={status?.active ? undefined : { label: busy ? 'Opening…' : 'Share', disabled: busy || !name.trim(), onClick: start }} />
       </div>
     </div>
   );
@@ -198,10 +195,8 @@ export function JoinDialog() {
           {text && !inv && <p className="error-text">{address.trim() ? 'That is not an address and a code: check them with the host.' : 'That is not an invitation: ask the host for the link again.'}</p>}
           {blocked && <p className="error-text" role="alert">{BLOCKED_HERE}</p>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn primary" disabled={!inv || blocked || !name.trim()} onClick={() => inv && join(inv, name)} data-i18n-ctx="session">Join</button>
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-        </footer>
+        <DialogFooter mode="commit" onClose={close}
+          primary={{ label: 'Join', disabled: !inv || blocked || !name.trim(), onClick: () => inv && join(inv, name), 'data-i18n-ctx': 'session' }} />
       </div>
     </div>
   );
@@ -266,7 +261,7 @@ export function GuestBar() {
         <div data-enter="own" className="dialog" role="alertdialog" aria-label="Session ended">
           <header className="dialog-head"><span className="panel-title">The session ended</span></header>
           <div className="dialog-body"><p>{ended}</p></div>
-          <footer className="dialog-foot"><button type="button" className="btn primary" onClick={leave}>Back to Lapin</button></footer>
+          <DialogFooter><button type="button" className="btn primary" onClick={leave}>Back to Lapin</button></DialogFooter>
         </div>
       </div>
     );

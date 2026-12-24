@@ -8,7 +8,7 @@
  * them, through the project's survey point (Manage → Location).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -309,11 +309,9 @@ export function ImportDxfDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!info || !viewId || busy} onClick={() => void run()}>{xref ? (busy ? 'Linking…' : 'Link') : busy ? 'Importing…' : 'Import'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: xref ? (busy ? 'Linking…' : 'Link') : busy ? 'Importing…' : 'Import', disabled: !info || !viewId || busy, onClick: () => void run() }} />
       </div>
     </div>
   );

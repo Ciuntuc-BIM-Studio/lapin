@@ -10,7 +10,8 @@
 
 import { NumberField } from '../../shell/cells';
 import { confirmAction, promptText } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { PinButton } from '../../shell/PinButton';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLineTypes } from './lineTypes/lineTypes';
@@ -323,6 +324,7 @@ export function VisibilityDialog() {
       <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
+          <PinButton id="visibility" />
           <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
@@ -507,7 +509,7 @@ export function VisibilityDialog() {
           )}
           </div>
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

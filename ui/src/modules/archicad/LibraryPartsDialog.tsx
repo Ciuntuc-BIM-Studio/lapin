@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Boxes, X } from 'lucide-react';
 import { useUi } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ActionBar, DialogFrame } from '../../shell/DialogFrame';
 import { FrameBrowser } from '../../shell/FrameBrowser';
 import { useDialogFrames } from '../../shell/dialogFrameState';
@@ -119,13 +119,13 @@ export function LibraryPartsDialog() {
             {mapName ? <>{t('Name map')}: <span data-no-i18n>{mapName}</span> <button type="button" className="link" onClick={() => void setNameMap(null)}>Forget</button></> : null}
           </p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" onClick={() => void pickLibraryParts(true)} data-action="archicad-parts-add">Add library parts…</button>
           <button type="button" onClick={() => void pickNameMap()} title="A name map of yours (lapin-archicad-name-map), read before Lapin's">Name map…</button>
           <span className="grow" />
-          {makes.length > 0 && !made && <button type="button" className="btn primary" data-action="archicad-parts-load" onClick={() => void loadLibraryParts()}>Load into the project's types</button>}
           <button type="button" className={made ? 'btn primary' : 'btn'} onClick={close}>Close</button>
-        </footer>
+          {makes.length > 0 && !made && <button type="button" className="btn primary" data-action="archicad-parts-load" onClick={() => void loadLibraryParts()}>Load into the project's types</button>}
+        </DialogFooter>
       </div>
     </div>
   );

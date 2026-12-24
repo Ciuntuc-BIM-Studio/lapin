@@ -14,6 +14,7 @@ import {
   SUN_LABELS, SUNS, writeLibrary, type Crop,
 } from './garden';
 import { call, useCrops } from './state';
+import { DialogFooter } from '../../shell/Dialog';
 
 const BLANK: Crop = {
   key: '', name: '', ro: '', latin: null, family: '', group: 'vegetable', habit: 'vegetable', height: 0.4, spread: 0.3, inRow: 0.3, between: 0.5,
@@ -125,9 +126,9 @@ export function CropLibraryDialog() {
             )}
           </div>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <p className="muted small garden-note">{source ? 'Lapin\'s values are indicative, from general horticultural practice; check them for your place and variety.' : ''} Experimental, non-commercial module.</p>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

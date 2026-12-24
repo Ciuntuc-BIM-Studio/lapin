@@ -21,6 +21,7 @@ import { fromClashGroup, toClashGroup, type UGroup } from '../../shell/condition
 import { author, exportBcf } from '../core/remarks/remarks';
 import { toggleClashMarks, useClashMode } from '../core/coordination/coordination';
 import { CoordinationPanel } from '../core/coordination/CoordinationDialog';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   clashCsv, clashHtml, clashRemarks, deleteSet, deleteTest, framing, GROUP_LABELS, groupRemarks, keepGroups, KEEPABLE, loadClashes, loadMembers, loadResults, makeGroup,
   reportFile, runClashes, saveSet, saveTest, seedClashes, setGroup, setStatus, STATUS_LABELS, STATUSES, ungroup,
@@ -226,7 +227,7 @@ export function ClashDialog() {
             {tab === 'sets' && list && <SetsEditor sets={list.sets} />}
           </section>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="clash-run-test" disabled={busy || !test} onClick={() => test && void run([test.id])}><Play size={13} /> Run test</button>
           <button type="button" className="btn" data-testid="clash-run-all" disabled={busy || !list?.tests.some((t) => t.enabled)} onClick={() => void run()}><Play size={13} /> Run all</button>
           <button type="button" className="btn" data-testid="clash-bcf" disabled={busy || !test || !clashes.length} onClick={() => void bcf()} title="Each open clash (or those selected) a remark of type Clash with its viewpoint, sent as a BCF file; shown in kept groups, one remark a group with its status; sent again: the same remarks updated"><MessageSquareText size={13} /> BCF</button>
@@ -238,7 +239,7 @@ export function ClashDialog() {
           {busy && <span className="muted">{progress ? `Pictures ${progress}` : 'Testing…'}</span>}
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
         </>}
       </div>
     </div>

@@ -9,6 +9,7 @@ import { ChecksSection } from './ChecksSection';
 import { StabilitySection } from './StabilitySection';
 import { ShellMaxima, ShellOptions } from './ShellOptions';
 import { hideDiagrams, runAnalysis, setPick, showDiagrams, useResults } from './useResults';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, deflectionSpan, placeOnElement, spanRatio,
   type Extreme, type FrameResultDto, type ResultsDto, type RunDto,
@@ -67,12 +68,12 @@ export function ResultsDialog() {
           <p className="muted small">The results are indicative: loads, combinations and the analysis are yours to check before you rely on them.</p>
         </div>
         {/* The actions stay in reach below the scrolling body (§11.10). */}
-        <footer className="dialog-foot" data-testid="results-actions">
+        <DialogFooter data-testid="results-actions">
           <button type="button" className="btn" disabled={running} data-testid="results-rerun" onClick={() => void runAnalysis()}><Play size={14} />Run again</button>
           {run.ok && !stale && <button type="button" className="btn primary" data-testid="results-show" onClick={() => { showDiagrams(); close(); }}>Show the diagrams</button>}
           {run.ok && !stale && <button type="button" className="btn" onClick={() => { hideDiagrams(); close(); }}>Close without diagrams</button>}
           {run.ok && !stale && <ModeAction />}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

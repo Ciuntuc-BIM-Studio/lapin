@@ -19,6 +19,7 @@ import {
   type Pt, type SymAttr, type SymCam, type SymDef, type SymItem, type SymLayer, type SymPreview, type SymType,
 } from './symbolModel';
 import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
+import { DialogFooter } from '../../../shell/Dialog';
 
 type Tool = 'select' | SymType;
 
@@ -630,12 +631,10 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
             </div>
           </aside>
         </div>
-        <footer className="dialog-foot">
-          <span className="muted small">{dirty ? tr('Not saved yet') : ''}</span>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" onClick={() => void save()} data-field="sy-save"><Save size={13} />Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><Save size={13} />Save</>, onClick: () => void save(), 'data-field': 'sy-save' }}
+          extra={<><span className="muted small">{dirty ? tr('Not saved yet') : ''}</span></>} />
       </div>
     </div>
   );

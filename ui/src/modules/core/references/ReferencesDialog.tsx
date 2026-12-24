@@ -5,7 +5,7 @@
  * the right. Files are dropped anywhere on the dialog; documents are dragged onto a folder to move them.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { promptText } from '../../../shell/prompts';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { ChevronDown, ChevronRight, FilePlus2, FolderSearch, FolderTree as FolderIcon, Paperclip, Settings2, X } from 'lucide-react';
@@ -168,7 +168,7 @@ export function ReferencesWorkspace({ adapter, perms, reloadOn, onClose, embedde
         <div className={`dialog wide refs${dropping ? ' refs-drop' : ''}`} role="dialog" aria-label="Reference documents" onClick={(e) => e.stopPropagation()} {...frame}>
           <header className="dialog-head"><span className="panel-title">Reference documents</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
           {children}
-          <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+          <DialogFooter mode="live" onClose={close} error={error} />
           {dropping && <div className="refs-drop-hint" aria-hidden="true"><span>Drop to add</span></div>}
         </div>
       </div>

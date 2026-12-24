@@ -3,7 +3,7 @@
  * Above them, the layer combinations (forum topic 488, decision 3130): named states of the layers' On and Lock, applied in one click.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useState } from 'react';
 import { Check, RefreshCw, X } from 'lucide-react';
@@ -49,13 +49,13 @@ export function LayersDialog() {
           </tbody>
         </table>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <input placeholder="New layer's name" value={fresh} onChange={(e) => setFresh(e.target.value)} />
           <button type="button" disabled={!fresh.trim()} onClick={() => { set(fresh.trim(), {}); useCad.setState({ layer: fresh.trim() }); setFresh(''); }}>Add</button>
           <span className="grow" />
           <button type="button" className="btn" data-field="layers-open-standards" onClick={() => openStandards('layer')}>Drafting standards → Layers…</button>
           <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

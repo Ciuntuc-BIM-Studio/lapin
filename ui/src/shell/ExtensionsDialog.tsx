@@ -34,6 +34,7 @@ import { formatCount, formatRows } from '../platform/extensions/formats';
 import { isDesktop, saveProject } from '../engine/files';
 import { installFromFile, removePythonTools, revealExtension } from '../platform/extensions/sideload';
 import { appFacts, contentInstallers, DEFAULT_INDEX, forgetLicence, install, loadCatalogue, setCatalogueAddress, uninstall, useExtensions } from '../platform/extensions/runtime';
+import { DialogFooter } from './Dialog';
 
 const close = () => useUi.setState({ dialog: null });
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -405,8 +406,8 @@ export function ExtensionsDialog() {
           </div>
           {tab === 'browse' ? <Browse key={opened?.n ?? 0} opened={opened?.id} /> : tab === 'installed' ? <Installed /> : <Formats onOpen={openInBrowse} />}
         </div>
-        <footer className="dialog-foot">
-          {editing ? (
+        <DialogFooter mode="live" onClose={close} extra={<>
+{editing ? (
             <>
               <input className="grow ext-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={DEFAULT_INDEX} data-field="extensions-index" aria-label="Catalogue address" />
               <button type="button" className="btn" data-action="extensions-index-set" onClick={() => { setCatalogueAddress(address); setEditing(false); }}>Apply</button>
@@ -420,8 +421,7 @@ export function ExtensionsDialog() {
               <span className="muted small grow">Made by their authors and checked by the catalogue&apos;s review; Lapin checks each file&apos;s SHA-256 and installs content only.</span>
             </>
           )}
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

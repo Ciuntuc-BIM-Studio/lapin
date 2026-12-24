@@ -5,7 +5,7 @@
  * at once; the remembered choices are listed, each forgotten on its own.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -84,12 +84,10 @@ export function MapTypesDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" disabled={busy || chosen.length === 0} onClick={() => void map()}>{busy ? 'Mapping…' : 'Map'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: busy ? 'Mapping…' : 'Map', disabled: busy || chosen.length === 0, onClick: () => void map() }}
+          error={error} />
       </div>
     </div>
   );

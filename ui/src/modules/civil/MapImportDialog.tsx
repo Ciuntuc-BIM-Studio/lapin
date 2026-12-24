@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, Layers, Minus, Plus, Search, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import {
@@ -358,14 +358,10 @@ export function MapImportDialog() {
             Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.
           </p>
         </div>
-        <footer className="dialog-foot">
-          {status && <span className="muted small">{status}</span>}
-          <span className="grow" />
-          <button type="button" className="btn" disabled={busy} onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void doImport()}>
-            {busy ? 'Importing…' : 'Import'}
-          </button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, disabled: busy }}
+          primary={{ label: busy ? 'Importing…' : 'Import', disabled: busy, onClick: () => void doImport() }}
+          extra={<>{status && <span className="muted small">{status}</span>}</>} />
       </div>
     </div>
   );

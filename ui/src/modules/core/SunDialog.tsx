@@ -4,7 +4,7 @@
  * slid or played through the day.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { Pause, Play, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -78,7 +78,7 @@ export function SunDialog() {
           <p className="muted small">After sunset they show the night: the sky darkens, the exposure opens and the light fixtures light the rooms.</p>
           <SkyFields />
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );
@@ -123,7 +123,7 @@ export function SunDefaultsDialog() {
           </dl>
           <p className="muted small">The place is the project’s: Manage → Location.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

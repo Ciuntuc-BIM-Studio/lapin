@@ -7,7 +7,7 @@
  */
 
 import { NumberField } from '../../shell/cells';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -134,12 +134,10 @@ export function WallProfileDialog() {
             </tbody>
           </table>
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" data-action="profile-flat" onClick={() => void apply(null).then(close)}>Flat top</button>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="profile-apply" onClick={() => void apply(pts).then(close)}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', 'data-action': 'profile-apply', onClick: () => void apply(pts).then(close) }}
+          extra={<><button type="button" className="btn" data-action="profile-flat" onClick={() => void apply(null).then(close)}>Flat top</button></>} />
       </div>
     </div>
   );

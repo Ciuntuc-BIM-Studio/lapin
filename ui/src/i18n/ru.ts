@@ -20373,6 +20373,13 @@ export const RU: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ выбрать · Tab ввести · Enter выполнить · Esc выйти",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Запятая между цифрами с пробелами вокруг (как в 0 0 100,50) читается как два числа. Используйте точку для десятичных дробей или поставьте ; между полями.",
   "The move could not be undone, so the typed distance was not applied.": "Перемещение не удалось отменить, поэтому введённое расстояние не применено.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Закрепить как панель",
+  "Open as a dialog": "Открыть как диалог",
+  "Pin as a panel beside the properties, changes apply as you make them": "Закрепить как панель рядом со свойствами, изменения применяются сразу",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Ничего не закреплено. Используйте «Закрепить как панель» в заголовке «Материалов» или «Видимости / Графики».",
+  "Close the pinned panel": "Закрыть закреплённую панель",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

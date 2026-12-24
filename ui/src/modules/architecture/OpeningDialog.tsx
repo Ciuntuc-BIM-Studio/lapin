@@ -5,7 +5,7 @@
  * a door in a portal, the hole's size, head and finish staying and the type standing inside it).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { select, useUi } from '../../app/store';
@@ -163,10 +163,9 @@ export function OpeningDialog() {
             <button type="button" className="btn" data-action="opening-change" onClick={() => void change()}>Change</button>
           </div>
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="opening-apply" disabled={!dirty} onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', 'data-action': 'opening-apply', disabled: !dirty, onClick: () => void apply() }} />
       </div>
     </div>
   );

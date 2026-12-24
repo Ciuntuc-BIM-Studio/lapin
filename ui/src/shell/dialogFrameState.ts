@@ -82,7 +82,7 @@ export const shownTab = (ids: readonly string[], wanted: string | null): string 
 
 const KEY = 'lapin.dialogFrame';
 
-interface Stored { newFrame?: boolean; dialogs?: Record<string, Partial<FrameState>> }
+interface Stored { newFrame?: boolean; /** The user ticked or unticked it: only then is `newFrame` theirs (otherwise the default, on, applies: audit P3). */ chosen?: boolean; dialogs?: Record<string, Partial<FrameState>> }
 
 /** Reads what was kept; anything unreadable is left out. */
 export function parseStored(raw: string | null): Stored {
@@ -100,7 +100,7 @@ export function parseStored(raw: string | null): Stored {
         rail: typeof d.rail === 'string' ? d.rail : null, tab: typeof d.tab === 'string' ? d.tab : null, view: typeof d.view === 'string' ? d.view : null,
       };
     }
-    return { newFrame: o.newFrame === true, dialogs };
+    return { newFrame: o.chosen === true ? o.newFrame === true : true, chosen: o.chosen === true, dialogs };
   } catch { return {}; }
 }
 
@@ -108,8 +108,10 @@ const read = (): Stored => { try { return parseStored(localStorage.getItem(KEY))
 const write = (s: Stored) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage may be blocked: the frame works without */ } };
 
 interface FrameStore {
-  /** The user's choice "Use the new dialog frame" (View → Interface…); off until chosen. */
+  /** "Use the new dialog frame" (View → Interface…): on by default (audit P3), off only where the user unticked it. */
   newFrame: boolean;
+  /** Whether the user has set it themselves. */
+  chosen: boolean;
   dialogs: Record<string, FrameState>;
   setNewFrame: (on: boolean) => void;
   setState: (dialog: string, next: FrameState) => void;
@@ -117,14 +119,15 @@ interface FrameStore {
 
 const initial = read();
 export const useDialogFrames = create<FrameStore>((set, get) => ({
-  newFrame: initial.newFrame ?? false,
+  newFrame: initial.newFrame ?? true,
+  chosen: initial.chosen ?? false,
   dialogs: Object.fromEntries(Object.entries(initial.dialogs ?? {}).map(([id, d]) => [id, { ...EMPTY_FRAME, ...d }])),
-  setNewFrame: (on) => { set({ newFrame: on }); persist(get()); },
+  setNewFrame: (on) => { set({ newFrame: on, chosen: true }); persist(get()); },
   setState: (dialog, next) => { set({ dialogs: { ...get().dialogs, [dialog]: next } }); persist(get()); },
 }));
 
 function persist(s: FrameStore) {
-  write({ newFrame: s.newFrame, dialogs: s.dialogs });
+  write({ newFrame: s.newFrame, chosen: s.chosen, dialogs: s.dialogs });
 }
 
 /** One dialog's state and its setter. */

@@ -11,6 +11,7 @@ import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { renumberedSelection, runUpThePlan, selectedAxes } from './gridSpec';
 import { axesOf } from '../../shell/gridAxes';
+import { DialogFooter } from '../../shell/Dialog';
 
 type Which = 'selected' | 'x' | 'y';
 
@@ -92,11 +93,9 @@ export function RenumberAxesDialog() {
           )}
           <p className="muted small">Dimensions on the axes keep measuring them.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-renumber-go disabled={!grid || (!descending && !start.trim())} onClick={() => void go()}>Renumber</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Renumber', 'data-renumber-go': true, disabled: !grid || (!descending && !start.trim()), onClick: () => void go() }} />
       </div>
     </div>
   );

@@ -14218,6 +14218,13 @@ export const PL: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ wybierz · Tab wpisz · Enter uruchom · Esc wyjdź",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Przecinek między cyframi, otoczony spacjami (jak w 0 0 100,50), jest odczytywany jako dwie liczby. Użyj kropki dla ułamków albo wstaw ; między polami.",
   "The move could not be undone, so the typed distance was not applied.": "Nie udało się cofnąć przesunięcia, więc wpisana odległość nie została zastosowana.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Przypnij jako panel",
+  "Open as a dialog": "Otwórz jako okno dialogowe",
+  "Pin as a panel beside the properties, changes apply as you make them": "Przypnij jako panel obok właściwości, zmiany działają od razu",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nic nie jest przypięte. Użyj Przypnij jako panel w nagłówku Materiałów lub Widoczności / Grafiki.",
+  "Close the pinned panel": "Zamknij przypięty panel",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

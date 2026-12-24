@@ -14172,6 +14172,13 @@ export const RO: Record<string, string> = {
   "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ alege · Tab îl scrie · Enter rulează · Esc iese",
   "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "O virgulă între cifre, cu spații în jur (ca în 0 0 100,50), se citește ca două numere. Folosește punctul pentru zecimale sau pune ; între câmpuri.",
   "The move could not be undone, so the typed distance was not applied.": "Mutarea nu a putut fi anulată, deci distanța scrisă nu a fost aplicată.",
+
+  // Dialogs pinned as a panel of the Properties dock (audit P23, decision 4569).
+  "Pin as panel": "Fixează ca panou",
+  "Open as a dialog": "Deschide ca dialog",
+  "Pin as a panel beside the properties, changes apply as you make them": "Fixează ca panou lângă proprietăți, modificările se aplică pe loc",
+  "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nimic nu e fixat. Folosește Fixează ca panou în antetul Materialelor sau al Vizibilității / Graficii.",
+  "Close the pinned panel": "Închide panoul fixat",
 };
 
 /** Phrases with a number or a name in them. */

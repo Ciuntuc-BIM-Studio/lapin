@@ -5,6 +5,7 @@ import { execute, useSession } from '../../engine/session';
 import { LengthField } from '../../shell/cells';
 import { projectKinds } from './entourage';
 import { groupHeight, hexOf, keyOut, nameOf, widthFor } from './billboardPicture';
+import { DialogFooter } from '../../shell/Dialog';
 
 const COLUMN = 110;
 /** The largest side a picture is kept at (as a material's own image). */
@@ -202,11 +203,7 @@ export function EntourageKindsDialog() {
             </ul>
           )}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" disabled={busy} onClick={choose}><ImagePlus size={14} /> Add picture…</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} extra={<><button type="button" className="btn" disabled={busy} onClick={choose}><ImagePlus size={14} /> Add picture…</button></>} />
       </div>
     </div>
   );

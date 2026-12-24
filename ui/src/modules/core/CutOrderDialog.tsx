@@ -5,7 +5,7 @@
  * own priority in its properties.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -122,11 +122,10 @@ export function CutOrderDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}
+        <DialogFooter mode="live" onClose={close} extra={<>
+{error && <p className="error-text" role="alert">{error}</p>}
           <button type="button" className="btn" onClick={() => void execute('cutOrder.reset')}>Default order</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

@@ -15,6 +15,8 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { query } from '../../engine/session';
 import { runSteps } from '../../viewport/grips';
+import { DialogFooter } from '../../shell/Dialog';
+import { FrameRow } from '../../shell/DialogFrame';
 
 type ExteriorString = 'details' | 'openings' | 'axes' | 'rooms' | 'overall' | 'building';
 type RoomString = 'details' | 'overall';
@@ -101,19 +103,15 @@ export function DimensionRulesDialog() {
   const reset = () => { if (rules) { setExt(rules.defaults.exterior); setRoom(rules.defaults.rooms); setPlacement(PLACEMENT_DEFAULT); setKeepLive(false); } };
 
   const common = <T extends ExteriorRules | RoomRules>(v: T, set: (v: T) => void) => (<>
-    <dt title="Millimetres on paper, from the wall's face to the first string">Offset (mm on paper)</dt>
-    <dd><NumberField min={0} value={v.offset} testId="dim-offset" onCommit={(n) => { if (n != null) set({ ...v, offset: n }); }} /></dd>
-    <dt title="Millimetres on paper between one string and the next">Spacing (mm on paper)</dt>
-    <dd><NumberField min={0} value={v.spacing} testId="dim-spacing" onCommit={(n) => { if (n != null) set({ ...v, spacing: n }); }} /></dd>
-    <dt title="A dimension style of the drafting standards">Dimension style</dt>
-    <dd><select data-dim-style value={v.dimStyle ?? ''} onChange={(e) => set({ ...v, dimStyle: e.target.value || null })}>
+    <FrameRow label="Offset (mm on paper)" title="Millimetres on paper, from the wall's face to the first string"><NumberField min={0} value={v.offset} testId="dim-offset" onCommit={(n) => { if (n != null) set({ ...v, offset: n }); }} /></FrameRow>
+    <FrameRow label="Spacing (mm on paper)" title="Millimetres on paper between one string and the next"><NumberField min={0} value={v.spacing} testId="dim-spacing" onCommit={(n) => { if (n != null) set({ ...v, spacing: n }); }} /></FrameRow>
+    <FrameRow label="Dimension style" title="A dimension style of the drafting standards"><select data-dim-style value={v.dimStyle ?? ''} onChange={(e) => set({ ...v, dimStyle: e.target.value || null })}>
       <option value="">Default style</option>
       {styles.map((s) => <option key={s.id} value={s.id} data-no-i18n>{s.name}</option>)}
-    </select></dd>
+    </select></FrameRow>
   </>);
   const minOpening = <T extends ExteriorRules | RoomRules>(v: T, set: (v: T) => void) => (<>
-    <dt title="Openings narrower than this get no points; 0 keeps them all">Skip openings narrower than (m)</dt>
-    <dd><NumberField min={0} value={v.minOpening} testId="dim-min-opening" onCommit={(n) => { if (n != null) set({ ...v, minOpening: n }); }} /></dd>
+    <FrameRow label="Skip openings narrower than (m)" title="Openings narrower than this get no points; 0 keeps them all"><NumberField min={0} value={v.minOpening} testId="dim-min-opening" onCommit={(n) => { if (n != null) set({ ...v, minOpening: n }); }} /></FrameRow>
   </>);
 
   return (
@@ -132,60 +130,49 @@ export function DimensionRulesDialog() {
             {tab === 'exterior' ? (<>
               <p className="muted small">Strings, from the wall outward</p>
               <StringList items={ext.strings} labels={EXTERIOR_LABEL} onChange={(strings) => setExt({ ...ext, strings })} />
-              <dl className="fields">
+              <div className="dframe-group-body">
                 {common(ext, setExt)}
-                <dt title="What corners and partitions are measured to">Measure to</dt>
-                <dd><select data-dim-measure value={ext.measureTo} onChange={(e) => setExt({ ...ext, measureTo: e.target.value as Measure })}>
+                <FrameRow label="Measure to" title="What corners and partitions are measured to"><select data-dim-measure value={ext.measureTo} onChange={(e) => setExt({ ...ext, measureTo: e.target.value as Measure })}>
                   <option value="faces">Faces</option>
                   <option value="core">Core</option>
                   <option value="axes">Axes</option>
-                </select></dd>
+                </select></FrameRow>
                 {minOpening(ext, setExt)}
-                <dt title="Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines">Strings on one line per side</dt>
-                <dd><input type="checkbox" data-dim-align-sides checked={!!ext.alignSides} onChange={(e) => setExt({ ...ext, alignSides: e.target.checked })} /></dd>
-              </dl>
+                <FrameRow label="Strings on one line per side" title="Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines"><input type="checkbox" data-dim-align-sides checked={!!ext.alignSides} onChange={(e) => setExt({ ...ext, alignSides: e.target.checked })} /></FrameRow>
+              </div>
             </>) : (<>
               <p className="muted small">Strings, from the side inward</p>
               <StringList items={room.strings} labels={ROOM_LABEL} onChange={(strings) => setRoom({ ...room, strings })} />
-              <dl className="fields">
+              <div className="dframe-group-body">
                 {common(room, setRoom)}
-                <dt title="The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls">Measure to</dt>
-                <dd><select data-dim-room-measure value={room.measureTo ?? 'faces'} onChange={(e) => setRoom({ ...room, measureTo: e.target.value as RoomMeasure })}>
+                <FrameRow label="Measure to" title="The walls' faces, or in a room with a room finish the finish's faces (its walls' finish at the floor taken in, as the room's area is); a room without a finish is measured to its walls"><select data-dim-room-measure value={room.measureTo ?? 'faces'} onChange={(e) => setRoom({ ...room, measureTo: e.target.value as RoomMeasure })}>
                   <option value="faces">The walls' faces</option>
                   <option value="finishes">The finished faces</option>
-                </select></dd>
+                </select></FrameRow>
                 {minOpening(room, setRoom)}
-                <dt title="Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments">Chain rooms in a row</dt>
-                <dd><input type="checkbox" data-dim-room-chains checked={!!room.roomChains} onChange={(e) => setRoom({ ...room, roomChains: e.target.checked })} /></dd>
-                <dt title="Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says">Wall thickness at the ends</dt>
-                <dd><input type="checkbox" data-dim-room-chain-ends checked={!!room.roomChainEnds} onChange={(e) => setRoom({ ...room, roomChainEnds: e.target.checked })} /></dd>
-                <dt title="A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points">No duplicate strings</dt>
-                <dd><input type="checkbox" data-dim-room-dedupe checked={!!room.roomDedupe} onChange={(e) => setRoom({ ...room, roomDedupe: e.target.checked })} /></dd>
-              </dl>
+                <FrameRow label="Chain rooms in a row" title="Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments"><input type="checkbox" data-dim-room-chains checked={!!room.roomChains} onChange={(e) => setRoom({ ...room, roomChains: e.target.checked })} /></FrameRow>
+                <FrameRow label="Wall thickness at the ends" title="Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says"><input type="checkbox" data-dim-room-chain-ends checked={!!room.roomChainEnds} onChange={(e) => setRoom({ ...room, roomChainEnds: e.target.checked })} /></FrameRow>
+                <FrameRow label="No duplicate strings" title="A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points"><input type="checkbox" data-dim-room-dedupe checked={!!room.roomDedupe} onChange={(e) => setRoom({ ...room, roomDedupe: e.target.checked })} /></FrameRow>
+              </div>
             </>)}
             <p className="muted small">Generated dimensions</p>
-            <dl className="fields" data-dim-generated>
-              <dt title="Exterior and room dimensions made again by every change of their walls, openings or rooms, in the same undo step: only the groups that change. What you did to them stays (a value moved, a point or a string taken out, the group moved). Off: they change only when you run them again">Keep generated dimensions up to date</dt>
-              <dd><input type="checkbox" data-dim-live checked={keepLive} onChange={(e) => setKeepLive(e.target.checked)} /></dd>
-            </dl>
+            <div className="dframe-group-body" data-dim-generated>
+              <FrameRow label="Keep generated dimensions up to date" title="Exterior and room dimensions made again by every change of their walls, openings or rooms, in the same undo step: only the groups that change. What you did to them stays (a value moved, a point or a string taken out, the group moved). Off: they change only when you run them again"><input type="checkbox" data-dim-live checked={keepLive} onChange={(e) => setKeepLive(e.target.checked)} /></FrameRow>
+            </div>
             {placement && (<>
               <p className="muted small">Text placement, for every dimension whose style says as the project</p>
-              <dl className="fields" data-dim-placement>
-                <dt title="A value that does not fit between its witness lines moves just outside its segment, or above and below the line in turn, clear of the other values of the view; a value you dragged keeps its place">Automatic text placement</dt>
-                <dd><input type="checkbox" data-dim-auto-text checked={placement.dimAutoText} onChange={(e) => setPlacement({ ...placement, dimAutoText: e.target.checked })} /></dd>
-                <dt title="A value moved further than this from its place gets a leader to its segment">Leader when moved beyond (mm on paper)</dt>
-                <dd><NumberField min={0} max={100} value={placement.dimTextLeader} testId="dim-text-leader" readOnly={!placement.dimAutoText}
-                  onCommit={(n) => { if (n != null) setPlacement({ ...placement, dimTextLeader: n }); }} /></dd>
-              </dl>
+              <div className="dframe-group-body" data-dim-placement>
+                <FrameRow label="Automatic text placement" title="A value that does not fit between its witness lines moves just outside its segment, or above and below the line in turn, clear of the other values of the view; a value you dragged keeps its place"><input type="checkbox" data-dim-auto-text checked={placement.dimAutoText} onChange={(e) => setPlacement({ ...placement, dimAutoText: e.target.checked })} /></FrameRow>
+                <FrameRow label="Leader when moved beyond (mm on paper)" title="A value moved further than this from its place gets a leader to its segment"><NumberField min={0} max={100} value={placement.dimTextLeader} testId="dim-text-leader" readOnly={!placement.dimAutoText}
+                  onCommit={(n) => { if (n != null) setPlacement({ ...placement, dimTextLeader: n }); }} /></FrameRow>
+              </div>
             </>)}
           </>)}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" data-dim-reset disabled={!rules} onClick={reset}>Reset to defaults</button>
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-dim-save disabled={!ext || !room} onClick={() => void save()}>OK</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Save', 'data-dim-save': true, disabled: !ext || !room, onClick: () => void save() }}
+          extra={<><button type="button" data-dim-reset disabled={!rules} onClick={reset}>Reset to defaults</button></>} />
       </div>
     </div>
   );
