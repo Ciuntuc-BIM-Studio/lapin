@@ -8,8 +8,9 @@ Both files come from `reference-house-lapin.zip`, attached to issue #121, and ar
 - `generate.py`: the script that wrote it. `python generate.py reference-house.ifc` writes the same model again with new
   GlobalIds (needs IfcOpenShell 0.9.0 and numpy; neither is needed to run the tests).
 
-The house is 12 × 10 m: a basement with 20 cm concrete walls on strip footings, a column grid on one pad footing and the
-walls, a stair with its openings, and one slab system per level:
+The house is 12 × 10 m. Its basement has 20 cm concrete walls on strip footings and one central column on a pad footing.
+The two floors above have columns on a 3 × 3 grid. Two bearing walls frame the stair, and each level has its own slab
+system:
 
 | Level | Floor |
 | --- | --- |
