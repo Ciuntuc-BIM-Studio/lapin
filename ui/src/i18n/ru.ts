@@ -25,6 +25,13 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Поставить под крышу",
+  "Put under the selected roof or slab": "Поставить под выбранную крышу или плиту",
+  "Put under the roof, with an offset…": "Поставить под крышу, со смещением…",
+  "Put under the selected roof or slab, with an offset…": "Поставить под выбранную крышу или плиту, со смещением…",
+  "Offset under its underside": "Смещение под его нижней гранью",
+  "Set under {under}.": "Поставлено под {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Отсоединить этот конец",
   "Connect to the carrier nearby": "Подключить к соседнему кабельному лотку",

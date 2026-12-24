@@ -23,6 +23,13 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Pune sub acoperiș",
+  "Put under the selected roof or slab": "Pune sub acoperișul sau placa selectată",
+  "Put under the roof, with an offset…": "Pune sub acoperiș, cu un decalaj…",
+  "Put under the selected roof or slab, with an offset…": "Pune sub acoperișul sau placa selectată, cu un decalaj…",
+  "Offset under its underside": "Decalaj sub fața lui de dedesubt",
+  "Set under {under}.": "Pusă sub {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Deconectează acest capăt",
   "Connect to the carrier nearby": "Conectează la jgheabul de cabluri din apropiere",

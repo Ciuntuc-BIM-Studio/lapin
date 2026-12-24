@@ -25,6 +25,13 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "置于屋顶之下",
+  "Put under the selected roof or slab": "置于所选屋顶或楼板之下",
+  "Put under the roof, with an offset…": "置于屋顶之下，带偏移…",
+  "Put under the selected roof or slab, with an offset…": "置于所选屋顶或楼板之下，带偏移…",
+  "Offset under its underside": "距其底面的偏移",
+  "Set under {under}.": "已置于 {under} 之下。",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "断开此端",
   "Connect to the carrier nearby": "连接到附近的桥架",

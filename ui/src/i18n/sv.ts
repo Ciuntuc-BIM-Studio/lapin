@@ -23,6 +23,13 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Lägg under taket",
+  "Put under the selected roof or slab": "Lägg under det valda taket eller bjälklaget",
+  "Put under the roof, with an offset…": "Lägg under taket, med en förskjutning…",
+  "Put under the selected roof or slab, with an offset…": "Lägg under det valda taket eller bjälklaget, med en förskjutning…",
+  "Offset under its underside": "Förskjutning under dess undersida",
+  "Set under {under}.": "Lagd under {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Koppla från denna ände",
   "Connect to the carrier nearby": "Anslut till kabelstegen intill",

@@ -25,6 +25,13 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Поставити під дах",
+  "Put under the selected roof or slab": "Поставити під вибраний дах або плиту",
+  "Put under the roof, with an offset…": "Поставити під дах, зі зміщенням…",
+  "Put under the selected roof or slab, with an offset…": "Поставити під вибраний дах або плиту, зі зміщенням…",
+  "Offset under its underside": "Зміщення під його нижньою гранню",
+  "Set under {under}.": "Поставлено під {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Від'єднати цей кінець",
   "Connect to the carrier nearby": "Під'єднати до сусіднього кабельного лотка",

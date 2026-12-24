@@ -34,6 +34,13 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "屋根の下に合わせる",
+  "Put under the selected roof or slab": "選択した屋根または床の下に合わせる",
+  "Put under the roof, with an offset…": "屋根の下に合わせる（オフセット指定）…",
+  "Put under the selected roof or slab, with an offset…": "選択した屋根または床の下に合わせる（オフセット指定）…",
+  "Offset under its underside": "下面からのオフセット",
+  "Set under {under}.": "{under} の下に合わせました。",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "この端の接続を外す",
   "Connect to the carrier nearby": "近くのケーブルラックに接続",

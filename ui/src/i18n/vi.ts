@@ -42,6 +42,13 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Đặt dưới mái",
+  "Put under the selected roof or slab": "Đặt dưới mái hoặc sàn đã chọn",
+  "Put under the roof, with an offset…": "Đặt dưới mái, có độ lệch…",
+  "Put under the selected roof or slab, with an offset…": "Đặt dưới mái hoặc sàn đã chọn, có độ lệch…",
+  "Offset under its underside": "Độ lệch dưới mặt đáy",
+  "Set under {under}.": "Đã đặt dưới {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Ngắt đầu này",
   "Connect to the carrier nearby": "Nối vào máng cáp gần đó",

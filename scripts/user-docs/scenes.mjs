@@ -10447,6 +10447,21 @@ export const scenes = [
       // The two raking halves from the columns' tops (3 · tan 8° in from their base points) up to a ridge 1.2 m higher.
       await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 4, y2: 0, topOffsetEnd: 1.2 });
       await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 8 - 3 * tan, y2: 0, topOffset: 1.2, topOffsetEnd: 0 });
+      // A beam already drawn, level: selected, a right-click offers Put under the roof, and it rises under it.
+      const flat = (await t.cmd('structure.addBeam', { storeyId: s, x1: 9, y1: 0.6, x2: 9, y2: 2.6 })).id;
+      await t.ui({ selection: flat, selected: [flat] });
+      await t.wait(800);
+      // The menu a right-click on it opens (the roof covers the whole view from below, so it is opened where the view's corner is).
+      const box = await t.page.locator('[data-testid=view3d]').boundingBox();
+      await t.page.evaluate(async ([x, y]) => {
+        const items = (await import('/src/shell/selectionMenu.ts')).selectionItems();
+        (await import('/src/shell/ContextMenu.tsx')).openContextMenu(x, y, items);
+      }, [box.x + 60, box.y + 60]);
+      const item = t.page.locator('.context-menu .context-item', { hasText: 'Put under the roof' }).first();
+      await t.until(async () => (await item.count()) === 1, 'a selected beam\'s right-click offers Put under the roof');
+      await t.shot('structure-beam-under-roof-menu', { of: '.context-menu', pad: 8 });
+      await item.click();
+      await t.until(async () => { const b = (await t.nodes()).find((n) => n.id === flat)?.props; return typeof b?.topOffsetEnd === 'number' && b.topOffsetEnd !== b.topOffset; }, 'the beam now rises under the roof (structure.beamToPlanes)');
       const cols = (await t.nodes()).filter((n) => n.type === 'IfcColumn');
       t.expect(cols.length === 2 && cols.every((c) => c.props.lean === 8), 'two columns leaning 8°');
       await open3d(t);

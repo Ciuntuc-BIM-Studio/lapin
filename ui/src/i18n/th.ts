@@ -23,6 +23,13 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "วางใต้หลังคา",
+  "Put under the selected roof or slab": "วางใต้หลังคาหรือพื้นที่เลือก",
+  "Put under the roof, with an offset…": "วางใต้หลังคา โดยมีระยะเยื้อง…",
+  "Put under the selected roof or slab, with an offset…": "วางใต้หลังคาหรือพื้นที่เลือก โดยมีระยะเยื้อง…",
+  "Offset under its underside": "ระยะเยื้องใต้ผิวล่าง",
+  "Set under {under}.": "วางใต้ {under} แล้ว.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "ตัดการเชื่อมต่อปลายนี้",
   "Connect to the carrier nearby": "เชื่อมต่อกับรางเดินสายที่อยู่ใกล้",

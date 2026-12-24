@@ -39,6 +39,13 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "הצב מתחת לגג",
+  "Put under the selected roof or slab": "הצב מתחת לגג או לתקרה שנבחרו",
+  "Put under the roof, with an offset…": "הצב מתחת לגג, עם היסט…",
+  "Put under the selected roof or slab, with an offset…": "הצב מתחת לגג או לתקרה שנבחרו, עם היסט…",
+  "Offset under its underside": "היסט מתחת לפני התחתון שלו",
+  "Set under {under}.": "הוצב מתחת ל־{under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "נתק קצה זה",
   "Connect to the carrier nearby": "חבר למוביל הכבלים הסמוך",

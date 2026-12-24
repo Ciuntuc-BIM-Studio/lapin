@@ -33,6 +33,13 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Pakišti po stogu",
+  "Put under the selected roof or slab": "Pakišti po pasirinktu stogu ar plokšte",
+  "Put under the roof, with an offset…": "Pakišti po stogu, su poslinkiu…",
+  "Put under the selected roof or slab, with an offset…": "Pakišti po pasirinktu stogu ar plokšte, su poslinkiu…",
+  "Offset under its underside": "Poslinkis po jo apatiniu paviršiumi",
+  "Set under {under}.": "Pakišta po {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Atjungti šį galą",
   "Connect to the carrier nearby": "Prijungti prie šalia esančio kabelių loviaus",

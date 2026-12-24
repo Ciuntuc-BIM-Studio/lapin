@@ -25,6 +25,13 @@ export const DE: Record<string, string> = {
   "model elements come in as drawing": "Modellelemente kommen als Zeichnung",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nicht eingefügt, kopiert, wo keine Zeichnung entsteht (in einem Grundriss, Schnitt oder einer Ansicht kopieren):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Als Zeichnung eingefügt: die Modellelemente sind jetzt Linien und Schraffuren in einer Gruppe.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Unter das Dach setzen",
+  "Put under the selected roof or slab": "Unter das gewählte Dach oder die gewählte Decke setzen",
+  "Put under the roof, with an offset…": "Unter das Dach setzen, mit Abstand…",
+  "Put under the selected roof or slab, with an offset…": "Unter das gewählte Dach oder die gewählte Decke setzen, mit Abstand…",
+  "Offset under its underside": "Abstand unter seiner Unterseite",
+  "Set under {under}.": "Unter {under} gesetzt.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Dieses Ende trennen",
   "Connect to the carrier nearby": "Mit der Kabeltrasse daneben verbinden",

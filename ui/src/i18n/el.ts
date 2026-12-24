@@ -23,6 +23,13 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // Beams already drawn put under the roof or a slab (decision 3783).
+  "Put under the roof": "Τοποθέτηση κάτω από τη στέγη",
+  "Put under the selected roof or slab": "Τοποθέτηση κάτω από την επιλεγμένη στέγη ή πλάκα",
+  "Put under the roof, with an offset…": "Τοποθέτηση κάτω από τη στέγη, με απόσταση…",
+  "Put under the selected roof or slab, with an offset…": "Τοποθέτηση κάτω από την επιλεγμένη στέγη ή πλάκα, με απόσταση…",
+  "Offset under its underside": "Απόσταση κάτω από την κάτω επιφάνειά του",
+  "Set under {under}.": "Τοποθετήθηκε κάτω από {under}.",
   // Cable carriers' levels, ends and type (audit A1.2).
   "Disconnect this end": "Αποσύνδεση αυτού του άκρου",
   "Connect to the carrier nearby": "Σύνδεση με τη σχάρα δίπλα",
