@@ -123,6 +123,12 @@ Prima lui piesă e **bara de informații**, o bandă sub panglică care arată s
 
 În capătul din dreapta, bara repetă ce cere acum linia de comandă. Linia de comandă rămâne locul în care se tastează opțiunile unei comenzi: orice opțiune din bară se poate alege și acolo, prin litera ei sau o valoare, ca înainte. Săgeata din capătul stâng pliază bara pe un rând (numele uneltei sau al selecției și cererea); Lapin ține minte.
 
+### Folosește pentru cele noi
+
+Lângă o listă de tipuri sau stiluri, în **Tool Properties**, în bara de informații și în bara liniei de comandă, un buton mic **★ Use for new** face ca alegerea afișată să fie implicită în proiect pentru elementele noi: tipul de perete pe care îl ia un perete nou, stilul cotelor noi, stilul textelor noi, modelul hașurilor noi, tipul de linie al liniilor de desen noi, partea exterioară a uneltei Perete și (în proprietățile unei planșe, **New sheets**) formatul și orientarea planșelor noi. Valoarea implicită se păstrează în proiect și se salvează cu el, deci fiecare sesiune a lui, și oricine îl deschide, pornește de la ea; apăsarea butonului e un pas de anulare. Aprins, alegerea afișată e deja cea implicită (fără nicio valoare păstrată, alegerea încorporată apare aprinsă: Standard, LINES45, By layer, exteriorul la dreapta); apasă-l aprins ca să revii la valoarea încorporată. O alegere făcută în listă fără stea ține doar pentru sesiune, ca înainte. Ce s-a desenat înainte nu se schimbă niciodată: valoarea implicită e doar ce ia un element nou când nu i se spune altceva. Un tip sau un stil șters ulterior nu mai e implicit și revine cel încorporat.
+
+![Tool Properties cu unealta Perete pornită: tipul și ★ Use for new, aprins](shots/use-for-new-type.webp)
+
 ![Bara de informații cât timp unealta Perete e pornită](shots/info-bar-tool.webp)
 
 Celelalte piese ale aranjamentului sunt **coloana de unelte**, **harta proiectului** și **meniurile clasice**, fiecare o bifă separată în același rând.

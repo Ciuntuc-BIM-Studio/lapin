@@ -239,12 +239,14 @@ interface CadState {
    * them, over their layer's, while it runs and is repeated; another command lets them go.
    */
   pen: { color?: string; weight?: number; lineType?: string; for: string } | null;
+  /** The line type new shapes take over their layer's (audit P13); null: their layer's, as before. Follows the project's for new lines. */
+  lineType: string | null;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, snapCompound: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null, lineType: null,
 }));
 
 /** The lines the command line keeps: its last two under a view, all of them in the Prompt history (F2, in-app report #248). */
@@ -303,10 +305,12 @@ function host(): CadHost | null {
 async function draw(shapes: Shape[], hints?: DrawHints): Promise<string[]> {
   const h = host();
   if (!h || !shapes.length) return [];
-  const { layer, role, command, fill, pen } = useCad.getState();
+  const { layer, role, command, fill, pen, lineType } = useCad.getState();
   // The fill chosen before drawing goes with the shapes, in the same step (decision 1124).
   const infill = role ? null : drawFillArgs(command, fill);
-  const filled = { ...(infill ? { infill } : {}), ...penArgs(pen, command) };
+  // The bar's line type (audit P13) under Create similar's own; shapes drawn for a role keep their layer's.
+  const own = penArgs(pen, command);
+  const filled = { ...(infill ? { infill } : {}), ...(lineType && !role && !own.lineType ? { lineType } : {}), ...own };
   // Drawn over an inset view: on its source, in its own coordinates, so it shows here through the inset at the inset's scale.
   const into = h.insetUnder?.(shapes.flatMap((s) => { const b = bounds(s); return [b.min, b.max]; }));
   if (into) {

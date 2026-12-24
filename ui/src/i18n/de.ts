@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Für Neue verwenden",
+  "Used for new": "Für Neue verwendet",
+  "Use for new: new elements take this, kept with the project": "Für Neue verwenden: neue Elemente übernehmen dies, mit dem Projekt gespeichert",
+  "Used for new elements. Click to go back to the built-in default": "Für neue Elemente verwendet. Klicken, um zur integrierten Voreinstellung zurückzukehren",
+  "Used for new elements: the built-in default": "Für neue Elemente verwendet: die integrierte Voreinstellung",
+  "Exterior: left": "Außen: links",
+  "Exterior: right": "Außen: rechts",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Die Seite der Wand, auf die ihre Außenseite beim Zeichnen zeigt: rechts von Ihnen (ein Gebäude gegen den Uhrzeigersinn umrunden) oder links (im Uhrzeigersinn). Die Vorschau zeigt die Schichten in dieser Reihenfolge",
+  "The dimension style new dimensions take": "Der Bemaßungsstil, den neue Bemaßungen erhalten",
+  "The text style new texts take": "Der Textstil, den neue Texte erhalten",
+  "The pattern new hatches take": "Das Muster, das neue Schraffuren erhalten",
+  "By layer": "Nach Ebene",
+  "The line type new shapes take: their layer's, or one of their own": "Der Linientyp, den neue Formen erhalten: der ihrer Ebene oder ein eigener",
+  "New sheets": "Neue Blätter",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Das Papier, das neue Blätter erhalten: Größe und Ausrichtung dieses Blatts, mit dem Projekt gespeichert",
+  "portrait": "Hochformat",
+  "landscape": "Querformat",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "Modellelemente kommen als Zeichnung",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nicht eingefügt, kopiert, wo keine Zeichnung entsteht (in einem Grundriss, Schnitt oder einer Ansicht kopieren):",

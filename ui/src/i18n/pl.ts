@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Użyj dla nowych",
+  "Used for new": "Używane dla nowych",
+  "Use for new: new elements take this, kept with the project": "Użyj dla nowych: nowe elementy przyjmą to, zapisane w projekcie",
+  "Used for new elements. Click to go back to the built-in default": "Używane dla nowych elementów. Kliknij, aby wrócić do wbudowanej wartości domyślnej",
+  "Used for new elements: the built-in default": "Używane dla nowych elementów: wbudowana wartość domyślna",
+  "Exterior: left": "Zewnętrzna: lewa",
+  "Exterior: right": "Zewnętrzna: prawa",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Strona ściany, w którą skierowana jest jej strona zewnętrzna podczas rysowania: po Twojej prawej (rysuj wokół budynku przeciwnie do ruchu wskazówek zegara) lub po lewej (zgodnie z ruchem wskazówek). Podgląd pokazuje jej warstwy w tej kolejności",
+  "The dimension style new dimensions take": "Styl wymiarowania, który przyjmują nowe wymiary",
+  "The text style new texts take": "Styl tekstu, który przyjmują nowe teksty",
+  "The pattern new hatches take": "Wzór, który przyjmują nowe kreskowania",
+  "By layer": "Wg warstwy",
+  "The line type new shapes take: their layer's, or one of their own": "Typ linii, który przyjmują nowe kształty: ich warstwy lub własny",
+  "New sheets": "Nowe arkusze",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Papier, który przyjmują nowe arkusze: rozmiar i orientacja tego arkusza, zapisane w projekcie",
+  "portrait": "pionowa",
+  "landscape": "pozioma",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "elementy modelu wchodzą jako rysunek",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nie wklejono, skopiowane tam, gdzie nie powstaje rysunek (skopiuj je w rzucie, przekroju lub elewacji):",

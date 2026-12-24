@@ -1720,7 +1720,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWall", "Wall", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
+            // No type said: the project's for new walls ("★ Use for new", audit P13), else the first, as before.
+            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             var (p1, p2) = (P(a, "x1", "y1"), P(a, "x2", "y2"));
             var unjoined = a["join"] is JsonValue j && j.TryGetValue<bool>(out var join) && !join;
             var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true);
@@ -1737,13 +1738,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             var shape = a["shape"] as JsonObject ?? throw new CommandException("Which shape do the walls follow?");
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
+            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             WallReference.Line? line = a["reference"] is { } reference ? WallReference.Parse(reference) : null;
-            // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off before any flip.
+            // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off, flipped first when the
+            // walls come with their exterior on the left (as DrawnWall flips them before setting them off).
             var left = 0.0;
             if (line is { IsCoreCentre: false } l)
             {
                 var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, type ?? WallTypes.EnsureDefault(ctx));
+                if (Flipped(a)) Walls.Flip(ctx, ctx.Model.Get(probe.Id)!);
                 left = -WallReference.LeftOf(Walls.Section(ctx.Model, ctx.Model.Get(probe.Id)!), l);
                 ctx.Remove(probe.Id);
             }
@@ -2404,6 +2407,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     /// line it was drawn on (<paramref name="onReference"/>: its axis set off from that line; else it is already on its axis and
     /// only keeps the line when asked to remember it), flipped, structural, leaning, tapered.
     /// </summary>
+    /// <summary>Whether the walls asked for come mirrored across their axis, their exterior on the left as drawn (<c>flip: true</c>).</summary>
+    static bool Flipped(JsonObject a) => a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip;
+
     static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference)
     {
         // Its top (the forum's topic #45): the one asked, else unconnected at a height given, else its type's, else the storey above.
@@ -2419,6 +2425,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         }
         // A curved wall: the arc through its ends, rising off the chord (or through a third point), before it joins.
         if (rise != 0) { var attrs = wall.CloneAttrs(); attrs[PathCurve.Key] = rise; ctx.Replace(wall = wall.With(attrs: attrs)); }
+        // Flipped while drawn (Space on the core's centre, forum topic 238; the Wall tool's Exterior: left, audit P11/P13, forum
+        // topic 598): mirrored across its axis, its exterior to the left, in the same step as it is made, before it is set off from
+        // the line drawn (so the line clicked stays where it was clicked, whichever line it is) and before it joins.
+        if (Flipped(a))
+        {
+            Walls.Flip(ctx, wall);
+            wall = ctx.Model.Get(wall.Id) ?? wall;
+        }
         // Drawn on another line than the core's centre (decision 237; an arc too since #63): the axis set off from it (concentric
         // on an arc). rememberReference: the wall keeps that line as its reference (forum topic 159, decision 685).
         if (a["reference"] is { } reference)
@@ -2432,13 +2446,6 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 kept[WallReference.Key] = line.ToJson();
                 ctx.Replace(wall = wall.With(attrs: kept));
             }
-        }
-        // Flipped while drawn (Space on the core's centre, forum topic 238): mirrored across its axis, its exterior to the left,
-        // in the same step as it is made, before it joins.
-        if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip)
-        {
-            Walls.Flip(ctx, wall);
-            wall = ctx.Model.Get(wall.Id) ?? wall;
         }
         // Drawn as structural (the Structure tab's Wall, docs/plan-structural-usage.md): its Structural tick, in the same step.
         if (a[StructuralUsage.Key] is JsonValue lbw && lbw.TryGetValue<bool>(out var bearsW)) { var la = wall.CloneAttrs(); la[StructuralUsage.Key] = bearsW; ctx.Replace(wall = wall.With(attrs: la)); }

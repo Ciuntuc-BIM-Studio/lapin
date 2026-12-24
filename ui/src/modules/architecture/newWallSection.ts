@@ -15,8 +15,10 @@ export function newWallSection(): { bands: Band[]; left: number } {
   const type = (wanted ? s.nodes.get(wanted) : undefined) ?? ofClass(s, 'IfcWallType')[0];
   const prefs = useWallPrefs.getState();
   const { line, lineOffset } = prefs;
-  // Mirrored by Space on the core's centre (forum topic 238): the exterior to the left.
+  // Mirrored (Space on the core's centre, forum topic 238; Exterior: left on any line, topic 598): the exterior to the left.
   const laid = bandsOf(type ? typeLayers(s, type.id) : []);
-  const bands = drawsFlipped(prefs) ? mirrorBands(laid) : laid;
-  return { bands, left: lineLeft(bands, line, lineOffset, prefs.lineLayer) };
+  if (!drawsFlipped(prefs)) return { bands: laid, left: lineLeft(laid, line, lineOffset, prefs.lineLayer) };
+  // A mirrored wall's named line is the mirror of the plain one's (its exterior face on its left now, as the engine's
+  // WallReference.LeftOf reads a flipped section); an offset stays to the left as drawn.
+  return { bands: mirrorBands(laid), left: line === 'offset' ? lineOffset : -lineLeft(laid, line, lineOffset, prefs.lineLayer) };
 }

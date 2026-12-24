@@ -20,6 +20,24 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Dùng cho mới",
+  "Used for new": "Đang dùng cho mới",
+  "Use for new: new elements take this, kept with the project": "Dùng cho mới: phần tử mới sẽ lấy giá trị này, lưu cùng dự án",
+  "Used for new elements. Click to go back to the built-in default": "Đang dùng cho phần tử mới. Nhấp để quay về mặc định có sẵn",
+  "Used for new elements: the built-in default": "Đang dùng cho phần tử mới: mặc định có sẵn",
+  "Exterior: left": "Bên ngoài: trái",
+  "Exterior: right": "Bên ngoài: phải",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Phía của tường mà mặt ngoài hướng tới khi bạn vẽ: bên phải bạn (vẽ quanh công trình ngược chiều kim đồng hồ) hoặc bên trái (thuận chiều kim đồng hồ). Bản xem trước hiển thị các lớp theo chiều đó",
+  "The dimension style new dimensions take": "Kiểu kích thước mà các kích thước mới lấy",
+  "The text style new texts take": "Kiểu văn bản mà các văn bản mới lấy",
+  "The pattern new hatches take": "Mẫu mà các mẫu tô mới lấy",
+  "By layer": "Theo lớp",
+  "The line type new shapes take: their layer's, or one of their own": "Kiểu đường mà các hình mới lấy: của lớp chứa chúng hoặc riêng",
+  "New sheets": "Bản vẽ mới",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Khổ giấy mà các bản vẽ mới lấy: kích thước và hướng của bản vẽ này, lưu cùng dự án",
+  "portrait": "dọc",
+  "landscape": "ngang",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",

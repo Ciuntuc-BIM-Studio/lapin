@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Usa per i nuovi",
+  "Used for new": "Usato per i nuovi",
+  "Use for new: new elements take this, kept with the project": "Usa per i nuovi: i nuovi elementi prendono questo, salvato con il progetto",
+  "Used for new elements. Click to go back to the built-in default": "Usato per i nuovi elementi. Fai clic per tornare al valore predefinito integrato",
+  "Used for new elements: the built-in default": "Usato per i nuovi elementi: il valore predefinito integrato",
+  "Exterior: left": "Esterno: sinistra",
+  "Exterior: right": "Esterno: destra",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Il lato del muro verso cui va il suo esterno mentre disegni: alla tua destra (disegna intorno a un edificio in senso antiorario) o alla tua sinistra (in senso orario). L'anteprima mostra i suoi strati in quel verso",
+  "The dimension style new dimensions take": "Lo stile di quota che prendono le nuove quote",
+  "The text style new texts take": "Lo stile di testo che prendono i nuovi testi",
+  "The pattern new hatches take": "Il motivo che prendono i nuovi retini",
+  "By layer": "Per livello",
+  "The line type new shapes take: their layer's, or one of their own": "Il tipo di linea che prendono le nuove forme: quello del loro livello o uno proprio",
+  "New sheets": "Nuovi fogli",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "La carta che prendono i nuovi fogli: formato e orientamento di questo foglio, salvati con il progetto",
+  "portrait": "verticale",
+  "landscape": "orizzontale",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "gli elementi del modello entrano come disegno",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non incollati, copiati dove non si fa alcun disegno (copiali in una pianta, una sezione o un prospetto):",

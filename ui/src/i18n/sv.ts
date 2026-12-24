@@ -1,6 +1,24 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Använd för nya",
+  "Used for new": "Används för nya",
+  "Use for new: new elements take this, kept with the project": "Använd för nya: nya element tar detta, sparas med projektet",
+  "Used for new elements. Click to go back to the built-in default": "Används för nya element. Klicka för att gå tillbaka till den inbyggda standarden",
+  "Used for new elements: the built-in default": "Används för nya element: den inbyggda standarden",
+  "Exterior: left": "Utsida: vänster",
+  "Exterior: right": "Utsida: höger",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Den sida av väggen som dess utsida vänder åt när du ritar: till höger om dig (rita runt en byggnad moturs) eller till vänster (medurs). Förhandsvisningen visar dess skikt åt det hållet",
+  "The dimension style new dimensions take": "Den måttstil som nya mått tar",
+  "The text style new texts take": "Den textstil som nya texter tar",
+  "The pattern new hatches take": "Det mönster som nya skrafferingar tar",
+  "By layer": "Efter skikt",
+  "The line type new shapes take: their layer's, or one of their own": "Den linjetyp som nya former tar: deras skikts eller en egen",
+  "New sheets": "Nya ritningsblad",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Det papper som nya ritningsblad tar: detta blads storlek och orientering, sparas med projektet",
+  "portrait": "stående",
+  "landscape": "liggande",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",

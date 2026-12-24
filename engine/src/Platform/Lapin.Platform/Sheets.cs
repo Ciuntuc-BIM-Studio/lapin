@@ -905,10 +905,12 @@ public static class Sheets
 
         r.Command("sheet.create", "New sheet", (ctx, a) =>
         {
-            var paper = CheckPaper((string?)a["paper"] ?? "A1");
+            // No paper said: the project's for new sheets ("★ Use for new", audit P13), else A1 as before; its orientation the same way.
+            var paper = CheckPaper((string?)a["paper"] ?? ToolDefaults.Get(ctx.Model, "sheetPaper") ?? "A1");
+            var orientation = (string?)a["orientation"] ?? (a["paper"] is null ? ToolDefaults.Get(ctx.Model, "sheetOrientation") : null);
             var sheet = new Entity(ctx.NewId(), Class, (string?)a["name"] ?? "Sheet", new JsonObject
             {
-                ["paper"] = paper, ["orientation"] = (string?)a["orientation"] == "portrait" ? "portrait" : "landscape",
+                ["paper"] = paper, ["orientation"] = orientation == "portrait" ? "portrait" : "landscape",
                 ["titleBlock"] = new JsonObject(), ["viewports"] = new JsonArray(),
             });
             if ((string?)a["discipline"] is { Length: > 0 } discipline) sheet.Attrs["discipline"] = discipline;

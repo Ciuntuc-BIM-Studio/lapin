@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Використати для нових",
+  "Used for new": "Використовується для нових",
+  "Use for new: new elements take this, kept with the project": "Використати для нових: нові елементи беруть це, зберігається в проєкті",
+  "Used for new elements. Click to go back to the built-in default": "Використовується для нових елементів. Натисніть, щоб повернутися до вбудованого значення за замовчуванням",
+  "Used for new elements: the built-in default": "Використовується для нових елементів: вбудоване значення за замовчуванням",
+  "Exterior: left": "Зовнішня: ліворуч",
+  "Exterior: right": "Зовнішня: праворуч",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Сторона стіни, у яку спрямована її зовнішня сторона під час малювання: праворуч від вас (обводьте будівлю проти годинникової стрілки) або ліворуч (за годинниковою). Попередній перегляд показує її шари в цьому порядку",
+  "The dimension style new dimensions take": "Стиль розмірів, який беруть нові розміри",
+  "The text style new texts take": "Стиль тексту, який беруть нові тексти",
+  "The pattern new hatches take": "Візерунок, який беруть нові штрихування",
+  "By layer": "За шаром",
+  "The line type new shapes take: their layer's, or one of their own": "Тип лінії, який беруть нові фігури: їхнього шару або власний",
+  "New sheets": "Нові аркуші",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Папір, який беруть нові аркуші: розмір і орієнтація цього аркуша, зберігаються в проєкті",
+  "portrait": "книжкова",
+  "landscape": "альбомна",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",

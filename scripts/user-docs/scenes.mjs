@@ -1911,6 +1911,61 @@ export const scenes = [
     },
   },
   {
+    // ★ Use for new and the Wall tool's exterior side (audit 24.12.2026 P13 and P11, forum topics 598 and 607): Exterior: left in the
+    // bar, kept with the project by its star, the wall type's star in Tool Properties, a wall drawn without a type taking it, and
+    // the Dimension tool's style list with its star.
+    id: 'use-for-new',
+    touches: ['architecture', 'drafting', 'core'],
+    async run(t) {
+      await t.fresh();
+      const layers = [{ material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }];
+      await t.cmd('architecture.createWallType', { name: 'Brick 250', layers: [{ material: 'Brick', thickness: 0.25, core: true }] });
+      const insulated = (await t.cmd('architecture.createWallType', { name: 'Insulated 365', layers })).id;
+      await t.ui({ wallTypeId: insulated });
+      await t.keys('w', 'a');
+      await t.wait(400);
+      await t.page.locator('[data-testid=wall-line]').selectOption('exterior');
+      const exterior = t.page.locator('[data-testid=wall-exterior]');
+      t.expect((await exterior.textContent())?.includes('right'), 'the Wall tool\'s bar shows its exterior side: right');
+      await exterior.click();
+      await t.wait(200);
+      t.expect((await exterior.textContent())?.includes('left'), 'pressed: Exterior: left');
+      await t.page.locator('[data-testid=wall-exterior-use-for-new]').click();
+      await t.wait(500);
+      const defaults = async () => (await t.nodes()).find((n) => n.type === 'IfcProject')?.props.toolDefaults ?? {};
+      t.expect((await defaults()).wallExterior === 'left', 'its star keeps Exterior: left with the project');
+      await t.shot('wall-exterior-bar', { of: '[data-testid=command-line]', pad: 0 });
+      // The type's star, in Tool Properties.
+      const star = t.page.locator('[data-testid=new-element-use-for-new]');
+      t.expect(await star.count() === 1, 'Tool Properties shows the type\'s Use for new');
+      await star.click();
+      await t.wait(500);
+      t.expect((await defaults())['type:IfcWallType'] === insulated, 'the type is the project\'s for new walls');
+      await t.shot('use-for-new-type', { of: '[data-testid=tool-properties-panel]', pad: 4 });
+      await t.keys('Escape', 'Escape');
+      // A wall made without a type takes it; drawn on the exterior face with the exterior on the left, its body lies to the right.
+      await t.ui({ wallTypeId: null });
+      const made = await t.cmd('architecture.addWall', { x1: 0, y1: 0, x2: 5, y2: 0, reference: 'exterior', rememberReference: true, flip: true });
+      const wall = (await t.nodes()).find((n) => n.id === made.id);
+      t.expect(!!wall, 'a wall drawn without a type');
+      // The Dimension tool's style list and its star.
+      await t.cmd('standards.set', { kind: 'dim', entry: { id: 'dim-arch', name: 'Architectural' } });
+      await t.tool('drafting.dimension');
+      await t.wait(500);
+      const styles = t.page.locator('[data-testid=new-dimStyle]');
+      t.expect(await styles.count() === 1, 'the Dimension tool\'s bar has the style new dimensions take');
+      await styles.selectOption('dim-arch');
+      await t.page.locator('[data-testid=new-dimStyle-use-for-new]').click();
+      await t.wait(500);
+      t.expect((await defaults()).dimStyle === 'dim-arch', 'its star makes it the project\'s for new dimensions');
+      await t.shot('use-for-new-dimension', { of: '[data-testid=command-line]', pad: 0 });
+      await t.keys('Escape', 'Escape');
+      // Back to the built-in defaults for the scenes after.
+      await t.cmd('project.setToolDefault', { values: { wallExterior: null, 'type:IfcWallType': null, dimStyle: null } });
+      await t.page.evaluate(async () => (await import('/src/modules/architecture/prefs.ts')).setWallExterior('right'));
+    },
+  },
+  {
     // The drawing methods palette (forum topic 352, decision 1021): the Wall tool's methods as icons over the plan, chosen as
     // the bar's list chooses them (the same state), folded to the method on.
     id: 'method-palette',

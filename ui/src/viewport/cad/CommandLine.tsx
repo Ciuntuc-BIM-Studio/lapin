@@ -28,6 +28,8 @@ import './suggestSources';
 import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
 import './PlineOptions';
 import './RectangleOptions';
+import './HatchOptions';
+import { NewLineType } from './NewLineType';
 import { recordsConstraints, switchRecordConstraints } from './recordSwitch';
 // WBLOCK (in-app report #238): registered with the command line's commands.
 import '../wblock';
@@ -91,6 +93,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
         <select className="cad-layer" value={layer} title="The layer new shapes go on" onChange={(e) => useCad.setState({ layer: e.target.value })}>
           {(layers.length ? layers : [{ name: '0' }]).map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
         </select>
+        <NewLineType />
         <select className={`cad-layer${role ? ' on' : ''}`} value={role} title="The role new shapes take: a profile, a path… (Studio finds them by it); construction lines are never printed" onChange={(e) => useCad.setState({ role: e.target.value })}>
           <option value="">no role</option>
           {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}

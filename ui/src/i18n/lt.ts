@@ -11,6 +11,24 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Naudoti naujiems",
+  "Used for new": "Naudojama naujiems",
+  "Use for new: new elements take this, kept with the project": "Naudoti naujiems: nauji elementai ims tai, išsaugoma su projektu",
+  "Used for new elements. Click to go back to the built-in default": "Naudojama naujiems elementams. Spustelėkite, kad grįžtumėte prie integruoto numatytojo",
+  "Used for new elements: the built-in default": "Naudojama naujiems elementams: integruotas numatytasis",
+  "Exterior: left": "Išorė: kairė",
+  "Exterior: right": "Išorė: dešinė",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Sienos pusė, į kurią nukreipta jos išorė braižant: jūsų dešinėje (apibraižykite pastatą prieš laikrodžio rodyklę) arba kairėje (pagal laikrodžio rodyklę). Peržiūroje jos sluoksniai rodomi tokia tvarka",
+  "The dimension style new dimensions take": "Matmenų stilius, kurį ima nauji matmenys",
+  "The text style new texts take": "Teksto stilius, kurį ima nauji tekstai",
+  "The pattern new hatches take": "Raštas, kurį ima nauji štrichai",
+  "By layer": "Pagal sluoksnį",
+  "The line type new shapes take: their layer's, or one of their own": "Linijos tipas, kurį ima naujos figūros: jų sluoksnio arba jų pačių",
+  "New sheets": "Nauji lapai",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Popierius, kurį ima nauji lapai: šio lapo dydis ir orientacija, išsaugoma su projektu",
+  "portrait": "stačias",
+  "landscape": "gulsčias",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",

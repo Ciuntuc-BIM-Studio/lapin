@@ -1,6 +1,24 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Χρήση για νέα",
+  "Used for new": "Χρησιμοποιείται για νέα",
+  "Use for new: new elements take this, kept with the project": "Χρήση για νέα: τα νέα στοιχεία παίρνουν αυτό, αποθηκεύεται με το έργο",
+  "Used for new elements. Click to go back to the built-in default": "Χρησιμοποιείται για νέα στοιχεία. Κάντε κλικ για επιστροφή στην ενσωματωμένη προεπιλογή",
+  "Used for new elements: the built-in default": "Χρησιμοποιείται για νέα στοιχεία: η ενσωματωμένη προεπιλογή",
+  "Exterior: left": "Εξωτερικό: αριστερά",
+  "Exterior: right": "Εξωτερικό: δεξιά",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Η πλευρά του τοίχου προς την οποία πηγαίνει το εξωτερικό του καθώς σχεδιάζετε: στα δεξιά σας (σχεδιάστε γύρω από ένα κτίριο αριστερόστροφα) ή στα αριστερά σας (δεξιόστροφα). Η προεπισκόπηση δείχνει τα στρώματά του με αυτή τη φορά",
+  "The dimension style new dimensions take": "Το στυλ διαστάσεων που παίρνουν οι νέες διαστάσεις",
+  "The text style new texts take": "Το στυλ κειμένου που παίρνουν τα νέα κείμενα",
+  "The pattern new hatches take": "Το μοτίβο που παίρνουν οι νέες διαγραμμίσεις",
+  "By layer": "Ανά επίπεδο",
+  "The line type new shapes take: their layer's, or one of their own": "Ο τύπος γραμμής που παίρνουν τα νέα σχήματα: του επιπέδου τους ή δικός τους",
+  "New sheets": "Νέα φύλλα",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Το χαρτί που παίρνουν τα νέα φύλλα: το μέγεθος και ο προσανατολισμός αυτού του φύλλου, αποθηκεύεται με το έργο",
+  "portrait": "κατακόρυφος",
+  "landscape": "οριζόντιος",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",

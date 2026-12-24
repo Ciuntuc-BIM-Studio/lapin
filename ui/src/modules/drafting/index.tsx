@@ -15,6 +15,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { PartMarkSection, partMarkShows, renumberParts } from './PartMark';
+import { newSheetPaper } from '../../shell/browserFind';
 import { cadHost, cadLog, cancel, registerCommand, startCommand, startSimilar, useCad, withSelection, type Step } from '../../viewport/cad/session';
 import './shapeBooleans';
 import './divide';
@@ -25,6 +26,7 @@ import { stackedAt, stackSpacingMm } from './dimStack';
 import { segLooks, segmentMenu } from './dimSegments';
 import { DimensionOptions, heldAt, holdHighlight, isSamePoint, pickDirection, placed, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
 import { DIM_KINDS, SmartDimensionOptions, setDimensionExtras, startDimension, useSmartDim, type DimKind } from './smartDimension';
+import { NewStylePicker, newStyleArg } from './newStyles';
 import { DraftSection } from './DraftSection';
 import { arcThrough, bulgeOf, bulgeThrough, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
 import { movePolylineVertex, roundAt } from './polylineGrips';
@@ -83,12 +85,15 @@ const dimension: ToolDef = { id: 'drafting.dimension', label: 'Dimension', icon:
 /** Create similar on a text (decision 1196): the style the Text tools place in until another tool is taken. */
 let similarTextStyle: string | null = null;
 useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
-const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : {});
+// Create similar's style first, else the one picked in the tool's bar (else the engine gives the project's for new texts: audit P13).
+const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : newStyleArg('textStyle'));
+/** The Text tools' bar: the style new texts take, and ★ Use for new (audit P13). */
+const TextNewOptions = () => <NewStylePicker kind="textStyle" />;
 /** What a new text is typed as, on the drawing where it goes (forum topic 409): its words, their formatting, its box's width if dragged. */
 const typedText = (r: InPlaceResult) => ({ text: r.text.trim(), ...(r.rich ? { rich: r.rich } : {}), ...(r.width ? { width: r.width } : {}), ...(r.textStyle ? { textStyle: r.textStyle } : {}) });
 const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
-  gesture: { kind: 'point' },
+  gesture: { kind: 'point' }, options: TextNewOptions,
   complete: async ({ points: [p], rotation }, ctx) => {
     const angle = rotation ? -rotation : 0;
     const typed = await askInPlace({ viewId: ctx.viewId, at: p, angle, ...textStyleArg() });
@@ -97,7 +102,7 @@ const text: ToolDef = {
 };
 const textBox: ToolDef = {
   id: 'drafting.textBox', label: 'Text box', icon: Type,
-  gesture: { kind: 'rectangle' },
+  gesture: { kind: 'rectangle' }, options: TextNewOptions,
   complete: async ({ points: [a, b], rotation }, ctx) => {
     const width = Math.abs(b.x - a.x);
     if (width < 1e-3) return;
@@ -292,7 +297,7 @@ async function addString(pts: Vec2[], at: Vec2, dir: Vec2 | null): Promise<void>
   const h = cadHost();
   if (!h) return;
   const holds = pts.map((p) => holdOf.get(p) ?? null);
-  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}), ...(holds.some((x) => x) ? { holds } : {}) });
+  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}), ...(holds.some((x) => x) ? { holds } : {}), ...newStyleArg('dimStyle') });
 }
 
 /** How a string will look: its dimension line through `at` along `u`, and each point's extension line onto it. */
@@ -418,7 +423,7 @@ const pair = (p: Vec2) => [p.x, p.y];
 async function addKind(kind: string, args: Record<string, unknown>, again?: () => Step | null): Promise<Step | null> {
   const h = cadHost();
   if (!h) return null;
-  await execute('drafting.addDimension', { viewId: h.viewId, dimKind: kind, ...args });
+  await execute('drafting.addDimension', { viewId: h.viewId, dimKind: kind, ...newStyleArg('dimStyle'), ...args });
   return again?.() ?? null;
 }
 type Again = (() => Step | null) | undefined;
@@ -1267,7 +1272,7 @@ const drafting: LapinModule = {
           run: () => void renumberParts(),
         }] },
         // Drawing on a sheet itself (decision 620): its paper, a legend of its views, a scale bar, a revision cloud.
-        { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
+        { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes) }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
       ],
     },
   ],

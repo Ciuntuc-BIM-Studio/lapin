@@ -10,6 +10,8 @@ import { useUi } from '../app/store';
 import { useSession } from '../engine/session';
 import { findTool, typesOf } from '../platform/modules';
 import type { ToolDef } from '../platform/module';
+import { typeKey, useToolDefault } from '../app/toolDefaults';
+import { UseForNew } from './UseForNew';
 
 export function ToolPropertiesPanel() {
   useSession((s) => s.nodes);
@@ -55,15 +57,17 @@ export function ToolPropertiesPanel() {
 export function ToolTypePicker({ tool, testId }: { tool: ToolDef; testId?: string }) {
   useSession((s) => s.nodes);
   const typed = tool.typed;
+  const kept = useToolDefault(typeKey(typed?.cls ?? ''));
   if (!typed) return null;
   const types = typesOf(tool);
-  const currentType = typed.get() ?? types[0]?.id ?? '';
+  const currentType = typed.get() ?? pickedForNew(types, kept) ?? types[0]?.id ?? '';
   return (
     <div className="row" style={{ gap: 4 }}>
       <select className="input small grow" value={currentType} onChange={(e) => typed.set(e.target.value || null)} data-testid={testId}>
         {types.length === 0 && <option value="">Default</option>}
         {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
+      <UseForNew field={typeKey(typed.cls)} value={currentType || null} compact testId={testId ? `${testId}-use-for-new` : undefined} />
       {typed.dialog && (
         <button type="button" className="icon" title="Edit types…" aria-label="Edit types…" onClick={() => useUi.setState({ dialog: typed.dialog! })}>
           <Settings2 size={14} />
@@ -72,3 +76,6 @@ export function ToolTypePicker({ tool, testId }: { tool: ToolDef; testId?: strin
     </div>
   );
 }
+
+/** The project's type for new elements (audit P13) when it is one of the tool's types. */
+export const pickedForNew = (types: readonly { id: string }[], kept: string | null): string | null => (kept && types.some((t) => t.id === kept) ? kept : null);

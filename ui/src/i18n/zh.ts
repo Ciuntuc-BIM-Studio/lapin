@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "用于新建",
+  "Used for new": "已用于新建",
+  "Use for new: new elements take this, kept with the project": "用于新建:新元素采用此项,随项目保存",
+  "Used for new elements. Click to go back to the built-in default": "已用于新元素。点击恢复为内置默认值",
+  "Used for new elements: the built-in default": "已用于新元素:内置默认值",
+  "Exterior: left": "外侧:左",
+  "Exterior: right": "外侧:右",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "绘制时墙外侧所在的一侧:在您的右侧(沿建筑逆时针绘制)或左侧(顺时针)。预览按该方向显示其构造层",
+  "The dimension style new dimensions take": "新尺寸标注采用的标注样式",
+  "The text style new texts take": "新文字采用的文字样式",
+  "The pattern new hatches take": "新填充图案采用的图案",
+  "By layer": "按图层",
+  "The line type new shapes take: their layer's, or one of their own": "新图形采用的线型:其图层的线型或自定义线型",
+  "New sheets": "新建图纸",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "新图纸采用的纸张:此图纸的尺寸和方向,随项目保存",
+  "portrait": "纵向",
+  "landscape": "横向",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",

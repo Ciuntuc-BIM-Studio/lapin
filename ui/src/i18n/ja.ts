@@ -12,6 +12,24 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "新規用に使用",
+  "Used for new": "新規用に使用中",
+  "Use for new: new elements take this, kept with the project": "新規用に使用: 新しい要素はこれを使い、プロジェクトと共に保存されます",
+  "Used for new elements. Click to go back to the built-in default": "新しい要素に使用中。クリックすると内蔵の既定に戻ります",
+  "Used for new elements: the built-in default": "新しい要素に使用: 内蔵の既定",
+  "Exterior: left": "外部: 左",
+  "Exterior: right": "外部: 右",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "作図時に壁の外部が向く側: 右側(建物を反時計回りに描く)または左側(時計回り)。プレビューにはその向きで層が表示されます",
+  "The dimension style new dimensions take": "新しい寸法が使う寸法スタイル",
+  "The text style new texts take": "新しいテキストが使うテキストスタイル",
+  "The pattern new hatches take": "新しいハッチングが使うパターン",
+  "By layer": "層ごと",
+  "The line type new shapes take: their layer's, or one of their own": "新しい図形が使う線種: 層の線種、または独自の線種",
+  "New sheets": "新規シート",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "新しいシートが使う用紙: このシートのサイズと向き、プロジェクトと共に保存されます",
+  "portrait": "縦",
+  "landscape": "横",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",

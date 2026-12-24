@@ -17,6 +17,24 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "שימוש לחדשים",
+  "Used for new": "בשימוש לחדשים",
+  "Use for new: new elements take this, kept with the project": "שימוש לחדשים: אלמנטים חדשים ייקחו זאת, נשמר עם הפרויקט",
+  "Used for new elements. Click to go back to the built-in default": "בשימוש לאלמנטים חדשים. לחצו כדי לחזור לברירת המחדל המובנית",
+  "Used for new elements: the built-in default": "בשימוש לאלמנטים חדשים: ברירת המחדל המובנית",
+  "Exterior: left": "חיצוני: שמאל",
+  "Exterior: right": "חיצוני: ימין",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "הצד של הקיר שאליו פונה צידו החיצוני בזמן הציור: מימינכם (ציירו סביב בניין נגד כיוון השעון) או משמאלכם (עם כיוון השעון). התצוגה המקדימה מראה את שכבותיו בכיוון זה",
+  "The dimension style new dimensions take": "סגנון המידות שמידות חדשות לוקחות",
+  "The text style new texts take": "סגנון הטקסט שטקסטים חדשים לוקחים",
+  "The pattern new hatches take": "הדוגמה שקווקוויים חדשים לוקחים",
+  "By layer": "לפי שכבה",
+  "The line type new shapes take: their layer's, or one of their own": "סוג הקו שצורות חדשות לוקחות: של השכבה שלהן או משלהן",
+  "New sheets": "גיליונות חדשים",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "הנייר שגיליונות חדשים לוקחים: גודל וכיוון של גיליון זה, נשמר עם הפרויקט",
+  "portrait": "לאורך",
+  "landscape": "לרוחב",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",

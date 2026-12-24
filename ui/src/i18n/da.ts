@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Brug til nye",
+  "Used for new": "Brugt til nye",
+  "Use for new: new elements take this, kept with the project": "Brug til nye: nye elementer bruger denne, gemt med projektet",
+  "Used for new elements. Click to go back to the built-in default": "Bruges til nye elementer. Klik for at gå tilbage til den indbyggede standard",
+  "Used for new elements: the built-in default": "Bruges til nye elementer: den indbyggede standard",
+  "Exterior: left": "Ydre: venstre",
+  "Exterior: right": "Ydre: højre",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Den side af væggen, som dens yderside vender mod, når du tegner: til højre (tegn rundt om en bygning mod uret) eller til venstre (med uret). Forhåndsvisningen viser lagene den vej rundt",
+  "The dimension style new dimensions take": "Den målstil, nye mål bruger",
+  "The text style new texts take": "Den tekststil, nye tekster bruger",
+  "The pattern new hatches take": "Det mønster, nye skraveringer bruger",
+  "By layer": "Efter lag",
+  "The line type new shapes take: their layer's, or one of their own": "Den linjetype, nye figurer bruger: deres lags eller en egen",
+  "New sheets": "Nye ark",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Det papir, nye ark bruger: dette arks størrelse og retning, gemt med projektet",
+  "portrait": "stående",
+  "landscape": "liggende",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",

@@ -12,6 +12,8 @@ import type { TypedTool } from '../../platform/module';
 import { useUi, type UiState } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { materialName, mm, ofClass, relatedOf, typeLayers } from '../../engine/model';
+import { typeKey, useToolDefault } from '../../app/toolDefaults';
+import { UseForNew } from '../../shell/UseForNew';
 
 export type TypeField = 'wallTypeId' | 'doorTypeId' | 'windowTypeId' | 'slabTypeId' | 'ceilingTypeId' | 'skirtingTypeId' | 'roomFinishTypeId' | 'curtainTypeId' | 'curtainSystemTypeId' | 'stairTypeId' | 'rampTypeId' | 'memberTypeId' | 'joistTypeId';
 
@@ -45,8 +47,9 @@ export function newElement(cls: string, field: TypeField, dialog: string): Compo
     const chosen = useUi((s) => s[field] as string | null);
     const model = { nodes, relations };
     const types = ofClass(model, cls);
-    // None chosen yet: the tool takes the project's first.
-    const current = types.find((t) => t.id === chosen) ?? types[0];
+    const kept = useToolDefault(typeKey(cls));
+    // None chosen yet: the project's type for new elements (★ Use for new, audit P13), else its first.
+    const current = types.find((t) => t.id === chosen) ?? types.find((t) => t.id === kept) ?? types[0];
     const text = current ? about(model, current) : null;
     return (
       <div className="pad new-element" data-field="new-element">
@@ -57,6 +60,7 @@ export function newElement(cls: string, field: TypeField, dialog: string): Compo
               </select>
             : <span className="muted small">The first one is made as you place it.</span>}
         </label>
+        {current && <div className="field-line"><span /><UseForNew field={typeKey(cls)} value={current.id} testId="new-element-use-for-new" /></div>}
         {text && <p className="small" data-no-i18n>{text}</p>}
         {current && <p className="muted small"><span>Elements of this type:</span> {relatedOf(model, current.id, 'IfcRelDefinesByType').length}</p>}
         <button type="button" className="btn small" onClick={() => useUi.setState({ dialog })}><Settings2 size={13} /> Edit types…</button>

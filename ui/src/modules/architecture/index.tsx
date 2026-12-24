@@ -27,7 +27,9 @@ import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { gateGroup } from './gates/tools';
 import { GateSection } from './gates/GateSection';
 import { CLASS as GATE_CLASS, TYPE_CLASS as GATE_TYPE, gateGrips, overallOf, useGateTypesDialog } from './gates/gates';
-import { drawsFlipped, setJoinStyle, setRememberLine, setWallLine, setWallLineLayer, setWallLineOffset, toggleWallFlip, useWallPrefs, wallLineArgs, type WallLine } from './prefs';
+import { drawsFlipped, setJoinStyle, setRememberLine, setWallExterior, setWallLine, setWallLineLayer, setWallLineOffset, spaceFlipped, toggleWallFlip, useWallPrefs, wallExterior, wallLineArgs, type WallLine } from './prefs';
+import { follow, onToolDefault } from '../../app/toolDefaults';
+import { UseForNew } from '../../shell/UseForNew';
 import { LengthField } from '../../shell/cells';
 import { axisFromReference, referenceArc } from '../../viewport/wallReference';
 import { withJoinTargets } from './joinTarget';
@@ -266,8 +268,9 @@ function WallLineOption() {
         {line === 'layer' && !faces.some((f) => f.i === lineLayer) && <option value={`layer:${lineLayer}`}>Layer face</option>}
         <option value="offset">Offset from the core centre</option>
       </select>
-      <button type="button" className={`btn small${drawsFlipped({ line, lineOffset, flipped }) ? ' on' : ''}`} data-action="wall-line-flip" aria-pressed={drawsFlipped({ line, lineOffset, flipped })} onClick={flipWallLine}
+      <button type="button" className={`btn small${spaceFlipped({ line, lineOffset, flipped }) ? ' on' : ''}`} data-action="wall-line-flip" aria-pressed={spaceFlipped({ line, lineOffset, flipped })} onClick={flipWallLine}
         title="Space: the same line on the other side of the wall (the exterior and interior faces swap, an offset changes sign); on the core centre, the wall mirrored across it (its exterior to the left). The wall's ghost shows where it will be built">Other side (Space)</button>
+      <WallExteriorOption />
       {line === 'offset' && (
         <LengthField metres={lineOffset} testId="wall-line-offset" style={{ width: 80 }} title="How far the line you click lies from the core's centre: positive to the left as you draw, negative to the right (the exterior)"
           onCommit={(m) => { if (m != null) { setWallLineOffset(m); useToolTick.setState((t) => ({ n: t.n + 1 })); } }} />
@@ -280,6 +283,27 @@ function WallLineOption() {
     </>
   );
 }
+
+/**
+ * The side the walls' exterior goes as drawn (forum topic 598, audit P11): Right, Lapin's way (draw round a building anticlockwise),
+ * or Left (clockwise), on whichever line they are drawn; Space on the core's centre changes it too. ★ Use for new keeps it with
+ * the project (audit P13), so every session of it starts so.
+ */
+function WallExteriorOption() {
+  const flipped = useWallPrefs((s) => s.flipped);
+  const side = wallExterior({ flipped });
+  return (
+    <>
+      <button type="button" className={`btn small${flipped ? ' on' : ''}`} data-action="wall-exterior" data-testid="wall-exterior" aria-pressed={flipped}
+        title="The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round"
+        onClick={() => { toggleWallFlip(); useToolTick.setState((t) => ({ n: t.n + 1 })); }}>{side === 'left' ? 'Exterior: left' : 'Exterior: right'}</button>
+      <UseForNew field="wallExterior" value={side} builtin="right" compact testId="wall-exterior-use-for-new" />
+    </>
+  );
+}
+
+// The Wall tool's exterior side follows the project's (audit P13): Left when the project keeps it, from each project opened.
+onToolDefault('wallExterior', follow<'right' | 'left'>(() => wallExterior(useWallPrefs.getState()), setWallExterior, 'right'));
 
 /** The old Curved wall: the Wall tool, in Arc. */
 const curvedWall: ToolDef = arcAlias({ id: 'architecture.curvedWall', label: 'Curved wall', icon: CurvedWallIcon, shortcut: 'WC' }, wall);

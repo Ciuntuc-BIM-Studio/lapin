@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Использовать для новых",
+  "Used for new": "Используется для новых",
+  "Use for new: new elements take this, kept with the project": "Использовать для новых: новые элементы берут это, сохраняется в проекте",
+  "Used for new elements. Click to go back to the built-in default": "Используется для новых элементов. Нажмите, чтобы вернуться к встроенному значению по умолчанию",
+  "Used for new elements: the built-in default": "Используется для новых элементов: встроенное значение по умолчанию",
+  "Exterior: left": "Наружная: слева",
+  "Exterior: right": "Наружная: справа",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Сторона стены, в которую направлена её наружная сторона при рисовании: справа от вас (обводите здание против часовой стрелки) или слева (по часовой). Предпросмотр показывает её слои в этом порядке",
+  "The dimension style new dimensions take": "Стиль размеров, который берут новые размеры",
+  "The text style new texts take": "Стиль текста, который берут новые тексты",
+  "The pattern new hatches take": "Узор, который берут новые штриховки",
+  "By layer": "По слою",
+  "The line type new shapes take: their layer's, or one of their own": "Тип линии, который берут новые фигуры: их слоя или собственный",
+  "New sheets": "Новые листы",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Бумага, которую берут новые листы: размер и ориентация этого листа, сохраняются в проекте",
+  "portrait": "книжная",
+  "landscape": "альбомная",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",

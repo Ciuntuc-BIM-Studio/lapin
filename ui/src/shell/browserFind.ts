@@ -14,6 +14,7 @@ import { planViewIdOf } from '../viewport/storeyPlan';
 import { sheetOfPaper } from '../viewport/paperView';
 import type { BrowserItem, SetGroup } from './browserSets';
 import type { MenuItem } from './ContextMenu';
+import { toolDefaultsOf } from '../app/toolDefaults';
 
 /** The view, sheet or schedule a pane or a tab shows (a level's default plan as `plan:<storey>`, {3D} as `3d`); null for a module's own view. */
 export function viewIdOfTab(t: Pane & { storeyId?: string | null }, nodes: ReadonlyMap<string, NodeDto>): string | null {
@@ -110,7 +111,19 @@ export function matchingSheets(nodes: ReadonlyMap<string, NodeDto>, typed: strin
 }
 
 /** The paper a new sheet takes: the last sheet's (its size and orientation), else A3 landscape. */
+/** The paper the project keeps for new sheets (★ Use for new, audit P13), or null. */
+export function keptPaper(nodes: ReadonlyMap<string, NodeDto>): Record<string, unknown> | null {
+  const d = toolDefaultsOf(nodes);
+  return d.sheetPaper ? { paper: d.sheetPaper, orientation: d.sheetOrientation ?? 'landscape' } : null;
+}
+
+/** A new sheet's paper from a button that makes one: the project's for new sheets, else A3 as before. */
+export const newSheetPaper = (nodes: ReadonlyMap<string, NodeDto>): Record<string, unknown> => keptPaper(nodes) ?? { paper: 'A3' };
+
 export function paperForNew(nodes: ReadonlyMap<string, NodeDto>): Record<string, unknown> {
+  // The project's paper for new sheets (★ Use for new, audit P13) first.
+  const kept = keptPaper(nodes);
+  if (kept) return kept;
   const last = matchingSheets(nodes, '').at(-1);
   if (!last) return { paper: 'A3' };
   const p: Record<string, unknown> = { paper: last.props.paper ?? 'A3', orientation: last.props.orientation ?? 'landscape' };

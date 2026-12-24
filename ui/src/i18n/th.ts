@@ -1,6 +1,24 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "ใช้กับรายการใหม่",
+  "Used for new": "ใช้กับรายการใหม่อยู่",
+  "Use for new: new elements take this, kept with the project": "ใช้กับรายการใหม่: องค์ประกอบใหม่จะใช้ค่านี้ เก็บไว้กับโครงการ",
+  "Used for new elements. Click to go back to the built-in default": "ใช้กับองค์ประกอบใหม่อยู่ คลิกเพื่อกลับไปใช้ค่าเริ่มต้นในตัว",
+  "Used for new elements: the built-in default": "ใช้กับองค์ประกอบใหม่: ค่าเริ่มต้นในตัว",
+  "Exterior: left": "ภายนอก: ซ้าย",
+  "Exterior: right": "ภายนอก: ขวา",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "ด้านของผนังที่ด้านนอกหันไปขณะที่คุณวาด: ทางขวามือของคุณ (วาดรอบอาคารทวนเข็มนาฬิกา) หรือทางซ้ายมือ (ตามเข็มนาฬิกา) ภาพตัวอย่างแสดงชั้นวัสดุตามทิศทางนั้น",
+  "The dimension style new dimensions take": "สไตล์เส้นบอกขนาดที่เส้นบอกขนาดใหม่ใช้",
+  "The text style new texts take": "สไตล์ข้อความที่ข้อความใหม่ใช้",
+  "The pattern new hatches take": "ลายที่แฮตช์ใหม่ใช้",
+  "By layer": "ตามเลเยอร์",
+  "The line type new shapes take: their layer's, or one of their own": "ชนิดเส้นที่รูปร่างใหม่ใช้: ของเลเยอร์ของมัน หรือของตัวเอง",
+  "New sheets": "แผ่นแบบใหม่",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "กระดาษที่แผ่นแบบใหม่ใช้: ขนาดและแนวของแผ่นแบบนี้ เก็บไว้กับโครงการ",
+  "portrait": "แนวตั้ง",
+  "landscape": "แนวนอน",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",

@@ -759,7 +759,8 @@ public static class DraftCommands
         r.Command("hatch", "Hatch", (ctx, a) =>
         {
             var view = View(ctx, (string?)a["viewId"]);
-            var pattern = ((string?)a["pattern"])?.Trim().ToUpperInvariant() is { Length: > 0 } pn ? pn : "LINES45";
+            // No pattern said: the project's for new hatches ("★ Use for new", audit P13), else LINES45 as before.
+            var pattern = ((string?)a["pattern"])?.Trim().ToUpperInvariant() is { Length: > 0 } pn ? pn : ToolDefaults.Hatch(ctx.Model) ?? "LINES45";
             if (HatchLibrary.Find(pattern, DraftingResources.Patterns(ctx.Model)) == null) throw new CommandException($"There is no hatch pattern „{pattern}”.");
             var layer = (string?)a["layer"] ?? "0";
             var units = a["units"] is null ? null : HatchScale.Name(HatchScale.Parse((string?)a["units"]) ?? throw new CommandException("A hatch's units are paper or model."));

@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Utiliser pour les nouveaux",
+  "Used for new": "Utilisé pour les nouveaux",
+  "Use for new: new elements take this, kept with the project": "Utiliser pour les nouveaux : les nouveaux éléments prennent ceci, enregistré avec le projet",
+  "Used for new elements. Click to go back to the built-in default": "Utilisé pour les nouveaux éléments. Cliquez pour revenir à la valeur par défaut intégrée",
+  "Used for new elements: the built-in default": "Utilisé pour les nouveaux éléments : la valeur par défaut intégrée",
+  "Exterior: left": "Extérieur : gauche",
+  "Exterior: right": "Extérieur : droite",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Le côté du mur vers lequel va son extérieur quand vous dessinez : à votre droite (dessinez autour d'un bâtiment dans le sens antihoraire) ou à votre gauche (sens horaire). L'aperçu montre ses couches dans ce sens",
+  "The dimension style new dimensions take": "Le style de cote que prennent les nouvelles cotes",
+  "The text style new texts take": "Le style de texte que prennent les nouveaux textes",
+  "The pattern new hatches take": "Le motif que prennent les nouvelles hachures",
+  "By layer": "Par calque",
+  "The line type new shapes take: their layer's, or one of their own": "Le type de ligne que prennent les nouvelles formes : celui de leur calque ou un type propre",
+  "New sheets": "Nouvelles feuilles",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Le papier que prennent les nouvelles feuilles : taille et orientation de cette feuille, enregistrées avec le projet",
+  "portrait": "portrait",
+  "landscape": "paysage",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "les éléments du modèle arrivent en dessin",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non collés, copiés là où aucun dessin n’est fait (copiez-les dans un plan, une coupe ou une élévation) :",

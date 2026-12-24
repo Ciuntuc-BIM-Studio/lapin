@@ -287,7 +287,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             pts = told.Select(x => x.P).ToList();
             if (pts.Count < 2) throw new CommandException("A dimension needs two different points.");
             var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])) };
-            if ((string?)a["dimStyle"] is { } ds) attrs["dimStyle"] = ds;
+            // Its style, else the project's for new dimensions ("★ Use for new", audit P13), else none (Standard).
+            if (((string?)a["dimStyle"] ?? ToolDefaults.Style(ctx.Model, "dimStyle")) is { } ds) attrs["dimStyle"] = ds;
             // Linear: measured along a direction (horizontal, vertical…) rather than end to end.
             if (a["dir"] is JsonArray) { var d = P(a["dir"]); if (d.Length > 1e-9) attrs["dir"] = J(d.Normalized()); }
             // Each point on an edge the view cuts, a grid axis or a wall's centre line follows it: at a corner or a T, the face
@@ -797,7 +798,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             // Its words, and their formatting when given (forum topic 409): paragraphs of runs, `text` their plain words.
             var body = RichText.Write(attrs, (string?)a["text"], a["rich"]);
             if (Json.Number(a["width"]) is { } w && w > 0) attrs["width"] = w;
-            if ((string?)a["textStyle"] is { } ts) attrs["textStyle"] = ts;
+            // Its style, else the project's for new texts ("★ Use for new", audit P13), else none (Standard).
+            var textStyle = (string?)a["textStyle"] ?? ToolDefaults.Style(ctx.Model, "textStyle");
+            if (textStyle is { } ts) attrs["textStyle"] = ts;
             // Its own height on the paper (mm, decision 271), over its style's.
             if (Json.Number(a["textHeight"]) is { } th) attrs["textHeight"] = th > 0 && th <= 500 ? th : throw new CommandException("A text's height is more than 0 and at most 500 mm on paper.");
             // Laid between its point and a second one (in-app report #249, TEXT's Align and Fit): turned along them, its height worked out.
@@ -805,7 +808,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             {
                 var view = Views.Find(ctx.Model, viewId)!;
                 var fit = (string?)a["between"] == "fit";
-                var (at, angle, height, align) = Texts.Between(DraftingResources.Book(ctx.Model), (string?)a["textStyle"], body, view.NumOrNull("scale") ?? 100, P(a["at"]), P(a["to"]), fit, Json.Number(a["textHeight"]));
+                var (at, angle, height, align) = Texts.Between(DraftingResources.Book(ctx.Model), textStyle, body, view.NumOrNull("scale") ?? 100, P(a["at"]), P(a["to"]), fit, Json.Number(a["textHeight"]));
                 attrs["at"] = J(at);
                 attrs["angle"] = Math.Round(angle, 6);
                 attrs["textHeight"] = height;

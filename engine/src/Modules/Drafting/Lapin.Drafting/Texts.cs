@@ -558,7 +558,7 @@ public static class Texts
         {
             var view = Views.Find(q.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("There is no such view.");
             var p = new JsonObject();
-            if ((string?)a["textStyle"] is { } ts) p["textStyle"] = ts;
+            if (((string?)a["textStyle"] ?? ToolDefaults.Style(q.Model, "textStyle")) is { } ts) p["textStyle"] = ts;
             if (Json.Number(a["textHeight"]) is { } th && th > 0) p["o.height"] = th;
             var style = Standards.ResolveText(DraftingResources.Book(q.Model), p);
             return new JsonObject

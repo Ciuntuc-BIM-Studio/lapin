@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "ໃຊ້ສຳລັບໃໝ່",
+  "Used for new": "ໃຊ້ສຳລັບໃໝ່ແລ້ວ",
+  "Use for new: new elements take this, kept with the project": "ໃຊ້ສຳລັບໃໝ່: ອົງປະກອບໃໝ່ຈະໃຊ້ຄ່ານີ້, ບັນທຶກໄປກັບໂປຣເຈັກ",
+  "Used for new elements. Click to go back to the built-in default": "ໃຊ້ສຳລັບອົງປະກອບໃໝ່. ກົດເພື່ອກັບໄປຄ່າເລີ່ມຕົ້ນທີ່ມີໃນຕົວ",
+  "Used for new elements: the built-in default": "ໃຊ້ສຳລັບອົງປະກອບໃໝ່: ຄ່າເລີ່ມຕົ້ນທີ່ມີໃນຕົວ",
+  "Exterior: left": "ພາຍນອກ: ຊ້າຍ",
+  "Exterior: right": "ພາຍນອກ: ຂວາ",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "ດ້ານຂອງຝາທີ່ພາຍນອກຫັນໄປເມື່ອທ່ານແຕ້ມ: ທາງຂວາຂອງທ່ານ (ແຕ້ມອ້ອມອາຄານທວນເຂັມໂມງ) ຫຼື ທາງຊ້າຍ (ຕາມເຂັມໂມງ). ຕົວຢ່າງສະແດງຊັ້ນຂອງມັນຕາມທິດນັ້ນ",
+  "The dimension style new dimensions take": "ຮູບແບບຂະໜາດທີ່ຂະໜາດໃໝ່ໃຊ້",
+  "The text style new texts take": "ຮູບແບບຂໍ້ຄວາມທີ່ຂໍ້ຄວາມໃໝ່ໃຊ້",
+  "The pattern new hatches take": "ລາຍທີ່ແຮດຊ໌ໃໝ່ໃຊ້",
+  "By layer": "ຕາມຊັ້ນ",
+  "The line type new shapes take: their layer's, or one of their own": "ຊະນິດເສັ້ນທີ່ຮູບຮ່າງໃໝ່ໃຊ້: ຂອງຊັ້ນຂອງມັນ ຫຼື ຂອງຕົນເອງ",
+  "New sheets": "ແຜ່ນແບບໃໝ່",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "ເຈ້ຍທີ່ແຜ່ນແບບໃໝ່ໃຊ້: ຂະໜາດ ແລະ ທິດທາງຂອງແຜ່ນນີ້, ບັນທຶກໄປກັບໂປຣເຈັກ",
+  "portrait": "ແນວຕັ້ງ",
+  "landscape": "ແນວນອນ",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",

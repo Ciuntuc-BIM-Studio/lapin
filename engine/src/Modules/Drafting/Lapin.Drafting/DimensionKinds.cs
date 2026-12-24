@@ -608,7 +608,7 @@ public static class DimensionKinds
         if (!Kinds.Contains(kind)) throw new CommandException($"„{kind}” is not a kind of dimension (aligned, linear, {string.Join(", ", Kinds)}).");
         var attrs = new JsonObject { ["viewId"] = viewId, ["dimKind"] = kind, ["at"] = J(P(a["at"])) };
         foreach (var k in new[] { "c", "a", "b", "o" }) if (a[k] is JsonArray) attrs[k] = J(P(a[k]));
-        if ((string?)a["dimStyle"] is { } ds) attrs["dimStyle"] = ds;
+        if (((string?)a["dimStyle"] ?? ToolDefaults.Style(ctx.Model, "dimStyle")) is { } ds) attrs["dimStyle"] = ds;
         switch (kind)
         {
             case "angular":

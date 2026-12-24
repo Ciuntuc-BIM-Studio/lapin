@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Usar para novos",
+  "Used for new": "Usado para novos",
+  "Use for new: new elements take this, kept with the project": "Usar para novos: os novos elementos adotam isto, salvo com o projeto",
+  "Used for new elements. Click to go back to the built-in default": "Usado para novos elementos. Clique para voltar ao padrão integrado",
+  "Used for new elements: the built-in default": "Usado para novos elementos: o padrão integrado",
+  "Exterior: left": "Exterior: esquerda",
+  "Exterior: right": "Exterior: direita",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "O lado da parede para onde vai o seu exterior ao desenhar: à sua direita (desenhe em volta de um edifício no sentido anti-horário) ou à sua esquerda (sentido horário). A pré-visualização mostra as camadas nesse sentido",
+  "The dimension style new dimensions take": "O estilo de cota que as novas cotas adotam",
+  "The text style new texts take": "O estilo de texto que os novos textos adotam",
+  "The pattern new hatches take": "O padrão que as novas hachuras adotam",
+  "By layer": "Por camada",
+  "The line type new shapes take: their layer's, or one of their own": "O tipo de linha que as novas formas adotam: o da sua camada ou um próprio",
+  "New sheets": "Novas pranchas",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "O papel que as novas pranchas adotam: tamanho e orientação desta prancha, salvos com o projeto",
+  "portrait": "retrato",
+  "landscape": "paisagem",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "os elementos do modelo entram como desenho",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Não colados, copiados onde não se faz desenho (copie-os em uma planta, um corte ou uma elevação):",

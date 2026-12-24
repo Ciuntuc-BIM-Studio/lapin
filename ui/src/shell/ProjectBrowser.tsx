@@ -38,7 +38,7 @@ import { openDocuments, useDocumentsDialog } from '../modules/core/documents/doc
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
-import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
+import { canPlace, foldsFor, newSheetPaper, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
@@ -406,7 +406,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           </Kind>}
           {segmentShowsKind(segment, 'sheet') && <Kind id={`${id}:sheets`} icon={<FileText size={13} />} label="Sheets" list={of('sheet')}
             plus={set && <>
-              <button type="button" className="icon mini" title="New sheet" aria-label="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>
+              <button type="button" className="icon mini" title="New sheet" aria-label="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes), discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>
               {/* With sheet numbering on (in-app report #289): a sheet of a kind, each kind with the number it would take. */}
               {numberingOn(nodes) && <button type="button" className="icon mini" title="New sheet of a kind" aria-label="New sheet of a kind" data-new-sheet-kind
                 onClick={(e) => {
@@ -416,7 +416,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                     openContextMenu(r.left, r.bottom, [
                       ...newSheetEntries(info).map((k) => ({
                         label: k.label, hint: k.number ?? undefined, icon: <FileText size={13} />,
-                        onSelect: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline, drawingType: k.id }).then((res) => { const n = made(res); if (n) showSheet(n); }),
+                        onSelect: () => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes), discipline, drawingType: k.id }).then((res) => { const n = made(res); if (n) showSheet(n); }),
                       })),
                       { label: 'Sheet numbering…', icon: <ListOrdered size={13} />, onSelect: () => openStandards('sheets') },
                     ]);

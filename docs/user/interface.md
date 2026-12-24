@@ -125,6 +125,12 @@ Its first part is the **Info bar**, a band under the ribbon that shows the setti
 
 At the right end the bar repeats what the command line asks now. The command line stays the place where a command's follow-up options are typed: every option the bar shows can also be chosen there, by its letter or a value, as before. The arrow at the bar's left end folds it to one line (the tool's or the selection's name and the prompt); Lapin remembers it.
 
+### Use for new
+
+Beside a type or style list, in **Tool Properties**, the Info bar and the command line's bar, a small **★ Use for new** button makes the choice shown the project's default for new elements: the wall type a new wall takes, the dimension style of new dimensions, the text style of new texts, the pattern of new hatches, the line type of new drafted lines, the Wall tool's exterior side, and (in a sheet's properties, **New sheets**) the paper and orientation of new sheets. The default is kept with the project and saved in it, so every session of it, and everyone who opens it, starts with it; pressing the button is one step to undo. Lit, the choice shown is already the default (with no default kept, the built-in choice is shown lit: Standard, LINES45, By layer, the exterior on the right); press it lit to go back to the built-in default. A choice made in the list without the star holds for the session only, as before. What was drawn before never changes: a default is only what a new element takes when nothing else is said. A type or style that is later deleted stops being the default, and the built-in one comes back.
+
+![Tool Properties while the Wall tool is on: the type and its ★ Use for new, lit](shots/use-for-new-type.webp)
+
 ![The Info bar while the Wall tool is on](shots/info-bar-tool.webp)
 
 The layout's other parts are the **Tool column**, the **Project map** and the **Classic menus**, each a separate tick in the same row.

@@ -1,6 +1,24 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // ★ Use for new (audit 24.12.2026 P13) and the Wall tool's exterior side (forum topic 598).
+  "Use for new": "Folosește pentru noi",
+  "Used for new": "Folosit pentru noi",
+  "Use for new: new elements take this, kept with the project": "Folosește pentru noi: elementele noi iau aceasta, păstrată în proiect",
+  "Used for new elements. Click to go back to the built-in default": "Folosit pentru elementele noi. Fă clic pentru a reveni la valoarea implicită încorporată",
+  "Used for new elements: the built-in default": "Folosit pentru elementele noi: valoarea implicită încorporată",
+  "Exterior: left": "Exterior: stânga",
+  "Exterior: right": "Exterior: dreapta",
+  "The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round": "Partea peretelui spre care merge exteriorul său pe măsură ce desenezi: în dreapta ta (desenează în jurul unei clădiri în sens trigonometric) sau în stânga ta (în sensul acelor de ceasornic). Previzualizarea arată straturile în acel sens",
+  "The dimension style new dimensions take": "Stilul de cotare pe care îl iau cotele noi",
+  "The text style new texts take": "Stilul de text pe care îl iau textele noi",
+  "The pattern new hatches take": "Modelul pe care îl iau hașurile noi",
+  "By layer": "După strat",
+  "The line type new shapes take: their layer's, or one of their own": "Tipul de linie pe care îl iau formele noi: cel al stratului lor sau unul propriu",
+  "New sheets": "Planșe noi",
+  "The paper new sheets take: this sheet's size and orientation, kept with the project": "Hârtia pe care o iau planșele noi: dimensiunea și orientarea acestei planșe, păstrate în proiect",
+  "portrait": "portret",
+  "landscape": "vedere",
   // Paste as drawing into a drafting view (forum topic 619).
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
