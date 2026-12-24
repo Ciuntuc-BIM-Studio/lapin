@@ -151,8 +151,7 @@ public sealed class WallOverlapTests
 
     /// <summary>
     /// The check's growth, timed apart from the parallel tests (<see cref="Scaling.Serial"/>), as the other timing tests are (#81):
-    /// among them, on CI's runners, it failed on main and on a pull request. Each try looks at a model built for it:
-    /// <see cref="WallOverlaps.Pairs"/> keeps its list until the model changes, so a second try on one model would time that.
+    /// among them, on CI's runners, it failed on main and on a pull request.
     /// </summary>
     [Collection(Scaling.Serial)]
     public sealed class Timing(ITestOutputHelper output)
@@ -162,14 +161,14 @@ public sealed class WallOverlapTests
         {
             const int tries = 5;
             Check(Rooms(6));
-            var small = new Queue<(Fixture F, int Walls, int Pairs)>(Enumerable.Range(0, tries).Select(_ => Rooms(20)));
-            var large = new Queue<(Fixture F, int Walls, int Pairs)>(Enumerable.Range(0, tries).Select(_ => Rooms(40)));
-            var (few, many) = (small.Peek().Walls, large.Peek().Walls);
-            var best = Scaling.Best(tries, () => Check(small.Dequeue()), () => Check(large.Dequeue()));
-            output.WriteLine($"{few} walls: {best[0]:0} ms; {many} walls: {best[1]:0} ms");
+            var (small, large) = (Rooms(20), Rooms(40));
+            // Each Touch is an action of its own, so it runs before its check without being timed with it.
+            var best = Scaling.Best(tries, () => Touch(small.F), () => Check(small), () => Touch(large.F), () => Check(large));
+            var (few, many) = (best[1], best[3]);
+            output.WriteLine($"{small.Walls} walls: {few:0} ms; {large.Walls} walls: {many:0} ms");
             // Four times the walls: about four times the time, far from sixteen (a quadratic search).
-            Assert.True(best[1] < 10 * best[0] + 200, $"{best[0]:0} ms then {best[1]:0} ms");
-            Assert.True(best[1] < 15000, $"{best[1]:0} ms");
+            Assert.True(many < 10 * few + 200, $"{few:0} ms then {many:0} ms");
+            Assert.True(many < 15000, $"{many:0} ms");
         }
 
         /// <summary>A grid of n × n rooms on one storey, every wall of it, then a duplicate of every tenth, each making one pair.</summary>
@@ -195,6 +194,9 @@ public sealed class WallOverlapTests
             f.Run("edit.batch", new JsonObject { ["steps"] = steps });
             return (f, walls, walls - axes.Count);
         }
+
+        /// <summary>A new revision of the same walls: <see cref="WallOverlaps.Pairs"/> keeps its list until there is one.</summary>
+        static void Touch(Fixture f) => f.Session.Edit("again", e => e.Replace(e.Model.OfClass(IfcClass.Wall).First()));
 
         /// <summary>What is timed: the list, and every wall's Problems.</summary>
         static void Check((Fixture F, int Walls, int Pairs) rooms)
