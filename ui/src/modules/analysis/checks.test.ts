@@ -95,6 +95,14 @@ describe('the footings (EN 1992-1-1 9.8.2)', () => {
     expect(projectText(0.07, f.scale)).toBe('70');
     expect(projectValue('70', f.scale)).toBe(0.07);
   });
+  it('has the fire resistance R among the project\'s design values, typed in minutes as they are kept, and in a bar\'s own', () => {
+    const f = PROJECT_FIELDS.find((x) => x.key === 'fireResistance')!;
+    expect(projectText(90, f.scale)).toBe('90');
+    expect(projectValue('90', f.scale)).toBe(90);
+    expect(projectValue('', f.scale)).toBeNull();
+    expect(ownDesign({ fireResistance: 120, fireJunk: 1 }).fireResistance).toBe(120);
+    expect(ownDesign({ fireResistance: '120' }).fireResistance).toBeUndefined();
+  });
 });
 
 describe('the slabs\' and walls\' reinforcement', () => {

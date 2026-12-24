@@ -15,7 +15,7 @@ namespace Lapin.Engine.Tests;
 /// What exists. <see cref="FireResistance"/> reads the guide's four tables as printed and its clauses 4.2.1-4.2.6, the corrected mean
 /// a_m of page 46 and the cover that a_m asks; the one thing of the block the engine had before it, <see cref="ConcreteValues.Edge"/>
 /// (the distance from a face to a bar's axis, page 46's "recubrimiento mecánico"), is what a test turns into a_m. The check does
-/// not lay out the bars of a member: each example gives them. A FireRating on a wall type or a door (<c>Pset_WallCommon</c>) is
+/// not lay out the bars of a member: each example gives them. The design run's row for a beam or column is in <see cref="DesignRunFireResistanceTests"/>. A FireRating on a wall type or a door (<c>Pset_WallCommon</c>) is
 /// text for schedules that no check reads.
 /// </para>
 /// <para>
@@ -265,5 +265,93 @@ public class Ec2SpainGuideFireResistanceTests
         var plaster = EquivalentConcrete(FireLayer.GypsumPlaster, 15, 120, onCeiling: true);
         Assert.Equal(50, axis - 5 + plaster, 6);
         Assert.True(SlabMeets(120, 250, axis - 5 + plaster, lyOverLx: null, separating: false));
+    }
+
+    // The tables as the guide prints them (pages 47-49), typed here from the page and not from the code: each printed pair is met, and
+    // a millimetre short of it in the size or in a_m is not. The examples above read single cells; a slipped digit in another cell
+    // would pass them.
+    static readonly int[] Rated = [30, 60, 90, 120, 180, 240];
+
+    [Fact]
+    public void Table_4_2_1_a_page_47_columns_and_walls_meet_each_printed_pair_and_not_a_millimetre_short()
+    {
+        (double B, double A)[] columns = [(150, 15), (200, 20), (250, 30), (250, 40), (350, 45), (400, 50)];
+        (double B, double A)[] wallOneFace = [(100, 15), (120, 15), (140, 20), (160, 25), (200, 40), (250, 50)];
+        (double B, double A)[] wallBothFaces = [(120, 15), (140, 15), (160, 25), (180, 35), (250, 45), (300, 50)];
+        for (var i = 0; i < Rated.Length; i++)
+        {
+            var r = Rated[i];
+            Assert.True(ColumnMeets(r, columns[i].B, columns[i].A), $"column R {r}");
+            Assert.False(ColumnMeets(r, columns[i].B - 1, columns[i].A), $"column R {r} a size short");
+            Assert.False(ColumnMeets(r, columns[i].B, columns[i].A - 1), $"column R {r} an axis distance short");
+            Assert.True(WallMeets(r, wallOneFace[i].B, wallOneFace[i].A, bothFaces: false), $"wall on one face R {r}");
+            Assert.False(WallMeets(r, wallOneFace[i].B - 1, wallOneFace[i].A, bothFaces: false), $"wall on one face R {r} a size short");
+            Assert.False(WallMeets(r, wallOneFace[i].B, wallOneFace[i].A - 1, bothFaces: false), $"wall on one face R {r} an axis distance short");
+            Assert.True(WallMeets(r, wallBothFaces[i].B, wallBothFaces[i].A, bothFaces: true), $"wall on both faces R {r}");
+            Assert.False(WallMeets(r, wallBothFaces[i].B - 1, wallBothFaces[i].A, bothFaces: true), $"wall on both faces R {r} a size short");
+            Assert.False(WallMeets(r, wallBothFaces[i].B, wallBothFaces[i].A - 1, bothFaces: true), $"wall on both faces R {r} an axis distance short");
+        }
+    }
+
+    [Fact]
+    public void Table_4_2_2_a_page_48_beams_meet_each_printed_option_with_its_web_and_not_a_millimetre_short()
+    {
+        // Options 1 to 4 as b_min / a_m, the fourth empty where the table prints a dash, and b_0,min.
+        (double B, double A)?[][] options =
+        [
+            [(80, 20), (120, 15), (200, 10), null],
+            [(100, 30), (150, 25), (200, 20), null],
+            [(150, 40), (200, 35), (250, 30), (400, 25)],
+            [(200, 50), (250, 45), (300, 40), (500, 35)],
+            [(300, 75), (350, 65), (400, 60), (600, 50)],
+            [(400, 75), (500, 70), (700, 60), null],
+        ];
+        double[] web = [80, 100, 100, 120, 140, 160];
+        for (var i = 0; i < Rated.Length; i++)
+            for (var k = 0; k < 4; k++)
+            {
+                if (options[i][k] is not { } o) continue;
+                var at = $"R {Rated[i]} option {k + 1}";
+                Assert.Equal(k + 1, BeamOption(Rated[i], o.B, o.A, web[i]));
+                Assert.True(BeamOption(Rated[i], o.B - 1, o.A, web[i]) == 0, $"{at} a size short");
+                Assert.True(BeamOption(Rated[i], o.B, o.A - 1, web[i]) == 0, $"{at} an axis distance short");
+                Assert.True(BeamOption(Rated[i], o.B, o.A, web[i] - 1) == 0, $"{at} a web short");
+            }
+    }
+
+    [Fact]
+    public void Table_4_2_3_a_page_49_solid_slabs_meet_each_printed_row_one_way_and_two_ways_and_not_a_millimetre_short()
+    {
+        // h_min, then a_m for bending one way, two ways with l_y/l_x up to 1.5, and two ways from 1.5 to 2.
+        (double H, double One, double Square, double Long)[] rows = [(60, 10, 10, 10), (80, 20, 10, 20), (100, 25, 15, 25), (120, 35, 20, 30), (150, 50, 30, 40), (175, 60, 50, 50)];
+        for (var i = 0; i < Rated.Length; i++)
+        {
+            var r = Rated[i];
+            foreach (var (ratio, a) in new (double?, double)[] { (null, rows[i].One), (1.0, rows[i].Square), (1.75, rows[i].Long) })
+            {
+                var at = $"R {r}, l_y/l_x {ratio}";
+                Assert.True(SlabMeets(r, rows[i].H, a, ratio, separating: true), at);
+                Assert.False(SlabMeets(r, rows[i].H - 1, a, ratio, separating: true), $"{at} a thickness short");
+                Assert.False(SlabMeets(r, rows[i].H, a - 1, ratio, separating: true), $"{at} an axis distance short");
+            }
+        }
+    }
+
+    [Fact]
+    public void Table_4_2_4_a_page_50_ribbed_slabs_meet_each_printed_option_and_not_a_millimetre_short()
+    {
+        (double B, double A)[][] options =
+        [
+            [(80, 20), (120, 15), (200, 10)], [(100, 30), (150, 25), (200, 20)], [(120, 40), (200, 30), (250, 25)],
+            [(160, 50), (250, 40), (300, 35)], [(200, 70), (300, 60), (400, 55)], [(250, 90), (350, 75), (500, 70)],
+        ];
+        for (var i = 0; i < Rated.Length; i++)
+            for (var k = 0; k < 3; k++)
+            {
+                var o = options[i][k];
+                Assert.Equal(k + 1, RibOption(Rated[i], o.B, o.A));
+                Assert.Equal(0, RibOption(Rated[i], o.B - 1, o.A));
+                Assert.Equal(0, RibOption(Rated[i], o.B, o.A - 1));
+            }
     }
 }

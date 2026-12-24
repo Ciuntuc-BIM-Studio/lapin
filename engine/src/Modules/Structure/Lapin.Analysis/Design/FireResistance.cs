@@ -151,6 +151,67 @@ public static class FireResistance
         return 0;
     }
 
+    /// <summary>Table 4.2.1.a: the least side and the least a_m (mm) a column exposed on three or four faces asks of R, none above R 240.</summary>
+    public static (double B, double A)? ColumnLeast(int r) => RowOf(r) is var i && i >= 0 ? Columns[i] : null;
+
+    /// <summary>
+    /// Table 4.2.2.a: how far a beam on three faces is from the table, its width and a_m (mm) against the R's option that asks the
+    /// least of them, the web against b_0,min. Up to 1 the beam holds R; above, it does not. None above R 240.
+    /// </summary>
+    public static (int Option, double Utilisation, double B, double A)? BeamUse(int r, double b, double am, double web)
+    {
+        var i = RowOf(r);
+        if (i < 0) return null;
+        (int Option, double U, double B, double A)? best = null;
+        var options = BeamOptions[i].Split(' ');
+        for (var k = 0; k < options.Length; k++)
+        {
+            var pairs = Pairs(options[k]);
+            if (pairs.Length != 1) continue;
+            var u = Math.Max(pairs[0].B / b, pairs[0].A / am);
+            if (best is not { } cur || u < cur.U) best = (k + 1, u, pairs[0].B, pairs[0].A);
+        }
+        if (best is not { } o) return null;
+        return (o.Option, Math.Max(o.U, BeamWeb[i] / web), o.B, o.A);
+    }
+
+    /// <summary>
+    /// The design row of a rectangular concrete beam or column for the resistance R (minutes): its least size and a_m against Table
+    /// 4.2.1.a (a column, three or four faces exposed) or 4.2.2.a (a beam, three faces, the slab on the fourth). The bars are not
+    /// laid out in the model, so a_m is every bar's axis distance, cover plus link plus half a bar, less the corner and other
+    /// reductions of a bar count taken from the steel (<paramref name="barsArea"/>, m²: provided, else required): four corner bars
+    /// and the rest for a column, the two corner bars of the tension face and the rest for a beam.
+    /// </summary>
+    public static Check Member(ConcreteMember m, int r, double barsArea)
+    {
+        var c = m.C;
+        var corners = m.Column ? 4 : 2;
+        var area = Math.PI * c.Bar * c.Bar / 4;
+        var count = Math.Max(corners, double.IsFinite(barsArea) && area > 0 ? (int)Math.Ceiling(barsArea / area - 1e-9) : 0);
+        var correction = MeanCorrection(corners, count - corners);
+        var am = c.Edge * 1000 - correction;
+        var b = (m.Column ? Math.Min(m.B, m.H) : m.B) * 1000;
+        var clause = m.Column ? "CTE DB SI C.2.2, guide Table 4.2.1.a" : "CTE DB SI C.2.3, guide Table 4.2.2.a";
+        var name = $"Fire resistance R {r}";
+        var bars = $"{count} bars, {corners} in the corners ({Math.Round(correction, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm off the axis distance of {Math.Round(c.Edge * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm)";
+        const string cover = "Durability may ask a larger cover.";
+        if (m.Column)
+        {
+            if (ColumnLeast(r) is not { } col)
+                return new Check(CheckKey, name, clause, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
+            var extra = BarsOnAllFaces(r, barsArea, m.Ac) ? " Over R 90 with more than 2 % of steel, the bars go on every face (4.2.1)." : "";
+            return new Check(CheckKey, name, clause, Math.Max(col.B / b, col.A / am),
+                [new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", col.B, "mm"), new("a_m min", col.A, "mm")],
+                $"Exposed on three or four faces; {bars}. {cover}{extra} Cast in place, 250 mm is the least side (EHE).");
+        }
+        if (BeamUse(r, b, am, m.B * 1000) is not { } beam)
+            return new Check(CheckKey, name, clause, 0, [new("R", r, "min")], "Table 4.2.2.a stops at R 240: not verified.", false);
+        var negatives = r >= 90 ? " From R 90 the negative bars of a continuous beam run to 33 % of the span with 25 % of the support's (4.2.2); not laid out here." : "";
+        return new Check(CheckKey, name, clause, beam.Utilisation,
+            [new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", beam.B, "mm"), new("a_m min", beam.A, "mm"), new("option", beam.Option, "")],
+            $"Exposed on three faces, option {beam.Option}; the tension bars, {bars}. {cover}{negatives}");
+    }
+
     /// <summary>Clauses 4.2.2 to 4.2.5: from R 90 a continuous member's negative steel runs to 33 % of the span with at least 25 % of the steel at the support.</summary>
     public static (double Length, double MinArea)? NegativeSteel(int r, double span, double supportSteel) => r >= 90 ? (0.33 * span, 0.25 * supportSteel) : null;
 

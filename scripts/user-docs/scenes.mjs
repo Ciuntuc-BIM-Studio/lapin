@@ -11255,6 +11255,39 @@ export const scenes = [
     },
   },
   {
+    // Fire resistance of a concrete column (the guide's Table 4.2.1.a, docs/plan-fem.md §12.3): the project's R 90 gives each bar of
+    // the frame a Fire resistance row, read in the column's properties.
+    id: 'analysis-fire',
+    touches: ['core', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      const columns = [];
+      for (const [x, y] of corners) columns.push((await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col })).id);
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.setDesign', { fireResistance: 90 });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
+      await t.ui({ dialog: null });
+      await select(t, columns[0]);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) > 0, 'a column lists its checks in its properties');
+      const found = await t.call('doc.query', { name: 'analysis.check', args: { id: columns[0] } });
+      const fire = found.members[0].checks.find((c) => c.key === 'concrete.fire');
+      t.expect(fire && fire.done && fire.ok, `the column holds R 90 by Table 4.2.1.a (${JSON.stringify(fire)})`);
+      await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+      await t.shot('analysis-fire', { of: '[data-group=analysisChecks]', pad: 6 });
+    },
+  },
+  {
     // Structural analysis, stage S5 (docs/plan-fem.md §14): second order (P-Δ), the critical load factors αcr and their class, a footing on Winkler's bed, a brace that works in tension only.
     id: 'analysis-stability',
     touches: ['core', 'architecture', 'structure', 'analysis'],
