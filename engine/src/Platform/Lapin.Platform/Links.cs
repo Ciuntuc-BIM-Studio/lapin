@@ -57,14 +57,30 @@ public static class Links
         return n;
     }
 
-    /// <summary>The link's entities taken out of the model (before a reload, on unlinking): the elements first, the storeys it made last, and only when nothing else is on them.</summary>
+    /// <summary>
+    /// The link's entities taken out of the model (before a reload, on unlinking): the elements first, the storeys it made last,
+    /// and only when nothing else is on them. A storey kept because something else stands on it (another link's elements, the
+    /// project's own) becomes the project's: it is no longer marked as the link's, so it can be edited, deleted and seen
+    /// (audit 24.12.2026, E2). What stands on each storey is found in one pass over the model.
+    /// </summary>
     public static int RemoveElements(IEdit edit, string linkId)
     {
         var own = ElementsOf(edit.Model, linkId).ToList();
         var n = 0;
         foreach (var e in own.Where(e => e.Class != IfcClass.BuildingStorey && e.Class != IfcClass.Building && e.Class != IfcClass.Site)) { edit.Remove(e.Id); n++; }
-        foreach (var s in own.Where(e => e.Class == IfcClass.BuildingStorey))
-            if (!edit.Model.Entities.Any(e => e.Id != s.Id && Spatial.StoreyOf(edit.Model, e.Id)?.Id == s.Id)) { edit.Remove(s.Id); n++; }
+        var storeys = own.Where(e => e.Class == IfcClass.BuildingStorey).ToList();
+        if (storeys.Count == 0) return n;
+        var ids = storeys.Select(s => s.Id).ToHashSet();
+        var used = new HashSet<string>();
+        foreach (var e in edit.Model.Entities)
+            if (!ids.Contains(e.Id) && Spatial.StoreyOf(edit.Model, e.Id)?.Id is { } at && ids.Contains(at)) used.Add(at);
+        foreach (var s in storeys)
+        {
+            if (!used.Contains(s.Id)) { edit.Remove(s.Id); n++; continue; }
+            var attrs = s.CloneAttrs();
+            attrs.Remove(Key);
+            edit.Replace(s.With(attrs: attrs));
+        }
         return n;
     }
 

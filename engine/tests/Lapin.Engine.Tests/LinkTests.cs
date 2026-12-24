@@ -79,6 +79,33 @@ public class LinkTests
         Assert.NotNull(f.Model.Get(link2.Id));
     }
 
+    /// <summary>
+    /// A storey a link made, kept on unlinking because another link's elements stand on it, becomes the project's own: no longer
+    /// marked as the gone link's, so it is seen, renamed, raised and deleted as any storey (audit 24.12.2026, E2).
+    /// </summary>
+    [Fact]
+    public void A_storey_kept_on_unlinking_becomes_the_projects_own()
+    {
+        var f = F();
+        // The project's own storey raised out of the file's way, so the link makes its level.
+        f.Run("storey.update", new JsonObject { ["id"] = f.Storey, ["elevation"] = 20 });
+        var a = IfcImport.Link(f.Session, SmallIfc(), "a.ifc", null, null, out _);
+        var wallA = Assert.Single(f.Model.OfClass(IfcClass.Wall));
+        var storey = Spatial.StoreyOf(f.Model, wallA.Id)!;
+        Assert.Equal(a.LinkId, storey.Str(Links.Key));
+        var b = IfcImport.Link(f.Session, SmallIfc(), "b.ifc", null, null, out _);
+        var wallB = Assert.Single(f.Model.OfClass(IfcClass.Wall), w => w.Str(Links.Key) == b.LinkId);
+        Assert.Equal(storey.Id, Spatial.StoreyOf(f.Model, wallB.Id)!.Id);
+
+        f.Run("link.unlink", new JsonObject { ["id"] = a.LinkId });
+        var kept = f.Model.Get(storey.Id)!;
+        Assert.Null(kept.Str(Links.Key));
+        f.Run("storey.update", new JsonObject { ["id"] = storey.Id, ["height"] = 4 });
+        Assert.Equal(4, f.Model.Get(storey.Id)!.Num("height"));
+        f.Run("link.unlink", new JsonObject { ["id"] = b.LinkId });
+        Assert.NotNull(f.Model.Get(storey.Id));   // the project's own now: unlinking b leaves it
+    }
+
     [Fact]
     public void A_reloaded_link_takes_what_its_file_holds_now()
     {
