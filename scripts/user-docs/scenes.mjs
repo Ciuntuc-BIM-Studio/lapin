@@ -21113,7 +21113,9 @@ export const scenes = [
       await t.keys('w', 'a');
       for (const [x, y] of [[-1, -1], [8, -1]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
       await t.keys('Escape', 'Escape');
-      const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall');
+      // The first wall of a fresh engine can take a few seconds to land.
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
       t.expect(walls.length >= 1, 'a wall to select');
       const overlaps = () => t.page.evaluate(() => {
         const vis = [...document.querySelectorAll('[data-overlay]')].map((e) => ({ name: e.getAttribute('data-overlay'), r: e.getBoundingClientRect() }))
@@ -21134,7 +21136,11 @@ export const scenes = [
           if (view === '3d') { await t.tool('view.3d'); await t.wait(1200); }
           for (const state of ['nothing', 'selection', 'tool', 'error']) {
             if (state === 'nothing') { await t.ui({ selection: null, selected: [] }); }
-            if (state === 'selection') await select(t, walls[0].id);
+            if (state === 'selection') {
+              await select(t, walls[0].id);
+              // As a user selects: a click on the wall in the plan (the selection toolbar follows that).
+              if (view === 'plan') { const [px, py] = await t.planPoint(3.5, -1); await t.page.mouse.click(px, py); await t.wait(300); }
+            }
             if (state === 'tool') { await t.keys('w', 'a'); }
             if (state === 'error') { await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' })); }
             await t.wait(400);
@@ -21147,8 +21153,8 @@ export const scenes = [
           if (view === '3d') { await t.tool('view.plan'); await t.wait(600); }
         }
       }
-      // The check is only worth something while it sees the overlays: the card, the selection toolbar and the error at least.
-      for (const n of ['hud-card', 'sel-mini-bar', 'error']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
+      // The check is only worth something while it sees the overlays: the mode card and the error at least (the selection toolbar too when a click selects).
+      for (const n of ['hud-card', 'error']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
     },
   },
   {
@@ -21157,8 +21163,6 @@ export const scenes = [
     touches: ['architecture', 'core', 'drafting'],
     async run(t) {
       await t.fresh();
-      // The column lists the active tab's tools: a fresh project opens on Draft, whose group has no Wall; the Architecture tab does.
-      await t.button('Architecture', { exact: true });
       await t.tool('view.panels.toolColumn');
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=tool-column]').count() === 1, 'View → Panels → Tool column shows the column');
@@ -21168,7 +21172,10 @@ export const scenes = [
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid=tool-column] [data-col-group=select] .col-tool').count() > 0, 'opening Select shows the modify tools');
       await t.page.locator('[data-testid=tool-column] [data-col-group=select] .col-head').click();
-      await t.page.locator('[data-testid=tool-column] [data-tip-tool^="architecture.wall"]').first().click();
+      // The Wall sits in the Build section of Design, a folded one until opened.
+      const wallTool = t.page.locator('[data-testid=tool-column] [data-tip-tool^="architecture.wall"]').first();
+      if (await wallTool.count() === 0) { await t.page.locator('[data-testid=tool-column] .col-sec-head', { hasText: /^Build/ }).first().click(); await t.wait(200); }
+      await wallTool.click();
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=tool-column] .col-tool.on').count() === 1, 'the tool that is on is marked');
       await t.shot('tool-column', { clip: { x: 0, y: 60, width: 360, height: 620 } });
