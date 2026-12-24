@@ -136,6 +136,15 @@ function DesignFields({ node }: { node: NodeDto }) {
             <option value="alpha">From αcr</option>
           </select>
         </label>
+        <label className="row small" title="A concrete column with no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
+          <span>Bracing</span>
+          <select aria-label="Bracing" data-testid="design-own-bracing" value={own.bracing ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
+            <option value="">The project&apos;s</option>
+            <option value="auto">Auto (from walls and braces)</option>
+            <option value="braced">Braced</option>
+            <option value="unbraced">Unbraced</option>
+          </select>
+        </label>
         <label className="row small" title="The timber's service class (EN 1995-1-1 2.3.1.3): 1 dry, 2 humid, 3 outdoors; empty: the project's">
           <span>Service class</span>
           <select aria-label="Service class" data-testid="design-own-serviceClass" value={own.serviceClass ?? ''} onChange={(e) => set('serviceClass', e.target.value === '' ? null : Number(e.target.value))}>

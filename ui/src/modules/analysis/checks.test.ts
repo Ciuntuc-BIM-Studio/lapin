@@ -146,6 +146,8 @@ describe('an element\'s checks and design values', () => {
   it('reads the own design values and drops what is not a number', () => {
     expect(ownDesign({ ky: 0.7, lcrZ: 'x', serviceClass: 2, system: 'end', junk: 1 })).toEqual({ ky: 0.7, kz: undefined, lcrY: undefined, lcrZ: undefined, llt: undefined, serviceClass: 2, system: 'end' });
     expect(ownDesign(null)).toEqual({});
+    // A column's own bracing for its effective length (GitHub #273).
+    expect(ownDesign({ bracing: 'unbraced' })).toEqual({ bracing: 'unbraced' });
     // A ribbed slab's own ribs, as analysis.setDesign keeps them (issue #120): numbers as numbers, the blocks as their word.
     expect(ownDesign({ ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes', ribJunk: 3 })).toEqual({
       ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes',
@@ -199,6 +201,8 @@ describe('the buckling lengths', () => {
     expect(lengthSource({ source: 'alpha' })).toBe('αcr');
     expect(lengthSource({ source: 'k' })).toBe('k');
     expect(lengthSource({ source: 'given' })).toBe('given');
+    // A concrete column's length from its end restraints names the clause (GitHub #273).
+    expect(lengthSource({ source: 'restraints' })).toBe('5.8.3.2');
   });
   it('tells both candidates in the tooltip', () => {
     const t = lengthAxisText('y-y', axis);

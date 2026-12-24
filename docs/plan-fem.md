@@ -1269,3 +1269,15 @@ Utilizatorul a luat recomandările: vectorii și rezultatele intermediare ale it
 #### Răspunsurile utilizatorului (22.11.2026)
 
 Utilizatorul a luat recomandările la toate cele 7 întrebări din §14.25: k·L rămâne limita de jos; pragurile (0,1 participare, 5 % din efort) fixe, spuse în note; riglele și grinzile iau și ele lungimi din αcr, cu ghidul trimițând halele spre P-Δ cu imperfecțiuni (opțiunea „doar stâlpi” dacă e cerută); Cm după Anexa A Tabelul A.2 până la confirmarea textului; l0 din αcr la beton doar informativ, l0 după 5.8.3.2 ca pas separat; combinația seismică păstrează k·L; modurile proprii ale barelor contează, cu limita k·L.
+
+### 14.26 Lungimea de flambaj a stâlpului din beton din legăturile capetelor (24.12.2026; issue-ul 273 al depozitului public)
+
+**Ce e construit.** Un stâlp din beton (EC2) fără ky/kz sau lcrY/lcrZ proprii ia l0 după 5.8.3.2(3): ecuația 5.15 contravântuit, 5.16 necontravântuit (`EffectiveLength`), cu k = (EI/l)stâlp / rigiditatea la rotire a capătului (`EndRestraints`), cel puțin 0,1:
+
+- grinda din beton fisurată 2EI/L (1,5EI/L cu capătul îndepărtat eliberat ori nesusținut), din oțel sau lemn 4EI/L (3EI/L), consola nimic;
+- fâșia plăcii din beton pe laturile fără grindă (2EI/L, lată cât jumătatea drumului până la reazemele vecine);
+- resortul de rotire al reazemului; rigid un reazem care ține rotirea sau un perete din beton în planul de încovoiere; un capăt eliberat fără rigiditate.
+
+Convenția e cea din PD 6687 2.10 și din exemplele JRC (stâlpul B2) și The Concrete Centre §5.3.8/§5.4: stâlpii de deasupra și de dedesubt nu se adună, ca și cum n-ar flamba împreună cu acesta (5.8.3.2(4)). Alegerea `bracing` (`auto` implicit, `braced`, `unbraced`; a proiectului și a elementului): `auto` socotește o direcție contravântuită când un perete sau o contravântuire lucrează pe ea (aceeași regulă care dădea nota „necontravântuit”). Un capăt liber (consolă) își păstrează k·L; un stâlp necontravântuit liber la ambele capete e neverificat. Lungimea din αcr rămâne doar arătată (punctul 10). Momentul de ordinul doi se adună deja la cel mai mare moment de pe bară, deci stâlpii necontravântuiți nu cer alt M0e.
+
+**Neluat.** Rigiditatea stâlpilor vecini când flambează împreună (5.8.3.2(4)); lungimea de flambaj a cadrului necontravântuit ca ansamblu (efectele globale de ordinul doi, 5.8.3.3); ACI 318 (își păstrează k).

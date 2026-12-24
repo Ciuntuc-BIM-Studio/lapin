@@ -340,6 +340,15 @@ function DesignValues() {
             <option value="alpha">From αcr</option>
           </select>
         </label>
+        <label className="row small" title="A concrete column with no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; an element can have its own">
+          <span>Bracing</span>
+          <select aria-label="Bracing" data-testid="design-bracing" value={(own.bracing as string | undefined) ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default (auto)</option>
+            <option value="auto">Auto (from walls and braces)</option>
+            <option value="braced">Braced</option>
+            <option value="unbraced">Unbraced</option>
+          </select>
+        </label>
         <label className="row small" title="The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)">
           <span>Exposure class</span>
           <select aria-label="Exposure class" data-testid="design-exposureClass" value={(own.exposureClass as string | undefined) ?? ''} onChange={(e) => set('exposureClass', e.target.value === '' ? null : e.target.value)}>

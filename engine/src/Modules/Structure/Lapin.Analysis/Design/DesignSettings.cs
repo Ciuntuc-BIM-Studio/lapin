@@ -75,6 +75,12 @@ public static class DesignSettings
     /// </summary>
     public static readonly string[] BucklingLengths = ["k", "alpha"];
     /// <summary>
+    /// Whether a concrete column is braced, for 5.8.3.2's effective length (eq. 5.15, else 5.16): "auto" (the default), braced
+    /// along a plan direction the model has a wall or a brace along, else unbraced; or said outright. The project's, and a
+    /// column's own over it.
+    /// </summary>
+    public static readonly string[] Bracings = ["auto", "braced", "unbraced"];
+    /// <summary>
     /// Where the concrete checks take fyk from (docs/plan-national-packs.md P6): "setting", the project's fyk (500 MPa by default,
     /// as before), or "steel", the fyk of the steel the project's bars take (Reinforcement settings, else the rules' default),
     /// as the rule packs give it (Lapin's own steels: the values Lapin always took).
@@ -96,6 +102,7 @@ public static class DesignSettings
     [
         new("system", () => Systems, $"The system is one of {string.Join(", ", Systems)}."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new("bracing", () => Bracings, "Bracing is auto, braced or unbraced."),
         new(RibBlocksKey, () => RibBlocks, "Permanent blocks between the ribs are yes or no."),
         new(RibWaysKey, () => RibWays, "The ribs run one way or two (a waffle slab)."),
     ];
@@ -109,6 +116,7 @@ public static class DesignSettings
         new("steelInteraction", () => SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
         new("snowDuration", () => SnowDurations, "The snow's load duration for timber is short or medium."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new("bracing", () => Bracings, "Bracing is auto, braced or unbraced."),
         new("fykFrom", () => FykFroms, "fyk comes from the setting (the project's fyk) or the steel (the bars' steel, as the rules give it)."),
         new(DesignStandards.ConcreteKey, () => DesignStandards.Concrete, $"The concrete standard is one of {string.Join(", ", DesignStandards.Concrete)}."),
         new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
@@ -139,6 +147,10 @@ public static class DesignSettings
     /// <summary>Snow's duration for timber: the project's own, else its profile's, else short.</summary>
     public static string SnowDuration(JsonObject? project, TimberNdp ndp) =>
         (string?)project?["snowDuration"] is { } v && SnowDurations.Contains(v) ? v : ndp.SnowDuration is { } d && SnowDurations.Contains(d) ? d : SnowDurations[0];
+
+    /// <summary>A column's bracing: its own choice, else the project's.</summary>
+    public static string Bracing(JsonObject? project, JsonObject? own) =>
+        (string?)own?["bracing"] is { } o && Bracings.Contains(o) ? o : Choice(project, "bracing", Bracings);
 
     /// <summary>Whether a member's checks take the lengths from αcr (§14.24): its own choice, else the project's.</summary>
     public static bool FromAlpha(JsonObject? project, JsonObject? own) =>
@@ -231,7 +243,7 @@ public static class DesignSettings
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["bracing"] = "auto", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
                 ["timberInst"] = timber.InstLimit, ["timberFin"] = timber.FinLimit, [TimberNdp.Key] = timber.Name,
@@ -246,6 +258,7 @@ public static class DesignSettings
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
             ["fykFrom"] = new JsonArray(FykFroms.Select(s => (JsonNode)s).ToArray()),
+            ["bracing"] = new JsonArray(Bracings.Select(s => (JsonNode)s).ToArray()),
             ["exposureClass"] = new JsonArray(ExposureClasses.Select(s => (JsonNode)s).ToArray()),
             // The steel the bars take and the fyk the rules give it (null: none known), for "fyk from the steel".
             ["steel"] = ReinforcingSteels.ProjectSteel(m), ["steelFyk"] = ReinforcingSteels.FykOf(m, ReinforcingSteels.ProjectSteel(m)) is { } sf ? sf * 1e6 : null,

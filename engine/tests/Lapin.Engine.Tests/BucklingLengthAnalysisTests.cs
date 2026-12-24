@@ -174,7 +174,7 @@ public class BucklingLengthAnalysisTests(ITestOutputHelper output)
         output.WriteLine(after["lengths"]!.ToJsonString());
         output.WriteLine(string.Join("\n", after["notes"]!.AsArray().Select(x => (string)x!)));
         Assert.True((bool)after["lengths"]!["informative"]!);
-        Assert.Equal("k", (string?)after["lengths"]!["y"]!["source"]);
+        Assert.Equal("restraints", (string?)after["lengths"]!["y"]!["source"]);
         Assert.NotNull(after["lengths"]!["y"]!["alpha"]);
         Assert.Contains(after["notes"]!.AsArray(), n => ((string)n!).StartsWith("From αcr (shown only, not used)"));
         Assert.Equal(before["checks"]!.ToJsonString(), after["checks"]!.ToJsonString());

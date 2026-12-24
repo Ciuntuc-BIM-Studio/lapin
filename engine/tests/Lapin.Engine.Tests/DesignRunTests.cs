@@ -581,10 +581,11 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains("concrete.shear", keys);
         Assert.Contains("concrete.deflection", keys);
         Assert.True((double)bm["reinforcement"]!["bottom"]! > 0);
-        // A column: N with biaxial bending (5.8.8), fixed on its footing and joined at its head: l0 = 0.85 L.
+        // A column: N with biaxial bending (5.8.8), l0 from what restrains its ends (5.8.3.2, GitHub #273): fixed on its footing
+        // (the floor of 0.1) and framed by one beam each way at its head, in a frame with no wall, so eq. 5.16.
         var col = Q(f, "check", new JsonObject { ["id"] = t.Columns[0] })["members"]!.AsArray()[0]!.AsObject();
         var cc = col["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.column");
-        Assert.Contains("fixed at one end: k = 0.85", (string?)cc["note"]);
+        Assert.Contains("unbraced, EN 1992-1-1 5.8.3.2(3) eq. 5.16: k1 = 0.10, k2 = 0.15", (string?)cc["note"]);
         // The slab (a shell): Wood–Armer's bars at every node, the bottom's in the field.
         var slab = checks["surfaces"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["sourceId"] == t.Slab);
         Assert.True((double)slab["reinforcement"]!["asxBottom"]! > 0);

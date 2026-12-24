@@ -36,7 +36,12 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
 /// asked (and, for concrete, only shown), and the lengths of the design set that governs its buckling check (or its most
 /// compressed one): about each axis the one used, where it came from and the αcr one.
 /// </summary>
-public sealed record LengthsInfo(double KLy, double KLz, string HowY, string HowZ, bool FromAlpha, bool Informative, SetLengths? Set, string? Combination, string? CombinationName);
+public sealed record LengthsInfo(double KLy, double KLz, string HowY, string HowZ, bool FromAlpha, bool Informative, SetLengths? Set, string? Combination, string? CombinationName)
+{
+    /// <summary>A concrete column's l0 from its end restraints (5.8.3.2), which it takes instead of k·L; null otherwise.</summary>
+    public UsedLength? UsedY { get; init; }
+    public UsedLength? UsedZ { get; init; }
+}
 
 /// <summary>A concrete slab's or wall's reinforcement (m²/m at each node, four layers) and its checks.</summary>
 public sealed record SurfaceDesign(string Group, string SourceId, string Name, string Kind, string Material, string? StoreyId, int[] Nodes, double[][] Layers, List<Check> Checks, List<string> Notes)
@@ -248,6 +253,8 @@ public sealed class DesignRun
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
+        var unbracedDirs = Unbraced(sp);
+        EndRestraints? restraints = null;
         _whole ??= members.Select((x, i) => (x, i)).GroupBy(t => sp.Frames[t.i].Source.SourceId).ToDictionary(g => g.Key, g => g.Sum(t => t.x.L));
         for (var k = 0; k < members.Count && k < sp.Frames.Count; k++)
         {
@@ -286,14 +293,44 @@ public sealed class DesignRun
             var (kz, hz) = Factor(4, spanZ);
             if (DesignSettings.Num(own, "ky") is { } oky) (ky, hy) = (oky, "k given");
             if (DesignSettings.Num(own, "kz") is { } okz) (kz, hz) = (okz, "k given");
-            var lcrY = DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length;
-            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length;
+            var bracing = DesignSettings.Bracing(project, own);
+            bool Sways(Vec3 deflects) => bracing == "unbraced" || bracing == "auto" && unbracedDirs.Contains(Math.Abs(deflects.X) >= Math.Abs(deflects.Y) ? "X" : "Y");
+            // 5.8.3.2: a concrete column's l0 from what restrains its ends, unless it is given or an end is free.
+            var restrainable = kind == "concrete" && vertical && concreteStd.Key != DesignStandards.Aci318;
+            UsedLength? FromRestraints(int r, (int First, int Last, double Length, double Offset) span, Vec3 deflects, double inertia, string factor, string length)
+            {
+                if (!restrainable || DesignSettings.Num(own, factor) != null || DesignSettings.Num(own, length) != null) return null;
+                var (first, last) = (members[span.First], members[span.Last]);
+                if (EndOf(first.I, first.ReleaseI[r]) == End.Free || EndOf(last.J, last.ReleaseJ[r]) == End.Free) return null;
+                restraints ??= new EndRestraints(sp, id => MaterialOf(m, id)?.Mat);
+                var d = deflects.Xy.Normalized();
+                double K(int node, bool released)
+                {
+                    if (released) return double.PositiveInfinity;
+                    var (stiffness, rigid) = restraints.At(node, d);
+                    if (rigid) return EffectiveLength.MinK;
+                    return stiffness > 0 ? Math.Max(EffectiveLength.MinK, e.E * inertia / span.Length / stiffness) : double.PositiveInfinity;
+                }
+                var (k1, k2) = (K(first.I, first.ReleaseI[r]), K(last.J, last.ReleaseJ[r]));
+                var sways = Sways(deflects);
+                var l0 = sways ? EffectiveLength.Unbraced(span.Length, k1, k2) : EffectiveLength.Braced(span.Length, k1, k2);
+                static string Said(double k) => double.IsPositiveInfinity(k) ? "∞" : Checks.F(k, "0.00");
+                return new UsedLength(l0, "restraints", $"{(sways ? "unbraced" : "braced")}, EN 1992-1-1 5.8.3.2(3) eq. {(sways ? "5.16" : "5.15")}: k1 = {Said(k1)}, k2 = {Said(k2)}");
+            }
+            var restraintY = FromRestraints(5, spanY, e.Ey, e.I33, "ky", "lcrY");
+            var restraintZ = FromRestraints(4, spanZ, e.Ez, e.I22, "kz", "lcrZ");
+            _unbracedColumns |= restraintY != null && Sways(e.Ey) || restraintZ != null && Sways(e.Ez);
+            var lcrY = DesignSettings.Num(own, "lcrY") ?? restraintY?.Lcr ?? ky * spanY.Length;
+            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? restraintZ?.Lcr ?? kz * spanZ.Length;
             var cantilever = EndOf(e.I, false) == End.Free || EndOf(e.J, false) == End.Free;
             var restrained = !vertical && slabNodes.Contains(f.I) && slabNodes.Contains(f.J);
             var llt = DesignSettings.Num(own, "llt") ?? (restrained ? 0 : spanZ.Length);
             if (Math.Abs(spanY.Length - l) > 1e-9 || Math.Abs(spanZ.Length - l) > 1e-9)
                 notes.Add($"Cut at a support that holds nothing across it: the unbraced lengths run over {Checks.F(spanY.Length, "0.##")} m for the strong axis and {Checks.F(spanZ.Length, "0.##")} m for the weak axis and lateral torsional buckling, not this piece's {Checks.F(l, "0.##")} m (give lcrY, lcrZ or llt with analysis.setDesign to say otherwise).");
-            var lengths = $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({hy}), weak axis {Checks.F(lcrZ, "0.##")} m ({hz}); a braced frame assumed (a sway frame's k > 1 is the user's to give).";
+            var (howY, howZ) = (DesignSettings.Num(own, "lcrY") != null ? "given" : restraintY?.How ?? hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : restraintZ?.How ?? hz);
+            var lengths = restraintY == null && restraintZ == null
+                ? $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({hy}), weak axis {Checks.F(lcrZ, "0.##")} m ({hz}); a braced frame assumed (a sway frame's k > 1 is the user's to give)."
+                : $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({howY}), weak axis {Checks.F(lcrZ, "0.##")} m ({howZ}). k at each end is the column's EI/l over the rotational stiffness of the cracked beams, slab strips, walls and supports there (at least 0.1), without the columns above or below (5.8.3.2(3) to (5)).";
             var fromAlpha = DesignSettings.FromAlpha(project, own);
             IReadOnlyDictionary<string, SetLengths>? bySet = null;
             if (fromAlpha && kind is "steel" or "timber" or "concrete")
@@ -365,7 +402,8 @@ public sealed class DesignRun
                     else rootKnown = false;
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys)
                     {
-                        LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
+                        LengthsSource = lengths,
+                        FromRestraints = restraintY != null || restraintZ != null, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
                         SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
                     };
@@ -412,13 +450,14 @@ public sealed class DesignRun
                 ?? (sets.Count > 0 ? sets.Where(x => !x.Seismic).DefaultIfEmpty(sets[0]).MaxBy(x => x!.Compression)!.Key : null);
             SetLengths? shown = bySet != null && shownKey != null && bySet.TryGetValue(shownKey, out var sl) ? sl : null;
             if (informative && shown != null && (shown.Y.FromAlpha != null || shown.Z.FromAlpha != null))
-                notes.Add($"From αcr (shown only, not used): l0 {(shown.Y.FromAlpha is { } ay ? Checks.F(ay, "0.##") + " m" : "–")} about the strong axis, {(shown.Z.FromAlpha is { } az ? Checks.F(az, "0.##") + " m" : "–")} about the weak one, under „{sets.First(x => x.Key == shownKey).Name}”: the analysis' EI is uncracked, and EN 1992-1-1 5.8.3.2 gives l0 by its own formulae (the checks keep k·L).");
+                notes.Add($"From αcr (shown only, not used): l0 {(shown.Y.FromAlpha is { } ay ? Checks.F(ay, "0.##") + " m" : "–")} about the strong axis, {(shown.Z.FromAlpha is { } az ? Checks.F(az, "0.##") + " m" : "–")} about the weak one, under „{sets.First(x => x.Key == shownKey).Name}”: the analysis' EI is uncracked, and EN 1992-1-1 5.8.3.2 gives l0 by its own formulae (the checks keep {(restraintY != null || restraintZ != null ? "those" : "k·L")}).");
             Members.Add(new MemberDesign(k, e.Id, src.SourceId, src.Name, kind, mm.Mat.Grade, src.Kind, storey, checks, need, notes)
             {
                 Standard = kind switch { "steel" => steelStd.Label, "concrete" => concreteStd.Label, _ => "SR EN 1995-1-1" },
-                Lengths = new LengthsInfo(lcrY, lcrZ, DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
-                    informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY), Informed(shown.Z, lcrZ), shown.Text)) : shown,
-                    shown != null ? shownKey : null, shown != null ? sets.First(x => x.Key == shownKey).Name : null),
+                Lengths = new LengthsInfo(DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length, DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length,
+                    DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
+                    informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY, restraintY), Informed(shown.Z, lcrZ, restraintZ), shown.Text)) : shown,
+                    shown != null ? shownKey : null, shown != null ? sets.First(x => x.Key == shownKey).Name : null) { UsedY = restraintY, UsedZ = restraintZ },
             });
         }
         Sway(sp);
@@ -429,9 +468,13 @@ public sealed class DesignRun
 
     bool _prepared;
     Dictionary<string, double>? _whole;
+    /// <summary>A concrete column took eq. 5.16's unbraced length (<see cref="Sway"/> says so).</summary>
+    bool _unbracedColumns;
 
-    /// <summary>A concrete member's αcr length beside the k·L it keeps (shown only, §14.24).</summary>
-    static UsedLength Informed(UsedLength u, double kL) => new(kL, "k", "EN 1992-1-1 5.8.3.2: l0 by its own rules; the αcr one shown only", u.FromAlpha, u.Alpha, u.Mode);
+    /// <summary>A concrete member's αcr length beside the length it keeps (shown only, §14.24).</summary>
+    static UsedLength Informed(UsedLength u, double used, UsedLength? restraints) => restraints != null
+        ? restraints with { FromAlpha = u.FromAlpha, Alpha = u.Alpha, Mode = u.Mode }
+        : new(used, "k", "EN 1992-1-1 5.8.3.2: l0 by its own rules; the αcr one shown only", u.FromAlpha, u.Alpha, u.Mode);
 
     /// <summary>
     /// A member's lengths in each design set from the structure's buckling (§14.24, <see cref="BucklingLengthRule"/>): the set's
@@ -477,7 +520,9 @@ public sealed class DesignRun
     void Sway(StructuralProblem sp)
     {
         var unbraced = Unbraced(sp);
-        if (unbraced.Count > 0)
+        if (unbraced.Count > 0 && _unbracedColumns)
+            Notes.Add($"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. Concrete columns take EN 1992-1-1 eq. 5.16's unbraced lengths there unless set braced (analysis.setDesign bracing). Other buckling lengths assume a braced frame unless taken from αcr; give them their own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
+        else if (unbraced.Count > 0)
             Notes.Add(Members.Any(x => x.Lengths?.FromAlpha == true && !x.Lengths.Informative)
                 ? $"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way; the members with their lengths from αcr take the sway modes (§14.24), the others assume a braced frame (k > 1 theirs to give, analysis.setDesign)."
                 : $"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. The buckling lengths assume a braced frame; give the columns' own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
@@ -2034,7 +2079,7 @@ public sealed class DesignRun
 
     /// <summary>
     /// A member's buckling lengths (§14.24): {fromAlpha, informative, combination, combinationName, y, z}, each axis {used,
-    /// source: given | k | alpha, how, kL, alpha (the αcr length), alphaCr, mode}.
+    /// source: given | k | restraints | alpha, how, kL, alpha (the αcr length), alphaCr, mode}.
     /// </summary>
     static JsonObject? LengthsJson(LengthsInfo? x)
     {
@@ -2049,7 +2094,7 @@ public sealed class DesignRun
         return new JsonObject
         {
             ["fromAlpha"] = x.FromAlpha, ["informative"] = x.Informative, ["combination"] = x.Combination, ["combinationName"] = x.CombinationName,
-            ["y"] = Axis(x.KLy, x.HowY, x.Set?.Y), ["z"] = Axis(x.KLz, x.HowZ, x.Set?.Z),
+            ["y"] = Axis(x.KLy, x.HowY, x.Set?.Y ?? x.UsedY), ["z"] = Axis(x.KLz, x.HowZ, x.Set?.Z ?? x.UsedZ),
         };
     }
 
