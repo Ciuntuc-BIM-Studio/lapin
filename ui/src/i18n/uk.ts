@@ -7,6 +7,18 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Перенумерувати деталі",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Заново пронумерувати всі марки деталей з 1? Марки деталей, чиї аркуші вийшли у випуску, лишаються як є; марки без деталей вилучаються.",
+  "The part marks are numbered again.": "Марки деталей перенумеровано.",
+  "As worked out": "Як визначено",
+  "Turned 90°": "Повернута на 90°",
+  "Turned 180°": "Повернута на 180°",
+  "Turned 270°": "Повернута на 270°",
+  "Turn part": "Повернути деталь",
+  "Upside down": "Перевернута",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Яку сторону деталі її креслення вважають лицьовою: чверть оберту навколо її висоти, для всіх деталей її марки",
+  "Its drawings see the part upside down, for every part of its mark": "Її креслення показують деталь перевернутою, для всіх деталей її марки",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Розмір назад на своє місце",
   // Audit 24.12.2026 quick wins (UI/UX).

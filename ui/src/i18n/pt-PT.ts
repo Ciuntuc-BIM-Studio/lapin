@@ -7,6 +7,18 @@ export const PT_PT: Record<string, string> = {
   "model elements come in as drawing": "os elementos do modelo entram como desenho",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Não colados, copiados onde não se faz desenho (copie-os numa planta, num corte ou num alçado):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Colado como desenho: os elementos do modelo são agora linhas e tramas, num grupo.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Renumerar peças",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Numerar de novo todas as marcas de peça a partir de 1? As marcas de peças cujas folhas saíram numa emissão ficam como estão; as marcas sem peças são removidas.",
+  "The part marks are numbered again.": "As marcas de peça foram renumeradas.",
+  "As worked out": "Como calculado",
+  "Turned 90°": "Rodada 90°",
+  "Turned 180°": "Rodada 180°",
+  "Turned 270°": "Rodada 270°",
+  "Turn part": "Rodar peça",
+  "Upside down": "Virada ao contrário",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Que face da peça os seus desenhos tomam como frente: um quarto de volta em torno da altura, para todas as peças da sua marca",
+  "Its drawings see the part upside down, for every part of its mark": "Os seus desenhos veem a peça virada ao contrário, para todas as peças da sua marca",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Cota de volta ao seu lugar",
   // Audit 24.12.2026 quick wins (UI/UX).

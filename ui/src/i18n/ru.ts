@@ -7,6 +7,18 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Перенумеровать детали",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Заново пронумеровать все марки деталей с 1? Марки деталей, чьи листы ушли в выпуске, останутся как есть; марки без деталей удаляются.",
+  "The part marks are numbered again.": "Марки деталей перенумерованы.",
+  "As worked out": "Как определено",
+  "Turned 90°": "Повёрнута на 90°",
+  "Turned 180°": "Повёрнута на 180°",
+  "Turned 270°": "Повёрнута на 270°",
+  "Turn part": "Повернуть деталь",
+  "Upside down": "Перевёрнута",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Какую сторону детали её чертежи считают лицевой: четверть оборота вокруг её высоты, для всех деталей её марки",
+  "Its drawings see the part upside down, for every part of its mark": "Её чертежи показывают деталь перевёрнутой, для всех деталей её марки",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Размер обратно на своё место",
   // Audit 24.12.2026 quick wins (UI/UX).

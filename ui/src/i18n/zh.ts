@@ -7,6 +7,18 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "重新编号构件",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "从 1 重新编号所有构件编号？图纸已发布的构件编号保持不变；已无构件的编号将被删除。",
+  "The part marks are numbered again.": "构件编号已重新编号。",
+  "As worked out": "按自动判定",
+  "Turned 90°": "旋转 90°",
+  "Turned 180°": "旋转 180°",
+  "Turned 270°": "旋转 270°",
+  "Turn part": "旋转构件",
+  "Upside down": "上下翻转",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "图纸以构件的哪一面为正面：绕其高度方向转四分之一圈，适用于同一编号的所有构件",
+  "Its drawings see the part upside down, for every part of its mark": "图纸将构件上下翻转显示，适用于同一编号的所有构件",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "尺寸放回原处",
   // Audit 24.12.2026 quick wins (UI/UX).

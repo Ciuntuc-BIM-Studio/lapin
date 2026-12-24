@@ -4,7 +4,7 @@ import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
 import { askInPlace, type InPlaceResult } from '../../viewport/inPlaceText/store';
-import { ArrowRightToLine, Brush, Crosshair, Eye, Hexagon, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2, GitCommitHorizontal } from 'lucide-react';
+import { ArrowRightToLine, Brush, Crosshair, Eye, Hexagon, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, ListRestart, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2, GitCommitHorizontal } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
@@ -14,6 +14,7 @@ import { alongOf, alongOfChain, axisGrips, axisRef, keepLine, outlineGrips, pt }
 import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
+import { PartMarkSection, partMarkShows, renumberParts } from './PartMark';
 import { cadHost, cadLog, cancel, registerCommand, startCommand, startSimilar, useCad, withSelection, type Step } from '../../viewport/cad/session';
 import './shapeBooleans';
 import './divide';
@@ -1260,6 +1261,10 @@ const drafting: LapinModule = {
           // Identical parts share a mark (decision 583): the project's steel parts and every drawn part numbered, marks kept as they were.
           id: 'marks.number', label: 'Number parts', icon: ListOrdered,
           run: () => void execute('marks.number', {}).then(() => notify('The parts are numbered: identical parts share a mark.')),
+        }, {
+          // Every mark from 1 again, the frozen ones kept (decision 583); the host's alone in a shared session.
+          id: 'marks.renumber', label: 'Renumber parts', icon: ListRestart,
+          run: () => void renumberParts(),
         }] },
         // Drawing on a sheet itself (decision 620): its paper, a legend of its views, a scale bar, a revision cloud.
         { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
@@ -1277,6 +1282,8 @@ const drafting: LapinModule = {
     { id: 'table', label: 'Table', classes: ['IfcAnnotation'], component: TableSection },
     { id: 'viewBoundary', label: 'View boundary', classes: ['LapinViewBoundary'], component: BoundarySection },
     { id: 'grid', label: 'Axes', classes: ['IfcGrid'], component: GridSection },
+    // A numbered part's mark and which way its drawings see it (decision 583).
+    { id: 'partMark', label: 'Mark', classes: ['*'], shows: partMarkShows, component: PartMarkSection },
     // An image or an imported PDF's group: scaled to a known distance from its properties too (forum 143).
     { id: 'scaleImage', label: 'Scale', classes: ['LapinViewImage', 'IfcGroup'], shows: scaleImageShows, component: ScaleImageSection },
   ],

@@ -79,11 +79,11 @@ Marks do not move once given, like the parts' ids:
 - a new kind of part takes the next number of its prefix (the biggest parts first);
 - a part you edit keeps its mark when it was the only one of it; when the mark has other parts, the edited one takes a new mark and the others keep theirs;
 - once a part's sheet has gone out in an issue, its mark is **frozen**: an edited part takes a new mark;
-- a mark whose parts were all deleted stays free until you renumber (the command `marks.renumber`, which only the host of a shared session can run).
+- a mark whose parts were all deleted stays free until you renumber: **Annotate → Renumber parts** numbers the marks again from 1, keeping the frozen ones and dropping those with no part left (it asks first; only the host of a shared session can do it).
 
 A steel project numbered for the first time keeps the marks its steel members schedule showed (C1, R1, P1…), except where one mark there held mirror images: the second takes a new number.
 
-Which side of a part is its front is worked out from the part; to turn it for all the parts of its mark use `marks.setFrame` (a quarter turn about its height, or upside down). It is kept with the mark, never on the part, so a part from an IFC file is never written to.
+Which side of a part is its front is worked out from the part; to turn it for all the parts of its mark, select the part and, under **Mark** in its Properties, choose **Turn part** (a quarter turn about its height at a time) or tick **Upside down**. It is kept with the mark, never on the part, so a part from an IFC file is never written to.
 
 ## Making it again
 

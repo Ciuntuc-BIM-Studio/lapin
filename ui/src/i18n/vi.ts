@@ -24,6 +24,18 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Đánh số lại chi tiết",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Đánh số lại mọi ký hiệu chi tiết từ 1? Ký hiệu của chi tiết có bản vẽ đã phát hành giữ nguyên; ký hiệu không còn chi tiết nào bị bỏ.",
+  "The part marks are numbered again.": "Đã đánh số lại ký hiệu chi tiết.",
+  "As worked out": "Như đã xác định",
+  "Turned 90°": "Xoay 90°",
+  "Turned 180°": "Xoay 180°",
+  "Turned 270°": "Xoay 270°",
+  "Turn part": "Xoay chi tiết",
+  "Upside down": "Lật ngược",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Mặt nào của chi tiết được bản vẽ coi là mặt trước: xoay một phần tư quanh chiều cao, cho mọi chi tiết cùng ký hiệu",
+  "Its drawings see the part upside down, for every part of its mark": "Bản vẽ thấy chi tiết lật ngược, cho mọi chi tiết cùng ký hiệu",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Đưa kích thước về chỗ cũ",
   // Audit 24.12.2026 quick wins (UI/UX).

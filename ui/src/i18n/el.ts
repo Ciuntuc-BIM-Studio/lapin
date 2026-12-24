@@ -5,6 +5,18 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Επαναρίθμηση τεμαχίων",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Να αριθμηθούν ξανά όλες οι σημάνσεις τεμαχίων από το 1; Οι σημάνσεις τεμαχίων των οποίων τα φύλλα εκδόθηκαν μένουν ως έχουν· οι σημάνσεις χωρίς τεμάχια αφαιρούνται.",
+  "The part marks are numbered again.": "Οι σημάνσεις τεμαχίων αριθμήθηκαν ξανά.",
+  "As worked out": "Όπως υπολογίστηκε",
+  "Turned 90°": "Περιστροφή 90°",
+  "Turned 180°": "Περιστροφή 180°",
+  "Turned 270°": "Περιστροφή 270°",
+  "Turn part": "Περιστροφή τεμαχίου",
+  "Upside down": "Ανάποδα",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Ποια πλευρά του τεμαχίου θεωρούν πρόσοψη τα σχέδιά του: ένα τέταρτο στροφής γύρω από το ύψος του, για όλα τα τεμάχια της σήμανσής του",
+  "Its drawings see the part upside down, for every part of its mark": "Τα σχέδια δείχνουν το τεμάχιο ανάποδα, για όλα τα τεμάχια της σήμανσής του",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Η διάσταση πίσω στη θέση της",
   // Audit 24.12.2026 quick wins (UI/UX).

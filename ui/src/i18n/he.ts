@@ -21,6 +21,18 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "מספור מחדש של חלקים",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "למספר מחדש את כל סימוני החלקים מ־1? סימונים של חלקים שגיליונותיהם יצאו בהפצה נשארים כפי שהם; סימונים שלא נותרו להם חלקים נמחקים.",
+  "The part marks are numbered again.": "סימוני החלקים מוספרו מחדש.",
+  "As worked out": "כפי שחושב",
+  "Turned 90°": "מסובב 90°",
+  "Turned 180°": "מסובב 180°",
+  "Turned 270°": "מסובב 270°",
+  "Turn part": "סובב חלק",
+  "Upside down": "הפוך",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "איזה צד של החלק השרטוטים שלו מחשיבים כחזית: רבע סיבוב סביב גובהו, לכל החלקים של הסימון שלו",
+  "Its drawings see the part upside down, for every part of its mark": "השרטוטים רואים את החלק הפוך, לכל החלקים של הסימון שלו",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "החזרת המידה למקומה",
   // Audit 24.12.2026 quick wins (UI/UX).

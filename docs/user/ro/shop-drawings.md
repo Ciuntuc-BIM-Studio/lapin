@@ -77,11 +77,11 @@ Mărcile nu se mai mută odată date, ca id-urile pieselor:
 - un fel nou de piesă ia următorul număr al prefixului său (piesele cele mai mari întâi);
 - o piesă pe care o modifici își păstrează marca dacă era singura cu ea; dacă marca mai are piese, cea modificată primește o marcă nouă, iar celelalte o păstrează pe a lor;
 - odată ce planșa unei piese a fost emisă, marca ei este **înghețată**: o piesă modificată primește o marcă nouă;
-- o marcă ale cărei piese au fost toate șterse rămâne liberă până renumerotezi (comanda `marks.renumber`, pe care doar gazda unei sesiuni partajate o poate rula).
+- o marcă ale cărei piese au fost toate șterse rămâne liberă până renumerotezi: **Adnotări → Renumerotează piesele** numerotează din nou mărcile de la 1, le păstrează pe cele înghețate și le scoate pe cele fără nicio piesă (întreabă întâi; doar gazda unei sesiuni partajate o poate face).
 
 Un proiect metalic numerotat prima dată păstrează mărcile pe care le arăta extrasul barelor metalice (C1, R1, P1…), în afară de cazul în care o marcă de acolo cuprindea piese în oglindă: a doua primește un număr nou.
 
-Care latură a piesei este fața se deduce din piesă; ca s-o întorci pentru toate piesele mărcii ei folosește `marks.setFrame` (un sfert de tură în jurul înălțimii sau cu susul în jos). Se ține la marcă, niciodată pe piesă, deci o piesă dintr-un fișier IFC nu este scrisă niciodată.
+Care latură a piesei este fața se deduce din piesă; ca s-o întorci pentru toate piesele mărcii ei, selectează piesa și, la **Marcă** în Proprietăți, alege **Rotește piesa** (câte un sfert de tură în jurul înălțimii) sau bifează **Întoarsă invers**. Se ține la marcă, niciodată pe piesă, deci o piesă dintr-un fișier IFC nu este scrisă niciodată.
 
 ## Fă-l din nou
 

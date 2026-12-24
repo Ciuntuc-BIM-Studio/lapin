@@ -5,6 +5,18 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Renumerotează piesele",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Renumerotezi toate mărcile pieselor de la 1? Mărcile pieselor ale căror planșe au fost emise rămân cum sunt; mărcile care nu mai au nicio piesă sunt eliminate.",
+  "The part marks are numbered again.": "Mărcile pieselor au fost renumerotate.",
+  "As worked out": "Cum a fost dedus",
+  "Turned 90°": "Rotită cu 90°",
+  "Turned 180°": "Rotită cu 180°",
+  "Turned 270°": "Rotită cu 270°",
+  "Turn part": "Rotește piesa",
+  "Upside down": "Întoarsă invers",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Ce față a piesei iau desenele ei drept față: un sfert de rotire în jurul înălțimii, pentru toate piesele cu aceeași marcă",
+  "Its drawings see the part upside down, for every part of its mark": "Desenele văd piesa întoarsă invers, pentru toate piesele cu aceeași marcă",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Cota înapoi la locul ei",
   // Audit 24.12.2026 quick wins (UI/UX).

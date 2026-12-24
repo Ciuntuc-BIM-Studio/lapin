@@ -7,6 +7,18 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "ໃສ່ເລກຊິ້ນສ່ວນໃໝ່",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "ໃສ່ເລກເຄື່ອງໝາຍຊິ້ນສ່ວນທັງໝົດໃໝ່ຈາກ 1 ບໍ? ເຄື່ອງໝາຍຂອງຊິ້ນສ່ວນທີ່ແຜ່ນຂອງມັນອອກໄປແລ້ວຈະຄືເກົ່າ; ເຄື່ອງໝາຍທີ່ບໍ່ມີຊິ້ນສ່ວນເຫຼືອຈະຖືກລຶບ.",
+  "The part marks are numbered again.": "ເຄື່ອງໝາຍຊິ້ນສ່ວນຖືກໃສ່ເລກໃໝ່ແລ້ວ.",
+  "As worked out": "ຕາມທີ່ຄິດໄລ່",
+  "Turned 90°": "ໝູນ 90°",
+  "Turned 180°": "ໝູນ 180°",
+  "Turned 270°": "ໝູນ 270°",
+  "Turn part": "ໝູນຊິ້ນສ່ວນ",
+  "Upside down": "ກັບຫົວ",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "ດ້ານໃດຂອງຊິ້ນສ່ວນທີ່ແບບແຕ້ມຖືເປັນດ້ານໜ້າ: ໝູນໜຶ່ງສ່ວນສີ່ອ້ອມຄວາມສູງຂອງມັນ, ສຳລັບທຸກຊິ້ນສ່ວນທີ່ມີເຄື່ອງໝາຍດຽວກັນ",
+  "Its drawings see the part upside down, for every part of its mark": "ແບບແຕ້ມເຫັນຊິ້ນສ່ວນກັບຫົວ, ສຳລັບທຸກຊິ້ນສ່ວນທີ່ມີເຄື່ອງໝາຍດຽວກັນ",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "ຂະໜາດກັບຄືນທີ່ເດີມ",
   // Audit 24.12.2026 quick wins (UI/UX).

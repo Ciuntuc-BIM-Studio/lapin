@@ -5,6 +5,18 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "กำหนดหมายเลขชิ้นส่วนใหม่",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "กำหนดหมายเลขเครื่องหมายชิ้นส่วนทั้งหมดใหม่จาก 1 หรือไม่ เครื่องหมายของชิ้นส่วนที่แผ่นงานออกไปแล้วจะคงเดิม เครื่องหมายที่ไม่มีชิ้นส่วนเหลือจะถูกลบ.",
+  "The part marks are numbered again.": "กำหนดหมายเลขเครื่องหมายชิ้นส่วนใหม่แล้ว.",
+  "As worked out": "ตามที่คำนวณ",
+  "Turned 90°": "หมุน 90°",
+  "Turned 180°": "หมุน 180°",
+  "Turned 270°": "หมุน 270°",
+  "Turn part": "หมุนชิ้นส่วน",
+  "Upside down": "กลับหัว",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "ด้านใดของชิ้นส่วนที่แบบถือเป็นด้านหน้า: หมุนหนึ่งในสี่รอบรอบความสูง สำหรับทุกชิ้นส่วนที่มีเครื่องหมายเดียวกัน",
+  "Its drawings see the part upside down, for every part of its mark": "แบบแสดงชิ้นส่วนกลับหัว สำหรับทุกชิ้นส่วนที่มีเครื่องหมายเดียวกัน",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "ย้ายมิติกลับที่เดิม",
   // Audit 24.12.2026 quick wins (UI/UX).

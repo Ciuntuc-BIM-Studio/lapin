@@ -16,6 +16,18 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "部材を再番号付け",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "すべての部材記号を 1 から振り直しますか？図面が発行済みの部材の記号はそのまま残り、部材が残っていない記号は削除されます。",
+  "The part marks are numbered again.": "部材記号を振り直しました。",
+  "As worked out": "自動判定のまま",
+  "Turned 90°": "90° 回転",
+  "Turned 180°": "180° 回転",
+  "Turned 270°": "270° 回転",
+  "Turn part": "部材を回転",
+  "Upside down": "上下反転",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "図面が正面とする部材の面：高さ方向の軸まわりに 1/4 回転、同じ記号のすべての部材に適用",
+  "Its drawings see the part upside down, for every part of its mark": "図面で部材を上下反転して表示（同じ記号のすべての部材）",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "寸法を元の位置に戻す",
   // Audit 24.12.2026 quick wins (UI/UX).

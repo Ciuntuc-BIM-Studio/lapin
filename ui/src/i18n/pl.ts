@@ -7,6 +7,18 @@ export const PL: Record<string, string> = {
   "model elements come in as drawing": "elementy modelu wchodzą jako rysunek",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nie wklejono, skopiowane tam, gdzie nie powstaje rysunek (skopiuj je w rzucie, przekroju lub elewacji):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Wklejono jako rysunek: elementy modelu są teraz liniami i kreskowaniami, w jednej grupie.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Przenumeruj części",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Ponumerować wszystkie znaki części od 1? Znaki części, których arkusze wyszły w wydaniu, zostają bez zmian; znaki bez części są usuwane.",
+  "The part marks are numbered again.": "Znaki części zostały ponumerowane od nowa.",
+  "As worked out": "Jak wyznaczono",
+  "Turned 90°": "Obrócona o 90°",
+  "Turned 180°": "Obrócona o 180°",
+  "Turned 270°": "Obrócona o 270°",
+  "Turn part": "Obróć część",
+  "Upside down": "Do góry nogami",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Którą stronę części jej rysunki biorą za przód: ćwierć obrotu wokół jej wysokości, dla wszystkich części jej znaku",
+  "Its drawings see the part upside down, for every part of its mark": "Jej rysunki pokazują część do góry nogami, dla wszystkich części jej znaku",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Wymiar z powrotem na swoje miejsce",
   // Audit 24.12.2026 quick wins (UI/UX).

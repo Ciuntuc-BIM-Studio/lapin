@@ -5,6 +5,18 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Numrera om delar",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Numrera om alla delmärken från 1? Märken för delar vars ark gått ut i en utgåva förblir som de är; märken utan kvarvarande delar tas bort.",
+  "The part marks are numbered again.": "Delmärkena är omnumrerade.",
+  "As worked out": "Som beräknat",
+  "Turned 90°": "Vriden 90°",
+  "Turned 180°": "Vriden 180°",
+  "Turned 270°": "Vriden 270°",
+  "Turn part": "Vrid del",
+  "Upside down": "Upp och ner",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Vilken sida av delen dess ritningar tar som framsida: ett kvarts varv kring dess höjd, för alla delar med samma märke",
+  "Its drawings see the part upside down, for every part of its mark": "Ritningarna visar delen upp och ner, för alla delar med samma märke",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Måttet tillbaka på sin plats",
   // Audit 24.12.2026 quick wins (UI/UX).

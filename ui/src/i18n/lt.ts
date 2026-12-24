@@ -15,6 +15,18 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // Part marks: renumber, turn a part for its drawings (decision 583).
+  "Renumber parts": "Pernumeruoti detales",
+  "Number every part mark again from 1? Marks of parts whose sheets went out in an issue stay as they are; marks with no part left are dropped.": "Iš naujo sunumeruoti visus detalių ženklus nuo 1? Detalių, kurių lapai jau išleisti, ženklai lieka tokie patys; ženklai be detalių pašalinami.",
+  "The part marks are numbered again.": "Detalių ženklai pernumeruoti.",
+  "As worked out": "Kaip nustatyta",
+  "Turned 90°": "Pasukta 90°",
+  "Turned 180°": "Pasukta 180°",
+  "Turned 270°": "Pasukta 270°",
+  "Turn part": "Pasukti detalę",
+  "Upside down": "Apversta",
+  "Which side of the part its drawings take as the front: a quarter turn about its height, for every part of its mark": "Kurią detalės pusę jos brėžiniai laiko priekiu: ketvirtis apsisukimo apie jos aukštį, visoms to paties ženklo detalėms",
+  "Its drawings see the part upside down, for every part of its mark": "Jos brėžiniai rodo detalę apverstą, visoms to paties ženklo detalėms",
   // A part's dimension strings dragged on its element view (decision 582).
   "Dimension back in its place": "Matmuo atgal į savo vietą",
   // Audit 24.12.2026 quick wins (UI/UX).
