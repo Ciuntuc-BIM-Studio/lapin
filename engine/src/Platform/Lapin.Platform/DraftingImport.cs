@@ -8,10 +8,11 @@ namespace Lapin.Platform;
 /// A 2D curve another program drew, as Lapin's drafting draws it (decision 882, A4: Archicad's 2D): a <c>line</c> (two points),
 /// a <c>polyline</c> (its points, closed or not), a <c>circle</c> (centre, radius), an <c>arc</c> (centre, radius, start and end
 /// angles in radians, anticlockwise) or an <c>ellipse</c> (centre, the major axis's angle, its half length as the radius, the minor's
-/// ratio to it, and start and end angles for an elliptic arc; 0 and 2π for a whole one).
+/// ratio to it, and start and end angles for an elliptic arc; 0 and 2π for a whole one). A polyline's <c>Bulges</c>, one a vertex,
+/// bend its sides into arcs as DXF's LWPOLYLINE does (null: all straight).
 /// </summary>
 public sealed record DraftCurve(string Kind, IReadOnlyList<Vec2> Points, bool Closed = false, Vec2 Centre = default, double Radius = 0, double Start = 0, double End = 0,
-    double Ratio = 1, double Angle = 0)
+    double Ratio = 1, double Angle = 0, IReadOnlyList<double>? Bulges = null)
 {
     public static DraftCurve Line(Vec2 a, Vec2 b) => new("line", [a, b]);
     public static DraftCurve Polyline(IReadOnlyList<Vec2> pts, bool closed) => new("polyline", pts, closed);

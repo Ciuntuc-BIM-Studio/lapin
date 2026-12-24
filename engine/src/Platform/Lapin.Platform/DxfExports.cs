@@ -32,6 +32,17 @@ public static class DxfExports
         return new Restore(was);
     }
 
+    /// <summary>
+    /// While the scope lasts, the views drawn keep their hatches and solid fills as hatches (decision 1511), their pens by style alone:
+    /// a drawing written out as drafting (a clip's, forum topic 619), not a DXF.
+    /// </summary>
+    public static IDisposable HatchesScope()
+    {
+        var was = Current.Value;
+        Current.Value = new Asked(Pens.SourceLevel.None, true, false);
+        return new Restore(was);
+    }
+
     /// <summary>Whether the DXF write in progress keeps hatches as HATCH (decision 1511): the materials' in <see cref="Pens.Of"/>, and the
     /// surface, floor, finish and hardscape hatches the views' own code lays (decision 1521). False outside a DXF write: the screen, PDF and classic DXF.</summary>
     public static bool NativeHatches => Current.Value?.NativeHatches == true;

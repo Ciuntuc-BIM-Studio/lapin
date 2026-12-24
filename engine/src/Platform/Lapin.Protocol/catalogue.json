@@ -1450,7 +1450,7 @@
     {"name":"classification.export","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"classification.items","module":"core","args":[{"name":"id","type":"str"},{"name":"system","type":"str"},{"name":"search","type":"str"},{"name":"parent","type":"str"}]},
     {"name":"classification.list","module":"core","args":[]},
-    {"name":"clip.copy","module":"core","args":[{"name":"base","type":"list"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"clip.copy","module":"core","args":[{"name":"base","type":"list"},{"name":"viewId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"clip.read","module":"core","args":[{"name":"text","type":"str"}]},
     {"name":"component.list","module":"core","args":[]},
     {"name":"coordination.clashes","module":"core","args":[{"name":"clearance","type":"float"},{"name":"empty"}]},

@@ -276,30 +276,43 @@ public sealed class DxfWriter(double patternScale)
     /// </summary>
     public void Curve(PenCurve k, double from, double to, string layer, string? color = null, double? width = null, double[]? dash = null)
     {
+        if (Principal(k, from, to) is not { } c) return;
+        if (c.Circle)
+        {
+            if (c.Whole) { Circle(c.C, c.Major.Length, layer, color, width, dash); return; }
+            var a0 = Math.Atan2(c.Major.Y, c.Major.X);
+            Arc(c.C, c.Major.Length, Deg(a0 + c.S0), Deg(a0 + c.S1), layer, color, width, dash);
+            return;
+        }
+        if (c.Whole) { Ellipse(c.C, c.Major, c.Ratio, 0, 2 * Math.PI, layer, color, width, dash); return; }
+        Ellipse(c.C, c.Major, c.Ratio, c.S0, c.S1, layer, color, width, dash);
+        static double Deg(double rad) { var d = rad * 180 / Math.PI % 360; return d < 0 ? d + 360 : d; }
+    }
+
+    /// <summary>
+    /// A curve's piece (<paramref name="from"/> to <paramref name="to"/> in its parameter, increasing) by its principal axes, as DXF and
+    /// Lapin's drafting hold a circle, an arc or an ellipse: its centre, its major semi-axis (a vector), the minor's ratio to it (the
+    /// minor a quarter turn anticlockwise), and the anticlockwise parameters it runs between along them (a mirrored curve, its N
+    /// clockwise from M, runs the other way: the ends swap); <c>S0</c> in [0, 2π). Whether it is whole, and a circle (its axes equal).
+    /// Null when it has no size.
+    /// </summary>
+    public static (Vec2 C, Vec2 Major, double Ratio, double S0, double S1, bool Whole, bool Circle)? Principal(PenCurve k, double from, double to)
+    {
         // The principal axes: where |M cos t + N sin t| is longest.
         var (m, n) = (k.M, k.N);
         var ts = 0.5 * Math.Atan2(2 * Vec2.Dot(m, n), Vec2.Dot(m, m) - Vec2.Dot(n, n));
         var p = m * Math.Cos(ts) + n * Math.Sin(ts);
         var q = n * Math.Cos(ts) - m * Math.Sin(ts);
         if (q.Length > p.Length) { ts += Math.PI / 2; (p, q) = (q, p * -1); }
-        if (p.Length < 1e-12) return;
+        if (p.Length < 1e-12) return null;
         var ccw = Vec2.Cross(p, q) > 0;
         var whole = to - from >= 2 * Math.PI - 1e-9;
-        // In P, Q's parameter s = t - ts; anticlockwise in DXF: s, or −s when mirrored (the ends swap).
+        // In P, Q's parameter s = t - ts; anticlockwise: s, or −s when mirrored (the ends swap).
         var (s0, s1) = ccw ? (from - ts, to - ts) : (ts - to, ts - from);
         var ratio = q.Length / p.Length;
-        if (Math.Abs(ratio - 1) < 1e-7)
-        {
-            if (whole) { Circle(k.C, p.Length, layer, color, width, dash); return; }
-            var a0 = Math.Atan2(p.Y, p.X);
-            Arc(k.C, p.Length, Deg(a0 + s0), Deg(a0 + s1), layer, color, width, dash);
-            return;
-        }
-        if (whole) { Ellipse(k.C, p, ratio, 0, 2 * Math.PI, layer, color, width, dash); return; }
         var e0 = Norm(s0);
-        Ellipse(k.C, p, ratio, e0, e0 + (s1 - s0), layer, color, width, dash);
+        return (k.C, p, ratio, e0, e0 + (s1 - s0), whole, Math.Abs(ratio - 1) < 1e-7);
         static double Norm(double a) { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; }
-        static double Deg(double rad) { var d = rad * 180 / Math.PI % 360; return d < 0 ? d + 360 : d; }
     }
 
     /// <summary>

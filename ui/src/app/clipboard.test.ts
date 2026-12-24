@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLIP_HEADER, clipFrame, ghostOf, isClipText, pasteArgs } from './clipboard';
+import { CLIP_HEADER, clipDrawing, clipFrame, ghostOf, isClipText, pasteArgs, pasteHint, placingFrame } from './clipboard';
 import type { NodeDto } from '../engine/protocol';
 
 /** The clip on the system clipboard (forum topic 435, docs/plan-copy-between-projects.md): recognised by its header, its frame read for the ghost. */
@@ -39,5 +39,43 @@ describe('pasteArgs', () => {
   it('drops ids whose node is gone', () => {
     expect(pasteArgs({ ...ui, view: 'drawing', drawingViewId: 'dead', storeyId: 'dead' }, nodes, 'T', null)).toEqual({ text: 'T' });
     expect(pasteArgs({ ...ui, storeyId: 'dead' }, nodes, 'T', { x: 1, y: 2 })).toEqual({ text: 'T', at: [1, 2] });
+  });
+});
+
+/** Forum topic 619: model elements copied in a plan carry its drawing of them; a drafting view takes them as that drawing. */
+describe('a clip\'s drawing', () => {
+  const drawing = {
+    base: [0, -0.3], extent: [0, -0.3, 4, 0.3],
+    items: [
+      { t: 'polyline', layer: 'CUT', pts: [[0, 0.15], [0, -0.275], [4, -0.275], [4, 0.15]], closed: true },
+      { t: 'line', layer: 'SEEN', a: [0, 0.3], b: [4, 0.3] },
+      { t: 'arc', layer: 'SEEN', c: [2, 0], r: 0.1, start: 0, end: 1.5 },
+      { t: 'hatch', layer: 'HATCH', pattern: 'CONCRETE', loops: [[[0, -0.15], [4, -0.15], [4, 0.15], [0, 0.15]]] },
+      { t: 'text', layer: 'TEXT', at: [1, 1], text: 'F1', height: 2.5 },
+    ],
+  };
+  const text = `${CLIP_HEADER},"version":1,"base":[0,-0.3,0],"extent":[0,-0.3,4,0.3],"entities":[],"drawing":${JSON.stringify(drawing)}}`;
+
+  it('is read with its base and its lines as the ghost (hatches and texts show none)', () => {
+    const d = clipDrawing(text)!;
+    expect(d.base).toEqual({ x: 0, y: -0.3 });
+    expect(d.ghost.map((s) => s.type)).toEqual(['polyline', 'line', 'arc']);
+    expect(clipDrawing(`${CLIP_HEADER},"entities":[]}`)).toBeNull();
+  });
+
+  it('is what the placing step shows onto a drafting view, the clip\'s outline anywhere else', () => {
+    const onto = placingFrame(text, null, true);
+    expect(onto.asDrawing).toBe(true);
+    expect(onto.ghost).toHaveLength(3);
+    const plan = placingFrame(text, null, false);
+    expect(plan.asDrawing).toBe(false);
+    expect(plan.ghost).toEqual(ghostOf({ extent: [0, -0.3, 4, 0.3], ghost: [] }));
+    // A clip with no drawing: its outline onto a drafting view too.
+    expect(placingFrame(`${CLIP_HEADER},"base":[2,3,0],"extent":[2,3,8,7],"entities":[]}`, null, true).asDrawing).toBe(false);
+  });
+
+  it('is named in the hint, with the destination', () => {
+    expect(pasteHint('Foundation details', true)).toContain('“Foundation details” · model elements come in as drawing');
+    expect(pasteHint('Ground floor', false)).not.toContain('drawing');
   });
 });

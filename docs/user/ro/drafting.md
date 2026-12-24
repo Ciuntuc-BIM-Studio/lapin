@@ -156,6 +156,18 @@ O axă se mută, se copiază, se rotește și se oglindește singură sau împre
 
 ![O grindă trasă în sus în fațada de sud: fantoma ei unde era, deplasarea lângă mouse și decalajul față de nivel urmând-o în proprietăți](shots/section-drag.webp)
 
+### Păstrarea unui detaliu din model într-o vedere de desen
+
+O fundație, baza unui perete sau o streașină desenate o dată în planul unui nivel pot fi păstrate ca detaliu de refolosit: într-un plan, o secțiune sau o fațadă, selectează elementele (cu etichetele și cotele lor, dacă le vrei), apasă <kbd>Ctrl</kbd> <kbd>C</kbd>, deschide o vedere de desen (din acest proiect sau din altul) și apasă <kbd>Ctrl</kbd> <kbd>V</kbd>. O vedere de desen ține desen, nu model, așa că elementele vin ca desenul pe care l-a făcut din ele vederea în care le-ai copiat: conturul lor secționat, liniile văzute dincolo, hașurile materialelor cu modelele lor, fiecare cu peniță, culoare și tip de linie, ca linii, polilinii, arce și hașuri ale tale, pe straturi numite după cele ale desenului (**CUT**, **SEEN**, **HIDDEN**, **HATCH**…). Cât îl așezi, liniile lui urmează cursorul din colțul lui cel mai de jos, iar indicația spune *elementele modelului vin ca desen*.
+
+![Lipirea într-o vedere de desen: desenul fundațiilor pe cursor și indicația care numește vederea de desen](shots/paste-as-drawing-ghost.webp)
+
+Ce lipești e un singur grup, deci se mută dintr-o bucată; deschide grupul (dublu clic) ca să-i schimbi liniile una câte una. O cotă între elementele copiate vine ca o cotă liberă care măsoară liniile lipite; o etichetă vine ca liniile și textul ei. Elementele rămân unde erau și nimic din tipurile sau materialele lor nu se adaugă în proiect. Lipirea este un singur pas pe care îl poți anula.
+
+![O fundație continuă copiată în planul ei de fundații și lipită într-o vedere de desen: conturul secționat, hașurile betonului și hidroizolației și cota ei, acum desen](shots/paste-as-drawing.webp)
+
+Desenul se face când copiezi, deci vederea trebuie să fie una care desenează modelul: elementele copiate în vederea 3D nu pot fi lipite într-o vedere de desen (Lapin îți spune: copiază-le într-un plan, o secțiune sau o fațadă). Lipită într-un plan sau în vederea 3D, aceeași copie aduce în continuare elementele însele.
+
 ### Fixarea
 
 Fixează ce nu trebuie să se miște din greșeală: un model importat, caroiajul, un desen de releveu. Selectează-l și alege **Modifică → Fixează**, sau bifează **Fixat** la **Amplasare** în proprietățile lui. Un element fixat nu se mută, nu se rotește, nu se oglindește, nu se ridică, nu trece pe alt nivel și nu se șterge, și nu are grip-uri. Celelalte câmpuri ale lui se schimbă în continuare: tipul, înălțimea sau materialul. Se poate totuși copia, iar copia nu e fixată. Un perete legat de el care se mută lasă capetele peretelui fixat unde sunt. Fixarea unui grup fixează membrii lui; un grup cu un membru fixat nu se mută. **Modifică → Eliberează** (<kbd>UP</kbd>) îl lasă din nou liber. Orice element poate fi fixat: un perete, o referință dintr-un fișier importat, o linie desenată.

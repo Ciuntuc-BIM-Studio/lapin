@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "les éléments du modèle arrivent en dessin",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non collés, copiés là où aucun dessin n’est fait (copiez-les dans un plan, une coupe ou une élévation) :",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Collé en dessin : les éléments du modèle sont maintenant des lignes et des hachures, en un groupe.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Contraintes masquées",
   "Constraints shown": "Contraintes affichées",

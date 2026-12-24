@@ -20,6 +20,10 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Đã ẩn ràng buộc",
   "Constraints shown": "Đang hiện ràng buộc",

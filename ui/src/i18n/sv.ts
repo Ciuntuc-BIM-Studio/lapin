@@ -1,6 +1,10 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "modellelement kommer in som ritning",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Begränsningar dolda",
   "Constraints shown": "Begränsningar visas",

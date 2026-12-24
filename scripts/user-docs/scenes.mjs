@@ -20125,6 +20125,49 @@ export const scenes = [
     },
   },
   {
+    // Paste as drawing (forum topic 619): strip foundations copied with their dimension in their foundation plan, pasted into a
+    // drafting view: their drawing on the cursor from its lowest corner (the hint says model elements come in as drawing), then
+    // placed as drafting of its own (cut outlines, concrete and waterproofing hatches, the dimension a free one), one group.
+    id: 'paste-as-drawing',
+    touches: ['core', 'structure', 'drafting'],
+    async run(t) {
+      await t.page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const s = await t.storey();
+      const strips = [];
+      for (const [x1, y1, x2, y2] of [[0, 0, 5, 0], [5, 0, 5, 3.5]]) strips.push((await t.cmd('structure.addStripFooting', { storeyId: s, x1, y1, x2, y2 })).id);
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: s, foundation: true, name: 'Foundation plan' })).id;
+      await t.cmd('drafting.addDimension', { viewId: plan, a: [2, -0.275], b: [2, 0.15], at: [2.8, -1], holds: [strips[0], strips[0]] });
+      await t.ui({ view: 'plan', storeyId: s, planViewId: plan, selected: strips, selection: strips[0] });
+      await t.wait(1200);
+      await t.keys('ControlOrMeta+c');
+      await t.wait(1000);
+      const text = await t.page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+      t.expect(text.includes('"drawing":'), 'the copy made in the foundation plan carries its drawing of the footings');
+      const detail = (await t.cmd('view.create', { kind: 'drafting', name: 'Foundation details', scale: 20 })).id;
+      await t.ui({ view: 'drawing', drawingViewId: detail, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.keys('ControlOrMeta+v');
+      await t.wait(800);
+      const box = await t.page.locator('[data-testid=drawing]').boundingBox();
+      const [px, py] = [box.x + box.width * 0.3, box.y + box.height * 0.7];
+      await t.page.mouse.move(px, py, { steps: 8 });
+      await t.wait(600);
+      await t.shot('paste-as-drawing-ghost');
+      await t.page.mouse.click(px, py);
+      await t.wait(1500);
+      const nodes = await t.nodes();
+      const made = nodes.filter((n) => n.type === 'IfcAnnotation' && n.props.viewId === detail);
+      t.expect(made.some((n) => n.props.hatch?.pattern === 'CONCRETE'), 'the concrete is hatched on the drafting view');
+      t.expect(nodes.filter((n) => n.type === 'IfcFooting').length === strips.length, 'no footing more: the drafting view took their drawing');
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(800);
+      await t.shot('paste-as-drawing', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
     // Project templates (issues #9 and #20, decision 470): File → Save as template…, then File → New from template… starts a project
     // with the house's types and no element. The template is deleted at the end, so the next scenes' start screen and New stay Lapin's.
     id: 'project-templates',

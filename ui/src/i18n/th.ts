@@ -1,6 +1,10 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ซ่อนข้อจำกัดแล้ว",
   "Constraints shown": "แสดงข้อจำกัดอยู่",

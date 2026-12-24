@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ເງື່ອນໄຂຈຳກັດຖືກເຊື່ອງ",
   "Constraints shown": "ສະແດງເງື່ອນໄຂຈຳກັດ",

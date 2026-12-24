@@ -156,6 +156,18 @@ A grid axis moves, copies, rotates and mirrors on its own, or together with othe
 
 ![A beam dragged up in the south elevation: its ghost where it was, the offset at the mouse and its offset from the level following in the properties](shots/section-drag.webp)
 
+### Saving a detail from the model in a drafting view
+
+A foundation, a wall's base or an eaves drawn once on a level's plan can be kept as a detail to reuse: in a plan, a section or an elevation, select the elements (with their tags and dimensions, if you want them), press <kbd>Ctrl</kbd> <kbd>C</kbd>, open a drafting view (of this project or of another one) and press <kbd>Ctrl</kbd> <kbd>V</kbd>. A drafting view holds drawing, not the model, so the elements come in as the drawing the view you copied in made of them: their cut outlines, the lines seen beyond, the hatches of their materials with their patterns, each with its pen, colour and line type, as lines, polylines, arcs and hatches of your own, on layers named after the drawing's (**CUT**, **SEEN**, **HIDDEN**, **HATCH**…). While you place it, its lines follow the cursor from its lowest corner, and the hint says *model elements come in as drawing*.
+
+![Pasting into a drafting view: the footings' drawing on the cursor, and the hint naming the drafting view](shots/paste-as-drawing-ghost.webp)
+
+What you paste is one group, so it moves as one; open the group (double-click) to change its lines one by one. A dimension between the copied elements comes as a free dimension measuring the pasted lines; a tag comes as its lines and text. The elements themselves stay where they were, and nothing of their types or materials is added to the project. The paste is one step you can undo.
+
+![A strip foundation copied in its foundation plan and pasted into a drafting view: its cut outline, its concrete and waterproofing hatches and its dimension, now drafting](shots/paste-as-drawing.webp)
+
+The drawing is made when you copy, so the view must be one that draws the model: elements copied in the 3D view cannot be pasted into a drafting view (Lapin says so: copy them in a plan, a section or an elevation). Pasted into a plan or the 3D view, the same copy still brings the elements themselves.
+
 ### Pinning
 
 Pin what must not move by mistake: an imported model, the grid, a survey drawing. Select it and choose **Modify → Pin**, or tick **Pinned** under **Placement** in its properties. A pinned element is not moved, rotated, mirrored, raised, sent to another storey or deleted, and it shows no grips. Its other fields still change: its type, height or material. It can still be copied, and the copy is not pinned. A wall joined to it that moves keeps the pinned wall's ends where they are. Pinning a group pins its members; a group with a pinned member does not move. **Modify → Unpin** (<kbd>UP</kbd>) lets it go again. Any element can be pinned: a wall, a reference from an imported file, a drafted line.

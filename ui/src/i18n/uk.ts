@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Paste as drawing into a drafting view (forum topic 619).
+  "model elements come in as drawing": "елементи моделі вставляються як креслення",
+  "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
+  "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Обмеження приховано",
   "Constraints shown": "Обмеження показано",
