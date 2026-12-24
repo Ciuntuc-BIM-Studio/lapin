@@ -435,9 +435,10 @@ public sealed class DesignRun
     HashSet<int>? _carried;
 
     /// <summary>
-    /// The span a piece of a continuous beam belongs to, between what carries the beam (a support, a column, a wall): its pieces in
-    /// line, joined across the nodes nothing carries (another beam framing in). Null where the piece reaches nothing that carries it,
-    /// and where the beam is not continuous: the bar's own span system, or else another bar in line beyond one of those carriers.
+    /// For the piece of a continuous beam at a support the beam runs on over (a support, a column, a wall, with another bar in line
+    /// beyond it): the span it belongs to between carriers, its pieces joined across the nodes nothing carries (another beam framing
+    /// in). Null for every other piece, whose own steel is not that support's. A bar's span system overrides what the model shows: a
+    /// piece at any carrier for an end or interior span, none otherwise.
     /// </summary>
     double? ContinuousSpan(JsonObject? own, int k)
     {
@@ -456,14 +457,17 @@ public sealed class DesignRun
         foreach (var start in new[] { members[k].I, members[k].J })
         {
             var (piece, node) = (k, start);
-            reaches |= _carried.Contains(node);
+            if (_carried.Contains(node))
+            {
+                reaches = true;
+                continuous |= Beyond(k, node) != null;
+            }
             while (!_carried.Contains(node) && Beyond(piece, node) is { } next)
             {
                 piece = next;
                 node = members[piece].I == node ? members[piece].J : members[piece].I;
                 length += members[piece].L;
             }
-            continuous |= _carried.Contains(node) && Beyond(piece, node) != null;
         }
         if ((string?)own?["system"] is { } given) continuous = given is "end" or "interior";
         return reaches && continuous ? length : null;

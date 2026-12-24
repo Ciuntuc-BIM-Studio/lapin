@@ -26,8 +26,8 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     /// <summary>The source bar's physical length, summed over its pieces when the analysis splits it.</summary>
     public double SourceLength { get; init; }
     /// <summary>
-    /// The span between what carries the beam (m), for a piece of a continuous beam that reaches one of those: where its negative
-    /// bars in a fire are laid out from (4.2.2). Null for any other member.
+    /// The span between what carries the beam (m), for the piece of a continuous beam at a support it runs on over: where its
+    /// negative bars in a fire are laid out from (4.2.2). Null for any other member.
     /// </summary>
     public double? ContinuousSpan { get; init; }
     /// <summary>

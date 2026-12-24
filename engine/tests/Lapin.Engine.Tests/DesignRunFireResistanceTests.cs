@@ -335,17 +335,18 @@ public class DesignRunFireResistanceTests
         var type = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "C30x30 again", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete })!["id"]!;
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 10.0, ["y"] = 0.0, ["typeId"] = type });
         var next = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 6.0, ["y1"] = 0.0, ["x2"] = 10.0, ["y2"] = 0.0, ["typeId"] = t.BeamType })!["id"]!;
-        var row = Negative(Checked(f, t.Beams[0]))!;
+        var row = Assert.Single(Negatives(f, t.Beams[0]));
         Assert.Equal(6.0, Num(row, "span"), 3);
         Assert.Equal(1.98, Num(row, "length"), 3);
-        Assert.Equal(4.0, Num(Negative(Checked(f, next))!, "span"), 3);
+        Assert.Equal(4.0, Num(Assert.Single(Negatives(f, next)), "span"), 3);
 
-        // A secondary beam framing in half way along the first span cuts it in two pieces; the span stays the 6 m between columns.
+        // A secondary beam framing in half way along the first span cuts it in two pieces; the span stays the 6 m between columns,
+        // and only the piece at the column the beam runs on over has the row: its support steel is the one the clause takes 25 % of.
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3.0, ["y"] = 4.0, ["typeId"] = type });
         f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 3.0, ["y1"] = 0.0, ["x2"] = 3.0, ["y2"] = 4.0, ["typeId"] = t.BeamType });
-        var members = f.Session.Query("analysis.check", new JsonObject { ["id"] = t.Beams[0] })!["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
-        var spans = members.Select(Negative).Where(c => c != null).Select(c => Num(c!, "span")).ToList();
-        Assert.NotEmpty(spans);
-        Assert.All(spans, s => Assert.Equal(6.0, s, 3));
+        Assert.Equal(6.0, Num(Assert.Single(Negatives(f, t.Beams[0])), "span"), 3);
     }
+
+    static List<JsonObject> Negatives(Fixture f, string id) => f.Session.Query("analysis.check", new JsonObject { ["id"] = id })!["members"]!.AsArray()
+        .Select(x => Negative(x!.AsObject())).OfType<JsonObject>().ToList();
 }
