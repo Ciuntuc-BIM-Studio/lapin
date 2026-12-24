@@ -170,6 +170,18 @@ function helperIndex(files) {
   return index;
 }
 
+/** `body` without its `r.Alias(…);` calls (an alias's mapping reads keys of its own, not of the handler before it). */
+function withoutAliases(body) {
+  for (let at = body.search(/\br\.Alias\(/); at >= 0; at = body.search(/\br\.Alias\(/)) {
+    const open = body.indexOf('(', at) + 1;
+    const len = argsOf(body, open).join(',').length;
+    let end = body.indexOf(')', open + len);
+    if (end < 0) end = body.length;
+    body = body.slice(0, at) + body.slice(end + 1);
+  }
+  return body;
+}
+
 /** The arguments of the call whose `(` has just been passed at `at`, split at the top-level commas and trimmed. */
 function argsOf(src, at) {
   const out = [];
@@ -222,15 +234,31 @@ function keysWithHelpers(body, v, owner, index, depth = 2) {
  * keys, the values a string takes): `// catalogue <key>: <text>` lines in the handler or a helper it hands its arguments
  * to; the lines for one key are one note, in order. Served as the argument's `doc` (the MCP bridge's lapin_info, the
  * Python package's docstrings). `// catalogue returns: <text>` says what the command or query gives back: the entry's
- * `returns` (never an argument).
+ * `returns` (never an argument). What it does is `// catalogue description: <text>` on the comment lines just above its
+ * registration (`descriptionAbove`), so a one-line registration has one too: the entry's `description`.
  */
 function notesWithHelpers(body, v, owner, index) {
   const notes = new Map();
   withHelpers(body, v, owner, index, (b) => {
     for (const [, key, text] of b.matchAll(/^[ \t]*\/\/[ \t]*catalogue[ \t]+(\w+):[ \t]*(.*\S)[ \t]*$/gm))
-      notes.set(key, notes.has(key) ? `${notes.get(key)} ${text}` : text);
+      if (key !== 'description') notes.set(key, notes.has(key) ? `${notes.get(key)} ${text}` : text);
   });
   return notes;
+}
+
+/** The `// catalogue description: …` lines among the comment lines just above `at` (a registration), in order; undefined when none. */
+function descriptionAbove(src, at) {
+  const lines = [];
+  let end = src.lastIndexOf('\n', at - 1);
+  while (end > 0) {
+    const start = src.lastIndexOf('\n', end - 1) + 1;
+    const line = src.slice(start, end).trim();
+    if (!line.startsWith('//')) break;
+    const m = /^\/\/\s*catalogue\s+description:\s*(.*\S)\s*$/.exec(line);
+    if (m) lines.unshift(m[1]);
+    end = start - 1;
+  }
+  return lines.length ? lines.join(' ') : undefined;
 }
 
 const typeOf = (set) => (set.size === 1 ? [...set][0] : null);
@@ -246,7 +274,8 @@ function loopNames(src, at, v) {
 }
 
 /**
- * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], returns?}], queries: [...]},
+ * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], description?, returns?,
+ * deprecated?, use?}], queries: [...]},
  * each list sorted by name, a command's arguments in the order its handler reads them.
  */
 /**
@@ -275,6 +304,8 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       let body = src.slice(m.index, marks[i + 1]?.index ?? src.length);
       const end = body.search(/\n {4}\}\n/); // the registering method's end
       if (end > 0) body = body.slice(0, end);
+      // An alias registered after it (its mapping reads keys of its own) is not part of its handler.
+      body = withoutAliases(body);
       // The handler's JsonObject: (ctx, a) => … or a method group; most handlers name it a.
       const param = /\(\s*\w+\s*,\s*(\w+)\s*\)\s*=>/.exec(body)?.[1] ?? 'a';
       const owner = ownerAt(classes, m.index, /^ */.exec(src.slice(src.lastIndexOf('\n', m.index) + 1))[0].length, src) ?? '';
@@ -291,15 +322,36 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       }
       const names = (m[2] ? [m[2]] : loopNames(src, m.index, m[3])).map((n) => (n.includes('.') ? n : `${module}.${n}`));
       const label = m[1] === 'Command' ? /^"((?:[^"\\]|\\.)*)"/.exec(body.slice(m[0].length))?.[1] : undefined;
+      const description = descriptionAbove(src, src.lastIndexOf('\n', m.index) + 1);
       for (const name of names) {
         const entry = {
           name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}),
           args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
+          ...(description ? { description } : {}),
           ...(notes.has('returns') ? { returns: notes.get('returns') } : {}),
         };
         (m[1] === 'Command' ? commands : queries).set(name, entry);
       }
     });
+  }
+  // Old names kept for one release (`r.Alias("name", "target"` or `…, a => new JsonObject { … a["key"] … })`, IModuleRegistry.Alias):
+  // listed as their target is (a command's or a query's), deprecated, with the name to use; their arguments the keys the
+  // mapping reads, then the target's.
+  for (const { src, module } of files) {
+    for (const m of src.matchAll(/\.Alias\("([\w.-]+)",\s*"([\w.-]+)"/g)) {
+      const name = m[1].includes('.') ? m[1] : `${module}.${m[1]}`, use = m[2];
+      const target = commands.get(use) ?? queries.get(use);
+      if (!target) continue;
+      const stmt = argsOf(src, m.index + '.Alias('.length)[2] ?? '';
+      const param = /^\(?\s*(\w+)\s*\)?\s*=>/.exec(stmt)?.[1];
+      const read = param ? [...keysRead(stmt, param)].map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}) })) : [];
+      const description = descriptionAbove(src, src.lastIndexOf('\n', m.index) + 1) ?? `Deprecated: use ${use}.`;
+      const entry = {
+        name, module, ...(target.label !== undefined ? { label: target.label } : {}),
+        args: [...read, ...target.args.filter((x) => !read.some((r) => r.name === x.name))], description, deprecated: true, use,
+      };
+      (commands.has(use) ? commands : queries).set(name, entry);
+    }
   }
   const sorted = (map) => [...map.values()].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
   return { format: 1, commands: sorted(commands), queries: sorted(queries) };

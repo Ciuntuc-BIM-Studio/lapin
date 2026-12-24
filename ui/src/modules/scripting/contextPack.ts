@@ -343,8 +343,9 @@ export function matchCatalogue(catalogue: Catalogue | null, prompt: string, limi
   };
 
   return [
-    ...catalogue.commands.map((c) => ({ name: c.name, args: c.args, s: score(c.name, c.label, c.module) })),
-    ...catalogue.queries.map((q) => ({ name: q.name, args: q.args, s: score(q.name, undefined, q.module) })),
+    // An old name kept for one release (deprecated) is left out: its replacement is offered instead.
+    ...catalogue.commands.filter((c) => !c.deprecated).map((c) => ({ name: c.name, args: c.args, s: score(c.name, c.label, c.module) })),
+    ...catalogue.queries.filter((q) => !q.deprecated).map((q) => ({ name: q.name, args: q.args, s: score(q.name, undefined, q.module) })),
   ]
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s || a.name.localeCompare(b.name))

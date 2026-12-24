@@ -67,8 +67,9 @@ public static class CommandCatalogue
 
     /// <summary>
     /// The product's commands and queries with their arguments: <c>{format, version, commands: [{name, module, label,
-    /// args: [{name, type?, doc?}], returns?}], queries: [{name, module, args, returns?}]}</c>, each sorted by name; <c>returns</c>
-    /// says what one gives back, where its source says it; <c>words</c> is the typed vocabulary (<see cref="Words"/>).
+    /// args: [{name, type?, doc?}], description?, returns?, deprecated?, use?}], queries: [{name, module, args, description?, returns?,
+    /// deprecated?, use?}]}</c>, each sorted by name; <c>description</c> says what one does and <c>returns</c> what it gives back,
+    /// where its source says it; <c>deprecated</c> marks an old name kept for one release, <c>use</c> the name to call instead; <c>words</c> is the typed vocabulary (<see cref="Words"/>).
     /// </summary>
     public static JsonObject For(Session session)
     {
@@ -78,10 +79,13 @@ public static class CommandCatalogue
         JsonObject? Entry(Dictionary<string, JsonObject> from, string name) =>
             from.TryGetValue(name, out var o) ? o : (ReferenceEquals(from, commands) ? ownCommands : ownQueries).GetValueOrDefault(name);
         JsonArray Args(Dictionary<string, JsonObject> from, string name) => Entry(from, name) is { } e && e["args"] is JsonArray a ? (JsonArray)a.DeepClone() : [];
-        // What it gives back, where the source says (`// catalogue returns: …`).
+        // What it does and gives back, where the source says (`// catalogue description: …`, `// catalogue returns: …`); an old
+        // name kept for one release (IModuleRegistry.Alias): deprecated, with the name to use.
         JsonObject WithReturns(JsonObject o, Dictionary<string, JsonObject> from, string name)
         {
+            if (Entry(from, name)?["description"] is JsonValue d) o["description"] = d.DeepClone();
             if (Entry(from, name)?["returns"] is JsonValue r) o["returns"] = r.DeepClone();
+            if (session.Catalog.AliasOf(name) is { } use) { o["deprecated"] = true; o["use"] = use; }
             return o;
         }
         var c = new JsonArray();

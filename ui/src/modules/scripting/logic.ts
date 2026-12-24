@@ -130,10 +130,10 @@ export function walk(h: History, dir: -1 | 1, draft: string): { text: string; hi
 
 // ------------------------------------------------------------ completion from the catalogue
 
-/** session.catalogue (engine/src/Platform/Lapin.Protocol/CommandCatalogue.cs). */
+/** session.catalogue (engine/src/Platform/Lapin.Protocol/CommandCatalogue.cs); `deprecated`: an old name kept for one release, `use` its replacement. */
 export interface Catalogue {
-  commands: { name: string; label?: string; module?: string; args?: { name: string; type?: string }[] }[];
-  queries: { name: string; module?: string; args?: { name: string; type?: string }[] }[];
+  commands: { name: string; label?: string; module?: string; args?: { name: string; type?: string }[]; description?: string; deprecated?: boolean; use?: string }[];
+  queries: { name: string; module?: string; args?: { name: string; type?: string }[]; description?: string; deprecated?: boolean; use?: string }[];
 }
 
 const KEYWORDS = new Set(['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',

@@ -82,6 +82,14 @@ public interface IModuleRegistry
     /// dispatcher refuses it to a guest as it refuses EngineDispatcher.HostOnlyQueries (contract 1.1, decision 952).
     /// </summary>
     void HostOnly(string name);
+
+    /// <summary>
+    /// An old name of a command or query kept for one release, forwarding to <paramref name="target"/> (its full name, registered
+    /// before): what a user's script, a notebook or a visual graph named still runs, as the target, its arguments first passed
+    /// through <paramref name="map"/> when the names differ. Listed in the catalogue with <c>deprecated: true</c> and <c>use</c>;
+    /// the graphs' node list leaves it out. The source's <c>scripts/command-catalogue.mjs</c> reads <c>r.Alias("name", "target"</c>.
+    /// </summary>
+    void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null) { }
 }
 
 /// <summary>
