@@ -22,7 +22,7 @@ namespace Lapin.Engine.Tests;
 /// </para>
 /// <para>
 /// What it has not, each a test skipped with the gap named: the sway check of 5.8.3.3 (the JRC's shear-wall class holds the same
-/// gap), the horizontal steel of 9.6.3, a fire rating, a cover derived from the exposure, the favourable and unfavourable parts
+/// gap), the horizontal steel of 9.6.3, a cover derived from the exposure, the favourable and unfavourable parts
 /// of a permanent action, the equilibrium (EQU) check of a footing and the reduction of imposed loads by storeys. Not tested
 /// either, because they are the book's hand arithmetic with nothing in the engine to compare: the load take-down (6.1.2-6.1.3),
 /// the couple that resolves the wall's in-plane moment (6.1.4, footnote), the sub-frame moments (6.1.7) and the chart reading
@@ -335,13 +335,16 @@ public class Ec2WorkedExamplesCcipShearWallTests
         Assert.Fail("Gap: no 9.6.3 or 9.6.4 check of a wall strip.");
     }
 
-    [Fact(Skip = "Gap: the engine has no fire-resistance check: nothing rates a concrete member R or REI or reads EN 1992-1-2's Table 5.4 or the Código Estructural's Tabla A20.5.4, the same gap the Spanish guide's class holds. Only ConcreteValues.Edge, the axis distance, exists.")]
+    [Fact]
     public void Section_6_1_12_the_CCIP_wall_needs_140_mm_and_10_mm_axis_distance_for_one_hour()
     {
         // Page 179: one hour with fire on both sides, μfi = 0.7 "as a worst case": EC2-1-2 Table 5.4's minimum thickness 140 mm
         // and axis distance 10 mm. The wall's 200 mm and its 43 mm axis distance (Edge) pass, "not critical". The Código
         // Estructural's Tabla A20.5.4, REI 60, μfi = 0.7, both faces: 140/10 (BOE p. 98527), the same.
-        Assert.Fail("Gap: no fire-resistance check.");
+        var need = FireResistance.WallAtLevel(60, muFi: 0.7, bothFaces: true)!.Value;
+        Assert.Equal(140, need.Thickness, 6);
+        Assert.Equal(10, need.Axis, 6);
+        Assert.True(FireResistance.WallHoldsAtLevel(60, 200, C30.Edge * 1000, muFi: 0.7, bothFaces: true));
     }
 
     [Fact(Skip = "Gap: the engine derives no cover: cmin = the greatest of the bond, durability and fire covers, and cnom = cmin + Δcdev, are not in it; the cover is an input (the Spanish guide's exposure-and-cover class says the same).")]

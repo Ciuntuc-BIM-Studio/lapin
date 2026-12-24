@@ -175,33 +175,50 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         Assert.Equal(0.9193, AsFyd(es) / AcFcd(es), 4);
     }
 
-    [Fact(Skip = GapFire)]
+    [Fact]
     public void Section_5_4_2_a_page_158_Method_A_fails_on_the_eccentricity_and_the_column_goes_on_to_Method_B()
     {
         // §5.4.2(a), printed page 158 (EN 1992-1-2 5.3.2, Table 5.2a): R 120 on three exposed sides for a 350 mm column asks an
         // axis distance of 45 mm at μfi = 0.5 and 57 mm at μfi = 0.7, with at least 8 bars, l0,fi ≤ 3 m (2.8 m) and e = M0Ed,fi/
         // N0Ed,fi ≤ emax = 0.15 h = 52 mm. But e = 0.7 × 146.1/(0.7 × 1824.1) = 80.1 mm, over 52.5: Method A is out. The Código
         // Estructural's Table A20.5.2a (pp. 98523-98524) has the same two entries (350/45 and 350/57, "mínimo 8 barras") and limits
-        // 5.3.2(2): l0,fi ≤ 3 m, e ≤ 0.15 h and As < 0.04 Ac.
-        Assert.Equal(45, FireAxisMethodA(120, 350, muFi: 0.5), 6);
-        Assert.Equal(57, FireAxisMethodA(120, 350, muFi: 0.7), 6);
-        var (e, eMax) = FireEccentricity(146.1, 1824.1, 350);
+        // 5.3.2(2): l0,fi ≤ 3 m, e ≤ 0.15 h and As < 0.04 Ac. The book's 5180 mm² is 4.2 % of the 350 mm square, over that 4 % too,
+        // which the book does not mention.
+        var half = FireResistance.MethodA(120, 350, muFi: 0.5)!.Value;
+        var seven = FireResistance.MethodA(120, 350, muFi: 0.7)!.Value;
+        Assert.Equal(45, half.Axis, 6);
+        Assert.Equal(57, seven.Axis, 6);
+        Assert.True(half.MinEightBars && seven.MinEightBars);
+        var e = FireResistance.Eccentricity(0.7 * 146.1, 0.7 * 1824.1);
         Assert.Equal(80.1, e, 1);
-        Assert.Equal(52.5, eMax, 6);
-        Assert.True(e > eMax);
+        // emax = 0.15 h = 52.5 mm is the limit itself: a column with 3 % of steel passes at 52.5 mm and fails just over it.
+        const double Ac = 350 * 350, ThreePercent = 0.03 * Ac;
+        Assert.True(FireResistance.MethodAValid(2800, 52.5, 350, ThreePercent, Ac));
+        Assert.False(FireResistance.MethodAValid(2800, 52.6, 350, ThreePercent, Ac));
+        Assert.False(FireResistance.MethodAValid(2800, e, 350, ThreePercent, Ac));
+        Assert.False(FireResistance.MethodAValid(2800, 40, 350, 5180, Ac));
     }
 
-    [Fact(Skip = GapFire)]
-    public void Section_5_4_2_b_pages_158_159_Method_B_Table_5_2b_for_the_columns_n_omega_e_and_slenderness()
+    [Fact]
+    public void Section_5_4_2_b_pages_158_159_Method_B_has_no_entry_for_a_350_mm_column_at_n_0_42_where_the_book_reads_350_48()
     {
         // §5.4.2(b), printed pages 158-159 (EN 1992-1-2 5.3.3, Table 5.2b): the table is valid for e/b ≤ 0.25 (e = 80 mm = 0.23 h) and
         // λfi = l0,fi/i ≤ 30, with l0,fi = 0.7 l = 2800 mm and i = h/3.46: λfi = 27.7. With n = 0.42 and ω = 1.0 the book reads b = 350
         // mm and an axis distance of 48 mm "interpolating", against the 43 mm + φ/2 the bars have (35 + 8 + 16 = 59 mm for the H32,
         // 35 + 8 + 12.5 = 55.5 for the H25, the book's 55 mm). The Código Estructural's Table A20.5.2b (pp. 98525-98526) at R 120 and
-        // ω = 1.0 reads "250/50:400/25" at n = 0.3 and "450/45:600/30" at n = 0.5, so a 350 mm column has about 33 mm at n = 0.3 and no
-        // 350 mm entry at n = 0.5 to interpolate towards: that reading of the table does not give the book's 48 mm, which the test holds.
-        Assert.Equal(27.7, FireSlenderness(0.7 * 4000, 350), 1);
-        Assert.Equal(48, FireAxisMethodB(120, 350, n: 0.42, omega: 1.0), 6);
+        // ω = 1.0 reads "250/50:400/25" at n = 0.3 and "450/45:600/30" at n = 0.5: a 350 mm column has 33.3 mm at n = 0.3 and no
+        // entry at n = 0.5, where the least width is 450 mm. Interpolating the two columns' first pairs to n = 0.42 gives 370 mm with
+        // 47 mm, so the book's 350 mm and 48 mm are that read loosely. Lapin reads each entry at the column's own width and does not
+        // interpolate towards an entry the width is under, so it finds none: Method B does not confirm the column (the book's 55 mm
+        // reading is carried by Annex C, whose tables Lapin lacks).
+        Assert.Equal(27.7, FireResistance.Slenderness(0.7 * 4000, 350), 1);
+        Assert.True(FireResistance.MethodBValid(e: 80.1, b: 350, lambdaFi: FireResistance.Slenderness(0.7 * 4000, 350)));
+        Assert.Equal(33.33, FireResistance.MethodB(120, 350, n: 0.3, omega: 1.0)!.Value, 2);
+        Assert.Equal(45, FireResistance.MethodB(120, 450, n: 0.5, omega: 1.0)!.Value, 6);
+        Assert.Null(FireResistance.MethodB(120, 350, n: 0.5, omega: 1.0));
+        Assert.Null(FireResistance.MethodB(120, 350, n: 0.42, omega: 1.0));
+        // A 450 mm column is past the 400 mm pair at n = 0.3 (25 mm) and on the 450/45 pair at n = 0.5: 25 + 0.6 × (45 − 25) = 37 mm at n = 0.42.
+        Assert.Equal(37, FireResistance.MethodB(120, 450, n: 0.42, omega: 1.0)!.Value, 6);
     }
 
     [Fact(Skip = GapFire)]
@@ -419,8 +436,9 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
 
     const string GapCover = "Gap: the engine derives no cover: it takes the one the user gives and has no cmin from bond, durability and fire, no Δcdev and no aggregate size "
         + "(Ec2SpainGuideExposureCoverTests names the same gap for the Spanish guide); only ConcreteValues.Edge, the distance of a bar's axis from the face, exists.";
-    const string GapFire = "Gap: the engine has no fire-resistance check: nothing rates a concrete column R, reads the tabulated methods of EN 1992-1-2 (Method A, Table 5.2a; "
-        + "Method B, Table 5.2b; Annex C) or Anejo 20 of the Código Estructural, or takes the load level n and the eccentricity of a fire design (Ec2SpainGuideFireResistanceTests names the same gap).";
+    const string GapFire = "Gap: EN 1992-1-2 Annex C (Table C.8, the zone method of 5.3.3 for the column's eccentricity and slenderness) is not in the engine. The Código Estructural's "
+        + "Anejo 20 prints no Annex C (its Apéndice C says it sets no criteria for the buckling of columns in a fire), so the table is not in the sources at hand; "
+        + "FireResistance has Methods A and B (Tables A20.5.2a and A20.5.2b).";
     const string GapEffectiveLength = "Gap: the engine takes a column's buckling length from the user, from k L or from the structure's αcr; it does not compute Exp. (5.15)'s l0 "
         + "from the flexibilities of the restraints at the two ends (k1 and k2) of the beams meeting it.";
     const string GapCreep = "Gap: Lapin's nominal-curvature check takes Kφ = 1: it has no β, no final creep coefficient φ(∞, t0) and no effective creep ratio φef from the quasi-permanent "
@@ -431,18 +449,6 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
     /// <summary>Exp. 4.1 with 5.4.1: cmin as the larger of the bar's diameter and the durability cover, and cnom = cmin + Δcdev, in mm.</summary>
     static (double Min, double Nominal) NominalCover(double bar, double durability, double tolerance) =>
         throw Missing("the nominal cover of 4.4.1");
-
-    /// <summary>EN 1992-1-2 Table 5.2a (Method A): the axis distance (mm) of a column of width b (mm) for the R and the load level μfi.</summary>
-    static double FireAxisMethodA(int r, double b, double muFi) => throw Missing("Table 5.2a of EN 1992-1-2");
-
-    /// <summary>EN 1992-1-2 5.3.2(2) and Exp. 5.8b: the first-order eccentricity e = M0Ed,fi/N0Ed,fi and its limit emax = 0.15 h, both in mm (moment kN·m, force kN).</summary>
-    static (double E, double EMax) FireEccentricity(double m, double n, double h) => throw Missing("the eccentricity limit of EN 1992-1-2 5.3.2");
-
-    /// <summary>EN 1992-1-2 Exp. 5.8c: the slenderness in fire l0,fi/i for a square section (lengths in mm).</summary>
-    static double FireSlenderness(double l0Fi, double h) => throw Missing("the slenderness limit of EN 1992-1-2 5.3.3");
-
-    /// <summary>EN 1992-1-2 Table 5.2b (Method B): the axis distance (mm) for the width, R, n and ω.</summary>
-    static double FireAxisMethodB(int r, double b, double n, double omega) => throw Missing("Table 5.2b of EN 1992-1-2");
 
     /// <summary>EN 1992-1-2 Annex C, Table C.8: the least width and axis distance (mm) for the R, ω, e/b, λ and n.</summary>
     static (double BMin, double AMin) FireAnnexC(int r, double omega, double eOverB, double lambda, double n) => throw Missing("Table C.8 of EN 1992-1-2");
