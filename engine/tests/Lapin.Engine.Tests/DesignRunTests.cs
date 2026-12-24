@@ -80,38 +80,42 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(provided / Need(), Num(withBars, "F3") / Num(plain, "F3"), 2);
     }
 
-    /// <summary>4 Ø20 of 7 m on a beam's bottom face, drawn in a section through its axis; returns the bar's id.</summary>
-    static string LayFourBottomBars(Fixture f, string beam, double span)
+    /// <summary>4 bars of 7 m (Ø20 unless a diameter is given) on a beam's bottom face, drawn in a section through its axis; returns the bar's id.</summary>
+    static string LayFourBottomBars(Fixture f, string beam, double span, double diameter = 0.020)
     {
         var top = Lapin.Structure.Beams.Top(f.Model, f.Model.Get(beam)!);
         var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0.03), ["end"] = new JsonArray(span, 0.03), ["scale"] = 50 })!["id"]!;
         return (string)f.Run("rebar.add", new JsonObject
         {
             ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, top - 0.45), ["params"] = new JsonObject { ["length"] = 7 },
-            ["diameter"] = 0.020, ["layer"] = "Bottom", ["across"] = new JsonObject { ["count"] = 4, ["mode"] = "cover" },
+            ["diameter"] = diameter, ["layer"] = "Bottom", ["across"] = new JsonObject { ["count"] = 4, ["mode"] = "cover" },
         })!["id"]!;
     }
 
     [Fact]
-    public void The_span_depth_row_does_not_add_up_the_pieces_of_a_bar_split_in_two_as_if_they_lay_side_by_side()
+    public void The_span_depth_row_counts_a_bar_split_in_two_once_so_a_split_does_not_change_the_steel_it_reads()
     {
-        // EN 1992-1-1 7.4.2(2), eq. 7.17: As,prov is the steel across the section the moment governs. rebar.split cuts a bar into a first piece
-        // and a second one that carries the same host, layer, diameter and copies across, laid end to end along the lap: 4 Ø20 split in two are
-        // still 4 Ø20 at any section, never 8, so the reading that halved σs and doubled F3 would double the span/depth limit. The face's
-        // steel at a section that cannot be told is not credited: the row reads as if no bars were laid.
-        var (f, beam, _) = SimplySupportedBeam(load: 12, span: 9, rebar: true);
-        JsonObject Row() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
-            .Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
-        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
-        var plain = Row();
-        var bar = LayFourBottomBars(f, beam, 9);
-        var whole = Row();
-        Assert.True(Num(whole, "F3") > Num(plain, "F3"), "the bar laid whole is credited");
-        f.Run("rebar.split", new JsonObject { ["id"] = bar, ["station"] = 3.5, ["lap"] = 0.8 });
-        var split = Row();
-        Assert.Equal(Num(plain, "F3"), Num(split, "F3"), 9);
-        Assert.Equal(Num(plain, "σs"), Num(split, "σs"), 9);
-        Assert.Contains("bars spliced along the face are not counted", (string?)split["note"]);
+        // EN 1992-1-1 7.4.2(2), eq. 7.17: As,prov is the steel across the section the moment governs. rebar.split cuts a bar into a first piece and
+        // a second one that carries the same host, layer, diameter and copies across, laid end to end along the lap: 4 bars split in two are still
+        // 4 bars at any section, never 8. Splitting changes nothing about the steel, so the row reads the same as before it: a Ø20 face's F3 above
+        // the no-bars row's, and a Ø8 face, which has less steel than the bending asks for, below it (a split must not make a short face look as
+        // if it had what it needs).
+        foreach (var (diameter, credited) in new[] { (0.020, true), (0.008, false) })
+        {
+            var (f, beam, _) = SimplySupportedBeam(load: 12, span: 9, rebar: true);
+            JsonObject Row() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+                .Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
+            double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+            var plain = Row();
+            var bar = LayFourBottomBars(f, beam, 9, diameter);
+            var whole = Row();
+            Assert.Equal(credited, Num(whole, "F3") > Num(plain, "F3"));
+            f.Run("rebar.split", new JsonObject { ["id"] = bar, ["station"] = 3.5, ["lap"] = 0.8 });
+            var split = Row();
+            Assert.Equal(Num(whole, "F3"), Num(split, "F3"), 9);
+            Assert.Equal(Num(whole, "σs"), Num(split, "σs"), 9);
+            Assert.DoesNotContain("spliced", (string?)split["note"]);
+        }
     }
 
     [Fact]

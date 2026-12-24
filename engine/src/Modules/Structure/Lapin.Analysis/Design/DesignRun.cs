@@ -372,12 +372,7 @@ public sealed class DesignRun
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     var (modelledBottom, modelledTop, _, _) = column ? default : ModelledBars(m, src.SourceId);
-                    var (splicedBottom, splicedTop) = column ? default : SplicedFaces(m, src.SourceId);
-                    cm = cm with
-                    {
-                        ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, ProvidedBottom = splicedBottom ? null : modelledBottom, ProvidedTop = splicedTop ? null : modelledTop,
-                        SplicedBottom = splicedBottom, SplicedTop = splicedTop,
-                    };
+                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, ProvidedBottom = modelledBottom, ProvidedTop = modelledTop };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -698,12 +693,14 @@ public sealed class DesignRun
     Dictionary<string, List<Entity>>? _barsByHost;
 
     /// <summary>
-    /// The bars hosted by a beam or slab, by host, cached for this run's model revision. A copy made by <c>rebar.duplicateAs</c> keeps its
-    /// original's host, layer, diameter and counts but only stands for the bar already in place, so it is left out as the schedule leaves it.
+    /// The bars hosted by a beam or slab, by host, cached for this run's model revision, each bar once across any one section. Two kinds of
+    /// entity keep a bar's host, layer, diameter and counts without being steel beside it: a copy made by <c>rebar.duplicateAs</c>, which only
+    /// stands for the bar already in place, and the second piece of a bar <c>rebar.split</c> cut, which continues the first end to end (it is
+    /// the one carrying a lap offset). The first piece stands for the bar, as a section away from the lap sees it.
     /// </summary>
     List<Entity>? BarsOf(IModelView m, string sourceId)
     {
-        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 } && b.Str("original") == null)
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 } && b.Str("original") == null && !(b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9))
             .GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
         return _barsByHost.GetValueOrDefault(sourceId);
     }
@@ -731,17 +728,6 @@ public sealed class DesignRun
         var (bottom, bb) = Face("Bottom");
         var (top, tb) = Face("Top");
         return (bottom, top, bb, tb);
-    }
-
-    /// <summary>
-    /// The faces whose modelled bars include a split one: <c>rebar.split</c> writes <c>lapOffset</c> on the second piece, which lies
-    /// end to end with the first, so <see cref="ModelledBars"/>'s sum over the face counts that steel twice at any one section.
-    /// </summary>
-    (bool Bottom, bool Top) SplicedFaces(IModelView m, string sourceId)
-    {
-        if (BarsOf(m, sourceId) is not { } list) return default;
-        bool Face(string layer) => list.Any(b => string.Equals(b.Str("layer"), layer, StringComparison.OrdinalIgnoreCase) && b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9);
-        return (Face("Bottom"), Face("Top"));
     }
 
     Dictionary<string, List<Entity>>? _setsByHost;

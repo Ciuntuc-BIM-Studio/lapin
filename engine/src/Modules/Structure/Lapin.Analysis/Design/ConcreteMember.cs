@@ -17,12 +17,6 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public double? ProvidedBottom { get; init; }
     public double? ProvidedTop { get; init; }
     /// <summary>
-    /// True for a face whose bars include a split one (<c>rebar.split</c>): its pieces lie end to end, so the face's area summed over
-    /// them is not the steel across any one section, and the face is left without bars for F3.
-    /// </summary>
-    public bool SplicedBottom { get; init; }
-    public bool SplicedTop { get; init; }
-    /// <summary>
     /// The effective span (m) of the bending plane where it is more than the piece: the pieces a support placed on the bar cut it into,
     /// when that support holds nothing along the bending direction. 0 reads the piece as the span.
     /// </summary>
@@ -108,7 +102,7 @@ public static class ConcreteMembers
             // The guide's pre-sizing reading, beside the limit: the utilisation is the formula's, which reads the concrete's strength.
             if (c.Ndp.SpanDepthTable?.Reading(m.SystemKey, rho) is { } printed) values.Add(new("Table 7.2.2.a", printed, ""));
             var steel = fromMoments ? "σs from Mqp/MEd" : "σs by eq. 7.17";
-            var bars = (bottom ? m.ProvidedBottom : m.ProvidedTop) is > 0 ? "" : (bottom ? m.SplicedBottom : m.SplicedTop) ? ", bars spliced along the face are not counted" : ", no bars laid";
+            var bars = (bottom ? m.ProvidedBottom : m.ProvidedTop) is > 0 ? "" : ", no bars laid";
             checks.Add(new Check("concrete.deflection", "Deflection (span/depth)", $"{N} 7.4.2, eq. 7.16", actual / limit, values,
                 $"{m.System} (Table 7.4N); F1 flange, F2 long span, F3 steel stress (7.4.2(2)); {steel}{bars}."));
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
