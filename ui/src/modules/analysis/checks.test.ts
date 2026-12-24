@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, parseRibValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
+  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, parseFireResistance, parseRibValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -165,6 +165,16 @@ describe('an element\'s checks and design values', () => {
     expect(parseDesignValue('')).toBeNull();
     expect(parseDesignValue(' 0,7 ')).toBe(0.7);
     expect(parseDesignValue('abc')).toBeUndefined();
+  });
+  it('applies a typed fire resistance only within what the engine takes (0 to 240 minutes), so a refused one is put back (review of the fire resistance change)', () => {
+    // analysis.setDesign refuses fireResistance 300 and -30; the field must not keep a text the model does not hold.
+    expect(parseFireResistance('300')).toBeUndefined();
+    expect(parseFireResistance('-30')).toBeUndefined();
+    expect(parseFireResistance('240')).toBe(240);
+    expect(parseFireResistance('0')).toBe(0);
+    expect(parseFireResistance('90,5')).toBe(90.5);
+    expect(parseFireResistance('')).toBeNull();
+    expect(parseFireResistance('abc')).toBeUndefined();
   });
   it('applies a typed rib value only within what the engine takes, so a refused one is put back (issue #120 review)', () => {
     // analysis.setDesign refuses ribSpacing 5 (0.1 to 3 m): the field must not keep a text the model does not hold.

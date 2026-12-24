@@ -8,7 +8,7 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseRibValue, SYSTEM_LABEL, valuesText,
+  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseFireResistance, parseRibValue, SYSTEM_LABEL, valuesText,
   type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type RibKey, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
@@ -112,7 +112,7 @@ function DesignFields({ node }: { node: NodeDto }) {
   const set = (key: string, v: number | string | null) => void execute('analysis.setDesign', { ids, [key]: v });
   const num = (key: 'ky' | 'kz' | 'lcrY' | 'lcrZ' | 'llt' | 'cb' | 'fireResistance' | 'timberInst' | 'timberFin', label: string, title: string) => (
     <Field key={key} label={label} title={title} test={`design-own-${key}`} value={own[key] === undefined ? '' : String(own[key])}
-      onApply={(text) => { const v = parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
+      onApply={(text) => { const v = key === 'fireResistance' ? parseFireResistance(text) : parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
   );
   return (
     <>
@@ -126,7 +126,7 @@ function DesignFields({ node }: { node: NodeDto }) {
         {num('lcrZ', 'Lcr,z (m)', 'The buckling length about the weak axis, in metres: instead of the factor')}
         {num('llt', 'LLT (m)', 'The laterally unrestrained length of a beam, in metres (0: restrained); empty: what the slab it carries gives')}
         {num('cb', 'Cb', 'AISC 360-22 only: the lateral-torsional buckling modification factor Cb (1 to 3); empty: by F1-1 from the moment diagram')}
-        {num('fireResistance', 'Fire resistance R (min)', "The fire resistance R, in minutes, this concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked); empty: the project's")}
+        {num('fireResistance', 'Fire resistance R (min)', "The fire resistance R, in minutes, this concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked; rectangular sections, EN 1992-1-1); empty: the project's")}
         {num('timberInst', 'Timber deflection inst. L/', "The timber bar's instantaneous deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         {num('timberFin', 'Timber deflection final L/', "The timber bar's final deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         <label className="row small" title="Where the buckling lengths come from: the k·L above, or the lowest buckling mode of the model (αcr), never shorter than k·L; empty: the project's">

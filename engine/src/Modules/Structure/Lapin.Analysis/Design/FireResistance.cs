@@ -64,7 +64,7 @@ public static class FireResistance
         }).ToArray();
     }
 
-    // A cell's axis distance for a width: none under the first pair, the last pair's above its width, linear between two.
+    // A cell's axis distance for a width: none under the first pair, the last pair's above its width, linear between two; at a printed width, that pair alone (its bar-count flag, not the next pair's).
     static (double A, bool Bars)? AtWidth((double B, double A, bool Star, bool Bars)[] cell, double b)
     {
         if (cell.Length == 0 || b < cell[0].B - 1e-9) return null;
@@ -72,18 +72,21 @@ public static class FireResistance
             if (b < cell[i].B)
             {
                 var t = (b - cell[i - 1].B) / (cell[i].B - cell[i - 1].B);
+                if (t < 1e-9) return (cell[i - 1].A, cell[i - 1].Bars);
                 return (cell[i - 1].A + t * (cell[i].A - cell[i - 1].A), cell[i - 1].Bars || cell[i].Bars);
             }
         return (cell[^1].A, cell[^1].Bars);
     }
 
-    // The two grid points a value falls between (clamped to the grid at its low end, none above its high end) and the weight of the upper.
+    // The two grid points a value falls between (clamped to the grid at its low end, none above its high end) and the weight of the upper; a value on a grid point is that point alone, so a neighbouring cell it does not read never has to exist.
     static (int Low, int High, double T)? Between(double[] grid, double v, bool clampLow)
     {
         if (v > grid[^1] + 1e-9) return null;
         if (v < grid[0]) return clampLow ? (0, 0, 0) : null;
+        for (var i = 0; i < grid.Length; i++)
+            if (Math.Abs(v - grid[i]) <= 1e-9) return (i, i, 0);
         for (var i = 1; i < grid.Length; i++)
-            if (v <= grid[i] + 1e-12) return (i - 1, i, (v - grid[i - 1]) / (grid[i] - grid[i - 1]));
+            if (v < grid[i]) return (i - 1, i, (v - grid[i - 1]) / (grid[i] - grid[i - 1]));
         return (grid.Length - 1, grid.Length - 1, 0);
     }
 
@@ -313,11 +316,11 @@ public static class FireResistance
     }
 
     /// <summary>
-    /// 5.3.2(2): Method A holds only for an effective length in a fire up to 3 m, a first-order eccentricity up to 0.15 h (e as
+    /// 5.3.2(2): Method A holds only for an effective length in a fire up to 3 m, a first-order eccentricity up to 0.15 h (the magnitude of e as
     /// <see cref="Eccentricity"/>) and steel under 4 % of the concrete. Lengths, eccentricity and h in mm, areas in one unit.
     /// </summary>
     public static bool MethodAValid(double l0Fi, double e, double h, double steelArea, double concreteArea) =>
-        l0Fi <= MethodAMaxEffectiveLength + 1e-9 && e <= 0.15 * h + 1e-9 && steelArea < 0.04 * concreteArea;
+        l0Fi <= MethodAMaxEffectiveLength + 1e-9 && Math.Abs(e) <= 0.15 * h + 1e-9 && steelArea < 0.04 * concreteArea;
 
     // Table A20.5.2b, by R then ω = 0.1, 0.5, 1.0, each with the cells for n = 0.15, 0.3, 0.5, 0.7; "(1)" needs a width over 600 mm.
     static readonly string[][][] MethodBTable =
@@ -349,8 +352,8 @@ public static class FireResistance
         return Along(ww.Low) is { } x && Along(ww.High) is { } y ? x + ww.T * (y - x) : null;
     }
 
-    /// <summary>5.3.3(2): Method B holds for e/b up to 0.25 with e at most 100 mm, and a slenderness in a fire up to 30 (e and b in mm).</summary>
-    public static bool MethodBValid(double e, double b, double lambdaFi) => e <= 0.25 * b + 1e-9 && e <= 100 + 1e-9 && lambdaFi <= 30 + 1e-9;
+    /// <summary>5.3.3(2): Method B holds for |e|/b up to 0.25 with |e| at most 100 mm, and a slenderness in a fire up to 30 (e and b in mm).</summary>
+    public static bool MethodBValid(double e, double b, double lambdaFi) => Math.Abs(e) <= 0.25 * b + 1e-9 && Math.Abs(e) <= 100 + 1e-9 && lambdaFi <= 30 + 1e-9;
 
     /// <summary>EN 1992-1-2 (5.8a): the load level n = N0Ed,fi/(0.7 (Ac fcd + As fyd)), the products Ac fcd and As fyd in the unit of the force.</summary>
     public static double LoadLevel(double n0EdFi, double acFcd, double asFyd) => n0EdFi / (0.7 * (acFcd + asFyd));

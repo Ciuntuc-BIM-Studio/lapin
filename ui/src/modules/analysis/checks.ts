@@ -354,6 +354,16 @@ export function parseRibValue(key: RibKey, text: string): number | null | undefi
   return v >= min && v <= max ? v : undefined;
 }
 
+/** The range of the fire resistance R (minutes) that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
+export const FIRE_RANGE = [0, 240] as const;
+
+/** A typed fire resistance R: as {@link parseDesignValue}, with a number outside the engine's range not applied (undefined), so the field goes back to its saved value. */
+export function parseFireResistance(text: string): number | null | undefined {
+  const v = parseDesignValue(text);
+  if (v == null) return v;
+  return v >= FIRE_RANGE[0] && v <= FIRE_RANGE[1] ? v : undefined;
+}
+
 export const SYSTEM_LABEL: Record<string, string> = {
   simple: 'Simply supported', end: 'End span', interior: 'Interior span', cantilever: 'Cantilever', flat: 'Flat slab',
 };
@@ -364,7 +374,7 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
-  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
+  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam or column must hold (30, 60, 90, 120, 180 or 240; 0: not checked; rectangular sections, EN 1992-1-1), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },
   { key: 'fyk', label: 'fyk (MPa)', scale: 1e-6, title: 'The reinforcement\'s characteristic yield strength' },
