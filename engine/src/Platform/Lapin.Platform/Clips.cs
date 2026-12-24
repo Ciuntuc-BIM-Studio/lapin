@@ -24,8 +24,9 @@ namespace Lapin.Platform;
 /// identical type is reused, one that differs comes in as „Name (2)”; a text or dimension style the project has by name is its
 /// own), then the elements with new GlobalIds, every link among them remapped; a link to an element left behind goes. Each goes
 /// onto the storey of its storey's name when the project has one (another project) or onto the active storey (the same project,
-/// or none of that name), at the same height over it; a drafted shape onto that storey's plan, or onto the active view when it
-/// was drawn elsewhere. An element whose class this edition has no module for is left out, with what it hosts, and named.</para>
+/// or none of that name), at the same height over it; a drafted shape onto the active view when it is a view of its own (a
+/// drafting view, a section, an elevation: forum topic 619), else onto its storey's plan, or onto the active view when it was
+/// drawn elsewhere. An element whose class this edition has no module for is left out, with what it hosts, and named.</para>
 /// </summary>
 public static class Clips
 {
@@ -317,9 +318,12 @@ public static class Clips
             return active;
         }
 
-        // Drafted shapes: onto their storey's plan, or onto the active view.
+        // Drafted shapes: onto the active view when it is a view of its own (a drafting view, a section, an elevation: forum topic
+        // 619, a level's details kept in a drafting view); onto a plan, the plan of their own storey (of its name, or the active one).
+        var ownView = activeView != null && Views.Find(m, activeView) is { } avw && (avw.Str("kind") ?? "plan") != "plan";
         string? ViewFor(ClipItem e)
         {
+            if (ownView) return activeView;
             var kind = (string?)e.View?["kind"] ?? "plan";
             if (kind == "plan" && Json.Number(e.View?["storey"]) is { } si)
             {
@@ -506,7 +510,8 @@ public static class Clips
         r.Command("clip.paste", "Paste", (ctx, a) =>
         {
             var clip = Read((string?)a["text"] ?? throw new CommandException("Nothing to paste: copy elements first."));
-            var active = (string?)a["storeyId"] is { Length: > 0 } sid ? Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey)
+            // A storey the interface held that is no storey any more (or none: a drafting view has no storey of its own): the view's, else the first.
+            var active = (string?)a["storeyId"] is { Length: > 0 } sid && ctx.Model.Get(sid) is { Class: IfcClass.BuildingStorey } given ? given
                 : (string?)a["viewId"] is { } vid && Views.Find(ctx.Model, vid)?.Str("storeyId") is { } vs && ctx.Model.Get(vs) is { Class: IfcClass.BuildingStorey } vst ? vst
                 : Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey to paste onto.");
             var mode = (string?)a["storeys"];

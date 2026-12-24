@@ -210,4 +210,36 @@ public sealed class ClipTests
         Assert.Throws<CommandException>(() => Paste(f, "{\"format\":\"lapin-type-pack\",\"version\":1}"));
         Assert.Throws<CommandException>(() => Paste(f, "{\"format\":\"lapin-clip\",\"version\":99,\"entities\":[]}"));
     }
+
+    /// <summary>
+    /// Forum topic 619: a level's drafted details copied and pasted into a drafting view (to keep them as reusable details) land
+    /// on the drafting view, at the place clicked, not back on the level's plan; the storey sent with them may be stale.
+    /// </summary>
+    [Fact]
+    public void Drafted_shapes_copied_from_a_plan_paste_onto_the_active_drafting_view()
+    {
+        var f = F();
+        var line = (string)((JsonArray)f.Run("drafting.draw", new JsonObject
+        {
+            ["viewId"] = "plan:" + f.Storey, ["shape"] = new JsonObject { ["type"] = "polyline", ["closed"] = true, ["pts"] = new JsonArray(new JsonArray(0, 0), new JsonArray(1.2, 0), new JsonArray(1.2, 1.2), new JsonArray(0, 1.2)) },
+        })!["ids"]!)[0]!;
+        var note = (string)f.Run("drafting.addText", new JsonObject { ["viewId"] = "plan:" + f.Storey, ["at"] = new JsonArray(1, 1), ["text"] = "Footing F1" })!["id"]!;
+        var detail = (string)f.Run("view.create", new JsonObject { ["kind"] = "drafting", ["name"] = "Foundation details" })!["id"]!;
+        var text = Copy(f, line, note);
+
+        var r = Paste(f, text, new JsonObject { ["viewId"] = detail, ["storeyId"] = f.Storey, ["at"] = new JsonArray(10, 20) });
+        var made = r["ids"]!.AsArray().Select(x => f.Model.Get((string)x!)!).ToList();
+        Assert.Equal(2, made.Count);
+        Assert.All(made, e => Assert.Equal(detail, e.Str("viewId")));
+        // The originals stay where they were, on the level's plan.
+        Assert.Equal("plan:" + f.Storey, f.Model.Get(line)!.Str("viewId"));
+
+        // A storey id the interface held that is no storey (a drafting view has none of its own): pasted all the same.
+        var again = Paste(f, text, new JsonObject { ["viewId"] = detail, ["storeyId"] = "0TrwMbAaL1zQsJCCRM9wo5" });
+        Assert.All(again["ids"]!.AsArray(), x => Assert.Equal(detail, f.Model.Get((string)x!)!.Str("viewId")));
+
+        // Pasted onto another level's plan they go onto that level's plan as before: onto their own level's plan.
+        var back = Paste(f, text, new JsonObject { ["viewId"] = "plan:" + f.Storey, ["storeyId"] = f.Storey });
+        Assert.All(back["ids"]!.AsArray(), x => Assert.Equal("plan:" + f.Storey, f.Model.Get((string)x!)!.Str("viewId")));
+    }
 }
