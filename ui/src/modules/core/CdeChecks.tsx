@@ -207,10 +207,10 @@ function PageWithFindings({ server, project, file, page, highlight, onClose }: {
     <div className="cde-page-view" data-cde-page-view={page.page} data-cde-page-state={state}>
       <div className="cde-actions small">
         <span><span>Page</span> <span data-no-i18n>{page.page}</span> <span className="muted" data-no-i18n>· {Math.round(page.width)} × {Math.round(page.height)} mm</span></span>
-        <button type="button" className="icon" title="Smaller" onClick={() => setZoom((z) => Math.max(0.5, z / 1.5))}><Minus size={12} /></button>
-        <button type="button" className="icon" title="Larger" onClick={() => setZoom((z) => Math.min(4, z * 1.5))}><Plus size={12} /></button>
+        <button type="button" className="icon" title="Smaller" aria-label="Smaller" onClick={() => setZoom((z) => Math.max(0.5, z / 1.5))}><Minus size={12} /></button>
+        <button type="button" className="icon" title="Larger" aria-label="Larger" onClick={() => setZoom((z) => Math.min(4, z * 1.5))}><Plus size={12} /></button>
         <span className="grow" />
-        <button type="button" className="icon" title="Close" onClick={onClose}><X size={12} /></button>
+        <button type="button" className="icon" title="Close" aria-label="Close" onClick={onClose}><X size={12} /></button>
       </div>
       {state === 'outline' && (
         <p className="muted small">{file.kind === 'dxf'
@@ -458,7 +458,7 @@ export function CheckSettingsEditor({ server, project, rules, onSaved }: { serve
                   <td><input type="checkbox" aria-label="Required" checked={f.required} disabled={off} onChange={(e) => setField(i, { required: e.target.checked })} /></td>
                   <td><input aria-label="Zone" placeholder="x0 y0 x1 y1" value={f.zone} disabled={off || !d.region} onChange={(e) => setField(i, { zone: e.target.value })} /></td>
                   <td><input aria-label="DXF attributes" value={f.attributes} disabled={off} onChange={(e) => setField(i, { attributes: e.target.value })} /></td>
-                  <td><button type="button" className="icon" title="Remove" disabled={off || d.fields.length <= 1} onClick={() => set({ fields: d.fields.filter((_, j) => j !== i) })}><X size={12} /></button></td>
+                  <td><button type="button" className="icon" title="Remove" aria-label="Remove" disabled={off || d.fields.length <= 1} onClick={() => set({ fields: d.fields.filter((_, j) => j !== i) })}><X size={12} /></button></td>
                 </tr>
               ))}
             </tbody>

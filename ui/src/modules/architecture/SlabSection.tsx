@@ -31,7 +31,7 @@ export function SlabSection({ node }: { node: NodeDto }) {
           <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setSlabType', { ids: sameKind(node), typeId: e.target.value })}>
             {ofClass(model, 'IfcSlabType').map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Floor types…" onClick={() => openTypeDialog('slabTypes', type?.id)}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Floor types…" aria-label="Floor types…" onClick={() => openTypeDialog('slabTypes', type?.id)}><Settings2 size={14} /></button>
         </span>
       </label>
       <table>

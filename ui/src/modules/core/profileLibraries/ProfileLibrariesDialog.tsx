@@ -264,7 +264,7 @@ export function ProfileLibrariesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide profile-libraries" role="dialog" aria-label="Profile manager" data-dialog="profile-libraries" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title"><Library size={14} /> Profile manager</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title"><Library size={14} /> Profile manager</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <ProfileManagerTabs current="profileLibraries" />
           {editor ? (
@@ -291,7 +291,7 @@ export function ProfileLibrariesDialog() {
                         <li key={e.key} className={`tree-item${!favouritesView && e.key === lib?.key ? ' selected' : ''}`} onClick={() => { setLibKey(e.key); setFamily(''); }} data-library={e.name}>
                           {e.origin === 'project' ? <span>{e.name}</span> : <span data-no-i18n>{e.name}</span>}<span className="muted small" data-no-i18n>{` ${e.library.profiles.length}`}</span>
                           {e.origin !== 'project' && standardsOf([e]).some((g) => g !== e.name) && <span className="muted small" data-no-i18n>{` · ${standardsOf([e]).join(', ')}`}</span>}
-                          {e.origin === 'computer' && <button type="button" className="icon mini" title="Forget it on this computer (the projects keep their copies)" onClick={(ev) => { ev.stopPropagation(); void forgetOnComputer(e.name); }}><Trash2 size={11} /></button>}
+                          {e.origin === 'computer' && <button type="button" className="icon mini" title="Forget it on this computer (the projects keep their copies)" aria-label="Forget it on this computer (the projects keep their copies)" onClick={(ev) => { ev.stopPropagation(); void forgetOnComputer(e.name); }}><Trash2 size={11} /></button>}
                         </li>
                       ))}
                     </ul>
@@ -311,8 +311,8 @@ export function ProfileLibrariesDialog() {
                       <li key={f.path} className="row">
                         <span className="grow" title={f.path} data-no-i18n>{f.path.split(/[\\/]/).pop()}</span>
                         <label className="check" title="Lapin may save libraries there"><input type="checkbox" checked={f.writable} onChange={(e) => setSharedFolders(folders.map((x) => (x.path === f.path ? { ...x, writable: e.target.checked } : x)))} />writable</label>
-                        {f.writable && lib && lib.origin !== 'project' && lib.origin !== 'builtin' && lib.folder !== f.path && <button type="button" className="icon mini" title="Save the library chosen into this folder" onClick={() => void saveToFolder(f.path)} data-testid="profile-save-folder"><Save size={11} /></button>}
-                        <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" onClick={() => setSharedFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
+                        {f.writable && lib && lib.origin !== 'project' && lib.origin !== 'builtin' && lib.folder !== f.path && <button type="button" className="icon mini" title="Save the library chosen into this folder" aria-label="Save the library chosen into this folder" onClick={() => void saveToFolder(f.path)} data-testid="profile-save-folder"><Save size={11} /></button>}
+                        <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" aria-label="Stop reading this folder (its files stay)" onClick={() => setSharedFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
                       </li>
                     ))}
                   </ul>

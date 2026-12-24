@@ -97,8 +97,8 @@ function AliasesPanel() {
             <td>{targetName(state.aliases[a])}{!findCommandDef(state.aliases[a]) && !state.aliases[a].startsWith('cad:') && <span className="muted small"> · <span>No such command</span></span>}
               {notes(a).map((n) => <div key={n} className="muted small alias-note" data-no-i18n>{n}</div>)}</td>
             <td className="cmd-reset">
-              <button type="button" className="icon mini" title="Change this alias" onClick={() => edit(a)}><Pencil size={11} /></button>
-              <button type="button" className="icon mini" title="Remove this alias" onClick={() => remove(a)}><X size={11} /></button>
+              <button type="button" className="icon mini" title="Change this alias" aria-label="Change this alias" onClick={() => edit(a)}><Pencil size={11} /></button>
+              <button type="button" className="icon mini" title="Remove this alias" aria-label="Remove this alias" onClick={() => remove(a)}><X size={11} /></button>
             </td>
           </tr>
         ))}
@@ -165,7 +165,7 @@ export function ShortcutsDialog() {
       <div className="dialog wide shortcuts-dialog">
         <header className="dialog-head">
           <span className="panel-title">Keyboard shortcuts</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="shortcuts-bar">
           <nav className="prefs-nav row" aria-label="Pages">
@@ -215,15 +215,15 @@ export function ShortcutsDialog() {
                           {list.map((b) => (
                             <span key={b} className={`key-chip${shared[b] ? ' warn' : ''}${isSequence(b) ? ' seq' : ''}`} title={shared[b] ? `Also used by ${shared[b].filter((x) => x !== c.id).map(name).join(', ')}` : undefined}>
                               <kbd data-no-i18n>{formatBinding(b)}</kbd>
-                              <button type="button" className="icon mini" title="Remove this shortcut" onClick={() => setKeymap(withoutBinding(commands(), state, c.id, b))}><X size={10} /></button>
+                              <button type="button" className="icon mini" title="Remove this shortcut" aria-label="Remove this shortcut" onClick={() => setKeymap(withoutBinding(commands(), state, c.id, b))}><X size={10} /></button>
                             </span>
                           ))}
                           {adding === c.id
                             ? <span className="key-chip capture" data-no-i18n>{typed || '…'}</span>
-                            : <button type="button" className="icon mini add-key" title="Add a shortcut: press the keys, or type letters and Enter" onClick={() => { setClash(null); setAdding(c.id); }}><Plus size={12} /></button>}
+                            : <button type="button" className="icon mini add-key" title="Add a shortcut: press the keys, or type letters and Enter" aria-label="Add a shortcut: press the keys, or type letters and Enter" onClick={() => { setClash(null); setAdding(c.id); }}><Plus size={12} /></button>}
                           {adding === c.id && <span className="muted small"><span>Press the keys, or type letters and Enter · Esc cancels</span>{!isDesktop() && <> <span>In a browser, the keys the browser keeps (Ctrl+W, Ctrl+T, Ctrl+N) never reach Lapin.</span></>}</span>}
                         </div></td>
-                        <td className="cmd-reset">{mine && <button type="button" className="icon mini" title="Back to the preset's shortcuts" onClick={() => setKeymap(resetCommand(state, c.id))}><RotateCcw size={11} /></button>}</td>
+                        <td className="cmd-reset">{mine && <button type="button" className="icon mini" title="Back to the preset's shortcuts" aria-label="Back to the preset's shortcuts" onClick={() => setKeymap(resetCommand(state, c.id))}><RotateCcw size={11} /></button>}</td>
                       </tr>
                     );
                   })}

@@ -85,7 +85,7 @@ export function RoomOpeningsField({ node }: { node: NodeDto }) {
                 <select value={i.typeId ?? ''} onChange={(e) => change(i.key, { typeId: e.target.value })}>
                   {types(i.kind).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
-                <button type="button" className="icon mini" title="Take it away" onClick={() => send(data.items.filter((x) => x.key !== i.key))}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Take it away" aria-label="Take it away" onClick={() => send(data.items.filter((x) => x.key !== i.key))}><Trash2 size={12} /></button>
               </dd>
               <dt>Side</dt>
               <dd>

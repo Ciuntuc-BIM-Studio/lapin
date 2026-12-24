@@ -219,7 +219,7 @@ export function MapImportDialog() {
       <div data-enter="own" className="dialog" style={{ width: 620, maxWidth: '95vw' }} role="dialog" aria-label="Import from map" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title"><Globe size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Import terrain &amp; orthophoto from map</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Search + basemap switcher */}
@@ -292,8 +292,8 @@ export function MapImportDialog() {
             />
             {/* Zoom controls */}
             <div style={{ position: 'absolute', right: 8, top: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.min(18, z + 1))} title="Zoom in"><Plus size={13} /></button>
-              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.max(8, z - 1))} title="Zoom out"><Minus size={13} /></button>
+              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.min(18, z + 1))} title="Zoom in" aria-label="Zoom in"><Plus size={13} /></button>
+              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.max(8, z - 1))} title="Zoom out" aria-label="Zoom out"><Minus size={13} /></button>
             </div>
             {/* Coordinate readout */}
             <div style={{

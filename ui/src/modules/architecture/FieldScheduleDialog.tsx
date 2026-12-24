@@ -31,7 +31,7 @@ function Chips({ list, onChange, suggest, label, testId }: { list: string[]; onC
   return (
     <div className="fs-chips" data-testid={testId}>
       <span className="fs-chips-label">{label}</span>
-      {list.map((v) => <span key={v} className="chip on" data-no-i18n>{v}<button type="button" className="icon mini" title="Remove" onClick={() => onChange(list.filter((x) => x !== v))}><X size={10} /></button></span>)}
+      {list.map((v) => <span key={v} className="chip on" data-no-i18n>{v}<button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => onChange(list.filter((x) => x !== v))}><X size={10} /></button></span>)}
       <input list={listId} value={typed} placeholder="All" onChange={(e) => { setTyped(e.target.value); if (suggest.includes(e.target.value)) add(e.target.value); }}
         onKeyDown={(e) => { if (e.key === 'Enter') add(typed); }} onBlur={() => add(typed)} />
       <datalist id={listId}>{suggest.filter((s) => !list.includes(s)).map((s) => <option key={s} value={s} />)}</datalist>
@@ -41,8 +41,8 @@ function Chips({ list, onChange, suggest, label, testId }: { list: string[]; onC
 
 function Order({ i, n, on }: { i: number; n: number; on: (by: -1 | 1) => void }) {
   return <>
-    <button type="button" className="icon mini" disabled={i === 0} title="Move up" onClick={() => on(-1)}><ArrowUp size={11} /></button>
-    <button type="button" className="icon mini" disabled={i === n - 1} title="Move down" onClick={() => on(1)}><ArrowDown size={11} /></button>
+    <button type="button" className="icon mini" disabled={i === 0} title="Move up" aria-label="Move up" onClick={() => on(-1)}><ArrowUp size={11} /></button>
+    <button type="button" className="icon mini" disabled={i === n - 1} title="Move down" aria-label="Move down" onClick={() => on(1)}><ArrowDown size={11} /></button>
   </>;
 }
 
@@ -81,7 +81,7 @@ export function FieldScheduleDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog wide field-schedule-dialog" role="dialog" aria-label="Field schedule" data-testid="field-schedule-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title" data-no-i18n>{node.name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title" data-no-i18n>{node.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">A field schedule lists any field of the elements, the model's own and those a file brings (a property of an imported IFC): filter them, group them and add up their values. It follows the model.</p>
 
@@ -109,7 +109,7 @@ export function FieldScheduleDialog() {
               <div className="fs-row" key={i}>
                 <FieldPicker value={g} extra={partFields} onPick={(t) => setO({ ...o, groupBy: groupBy.map((x, j) => (j === i ? t : x)) })} testId={`fs-group-${i}`} />
                 <Order i={i} n={groupBy.length} on={(by) => setO({ ...o, groupBy: moved(groupBy, i, by) })} />
-                <button type="button" className="icon mini" title="Remove" onClick={() => setO({ ...o, groupBy: groupBy.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, groupBy: groupBy.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
               </div>
             ))}
             <button type="button" className="btn small" data-testid="fs-add-group" onClick={() => setO({ ...o, groupBy: [...groupBy, ''] })}><Plus size={12} />Field</button>
@@ -128,7 +128,7 @@ export function FieldScheduleDialog() {
                   {formula
                     ? <input className="fs-formula" value={c.formula ?? ''} placeholder="= NetSideArea * 1.1" aria-label="Formula" onChange={(e) => setColumn(i, { formula: e.target.value.replace(/^\s*=\s*/, '') })} />
                     : <FieldPicker value={c.field ?? ''} extra={partFields} onPick={(t) => setColumn(i, { field: t })} testId={`fs-col-field-${i}`} />}
-                  <button type="button" className={`chip${formula ? ' on' : ''}`} title="A formula instead of a field" onClick={() => setColumn(i, formula ? { formula: undefined, field: '' } : { formula: '', field: undefined })}>=</button>
+                  <button type="button" className={`chip${formula ? ' on' : ''}`} title="A formula instead of a field" aria-label="A formula instead of a field" onClick={() => setColumn(i, formula ? { formula: undefined, field: '' } : { formula: '', field: undefined })}>=</button>
                   <input className="fs-heading" value={c.heading ?? ''} placeholder={c.field ? shortToken(c.field) : 'Heading'} aria-label="Heading" onChange={(e) => setColumn(i, { heading: e.target.value })} />
                   <select value={c.aggregate ?? ''} aria-label="Aggregate" onChange={(e) => setColumn(i, { aggregate: (e.target.value || undefined) as FieldColumn['aggregate'] })}>
                     <option value="">Automatic</option>{AGGREGATES.map((a) => <option key={a} value={a}>{AGGREGATE_LABELS[a]}</option>)}
@@ -143,7 +143,7 @@ export function FieldScheduleDialog() {
                   </select>
                   <button type="button" className={`chip${c.merge ? ' on' : ''}`} data-testid={`fs-col-merge-${i}`} title={MERGE_TIP} aria-label="Merge repeated values" aria-pressed={c.merge === true} onClick={() => setColumn(i, { merge: c.merge ? undefined : true })}><TableCellsMerge size={12} /></button>
                   <Order i={i} n={columns.length} on={(by) => setO({ ...o, columns: moved(columns, i, by) })} />
-                  <button type="button" className="icon mini" title="Remove" onClick={() => setO({ ...o, columns: columns.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, columns: columns.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
                 </div>
               );
             })}
@@ -157,9 +157,9 @@ export function FieldScheduleDialog() {
             {sort.map((x, i) => (
               <div className="fs-row" key={i}>
                 <FieldPicker value={x.field} extra={partFields} onPick={(t) => setO({ ...o, sort: sort.map((y, j) => (j === i ? { ...y, field: t } : y)) })} testId={`fs-sort-${i}`} />
-                <button type="button" className={`chip${x.desc ? ' on' : ''}`} title="Descending" onClick={() => setO({ ...o, sort: sort.map((y, j) => (j === i ? { ...y, desc: !y.desc } : y)) })}><ArrowDownWideNarrow size={12} /></button>
+                <button type="button" className={`chip${x.desc ? ' on' : ''}`} title="Descending" aria-label="Descending" onClick={() => setO({ ...o, sort: sort.map((y, j) => (j === i ? { ...y, desc: !y.desc } : y)) })}><ArrowDownWideNarrow size={12} /></button>
                 <Order i={i} n={sort.length} on={(by) => setO({ ...o, sort: moved(sort, i, by) })} />
-                <button type="button" className="icon mini" title="Remove" onClick={() => setO({ ...o, sort: sort.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, sort: sort.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
               </div>
             ))}
             <button type="button" className="btn small" data-testid="fs-add-sort" onClick={() => setO({ ...o, sort: [...sort, { field: '', desc: false }] })}><Plus size={12} />Field</button>
@@ -172,7 +172,7 @@ export function FieldScheduleDialog() {
               <div className="fs-row" key={i}>
                 <FieldPicker value={g} extra={partFields} onPick={(t) => setO({ ...o, subtotals: subtotals.map((x, j) => (j === i ? t : x)) })} testId={`fs-subtotal-${i}`} />
                 <Order i={i} n={subtotals.length} on={(by) => setO({ ...o, subtotals: moved(subtotals, i, by) })} />
-                <button type="button" className="icon mini" title="Remove" onClick={() => setO({ ...o, subtotals: subtotals.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, subtotals: subtotals.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
               </div>
             ))}
             <button type="button" className="btn small" data-testid="fs-add-subtotal" onClick={() => setO({ ...o, subtotals: [...subtotals, ''] })}><Plus size={12} />Field</button>

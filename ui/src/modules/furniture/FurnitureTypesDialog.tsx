@@ -192,7 +192,7 @@ export function FurnitureTypesDialog() {
               <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-furniture-type={t.name} onClick={() => select(t.id)}>
                 <span data-no-i18n>{t.name}</span>
                 <span className="muted small" data-no-i18n> · {relatedOf(model, t.id, 'IfcRelDefinesByType').length}</span>
-                <button type="button" className="icon mini" title="Delete the type (refused while pieces use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
+                <button type="button" className="icon mini" title="Delete the type (refused while pieces use it)" aria-label="Delete the type (refused while pieces use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
               </li>
             ))}
           </ul>}
@@ -310,7 +310,7 @@ export function FurnitureTypesDialog() {
       <div className="dialog wide" data-dialog="furniture-types" data-i18n-ctx="furniture">
         <header className="dialog-head">
           <span className="panel-title">Furniture types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>

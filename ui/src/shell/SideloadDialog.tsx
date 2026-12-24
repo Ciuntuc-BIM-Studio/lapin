@@ -37,7 +37,7 @@ export function SideloadDialog() {
       <div className="dialog sideload-dialog" data-dialog="sideload" style={{ width: 560 }}>
         <header className="dialog-head">
           <span className="panel-title">{asking.again ? 'Update from file' : 'Install from file'}</span>
-          <button type="button" className="icon" onClick={close} title="Close" disabled={busy}><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close" disabled={busy}><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="ext-title">

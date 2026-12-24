@@ -33,7 +33,7 @@ export function RemarkListsDialog({ lists, version, onClose, onSaved }: { lists:
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(onClose)}>
       <div className="dialog wide" role="dialog" aria-label="Remark lists" data-remark-lists="" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Remark lists</span><button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Remark lists</span><button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.</p>
           <h4>People</h4>

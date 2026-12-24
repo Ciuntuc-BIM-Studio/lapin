@@ -65,7 +65,7 @@ export function DaylightDialog() {
   return (
     <div className="dialog-backdrop daylight-backdrop">
       <div className="dialog daylight-dialog" role="dialog" aria-label="Daylight studies" data-testid="daylight-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Daylight studies</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Daylight studies</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body daylight-body">
           <p className="muted small" role="note" data-testid="daylight-notice">{NOTICE}</p>
           <div className="row">
@@ -77,7 +77,7 @@ export function DaylightDialog() {
               <option value="">New study…</option>
               {pre.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
-            {study && <button type="button" className="icon" title="Delete the study" onClick={() => { void deleteStudy(study.id); if (shown === study.id) useDaylight.setState({ shown: null, data: null }); }}><Trash2 size={14} /></button>}
+            {study && <button type="button" className="icon" title="Delete the study" aria-label="Delete the study" onClick={() => { void deleteStudy(study.id); if (shown === study.id) useDaylight.setState({ shown: null, data: null }); }}><Trash2 size={14} /></button>}
           </div>
           {!study && <p className="muted">A study computes sun hours, the daylight factor or the illuminance on its rooms' working planes and on faces you pick. Start one from a preset above.</p>}
           {study && <StudyForm key={study.id} study={study} />}

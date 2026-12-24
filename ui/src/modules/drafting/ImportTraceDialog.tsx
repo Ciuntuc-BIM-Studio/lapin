@@ -92,7 +92,7 @@ export function ImportTraceDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Import PDF or image" data-testid="import-trace" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">{isPdf ? 'Import PDF' : 'Import image'} · <span data-no-i18n>{file.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{isPdf ? 'Import PDF' : 'Import image'} · <span data-no-i18n>{file.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {problem && <p className="error-text">{problem}</p>}
           <p className="muted small">Into <b data-no-i18n>{view?.name ?? '—'}</b>, under its drawing, to trace over.</p>

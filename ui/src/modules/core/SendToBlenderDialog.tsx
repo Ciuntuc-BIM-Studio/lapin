@@ -41,7 +41,7 @@ export function SendToBlenderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Send to Blender" data-testid="send-to-blender" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to Blender</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to Blender</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Folder</dt>

@@ -39,7 +39,7 @@ export function ClimateEditor({ values, readOnly, onChange, setProblem }: { valu
               <td data-rule={`climate.${i}.qb`}>{r.vb0 != null
                 ? <span className="muted small" title="½ · 1.25 kg/m³ · vb,0²" data-no-i18n>{qbFromVb0(r.vb0)} kN/m²</span>
                 : <NumberField value={r.qb} suffix="kN/m²" readOnly={readOnly} min={0} max={10} onCommit={(n) => put(setRegion(values, i, { qb: n }))} />}</td>
-              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this region" onClick={() => onChange(removeRegion(values, i))}><X size={11} /></button>}</td>
+              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this region" aria-label="Remove this region" onClick={() => onChange(removeRegion(values, i))}><X size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>

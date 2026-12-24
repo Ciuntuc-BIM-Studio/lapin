@@ -74,7 +74,7 @@ export function SunStudyPanel({ server, project }: { server: string; project: st
         <label className="small"><span>Day</span> <input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-cde-sun-date /></label>
         <label className="small"><span>Hours</span> <input type="text" value={times} size={12} onChange={(e) => setTimes(e.target.value)} data-cde-sun-times /></label>
         <button type="button" className="btn" disabled={busy || !date} onClick={() => void run()} data-cde-sun-run><Play size={13} />Run the sun study</button>
-        <button type="button" className="icon" title="Refresh" onClick={() => { setList(null); load(); }}><RefreshCw size={12} /></button>
+        <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setList(null); load(); }}><RefreshCw size={12} /></button>
       </div>
       {list === null && <p className="muted small">Loading…</p>}
       {failed && <p className="muted small" data-no-i18n>{failed}</p>}

@@ -136,7 +136,7 @@ export function Palette({ methods, look, refs = false }: { methods: DrawMethods;
       role="toolbar" aria-label={t('Drawing methods')} style={pos ? { left: pos.x, top: pos.y } : { visibility: 'hidden' }}>
       {!follow && <span className="method-grip" title={t('Drag to move the palette')} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><GripVertical size={14} /></span>}
       {folded ? (
-        <button type="button" className="method-btn on" data-action="method-unfold" title={`${current ? `${methodTitle(current, t)} · ` : ''}${t('Click to show all the methods')}`}
+        <button type="button" className="method-btn on" data-action="method-unfold" title={`${current ? `${methodTitle(current, t)} · ` : ''}${t('Click to show all the methods')}`} aria-label={`${current ? `${methodTitle(current, t)} · ` : ''}${t('Click to show all the methods')}`}
           onPointerDown={keepFocus} onClick={() => setPrefs({ methodPaletteFolded: false })}><CurrentIcon size={18} /></button>
       ) : (
         <>
@@ -161,11 +161,11 @@ export function Palette({ methods, look, refs = false }: { methods: DrawMethods;
           )}
           <span className="method-sep" />
           <button type="button" className={`method-tiny${follow ? ' on' : ''}`} data-action="method-follow" aria-pressed={follow}
-            title={t(follow ? 'Follows the cursor: it stands beside the last point clicked. Click to keep it in one place' : 'Stays in one place. Click to have it follow the cursor, beside the last point clicked')}
+            title={t(follow ? 'Follows the cursor: it stands beside the last point clicked. Click to keep it in one place' : 'Stays in one place. Click to have it follow the cursor, beside the last point clicked')} aria-label={t(follow ? 'Follows the cursor: it stands beside the last point clicked. Click to keep it in one place' : 'Stays in one place. Click to have it follow the cursor, beside the last point clicked')}
             onPointerDown={keepFocus} onClick={() => setPrefs({ methodPaletteFollow: !follow })}><MousePointer2 size={13} /></button>
-          <button type="button" className="method-tiny" data-action="method-fold" title={t('Fold the palette to the method on')}
+          <button type="button" className="method-tiny" data-action="method-fold" title={t('Fold the palette to the method on')} aria-label={t('Fold the palette to the method on')}
             onPointerDown={keepFocus} onClick={() => setPrefs({ methodPaletteFolded: true })}><ChevronsLeft size={13} /></button>
-          <button type="button" className="method-tiny" data-action="method-close" title={t('Hide the palette (View → Drawing methods palette shows it again)')}
+          <button type="button" className="method-tiny" data-action="method-close" title={t('Hide the palette (View → Drawing methods palette shows it again)')} aria-label={t('Hide the palette (View → Drawing methods palette shows it again)')}
             onPointerDown={keepFocus} onClick={() => { setPrefs({ methodPalette: false }); notify('The drawing methods palette is hidden: View → Drawing methods palette shows it again.'); }}><X size={13} /></button>
         </>
       )}

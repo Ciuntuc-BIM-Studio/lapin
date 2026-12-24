@@ -59,7 +59,7 @@ export function HardscapeTypesDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Hardscape types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">
@@ -92,7 +92,7 @@ export function HardscapeTypesDialog() {
                     <td className="row-tools">
                       <button type="button" className="icon mini" title="Move layer up" aria-label="Move layer up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" title="Move layer down" aria-label="Move layer down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                      <button type="button" className="icon mini" title="Remove" disabled={rows.length < 2} onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                      <button type="button" className="icon mini" title="Remove" aria-label="Remove" disabled={rows.length < 2} onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
                   </tr>
                 ))}
               </tbody>

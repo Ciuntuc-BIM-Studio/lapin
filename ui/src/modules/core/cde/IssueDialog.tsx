@@ -215,7 +215,7 @@ export function IssueDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Issue" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Issue</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Issue</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         {done && summary ? (
           <div className="dialog-body cde" data-testid="cde-issued">
             <p className="cde-ok"><span>Issued</span> {summary.title} · {done.files.length} <span>files</span></p>

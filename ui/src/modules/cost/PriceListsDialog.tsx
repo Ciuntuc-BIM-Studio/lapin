@@ -119,7 +119,7 @@ export function PriceListsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Price lists" data-testid="price-lists-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Price lists</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Price lists</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Prices are yours: Lapin ships no catalogue. Import your list (CSV or XLSX, from your estimating program or a supplier); it stays in the project and, if you keep it, in this computer's library for your next projects.</p>
           {file ? (
@@ -138,7 +138,7 @@ export function PriceListsDialog() {
                       <span className="muted small" data-no-i18n>{`${l.count} · ${l.currency}`}</span>
                       {l.indicative && <span className="tag">indicative</span>}
                       <span className="grow" />
-                      <button type="button" className="icon mini" title="Remove it from the project" onClick={() => void execute('cost.removePriceList', { id: l.id })}><Trash2 size={12} /></button>
+                      <button type="button" className="icon mini" title="Remove it from the project" aria-label="Remove it from the project" onClick={() => void execute('cost.removePriceList', { id: l.id })}><Trash2 size={12} /></button>
                     </li>
                   ))}
                 </ul>
@@ -171,8 +171,8 @@ export function PriceListsDialog() {
                       <span className="muted small" data-no-i18n>{`${l.rows.filter((r) => !r.a).length} · ${l.currency} · ${l.added}`}</span>
                       <span className="grow" />
                       <button type="button" className="btn" disabled={inProject.has(l.name)} onClick={() => void execute('cost.addPriceList', { name: l.name, currency: l.currency, rows: l.rows, source: 'library' })}>Add to the project</button>
-                      <button type="button" className="icon mini" data-action="price-export-lapinprices" title="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" onClick={() => void exportList(l)}><FileDown size={12} /></button>
-                      <button type="button" className="icon mini" title="Forget it on this computer" onClick={() => { forgetFromLibrary(l.name); setLib(library()); }}><Trash2 size={12} /></button>
+                      <button type="button" className="icon mini" data-action="price-export-lapinprices" title="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" aria-label="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" onClick={() => void exportList(l)}><FileDown size={12} /></button>
+                      <button type="button" className="icon mini" title="Forget it on this computer" aria-label="Forget it on this computer" onClick={() => { forgetFromLibrary(l.name); setLib(library()); }}><Trash2 size={12} /></button>
                     </li>
                   ))}
                 </ul>

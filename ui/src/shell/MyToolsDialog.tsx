@@ -142,7 +142,7 @@ export function MyToolsDialog() {
       <div className="dialog wide my-tools-dialog">
         <header className="dialog-head">
           <span className="panel-title">Customize My tools</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body my-tools-body">
           <p className="muted small my-tools-help">Drag tools from the left into your groups on the right, and drag them there to reorder; or select a tool and press Alt+arrows. Right-click any tool in the ribbon → Add to My tools works too.</p>

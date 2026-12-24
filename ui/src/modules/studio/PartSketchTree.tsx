@@ -54,9 +54,9 @@ export function LocalSketchActions({ partId, sketch }: { partId: string; sketch:
   }
   return (
     <>
-      <button type="button" className="icon mini" data-part-sketch-rename={sketch.id} title="Rename the sketch" onClick={() => setRenaming(true)}><Pencil size={11} /></button>
+      <button type="button" className="icon mini" data-part-sketch-rename={sketch.id} title="Rename the sketch" aria-label="Rename the sketch" onClick={() => setRenaming(true)}><Pencil size={11} /></button>
       <button type="button" className="icon mini" data-part-sketch-remove={sketch.id} disabled={!removable}
-        title={removable ? 'Remove the sketch' : 'A body is drawn from this sketch: remove the body first'}
+        title={removable ? 'Remove the sketch' : 'A body is drawn from this sketch: remove the body first'} aria-label={removable ? 'Remove the sketch' : 'A body is drawn from this sketch: remove the body first'}
         onClick={() => void run('studio.removePartSketch', { partId, sketchId: sketch.id })}><Trash2 size={11} /></button>
     </>
   );

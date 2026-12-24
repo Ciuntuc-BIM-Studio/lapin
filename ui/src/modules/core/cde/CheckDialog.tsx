@@ -30,7 +30,7 @@ export function CheckDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Check" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Check</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Check</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body cde">
           <p className="muted small">What a drawing office checks before an issue: title blocks, legends, scales, views on the paper and on sheets, revisions after a change, file names, and the model's basics. A blocking finding stops an issue; a warning may be overridden.</p>
           {r && <FindingsList result={r} />}

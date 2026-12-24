@@ -467,7 +467,7 @@ function MarkerParts({ node, tagType }: { node: NodeDto; tagType: string }) {
   }, [tagType, nodes]);
   const parts = (node.props.parts ?? {}) as Record<string, PartEdit>;
   const set = (args: Record<string, unknown>) => void execute('drafting.updateTag', { id: node.id, ...args });
-  const reset = (part: string) => <button type="button" className="btn mini" title="Back as by default" data-marker-reset={part} onClick={() => set({ part, reset: true })}>↺</button>;
+  const reset = (part: string) => <button type="button" className="btn mini" title="Back as by default" aria-label="Back as by default" data-marker-reset={part} onClick={() => set({ part, reset: true })}>↺</button>;
   const num = (part: string, field: 'rot' | 'ext', value: number | undefined, title: string) => (
     <input className="cell num" key={`${part}${field}${value ?? ''}`} defaultValue={value == null ? '' : String(value)} placeholder="0" title={title} data-marker-part={`${part}.${field}`} style={{ width: 64 }}
       onBlur={(e) => {

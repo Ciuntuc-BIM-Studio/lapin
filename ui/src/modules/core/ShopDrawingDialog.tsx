@@ -74,7 +74,7 @@ export function ShopDrawingDialog() {
     return (
       <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
         <div className="dialog" role="dialog" aria-label="Make drawing" onClick={(e) => e.stopPropagation()}>
-          <header className="dialog-head"><span className="panel-title">Make drawing</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+          <header className="dialog-head"><span className="panel-title">Make drawing</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
           <div className="dialog-body"><p className="muted">Select one element of the model to make its drawing.</p></div>
         </div>
       </div>
@@ -97,7 +97,7 @@ export function ShopDrawingDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide shop-drawing" data-i18n-ctx="shop" role="dialog" aria-label="Make drawing" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Make drawing</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Make drawing</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body shop-body">
           <div className="shop-left">
             <span className="eyebrow">Views</span>
@@ -114,7 +114,7 @@ export function ShopDrawingDialog() {
                     <div key={i} className="shop-section">
                       <input type="range" min={lo} max={hi} step={0.001} value={s.station} onChange={(e) => setSection(i, Number(e.target.value))} aria-label="Section station" />
                       <span className="shop-station">{mm(s.station)}</span>
-                      <button type="button" className="icon" title="Remove" onClick={() => set({ sections: c.sections.filter((_, k) => k !== i) })}><X size={13} /></button>
+                      <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => set({ sections: c.sections.filter((_, k) => k !== i) })}><X size={13} /></button>
                     </div>
                   ))}
                 </div>

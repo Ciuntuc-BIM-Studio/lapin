@@ -162,7 +162,7 @@ function SymbolPanel({ board }: { board: Board }) {
                     <option value="">No folder</option>
                     {folders.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
                   </select>
-                  <button type="button" className="icon mini" title={l.folder ? 'Remove folder' : 'Remove layer'} onClick={removeLayer}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title={l.folder ? 'Remove folder' : 'Remove layer'} aria-label={l.folder ? 'Remove folder' : 'Remove layer'} onClick={removeLayer}><Trash2 size={12} /></button>
                 </span>
               </div>
               <div className="row">
@@ -192,7 +192,7 @@ function SymbolPanel({ board }: { board: Board }) {
                   <option value="flipX">Flip left ↔ right</option>
                   <option value="flipY">Flip up ↔ down</option>
                 </select>
-                <button type="button" className="icon mini" title="Remove the control" onClick={() => set({ controls: (def.controls ?? []).filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Remove the control" aria-label="Remove the control" onClick={() => set({ controls: (def.controls ?? []).filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
               </div>
               <div className="row">
                 <input className="input small" defaultValue={String(c.at[0])} title="Where it is: x (mm from the insertion point)" data-field={`sb-control-x-${i}`} onBlur={coord(0)} />
@@ -214,9 +214,9 @@ function SymbolPanel({ board }: { board: Board }) {
       </ul>
       <h4 className="eyebrow">Preview</h4>
       <div className="row">
-        <button type="button" className={`icon${turn.flipX ? ' on' : ''}`} title="Flip left ↔ right" onClick={() => setTurn({ ...turn, flipX: !turn.flipX })}><FlipHorizontal2 size={14} /></button>
-        <button type="button" className={`icon${turn.flipY ? ' on' : ''}`} title="Flip up ↔ down" onClick={() => setTurn({ ...turn, flipY: !turn.flipY })}><FlipVertical2 size={14} /></button>
-        <button type="button" className="icon" title="Turn by 45°" onClick={() => setTurn({ ...turn, angle: (turn.angle + 45) % 360 })}><RotateCw size={14} /></button>
+        <button type="button" className={`icon${turn.flipX ? ' on' : ''}`} title="Flip left ↔ right" aria-label="Flip left ↔ right" onClick={() => setTurn({ ...turn, flipX: !turn.flipX })}><FlipHorizontal2 size={14} /></button>
+        <button type="button" className={`icon${turn.flipY ? ' on' : ''}`} title="Flip up ↔ down" aria-label="Flip up ↔ down" onClick={() => setTurn({ ...turn, flipY: !turn.flipY })}><FlipVertical2 size={14} /></button>
+        <button type="button" className="icon" title="Turn by 45°" aria-label="Turn by 45°" onClick={() => setTurn({ ...turn, angle: (turn.angle + 45) % 360 })}><RotateCw size={14} /></button>
       </div>
       {problem ? <p className="small warn" data-no-i18n>{problem}</p> : <div className="tb-preview sy-detail-preview" data-field="sb-preview" data-no-i18n dangerouslySetInnerHTML={{ __html: svg }} />}
       <h4 className="eyebrow">Attributes</h4>
@@ -227,7 +227,7 @@ function SymbolPanel({ board }: { board: Board }) {
               <td><input defaultValue={a.key} data-no-i18n onBlur={(e) => { if (e.target.value !== a.key) setAttrs(attrs.map((x, j) => (j === i ? { ...x, key: e.target.value } : x))); }} /></td>
               <td><input defaultValue={a.label} data-no-i18n onBlur={(e) => { if (e.target.value !== a.label) setAttrs(attrs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x))); }} /></td>
               <td><input defaultValue={a.default} data-no-i18n onBlur={(e) => { if (e.target.value !== a.default) setAttrs(attrs.map((x, j) => (j === i ? { ...x, default: e.target.value } : x))); }} /></td>
-              <td><button type="button" className="icon" title="Remove the attribute" onClick={() => setAttrs(attrs.filter((_, j) => j !== i))}><Trash2 size={13} /></button></td>
+              <td><button type="button" className="icon" title="Remove the attribute" aria-label="Remove the attribute" onClick={() => setAttrs(attrs.filter((_, j) => j !== i))}><Trash2 size={13} /></button></td>
             </tr>
           ))}
         </tbody>

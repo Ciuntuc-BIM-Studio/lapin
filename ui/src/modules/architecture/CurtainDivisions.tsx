@@ -118,7 +118,7 @@ export function DivisionsTable({ dir, grid, onChange, disabled, memberWidth }: {
               <td><EndField dir={dir} value={d.end} edge="end" disabled={disabled} testId={`division-end-${dir}-${i}`} onChange={(end) => set(i, { end })} /></td>
               {list.length > 1 && <td>{i > 0 && <LengthField metres={d.member?.depth ?? null} placeholder="the type's" readOnly={disabled} style={{ width: 64 }} title="Its mullions or transoms this deep; empty: the type's"
                 onCommit={(m) => set(i, { member: m != null && m > 0 ? { width: d.member?.width ?? memberWidth, depth: m } : null })} />}</td>}
-              <td>{i > 0 && <button type="button" className="icon" disabled={disabled} title="Delete the division" data-action={`division-delete-${dir}-${i}`} onClick={() => remove(i)}><Trash2 size={13} /></button>}</td>
+              <td>{i > 0 && <button type="button" className="icon" disabled={disabled} title="Delete the division" aria-label="Delete the division" data-action={`division-delete-${dir}-${i}`} onClick={() => remove(i)}><Trash2 size={13} /></button>}</td>
             </tr>
           ))}
         </tbody>

@@ -32,7 +32,7 @@ export function LoadsDialog() {
       <div className="dialog" style={{ minWidth: 760 }}>
         <header className="dialog-head">
           <span className="panel-title">Loads</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row" role="tablist">
@@ -100,7 +100,7 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
               <td><select value={c.category ?? ''} onChange={(e) => update(c.id, { category: e.target.value || null })}>{caseCategoryKeys(c.actionType, usageKeys).map((k) => <option key={k} value={k}>{k === 'snow' ? 'Snow' : k === 'wind' ? 'Wind' : PERMANENT_KIND_LABEL[k] ?? (k || '(none)')}</option>)}</select></td>
               <td><PsiFields c={c} onChange={(psi) => update(c.id, { psi })} /></td>
               <td><ZoneCell c={c} /></td>
-              <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => void execute('analysis.removeCase', { id: c.id })}><Trash2 size={12} /></button></td>
+              <td className="row-tools"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('analysis.removeCase', { id: c.id })}><Trash2 size={12} /></button></td>
             </tr>
           ))}
         </tbody>

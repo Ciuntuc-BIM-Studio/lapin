@@ -67,7 +67,7 @@ export function ConvertRunsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Convert to MEP runs" data-testid="mep-convert-runs" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Convert to MEP runs</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Convert to MEP runs</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Ducts, pipes and cables brought from an IFC file as references, read as runs: the selected ones, or all when none is selected. Each keeps its id, tag, properties and system.</p>
           {preview && items.length === 0 && <p>Nothing to convert: select ducts, pipes or cables brought from an IFC file.</p>}

@@ -122,7 +122,7 @@ export function CdeProjectInfo({ server, project, withModel = false }: { server:
   return (
     <div className="cde-info" data-cde-info>
       <p className="muted small">The project's information, as Lapin's Manage → Project information… has it: Lapin syncs it field by field with Save to server, Get latest and Sync issues and documents. Archicad and IFC models propose values; owners apply them.
-        <button type="button" className="icon" title="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
+        <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
       {record.modifiedAt && <p className="muted small"><span>Last changed:</span> <span data-no-i18n>{record.modifiedByName ?? ''} · {when(record.modifiedAt)}</span></p>}
 
       {proposals.length > 0 && (

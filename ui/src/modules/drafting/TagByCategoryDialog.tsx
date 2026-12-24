@@ -54,7 +54,7 @@ export function TagByCategoryDialog() {
       <div className="dialog" data-tag-by-category>
         <header className="dialog-head">
           <span className="panel-title">Tag by category</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {cats === null ? <p className="muted">…</p> : cats.length === 0 ? <p className="muted">Tags are placed on a plan: open one.</p> : (

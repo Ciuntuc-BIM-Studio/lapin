@@ -166,7 +166,7 @@ export function ReferencesWorkspace({ adapter, perms, reloadOn, onClose, embedde
     : (
       <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
         <div className={`dialog wide refs${dropping ? ' refs-drop' : ''}`} role="dialog" aria-label="Reference documents" onClick={(e) => e.stopPropagation()} {...frame}>
-          <header className="dialog-head"><span className="panel-title">Reference documents</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+          <header className="dialog-head"><span className="panel-title">Reference documents</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
           {children}
           <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
           {dropping && <div className="refs-drop-hint" aria-hidden="true"><span>Drop to add</span></div>}
@@ -189,7 +189,7 @@ export function ReferencesWorkspace({ adapter, perms, reloadOn, onClose, embedde
 
           {outcome && (
             <div className="refs-outcome" data-testid="refs-outcome">
-              <button type="button" className="icon mini" title="Close" onClick={() => setOutcome(null)}><X size={12} /></button>
+              <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={() => setOutcome(null)}><X size={12} /></button>
               <p className="small"><b>{outcome.added}</b> <span>{outcome.added === 1 ? 'document added' : 'documents added'}</span></p>
               {outcome.duplicates.map((d) => (
                 <p key={d.title} className="cde-warn small">{d.title}: <span>the same file is already in another document</span> ({d.of.map((id) => docs.find((x) => x.id === id)?.title ?? id).join(', ')})</p>

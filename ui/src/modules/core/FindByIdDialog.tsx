@@ -68,7 +68,7 @@ export function FindByIdDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Find by GlobalId" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Find by GlobalId</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Find by GlobalId</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Paste a GlobalId, or several (one a line, or separated by commas). The elements are selected and shown.</p>
           <textarea data-testid="find-id-text" className="mono" rows={6} style={{ width: '100%' }} autoFocus spellCheck={false} placeholder="3cUkl32yn9qRSPvBJVyWYp"

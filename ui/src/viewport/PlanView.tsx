@@ -1766,15 +1766,15 @@ export function PlanView() {
           <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
             onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
         </>}
-        {!siteView && <button type="button" className="icon" title="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
-        <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
+        {!siteView && <button type="button" className="icon" title="View range" aria-label="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
+        <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'} aria-label={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
           onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
         <ScalePicker viewId={planViewOf} scale={shownScale} />
         <StructurePicker viewId={planViewOf} kind="plan" />
         <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
         {planViewOf && (
           <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
-            title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
+            title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'} aria-label={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               const id = planViewOf;
@@ -1793,7 +1793,7 @@ export function PlanView() {
         )}
         {Math.abs(northAngle) > 1e-9 && !oriented && (
           <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
-            title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
+            title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff} aria-label={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
             onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
         )}
         {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"

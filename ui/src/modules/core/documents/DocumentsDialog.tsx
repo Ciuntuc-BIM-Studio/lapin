@@ -208,7 +208,7 @@ export function DocumentsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog documents" role="dialog" aria-label="Documents" data-dialog="documents" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Documents</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Documents</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body doc-body">
           <aside className="doc-side" data-field="doc-list">
             <h4>The project's documents</h4>

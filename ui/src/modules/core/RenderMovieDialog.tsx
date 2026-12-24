@@ -73,7 +73,7 @@ export function RenderMovieDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Panorama and video" data-testid="render-movie-dialog" style={{ width: 560, maxWidth: '96vw' }} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Panorama and video</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Panorama and video</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {noRender && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
           <div className="row" role="tablist" style={{ gap: 6, marginBottom: 8 }}>
@@ -152,8 +152,8 @@ export function RenderMovieDialog() {
                   <DecimalInput min={0} value={k.time} disabled={running} onValue={(n) => patchKey(i, n)} aria-label="Time" style={{ width: 72 }} />
                   <span className="muted small">s</span>
                   <span className="grow" />
-                  <button type="button" className="icon" title="Go to this key" disabled={running} onClick={() => goToShot(k)}><Camera size={14} /></button>
-                  <button type="button" className="icon" title="Remove this key" disabled={running} onClick={() => setPath(viewKey, keys.filter((_, n) => n !== i))}><Trash2 size={14} /></button>
+                  <button type="button" className="icon" title="Go to this key" aria-label="Go to this key" disabled={running} onClick={() => goToShot(k)}><Camera size={14} /></button>
+                  <button type="button" className="icon" title="Remove this key" aria-label="Remove this key" disabled={running} onClick={() => setPath(viewKey, keys.filter((_, n) => n !== i))}><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>

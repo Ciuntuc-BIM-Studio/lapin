@@ -182,8 +182,8 @@ export function ReferenceDetail({ doc, docs, types, tree, lang, phases, guest, c
                   <span className="muted small"> {formatSize(f.size)}</span>
                   {!f.held && <span className="muted small" title="Above the size limit kept in the project file: its hash is kept, the file is on the server or in the project folder"> · <span>not kept in the project file</span></span>}
                   <span className="grow" />
-                  <button type="button" className="icon mini" title="Save a copy…" onClick={() => void saveCopy(f)}><Download size={12} /></button>
-                  {!readonly && <button type="button" className="icon mini" title="Take the file off this document" onClick={() => detach(f)}><Unlink size={12} /></button>}
+                  <button type="button" className="icon mini" title="Save a copy…" aria-label="Save a copy…" onClick={() => void saveCopy(f)}><Download size={12} /></button>
+                  {!readonly && <button type="button" className="icon mini" title="Take the file off this document" aria-label="Take the file off this document" onClick={() => detach(f)}><Unlink size={12} /></button>}
                 </li>
               ))}
             </ul>
@@ -210,7 +210,7 @@ export function ReferenceDetail({ doc, docs, types, tree, lang, phases, guest, c
               <span className="muted small">Related documents</span>
               {relates.map((id) => (
                 <span key={id} className="refs-chip"><button type="button" className="link" onClick={() => onSelect(id)}>{titleOf(id)}</button>
-                  {!readonly && <button type="button" className="icon mini" title="Remove the link" onClick={() => save({ relatesTo: (doc.relatesTo ?? []).filter((x) => x !== id) })}><Unlink size={10} /></button>}</span>
+                  {!readonly && <button type="button" className="icon mini" title="Remove the link" aria-label="Remove the link" onClick={() => save({ relatesTo: (doc.relatesTo ?? []).filter((x) => x !== id) })}><Unlink size={10} /></button>}</span>
               ))}
               {!readonly && (
                 <select value="" aria-label="Relates to" onChange={(e) => { if (e.target.value) save({ relatesTo: [...(doc.relatesTo ?? []), e.target.value] }); }}>

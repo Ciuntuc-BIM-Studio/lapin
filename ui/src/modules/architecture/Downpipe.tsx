@@ -66,7 +66,7 @@ export function DownpipeSection({ node }: { node: NodeDto }) {
                   : <LengthField metres={l.length ?? 1} min={0.01} noUnit readOnly={!node.editable} onCommit={(v) => { if (v != null) send(legs.map((x, k) => (k === i ? { ...x, length: v } : x))); }} />}
               </td>
               <td><NumberField value={l.angle} readOnly={!node.editable} title="From the vertical, towards the wall" onCommit={(v) => { if (v != null) send(legs.map((x, k) => (k === i ? { ...x, angle: v } : x))); }} /></td>
-              <td>{legs.length > 1 && <button type="button" className="icon mini" title="Remove the segment" onClick={() => send(legs.filter((_, k) => k !== i))}><Trash2 size={11} /></button>}</td>
+              <td>{legs.length > 1 && <button type="button" className="icon mini" title="Remove the segment" aria-label="Remove the segment" onClick={() => send(legs.filter((_, k) => k !== i))}><Trash2 size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>

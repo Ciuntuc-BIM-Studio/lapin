@@ -50,7 +50,7 @@ export function BarShapesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates bar-shapes-dialog" role="dialog" aria-label="Bar shapes" data-dialog="barShapes" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Bar shapes</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Bar shapes</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row wrap">
@@ -137,7 +137,7 @@ function ShapeEditor({ shape, onSaved, onGone }: { shape: UserShape | null; onSa
                   <td><input style={{ width: 80 }} defaultValue={p.label} key={`${i}l${p.label}`} onBlur={(e) => { if (e.target.value !== p.label) setDef(setParam(def, i, { label: e.target.value })); }} /></td>
                   <td><LengthField metres={p.default} min={0} onCommit={(m) => { if (m != null) setDef(setParam(def, i, { default: m })); }} /></td>
                   <td><LengthField metres={p.min ?? 0} min={0} onCommit={(m) => { if (m != null) setDef(setParam(def, i, { min: m })); }} /></td>
-                  <td><button type="button" className="icon mini" title="Remove the parameter" onClick={() => setDef(removeParam(def, i))}><X size={11} /></button></td>
+                  <td><button type="button" className="icon mini" title="Remove the parameter" aria-label="Remove the parameter" onClick={() => setDef(removeParam(def, i))}><X size={11} /></button></td>
                 </tr>
               ))}
             </tbody>
@@ -152,7 +152,7 @@ function ShapeEditor({ shape, onSaved, onGone }: { shape: UserShape | null; onSa
                   <td className="muted small">{i + 1}</td>
                   <td><input className="mono" data-shape-leg-length={i} value={l.length} onChange={(e) => setDef(setLeg(def, i, { length: e.target.value }))} /></td>
                   <td>{i < def.legs.length - 1 ? <input className="mono num" style={{ width: 60 }} data-shape-leg-turn={i} value={l.turn ?? '0'} onChange={(e) => setDef(setLeg(def, i, { turn: e.target.value }))} /> : <span className="muted small">last</span>}</td>
-                  <td>{def.legs.length > 1 && <button type="button" className="icon mini" title="Remove the leg" onClick={() => setDef(removeLeg(def, i))}><X size={11} /></button>}</td>
+                  <td>{def.legs.length > 1 && <button type="button" className="icon mini" title="Remove the leg" aria-label="Remove the leg" onClick={() => setDef(removeLeg(def, i))}><X size={11} /></button>}</td>
                 </tr>
               ))}
             </tbody>

@@ -67,7 +67,7 @@ export function CropLibraryDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="dialog wide garden-library" role="dialog" aria-label="Crop library" data-testid="garden-library" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Crop library</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Crop library</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body garden-library-body">
           <div className="garden-library-list">
             <input type="search" placeholder="Search crops" value={search} onChange={(e) => setSearch(e.target.value)} data-testid="garden-library-search" />

@@ -117,7 +117,7 @@ export function OptimizeIfcDialog() {
       <div className="dialog wide optimize-ifc" role="dialog" aria-label="Optimize IFC" data-dialog="optimize-ifc" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Optimize IFC</span>
-          <button type="button" className="icon" onClick={close} disabled={running} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} disabled={running} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">A copy of each file, cleaned and lighter. Its GlobalIds, names, property sets, quantities and relationships stay exactly as the file wrote them; only the geometry changes, and nothing is added. The original is never written.</p>
@@ -154,7 +154,7 @@ export function OptimizeIfcDialog() {
                 <dd>
                   {folder ? <span data-no-i18n title={folder}>{fileName(folder)}</span> : <span>Next to the original</span>}{' '}
                   <button type="button" className="btn mini" onClick={() => void chooseFolder()}><FolderOpen size={12} />Choose folder…</button>
-                  {folder && <button type="button" className="icon mini" title="Next to the original" onClick={() => useOptimize.setState({ folder: null })}><X size={12} /></button>}
+                  {folder && <button type="button" className="icon mini" title="Next to the original" aria-label="Next to the original" onClick={() => useOptimize.setState({ folder: null })}><X size={12} /></button>}
                 </dd>
               </>
             )}
@@ -205,7 +205,7 @@ function FileRow({ item, running, onRemove, onFolder, onOpen }: {
         {item.state === 'running'
           ? <span className="muted small"><span>{item.stage ?? ''}</span>{pct != null && <span data-no-i18n> {pct} %</span>}</span>
           : <span className="muted small">{STATES[item.state]}</span>}
-        {!running && item.state !== 'done' && <button type="button" className="icon mini" title="Remove" onClick={onRemove}><X size={12} /></button>}
+        {!running && item.state !== 'done' && <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={onRemove}><X size={12} /></button>}
       </div>
       {item.state === 'running' && <div className={`busy-bar${pct == null ? ' indeterminate' : ''}`}><span style={pct == null ? undefined : { width: `${pct}%` }} /></div>}
       {item.error && <p className="error-text small">{item.error}</p>}

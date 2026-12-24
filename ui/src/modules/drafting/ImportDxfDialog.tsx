@@ -172,7 +172,7 @@ export function ImportDxfDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label={xref ? 'Link DXF' : 'Import DXF'} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">{xref ? 'Link DXF' : 'Import DXF'} · {file.name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{xref ? 'Link DXF' : 'Import DXF'} · {file.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {problem && <p className="muted" role="alert" data-field="dxf-problem">{problem}</p>}
           {problem && detail && <p className="muted small" data-field="dxf-problem-detail">{detail}</p>}

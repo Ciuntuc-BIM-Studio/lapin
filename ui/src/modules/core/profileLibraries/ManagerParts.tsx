@@ -44,7 +44,7 @@ export function UsesChips({ value, onChange, testId }: { value: readonly string[
 /** A favourite's star. */
 export function FavouriteStar({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className={`icon mini${on ? ' on' : ''}`} aria-pressed={on} title={on ? 'Take it out of your favourites' : 'Add it to your favourites (kept for you, in every project)'}
+    <button type="button" className={`icon mini${on ? ' on' : ''}`} aria-pressed={on} title={on ? 'Take it out of your favourites' : 'Add it to your favourites (kept for you, in every project)'} aria-label={on ? 'Take it out of your favourites' : 'Add it to your favourites (kept for you, in every project)'}
       data-testid="profile-favourite" onClick={onToggle}><Star size={13} fill={on ? 'currentColor' : 'none'} /></button>
   );
 }

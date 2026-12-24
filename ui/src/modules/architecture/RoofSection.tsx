@@ -68,9 +68,9 @@ export function RoofSection({ node }: { node: NodeDto }) {
             <option value="">No type</option>
             {roofTypes.map((rt) => <option key={rt.id} value={rt.id}>{rt.name}</option>)}
           </select>
-          <button type="button" className="icon" data-testid="roof-type-new" title="New roof type from this roof…" disabled={!node.editable} onClick={() => void newType()}><Plus size={14} /></button>
+          <button type="button" className="icon" data-testid="roof-type-new" title="New roof type from this roof…" aria-label="New roof type from this roof…" disabled={!node.editable} onClick={() => void newType()}><Plus size={14} /></button>
           {type?.type === 'IfcRoofType' && (
-            <button type="button" className="icon" data-testid="roof-type-save" title="Save this roof's build-up to its type: every roof of the type takes it" disabled={!node.editable}
+            <button type="button" className="icon" data-testid="roof-type-save" title="Save this roof's build-up to its type: every roof of the type takes it" aria-label="Save this roof's build-up to its type: every roof of the type takes it" disabled={!node.editable}
               onClick={() => void execute('architecture.updateRoofType', { id: type.id, roofId: node.id })}><Save size={14} /></button>
           )}
         </span>
@@ -85,7 +85,7 @@ export function RoofSection({ node }: { node: NodeDto }) {
           {userTemplates.length > 0 && <optgroup label={t('User templates')}>{userTemplates.map((tpl) => <option key={tpl.id} value={tpl.id}>{`${tpl.label} · ${t(tpl.shape)}${tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}`}</option>)}</optgroup>}
           {styles.map((s) => <option key={s.id} value={s.id}>{`${s.label} · ${t(s.shape)}${s.shape === 'barrel' ? '' : ` ${s.pitch}°`}`}</option>)}
         </select>
-        <button type="button" className="icon" title="Roof configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'roof', roofId: node.id })}><Settings2 size={14} /></button>
+        <button type="button" className="icon" title="Roof configurator…" aria-label="Roof configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'roof', roofId: node.id })}><Settings2 size={14} /></button>
         </span>
       </label>
       <table className="roof-edges with-arcs">
@@ -166,8 +166,8 @@ export function RoofSection({ node }: { node: NodeDto }) {
                 <td>{o.kind === 'dormer' ? <span className="muted small">dormer</span>
                   : o.kind === 'cutout' ? <LengthField metres={depthOf(o)} min={0.8} readOnly={!node.editable} title="Depth in plan, from the front line to the back wall" testId="roof-cutout-depth" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, depth: v }); }} />
                   : <LengthField metres={lengthOf(o)} min={MIN_SIZE} readOnly={!node.editable} title="Length up the slope" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, length: v }); }} />}</td>
-                <td>{o.kind === 'cutout' && <button type="button" className="icon mini" title="Roof cut-out settings…" data-testid="roof-cutout-settings" disabled={!node.editable} onClick={() => openCutout(node.id, o.id)}><Settings2 size={12} /></button>}
-                  <button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
+                <td>{o.kind === 'cutout' && <button type="button" className="icon mini" title="Roof cut-out settings…" aria-label="Roof cut-out settings…" data-testid="roof-cutout-settings" disabled={!node.editable} onClick={() => openCutout(node.id, o.id)}><Settings2 size={12} /></button>}
+                  <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
               </tr>
             ))}
           </tbody>

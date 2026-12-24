@@ -42,7 +42,7 @@ export function IdsOnSubmit({ onGate }: { onGate: (g: IdsGate) => void }) {
           : failed ? <span className="error-text">{failed}</span>
           : sum.fail === 0 ? <span className="cde-ok">Every specification passes</span>
           : <span className="cde-block"><OctagonAlert size={12} /> <span data-no-i18n>{sum.fail}</span> <span>failing</span></span>}
-        {!running && <button type="button" className="icon" title="Check again" onClick={() => void check()}><RefreshCw size={12} /></button>}
+        {!running && <button type="button" className="icon" title="Check again" aria-label="Check again" onClick={() => void check()}><RefreshCw size={12} /></button>}
       </p>
       {bad.length > 0 && (
         <ul className="small ids-failures">

@@ -47,7 +47,7 @@ export function DraftParams({ typeClass, params, onChange }: { typeClass: string
           {params.map((p) => (
             <span key={paramKey(p)} className="qrow">
               <dt title={p.pset ? `${p.pset} · ${p.kind}` : p.kind}>{p.pset && <span className="muted small" data-no-i18n>{p.pset} · </span>}<span data-no-i18n>{p.name}</span>
-                <button type="button" className="icon mini row-x" title="Remove the parameter" onClick={() => onChange(params.filter((x) => x !== p))}><X size={10} /></button></dt>
+                <button type="button" className="icon mini row-x" title="Remove the parameter" aria-label="Remove the parameter" onClick={() => onChange(params.filter((x) => x !== p))}><X size={10} /></button></dt>
               <dd>
                 {p.kind === 'length' ? <LengthCell metres={p.value as number} onCommit={(m) => set(p, { value: m })} />
                   : p.kind === 'bool' ? <input type="checkbox" checked={p.value === true} data-draft-param={p.name} onChange={(e) => set(p, { value: e.target.checked })} />
@@ -67,7 +67,7 @@ export function DraftParams({ typeClass, params, onChange }: { typeClass: string
         <input placeholder="New parameter" value={name} list="draft-param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeEnter(e)) void add(); }} />
         <datalist id="draft-param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <select value={kind} onChange={(e) => setKind(e.target.value)} title="Kind">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-        <button type="button" className="icon" title="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
+        <button type="button" className="icon" title="Add the parameter" aria-label="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
       </div>
       {shared.length > 0 && (
         <div className="param-add">

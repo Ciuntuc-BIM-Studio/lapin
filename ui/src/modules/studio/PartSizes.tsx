@@ -60,10 +60,10 @@ export function PartSizes({ tree }: { tree: PartTree }) {
               {sizes.map((s) => <option key={s.name} value={s.name} data-no-i18n>{s.name}</option>)}
             </select>
           )}
-        <button type="button" className="icon mini" data-field="part-size-add" title="Add a size" onClick={add}><Plus size={12} /></button>
-        <button type="button" className="icon mini" data-field="part-size-rename-button" disabled={!chosen} title="Rename the size" onClick={() => setRenaming(true)}><Pencil size={11} /></button>
-        <button type="button" className="icon mini" data-field="part-size-delete" disabled={!chosen} title="Delete the size" onClick={() => void send('studio.removePartSize', { partId: tree.id, name: chosen })}><Trash2 size={11} /></button>
-        <button type="button" className={`icon mini${matrix ? ' on' : ''}`} data-field="part-size-matrix" disabled={!sizes.length} title="The values of every size" onClick={() => setMatrix((m) => !m)}><Table2 size={12} /></button>
+        <button type="button" className="icon mini" data-field="part-size-add" title="Add a size" aria-label="Add a size" onClick={add}><Plus size={12} /></button>
+        <button type="button" className="icon mini" data-field="part-size-rename-button" disabled={!chosen} title="Rename the size" aria-label="Rename the size" onClick={() => setRenaming(true)}><Pencil size={11} /></button>
+        <button type="button" className="icon mini" data-field="part-size-delete" disabled={!chosen} title="Delete the size" aria-label="Delete the size" onClick={() => void send('studio.removePartSize', { partId: tree.id, name: chosen })}><Trash2 size={11} /></button>
+        <button type="button" className={`icon mini${matrix ? ' on' : ''}`} data-field="part-size-matrix" disabled={!sizes.length} title="The values of every size" aria-label="The values of every size" onClick={() => setMatrix((m) => !m)}><Table2 size={12} /></button>
       </div>
       {matrix && sizes.length > 0 && (
         <table className="part-params part-size-table">

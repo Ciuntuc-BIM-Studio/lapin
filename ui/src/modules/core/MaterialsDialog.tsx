@@ -214,7 +214,7 @@ export function MaterialsDialog() {
           {mine.map((f) => (
             <li key={f.name} className="row">
               <span className="grow small" title={f.names.join(', ')}>{f.name} <span className="muted">· {f.names.length}</span>{(f.model?.length ?? 0) > 0 && <span className="units-badge" data-units="model" title={`Real size: ${f.model?.join(', ')}`}>{f.model?.length === f.names.length ? 'Real size' : 'Some real size'}</span>}</span>
-              <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); setMine(myPatterns()); }}><Trash2 size={12} /></button>
+              <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" aria-label="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); setMine(myPatterns()); }}><Trash2 size={12} /></button>
             </li>
           ))}
         </ul>
@@ -401,7 +401,7 @@ export function MaterialsDialog() {
               <div className="row">
                 <input value={newName} placeholder="New material" onChange={(e) => setNewName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && newName.trim()) create({ name: newName.trim() }); }} />
-                <button type="button" className="icon" title="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
+                <button type="button" className="icon" title="Add" aria-label="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
               </div>
               {sideTools}
             </>
@@ -446,7 +446,7 @@ export function MaterialsDialog() {
           {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{backLabelFor(returnTo)}</button>}
           <span className="grow" />
           <button type="button" className="btn compact" data-action="material-standards" title="How materials draw by standard: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'materials', material: m?.name ?? null, tab })}>Material standards…</button>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="material-side">
@@ -471,7 +471,7 @@ export function MaterialsDialog() {
             <div className="row">
               <input value={newName} placeholder="New material" onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && newName.trim()) create({ name: newName.trim() }); }} />
-              <button type="button" className="icon" title="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
+              <button type="button" className="icon" title="Add" aria-label="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
             </div>
             <button type="button" className={`btn${library ? ' on' : ''}`} data-action="material-library" onClick={() => setLibrary((v) => !v)}><Library size={14} />From the library…</button>
             {sideTools}

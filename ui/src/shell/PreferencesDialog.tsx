@@ -139,7 +139,7 @@ function LibrariesPage() {
           <span className="grow" data-no-i18n title={f.path}>{f.path}</span>
           <span className="muted small" data-no-i18n>{loading ? '…' : files.filter((x) => x.folder === f.path).length}</span>
           <label className="check" title="Lapin may save library files there"><input type="checkbox" checked={f.writable} onChange={(e) => setFirmFolders(folders.map((x) => (x.path === f.path ? { ...x, writable: e.target.checked } : x)))} data-field="prefs-firm-writable" />writable</label>
-          <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" onClick={() => setFirmFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
+          <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" aria-label="Stop reading this folder (its files stay)" onClick={() => setFirmFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
         </li>
       ))}
     </ul>
@@ -267,7 +267,7 @@ export function PreferencesDialog() {
       <div data-enter="own" className="dialog prefs-dialog" data-testid="preferences">
         <header className="dialog-head">
           <span className="panel-title">Preferences</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body prefs-body">
           <nav className="prefs-nav" aria-label="Pages">

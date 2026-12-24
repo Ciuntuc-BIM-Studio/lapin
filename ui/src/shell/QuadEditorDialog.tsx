@@ -63,7 +63,7 @@ export function QuadEditorDialog() {
       <div className="dialog quad-editor-dialog" data-testid="quad-editor">
         <header className="dialog-head">
           <span className="panel-title">Quad editor</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.</p>

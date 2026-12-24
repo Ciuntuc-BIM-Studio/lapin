@@ -93,7 +93,7 @@ export function WallProfileDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label={curtain ? 'Curtain wall boundary' : 'Wall profile'} data-testid="wall-profile" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">{curtain ? 'Curtain wall boundary' : 'Wall profile'} · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{curtain ? 'Curtain wall boundary' : 'Wall profile'} · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Seen from its start to its end. Drag a point (Shift keeps its height); click the top line to add one, right-click a point to take it out. A step is two points one over the other.{curtain && ' The grid, the mullions, the transoms and the panels follow the boundary; the type\'s settings stay.'}</p>
           <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg"

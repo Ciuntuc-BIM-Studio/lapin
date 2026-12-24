@@ -128,7 +128,7 @@ export function EntourageKindsDialog() {
       <div className="dialog" data-testid="entourage-kinds">
         <header className="dialog-head">
           <span className="panel-title">Entourage kinds</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.</p>
@@ -196,7 +196,7 @@ export function EntourageKindsDialog() {
                   <select value={k.face} title="How its figures face the camera in 3D" style={{ width: COLUMN }} onChange={(e) => update(k.id, { face: e.target.value })}>
                     {FACES.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
                   </select>
-                  <button type="button" className="icon" title="Delete" onClick={() => void execute('element.delete', { ids: [k.id] })}><Trash2 size={13} /></button>
+                  <button type="button" className="icon" title="Delete" aria-label="Delete" onClick={() => void execute('element.delete', { ids: [k.id] })}><Trash2 size={13} /></button>
                 </li>
               ))}
             </ul>

@@ -169,7 +169,7 @@ function FieldsSettings({ b, set }: { b: Block; set: (b: Block) => void }) {
           <div key={i} className="doc-kv-row">
             <Text value={r[0] ?? ''} field={`doc-set-row-${i}-label`} placeholder="Label" onCommit={(v) => setRows(rows.map((x, j) => (j === i ? [v, x[1] ?? ''] : x)))} />
             <Text value={r[1] ?? ''} field={`doc-set-row-${i}-value`} placeholder="{{project.name}}" onCommit={(v) => setRows(rows.map((x, j) => (j === i ? [x[0] ?? '', v] : x)))} />
-            <button type="button" className="icon" title="Remove the row" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={12} /></button>
+            <button type="button" className="icon" title="Remove the row" aria-label="Remove the row" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={12} /></button>
           </div>
         ))}
         <button type="button" className="link small" data-field="doc-set-row-add" onClick={() => setRows([...rows, ['', '']])}><Plus size={11} /> Add a row</button>
@@ -230,7 +230,7 @@ function RepeatSettings({ src, set, editor, sel }: { src: Record<string, unknown
                 {outer.map((k) => <option key={k} value={k}>{k}</option>)}
               </select>
             )}
-            <button type="button" className="icon" title="Remove" onClick={() => setWhere(where.filter((_, j) => j !== i))}><X size={12} /></button>
+            <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setWhere(where.filter((_, j) => j !== i))}><X size={12} /></button>
           </div>
         ))}
         <button type="button" className="link small" data-field="doc-set-where-add" onClick={() => setWhere([...where, [c?.fields[0] ?? 'id', '']])}><Plus size={11} /> Add a condition</button>

@@ -86,7 +86,7 @@ export function ConvertLayersDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Convert layers">
       <div className="dialog wide convert-dialog" data-dialog="convert-layers">
-        <header className="dialog-head"><span className="panel-title">Convert layers…</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Convert layers…</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {converters && converters.length === 0 && <p className="muted">This view's drafting has nothing it can be converted to in this edition.</p>}
           {rows.length === 0 && converters && converters.length > 0 && <p className="muted">This view has no drafted lines, polylines, arcs or circles.</p>}

@@ -460,7 +460,7 @@ export function ElectricalDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Electrical calculation" data-dialog="mep-electrical" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Electrical calculation</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Electrical calculation</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!systemId && <p className="muted">The project has no electrical system yet.</p>}
           {systemId && (
@@ -480,7 +480,7 @@ export function ElectricalDialog() {
                         <span className="row">
                           <NumberField value={info.values[key] as number} suffix={unit || undefined} onCommit={(v) => save(key, v)} testId={`mep-electrical-${key}`} />
                           {indicative ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-                            : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>}
+                            : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>}
                         </span>
                       </dd>
                     </div>
@@ -494,7 +494,7 @@ export function ElectricalDialog() {
                         <input type="text" value={tables[key] ?? ''} data-no-i18n data-testid={`mep-electrical-${key}`} onChange={(e) => setTables((t) => ({ ...t, [key]: e.target.value }))}
                           onBlur={() => { const rows = parse(tables[key] ?? ''); if (rows) save(key, rows); else notify(example); }} />
                         {info.indicative.includes(key) ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-                          : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>}
+                          : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>}
                       </span>
                     </dd>
                   </div>

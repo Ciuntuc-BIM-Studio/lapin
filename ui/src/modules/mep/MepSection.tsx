@@ -52,7 +52,7 @@ export function MepSection({ node }: { node: NodeDto }) {
         <dd>
           <span className="row">
             <span>{system ? `${system.name} · ${serviceLabel(String(system.props.service))}` : '—'}</span>
-            <button type="button" className="icon" title="Systems…" onClick={() => { if (systemId) setMep({ systemId }); useUi.setState({ dialog: 'mepSystems' }); }}><Settings2 size={14} /></button>
+            <button type="button" className="icon" title="Systems…" aria-label="Systems…" onClick={() => { if (systemId) setMep({ systemId }); useUi.setState({ dialog: 'mepSystems' }); }}><Settings2 size={14} /></button>
           </span>
         </dd>
         {role && <><dt>Role</dt><dd>{role.label}{role.duty != null && role.dutyUnit ? <span className="muted"> · {Number(node.props.duty ?? role.duty)} {role.dutyUnit}</span> : null}</dd></>}
@@ -71,7 +71,7 @@ export function MepSection({ node }: { node: NodeDto }) {
                   <li key={p.key} data-port={p.key}>{p.key} <span className="muted">· {serviceLabel(p.service)} · {p.flow} · </span>{portState(p)}{p.many && <span className="muted" title="This port takes several runs, as a box takes several conduits"> · ⧉</span>}
                     {/* A port of the user's own (decisions 2325–2326): taken out here, from the node or from its type. */}
                     {p.source && p.source !== 'role' && (
-                      <button type="button" className="icon mini" title={p.source === 'type' ? "Remove the port from the node's type (every node of it)" : 'Remove the port'} disabled={!node.editable}
+                      <button type="button" className="icon mini" title={p.source === 'type' ? "Remove the port from the node's type (every node of it)" : 'Remove the port'} aria-label={p.source === 'type' ? "Remove the port from the node's type (every node of it)" : 'Remove the port'} disabled={!node.editable}
                         onClick={() => void execute('mep.removePort', { id: node.id, key: p.key })}><Trash2 size={11} /></button>
                     )}
                   </li>
@@ -141,7 +141,7 @@ function EndRow({ label, text, open, disabled, port, ports, onPort, onDisconnect
               {ports.map((p) => <option key={p.key} value={p.key} data-no-i18n>{p.key}</option>)}
             </select>
           )}
-          {!open && <button type="button" className="icon" title="Disconnect" disabled={disabled} onClick={onDisconnect}><Unlink size={13} /></button>}
+          {!open && <button type="button" className="icon" title="Disconnect" aria-label="Disconnect" disabled={disabled} onClick={onDisconnect}><Unlink size={13} /></button>}
         </span>
       </dd>
     </>

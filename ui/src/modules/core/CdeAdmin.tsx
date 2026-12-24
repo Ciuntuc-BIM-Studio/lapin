@@ -32,7 +32,7 @@ function OncePassword({ email, password, onDone }: { email: string; password: st
     <div className="cde-once" role="status" data-cde-once>
       <p className="small"><span>The password for</span> <b data-no-i18n>{email}</b> <span>(shown once: give it to the person; they change it after signing in):</span></p>
       <p className="row"><code data-no-i18n data-cde-password>{password}</code>
-        <button type="button" className="icon" title="Copy" onClick={copy}><Copy size={13} /></button>
+        <button type="button" className="icon" title="Copy" aria-label="Copy" onClick={copy}><Copy size={13} /></button>
         <button type="button" className="btn" onClick={onDone}>Done</button></p>
     </div>
   );
@@ -69,7 +69,7 @@ export function AdminPanel({ server, onProject }: { server: string; onProject?: 
   });
   return (
     <div className="cde-admin" data-cde-admin>
-      <p className="eyebrow">Accounts <button type="button" className="icon" title="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">Accounts <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
       {shown && <OncePassword email={shown.email} password={shown.password} onDone={() => setShown(null)} />}
       {users === null && <p className="muted small">Loading…</p>}
       {users && users.length > 0 && (
@@ -87,7 +87,7 @@ export function AdminPanel({ server, onProject }: { server: string; onProject?: 
                     if (u.disabled || await confirmAction('Disable {who}? Their sign-ins end; their projects, commits and issues stay.', { who: u.name || u.email }))
                       void run(() => changeUser(server, u.email, { disabled: !u.disabled }), u.disabled ? 'Account enabled.' : 'Account disabled.');
                   }}>{u.disabled ? 'Enable' : 'Disable'}</button>
-                  <button type="button" className="icon" title="Reset the password" disabled={busy} onClick={() => void reset(u)}><KeyRound size={13} /></button>
+                  <button type="button" className="icon" title="Reset the password" aria-label="Reset the password" disabled={busy} onClick={() => void reset(u)}><KeyRound size={13} /></button>
                 </td>
               </tr>
             ))}
@@ -126,7 +126,7 @@ export function CdeAdminDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog wide" role="dialog" aria-label="Administration" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title"><ShieldCheck size={14} /> Administration · <span data-no-i18n>{server}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title"><ShieldCheck size={14} /> Administration · <span data-no-i18n>{server}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">{server ? <AdminPanel server={server} /> : <p className="muted">No server.</p>}</div>
         <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
       </div>
@@ -229,7 +229,7 @@ export function ActivityList({ server, project, nameOf = (x) => x }: { server: s
   useEffect(() => { setItems(null); void load(); }, [load]);
   return (
     <div className="cde-activity-block" data-cde-activity-list>
-      <p className="eyebrow">Activity <button type="button" className="icon" title="Refresh" onClick={() => { setItems(null); void load(); }}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">Activity <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setItems(null); void load(); }}><RefreshCw size={12} /></button></p>
       {items === null && <p className="muted small">Loading…</p>}
       {failed && <p className="muted small">{failed}</p>}
       {items?.length === 0 && !failed && <p className="muted small">Nothing yet.</p>}

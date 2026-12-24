@@ -16,7 +16,7 @@ function NewMember({ kind, children }: { kind: PickKind; children: React.ReactNo
       <div className="row" style={{ gap: 4, alignItems: 'center' }}>
         <span className="eyebrow">Type</span>
         <TypeOption kind={kind} />
-        <button type="button" className="icon" title="Edit types…" onClick={() => useUi.setState({ dialog: 'structureTypes' })}><Settings2 size={14} /></button>
+        <button type="button" className="icon" title="Edit types…" aria-label="Edit types…" onClick={() => useUi.setState({ dialog: 'structureTypes' })}><Settings2 size={14} /></button>
       </div>
       <div className="col" style={{ gap: 4, marginTop: 6 }}>{children}</div>
     </div>

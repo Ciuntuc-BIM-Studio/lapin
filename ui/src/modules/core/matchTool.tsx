@@ -129,7 +129,7 @@ export function MatchOptions() {
       {src && <button type="button" className="cad-toggle" data-action="match-source" onClick={() => void submit('SOURCE')}>Another source</button>}
       {src && others.length > 0 && step && <button type="button" className="cad-toggle on" data-action="match-selection" disabled={busy}
         onClick={() => { setBusy(true); void matchTo(others).finally(() => setBusy(false)); }}>{`Apply to the selection (${others.length})`}</button>}
-      <button type="button" className={`cad-toggle${settings ? ' on' : ''}`} data-action="match-settings" title="What to carry" aria-expanded={settings} onClick={() => useMatch.setState({ settings: !settings })}><Settings2 size={11} /></button>
+      <button type="button" className={`cad-toggle${settings ? ' on' : ''}`} data-action="match-settings" title="What to carry" aria-label="What to carry" aria-expanded={settings} onClick={() => useMatch.setState({ settings: !settings })}><Settings2 size={11} /></button>
       {settings && (
         <span className="match-settings" role="dialog" aria-label="What to carry" data-testid="match-settings">
           <span className="eyebrow">What to carry</span>

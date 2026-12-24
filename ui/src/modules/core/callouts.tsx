@@ -206,7 +206,7 @@ export function CalloutSection({ node }: { node: NodeDto }) {
       <dt title={made ? 'The detail view the callout made' : 'The view the callout refers to'}>{made ? 'Detail view' : 'Refers to'}</dt>
       <dd>
         <span data-no-i18n>{target?.name ?? '?'}</span>{' '}
-        <button type="button" className="icon mini" data-testid="callout-open" title="Open view" onClick={() => void openCallout(node.id)}><ExternalLink size={12} /></button>
+        <button type="button" className="icon mini" data-testid="callout-open" title="Open view" aria-label="Open view" onClick={() => void openCallout(node.id)}><ExternalLink size={12} /></button>
       </dd>
       {made && target && (
         <>

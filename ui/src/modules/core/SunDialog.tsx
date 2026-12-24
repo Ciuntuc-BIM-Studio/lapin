@@ -42,7 +42,7 @@ export function SunFields() {
         <dd className="row">
           <input type="range" min={0} max={23.75} step={0.25} value={st.hour} onChange={(e) => setSun({ hour: Number(e.target.value) })} style={{ flex: 1 }} aria-label="Hour" />
           <span className="num" style={{ width: 48 }}>{hourText(st.hour)}</span>
-          <button type="button" className="icon" title={st.playing ? 'Stop' : 'Play the day'} onClick={() => setSun({ playing: !st.playing, on: true })}>{st.playing ? <Pause size={14} /> : <Play size={14} />}</button>
+          <button type="button" className="icon" title={st.playing ? 'Stop' : 'Play the day'} aria-label={st.playing ? 'Stop' : 'Play the day'} onClick={() => setSun({ playing: !st.playing, on: true })}>{st.playing ? <Pause size={14} /> : <Play size={14} />}</button>
         </dd>
         {info && <>
           <dt>The sun</dt>
@@ -66,7 +66,7 @@ export function SunDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Sun and shadows" style={{ width: 'min(620px, 94vw)' }} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Sun and shadows</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Sun and shadows</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small" data-testid="sun-view"><span>{SUN_KEPT}</span>{' '}<strong data-no-i18n>{name}</strong></p>
           <SunFields />
@@ -104,7 +104,7 @@ export function SunDefaultsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Sun defaults" data-testid="sun-defaults" style={{ width: 'min(560px, 94vw)' }} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Sun defaults</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Sun defaults</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.</p>
           <dl className="fields">

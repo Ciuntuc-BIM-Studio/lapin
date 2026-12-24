@@ -88,7 +88,7 @@ function ParametersForm({ info }: { info: ProjectInfo }) {
                 <td><input key={`${p.key}:${p.value ?? ''}`} type={p.type === 'date' ? 'date' : p.type === 'number' ? 'number' : 'text'} defaultValue={p.value ?? ''} aria-label="Value" data-field={`param-${p.key}`} data-no-i18n
                   onBlur={(e) => { if (e.target.value !== (p.value ?? '')) void setParameter({ key: p.key, value: e.target.value }); }}
                   onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></td>
-                <td><button type="button" className="icon mini" title="Remove the parameter" onClick={() => void execute('project.removeParameter', { key: p.key })}><Trash2 size={12} /></button></td>
+                <td><button type="button" className="icon mini" title="Remove the parameter" aria-label="Remove the parameter" onClick={() => void execute('project.removeParameter', { key: p.key })}><Trash2 size={12} /></button></td>
               </tr>
             ))}
           </tbody>
@@ -160,7 +160,7 @@ export function ProjectInfoDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog project-info" role="dialog" aria-label="Project information" data-dialog="project-info" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Project information</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Project information</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body"><ProjectInfoForm info={info} /></div>
         <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn" onClick={close}>Close</button></footer>
       </div>

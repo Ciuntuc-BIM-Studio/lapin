@@ -65,7 +65,7 @@ export function AreaSchemesDialog() {
       <div data-enter="own" className="dialog wide room-colors" role="dialog" aria-label="Area schemes" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Area schemes</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row vv-set">
@@ -124,7 +124,7 @@ export function AreaSchemesDialog() {
                       <td><ColourField disabled={!t.hatch} value={t.hatchColor ?? '#555555'} onChange={(v) => setType(t.name, { hatchColor: v })} /></td>
                       <td><HatchSwatch hatch={t.hatch ?? null} scale={t.hatchScale ?? 1} fill={t.color ?? (t.hatch ? '#ffffff' : null)} size={28} /></td>
                       <td><input type="checkbox" checked={!!t.footprint} onChange={(e) => setType(t.name, { footprint: e.target.checked })} /></td>
-                      <td><button type="button" className="icon mini" title="Take the type out of the scheme (its areas keep its name)" onClick={() => setType(t.name, { remove: true })}><Trash2 size={11} /></button></td>
+                      <td><button type="button" className="icon mini" title="Take the type out of the scheme (its areas keep its name)" aria-label="Take the type out of the scheme (its areas keep its name)" onClick={() => setType(t.name, { remove: true })}><Trash2 size={11} /></button></td>
                     </tr>
                   );
                 })}
@@ -156,7 +156,7 @@ export function AreaSchemesDialog() {
                     <span title={result?.error ?? undefined}>{result?.holds === true ? '✓' : result?.holds === false ? '✗' : '?'}</span>
                     <input key={c.name} defaultValue={c.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) save(scheme.checks.map((x, j) => (j === i ? { ...x, name: v } : x))); }} />
                     <input key={c.formula} className="mono" defaultValue={c.formula} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.formula) save(scheme.checks.map((x, j) => (j === i ? { ...x, formula: v } : x))); }} />
-                    <button type="button" className="icon mini" title="Remove the check" onClick={() => save(scheme.checks.filter((_, j) => j !== i))}><Trash2 size={11} /></button>
+                    <button type="button" className="icon mini" title="Remove the check" aria-label="Remove the check" onClick={() => save(scheme.checks.filter((_, j) => j !== i))}><Trash2 size={11} /></button>
                   </div>
                 );
               })}

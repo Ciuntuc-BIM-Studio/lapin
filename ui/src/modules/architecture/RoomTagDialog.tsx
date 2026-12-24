@@ -99,7 +99,7 @@ export function RoomTagDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Room tag" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Room tag</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Room tag</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="row" data-testid="room-tag-symbol">
             <span title="A symbol of your own drawn as every room's stamp: its texts' {fields} read the room ({number}, {name}, {area}, its parameters, {storey.code}…), as the lines below do">Drawn as</span>
@@ -158,9 +158,9 @@ export function RoomTagDialog() {
                     <td><input key={`l-${i}-${rows[i]!.layer}`} className="cell" aria-label="DXF layer" data-testid={`room-tag-layer-${i}`} style={{ width: 130 }} defaultValue={rows[i]!.layer} placeholder={tag.lineLayers ? autoLayer(line, i) : 'TEXT'} data-no-i18n
                       onBlur={(e) => { if (e.target.value.trim() !== rows[i]!.layer) setRow(i, { layer: e.target.value.trim() }); }} /></td>
                     <td className="row-tools"><div className="row">
-                      <button type="button" className="icon mini" title="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
-                      <button type="button" className="icon mini" title="Down" disabled={i === lines.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                      <button type="button" className="icon mini" title="Remove" disabled={lines.length === 1} onClick={() => saveRows(rows.filter((_, j) => j !== i))}><Trash2 size={12} /></button>
+                      <button type="button" className="icon mini" title="Up" aria-label="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
+                      <button type="button" className="icon mini" title="Down" aria-label="Down" disabled={i === lines.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
+                      <button type="button" className="icon mini" title="Remove" aria-label="Remove" disabled={lines.length === 1} onClick={() => saveRows(rows.filter((_, j) => j !== i))}><Trash2 size={12} /></button>
                     </div></td>
                   </tr>
                 );

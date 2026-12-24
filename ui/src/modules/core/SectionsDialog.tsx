@@ -58,7 +58,7 @@ export function SectionsDialog() {
       <div className="dialog" role="dialog" aria-label="Section markers" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Section markers · <span data-no-i18n>{view?.name ?? 'View'}</span></span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">The markers this view shows, by layer. A section sits on a marker layer; this view hides a layer, or a section alone.</p>

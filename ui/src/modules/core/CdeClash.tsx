@@ -65,7 +65,7 @@ export function ClashReportView({ server, project, clash }: { server: string; pr
         {n && <> <span className={n.open ? 'cde-warn' : 'cde-ok'} data-no-i18n>{n.open}</span> <span>open clashes</span>
           {' · '}<span className={n.newHard ? 'cde-block' : ''} data-no-i18n>{n.new}</span> <span>new since the previous run</span>
           {' · '}<span data-no-i18n>{n.resolved}</span> <span>resolved since the previous run</span></>}
-        <button type="button" className="icon" disabled={busy} title="Run the clash tests again on the server" onClick={() => void again()} data-cde-clash-run><Play size={12} /></button>
+        <button type="button" className="icon" disabled={busy} title="Run the clash tests again on the server" aria-label="Run the clash tests again on the server" onClick={() => void again()} data-cde-clash-run><Play size={12} /></button>
       </p>
       {n?.firstRun && n.open > 0 && <p className="muted small">The project's first run on the server: every clash is new.</p>}
       {notices.length > 0 && <ul className="cde-findings-list">{notices.map((f, i) => <Notice key={i} code={f.code} severity={f.severity} />)}</ul>}

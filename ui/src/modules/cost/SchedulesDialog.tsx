@@ -21,7 +21,7 @@ export function SchedulesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Schedules" data-testid="schedules-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Schedules</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Schedules</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">A schedule lists the model's quantities as they are now and follows every change. Open it to group, sort and export it (CSV, XLSX), or place it on a sheet to print it.</p>
           <h4 className="eyebrow">New schedule</h4>

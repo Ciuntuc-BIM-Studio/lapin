@@ -169,7 +169,7 @@ export function RoomTable({ fields, info }: { fields: [string, string, string][]
               <td>
                 {info.indicative.includes(use)
                   ? <span className="muted small" title="Lapin's values: indicative, yours to check and change">indicative</span>
-                  : <button type="button" className="icon mini" title="Back to Lapin's values (a use of your own: removed)" onClick={() => void execute('mep.setRoomSettings', { settings: { uses: { [use]: null } } })}><RotateCcw size={11} /></button>}
+                  : <button type="button" className="icon mini" title="Back to Lapin's values (a use of your own: removed)" aria-label="Back to Lapin's values (a use of your own: removed)" onClick={() => void execute('mep.setRoomSettings', { settings: { uses: { [use]: null } } })}><RotateCcw size={11} /></button>}
               </td>
             </tr>
           ))}
@@ -214,11 +214,11 @@ export function VentilationDialog() {
   const save = (key: string, value: unknown) => { if (systemId) void execute('mep.setVentilationSettings', { systemId, settings: { [key]: value } }); };
   const reset = (key: string) => (info?.indicative.includes(key)
     ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-    : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>);
+    : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>);
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Ventilation calculation" data-dialog="mep-ventilation" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Ventilation calculation</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Ventilation calculation</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <h4>Ducts</h4>
           {!systemId && <p className="muted">The project has no supply or extract air system yet.</p>}
@@ -259,7 +259,7 @@ export function VentilationDialog() {
                       onCommit={(v) => void execute('mep.setRoomSettings', { settings: { balanceTolerance: v } })} />
                     {rooms.indicative.includes('balanceTolerance')
                       ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-                      : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => void execute('mep.setRoomSettings', { settings: { balanceTolerance: null } })}><RotateCcw size={11} /></button>}
+                      : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={() => void execute('mep.setRoomSettings', { settings: { balanceTolerance: null } })}><RotateCcw size={11} /></button>}
                   </span>
                 </dd>
               </dl>

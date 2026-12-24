@@ -90,16 +90,16 @@ export function BuildReplay() {
   const shown = Math.min(step, total);
   return (
     <div data-overlay="replay-bar" className="replay-bar" role="region" aria-label="Build replay" data-testid="build-replay">
-      <button type="button" className="icon mini" title={playing ? 'Pause' : 'Play'}
+      <button type="button" className="icon mini" title={playing ? 'Pause' : 'Play'} aria-label={playing ? 'Pause' : 'Play'}
         onClick={() => useBuildReplay.setState((s) => ({ playing: !s.playing, step: s.step >= total ? 0 : s.step }))}>
         {playing ? <Pause size={13} /> : <Play size={13} />}
       </button>
-      <button type="button" className="icon mini" title="Restart" onClick={() => useBuildReplay.setState({ step: 0, playing: true })}><RotateCcw size={13} /></button>
+      <button type="button" className="icon mini" title="Restart" aria-label="Restart" onClick={() => useBuildReplay.setState({ step: 0, playing: true })}><RotateCcw size={13} /></button>
       <input type="range" min={0} max={Math.max(1, total)} value={shown} aria-label="Build progress"
         onChange={(e) => useBuildReplay.setState({ playing: false, step: Number(e.target.value) })} />
       <span className="mono small">{shown}/{total}</span>
       <button type="button" className="vc-chip" title="Replay speed" onClick={() => useBuildReplay.setState((s) => ({ speed: s.speed === 1 ? 2 : s.speed === 2 ? 4 : 1 }))}>{speed}×</button>
-      <button type="button" className="icon mini" title="Close" onClick={closeBuildReplay}><X size={13} /></button>
+      <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={closeBuildReplay}><X size={13} /></button>
     </div>
   );
 }

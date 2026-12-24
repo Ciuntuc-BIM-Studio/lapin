@@ -57,10 +57,10 @@ function StepItem({ tree, row, step }: { tree: PartTree; row: PartStepRow; step:
       <span className="grow" />
       {(part || own) && (
         <>
-          <button type="button" className="icon mini" title={row.suppressed ? 'Switched off: switch it on' : 'Switch it off (kept, not done)'} onClick={() => void toggle()}>{row.suppressed ? <EyeOff size={11} /> : <Eye size={11} />}</button>
-          <button type="button" className="icon mini" title="Earlier" disabled={!row.canUp} onClick={() => void move(-1)}><ArrowUp size={11} /></button>
-          <button type="button" className="icon mini" title="Later" disabled={!row.canDown} onClick={() => void move(1)}><ArrowDown size={11} /></button>
-          <button type="button" className="icon mini" title="Remove the step" onClick={() => void remove()}><Trash2 size={11} /></button>
+          <button type="button" className="icon mini" title={row.suppressed ? 'Switched off: switch it on' : 'Switch it off (kept, not done)'} aria-label={row.suppressed ? 'Switched off: switch it on' : 'Switch it off (kept, not done)'} onClick={() => void toggle()}>{row.suppressed ? <EyeOff size={11} /> : <Eye size={11} />}</button>
+          <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={!row.canUp} onClick={() => void move(-1)}><ArrowUp size={11} /></button>
+          <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={!row.canDown} onClick={() => void move(1)}><ArrowDown size={11} /></button>
+          <button type="button" className="icon mini" title="Remove the step" aria-label="Remove the step" onClick={() => void remove()}><Trash2 size={11} /></button>
         </>
       )}
       {part && row.fields.length > 0 && (

@@ -157,7 +157,7 @@ function SimulationSettings({ look, onClose }: { look: SimLookDto; onClose: () =
   );
   return (
     <div className="sim-settings" role="dialog" aria-label="Simulation settings" data-testid="sim-settings" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="gantt-link-title"><span>Simulation settings</span><button type="button" className="icon mini" title="Close" onClick={onClose}><X size={12} /></button></div>
+      <div className="gantt-link-title"><span>Simulation settings</span><button type="button" className="icon mini" title="Close" aria-label="Close" onClick={onClose}><X size={12} /></button></div>
       {colour('active', 'Under way')}
       {colour('demolishing', 'Being demolished')}
       {colour('temporary', 'Formwork and scaffolding')}
@@ -190,9 +190,9 @@ export function SimulationBar() {
   };
   return (
     <div className="sim-bar" data-testid="sim-bar">
-      <button type="button" className="icon" title={unit === 'day' ? 'A day back' : 'A week back'} disabled={recording} onClick={() => useSimulation.setState({ day: step(day, unit, -1, timeline), playing: false })} data-testid="sim-back"><SkipBack size={14} /></button>
-      <button type="button" className={`icon${playing ? ' on' : ''}`} title={playing ? 'Pause' : 'Play'} disabled={recording} onClick={play} data-testid="sim-play">{playing ? <Pause size={14} /> : <Play size={14} />}</button>
-      <button type="button" className="icon" title={unit === 'day' ? 'A day on' : 'A week on'} disabled={recording} onClick={() => useSimulation.setState({ day: step(day, unit, 1, timeline), playing: false })} data-testid="sim-forward"><SkipForward size={14} /></button>
+      <button type="button" className="icon" title={unit === 'day' ? 'A day back' : 'A week back'} aria-label={unit === 'day' ? 'A day back' : 'A week back'} disabled={recording} onClick={() => useSimulation.setState({ day: step(day, unit, -1, timeline), playing: false })} data-testid="sim-back"><SkipBack size={14} /></button>
+      <button type="button" className={`icon${playing ? ' on' : ''}`} title={playing ? 'Pause' : 'Play'} aria-label={playing ? 'Pause' : 'Play'} disabled={recording} onClick={play} data-testid="sim-play">{playing ? <Pause size={14} /> : <Play size={14} />}</button>
+      <button type="button" className="icon" title={unit === 'day' ? 'A day on' : 'A week on'} aria-label={unit === 'day' ? 'A day on' : 'A week on'} disabled={recording} onClick={() => useSimulation.setState({ day: step(day, unit, 1, timeline), playing: false })} data-testid="sim-forward"><SkipForward size={14} /></button>
       <select value={unit} title="What a step moves" onChange={(e) => useSimulation.setState({ unit: e.target.value as 'day' | 'week' })} data-testid="sim-unit">
         <option value="day">a day</option><option value="week">a week</option>
       </select>
@@ -209,10 +209,10 @@ export function SimulationBar() {
         {under.length > 0 && <span data-no-i18n>{`: ${under.map((t) => t.name).join(', ')}`}</span>}
       </span>
       <Legend look={timeline.look} baseline={timeline.baseline} />
-      <button type="button" className={`icon${settings ? ' on' : ''}`} title="Simulation settings: the colours, what is not started" onClick={() => setSettings(!settings)} data-testid="sim-settings-open"><Settings2 size={14} /></button>
+      <button type="button" className={`icon${settings ? ' on' : ''}`} title="Simulation settings: the colours, what is not started" aria-label="Simulation settings: the colours, what is not started" onClick={() => setSettings(!settings)} data-testid="sim-settings-open"><Settings2 size={14} /></button>
       <button type="button" className="icon" title="A sheet of the model at several dates" onClick={() => useUi.setState({ dialog: 'planning.stages' })} data-testid="sim-stages"><LayoutPanelTop size={14} /><span className="small">Stages sheet…</span></button>
       <button type="button" className="icon" title="The simulation as a video file" onClick={() => useUi.setState({ dialog: 'planning.video' })} data-testid="sim-video"><Clapperboard size={14} /><span className="small">Export video…</span></button>
-      <button type="button" className="icon" title="Close the simulation: the model as it is" onClick={() => void toggleSimulation(false)} data-testid="sim-close"><X size={14} /></button>
+      <button type="button" className="icon" title="Close the simulation: the model as it is" aria-label="Close the simulation: the model as it is" onClick={() => void toggleSimulation(false)} data-testid="sim-close"><X size={14} /></button>
       {settings && <SimulationSettings look={timeline.look} onClose={() => setSettings(false)} />}
     </div>
   );
@@ -243,7 +243,7 @@ export function ViewDateSection({ node }: { node: NodeDto }) {
       <dd className="row">
         <input type="date" value={date} onChange={(e) => set(e.target.value || null)} data-testid="view-date-input" />
         {day != null && <button type="button" className="link" title="The simulation's day" onClick={() => set(isoOf(day))} data-testid="view-date-cursor">the cursor's date</button>}
-        {date && <button type="button" className="icon mini" title="The model as it is" onClick={() => set(null)}><X size={12} /></button>}
+        {date && <button type="button" className="icon mini" title="The model as it is" aria-label="The model as it is" onClick={() => set(null)}><X size={12} /></button>}
       </dd>
     </dl>
   );

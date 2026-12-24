@@ -95,7 +95,7 @@ export function ProfileEditor({ start, onCancel, onDone }: { start: EditorStart;
             <input className="num mini" style={{ width: 48 }} defaultValue={hole.w} key={`hw${hole.w}`} title="Chamber width (mm)" onBlur={(e) => { const n = num(e.target.value); if (n && n > 0) setHole({ ...hole, w: n }); }} />×
             <input className="num mini" style={{ width: 48 }} defaultValue={hole.h} key={`hh${hole.h}`} title="Chamber depth (mm)" onBlur={(e) => { const n = num(e.target.value); if (n && n > 0) setHole({ ...hole, h: n }); }} />
             <button type="button" className="btn small" data-action="editor-add-hole" title="A rectangular chamber in the middle" onClick={() => { const h = holeIn(rings, hole.w, hole.h); if (!h) { notify('The chamber must be smaller than the section.'); return; } setRings([...rings, h]); setRing(rings.length); }}><Plus size={12} />Chamber</button>
-            {ring > 0 && <button type="button" className="icon mini" title="Take this chamber out" onClick={() => { setRings(rings.filter((_, a) => a !== ring)); setRing(0); }}><Trash2 size={12} /></button>}
+            {ring > 0 && <button type="button" className="icon mini" title="Take this chamber out" aria-label="Take this chamber out" onClick={() => { setRings(rings.filter((_, a) => a !== ring)); setRing(0); }}><Trash2 size={12} /></button>}
           </div>
           <table className="grid small">
             <thead><tr><th>#</th><th data-no-i18n>x (mm)</th><th data-no-i18n>y (mm)</th></tr></thead>

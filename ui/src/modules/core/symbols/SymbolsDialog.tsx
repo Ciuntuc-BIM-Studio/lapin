@@ -294,7 +294,7 @@ export function SymbolsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates symbols-dialog" role="dialog" aria-label="Symbols" data-dialog="symbols" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Symbols</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Symbols</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row">

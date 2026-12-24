@@ -32,7 +32,7 @@ export function CurtainWallSection({ node }: { node: NodeDto }) {
           <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setCurtainWallType', { ids: sameKind(node), typeId: e.target.value })}>
             {ofClass(model, 'IfcCurtainWallType').map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Curtain walls…" onClick={() => useUi.setState({ dialog: 'curtainWalls', curtainTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Curtain walls…" aria-label="Curtain walls…" onClick={() => useUi.setState({ dialog: 'curtainWalls', curtainTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
         </span>
       </label>
       {node.editable && (

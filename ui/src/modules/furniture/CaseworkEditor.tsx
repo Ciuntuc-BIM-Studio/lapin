@@ -45,7 +45,7 @@ function ZoneRow({ z, j, fields, onField, onRemove, removable }: { z: Zone; j: n
         </label>
       ))}
       <span className="grow" />
-      <button type="button" className="icon mini" title="Take the zone out" disabled={!removable} onClick={onRemove}><Trash2 size={11} /></button>
+      <button type="button" className="icon mini" title="Take the zone out" aria-label="Take the zone out" disabled={!removable} onClick={onRemove}><Trash2 size={11} /></button>
     </div>
   );
 }
@@ -119,11 +119,11 @@ export function CaseworkEditor({ spec, kind, update }: { spec: FurnitureSpec; ki
                     </label>
                   )}
                   <span className="grow" />
-                  {!gap && <button type="button" className="icon mini" title="Add a zone over the top one" data-action="casework-add-zone" onClick={() => set(addZone(list, i))}><ChevronUp size={12} /></button>}
-                  <button type="button" className="icon mini" title="Split it in two" data-action="casework-split" onClick={() => set(splitCarcass(list, i))}><SplitSquareHorizontal size={12} /></button>
-                  <button type="button" className="icon mini" title="Move left" disabled={i === 0} onClick={() => set(moveCarcass(list, i, -1))}><ChevronLeft size={12} /></button>
-                  <button type="button" className="icon mini" title="Move right" disabled={i === list.length - 1} onClick={() => set(moveCarcass(list, i, 1))}><ChevronRight size={12} /></button>
-                  <button type="button" className="icon mini" title="Take it out" disabled={list.length < 2} onClick={() => set(removeCarcass(list, i))}><Trash2 size={11} /></button>
+                  {!gap && <button type="button" className="icon mini" title="Add a zone over the top one" aria-label="Add a zone over the top one" data-action="casework-add-zone" onClick={() => set(addZone(list, i))}><ChevronUp size={12} /></button>}
+                  <button type="button" className="icon mini" title="Split it in two" aria-label="Split it in two" data-action="casework-split" onClick={() => set(splitCarcass(list, i))}><SplitSquareHorizontal size={12} /></button>
+                  <button type="button" className="icon mini" title="Move left" aria-label="Move left" disabled={i === 0} onClick={() => set(moveCarcass(list, i, -1))}><ChevronLeft size={12} /></button>
+                  <button type="button" className="icon mini" title="Move right" aria-label="Move right" disabled={i === list.length - 1} onClick={() => set(moveCarcass(list, i, 1))}><ChevronRight size={12} /></button>
+                  <button type="button" className="icon mini" title="Take it out" aria-label="Take it out" disabled={list.length < 2} onClick={() => set(removeCarcass(list, i))}><Trash2 size={11} /></button>
                 </div>
                 {!gap && [...zones.keys()].reverse().map((j) => (
                   <ZoneRow key={j} z={zones[j]} j={j} fields={cat.zoneFields} removable={zones.length > 1}

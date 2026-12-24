@@ -50,7 +50,7 @@ export function SheetSection({ node }: { node: NodeDto }) {
           <option value={BLANK}>None (blank sheet)</option>
           {(blocks?.items ?? []).filter((b) => b.id !== BLANK).map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
         </select>
-        <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
+        <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" aria-label="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
           onClick={() => { titleBlocksDialog.open = (own !== BLANK && own) || blocks?.default || null; useUi.setState({ dialog: 'titleBlocks' }); }}>…</button>
       </dd>
       <dt title="How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey">Print colours</dt>

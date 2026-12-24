@@ -34,7 +34,7 @@ export function StructureSection({ node }: { node: NodeDto }) {
           <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('structure.setType', { ids: sameKind(node), typeId: e.target.value })}>
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Structure types…" onClick={() => openTypeDialog('structureTypes', type?.id)}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Structure types…" aria-label="Structure types…" onClick={() => openTypeDialog('structureTypes', type?.id)}><Settings2 size={14} /></button>
         </span>
       </label>
       <p className="muted small">{describeType(type)}</p>

@@ -115,7 +115,7 @@ export function EgressDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Escape capacities" data-testid="egress-dialog" onClick={(e) => e.stopPropagation()} style={{ width: 720 }}>
-        <header className="dialog-head"><span className="panel-title">Escape capacities</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Escape capacities</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!cap ? <p className="muted">Reading…</p> : <>
             <p className="muted small">The rules in use: <span data-no-i18n>{cap.pack}</span> (Manage → Rules → Escape routes). The values are indicative.</p>

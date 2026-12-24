@@ -66,7 +66,7 @@ export function ProjectFolderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Project folder" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Project folder</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Project folder</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body cde">
           <p className="muted small">The project file holds every issue and its files. A project folder is where the issues are also exchanged, and it is optional: on this computer, on a network share, or a SharePoint or OneDrive folder synced to disk. No account, no server: what syncs the folder is the office's. The path is kept in the project.</p>
           {canUseFolder() && <div className="version-save">
@@ -75,7 +75,7 @@ export function ProjectFolderDialog() {
               : <input value={s.folder ?? ''} placeholder="No folder chosen yet" aria-label="Folder" readOnly />}
             {isDesktop() && <button type="button" className="btn" onClick={() => void choose()}>Choose…</button>}
             {s.folder && isDesktop() && <button type="button" className="btn" title="Show the folder in the file manager" onClick={() => void openFolder(s.folder!)}><FolderOpen size={13} /> Open folder</button>}
-            {s.folder && <button type="button" className="icon mini" title="Forget the folder" onClick={() => void setFolder(null)}><Trash2 size={12} /></button>}
+            {s.folder && <button type="button" className="icon mini" title="Forget the folder" aria-label="Forget the folder" onClick={() => void setFolder(null)}><Trash2 size={12} /></button>}
           </div>}
           {canUseFolder() && s.folder && !s.exists && <p className="muted small">The folder is not on this computer right now: a warning, not an error. The issues stay in the project file; publish them to the folder when it is back.</p>}
           {!canUseFolder() && <p className="muted small">A project folder is the desktop app's. Here the issues stay in the project file: open their files, or download an issue as a zip.</p>}
@@ -134,11 +134,11 @@ function IssueRows({ issue, size, missing, projectFolder, open, onToggle }: { is
         <td className="num">{issue.files.length}</td>
         <td className="num" title={`${kept.length} of ${issue.files.length} files kept in the project file`}>{kept.length ? formatSize(size) : '—'}</td>
         <td className="row-tools">
-          {kept.length > 0 && <button type="button" className="icon mini" title="Download as zip" onClick={() => void downloadIssueZip(issue)}><Archive size={12} /></button>}
-          {kept.length > 0 && canUseFolder() && <button type="button" className="icon mini" title="Publish to folder…: the project folder's container, or a folder you pick" onClick={() => void (projectFolder ? publishIssue(issue) : publishTo())}><FolderOutput size={12} /></button>}
-          {folder && isDesktop() && <button type="button" className="icon mini" title="Open folder" onClick={() => void openFolder(folder)}><FolderOpen size={12} /></button>}
-          {kept.length > 0 && <button type="button" className="icon mini" title="Delete stored files: the files leave the project file at the next save; the record, the names and the hashes stay" onClick={async () => { if (await confirmAction('Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.', { number: issue.number })) void dropIssueFiles(issue.id); }}><ArchiveX size={12} /></button>}
-          <button type="button" className="icon mini" title="Delete this issue's record (the files sent stay where they went)" onClick={async () => { if (await confirmAction('Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.', { number: issue.number, name: issue.name })) void execute('cde.deleteIssue', { id: issue.id }); }}><Trash2 size={12} /></button>
+          {kept.length > 0 && <button type="button" className="icon mini" title="Download as zip" aria-label="Download as zip" onClick={() => void downloadIssueZip(issue)}><Archive size={12} /></button>}
+          {kept.length > 0 && canUseFolder() && <button type="button" className="icon mini" title="Publish to folder…: the project folder's container, or a folder you pick" aria-label="Publish to folder…: the project folder's container, or a folder you pick" onClick={() => void (projectFolder ? publishIssue(issue) : publishTo())}><FolderOutput size={12} /></button>}
+          {folder && isDesktop() && <button type="button" className="icon mini" title="Open folder" aria-label="Open folder" onClick={() => void openFolder(folder)}><FolderOpen size={12} /></button>}
+          {kept.length > 0 && <button type="button" className="icon mini" title="Delete stored files: the files leave the project file at the next save; the record, the names and the hashes stay" aria-label="Delete stored files: the files leave the project file at the next save; the record, the names and the hashes stay" onClick={async () => { if (await confirmAction('Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.', { number: issue.number })) void dropIssueFiles(issue.id); }}><ArchiveX size={12} /></button>}
+          <button type="button" className="icon mini" title="Delete this issue's record (the files sent stay where they went)" aria-label="Delete this issue's record (the files sent stay where they went)" onClick={async () => { if (await confirmAction('Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.', { number: issue.number, name: issue.name })) void execute('cde.deleteIssue', { id: issue.id }); }}><Trash2 size={12} /></button>
         </td>
       </tr>
       {open && kept.length > 0 && canUseFolder() && (
@@ -160,7 +160,7 @@ function IssueRows({ issue, size, missing, projectFolder, open, onToggle }: { is
                 : <code title={f.kind === 'ifc' ? 'The IFC is kept in the project file only when asked; its name and hash are recorded' : 'Not kept in the project file; its name and hash are recorded'}>{f.name}</code>}
             </td>
             <td className="num muted" title={f.sha256}>{formatSize(f.size)} <span className="small">{here ? 'kept' : 'listed'}</span></td>
-            <td className="row-tools">{here && <button type="button" className="icon mini" title="Save a copy…" onClick={() => void saveIssued(issue.id, f.name)}><Download size={12} /></button>}</td>
+            <td className="row-tools">{here && <button type="button" className="icon mini" title="Save a copy…" aria-label="Save a copy…" onClick={() => void saveIssued(issue.id, f.name)}><Download size={12} /></button>}</td>
           </tr>
         );
       })}

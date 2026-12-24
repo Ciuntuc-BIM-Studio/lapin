@@ -84,7 +84,7 @@ export function LintelRuleEditor({ rule, onChange, inherit }: { rule: Rule | nul
               <MmInput value={rule.ownBearing ? rule.bearing : null} empty={`${mm(effectiveBearing(rule, types))}`} onChange={(v) => set(v == null ? { ownBearing: null } : { bearing: v, ownBearing: true })} /></>
             : <><span className="muted small">bearing</span><MmInput value={rule.bearing} onChange={(v) => set({ bearing: v ?? 0, ...(rule.beamType ? { ownBearing: true } : {}) })} /></>}
           {!(rule.mode === 'precast' && rule.product) && <><span className="muted small">height</span><MmInput value={rule.height} onChange={(v) => set({ height: v ?? 0 })} /></>}
-          <button type="button" className="icon mini" title="More: product, width, pieces, reinforcement" onClick={() => setOpen(!open)}>{open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
+          <button type="button" className="icon mini" title="More: product, width, pieces, reinforcement" aria-label="More: product, width, pieces, reinforcement" onClick={() => setOpen(!open)}>{open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
         </>}
       </div>
       {rule && rule.mode !== 'none' && open && (
@@ -102,7 +102,7 @@ export function LintelRuleEditor({ rule, onChange, inherit }: { rule: Rule | nul
                 </optgroup>}
                 {rule.product && !rule.beamType && !older.some((p) => p.code === rule.product!.code) && <option value={`product:${rule.product.code}`} data-no-i18n>{rule.product.code}</option>}
               </select>
-              <button type="button" className="icon mini" title="Import a manufacturer's CSV: code; width; height; lengths (mm); manufacturer. Each product becomes a beam type (Structure types) too." onClick={() => void importCsv()}><FileUp size={12} /></button>
+              <button type="button" className="icon mini" title="Import a manufacturer's CSV: code; width; height; lengths (mm); manufacturer. Each product becomes a beam type (Structure types) too." aria-label="Import a manufacturer's CSV: code; width; height; lengths (mm); manufacturer. Each product becomes a beam type (Structure types) too." onClick={() => void importCsv()}><FileUp size={12} /></button>
             </label>
           )}
           {rule.mode === 'precast' && beam && (

@@ -23,7 +23,7 @@ export function TempDimPropertiesDialog() {
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog temp-dim-dialog" role="dialog" aria-label="Temporary dimension properties" data-testid="temp-dim-dialog" onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
-        <header className="dialog-head"><span className="panel-title">Temporary dimension properties</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Temporary dimension properties</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Temporary dimensions measure from:</p>
           <TempDimSettings value={choice} onChange={setChoice} name="temp-dim-dialog" />

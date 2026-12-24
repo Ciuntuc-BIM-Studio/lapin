@@ -73,7 +73,7 @@ export function WallFromSolidsDialog() {
   return (
     <div className="dialog-backdrop" onClick={close}>
       <div className="dialog wide" role="dialog" aria-label="Make a layered wall from solids" data-testid="wall-from-solids" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Make a layered wall from solids</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Make a layered wall from solids</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The selected solids, side by side across a wall, one per layer, become one wall of a type with those layers, with the openings that go through all of them.</p>
           <div className="field-row">

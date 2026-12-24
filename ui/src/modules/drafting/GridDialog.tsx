@@ -85,7 +85,7 @@ export function GridDialog() {
       <div className="dialog" data-grid-dialog-body>
         <header className="dialog-head">
           <span className="panel-title">Axis grid</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body row" style={{ alignItems: 'flex-start', gap: 16 }}>
           <dl className="fields" style={{ flex: 1 }}>
@@ -124,7 +124,7 @@ export function GridDialog() {
               <select data-grid-axis-style value={picked ?? styles.current} onChange={(e) => setPicked(e.target.value)}>
                 {styles.list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <button type="button" className="icon" title="Axis styles…" onClick={() => openStandards('axis')}><Settings2 size={14} /></button>
+              <button type="button" className="icon" title="Axis styles…" aria-label="Axis styles…" onClick={() => openStandards('axis')}><Settings2 size={14} /></button>
             </dd>
             {existing > 0 && <>
               <dt />

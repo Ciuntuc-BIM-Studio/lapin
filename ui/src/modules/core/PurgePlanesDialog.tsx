@@ -49,7 +49,7 @@ export function PurgePlanesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Purge unused planes" data-testid="purge-planes" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Purge unused planes</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Purge unused planes</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.</p>
           {planes === null && <p className="muted small">Looking for unused planes…</p>}

@@ -33,7 +33,7 @@ export function RenderQueueDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Render queue" data-testid="render-queue-dialog" style={{ width: 760, maxWidth: '96vw' }} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Render queue</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Render queue</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {(profile === 'drawing' || profile === 'diagram') && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
           <p className="muted small">Tick the saved 3D views to render, each with its own size and quality. They are rendered one after another and saved with the project, the view, the date and the sun written in each file.</p>

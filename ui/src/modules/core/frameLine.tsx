@@ -51,7 +51,7 @@ export function FrameLineFields({ field, value, base, onSet }: FieldsProps) {
       <dt title="Its colour; default: the drafting standards', else Lapin's own">Line colour</dt>
       <dd>
         <ColourField data-testid={`${field}-color`} value={value.color ?? base.color} onChange={(v) => onSet('color', v)} />
-        {value.color != null && <button type="button" className="icon mini" title="Back to the default" onClick={() => onSet('color', null)}><RotateCcw size={12} /></button>}
+        {value.color != null && <button type="button" className="icon mini" title="Back to the default" aria-label="Back to the default" onClick={() => onSet('color', null)}><RotateCcw size={12} /></button>}
       </dd>
       <dt title="Its line type, Lapin's or one of the project's own (Drafting standards → Line types); default: the drafting standards', else Lapin's own">Line type</dt>
       <dd>

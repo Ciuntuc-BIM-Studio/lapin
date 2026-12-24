@@ -53,7 +53,7 @@ export function QuickSelectDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Quick select" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Quick select</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Quick select</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Look in</dt>

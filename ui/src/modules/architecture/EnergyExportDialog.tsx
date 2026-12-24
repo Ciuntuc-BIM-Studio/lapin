@@ -82,7 +82,7 @@ export function EnergyExportDialog() {
       <div className="dialog import-ifc jg-export energy-export" role="dialog" aria-label="Export energy model" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Export energy model</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body exchange-options">
           <p className="muted small">The rooms as a thermal model for OpenStudio and EnergyPlus: their walls, floors and roofs split per adjacent room, the windows and doors on them, the constructions from the layers with each material&apos;s thermal data.</p>

@@ -79,7 +79,7 @@ function ReportDialog({ onClose, start }: { onClose: () => void; start?: ReportS
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">Report an issue</span>
-          <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body report">
           <div className="tabs-inline">
@@ -271,7 +271,7 @@ function AboutDialog({ version, overrides, onClose }: { version?: string; overri
       <div className="dialog about">
         <header className="dialog-head">
           <span className="panel-title">About Lapin</span>
-          <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="about-name"><BunnyIcon size={22} /><b>Lapin</b> <span className="muted" data-no-i18n>{version ?? ''}</span></p>

@@ -64,7 +64,7 @@ function SaveTemplateForm({ documentId, onClose, onSaved }: { documentId: string
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(onClose)}>
       <div className="dialog tpl-save" role="dialog" aria-label="Save as template" data-dialog="save-template" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Save as template</span><button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Save as template</span><button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The document's text, layout, inputs and style become a template; the project's data is filled again in each document made from it.</p>
           <label className="doc-info-row"><span className="muted small">Title</span><input value={title} onChange={(e) => setTitle(e.target.value)} data-field="tpl-save-title" autoFocus /></label>

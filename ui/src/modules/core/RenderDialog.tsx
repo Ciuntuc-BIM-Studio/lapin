@@ -59,7 +59,7 @@ export function RenderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Render" data-testid="render-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Render</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Render</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {profile === 'drawing' && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
           <h4 className="eyebrow">Image <span className="muted small" data-testid="render-kept-preset">{RENDER_KEPT.preset}</span></h4>

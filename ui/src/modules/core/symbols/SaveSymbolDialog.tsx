@@ -38,7 +38,7 @@ export function SaveSymbolDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog tpl-save" role="dialog" aria-label="Save as symbol" data-dialog="save-symbol" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Save as symbol</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Save as symbol</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <label className="doc-info-row"><span className="muted small">Name</span>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} data-field="sy-save-name" data-no-i18n onKeyDown={(e) => { if (e.key === 'Enter') void go(); }} /></label>

@@ -109,7 +109,7 @@ export function StyleForm({ style, onChange, disabled }: { style: DocStyle; onCh
               if (timer.current) clearTimeout(timer.current);
               timer.current = setTimeout(() => put('headingColor', v), 350);
             }} />
-            {style.headingColor && <button type="button" className="icon mini" title="Black, as Lapin's" disabled={disabled} onClick={() => put('headingColor', undefined)}><RotateCcw size={12} /></button>}
+            {style.headingColor && <button type="button" className="icon mini" title="Black, as Lapin's" aria-label="Black, as Lapin's" disabled={disabled} onClick={() => put('headingColor', undefined)}><RotateCcw size={12} /></button>}
           </span>
         </label>
       </div>
@@ -126,7 +126,7 @@ export function StyleForm({ style, onChange, disabled }: { style: DocStyle; onCh
               <option value="left">On the left</option>
               <option value="right">On the right</option>
             </select>
-            <button type="button" className="icon mini" title="Remove the logo" disabled={disabled} onClick={() => put('logo', undefined)}><Trash2 size={12} /></button>
+            <button type="button" className="icon mini" title="Remove the logo" aria-label="Remove the logo" disabled={disabled} onClick={() => put('logo', undefined)}><Trash2 size={12} /></button>
           </>}
         </div>
       </div>

@@ -40,7 +40,7 @@ export function CalendarDialog() {
       <div className="dialog calendar-dialog" data-testid="calendar-dialog">
         <header className="dialog-head">
           <span className="panel-title">Work calendar</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <dl className="fields">
@@ -82,7 +82,7 @@ export function CalendarDialog() {
                   <td><input type="date" value={x.to} onChange={(e) => e.target.value && putExceptions(exceptions.map((y, j) => (j === i ? { ...y, to: lastDay(y.from, e.target.value) } : y)))} min={x.from} /></td>
                   <td><input type="checkbox" checked={x.working} title="A day worked that would not be (a Saturday); unticked: a day off" onChange={(e) => putExceptions(exceptions.map((y, j) => (j === i ? { ...y, working: e.target.checked } : y)))} /></td>
                   <td><input key={x.name} defaultValue={x.name} data-no-i18n onBlur={(e) => e.target.value !== x.name && putExceptions(exceptions.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} /></td>
-                  <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => putExceptions(exceptions.filter((_, j) => j !== i))}><Trash2 size={12} /></button></td>
+                  <td className="row-tools"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => putExceptions(exceptions.filter((_, j) => j !== i))}><Trash2 size={12} /></button></td>
                 </tr>
               ))}
             </tbody>

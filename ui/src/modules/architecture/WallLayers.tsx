@@ -68,7 +68,7 @@ export function WallLayers({ node }: { node: NodeDto }) {
             {!type && <option value="">(none)</option>}
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Wall types…" onClick={() => openTypeDialog('wallTypes', type?.id)}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Wall types…" aria-label="Wall types…" onClick={() => openTypeDialog('wallTypes', type?.id)}><Settings2 size={14} /></button>
         </span>
       </label>
       {layers.length > 0 && (

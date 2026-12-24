@@ -101,7 +101,7 @@ function SideTable({ title, rows, onChange, readOnly, side }: { title: string; r
                   defaultValue={shown(r.rule === 'overlap' ? r.distance : r.thickness)} key={`${i}:${r.rule}:${shown(r.rule === 'overlap' ? r.distance : r.thickness)}`}
                   onBlur={(e) => set(i, r.rule === 'overlap' ? { distance: typed(e.target.value), thickness: undefined } : { thickness: typed(e.target.value), distance: undefined })} />
               )}</td>
-              <td>{!readOnly && <button type="button" className="icon" title="Remove the rule" onClick={() => onChange(rows.filter((_, j) => j !== i))}><Trash2 size={13} /></button>}</td>
+              <td>{!readOnly && <button type="button" className="icon" title="Remove the rule" aria-label="Remove the rule" onClick={() => onChange(rows.filter((_, j) => j !== i))}><Trash2 size={13} /></button>}</td>
             </tr>
           ))}
         </tbody>
@@ -194,7 +194,7 @@ export function ClosuresDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Opening closures</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

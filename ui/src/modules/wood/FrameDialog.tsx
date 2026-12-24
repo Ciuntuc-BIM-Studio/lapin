@@ -238,7 +238,7 @@ export function FrameDialog() {
       <div className="dialog wide wood-dialog">
         <header className="dialog-head">
           <span className="panel-title">Timber frame</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <SectionList id="wood-sections" sections={sections} />
         <div className="dialog-body split">
@@ -418,7 +418,7 @@ export function FrameDialog() {
                             <td><input list="wood-sections" className="wood-section" data-testid="wood-header-section" title="Pick a preset or type any W×D mm section (e.g. 38x184 mm)" value={r.header.section} onChange={(e) => setHeader(i, { section: e.target.value })} placeholder="38x184 mm" /></td>
                             <td><NumberField min={1} max={4} integer value={r.header.plies} onCommit={(v) => { if (v != null) setHeader(i, { plies: v }); }} /></td>
                             <td><NumberField min={0} max={3} integer value={r.sill} onCommit={(v) => { if (v != null) setRule(i, { sill: v }); }} /></td>
-                            <td>{spec.openings.length > 1 && <button type="button" className="icon mini" title="Remove the band" onClick={() => set({ openings: spec.openings.filter((_, k) => k !== i) })}><Trash2 size={11} /></button>}</td>
+                            <td>{spec.openings.length > 1 && <button type="button" className="icon mini" title="Remove the band" aria-label="Remove the band" onClick={() => set({ openings: spec.openings.filter((_, k) => k !== i) })}><Trash2 size={11} /></button>}</td>
                           </tr>
                         ))}
                       </tbody>

@@ -97,7 +97,7 @@ export function RemoteDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog wide" role="dialog" aria-label="Collaborate" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Collaborate · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Collaborate · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {status === null && <p className="muted">Reading the history…</p>}
           {status?.unreadable && <p className="error-text">The project's history could not be read: it is kept as it is.</p>}
@@ -132,7 +132,7 @@ export function RemoteDialog() {
               <button type="button" disabled={busy || status?.uncommitted} onClick={() => void pull()} title="The remote's commits brought into the project (commit first)"><ArrowDown size={13} /> Pull</button>
               <button type="button" disabled={busy || !status?.head} onClick={() => void push()} title="The project's commits sent to the remote, with a viewer IFC of the last one"><ArrowUp size={13} /> Push</button>
               <span className="grow" />
-              <button type="button" className="icon" disabled={busy} onClick={remove} title="Remove the remote from this project"><Trash2 size={13} /></button>
+              <button type="button" className="icon" disabled={busy} onClick={remove} title="Remove the remote from this project" aria-label="Remove the remote from this project"><Trash2 size={13} /></button>
             </div>
           )}
           {diverged && (
@@ -358,7 +358,7 @@ function AddRemote({ busy, setBusy, onAdded }: { busy: boolean; setBusy: (b: boo
           <option value="server">Server</option>
         </select>
         <input placeholder={kind === 'folder' ? 'Folder (full path)' : 'Server address (https://…, or http://127.0.0.1:5280)'} value={url} onChange={(e) => { setUrl(e.target.value); setProjects(null); }} aria-label="Address" />
-        {kind === 'folder' && isDesktop() && <button type="button" className="icon" title="Choose the folder" onClick={() => void pickFolder(url || null).then((p) => { if (p) { setUrl(p); setProjects(null); } })}><FolderOpen size={13} /></button>}
+        {kind === 'folder' && isDesktop() && <button type="button" className="icon" title="Choose the folder" aria-label="Choose the folder" onClick={() => void pickFolder(url || null).then((p) => { if (p) { setUrl(p); setProjects(null); } })}><FolderOpen size={13} /></button>}
         <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" title="The name your commits carry (a server's account name when signed in)" />
       </div>
       {server && <Account server={server} signedIn={account} onChange={() => void signedIn(server).then(setAccount)} />}
@@ -384,7 +384,7 @@ export function OpenFromServerDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog wide" role="dialog" aria-label="Open from server" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Open from server</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Open from server</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The project is copied from the server or folder into a new file on this computer, and opened.</p>
           <CloneForm busy={busy} setBusy={setBusy} />
@@ -435,7 +435,7 @@ export function SaveToServerDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog" role="dialog" aria-label="Save to server" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Save to server</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Save to server</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!status && <p className="muted">Reading the history…</p>}
           {remote && <p><span className="muted">{remote.kind === 'server' ? 'Server' : 'Folder'}</span> <span data-no-i18n>{remote.url}</span>{' · '}<span data-no-i18n>{remote.project}</span></p>}

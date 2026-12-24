@@ -195,7 +195,7 @@ function GraphPaletteWindow({ graphId, place }: { graphId: string; place: number
       <header className="script-palette-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} title={tool?.tooltip}>
         <span className="panel-title"><Icon size={14} /> <span data-no-i18n>{name}</span></span>
         <span className="graph-palette-head-buttons">
-          <button type="button" className="icon" title="Open the graph in the Graphs panel" data-action="graph-palette-edit"
+          <button type="button" className="icon" title="Open the graph in the Graphs panel" aria-label="Open the graph in the Graphs panel" data-action="graph-palette-edit"
             onClick={() => { openGraph(graphId); openPanel(); }}><PencilRuler size={14} /></button>
           <button type="button" className="icon" onClick={() => togglePalette(graphId)} title="Close" aria-label="Close" data-action="palette-close"><X size={14} /></button>
         </span>

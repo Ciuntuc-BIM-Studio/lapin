@@ -111,7 +111,7 @@ export function ArchicadSendDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Send to Atrium" data-testid="archicad-send" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to Atrium</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to Atrium</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {server === undefined || list === null ? <p className="muted">Looking for Archicad and the server…</p> : (
             <>

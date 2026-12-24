@@ -82,8 +82,8 @@ export function LayerExtentsSection({ node }: { node: NodeDto }) {
               <span className="muted small" style={{ gridColumn: '1 / 3' }}>{inherited ? 'From the type' : <>The type's: {Math.round(typeOffset! * 10000) / 10} mm</>}</span>
             )}
             {typeOffset != null && !inherited
-              ? <button type="button" className="icon" title="Back to the type's" disabled={!node.editable} onClick={() => void execute('architecture.setLayerExtent', removeArgs(node.id, x, true))}><RotateCcw size={12} /></button>
-              : <button type="button" className="icon" title={inherited ? 'Keep this layer at the edge' : 'Take the extent away'} disabled={!node.editable} onClick={() => void execute('architecture.setLayerExtent', inherited ? setArgs(node.id, { ...x, offset: 0 }) : removeArgs(node.id, x, false))}><X size={12} /></button>}
+              ? <button type="button" className="icon" title="Back to the type's" aria-label="Back to the type's" disabled={!node.editable} onClick={() => void execute('architecture.setLayerExtent', removeArgs(node.id, x, true))}><RotateCcw size={12} /></button>
+              : <button type="button" className="icon" title={inherited ? 'Keep this layer at the edge' : 'Take the extent away'} aria-label={inherited ? 'Keep this layer at the edge' : 'Take the extent away'} disabled={!node.editable} onClick={() => void execute('architecture.setLayerExtent', inherited ? setArgs(node.id, { ...x, offset: 0 }) : removeArgs(node.id, x, false))}><X size={12} /></button>}
           </div>
         ))}
       <div className="row" style={{ gap: 6, marginTop: 6, flexWrap: 'wrap' }}>

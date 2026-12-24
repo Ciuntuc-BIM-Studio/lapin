@@ -96,7 +96,7 @@ export function WallTypeSweeps({ rows, onChange }: { rows: TypeSweepRow[]; onCha
                   <option value="">{r.mode === 'cut' ? 'none' : 'both'}</option>
                   <option value="none">none</option><option value="start">at the start</option><option value="end">at the end</option><option value="both">both</option>
                 </select></td>
-                <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => onChange(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                <td className="row-tools"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => onChange(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
               </tr>
             ))}
           </tbody>

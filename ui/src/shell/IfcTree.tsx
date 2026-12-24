@@ -28,7 +28,7 @@ function Fold({ ctx, id, label, count, on, onPick, depth, children, force }: { c
   return (
     <div className="ifc-node">
       <div className={`ifc-row${on ? ' on' : ''}`} style={{ paddingLeft: 8 + depth * 14 }}>
-        <button type="button" className="icon mini fold" title={isOpen ? 'Collapse' : 'Expand'} onClick={() => ctx.toggle(id)}>{isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
+        <button type="button" className="icon mini fold" title={isOpen ? 'Collapse' : 'Expand'} aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => ctx.toggle(id)}>{isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
         <button type="button" className="ifc-label" onClick={onPick ?? (() => ctx.toggle(id))}>{label}</button>
         {count != null && <span className="count">{count}</span>}
       </div>

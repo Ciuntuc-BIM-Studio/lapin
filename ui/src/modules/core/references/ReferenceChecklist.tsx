@@ -59,7 +59,7 @@ export function ReferenceChecklist({ doc, docs, tree, guest, onSelect, onChanged
               <div className="row">
                 <span className={`refs-badge ${st.tone}`}>{st.label}</span>
                 <span className="grow">{item.text || nameIn(item.label, ui)}</span>
-                {!guest && <button type="button" className="icon mini" title="Take this item off the list" onClick={() => write(list.items.filter((i) => i.key !== item.key))}><Trash2 size={11} /></button>}
+                {!guest && <button type="button" className="icon mini" title="Take this item off the list" aria-label="Take this item off the list" onClick={() => write(list.items.filter((i) => i.key !== item.key))}><Trash2 size={11} /></button>}
               </div>
               <div className="row small">
                 <Link2 size={11} />
@@ -74,7 +74,7 @@ export function ReferenceChecklist({ doc, docs, tree, guest, onSelect, onChanged
                     {answerCandidates(docs, doc.id, list.options.find((o) => o.key === item.key)?.folder).map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
                   </select>
                 )}
-                {!guest && item.document && <button type="button" className="icon mini" title="Unlink the document" onClick={() => link(item, undefined)}><Unlink size={11} /></button>}
+                {!guest && item.document && <button type="button" className="icon mini" title="Unlink the document" aria-label="Unlink the document" onClick={() => link(item, undefined)}><Unlink size={11} /></button>}
                 {!guest && !item.document && <button type="button" className="btn small" data-testid="refs-request" title="Make a requested document for this item and link it" onClick={() => void request(item)}><FilePlus2 size={11} /> Request</button>}
               </div>
             </li>

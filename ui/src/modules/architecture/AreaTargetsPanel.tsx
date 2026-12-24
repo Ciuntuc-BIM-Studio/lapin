@@ -32,7 +32,7 @@ function Rows<T extends Row>(props: {
             : <input key={f.key + String(r[f.key])} className={f.mono ? 'mono' : undefined} title={f.label} placeholder={f.label} defaultValue={String(r[f.key] ?? '')}
                 onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== r[f.key]) save(rows.map((x, j) => (j === i ? { ...x, [f.key]: v } : x))); }} />)}
           {shown?.(r, i)}
-          <button type="button" className="icon mini" title={remove} onClick={() => save(rows.filter((_, j) => j !== i))}><Trash2 size={11} /></button>
+          <button type="button" className="icon mini" title={remove} aria-label={remove} onClick={() => save(rows.filter((_, j) => j !== i))}><Trash2 size={11} /></button>
         </div>
       ))}
       <button type="button" className="btn small" onClick={() => save([...rows, fresh()])}><Plus size={12} />{add}</button>

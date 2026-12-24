@@ -111,7 +111,7 @@ export function LightSection({ node }: { node: NodeDto }) {
             <option value="">The kind's own</option>
             {profiles.map((p) => <option key={p.key} value={p.key} data-no-i18n={p.file || undefined}>{p.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Import an IES file…" onClick={importIes}><Upload size={13} /></button>
+          <button type="button" className="icon" title="Import an IES file…" aria-label="Import an IES file…" onClick={importIes}><Upload size={13} /></button>
         </dd>
         <dt>From</dt>
         <dd>

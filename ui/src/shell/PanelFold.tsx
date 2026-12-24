@@ -12,11 +12,11 @@ export function PanelFold({ side, at, overlay }: { side: 'browser' | 'props'; at
   const where = at ?? panelSide;
   const k = keys ? ` (${keys})` : '';
   if (overlay) return (
-    <button type="button" className="icon mini panel-fold" title={`Keep the ${name} open${k}`}
+    <button type="button" className="icon mini panel-fold" title={`Keep the ${name} open${k}`} aria-label={`Keep the ${name} open${k}`}
       onClick={() => { usePanels.setState({ overlay: null }); togglePanel(side); }}><Pin size={13} /></button>
   );
   return (
-    <button type="button" className="icon mini panel-fold" title={`Fold the ${name}${k}`} onClick={() => togglePanel(side)}>
+    <button type="button" className="icon mini panel-fold" title={`Fold the ${name}${k}`} aria-label={`Fold the ${name}${k}`} onClick={() => togglePanel(side)}>
       {where === 'left' ? <PanelLeftClose size={13} /> : <PanelRightClose size={13} />}
     </button>
   );

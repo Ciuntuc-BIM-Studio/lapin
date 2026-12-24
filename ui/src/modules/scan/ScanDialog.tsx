@@ -37,7 +37,7 @@ export function ScanDialog() {
   return (
     <div className="dialog-backdrop scan-backdrop">
       <div className="dialog scan-dialog" role="dialog" aria-label="Scan deviation" data-testid="scan-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Scan deviation</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Scan deviation</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body scan-body">
           <div className="row small scan-tolerance">
             <label title="Points farther than this from an element's surface count as off it; the project's setting, one undo step">
@@ -89,7 +89,7 @@ export function ScanDialog() {
                       <tr className={selection === r.id ? 'selected' : undefined} data-scan-row={r.id} data-verdict={r.verdict} onClick={() => select(r.id)}>
                         <td>
                           {r.notes.length > 0 && (
-                            <button type="button" className="icon mini" title="Notes" aria-expanded={!folded} onClick={(e) => { e.stopPropagation(); fold(r.id); }}>
+                            <button type="button" className="icon mini" title="Notes" aria-label="Notes" aria-expanded={!folded} onClick={(e) => { e.stopPropagation(); fold(r.id); }}>
                               {folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                             </button>
                           )}

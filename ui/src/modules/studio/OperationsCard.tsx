@@ -39,7 +39,7 @@ export function OperationsCard({ node }: { node: NodeDto }) {
                 <LengthField metres={d} title="Distance (negative pushes in)"
                   onCommit={(v) => { if (v != null && Math.abs(v) > 1e-9) void execute('studio.setPush', { id: t.id, distance: v }); }} />
               )}
-              <button type="button" className="icon mini" title="Select it" onClick={() => useUi.setState({ selection: t.id, selected: [t.id] })}><MousePointerClick size={12} /></button>
+              <button type="button" className="icon mini" title="Select it" aria-label="Select it" onClick={() => useUi.setState({ selection: t.id, selected: [t.id] })}><MousePointerClick size={12} /></button>
             </dd>
           </Fragment>
         );

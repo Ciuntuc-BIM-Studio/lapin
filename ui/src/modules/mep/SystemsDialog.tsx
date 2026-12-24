@@ -47,7 +47,7 @@ export function SystemsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Systems" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Systems</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Systems</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <table className="grid">
             <thead><tr><th>Current</th><th>Name</th><th>Service</th><th>Nodes</th><th>Runs</th></tr></thead>

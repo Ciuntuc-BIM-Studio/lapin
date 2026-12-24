@@ -62,7 +62,7 @@ export function SteelTypesDialog() {
       <div className="dialog wide" data-dialog="steel-types">
         <header className="dialog-head">
           <span className="panel-title">Steel types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>
@@ -74,7 +74,7 @@ export function SteelTypesDialog() {
                   <li key={ty.id} className="tree-item" title="Place members with it" onClick={() => useUi.setState({ memberTypeId: ty.id })}>
                     <SectionGlyph section={s} size={20} /> <span data-no-i18n>{ty.name}</span>
                     <span className="muted small" data-no-i18n> · {s ? `${kgPerMetre(s).toFixed(1)} kg/m` : ''} · {relatedOf(model, ty.id, 'IfcRelDefinesByType').length}</span>
-                    <button type="button" className="icon mini" title="Delete the type (refused while elements use it)" onClick={(e) => { e.stopPropagation(); void deleteType(ty.id); }}><Trash2 size={11} /></button>
+                    <button type="button" className="icon mini" title="Delete the type (refused while elements use it)" aria-label="Delete the type (refused while elements use it)" onClick={(e) => { e.stopPropagation(); void deleteType(ty.id); }}><Trash2 size={11} /></button>
                   </li>
                 );
               })}

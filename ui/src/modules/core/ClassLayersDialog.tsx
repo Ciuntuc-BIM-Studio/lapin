@@ -62,7 +62,7 @@ export function ClassLayersDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Layers by IFC class" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Layers by IFC class</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Layers by IFC class</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.</p>
           {!map ? <p className="muted">Loading…</p> : (
@@ -88,7 +88,7 @@ export function ClassLayersDialog() {
                       <td><input className="cell" value={r.class} aria-label="IFC class" data-no-i18n onChange={(e) => set(i, { class: e.target.value })} aria-invalid={twice.has(r.class.trim().toLowerCase()) || undefined} /></td>
                       <td><input className="cell" value={r.layer} aria-label="Layer" data-no-i18n maxLength={64} onChange={(e) => set(i, { layer: e.target.value })} /></td>
                       <td className="muted">{map.used[r.layer.trim()] ?? 0}</td>
-                      <td><button type="button" className="icon" title="Remove" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={14} /></button></td>
+                      <td><button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={14} /></button></td>
                     </tr>
                   ))}
                 </tbody>

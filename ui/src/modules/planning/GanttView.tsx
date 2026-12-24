@@ -364,18 +364,18 @@ export function GanttView() {
         <button type="button" className="icon" title="A new task before the one selected (Insert)" onClick={() => void addTask(false)} data-testid="gantt-add"><Plus size={14} /><span className="small">Task</span></button>
         <button type="button" className="icon" title="A milestone before the task selected (Shift+Insert)" onClick={() => void addTask(true)}><Diamond size={14} /><span className="small">Milestone</span></button>
         <button type="button" className="icon" title="A level of effort task (site management, supervision) spanning the tasks selected: it starts with the first and finishes with the last, and follows them" onClick={() => void addLevelOfEffort()} data-testid="gantt-add-loe"><MoveHorizontal size={14} /><span className="small">Level of effort</span></button>
-        <button type="button" className="icon" title="Indent: under the task above (Tab)" onClick={indent}><IndentIncrease size={14} /></button>
-        <button type="button" className="icon" title="Outdent: up a level (Shift+Tab)" onClick={outdent}><IndentDecrease size={14} /></button>
-        <button type="button" className="icon" title="Link the tasks selected one after the other (finish to start)" onClick={linkSelected}><Link2 size={14} /></button>
-        <button type="button" className="icon" title="Take off the links between the tasks selected" onClick={unlinkSelected}><Unlink2 size={14} /></button>
-        <button type="button" className="icon" title="Delete the tasks selected with what is under them (Delete)" onClick={deleteSelected}><Trash2 size={14} /></button>
+        <button type="button" className="icon" title="Indent: under the task above (Tab)" aria-label="Indent: under the task above (Tab)" onClick={indent}><IndentIncrease size={14} /></button>
+        <button type="button" className="icon" title="Outdent: up a level (Shift+Tab)" aria-label="Outdent: up a level (Shift+Tab)" onClick={outdent}><IndentDecrease size={14} /></button>
+        <button type="button" className="icon" title="Link the tasks selected one after the other (finish to start)" aria-label="Link the tasks selected one after the other (finish to start)" onClick={linkSelected}><Link2 size={14} /></button>
+        <button type="button" className="icon" title="Take off the links between the tasks selected" aria-label="Take off the links between the tasks selected" onClick={unlinkSelected}><Unlink2 size={14} /></button>
+        <button type="button" className="icon" title="Delete the tasks selected with what is under them (Delete)" aria-label="Delete the tasks selected with what is under them (Delete)" onClick={deleteSelected}><Trash2 size={14} /></button>
         <span className="group-rule" aria-hidden />
         <span className="chips gantt-zoom" role="radiogroup" aria-label="Zoom">
           {(Object.keys(ZOOMS) as Zoom[]).map((z) => (
             <button type="button" key={z} className={`chip${tier === z ? ' on' : ''}`} onClick={() => zoomTo(ZOOMS[z])} data-testid={`gantt-zoom-${z}`}>{z === 'day' ? 'Days' : z === 'week' ? 'Weeks' : z === 'month' ? 'Months' : 'Quarters'}</button>
           ))}
         </span>
-        <button type="button" className="icon" title="The whole schedule in view" onClick={fit} data-testid="gantt-fit"><Maximize size={14} /></button>
+        <button type="button" className="icon" title="The whole schedule in view" aria-label="The whole schedule in view" onClick={fit} data-testid="gantt-fit"><Maximize size={14} /></button>
         <button type="button" className="icon" title="Go to today" onClick={goToday}><Crosshair size={14} /><span className="small">Today</span></button>
         <button type="button" className={`icon${critical ? ' on' : ''}`} title="The critical path in red: the tasks with no float" onClick={() => setCritical(!critical)} data-testid="gantt-critical"><Route size={14} /><span className="small">Critical path</span></button>
         {data.baseline && <button type="button" className={`icon${showBaseline ? ' on' : ''}`} title="The baseline as a thin bar under each task" onClick={() => setShowBaseline(!showBaseline)} data-testid="gantt-baseline"><Flag size={14} /><span className="small">Baseline</span></button>}
@@ -503,7 +503,7 @@ export function GanttView() {
                         title={c.key === 'elements' && t.count ? ruleSummary(t, nameOf, classLabel) || undefined : undefined}
                         onDoubleClick={() => editable(t, c.key) && setEditing({ id: t.id, col: c.key })}>
                         {c.key === 'name' && (t.summary
-                          ? <button type="button" className="gantt-fold" onClick={(e) => { e.stopPropagation(); toggle(t.id); }} title={collapsed.has(t.id) ? 'Show the tasks under it' : 'Hide the tasks under it'}>{collapsed.has(t.id) ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+                          ? <button type="button" className="gantt-fold" onClick={(e) => { e.stopPropagation(); toggle(t.id); }} title={collapsed.has(t.id) ? 'Show the tasks under it' : 'Hide the tasks under it'} aria-label={collapsed.has(t.id) ? 'Show the tasks under it' : 'Hide the tasks under it'}>{collapsed.has(t.id) ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
                           : <span className="gantt-fold-space">{t.milestone ? <Diamond size={9} /> : null}</span>)}
                         {editing?.id === t.id && editing.col === c.key
                           ? <CellEditor value={c.key === 'duration' ? String(t.duration) : c.key === 'complete' ? (t.completeOwn != null ? String(t.completeOwn) : '') : cell(t, c.key)} onCommit={(text) => commit(t, c.key, text)} onDone={() => { setEditing(null); root.current?.focus(); }} testId={`gantt-edit-${c.key}`} />
@@ -539,7 +539,7 @@ function LinkEditor({ link, x, y, onClose, names }: { link: LinkDto; x: number; 
     .then((r) => { if (r !== null || !useSession.getState().error) onClose(); }); };
   return (
     <div className="gantt-link-editor" style={{ left: Math.max(4, x - 120), top: y + 10 }} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') apply(); if (e.key === 'Escape') onClose(); }} data-testid="gantt-link-editor">
-      <div className="gantt-link-title"><span data-no-i18n>{names(link.from)} → {names(link.to)}</span><button type="button" className="icon mini" title="Close" onClick={onClose}><X size={12} /></button></div>
+      <div className="gantt-link-title"><span data-no-i18n>{names(link.from)} → {names(link.to)}</span><button type="button" className="icon mini" title="Close" aria-label="Close" onClick={onClose}><X size={12} /></button></div>
       <label>Type <select value={type} onChange={(e) => setType(e.target.value as LinkType)}>
         <option value="FS">Finish to start (FS)</option><option value="SS">Start to start (SS)</option><option value="FF">Finish to finish (FF)</option><option value="SF">Start to finish (SF)</option>
       </select></label>

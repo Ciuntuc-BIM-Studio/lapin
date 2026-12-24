@@ -61,7 +61,7 @@ export function RemarkCard({ sheetId }: { sheetId: string }) {
       <header className="row">
         <span className="remark-initials" title={r.author ?? ''}>{initials(r.author)}</span>
         <span className="grow"><b>{r.author ?? '—'}</b><span className="muted small"> · <span>{KIND_LABELS[r.kind] ?? r.kind}</span>{r.date ? ` · ${when(r.date)}` : ''}</span></span>
-        <button type="button" className="icon mini" title="Close" onClick={close}><X size={13} /></button>
+        <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={close}><X size={13} /></button>
       </header>
       {r.subject && <div className="muted small">{r.subject}</div>}
       <div className="remark-text">{r.text || <span className="muted">(no text)</span>}</div>
@@ -87,7 +87,7 @@ export function RemarkActions({ remark, onDeleted }: { remark: Remark; onDeleted
       {remark.status !== 'closed' && <button type="button" className="btn small" title="Close the remark: it leaves the sheet's overlay" onClick={() => void set('closed')}><XCircle size={12} /> Close remark</button>}
       {remark.status !== 'open' && <button type="button" className="btn small" title="Open the remark again" onClick={() => void set('open')}><RotateCcw size={12} /> Reopen</button>}
       <span className="grow" />
-      <button type="button" className="icon mini" title="Delete the remark" onClick={() => void del()}><Trash2 size={12} /></button>
+      <button type="button" className="icon mini" title="Delete the remark" aria-label="Delete the remark" onClick={() => void del()}><Trash2 size={12} /></button>
     </div>
   );
 }

@@ -272,7 +272,7 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
         {bg ? (
           <>
             <ColourField value={bg} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} aria-label={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : pattern.toUpperCase() === 'SOLID' ? (
           <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Own colour</button>
@@ -485,7 +485,7 @@ function TextFields({ node }: { node: NodeDto }) {
         {typeof node.props.background === 'string' && node.props.background ? (
           <>
             <ColourField value={node.props.background} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title="Transparent background" aria-label="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : <button type="button" className="btn small" data-testid="text-mask" onClick={() => set({ background: '#ffffff' })}>Mask</button>}
       </dd>

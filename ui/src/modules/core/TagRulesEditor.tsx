@@ -44,9 +44,9 @@ export function TagRulesEditor({ rules, types }: { rules: TagRuleDto[]; types: T
                   {usable.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select></td>
                 <td className="row-tools">
-                  <button type="button" className="icon mini" title="Move up: tried before the rule above" disabled={moveIndex(rules, r.id, -1) == null} onClick={() => move(r.id, -1)}><ArrowUp size={12} /></button>
-                  <button type="button" className="icon mini" title="Move down: tried after the rule below" disabled={moveIndex(rules, r.id, 1) == null} onClick={() => move(r.id, 1)}><ArrowDown size={12} /></button>
-                  <button type="button" className="icon mini" title="Remove" onClick={() => void execute('standards.remove', { kind: 'tagRule', id: r.id })}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title="Move up: tried before the rule above" aria-label="Move up: tried before the rule above" disabled={moveIndex(rules, r.id, -1) == null} onClick={() => move(r.id, -1)}><ArrowUp size={12} /></button>
+                  <button type="button" className="icon mini" title="Move down: tried after the rule below" aria-label="Move down: tried after the rule below" disabled={moveIndex(rules, r.id, 1) == null} onClick={() => move(r.id, 1)}><ArrowDown size={12} /></button>
+                  <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('standards.remove', { kind: 'tagRule', id: r.id })}><Trash2 size={12} /></button>
                 </td>
               </tr>
             ))}

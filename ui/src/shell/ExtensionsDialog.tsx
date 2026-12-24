@@ -314,7 +314,7 @@ function SideloadedRow({ e }: { e: EngineExtension }) {
       </span>
       {isDesktop() && <button type="button" className="icon" title="Show the folder in the file manager" aria-label="Open folder" data-action="extension-reveal" onClick={() => void revealExtension(e.id)}><FolderOpen size={14} /></button>}
       {!off && <button type="button" className="btn small" data-action="sideload-update" onClick={() => void installFromFile({ folder: e.folder, update: e.id })}><FileUp size={12} />Update from file…</button>}
-      <button type="button" className="icon" title="Uninstall" data-action="extension-uninstall" onClick={() => void remove()}><Trash2 size={14} /></button>
+      <button type="button" className="icon" title="Uninstall" aria-label="Uninstall" data-action="extension-uninstall" onClick={() => void remove()}><Trash2 size={14} /></button>
     </div>
   );
 }
@@ -365,7 +365,7 @@ function Installed() {
             {licences[x.id] && <button type="button" className="btn small" data-action="extension-forget-key" onClick={() => void forget(x)}><KeyRound size={12} />Forget licence key</button>}
             {open && <button type="button" className="btn small" data-action="extension-open" onClick={() => open.run(x)}>{open.label}</button>}
             {updates.has(x.id) && next && <button type="button" className="btn small primary" disabled={busy === x.id} onClick={() => void installIt(next, true)}>Update to <span data-no-i18n>{next.version}</span></button>}
-            <button type="button" className="icon" title="Uninstall" data-action="extension-uninstall" disabled={busy === x.id} onClick={() => void remove(x)}><Trash2 size={14} /></button>
+            <button type="button" className="icon" title="Uninstall" aria-label="Uninstall" data-action="extension-uninstall" disabled={busy === x.id} onClick={() => void remove(x)}><Trash2 size={14} /></button>
           </div>
         );
       })}
@@ -395,7 +395,7 @@ export function ExtensionsDialog() {
       <div data-enter="own" className="dialog extensions-dialog" data-dialog="extensions" style={{ width: 860 }}>
         <header className="dialog-head">
           <span className="panel-title">Extensions</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="tabs-inline">
@@ -416,7 +416,7 @@ export function ExtensionsDialog() {
               <button type="button" className="btn" title={from ?? undefined} onClick={() => setEditing(true)} data-action="extensions-catalogue">Catalogue…</button>
               {canSideload && <button type="button" className="btn" data-action="extensions-install-file" title="Install a .lapinext or .zip package from this computer" onClick={() => void installFromFile()}><FileUp size={13} />Install from file…</button>}
               {canSideload && <button type="button" className="btn" data-action="extensions-install-folder" title="Install an extension from a folder, read again at each start" onClick={() => void installFromFile({ folder: true })}><FolderUp size={13} />From a folder…</button>}
-              <button type="button" className="icon" title="Read the catalogue again" onClick={() => void loadCatalogue()}><RefreshCw size={14} /></button>
+              <button type="button" className="icon" title="Read the catalogue again" aria-label="Read the catalogue again" onClick={() => void loadCatalogue()}><RefreshCw size={14} /></button>
               <span className="muted small grow">Made by their authors and checked by the catalogue&apos;s review; Lapin checks each file&apos;s SHA-256 and installs content only.</span>
             </>
           )}

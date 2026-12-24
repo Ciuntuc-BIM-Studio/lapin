@@ -66,7 +66,7 @@ export function ObjectStylesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Object styles" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Object styles</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Object styles</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="tabs-inline">
             <button type="button" className={tab === 'styles' ? 'on' : ''} onClick={() => setTab('styles')}>Categories</button>

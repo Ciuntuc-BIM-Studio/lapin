@@ -120,7 +120,7 @@ export function OpeningDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Wall opening" data-dialog="wall-opening" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Wall opening</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Wall opening</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body row" style={{ alignItems: 'flex-start', gap: 16 }}>
           <dl className="fields">
             <dt>Width</dt><dd><LengthField metres={draft.width} min={0.05} onCommit={(m) => m != null && set({ width: m })} /></dd>

@@ -104,7 +104,7 @@ export function SendToRendererDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Send to renderer" data-testid="send-to-renderer" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!available && <p className="small warn" role="note">Send to renderer needs the desktop app: the browser cannot keep a file up to date. Export the model with File → Export 3D… instead.</p>}
           <dl className="fields">

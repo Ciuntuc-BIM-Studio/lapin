@@ -40,9 +40,9 @@ function AreaGroupField({ node }: { node: NodeDto }) {
               {area(info.automatic ?? 0)} {(info.final ?? 0) - (info.automatic ?? 0) >= 0 ? '+' : '−'} {area(Math.abs((info.final ?? 0) - (info.automatic ?? 0)))} = {area(info.final ?? 0)}
             </span>
           : <span className="muted small">none</span>}
-        <button type="button" className="icon mini" title="Add a region to the area: draw it over or against its outline" onClick={() => activate(areaAdd)}><SquarePlus size={12} /></button>
-        <button type="button" className="icon mini" title="Take a region out of the area: draw it over the area" onClick={() => activate(areaSubtract)}><SquareMinus size={12} /></button>
-        {info.adjusted && <button type="button" className="icon mini" title="Reset to automatic: drop the regions added and taken out" onClick={() => void execute('architecture.resetArea', { id: node.id })}><RotateCcw size={12} /></button>}
+        <button type="button" className="icon mini" title="Add a region to the area: draw it over or against its outline" aria-label="Add a region to the area: draw it over or against its outline" onClick={() => activate(areaAdd)}><SquarePlus size={12} /></button>
+        <button type="button" className="icon mini" title="Take a region out of the area: draw it over the area" aria-label="Take a region out of the area: draw it over the area" onClick={() => activate(areaSubtract)}><SquareMinus size={12} /></button>
+        {info.adjusted && <button type="button" className="icon mini" title="Reset to automatic: drop the regions added and taken out" aria-label="Reset to automatic: drop the regions added and taken out" onClick={() => void execute('architecture.resetArea', { id: node.id })}><RotateCcw size={12} /></button>}
       </dd>
     </>
   );
@@ -56,7 +56,7 @@ export function AreaSection({ node }: { node: NodeDto }) {
     <dl className="fields">
       <dt>Area scheme</dt>
       <dd className="row">{scheme?.name ?? '—'}
-        <button type="button" className="icon mini" title="Area schemes…" onClick={() => useUi.setState({ dialog: 'areaSchemes' })}><LayoutDashboard size={12} /></button>
+        <button type="button" className="icon mini" title="Area schemes…" aria-label="Area schemes…" onClick={() => useUi.setState({ dialog: 'areaSchemes' })}><LayoutDashboard size={12} /></button>
       </dd>
       <dt title="The scheme's type the area is of: how it counts, how the area plans fill it">Area type</dt>
       <dd>
@@ -92,7 +92,7 @@ export function AreaViewSection({ node }: { node: NodeDto }) {
           <option value="">none</option>
           {s.schemes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
-        <button type="button" className="icon mini" title="Area schemes…" onClick={() => useUi.setState({ dialog: 'areaSchemes' })}><LayoutDashboard size={12} /></button>
+        <button type="button" className="icon mini" title="Area schemes…" aria-label="Area schemes…" onClick={() => useUi.setState({ dialog: 'areaSchemes' })}><LayoutDashboard size={12} /></button>
       </dd>
     </dl>
   );

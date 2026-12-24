@@ -47,7 +47,7 @@ export function FieldTemplatesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="New schedule from a template" data-testid="field-templates-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">New schedule from a template</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">New schedule from a template</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">A template is a field schedule's setup: its filter, grouping and columns. Save one from a field schedule (Template…), then make a schedule from it in any project.</p>
           {shipped.length > 0 && <>
@@ -66,7 +66,7 @@ export function FieldTemplatesDialog() {
                 <li key={f.id}>
                   <button type="button" className="link" data-template={f.name} data-no-i18n onClick={() => void make(f.text, undefined, f.name)}>{f.name}</button>
                   <span className="muted small" data-no-i18n>{f.at}</span><span className="grow" />
-                  <button type="button" className="icon mini" title="Forget it on this computer" onClick={() => void forgetTemplate(f.name)}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title="Forget it on this computer" aria-label="Forget it on this computer" onClick={() => void forgetTemplate(f.name)}><Trash2 size={12} /></button>
                 </li>
               ))}
             </ul>

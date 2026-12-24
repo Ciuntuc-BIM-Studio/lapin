@@ -15,9 +15,9 @@ export function IdeationBrowser() {
   return (
     <div className="tree-group" data-testid="browser-ideation">
       <div className="tree-label">
-        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} onClick={() => setFolded(!folded)}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} aria-label={folded ? 'Expand' : 'Collapse'} onClick={() => setFolded(!folded)}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
         <Lightbulb size={13} />Ideation boards<span className="count">{boards.length}</span>
-        <button type="button" className="icon mini" title="New ideation board" onClick={() => void newBoard().then((id) => { if (id) void openPanel(id); })}><Plus size={14} /></button>
+        <button type="button" className="icon mini" title="New ideation board" aria-label="New ideation board" onClick={() => void newBoard().then((id) => { if (id) void openPanel(id); })}><Plus size={14} /></button>
       </div>
       {!folded && boards.map((b) => (
         <span key={b.id} className="tree-row">

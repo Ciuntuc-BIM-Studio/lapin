@@ -88,7 +88,7 @@ export function CurtainSystemSection({ node }: { node: NodeDto }) {
           <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setCurtainSystemType', { ids: sameKind(node), typeId: e.target.value })}>
             {ofClass(model, CURTAIN_SYSTEM_TYPE).map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Curtain systems…" onClick={() => useUi.setState({ dialog: 'curtainSystems', curtainSystemTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Curtain systems…" aria-label="Curtain systems…" onClick={() => useUi.setState({ dialog: 'curtainSystems', curtainSystemTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
         </span>
       </label>
       {node.editable && edges > 2 && (
@@ -202,7 +202,7 @@ export function CurtainSystemDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Curtain systems</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

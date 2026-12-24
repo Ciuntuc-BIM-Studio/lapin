@@ -133,7 +133,7 @@ function FamilyPlaceOptions() {
         </select>
       )}
       <button type="button" className="cad-toggle" title="Turn a quarter (R or Space)" data-family-rotate onClick={turn}><RotateCw size={12} /> {s.rotation}°</button>
-      <button type="button" className={`cad-toggle${s.mirror ? ' on' : ''}`} title="Mirror it (M)" data-family-mirror onClick={flip}><FlipHorizontal2 size={12} /></button>
+      <button type="button" className={`cad-toggle${s.mirror ? ' on' : ''}`} title="Mirror it (M)" aria-label="Mirror it (M)" data-family-mirror onClick={flip}><FlipHorizontal2 size={12} /></button>
       {family?.def.params.filter((p) => !p.formula && p.instance !== false && p.published !== false).map((p) => (
         <label key={p.key} className="cad-toggle" title={p.label}>
           <span data-no-i18n>{p.label}</span>{' '}
@@ -213,7 +213,7 @@ export function PartFromSketchDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog tpl-save" role="dialog" aria-label="Make part from sketch" data-dialog="part-from-sketch" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Make part from sketch</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Make part from sketch</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <label className="doc-info-row"><span className="muted small">Name</span>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} data-field="fs-name" data-no-i18n onKeyDown={(e) => { if (e.key === 'Enter') void go(); }} /></label>

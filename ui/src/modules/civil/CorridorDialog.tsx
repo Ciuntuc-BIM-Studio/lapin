@@ -343,7 +343,7 @@ export function CorridorDialog() {
     return (
       <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
         <div className="dialog" role="dialog" aria-label="Corridor" onClick={(e) => e.stopPropagation()}>
-          <header className="dialog-head"><span className="panel-title">Corridor</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+          <header className="dialog-head"><span className="panel-title">Corridor</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
           <div className="dialog-body"><p>Select a path, a retaining wall, a ditch or a track first.</p></div>
         </div>
       </div>
@@ -356,7 +356,7 @@ export function CorridorDialog() {
       <div className="dialog wide corridor-dialog" role="dialog" aria-label="Corridor" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">{node.name} <span className="muted small">· {data ? `${stationLabel(data.start)} → ${stationLabel(data.end)}, ${data.length.toFixed(2)} m${data.curved ? ', curved' : ''}` : '…'}</span>{data?.problem && <span className="chip warn" title={data.problem} onClick={() => setTab('curves')}>curves</span>}</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="tabs-inline" role="tablist">
@@ -367,9 +367,9 @@ export function CorridorDialog() {
             <div className="corridor-grid">
               <div>
                 <div className="row corridor-bar">
-                  <button type="button" className="icon" title="Previous station" onClick={() => stepTo(-1)}><ChevronLeft size={15} /></button>
+                  <button type="button" className="icon" title="Previous station" aria-label="Previous station" onClick={() => stepTo(-1)}><ChevronLeft size={15} /></button>
                   <input type="range" min={data?.start ?? 0} max={data?.end ?? 1} step={0.01} value={at} onChange={(e) => setStation(Number(e.target.value))} aria-label="Station" />
-                  <button type="button" className="icon" title="Next station" onClick={() => stepTo(1)}><ChevronRight size={15} /></button>
+                  <button type="button" className="icon" title="Next station" aria-label="Next station" onClick={() => stepTo(1)}><ChevronRight size={15} /></button>
                   <span className="num">{stationLabel(at)}</span>
                   <button type="button" className="btn compact" title="Keep this station for a section" onClick={() => setCorridor({ sections: [...(spec?.sections ?? []), Math.round(at * 100) / 100] })}><Plus size={12} /> Section here</button>
                 </div>
@@ -414,7 +414,7 @@ export function CorridorDialog() {
                             <td><Num value={p[0]} width={72} onCommit={(v) => put(0, v)} /></td>
                             <td><Num value={p[1]} width={72} onCommit={(v) => put(1, v)} /></td>
                             <td>{i > 0 && i < pvis.length - 1 ? <Num value={p[2]} min={0} width={56} onCommit={(v) => put(2, v)} /> : <span className="muted">—</span>}</td>
-                            <td><button type="button" className="icon" title="Remove" disabled={pvis.length <= 2} onClick={() => setCorridor({ profile: { mode: 'design', pvis: pvis.filter((_, j) => j !== i) } })}><Trash2 size={13} /></button></td>
+                            <td><button type="button" className="icon" title="Remove" aria-label="Remove" disabled={pvis.length <= 2} onClick={() => setCorridor({ profile: { mode: 'design', pvis: pvis.filter((_, j) => j !== i) } })}><Trash2 size={13} /></button></td>
                           </tr>
                         );
                       })}
@@ -457,7 +457,7 @@ export function CorridorDialog() {
                   {viewStations.length === 0 && <li className="muted small">None yet: add stations here or with “Section here”.</li>}
                   {viewStations.map((s) => (
                     <li key={s} className="row"><span className="grow num">{stationLabel(s)}</span>
-                      <button type="button" className="icon" title="Remove" onClick={() => setCorridor({ sections: spec.sections.filter((x) => x !== s) })}><Trash2 size={13} /></button></li>
+                      <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setCorridor({ sections: spec.sections.filter((x) => x !== s) })}><Trash2 size={13} /></button></li>
                   ))}
                 </ul>
                 <div className="row">

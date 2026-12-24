@@ -52,7 +52,7 @@ export function SurveyChoice({ survey, whatLabel, offKinds, setOffKinds, offStor
             return (
               <li key={g.discipline} data-discipline={g.discipline}>
                 <div className="import-row">
-                  <button type="button" className="icon mini" title={expanded ? 'Fold' : 'Show its kinds'} onClick={() => setOpen(toggle(open, [g.discipline], expanded))}>
+                  <button type="button" className="icon mini" title={expanded ? 'Fold' : 'Show its kinds'} aria-label={expanded ? 'Fold' : 'Show its kinds'} onClick={() => setOpen(toggle(open, [g.discipline], expanded))}>
                     {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                   </button>
                   <label>

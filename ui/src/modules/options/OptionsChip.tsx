@@ -18,7 +18,7 @@ export function OptionsChip() {
       <button type="button" className="status-link" title="Design options: what new elements go into" onClick={() => useUi.setState({ dialog: 'designOptions' })}>
         <Layers size={11} /> {text.raw ? <span data-no-i18n>{text.label}</span> : <span>{text.label}</span>}
       </button>
-      {text.editing && <button type="button" className="icon mini" title="Back to the main model" onClick={() => void execute('options.setActive', { optionId: null })}><X size={10} /></button>}
+      {text.editing && <button type="button" className="icon mini" title="Back to the main model" aria-label="Back to the main model" onClick={() => void execute('options.setActive', { optionId: null })}><X size={10} /></button>}
     </span>
   );
 }

@@ -69,14 +69,14 @@ export function ParamValue({ p, id, ids, evaluated, params, attrs, children }: {
   return (
     <span className="param-value" data-param-mode={state.mode}>
       <button type="button" className={`icon mini param-formula-switch${state.mode === 'formula' ? ' on' : ''}`} data-param-formula-switch={p.name} aria-pressed={state.mode === 'formula'}
-        title={state.mode === 'formula' ? 'A formula: press for a value' : 'A value: press to work it out by a formula'} onClick={toggle}><Sigma size={11} /></button>
+        title={state.mode === 'formula' ? 'A formula: press for a value' : 'A value: press to work it out by a formula'} aria-label={state.mode === 'formula' ? 'A formula: press for a value' : 'A value: press to work it out by a formula'} onClick={toggle}><Sigma size={11} /></button>
       {state.mode === 'value' ? children : (
         <span className="param-formula">
           <span className="param-formula-line">
             <input ref={input} className="mono" data-param-formula={p.name} value={state.text} placeholder={p.kind === 'text' ? '{storey.code}.{number}' : 'Height * 2'} spellCheck={false}
               onChange={(e) => setState({ ...state, text: e.target.value })} onSelect={(e) => { caret.current = [e.currentTarget.selectionStart ?? 0, e.currentTarget.selectionEnd ?? 0]; }}
               onBlur={(e) => { if (!(e.relatedTarget as HTMLElement | null)?.closest?.('.fields-inspector, [data-action="insert-field"]')) commit(); }} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />
-            <button type="button" className={`icon mini${picking ? ' on' : ''}`} data-action="insert-field" aria-pressed={picking} title="Insert field…: the Parameters inspector, every field it can read with its value"
+            <button type="button" className={`icon mini${picking ? ' on' : ''}`} data-action="insert-field" aria-pressed={picking} title="Insert field…: the Parameters inspector, every field it can read with its value" aria-label="Insert field…: the Parameters inspector, every field it can read with its value"
               onClick={() => { if (picking) commit(); setPicking(!picking); }}><Braces size={11} /></button>
           </span>
           {picking && (

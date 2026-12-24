@@ -52,7 +52,7 @@ export function PortsEditor({ ports, service, disabled, onChange }: { ports: Por
               </td>
               <td><LengthField metres={p.size ?? null} placeholder="System" min={0} readOnly={disabled} onCommit={(v) => set(i, { size: v ?? 0 })} noUnit /></td>
               <td><input type="checkbox" checked={p.many ?? p.service === 'electrical'} disabled={disabled} onChange={(e) => set(i, { many: e.target.checked })} /></td>
-              <td><button type="button" className="icon" title="Remove the port" disabled={disabled} onClick={() => onChange(ports.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+              <td><button type="button" className="icon" title="Remove the port" aria-label="Remove the port" disabled={disabled} onClick={() => onChange(ports.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
             </tr>
           ))}
         </tbody>

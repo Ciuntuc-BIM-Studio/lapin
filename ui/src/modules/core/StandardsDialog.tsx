@@ -266,7 +266,7 @@ export function StandardsDialog() {
       // A dimension style's text colour shows its text style's until it has its own (forum topic 173).
       case 'color': return CLEARABLE.has(c.key)
         ? <span className="colour-clearable" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><ColourField value={typeof v === 'string' ? v : String((c.key === 'textColor' ? book.textStyles.find((t) => t.id === String(e.textStyle ?? 'standard'))?.color : null) ?? e.color ?? '#000000')} onChange={(v) => put(v)} />
-          {typeof v === 'string' && <button type="button" className="icon" title={c.key === 'textColor' ? "As its text style's colour" : "As the style's colour"} onClick={() => put(null)}><X size={12} /></button>}</span>
+          {typeof v === 'string' && <button type="button" className="icon" title={c.key === 'textColor' ? "As its text style's colour" : "As the style's colour"} aria-label={c.key === 'textColor' ? "As its text style's colour" : "As the style's colour"} onClick={() => put(null)}><X size={12} /></button>}</span>
         : <ColourField value={typeof v === 'string' ? v : '#18181b'} onChange={(v) => put(v)} />;
       case 'choice': {
         // A line type is chosen among Lapin's and the project's own (Line types tab).
@@ -284,7 +284,7 @@ export function StandardsDialog() {
             onKeyDown={(ev) => { if (ev.key === 'Enter') ev.currentTarget.blur(); }}
             onBlur={(ev) => { const t = ev.target.value.trim(); if (!t) ev.target.value = String(v ?? 'sans'); else if (t !== String(v ?? '')) put(t); }} />
           {(status === 'missing' || status === 'restricted') && <span className="warn" data-field="text-font-warning" title={status === 'missing' ? FONT_MISSING : FONT_RESTRICTED}><AlertTriangle size={12} /></span>}
-          {status === 'installed' && <button type="button" className="icon-btn" data-field="text-font-keep" title={FONT_KEEP} onClick={() => void execute('fonts.keep', { family: String(v) })}><Package size={12} /></button>}
+          {status === 'installed' && <button type="button" className="icon-btn" data-field="text-font-keep" title={FONT_KEEP} aria-label={FONT_KEEP} onClick={() => void execute('fonts.keep', { family: String(v) })}><Package size={12} /></button>}
         </span>;
       }
       case 'style': return <select value={String(v ?? 'standard')} onChange={(ev) => put(ev.target.value)}>{book.textStyles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
@@ -487,7 +487,7 @@ export function StandardsDialog() {
       <div className="dialog wide standards-dialog resizable">
         <header className="dialog-head">
           <span className="panel-title">Drafting standards</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="tabs-inline">
@@ -541,7 +541,7 @@ export function StandardsDialog() {
                           {classificationFields(systems).map(([k, l]) => <option key={k} value={k} data-no-i18n={k.split('.').length > 1 && k !== 'classification.code' && k !== 'classification.title' ? true : undefined}>{l}</option>)}
                         </select>
                       )}</>}</td>}
-                  <td className="row-tools">{!fixed(e) && <button type="button" className="icon mini" title="Remove" onClick={() => void execute('standards.remove', { kind: tab.id, id: e.id })}><Trash2 size={12} /></button>}</td>
+                  <td className="row-tools">{!fixed(e) && <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('standards.remove', { kind: tab.id, id: e.id })}><Trash2 size={12} /></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -574,7 +574,7 @@ export function StandardsDialog() {
                 <span className="muted small">Groups:</span>
                 {book.layerGroups.map((g) => (
                   <span key={g.id} className="chip">{g.name}
-                    <button type="button" className="icon mini" title="Remove the group (its layers stay)" onClick={() => void execute('standards.remove', { kind: 'layerGroup', id: g.id })}><X size={10} /></button>
+                    <button type="button" className="icon mini" title="Remove the group (its layers stay)" aria-label="Remove the group (its layers stay)" onClick={() => void execute('standards.remove', { kind: 'layerGroup', id: g.id })}><X size={10} /></button>
                   </span>
                 ))}
                 <input value={group} placeholder="New group" onChange={(e) => setGroup(e.target.value)}
@@ -611,7 +611,7 @@ function TableStylesTab({ styles }: { styles: { id: string; name: string; cells?
                 onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></td>
               <td data-no-i18n>{`${s.table?.rows?.length ?? 0} × ${s.table?.cols?.length ?? 0}`}</td>
               <td><input type="checkbox" checked={!!s.cells} onChange={(e) => void execute('standards.set', { kind: 'table', entry: { id: s.id, cells: e.target.checked } })} /></td>
-              <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => void execute('standards.remove', { kind: 'table', id: s.id })}><Trash2 size={12} /></button></td>
+              <td className="row-tools"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('standards.remove', { kind: 'table', id: s.id })}><Trash2 size={12} /></button></td>
             </tr>
           ))}
         </tbody>

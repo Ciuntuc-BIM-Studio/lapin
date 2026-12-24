@@ -41,8 +41,8 @@ export function PromptHistory() {
     <div className="prompt-history" role="region" aria-label="Prompt history" data-testid="prompt-history">
       <div className="prompt-history-head">
         <span className="grow">{t('Prompt history')}{key ? ` (${key})` : ''}</span>
-        <button type="button" className="icon mini" title="Copy all" data-testid="prompt-history-copy" onClick={copyAll}><Copy size={13} /></button>
-        <button type="button" className="icon mini" title="Close" onClick={() => usePromptHistory.setState({ open: false })}><X size={13} /></button>
+        <button type="button" className="icon mini" title="Copy all" aria-label="Copy all" data-testid="prompt-history-copy" onClick={copyAll}><Copy size={13} /></button>
+        <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={() => usePromptHistory.setState({ open: false })}><X size={13} /></button>
       </div>
       <pre ref={body} className="prompt-history-body" tabIndex={0} data-no-i18n>
         {history.length ? historyText(history) : t('Nothing yet: the commands, their prompts and what was typed appear here.')}

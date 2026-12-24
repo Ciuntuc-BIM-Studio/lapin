@@ -29,7 +29,7 @@ export function ResultsDialog() {
       <div className="dialog" style={{ minWidth: 820 }}>
         <header className="dialog-head">
           <span className="panel-title">Analysis results</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body" data-testid="analysis-results">
           {stale && <p className="warn-text" role="status">The model has changed since this run: the results are out of date.</p>}

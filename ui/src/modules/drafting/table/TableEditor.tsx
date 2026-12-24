@@ -217,7 +217,7 @@ export function TableEditor() {
           <input data-testid="table-name" data-no-i18n title="The table's name: one word, so other tables' formulas can read it (table.Areas.B4)" value={name} style={{ width: 160, marginLeft: 8 }}
             onChange={(e) => setName(e.target.value)} onBlur={rename} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
           {!isTableName(name) && <span className="muted" style={{ marginLeft: 6 }}>Other tables read it once its name is one word.</span>}
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="table-tools" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 6 }}>
@@ -227,13 +227,13 @@ export function TableEditor() {
             <button type="button" className="btn" data-testid="table-col-left" title="A column left of the selection" onClick={() => void edit(colsOp('left', n))}>Column left</button>
             <button type="button" className="btn" data-testid="table-col-right" title="A column right of the selection" onClick={() => void edit(colsOp('right', n))}>Column right</button>
             <button type="button" className="btn" data-testid="table-col-delete" title="The selected columns taken out" onClick={() => void edit(colsOp('delete', n))}>Delete columns</button>
-            <button type="button" className="icon" data-testid="table-autosum" title="AutoSum (Alt+=): the sum of the numbers above the selected cell, or left of it; with cells selected, a sum under each column" onClick={() => void edit(autoSumOp(n))}><Sigma size={15} /></button>
+            <button type="button" className="icon" data-testid="table-autosum" title="AutoSum (Alt+=): the sum of the numbers above the selected cell, or left of it; with cells selected, a sum under each column" aria-label="AutoSum (Alt+=): the sum of the numbers above the selected cell, or left of it; with cells selected, a sum under each column" onClick={() => void edit(autoSumOp(n))}><Sigma size={15} /></button>
             <select data-testid="table-autosum-fn" value="" title="AutoSum with another function" onChange={(e) => { if (e.target.value) void edit(autoSumOp(n, e.target.value)); }} style={{ width: 28 }}>
               <option value="" data-no-i18n>▾</option>
               {AUTO_FUNCTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
             </select>
-            <button type="button" className="icon" data-testid="table-merge" title="Merge the selected cells: the first one's text stays" onClick={() => void edit({ op: 'merge', range })}><TableCellsMerge size={15} /></button>
-            <button type="button" className="icon" data-testid="table-split" title="Split the merged cells selected" onClick={() => void edit({ op: 'split', range })}><TableCellsSplit size={15} /></button>
+            <button type="button" className="icon" data-testid="table-merge" title="Merge the selected cells: the first one's text stays" aria-label="Merge the selected cells: the first one's text stays" onClick={() => void edit({ op: 'merge', range })}><TableCellsMerge size={15} /></button>
+            <button type="button" className="icon" data-testid="table-split" title="Split the merged cells selected" aria-label="Split the merged cells selected" onClick={() => void edit({ op: 'split', range })}><TableCellsSplit size={15} /></button>
             <select data-testid="table-preset-edit" title="The table's preset: its lines and header row" value={table?.preset ?? 'header'} onChange={(e) => void edit({ op: 'preset', preset: e.target.value })}>
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               {styles.map((st) => <option key={st.id} value={st.id} data-no-i18n>{st.name}</option>)}
@@ -244,11 +244,11 @@ export function TableEditor() {
             <label title="The selected rows are header rows: a style's header, repeated when a long table breaks"><input type="checkbox" data-testid="table-header-rows" checked={headerRows} onChange={(e) => void edit({ op: 'header', range, on: e.target.checked })} /> header row</label>
           </div>
           <div className="table-tools" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 6 }}>
-            <button type="button" className={`icon${own('bold') ? ' on' : ''}`} data-testid="table-bold" title="Bold" onClick={() => style({ bold: !own('bold') })}><Bold size={15} /></button>
-            <button type="button" className={`icon${own('italic') ? ' on' : ''}`} data-testid="table-italic" title="Italic" onClick={() => style({ italic: !own('italic') })}><Italic size={15} /></button>
-            <button type="button" className="icon" title="Align left" onClick={() => style({ align: 'left' })}><AlignLeft size={15} /></button>
-            <button type="button" className="icon" data-testid="table-center" title="Centre" onClick={() => style({ align: 'center' })}><AlignCenter size={15} /></button>
-            <button type="button" className="icon" title="Align right" onClick={() => style({ align: 'right' })}><AlignRight size={15} /></button>
+            <button type="button" className={`icon${own('bold') ? ' on' : ''}`} data-testid="table-bold" title="Bold" aria-label="Bold" onClick={() => style({ bold: !own('bold') })}><Bold size={15} /></button>
+            <button type="button" className={`icon${own('italic') ? ' on' : ''}`} data-testid="table-italic" title="Italic" aria-label="Italic" onClick={() => style({ italic: !own('italic') })}><Italic size={15} /></button>
+            <button type="button" className="icon" title="Align left" aria-label="Align left" onClick={() => style({ align: 'left' })}><AlignLeft size={15} /></button>
+            <button type="button" className="icon" data-testid="table-center" title="Centre" aria-label="Centre" onClick={() => style({ align: 'center' })}><AlignCenter size={15} /></button>
+            <button type="button" className="icon" title="Align right" aria-label="Align right" onClick={() => style({ align: 'right' })}><AlignRight size={15} /></button>
             <select title="Where the text stands in its cell" value={typeof own('valign') === 'string' ? own('valign') as string : ''} onChange={(e) => style({ valign: e.target.value || null })}>
               <option value="">middle (the table's)</option>
               <option value="top">top</option>

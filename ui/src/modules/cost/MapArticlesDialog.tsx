@@ -88,7 +88,7 @@ export function MapArticlesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide map-articles" role="dialog" aria-label="Map articles" data-testid="map-articles" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Map articles</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Map articles</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {data.lists === 0 && <p className="error-text small">No price list in the project yet: Cost → Price lists… imports yours (the suggestions come from it).</p>}
           <p className="muted small">An article on a type prices its elements; a rule on a material prices every layer of it, in any type. A layered type's article measures its core, so its finishes are priced by their materials. The rows ticked are applied.</p>

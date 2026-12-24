@@ -43,7 +43,7 @@ export function OptionsDialog() {
       <div className="dialog" data-testid="options-dialog">
         <header className="dialog-head">
           <span className="panel-title">Design options</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {!s.sets.length && <p className="muted">No option sets yet. A set holds alternatives of one part of the design (a kitchen layout, a massing): only one of them is built.</p>}
@@ -62,8 +62,8 @@ export function OptionsDialog() {
               <div className="row">
                 <input className="options-set-name" key={set.id + set.name} defaultValue={set.name} aria-label="Set name"
                   onBlur={(e) => e.target.value.trim() && e.target.value !== set.name && void execute('options.renameSet', { setId: set.id, name: e.target.value.trim() })} />
-                <button type="button" className="icon mini" data-testid="options-compare-open" title="Compare options" onClick={() => compare(set.id)}><BarChart3 size={12} /></button>
-                <button type="button" className="icon mini" title="Delete set: its primary is accepted, the other options' elements are deleted" onClick={() => void accept(set, null, 'options.deleteSet')}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" data-testid="options-compare-open" title="Compare options" aria-label="Compare options" onClick={() => compare(set.id)}><BarChart3 size={12} /></button>
+                <button type="button" className="icon mini" title="Delete set: its primary is accepted, the other options' elements are deleted" aria-label="Delete set: its primary is accepted, the other options' elements are deleted" onClick={() => void accept(set, null, 'options.deleteSet')}><Trash2 size={12} /></button>
               </div>
               <table className="standards-table">
                 <thead><tr><th>Primary</th><th>Option</th><th>Elements</th><th /></tr></thead>
@@ -75,10 +75,10 @@ export function OptionsDialog() {
                         onBlur={(e) => e.target.value.trim() && e.target.value !== o.name && void execute('options.renameOption', { optionId: o.id, name: e.target.value.trim() })} /></td>
                       <td data-no-i18n>{o.count}</td>
                       <td className="row-tools">
-                        <button type="button" className="icon mini" title="Edit this option" onClick={() => void execute('options.setActive', { optionId: o.id })}><Pencil size={12} /></button>
-                        <button type="button" className="icon mini" data-testid="options-accept" title="Accept this option: it becomes the main model" onClick={() => void accept(set, o.id, 'options.accept')}><Check size={12} /></button>
-                        <button type="button" className="icon mini" title="Duplicate option" onClick={() => void execute('options.duplicate', { optionId: o.id })}><Copy size={12} /></button>
-                        <button type="button" className="icon mini" title="Delete option" disabled={!deletable(set, o).ok} onClick={() => void remove(set.id, o.id)}><Trash2 size={12} /></button>
+                        <button type="button" className="icon mini" title="Edit this option" aria-label="Edit this option" onClick={() => void execute('options.setActive', { optionId: o.id })}><Pencil size={12} /></button>
+                        <button type="button" className="icon mini" data-testid="options-accept" title="Accept this option: it becomes the main model" aria-label="Accept this option: it becomes the main model" onClick={() => void accept(set, o.id, 'options.accept')}><Check size={12} /></button>
+                        <button type="button" className="icon mini" title="Duplicate option" aria-label="Duplicate option" onClick={() => void execute('options.duplicate', { optionId: o.id })}><Copy size={12} /></button>
+                        <button type="button" className="icon mini" title="Delete option" aria-label="Delete option" disabled={!deletable(set, o).ok} onClick={() => void remove(set.id, o.id)}><Trash2 size={12} /></button>
                       </td>
                     </tr>
                   ))}

@@ -173,7 +173,7 @@ export function ClashDialog() {
   return (
     <div className="dialog-backdrop clash-backdrop">
       <div className="dialog clash-dialog" role="dialog" aria-label="Clash detection" data-testid="clash-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Clash detection</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Clash detection</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         {/* One window for both checks (S2): the tests, and the openings for MEP with their fixes (the check of Manage → Clash check…). */}
         <div className="row tabs-row clash-modes" role="tablist" aria-label="Kind of check">
           <button type="button" role="tab" aria-selected={mode === 'tests'} className={`btn${mode === 'tests' ? ' active' : ''}`} data-clash-mode="tests" onClick={() => useClashMode.setState({ mode: 'tests' })}>Tests</button>
@@ -203,8 +203,8 @@ export function ClashDialog() {
               <ClashList test={test} clashes={shown} kept={groupBy === 'kept' ? kept : []} current={current} picked={picked} setPicked={setPicked} go={go} status={status}
                 header={(
                   <div className="row coordination-tools">
-                    <button type="button" className="btn small" disabled={!shown.length} onClick={() => stepTo(-1)} title="Previous clash"><ChevronLeft size={13} /></button>
-                    <button type="button" className="btn small" data-testid="clash-next" disabled={!shown.length} onClick={() => stepTo(1)} title="Next clash"><ChevronRight size={13} /></button>
+                    <button type="button" className="btn small" disabled={!shown.length} onClick={() => stepTo(-1)} title="Previous clash" aria-label="Previous clash"><ChevronLeft size={13} /></button>
+                    <button type="button" className="btn small" data-testid="clash-next" disabled={!shown.length} onClick={() => stepTo(1)} title="Next clash" aria-label="Next clash"><ChevronRight size={13} /></button>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> <span>show resolved</span></label>
                     <select value={groupBy} aria-label="Group the clashes" data-testid="clash-group-by" onChange={(e) => setGroupBy(e.target.value as GroupBy)}>
@@ -317,7 +317,7 @@ function KeptGroupRow({ test, group }: { test: ClashTest; group: KeptGroup }) {
     <td><Cell value={group.assignedTo ?? ''} placeholder="—" onCommit={(t) => { if (t.trim() !== (group.assignedTo ?? '')) void setGroup(test.id, group.id, { assignedTo: t }); }} /></td>
     <td className="row">
       <Cell value={group.notes ?? ''} placeholder="—" onCommit={(t) => { if (t.trim() !== (group.notes ?? '')) void setGroup(test.id, group.id, { notes: t }); }} />
-      <button type="button" className="icon" title="Ungroup: the group undone, its clashes kept" data-testid="clash-group-undo" onClick={() => void ungroup(test.id, { groups: [group.id] })}><Ungroup size={12} /></button>
+      <button type="button" className="icon" title="Ungroup: the group undone, its clashes kept" aria-label="Ungroup: the group undone, its clashes kept" data-testid="clash-group-undo" onClick={() => void ungroup(test.id, { groups: [group.id] })}><Ungroup size={12} /></button>
     </td>
   </>);
 }

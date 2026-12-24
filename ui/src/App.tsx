@@ -257,7 +257,7 @@ function Notice() {
   }, [notice, stays]);
   if (!notice) return null;
   // A failure stays until closed (report #156).
-  if (stays) return <div className="notice notice-status notice-problem" role="alert">{notice}<button type="button" className="icon" title="Close" onClick={() => notify(null)}><X size={13} /></button></div>;
+  if (stays) return <div className="notice notice-status notice-problem" role="alert">{notice}<button type="button" className="icon" title="Close" aria-label="Close" onClick={() => notify(null)}><X size={13} /></button></div>;
   return <div className="notice notice-status" role="status">{notice}</div>;
 }
 
@@ -323,17 +323,17 @@ function PaneTabs({ i }: { i: number }) {
       <span className="grow" />
       {role === 'main' && count < 2 && (
         <>
-          <button type="button" className="icon mini" title="Split: two views side by side" onClick={() => splitPane('row')}><Columns2 size={13} /></button>
-          <button type="button" className="icon mini" title="Split: one view above the other" onClick={() => splitPane('column')}><Rows2 size={13} /></button>
+          <button type="button" className="icon mini" title="Split: two views side by side" aria-label="Split: two views side by side" onClick={() => splitPane('row')}><Columns2 size={13} /></button>
+          <button type="button" className="icon mini" title="Split: one view above the other" aria-label="Split: one view above the other" onClick={() => splitPane('column')}><Rows2 size={13} /></button>
         </>
       )}
       {role === 'main' && count >= 2 && (
         <>
-          <button type="button" className="icon mini" title={split === 'row' ? 'One above the other' : 'Side by side'} onClick={() => splitPane(split === 'row' ? 'column' : 'row')}>{split === 'row' ? <Rows2 size={13} /> : <Columns2 size={13} />}</button>
-          <button type="button" className="icon mini" title="Close this pane" onClick={() => closePane(i)}><X size={13} /></button>
+          <button type="button" className="icon mini" title={split === 'row' ? 'One above the other' : 'Side by side'} aria-label={split === 'row' ? 'One above the other' : 'Side by side'} onClick={() => splitPane(split === 'row' ? 'column' : 'row')}>{split === 'row' ? <Rows2 size={13} /> : <Columns2 size={13} />}</button>
+          <button type="button" className="icon mini" title="Close this pane" aria-label="Close this pane" onClick={() => closePane(i)}><X size={13} /></button>
         </>
       )}
-      {role === 'main' && isDesktop() && !isGuest() && <button type="button" className="icon mini" title="Open this view in a window of its own (for a second screen)" onClick={() => void openViewWindow(pane, current ? label(current) : 'View')}><AppWindow size={13} /></button>}
+      {role === 'main' && isDesktop() && !isGuest() && <button type="button" className="icon mini" title="Open this view in a window of its own (for a second screen)" aria-label="Open this view in a window of its own (for a second screen)" onClick={() => void openViewWindow(pane, current ? label(current) : 'View')}><AppWindow size={13} /></button>}
     </div>
   );
 }
@@ -563,14 +563,14 @@ function Rail({ panel: side, side: at, label }: { panel: PanelId; side: Side; la
   const on = (tab?: string) => (overlay?.side === side && overlay.tab === tab ? ' on' : '');
   return (
     <aside className={`panel rail ${side}`} aria-label={label} data-rail={side}>
-      <button type="button" className="icon mini" title={`Unfold the ${label.toLowerCase()}${keys ? ` (${keys})` : ''}`} onClick={() => togglePanel(side)}>{at === 'left' ? <PanelLeftOpen size={15} /> : <PanelRightOpen size={15} />}</button>
+      <button type="button" className="icon mini" title={`Unfold the ${label.toLowerCase()}${keys ? ` (${keys})` : ''}`} aria-label={`Unfold the ${label.toLowerCase()}${keys ? ` (${keys})` : ''}`} onClick={() => togglePanel(side)}>{at === 'left' ? <PanelLeftOpen size={15} /> : <PanelRightOpen size={15} />}</button>
       {side === 'browser' ? <>
-        <button type="button" className={`icon rail-icon${on('project')}`} title="Project: views, sheets and schedules" onClick={pick('project')}><FolderTree size={16} /></button>
-        <button type="button" className={`icon rail-icon${on('levels')}`} title="Levels" onClick={pick('levels')}><Layers size={16} /></button>
-        <button type="button" className={`icon rail-icon${on('ifc')}`} title="IFC tree" onClick={pick('ifc')}><ListTree size={16} /></button>
+        <button type="button" className={`icon rail-icon${on('project')}`} title="Project: views, sheets and schedules" aria-label="Project: views, sheets and schedules" onClick={pick('project')}><FolderTree size={16} /></button>
+        <button type="button" className={`icon rail-icon${on('levels')}`} title="Levels" aria-label="Levels" onClick={pick('levels')}><Layers size={16} /></button>
+        <button type="button" className={`icon rail-icon${on('ifc')}`} title="IFC tree" aria-label="IFC tree" onClick={pick('ifc')}><ListTree size={16} /></button>
       </> : <>
-        <button type="button" className={`icon rail-icon${on(undefined)}`} title="Properties" onClick={pick()}><SlidersHorizontal size={16} /></button>
-        {AssistantPanel && assistantAvailable() && <button type="button" className="icon rail-icon" title="Assistant" onClick={(e) => { e.stopPropagation(); showPropsTab('assistant'); }}><Bot size={16} /></button>}
+        <button type="button" className={`icon rail-icon${on(undefined)}`} title="Properties" aria-label="Properties" onClick={pick()}><SlidersHorizontal size={16} /></button>
+        {AssistantPanel && assistantAvailable() && <button type="button" className="icon rail-icon" title="Assistant" aria-label="Assistant" onClick={(e) => { e.stopPropagation(); showPropsTab('assistant'); }}><Bot size={16} /></button>}
       </>}
       <span className="rail-label">{label}</span>
     </aside>

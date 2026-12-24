@@ -119,9 +119,9 @@ export function FreehandOptions() {
   const level = (n: 0 | 1 | 2 | 3) => { if (running?.keywords?.S) { for (let i = 0; i < 4 && useFreehand.getState().smooth !== n; i++) void submit('S'); } else useFreehand.setState({ smooth: n }); };
   return (
     <span className="align-bar" data-testid="freehand-bar">
-      <button type="button" className="cad-toggle" data-action="freehand-shorter" title="A shorter segment: more points, closer to the hand" onClick={() => useFreehand.setState({ segment: segment / 2 })}>−</button>
+      <button type="button" className="cad-toggle" data-action="freehand-shorter" title="A shorter segment: more points, closer to the hand" aria-label="A shorter segment: more points, closer to the hand" onClick={() => useFreehand.setState({ segment: segment / 2 })}>−</button>
       <span className="cad-toggle on" data-action="freehand-segment" title="Segment length: a point is kept each time the mouse has moved this far" data-no-i18n>{lengthText(segment)}</span>
-      <button type="button" className="cad-toggle" data-action="freehand-longer" title="A longer segment: fewer points, a simpler line" onClick={() => useFreehand.setState({ segment: segment * 2 })}>+</button>
+      <button type="button" className="cad-toggle" data-action="freehand-longer" title="A longer segment: fewer points, a simpler line" aria-label="A longer segment: fewer points, a simpler line" onClick={() => useFreehand.setState({ segment: segment * 2 })}>+</button>
       {(['None', 'Low', 'Medium', 'High'] as const).map((w, i) => (
         <button key={w} type="button" className={`cad-toggle${smooth === i ? ' on' : ''}`} data-action={`freehand-smooth-${i}`} aria-pressed={smooth === i}
           title="Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)" onClick={() => level(i as 0 | 1 | 2 | 3)}>{w}</button>

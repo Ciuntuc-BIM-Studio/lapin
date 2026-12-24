@@ -96,7 +96,7 @@ export function QuickToolsDialog() {
       <div className="dialog quick-tools-dialog">
         <header className="dialog-head">
           <span className="panel-title">Quick tools</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small"><span>The quick tools of the workspace</span> <b>{WORKSPACE_LABELS[workspace]}</b>. <span>The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.</span></p>

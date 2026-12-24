@@ -75,7 +75,7 @@ export function ColourField({ value, onChange, onCommit, disabled, ...rest }: Fi
       <input {...rest} ref={input} type="color" disabled={disabled} value={draft.shown(normalise(rgb) ?? '#000000')} onChange={(e) => move(e.target.value)}
         onBlur={(e) => { rest.onBlur?.(e); if (onCommit) onCommit(value); else settle(); }} />
       <button type="button" className="colour-more" ref={button} disabled={disabled} aria-haspopup="dialog" aria-expanded={open}
-        title="Swatches: recent colours and palettes" onClick={() => setOpen((o) => !o)}><ChevronDown size={10} /></button>
+        title="Swatches: recent colours and palettes" aria-label="Swatches: recent colours and palettes" onClick={() => setOpen((o) => !o)}><ChevronDown size={10} /></button>
       {open && <ColourPopover anchor={button} current={normalise(rgb) ?? '#000000'} onPick={pick} onClose={() => setOpen(false)} />}
     </span>
   );
@@ -113,7 +113,7 @@ function ColourPopover({ anchor, current, onPick, onClose }: { anchor: React.Ref
     return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
   }, [anchor, onClose]);
 
-  const addTo = (add: () => void, title: string) => <button type="button" className="icon mini" title={title} onClick={add}><Plus size={11} /></button>;
+  const addTo = (add: () => void, title: string) => <button type="button" className="icon mini" title={title} aria-label={title} onClick={add}><Plus size={11} /></button>;
   return createPortal(
     <div ref={ref} className="colour-pop" role="dialog" aria-label="Colour swatches" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} style={at ? { left: at.x, top: at.y } : { left: -9999, top: 0 }}>
       {managing ? (
@@ -173,9 +173,9 @@ function PaletteEditor({ colours, onChange, current, materials }: { colours: str
       </span>
       {sel !== null && colours[sel] && (
         <span className="cp-tools">
-          <button type="button" className="icon mini" title="Move left" disabled={sel === 0} onClick={() => { onChange(moveColour(colours, sel, sel - 1)); setSel(sel - 1); }}><ArrowLeft size={12} /></button>
-          <button type="button" className="icon mini" title="Move right" disabled={sel === colours.length - 1} onClick={() => { onChange(moveColour(colours, sel, sel + 1)); setSel(sel + 1); }}><ArrowRight size={12} /></button>
-          <button type="button" className="icon mini" title="Remove the colour" onClick={() => { onChange(removeColour(colours, sel)); setSel(null); }}><X size={12} /></button>
+          <button type="button" className="icon mini" title="Move left" aria-label="Move left" disabled={sel === 0} onClick={() => { onChange(moveColour(colours, sel, sel - 1)); setSel(sel - 1); }}><ArrowLeft size={12} /></button>
+          <button type="button" className="icon mini" title="Move right" aria-label="Move right" disabled={sel === colours.length - 1} onClick={() => { onChange(moveColour(colours, sel, sel + 1)); setSel(sel + 1); }}><ArrowRight size={12} /></button>
+          <button type="button" className="icon mini" title="Remove the colour" aria-label="Remove the colour" onClick={() => { onChange(removeColour(colours, sel)); setSel(null); }}><X size={12} /></button>
         </span>
       )}
       <span className="cp-add">
@@ -209,9 +209,9 @@ export function PaletteManager({ current }: { current?: string }) {
         <div className="cp-palette" key={p.id} data-palette={p.name}>
           <span className="cp-palette-head">
             <input type="text" aria-label="Palette name" defaultValue={p.name} key={p.name} data-no-i18n onBlur={(e) => setPalettes(renamePalette(palettes, p.id, e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-            <button type="button" className="icon mini" title="Move the palette up" disabled={i === 0} onClick={() => setPalettes(movePalette(palettes, p.id, -1))}><ArrowLeft size={12} style={{ transform: 'rotate(90deg)' }} /></button>
-            <button type="button" className="icon mini" title="Move the palette down" disabled={i === palettes.length - 1} onClick={() => setPalettes(movePalette(palettes, p.id, 1))}><ArrowRight size={12} style={{ transform: 'rotate(90deg)' }} /></button>
-            <button type="button" className="icon mini" title="Delete the palette" onClick={() => setPalettes(deletePalette(palettes, p.id))}><Trash2 size={12} /></button>
+            <button type="button" className="icon mini" title="Move the palette up" aria-label="Move the palette up" disabled={i === 0} onClick={() => setPalettes(movePalette(palettes, p.id, -1))}><ArrowLeft size={12} style={{ transform: 'rotate(90deg)' }} /></button>
+            <button type="button" className="icon mini" title="Move the palette down" aria-label="Move the palette down" disabled={i === palettes.length - 1} onClick={() => setPalettes(movePalette(palettes, p.id, 1))}><ArrowRight size={12} style={{ transform: 'rotate(90deg)' }} /></button>
+            <button type="button" className="icon mini" title="Delete the palette" aria-label="Delete the palette" onClick={() => setPalettes(deletePalette(palettes, p.id))}><Trash2 size={12} /></button>
           </span>
           <PaletteEditor colours={p.colours} current={current} materials onChange={(next) => setPalettes(palettes.map((x) => (x.id === p.id ? { ...x, colours: next } : x)))} />
         </div>

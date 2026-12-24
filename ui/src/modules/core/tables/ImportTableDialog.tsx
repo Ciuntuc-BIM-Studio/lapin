@@ -156,7 +156,7 @@ export function ImportTableDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Import table">
       <div className="dialog wide import-table" data-dialog="import-table">
-        <header className="dialog-head"><span className="panel-title">{title}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{title}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Table</dt>

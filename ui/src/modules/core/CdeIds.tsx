@@ -78,9 +78,9 @@ export function IdsServerPanel({ server, project, owner, model = false }: { serv
               <span className="muted small"><span data-no-i18n>{[f.title, f.ifcVersions.join(' '), `${f.specifications}`].filter(Boolean).join(' · ')}</span> <span>specifications</span> <span data-no-i18n>· {f.uploadedBy?.name ?? ''} · {when(f.uploaded)}</span></span>
             </span>
             <span className="cde-row-actions">
-              <button type="button" className="icon" title="Its specifications" onClick={() => specs(f.name)} data-cde-ids-view={f.name}><ListTree size={13} /></button>
-              <button type="button" className="icon" disabled={busy} title="Download the IDS file" onClick={() => void work(() => saveFromServer(server, idsPath(project, f.name), f.name))}><Download size={13} /></button>
-              {owner && <button type="button" className="icon" disabled={busy} title="Delete" onClick={() => remove(f.name)} data-cde-ids-delete={f.name}><Trash2 size={13} /></button>}
+              <button type="button" className="icon" title="Its specifications" aria-label="Its specifications" onClick={() => specs(f.name)} data-cde-ids-view={f.name}><ListTree size={13} /></button>
+              <button type="button" className="icon" disabled={busy} title="Download the IDS file" aria-label="Download the IDS file" onClick={() => void work(() => saveFromServer(server, idsPath(project, f.name), f.name))}><Download size={13} /></button>
+              {owner && <button type="button" className="icon" disabled={busy} title="Delete" aria-label="Delete" onClick={() => remove(f.name)} data-cde-ids-delete={f.name}><Trash2 size={13} /></button>}
             </span>
             {open?.name === f.name && (open.specs
               ? <ol className="small" data-cde-ids-specs={open.specs.length}>{open.specs.map((s) => (
@@ -134,7 +134,7 @@ export function IdsReportView({ ids }: { ids: IdsReport }) {
                       {s.fail.more > 0 && <span className="muted small"><span data-no-i18n>+{s.fail.more}</span> <span>failures not listed</span></span>}
                       {s.fail.globalIds.length > 0 && <details className="small" data-cde-ids-globalids={s.fail.globalIdsTotal}>
                         <summary><span>Failing GlobalIds</span> <span data-no-i18n>{s.fail.globalIds.length < s.fail.globalIdsTotal ? `${s.fail.globalIds.length} / ` : ''}{s.fail.globalIdsTotal}</span>
-                          <button type="button" className="icon" title="Copy" onClick={() => void navigator.clipboard?.writeText(s.fail!.globalIds.join('\n')).then(() => notify('Copied.'))}><Copy size={11} /></button></summary>
+                          <button type="button" className="icon" title="Copy" aria-label="Copy" onClick={() => void navigator.clipboard?.writeText(s.fail!.globalIds.join('\n')).then(() => notify('Copied.'))}><Copy size={11} /></button></summary>
                         <code className="mono" data-no-i18n>{s.fail.globalIds.join(' ')}</code>
                       </details>}
                     </>}

@@ -76,7 +76,7 @@ export function ConvertDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Convert drafting">
       <div className="dialog convert-dialog" data-dialog="convert">
-        <header className="dialog-head"><span className="panel-title">Convert to…</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Convert to…</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {converters && converters.length === 0 && <p className="muted">This view's drafting has nothing it can be converted to in this edition.</p>}
           {converters && converters.length > 0 && (

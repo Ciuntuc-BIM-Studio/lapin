@@ -567,7 +567,7 @@ export function DrawingView() {
         <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
         {id && turnableElementView(node) && (
           <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
-            title="Turn view: turn this shop drawing view on screen and on its sheet"
+            title="Turn view: turn this shop drawing view on screen and on its sheet" aria-label="Turn view: turn this shop drawing view on screen and on its sheet"
             onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
         )}
       </div>

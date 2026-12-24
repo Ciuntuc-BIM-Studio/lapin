@@ -49,7 +49,7 @@ export function DeviceTypesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Device types" data-dialog="mep-device-types" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Device types</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Device types</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             <select data-field="device-type" value={chosen?.id ?? ''} onChange={(e) => useDeviceTypesDialog.setState({ typeId: e.target.value })}>

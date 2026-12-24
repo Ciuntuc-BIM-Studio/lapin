@@ -94,7 +94,7 @@ export function PublishDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Publish" onClick={(e) => e.stopPropagation()} data-testid="publish-dialog">
-        <header className="dialog-head"><span className="panel-title">Publish</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Publish</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body publish">
           <p className="muted small">Sheets and views exported in one step, as PDF and DXF. Save the choice as a set to export the same drawings again; an issue with its revision and transmittal is Manage → Issue…</p>
           <div className="row">

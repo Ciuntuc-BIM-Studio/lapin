@@ -59,7 +59,7 @@ export function FieldAliasesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide field-aliases-dialog" role="dialog" aria-label="Field names" data-testid="field-aliases-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Field names</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Field names</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Your office's names for fields. A name reads the first source an element has: Phase ← Pset_Firma.Etapa, then ArchiCADProperties.Faza. Schedules, tags, formulas and filters then ask for the name, whichever file the element comes from.</p>
           <div className="fs-rows" data-testid="alias-table">
@@ -70,15 +70,15 @@ export function FieldAliasesDialog() {
                   {r.sources.map((s, k) => (
                     <div className="fs-row" key={k}>
                       <FieldPicker value={s} onPick={(t) => set(i, { sources: r.sources.map((x, m) => (m === k ? t : x)) })} testId={`alias-source-${i}-${k}`} />
-                      <button type="button" className="icon mini" disabled={k === 0} title="Move up" onClick={() => set(i, { sources: moved(r.sources, k, -1) })}><ArrowUp size={11} /></button>
-                      <button type="button" className="icon mini" disabled={k === r.sources.length - 1} title="Move down" onClick={() => set(i, { sources: moved(r.sources, k, 1) })}><ArrowDown size={11} /></button>
-                      <button type="button" className="icon mini" title="Remove" onClick={() => set(i, { sources: r.sources.filter((_, m) => m !== k) })}><Trash2 size={11} /></button>
+                      <button type="button" className="icon mini" disabled={k === 0} title="Move up" aria-label="Move up" onClick={() => set(i, { sources: moved(r.sources, k, -1) })}><ArrowUp size={11} /></button>
+                      <button type="button" className="icon mini" disabled={k === r.sources.length - 1} title="Move down" aria-label="Move down" onClick={() => set(i, { sources: moved(r.sources, k, 1) })}><ArrowDown size={11} /></button>
+                      <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => set(i, { sources: r.sources.filter((_, m) => m !== k) })}><Trash2 size={11} /></button>
                     </div>
                   ))}
                   <button type="button" className="btn small" onClick={() => set(i, { sources: [...r.sources, ''] })} data-testid={`alias-add-source-${i}`}><Plus size={12} />Source</button>
                 </div>
                 <input className="alias-description" value={r.description ?? ''} placeholder="Description" aria-label="Description" onChange={(e) => set(i, { description: e.target.value })} />
-                <button type="button" className="icon mini" title="Remove the name" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Remove the name" aria-label="Remove the name" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 size={12} /></button>
               </div>
             ))}
             {rows.length === 0 && <p className="muted small">No field names yet.</p>}
@@ -93,7 +93,7 @@ export function FieldAliasesDialog() {
                 <li key={f.id}>
                   <span data-no-i18n>{f.name}</span><span className="muted small" data-no-i18n>{f.at}</span><span className="grow" />
                   <button type="button" className="btn" onClick={() => void bring(f.text)}>Add to the project</button>
-                  <button type="button" className="icon mini" title="Forget it on this computer" onClick={() => void forgetAliasesFile(f.name)}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title="Forget it on this computer" aria-label="Forget it on this computer" onClick={() => void forgetAliasesFile(f.name)}><Trash2 size={12} /></button>
                 </li>
               ))}
             </ul>

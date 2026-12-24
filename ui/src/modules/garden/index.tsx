@@ -85,7 +85,7 @@ function GreenhouseToolType() {
               <optgroup key={kind} label={t(KIND_LABELS[kind])}>{list.map((c) => <option key={c.key} value={c.key} data-no-i18n>{typeName(c, lang)}</option>)}</optgroup>
             ))}
           </select>
-          <button type="button" className="icon" title="Greenhouse types…" onClick={() => useUi.setState({ dialog: TYPES_DIALOG } as never)}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Greenhouse types…" aria-label="Greenhouse types…" onClick={() => useUi.setState({ dialog: TYPES_DIALOG } as never)}><Settings2 size={14} /></button>
         </dd>
       </dl>
       <p className="muted small">Two points along one long side, then a third on the side it stands (its width). A lean-to's back is the side drawn.</p>

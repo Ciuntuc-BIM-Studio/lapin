@@ -54,7 +54,7 @@ export function FanTypesDialog() {
       <div className="dialog wide" data-dialog="fan-types" data-i18n-ctx="fans">
         <header className="dialog-head">
           <span className="panel-title">Exhaust fan types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>
@@ -70,7 +70,7 @@ export function FanTypesDialog() {
                 <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-fan-type={t.name} onClick={() => select(t.id)}>
                   <span data-no-i18n>{t.name}</span>
                   <span className="muted small" data-no-i18n> · {relatedOf({ nodes, relations }, t.id, 'IfcRelDefinesByType').length}</span>
-                  <button type="button" className="icon mini" title="Delete the type (refused while fans use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
+                  <button type="button" className="icon mini" title="Delete the type (refused while fans use it)" aria-label="Delete the type (refused while fans use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
                 </li>
               ))}
             </ul>

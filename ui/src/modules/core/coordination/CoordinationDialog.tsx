@@ -150,8 +150,8 @@ export function CoordinationPanel() {
                   </p>
                   {report.stale && <p className="error-text" role="status" data-testid="clash-stale">Out of date: the model has changed since this run. Run the check again.</p>}
                   <div className="row coordination-tools">
-                    <button type="button" className="btn small" data-testid="clash-prev" disabled={groups.length === 0} onClick={() => go(step(groups, current, -1))} title="Previous clash"><ChevronLeft size={13} /></button>
-                    <button type="button" className="btn small" data-testid="clash-next" disabled={groups.length === 0} onClick={() => go(step(groups, current, 1))} title="Next clash"><ChevronRight size={13} /></button>
+                    <button type="button" className="btn small" data-testid="clash-prev" disabled={groups.length === 0} onClick={() => go(step(groups, current, -1))} title="Previous clash" aria-label="Previous clash"><ChevronLeft size={13} /></button>
+                    <button type="button" className="btn small" data-testid="clash-next" disabled={groups.length === 0} onClick={() => go(step(groups, current, 1))} title="Next clash" aria-label="Next clash"><ChevronRight size={13} /></button>
                     <label className="check-line"><input type="checkbox" data-testid="clash-alone" style={{ width: 'auto', marginRight: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.fixed} onChange={(e) => setShow({ ...show, fixed: e.target.checked })} /> <span>show resolved</span></label>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.ignored} onChange={(e) => setShow({ ...show, ignored: e.target.checked })} /> <span>show ignored</span></label>
@@ -269,7 +269,7 @@ export function CoordinationDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide coordination" role="dialog" aria-label="Clash check" data-testid="coordination-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Clash check</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Clash check</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <CoordinationPanel />
       </div>
     </div>

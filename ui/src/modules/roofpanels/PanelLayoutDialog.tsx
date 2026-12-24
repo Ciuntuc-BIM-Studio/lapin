@@ -318,9 +318,9 @@ function PhaseCell({ roofId, face, laid, fixed, disabled }: { roofId: string | n
         placeholder={laid != null ? String(Math.round(laid)) : ''} title={fixed != null ? 'Fixed: the layout keeps the columns here' : 'The layout\'s own phase: type one to fix it'}
         onChange={(e) => setText(e.target.value)} onBlur={() => send(phaseOf(text))} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
       {fixed == null && laid != null && !disabled && (
-        <button type="button" className="icon mini" data-action="face-phase-fix" title="Fix the phase the layout chose, so a change elsewhere does not move the columns" onClick={() => send(Math.round(laid))}><Pin size={11} /></button>
+        <button type="button" className="icon mini" data-action="face-phase-fix" title="Fix the phase the layout chose, so a change elsewhere does not move the columns" aria-label="Fix the phase the layout chose, so a change elsewhere does not move the columns" onClick={() => send(Math.round(laid))}><Pin size={11} /></button>
       )}
-      {fixed != null && !disabled && <button type="button" className="icon mini" data-action="face-phase-clear" title="Give the phase back to the layout" onClick={() => send(null)}><X size={11} /></button>}
+      {fixed != null && !disabled && <button type="button" className="icon mini" data-action="face-phase-clear" title="Give the phase back to the layout" aria-label="Give the phase back to the layout" onClick={() => send(null)}><X size={11} /></button>}
     </span>
   );
 }

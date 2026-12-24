@@ -320,9 +320,9 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
               </div>
               {canQuickAct && (
                 <div className="props-quick-actions" role="toolbar" aria-label="Quick actions">
-                  <button type="button" className="icon" title="Match properties (MA)" onClick={() => void startCommand('MATCHPROP')}><Pipette size={14} /></button>
-                  <button type="button" className="icon" title="Isolate selection" onClick={() => isolateSelection()}><Focus size={14} /></button>
-                  <button type="button" className="icon" title="Select similar" onClick={() => selectSimilarHere()}><CopyCheck size={14} /></button>
+                  <button type="button" className="icon" title="Match properties (MA)" aria-label="Match properties (MA)" onClick={() => void startCommand('MATCHPROP')}><Pipette size={14} /></button>
+                  <button type="button" className="icon" title="Isolate selection" aria-label="Isolate selection" onClick={() => isolateSelection()}><Focus size={14} /></button>
+                  <button type="button" className="icon" title="Select similar" aria-label="Select similar" onClick={() => selectSimilarHere()}><CopyCheck size={14} /></button>
                 </div>
               )}
             </div>

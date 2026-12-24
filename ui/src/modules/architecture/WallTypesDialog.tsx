@@ -221,7 +221,7 @@ export function WallTypesDialog() {
                             onCommit={(m) => { if (m != null) setZone(i, { block: { ...(z.block ?? DEFAULT_BLOCK), [k]: m } }); }} />))}</span>
                         : <NumberField value={z.rebar} placeholder="100" suffix="kg/m³" min={0} blank onCommit={(n) => setZone(i, { rebar: n })} />}</td>
                       <td className="row-tools">
-                        <button type="button" className="icon mini" title="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
+                        <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
                       </td>
                     </tr>
   );
@@ -287,7 +287,7 @@ export function WallTypesDialog() {
                 <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} />
                 <MaterialHatchButton material={p.material} from={hatchFrom} />
                 <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
-                <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
+                <button type="button" className="icon mini" title="Remove the piece" aria-label="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
               </span>
             ))}
             <span className="muted small">then {r.material || 'the layer\'s material'} to {r.to ? formatLength(r.to) : 'the top'}</span>
@@ -297,7 +297,7 @@ export function WallTypesDialog() {
     );
     // Each tool in a column of its own (forum topic 571): a layer without one (the core has no pieces up its height) leaves its cell empty.
     const layerTools: LayerToolColumn<Row>[] = [
-      { id: 'piece', title: "Another material up the layer's height (tiles to 2.10 m, the layer's own above)", cell: (r, i, reveal) => r.core ? null : <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+      { id: 'piece', title: "Another material up the layer's height (tiles to 2.10 m, the layer's own above)", cell: (r, i, reveal) => r.core ? null : <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)" aria-label="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
           onClick={() => { set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] }); reveal(); }}><Layers size={11} /></button> },
       { id: 'pens', title: LAYER_PENS_TIP, cell: (r, i, reveal) => <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
           onClick={() => { if (!pensOpen.has(i)) reveal(); setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }}><PenLine size={11} /></button> },
@@ -388,7 +388,7 @@ export function WallTypesDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Wall types</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">
@@ -451,16 +451,16 @@ export function WallTypesDialog() {
                     <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></td>
                     {/* Each tool in a column of its own (forum topic 571): one that does not apply to the layer leaves its cell empty, so the core's row lines up. */}
-                    <td className="row-tool"><button type="button" className="icon mini" title="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
-                    <td className="row-tool"><button type="button" className="icon mini" title="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>
-                    <td className="row-tool">{!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+                    <td className="row-tool"><button type="button" className="icon mini" title="Up" aria-label="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Down" aria-label="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>
+                    <td className="row-tool">{!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)" aria-label="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
                       onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}</td>
                     <td className="row-tool"><button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
                       onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={12} /></button></td>
                     {/* Forum topic 412: studs through the layer, for its U-value. */}
                     <td className="row-tool">{!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
                       onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={12} /></button>}</td>
-                    <td className="row-tool"><button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
                   </tr>,
                   pensOpen.has(i) && (
                     <tr key={`${i}-pens`} className="layer-parts">
@@ -484,7 +484,7 @@ export function WallTypesDialog() {
                             <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} />
                             <MaterialHatchButton material={p.material} from={hatchFrom} />
                             <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
-                            <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
+                            <button type="button" className="icon mini" title="Remove the piece" aria-label="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
                           </span>
                         ))}
                         <span className="muted small">then {r.material || 'the layer\'s material'} to {r.to ? formatLength(r.to) : 'the top'}</span>

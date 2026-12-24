@@ -78,7 +78,7 @@ export function ExportHtmlDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Lapin for the browser" onClick={(e) => e.stopPropagation()} style={{ width: 'min(560px, 96vw)' }}>
-        <header className="dialog-head"><span className="panel-title">Lapin for the browser</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Lapin for the browser</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small" style={{ marginTop: 0 }}>One .html file that opens by double-click in any browser, with no internet: the 3D model, the drawings, the estimate and every element's properties. With the project inside, File → Open in Lapin takes it back.</p>
           {!plan ? <p className="muted">Reading the project…</p> : (

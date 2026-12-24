@@ -327,7 +327,7 @@ function CrossGraph({ d, c, w, h }: { d: ProfileData; c: CrossData; w: number; h
   return (
     <figure className={`profile-cross${hover != null && Math.abs(hover - c.station) < 0.5 ? ' on' : ''}`} data-testid="profile-cross">
       <figcaption className="small"><b className="num">{c.label}</b> <span className="muted num">{level(c.z)}</span>
-        <button type="button" className="icon mini" title={t('Take this section out')} onClick={() => useProfile.setState((s) => ({ stations: s.stations.filter((x) => Math.abs(x - c.station) > 0.005), interval: s.stations.some((x) => Math.abs(x - c.station) < 0.005) ? s.interval : 0 }))}><X size={11} /></button>
+        <button type="button" className="icon mini" title={t('Take this section out')} aria-label={t('Take this section out')} onClick={() => useProfile.setState((s) => ({ stations: s.stations.filter((x) => Math.abs(x - c.station) > 0.005), interval: s.stations.some((x) => Math.abs(x - c.station) < 0.005) ? s.interval : 0 }))}><X size={11} /></button>
       </figcaption>
       <svg ref={svg} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${t('Cross section')} ${c.label}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}>
         {ticks(heightAtPx(fr, h - 24), heightAtPx(fr, 22), zStep).map((z) => <g key={`z${z}`}><line className="profile-grid" x1={fr.ox} x2={w - 8} y1={sy(fr, z)} y2={sy(fr, z)} /><text className="profile-label" x={fr.ox - 5} y={sy(fr, z) + 3} textAnchor="end">{level(z)}</text></g>)}
@@ -485,7 +485,7 @@ function Open({ id }: { id: string }) {
         <button type="button" className="btn compact" data-testid="profile-add-point" disabled={!d || !caps?.insert || at == null} title={caps?.insert ? t('Add a point at the picked station') : t('A hardscape keeps its corners: add one in plan.')}
           onClick={() => { if (d && at != null) void run(planInsert(d, round(at, 100))); }}><Plus size={12} /> Point</button>
         <button type="button" className="btn compact" data-testid="profile-place-open" disabled={!d} title={t('The long profile and the cross sections as drawings on a sheet')} onClick={() => setPlacing((v) => !v)}><FileOutput size={12} /> Place on a sheet…</button>
-        <button type="button" className="icon" data-testid="profile-close" title={t('Close')} onClick={closeProfile}><X size={14} /></button>
+        <button type="button" className="icon" data-testid="profile-close" title={t('Close')} aria-label={t('Close')} onClick={closeProfile}><X size={14} /></button>
       </header>
       {message && <div className="profile-message" role="alert" data-testid="profile-message">{message}</div>}
       {placing && d && <PlaceOnSheet d={d} onClose={() => setPlacing(false)} />}

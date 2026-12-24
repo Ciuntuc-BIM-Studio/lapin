@@ -53,7 +53,7 @@ export function BimifyDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Classify and convert" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Classify and convert</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Classify and convert</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!ids.length ? <p className="muted">Select the solids or imported elements to classify.</p>
             : result ? (

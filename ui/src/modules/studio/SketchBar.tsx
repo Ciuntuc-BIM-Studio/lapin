@@ -76,7 +76,7 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
         <span className="sketch-bar-group" data-group="constrain">
           {[...GEOMETRIC, ...DIMENSIONS].map((t) => button(t.command, t.label, t.icon as Icon | undefined, { 'data-sketch-constraint': t.kind }))}
           {/* Record constraints for this board (decision 3804): the CNSTR switch's, read for the sketch. */}
-          <button type="button" className={`icon mini${record ? ' on' : ''}`} title="Record constraints" aria-pressed={record} data-sketch-record={record ? 'on' : 'off'}
+          <button type="button" className={`icon mini${record ? ' on' : ''}`} title="Record constraints" aria-label="Record constraints" aria-pressed={record} data-sketch-record={record ? 'on' : 'off'}
             onClick={() => switchRecordConstraints(board.viewId)}><Magnet size={14} /></button>
         </span>
       )}

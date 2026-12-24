@@ -155,7 +155,7 @@ export function BalconySection({ node }: { node: NodeDto }) {
             {!current && <option value="">By hand</option>}
             <StyleOptions own={own} builtIn={builtIn} />
           </select>
-          <button type="button" className="icon" title="Balcony configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'balcony', balconyId: node.id })}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Balcony configurator…" aria-label="Balcony configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'balcony', balconyId: node.id })}><Settings2 size={14} /></button>
         </span>
       </label>
       <button type="button" className="btn small" disabled={!node.editable} title="Copy it onto every storey above its own (Copy to storeys)"

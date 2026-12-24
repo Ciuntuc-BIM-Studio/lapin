@@ -81,7 +81,7 @@ export function InterfaceDialog() {
       <div className="dialog interface-dialog">
         <header className="dialog-head">
           <span className="panel-title">Interface</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <span className="part-label">Workspace</span>
@@ -227,8 +227,8 @@ export function InterfaceDialog() {
                       <input type="checkbox" checked={at >= 0} disabled={fixed} onChange={(e) => showTab(id, e.target.checked, all)} /> <span data-i18n-ctx={t.i18nCtx}>{t.label}</span>
                     </label>
                     {at >= 0 && <>
-                      <button type="button" className="icon mini" title="Move left" disabled={at === 0} onClick={() => moveTab(id, -1, all)}><ChevronLeft size={12} /></button>
-                      <button type="button" className="icon mini" title="Move right" disabled={at === shownIds.length - 1} onClick={() => moveTab(id, 1, all)}><ChevronRight size={12} /></button>
+                      <button type="button" className="icon mini" title="Move left" aria-label="Move left" disabled={at === 0} onClick={() => moveTab(id, -1, all)}><ChevronLeft size={12} /></button>
+                      <button type="button" className="icon mini" title="Move right" aria-label="Move right" disabled={at === shownIds.length - 1} onClick={() => moveTab(id, 1, all)}><ChevronRight size={12} /></button>
                     </>}
                   </span>
                 );

@@ -79,7 +79,7 @@ export function ArraySection({ node }: { node: NodeDto }) {
           {overrides.map((o) => (
             <div key={o} className="row">
               <OverrideName name={o} item={items[index].ids ?? []} nodes={nodes} /><span className="grow" />
-              <button type="button" className="btn small" data-action="array-reset-one" title="Reset to the array" onClick={() => void execute('array.reset', { id: node.id, keys: [o] })}><RotateCcw size={12} /></button>
+              <button type="button" className="btn small" data-action="array-reset-one" title="Reset to the array" aria-label="Reset to the array" onClick={() => void execute('array.reset', { id: node.id, keys: [o] })}><RotateCcw size={12} /></button>
             </div>
           ))}
           <button type="button" className="btn small" data-action="array-reset" onClick={() => void execute('array.reset', { id: node.id })}><RotateCcw size={12} />Reset to the array</button>

@@ -133,7 +133,7 @@ export function CurtainMembersDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Curtain wall members" data-testid="curtain-members" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Curtain wall members · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Curtain wall members · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Click a mullion or a transom (Shift or Ctrl/⌘ adds more). The profile and place below go to the ones chosen; the rest keep their type&apos;s.</p>
           <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg" aria-label="Elevation">

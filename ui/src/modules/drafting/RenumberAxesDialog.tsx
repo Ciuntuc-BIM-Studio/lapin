@@ -52,7 +52,7 @@ export function RenumberAxesDialog() {
       <div className="dialog" data-renumber-axes>
         <header className="dialog-head">
           <span className="panel-title">Renumber axes</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {!grid ? <p className="muted">The project has no grid yet: draw axes or make a grid first.</p> : (

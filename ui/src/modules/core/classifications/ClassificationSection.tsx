@@ -37,7 +37,7 @@ export function ClassificationSection({ node, ids: who }: { node: NodeDto; ids?:
               <span key={r.system} className="qrow" data-class-ref={s?.name ?? r.system}>
                 <dt data-no-i18n>{s?.name ?? '?'}</dt>
                 <dd><span className="mono" data-no-i18n>{r.code}</span>
-                  <button type="button" className="icon mini row-x" title="Take the code off" onClick={() => void unassignCode(ids(), r.system)}><X size={10} /></button></dd>
+                  <button type="button" className="icon mini row-x" title="Take the code off" aria-label="Take the code off" onClick={() => void unassignCode(ids(), r.system)}><X size={10} /></button></dd>
               </span>
             );
           })}
@@ -58,7 +58,7 @@ export function ClassificationSection({ node, ids: who }: { node: NodeDto; ids?:
           <div className="row">
             <strong className="small" data-no-i18n>{system?.name}</strong>
             <input autoFocus type="search" placeholder="Find a code or a title" value={search} data-field="class-pick-search" onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setAdding(null); }} />
-            <button type="button" className="icon" title="Close" onClick={() => setAdding(null)}><X size={13} /></button>
+            <button type="button" className="icon" title="Close" aria-label="Close" onClick={() => setAdding(null)}><X size={13} /></button>
           </div>
           <div className="class-tree-box small">{system && <ItemTree system={system.id} search={search} onPick={(i) => pick(i.code)} picked={refs.find((r) => r.system === system.id)?.code ?? null} />}</div>
           {search.trim() && (

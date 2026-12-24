@@ -91,7 +91,7 @@ export function LibraryPartsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog archicad-parts-dialog" role="dialog" aria-label="Archicad library parts" data-testid="archicad-library-parts" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Archicad library parts</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Archicad library parts</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="small">{t('Library parts that can become Lapin types')}: <span data-no-i18n>{`${makes.length} / ${report.files}`}</span></p>
           <div className="archicad-parts-table">

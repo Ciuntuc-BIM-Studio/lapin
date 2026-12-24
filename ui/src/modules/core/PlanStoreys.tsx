@@ -88,7 +88,7 @@ export function PlanStoreysDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Storeys shown" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Storeys shown{name ? ` · ${name}` : ''}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Storeys shown{name ? ` · ${name}` : ''}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">{in3d && id ? <Storeys3DEditor viewId={id} /> : view ? <PlanStoreysEditor view={view} /> : <p className="muted">…</p>}</div>
         <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
       </div>

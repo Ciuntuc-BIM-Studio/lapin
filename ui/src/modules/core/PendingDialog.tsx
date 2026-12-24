@@ -15,7 +15,7 @@ export function PendingDialog({ title, error, onClose }: { title: string; error?
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">{title}</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {error ? <p className="error-text" role="alert">{error}</p> : <p className="muted">Reading…</p>}

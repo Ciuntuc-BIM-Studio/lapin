@@ -177,11 +177,11 @@ export function PlumbingDialog() {
   const drainage = info?.service === 'drainage';
   const reset = (key: string) => (info?.indicative.includes(key)
     ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-    : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>);
+    : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>);
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Plumbing calculation" data-dialog="mep-plumbing" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Plumbing calculation</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Plumbing calculation</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!systemId && <p className="muted">The project has no water or drainage system yet.</p>}
           {systemId && info && (

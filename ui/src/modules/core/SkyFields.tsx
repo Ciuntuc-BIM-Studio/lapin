@@ -89,7 +89,7 @@ export function SkyFields() {
           <select value={st.clouds} onChange={(e) => pickClouds(e.target.value as CloudChoice)} aria-label="Sky" data-testid="sky-clouds">
             {CLOUDS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
-          {clouds && <button type="button" className="icon" title="Other clouds: the same cover, other shapes" data-action="sky-other-clouds" onClick={() => void setSky({ cloudSeed: (st.cloudSeed + 1) % 10000 })}><Shuffle size={14} /></button>}
+          {clouds && <button type="button" className="icon" title="Other clouds: the same cover, other shapes" aria-label="Other clouds: the same cover, other shapes" data-action="sky-other-clouds" onClick={() => void setSky({ cloudSeed: (st.cloudSeed + 1) % 10000 })}><Shuffle size={14} /></button>}
           {st.clouds === 'image' && <>
             {thumb(st.skyImage)}
             <button type="button" className="btn compact" onClick={() => choosePicture((id) => void setSky({ clouds: 'image', skyImage: id }))}><ImagePlus size={13} />Replace…</button>
@@ -100,7 +100,7 @@ export function SkyFields() {
           <select value={st.landscape} onChange={(e) => pickLandscape(e.target.value as LandscapeChoice)} aria-label="Horizon" data-testid="sky-landscape">
             {LANDSCAPES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </select>
-          {drawn && <button type="button" className="icon" title="Another landscape of the same kind" data-action="sky-other-landscape" onClick={() => void setSky({ landscapeSeed: (st.landscapeSeed + 1) % 10000 })}><Shuffle size={14} /></button>}
+          {drawn && <button type="button" className="icon" title="Another landscape of the same kind" aria-label="Another landscape of the same kind" data-action="sky-other-landscape" onClick={() => void setSky({ landscapeSeed: (st.landscapeSeed + 1) % 10000 })}><Shuffle size={14} /></button>}
           {st.landscape === 'image' && <>
             {thumb(st.landscapeImage)}
             <button type="button" className="btn compact" onClick={() => choosePicture((id) => void setSky({ landscape: 'image', landscapeImage: id }))}><ImagePlus size={13} />Replace…</button>

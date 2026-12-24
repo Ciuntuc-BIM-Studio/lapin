@@ -47,7 +47,7 @@ export function CutOrderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Cut order" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Cut order</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Cut order</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Where two elements meet, the one with the higher priority cuts the other. An element can set its own priority in its properties.</p>
           <table className="layer-table cut-order">
@@ -65,7 +65,7 @@ export function CutOrderDialog() {
                         onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== r.priority) set(r.class, Math.max(0, Math.min(100, Math.round(v)))); }} />
                     </td>
                     <td className="muted small">{below.length ? below.join(', ') : '—'}</td>
-                    <td>{r.priority !== r.default && <button type="button" className="icon mini" title="Back to the default" onClick={() => set(r.class, null)}><RotateCcw size={11} /></button>}</td>
+                    <td>{r.priority !== r.default && <button type="button" className="icon mini" title="Back to the default" aria-label="Back to the default" onClick={() => set(r.class, null)}><RotateCcw size={11} /></button>}</td>
                   </tr>
                 );
               })}
@@ -97,7 +97,7 @@ export function CutOrderDialog() {
                         if (Number.isFinite(v) && v !== m.priority) setMaterial(m.id, Math.max(0, Math.min(100, Math.round(v))));
                       }} />
                   </td>
-                  <td>{m.priority != null && <button type="button" className="icon mini" title="Rank by class again" onClick={() => setMaterial(m.id, null)}><RotateCcw size={11} /></button>}</td>
+                  <td>{m.priority != null && <button type="button" className="icon mini" title="Rank by class again" aria-label="Rank by class again" onClick={() => setMaterial(m.id, null)}><RotateCcw size={11} /></button>}</td>
                 </tr>
               ))}
             </tbody>

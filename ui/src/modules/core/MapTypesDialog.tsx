@@ -41,7 +41,7 @@ export function MapTypesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Map imported types" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Map imported types</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Map imported types</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each type an import made can become one of the project's own: its elements take the project's type, and the imported one goes. A wall keeps its core where it was.</p>
           {rows.length === 0 ? <p className="muted">No imported types: an IFC, Fragments or mesh import makes them.</p> : (

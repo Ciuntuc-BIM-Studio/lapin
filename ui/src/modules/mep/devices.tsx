@@ -167,11 +167,11 @@ export function DeviceRows({ node }: { node: NodeDto }) {
           {host ? <button type="button" className="link" data-no-i18n onClick={() => useUi.setState({ selected: [host.id], selection: host.id })}>{host.name}</button> : <span className="muted">—</span>}
           {host && <span className="muted small">{face === 'left' || face === 'right' ? 'wall face' : face === 'under' ? 'under' : 'on top'}</span>}
           {host && (face === 'left' || face === 'right') && (
-            <button type="button" className="icon" title="Flip side" disabled={!node.editable} onClick={() => void execute('mep.flipHostFace', { ids: [node.id] })}><ArrowLeftRight size={13} /></button>
+            <button type="button" className="icon" title="Flip side" aria-label="Flip side" disabled={!node.editable} onClick={() => void execute('mep.flipHostFace', { ids: [node.id] })}><ArrowLeftRight size={13} /></button>
           )}
           {host
-            ? <button type="button" className="icon" title="Unhost" disabled={!node.editable} onClick={() => void execute('mep.unhost', { ids: [node.id] })}><Unlink size={13} /></button>
-            : <button type="button" className="icon" title="Pick host" disabled={!node.editable} onClick={() => void execute('mep.setHost', { ids: [node.id], host: 'auto' })}><Link size={13} /></button>}
+            ? <button type="button" className="icon" title="Unhost" aria-label="Unhost" disabled={!node.editable} onClick={() => void execute('mep.unhost', { ids: [node.id] })}><Unlink size={13} /></button>
+            : <button type="button" className="icon" title="Pick host" aria-label="Pick host" disabled={!node.editable} onClick={() => void execute('mep.setHost', { ids: [node.id], host: 'auto' })}><Link size={13} /></button>}
         </span>
       </dd>
       {isSwitch(node) && lights.length > 0 && (
@@ -181,7 +181,7 @@ export function DeviceRows({ node }: { node: NodeDto }) {
             <span className="row" data-mep-switch-leg>
               <span data-no-i18n>{String(node.props.legLetter ?? '')}</span>
               <span className="muted small" data-no-i18n>× {lights.length}</span>
-              <button type="button" className="icon" title="Unswitch" disabled={!node.editable} onClick={() => void execute('mep.unswitch', { switchId: node.id })}><Unlink size={13} /></button>
+              <button type="button" className="icon" title="Unswitch" aria-label="Unswitch" disabled={!node.editable} onClick={() => void execute('mep.unswitch', { switchId: node.id })}><Unlink size={13} /></button>
             </span>
           </dd>
           <dt>Letter size</dt>
@@ -194,7 +194,7 @@ export function DeviceRows({ node }: { node: NodeDto }) {
                 onCommit={(v) => void execute('mep.legLetterStyle', letterStyleArgs(node, { axis: 0, value: v }))} />
               <NumberField testId="leg-letter-dy" value={ownLetterOffset(node)?.[1]} placeholder={String(LETTER_OFFSET_DEFAULT[1])} suffix="mm" blank min={-50} max={50} readOnly={!node.editable}
                 onCommit={(v) => void execute('mep.legLetterStyle', letterStyleArgs(node, { axis: 1, value: v }))} />
-              {hasOwnLetterStyle(node) && <button type="button" className="icon" data-action="leg-letter-reset" title="Reset the letter to the default" disabled={!node.editable}
+              {hasOwnLetterStyle(node) && <button type="button" className="icon" data-action="leg-letter-reset" title="Reset the letter to the default" aria-label="Reset the letter to the default" disabled={!node.editable}
                 onClick={() => void execute('mep.legLetterStyle', letterStyleArgs(node, { reset: true }))}><RotateCcw size={13} /></button>}
             </span>
           </dd>

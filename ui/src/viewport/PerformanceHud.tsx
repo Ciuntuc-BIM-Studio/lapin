@@ -38,7 +38,7 @@ export function PerformanceHud() {
     <div data-overlay="perf-hud" className="perf-hud" data-testid="perf-hud">
       <div className="perf-head">
         <span className="panel-title">Performance status</span>
-        <button type="button" className="icon" onClick={() => setPerfStatus(false)} title="Close"><X size={12} /></button>
+        <button type="button" className="icon" onClick={() => setPerfStatus(false)} title="Close" aria-label="Close"><X size={12} /></button>
       </div>
       <div className="perf-grid" data-no-i18n>
         {row('FPS', snap?.fps ? snap.fps.toFixed(0) : '–')}

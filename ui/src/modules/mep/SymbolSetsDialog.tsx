@@ -80,7 +80,7 @@ export function SymbolSetsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="MEP symbols" data-dialog="mep-symbols" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">MEP symbols</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">MEP symbols</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt title="The set every plan of the project draws its MEP symbols with">Plans draw with</dt>

@@ -146,8 +146,8 @@ function CombinationRow({ c, cases }: { c: CombinationDto; cases: LoadCaseDto[] 
         <td>{c.factors.map((f) => `${f.code} × ${formatFactor(f.factor)}`).join(', ')}</td>
         <td className="row-tools">{user && (
           <>
-            <button type="button" className="icon mini" title="Edit the factors" data-testid={`combo-edit-${c.key}`} onClick={() => setEditing(!editing)}><Pencil size={12} /></button>
-            <button type="button" className="icon mini" title="Remove" data-testid={`combo-remove-${c.key}`} onClick={() => void execute('analysis.removeCombination', { id: c.id })}><Trash2 size={12} /></button>
+            <button type="button" className="icon mini" title="Edit the factors" aria-label="Edit the factors" data-testid={`combo-edit-${c.key}`} onClick={() => setEditing(!editing)}><Pencil size={12} /></button>
+            <button type="button" className="icon mini" title="Remove" aria-label="Remove" data-testid={`combo-remove-${c.key}`} onClick={() => void execute('analysis.removeCombination', { id: c.id })}><Trash2 size={12} /></button>
           </>
         )}</td>
       </tr>

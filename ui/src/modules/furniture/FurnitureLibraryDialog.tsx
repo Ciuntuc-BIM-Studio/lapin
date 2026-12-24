@@ -77,11 +77,11 @@ function Card({ e, templates }: { e: LibraryEntry; templates: { id: string; name
         <button type="button" className="btn small" data-action="library-insert" title="Into the open project’s furniture types" onClick={() => void takeEntry(e, false)}><Plus size={12} /> Insert</button>
         <button type="button" className="btn small primary" data-action="library-place" title="Insert it and start placing it" onClick={() => void takeEntry(e, true)}><MousePointerClick size={12} /> Place</button>
         <span className="grow" />
-        <button type="button" className="icon mini" title="Rename" onClick={() => void rename()}><Pencil size={12} /></button>
-        <button type="button" className="icon mini" title="Tags" onClick={() => void retag()}><Tags size={12} /></button>
-        <button type="button" className="icon mini" title="Duplicate" onClick={() => void duplicateEntry(e.id).catch((err) => notify(message(err)))}><Copy size={12} /></button>
-        <button type="button" className="icon mini" title="Export as a .lapinlib file" onClick={() => void exportTo([e.id], e.name)}><Download size={12} /></button>
-        <button type="button" className="icon mini" title="Delete" onClick={() => void remove()}><Trash2 size={12} /></button>
+        <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={() => void rename()}><Pencil size={12} /></button>
+        <button type="button" className="icon mini" title="Tags" aria-label="Tags" onClick={() => void retag()}><Tags size={12} /></button>
+        <button type="button" className="icon mini" title="Duplicate" aria-label="Duplicate" onClick={() => void duplicateEntry(e.id).catch((err) => notify(message(err)))}><Copy size={12} /></button>
+        <button type="button" className="icon mini" title="Export as a .lapinlib file" aria-label="Export as a .lapinlib file" onClick={() => void exportTo([e.id], e.name)}><Download size={12} /></button>
+        <button type="button" className="icon mini" title="Delete" aria-label="Delete" onClick={() => void remove()}><Trash2 size={12} /></button>
       </div>
       {!!templates.length && (
         <div className="row small furniture-card-template">
@@ -180,7 +180,7 @@ export function FurnitureLibraryDialog() {
       <div className="dialog wide" data-dialog="furniture-library" data-i18n-ctx="furniture">
         <header className="dialog-head">
           <span className="panel-title">My furniture</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
@@ -278,7 +278,7 @@ export function SaveToLibraryDialog() {
       <div className="dialog" data-dialog="furniture-save-library" data-i18n-ctx="furniture" style={{ width: 480 }}>
         <header className="dialog-head">
           <span className="panel-title">Save to my library</span>
-          <button type="button" className="icon" onClick={back} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={back} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row furniture-save" style={{ gap: 10, alignItems: 'flex-start' }}>

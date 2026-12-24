@@ -97,7 +97,7 @@ export function VersionsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog wide" role="dialog" aria-label="Versions" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Versions · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Versions · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="version-save">
             <input placeholder={`Version ${(versions?.length ?? 0) + 1}`} value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" />
@@ -175,12 +175,12 @@ function VersionRows({ v, busy, path, title, nodesKnown, onRename, onNote, onRes
         <td className="num">{v.entities}</td>
         <td className="num">{formatSize(v.size)}</td>
         <td className="row-tools">
-          <button type="button" className="icon mini" title="Restore: the project back to this version, in one undo step" disabled={busy || !nodesKnown} onClick={() => onRestore(null)}><RotateCcw size={12} /></button>
-          <button type="button" className="icon mini" title="Compare with the project as it is now" disabled={busy} onClick={onCompare}><GitCompareArrows size={12} /></button>
-          <button type="button" className="icon mini" title="Update to current: this version becomes the project as it is now; what it held stays as an earlier revision" disabled={busy} onClick={onUpdate}><RefreshCw size={12} /></button>
-          <button type="button" className="icon mini" title="Export as a .lapin file of its own" disabled={busy} onClick={() => onExport(null)}><Download size={12} /></button>
-          {desktop && <button type="button" className="icon mini" title="Open separately, in another Lapin window" disabled={busy} onClick={() => onOpen(null)}><ExternalLink size={12} /></button>}
-          <button type="button" className="icon mini" title="Delete this version" disabled={busy} onClick={onDelete}><Trash2 size={12} /></button>
+          <button type="button" className="icon mini" title="Restore: the project back to this version, in one undo step" aria-label="Restore: the project back to this version, in one undo step" disabled={busy || !nodesKnown} onClick={() => onRestore(null)}><RotateCcw size={12} /></button>
+          <button type="button" className="icon mini" title="Compare with the project as it is now" aria-label="Compare with the project as it is now" disabled={busy} onClick={onCompare}><GitCompareArrows size={12} /></button>
+          <button type="button" className="icon mini" title="Update to current: this version becomes the project as it is now; what it held stays as an earlier revision" aria-label="Update to current: this version becomes the project as it is now; what it held stays as an earlier revision" disabled={busy} onClick={onUpdate}><RefreshCw size={12} /></button>
+          <button type="button" className="icon mini" title="Export as a .lapin file of its own" aria-label="Export as a .lapin file of its own" disabled={busy} onClick={() => onExport(null)}><Download size={12} /></button>
+          {desktop && <button type="button" className="icon mini" title="Open separately, in another Lapin window" aria-label="Open separately, in another Lapin window" disabled={busy} onClick={() => onOpen(null)}><ExternalLink size={12} /></button>}
+          <button type="button" className="icon mini" title="Delete this version" aria-label="Delete this version" disabled={busy} onClick={onDelete}><Trash2 size={12} /></button>
         </td>
       </tr>
       {v.revisions.map((r, i) => (
@@ -192,9 +192,9 @@ function VersionRows({ v, busy, path, title, nodesKnown, onRename, onNote, onRes
           <td className="num muted">{r.entities}</td>
           <td className="num muted">{formatSize(r.size)}</td>
           <td className="row-tools">
-            <button type="button" className="icon mini" title="Restore this earlier state" disabled={busy || !nodesKnown} onClick={() => onRestore(i)}><RotateCcw size={12} /></button>
-            <button type="button" className="icon mini" title="Export as a .lapin file of its own" disabled={busy} onClick={() => onExport(i)}><Download size={12} /></button>
-            {desktop && <button type="button" className="icon mini" title="Open separately, in another Lapin window" disabled={busy} onClick={() => onOpen(i)}><ExternalLink size={12} /></button>}
+            <button type="button" className="icon mini" title="Restore this earlier state" aria-label="Restore this earlier state" disabled={busy || !nodesKnown} onClick={() => onRestore(i)}><RotateCcw size={12} /></button>
+            <button type="button" className="icon mini" title="Export as a .lapin file of its own" aria-label="Export as a .lapin file of its own" disabled={busy} onClick={() => onExport(i)}><Download size={12} /></button>
+            {desktop && <button type="button" className="icon mini" title="Open separately, in another Lapin window" aria-label="Open separately, in another Lapin window" disabled={busy} onClick={() => onOpen(i)}><ExternalLink size={12} /></button>}
           </td>
         </tr>
       ))}

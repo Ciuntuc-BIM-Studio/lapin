@@ -103,10 +103,10 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
         {mode && <span className={`badge small${mode === 'cutter' ? ' cutter' : ''}`} data-part-body-mode={mode}>{mode === 'join' ? 'Join' : mode === 'cutter' ? 'Cutter' : mode === 'driving' ? 'Driving body' : 'Cut'}</span>}
         {entry.step.when != null && <span className="muted small">made when <span data-no-i18n>{entry.step.when}</span></span>}
         <span className="grow" />
-        <button type="button" className={`icon mini${editing ? ' on' : ''}`} data-part-body-edit={name} title="Change the body: its operation, depth, material" onClick={() => setEditing((e) => !e)}><Pencil size={11} /></button>
-        <button type="button" className="icon mini" title="Earlier" disabled={index === 0} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index - 1 })}><ArrowUp size={11} /></button>
-        <button type="button" className="icon mini" title="Later" disabled={index >= count - 1} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index + 1 })}><ArrowDown size={11} /></button>
-        <button type="button" className="icon mini" data-part-body-remove={name} title="Remove the body" onClick={() => void send('studio.removePartBody', { partId: tree.id, name })}><X size={11} /></button>
+        <button type="button" className={`icon mini${editing ? ' on' : ''}`} data-part-body-edit={name} title="Change the body: its operation, depth, material" aria-label="Change the body: its operation, depth, material" onClick={() => setEditing((e) => !e)}><Pencil size={11} /></button>
+        <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={index === 0} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index - 1 })}><ArrowUp size={11} /></button>
+        <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={index >= count - 1} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index + 1 })}><ArrowDown size={11} /></button>
+        <button type="button" className="icon mini" data-part-body-remove={name} title="Remove the body" aria-label="Remove the body" onClick={() => void send('studio.removePartBody', { partId: tree.id, name })}><X size={11} /></button>
       </li>
       {editing && entry.body && <li className="form">{free
         ? <FreeBodyForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />

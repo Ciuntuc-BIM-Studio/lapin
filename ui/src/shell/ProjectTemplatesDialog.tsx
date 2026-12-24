@@ -63,7 +63,7 @@ export function SaveTemplateDialog() {
       <div data-enter="own" className="dialog" data-testid="save-template" style={{ width: 460 }}>
         <header className="dialog-head">
           <span className="panel-title">Save as template</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="small">{KEEPS}</p>
@@ -122,9 +122,9 @@ function Row({ t, isDefault }: { t: TemplateInfo; isDefault: boolean }) {
         <span className="muted small" data-no-i18n>{when(t.at)} · {size(t.size)}</span>
       </span>
       <button type="button" className="btn primary" onClick={() => void startWith(() => startFromTemplate(t.id))}>New project</button>
-      <button type="button" className="icon" title="Rename" onClick={() => void rename()}><Pencil size={14} /></button>
-      <button type="button" className="icon" title="Export as a .lapin file" onClick={() => void exportIt()}><Download size={14} /></button>
-      <button type="button" className="icon" title="Delete" onClick={() => void remove()}><Trash2 size={14} /></button>
+      <button type="button" className="icon" title="Rename" aria-label="Rename" onClick={() => void rename()}><Pencil size={14} /></button>
+      <button type="button" className="icon" title="Export as a .lapin file" aria-label="Export as a .lapin file" onClick={() => void exportIt()}><Download size={14} /></button>
+      <button type="button" className="icon" title="Delete" aria-label="Delete" onClick={() => void remove()}><Trash2 size={14} /></button>
     </div>
   );
 }
@@ -174,7 +174,7 @@ export function ProjectTemplatesDialog() {
       <div data-enter="own" className="dialog" data-testid="project-templates" style={{ width: 700 }}>
         <header className="dialog-head">
           <span className="panel-title">Project templates</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="small">{KEEPS}</p>

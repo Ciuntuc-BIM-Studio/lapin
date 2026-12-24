@@ -56,7 +56,7 @@ export function SharedParams() {
                 <td>{d.kind}</td>
                 <td data-no-i18n>{d.pset ?? ''}</td>
                 <td className="small" data-no-i18n>{(d.options ?? []).join(', ')}</td>
-                <td className="row-tools"><button type="button" className="icon mini" title="Remove the definition (parameters already on elements stay)" onClick={() => void removeDef(d.id)}><Trash2 size={12} /></button></td>
+                <td className="row-tools"><button type="button" className="icon mini" title="Remove the definition (parameters already on elements stay)" aria-label="Remove the definition (parameters already on elements stay)" onClick={() => void removeDef(d.id)}><Trash2 size={12} /></button></td>
               </tr>
             ))}
           </tbody>

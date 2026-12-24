@@ -201,7 +201,7 @@ export function ScheduleView() {
         <button type="button" className="icon" title="Export XLSX (a sheet a table)" onClick={() => void xlsx()}><FileDown size={14} /><span className="small">XLSX</span></button>
         {joinery && <button type="button" className={`icon${side === 'settings' ? ' on' : ''}`} title="Rows, card drawings, tables, what to check" onClick={() => setSide(side === 'settings' ? null : 'settings')}><Settings2 size={14} /><span className="small">Settings</span></button>}
         <button type="button" className="chip scale" title="Size on screen against paper · click for paper size (ZA)" onClick={host.actual}>{Math.round((v.k / PX_PER_MM) * 100)} %</button>
-        <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
+        <button type="button" className="icon" title="Fit (ZE)" aria-label="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
       <div className="schedule-body">
       <svg ref={ref} className="plan-svg sheet-svg schedule-svg" data-testid="schedule"
@@ -233,12 +233,12 @@ export function ScheduleView() {
             <table>
               <thead><tr><th>
                 <CellInput value={d.markLabel ?? 'Mark'} testId="schedule-row-mark" title="The row's label on this schedule; empty: the default, in the drawing language" onCommit={(t) => renameRow(node.id, 'mark', t)} />
-                {d.rowLabels?.mark && <button type="button" className="icon mini" title="Back to the default" onClick={() => renameRow(node.id, 'mark', '')}>↺</button>}
+                {d.rowLabels?.mark && <button type="button" className="icon mini" title="Back to the default" aria-label="Back to the default" onClick={() => renameRow(node.id, 'mark', '')}>↺</button>}
               </th>{d.entries.map((e) => (
                 <th key={e.key}>
                   {e.manual
                     ? <><CellInput value={e.mark} title="The column's mark" onCommit={(t) => { if (t.trim()) void execute('architecture.renameScheduleColumn', { id: node.id, column: e.key, label: t }); }} />
-                      <button type="button" className="icon mini" title="Remove the column" onClick={() => void execute('architecture.removeScheduleColumn', { id: node.id, column: e.key })}>×</button></>
+                      <button type="button" className="icon mini" title="Remove the column" aria-label="Remove the column" onClick={() => void execute('architecture.removeScheduleColumn', { id: node.id, column: e.key })}>×</button></>
                     : e.mark}
                 </th>
               ))}</tr></thead>
@@ -249,8 +249,8 @@ export function ScheduleView() {
                       {/* The row's label on this schedule (forum topic 369): renamed here, over the drawing language's words. */}
                       <CellInput value={r.label} testId={`schedule-row-${r.id}`} title={r.fromModel ? 'The row\'s label on this schedule; empty: the default, in the drawing language' : 'The row\'s label'}
                         onCommit={(t) => { if (t.trim() || r.fromModel) renameRow(node.id, r.id, t); }} />
-                      {r.renamed && <button type="button" className="icon mini" title="Back to the default" onClick={() => renameRow(node.id, r.id, '')}>↺</button>}
-                      {!r.fromModel && <button type="button" className="icon mini" title="Remove the row" onClick={() => void execute('architecture.removeScheduleRow', { id: node.id, rowId: r.id })}>×</button>}</th>
+                      {r.renamed && <button type="button" className="icon mini" title="Back to the default" aria-label="Back to the default" onClick={() => renameRow(node.id, r.id, '')}>↺</button>}
+                      {!r.fromModel && <button type="button" className="icon mini" title="Remove the row" aria-label="Remove the row" onClick={() => void execute('architecture.removeScheduleRow', { id: node.id, rowId: r.id })}>×</button>}</th>
                     {d.entries.map((e) => {
                       const over = d.overridden?.[e.key]?.includes(r.id);
                       const shown = e.rows[r.id] ?? '';
@@ -263,7 +263,7 @@ export function ScheduleView() {
                       }
                       return (
                         <td key={e.key} className={over ? 'overridden' : ''} title={over ? 'Typed over the model\'s value' : undefined}>
-                          {over && <button type="button" className="icon mini" title="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entry: e.key, row: r.id, text: null })}>↺</button>}
+                          {over && <button type="button" className="icon mini" title="Back to the model's value" aria-label="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entry: e.key, row: r.id, text: null })}>↺</button>}
                           <CellInput value={shown} onCommit={(t) => void execute('architecture.scheduleCell', { id: node.id, entry: e.key, row: r.id, text: t })} />
                         </td>
                       );
@@ -281,9 +281,9 @@ export function ScheduleView() {
                 <th key={c.key}>
                   {c.custom
                     ? <><CellInput value={c.label} title="The column's name" onCommit={(t) => { if (t.trim()) void execute('architecture.renameScheduleColumn', { id: node.id, column: c.key, label: t }); }} />
-                      <button type="button" className="icon mini" title="Remove the column" onClick={() => void execute('architecture.removeScheduleColumn', { id: node.id, column: c.key })}>×</button></>
+                      <button type="button" className="icon mini" title="Remove the column" aria-label="Remove the column" onClick={() => void execute('architecture.removeScheduleColumn', { id: node.id, column: c.key })}>×</button></>
                     : c.label}
-                  <button type="button" className={`icon mini${node.props.sortBy === c.key ? ' on' : ''}`} title="Sort by this column (again: the other way, then as the model lists)" onClick={() => sortBy(c.key)}>
+                  <button type="button" className={`icon mini${node.props.sortBy === c.key ? ' on' : ''}`} title="Sort by this column (again: the other way, then as the model lists)" aria-label="Sort by this column (again: the other way, then as the model lists)" onClick={() => sortBy(c.key)}>
                     {node.props.sortBy === c.key && node.props.sortDesc === true ? <ArrowDown size={10} /> : <ArrowUp size={10} />}
                   </button>
                 </th>
@@ -291,7 +291,7 @@ export function ScheduleView() {
               <tbody>
                 {d.grid.rows.map((r, ri) => (
                   <tr key={r.key} className={r.manual ? 'manual' : ''}>
-                    <th>{r.manual && <button type="button" className="icon mini" title="Remove the row" onClick={() => void execute('architecture.removeScheduleManualRow', { id: node.id, row: r.key })}>×</button>}</th>
+                    <th>{r.manual && <button type="button" className="icon mini" title="Remove the row" aria-label="Remove the row" onClick={() => void execute('architecture.removeScheduleManualRow', { id: node.id, row: r.key })}>×</button>}</th>
                     {d.grid!.columns.map((c, i) => {
                       // A merged cell (forum topic 121) spans its rows; what is typed in it goes into each of them, in one step.
                       if (merged.covered(ri, i)) return null;
@@ -300,7 +300,7 @@ export function ScheduleView() {
                       const over = r.typed.includes(c.key);
                       return (
                         <td key={c.key} rowSpan={span > 1 ? span : undefined} className={`${over ? 'overridden' : ''}${span > 1 ? ' merged' : ''}`} title={over ? 'Typed over the model\'s value' : undefined}>
-                          {over && <button type="button" className="icon mini" title="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: null })}>↺</button>}
+                          {over && <button type="button" className="icon mini" title="Back to the model's value" aria-label="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: null })}>↺</button>}
                           <CellInput value={r.cells[i] ?? ''} onCommit={(t) => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: t })} />
                         </td>
                       );

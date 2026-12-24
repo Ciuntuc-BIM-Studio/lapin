@@ -40,7 +40,7 @@ export function MessagesDialog({ onClose }: { onClose: () => void }) {
       <div className="dialog wide messages">
         <header className="dialog-head">
           <span className="panel-title">Messages</span>
-          <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {!settings && <p className="muted">No replies here: tick “I'd like a reply” when you report an issue, or use the code from another device below.</p>}

@@ -301,7 +301,7 @@ export function SunshadeTypesDialog() {
       <div className="dialog wide" data-dialog="sunshade-types">
         <header className="dialog-head">
           <span className="panel-title">Sunshade types</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>
@@ -327,8 +327,8 @@ export function SunshadeTypesDialog() {
                 {own.map((x) => (
                   <li key={x.id} className="row" style={{ gap: 4 }}>
                     <span className="grow small" data-no-i18n>{x.label}</span>
-                    <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the sunshade style'), x.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: x.id, name: n }); }}><Pencil size={11} /></button>
-                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" onClick={async () => { if (await confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: x.id }); }}><Trash2 size={11} /></button>
+                    <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the sunshade style'), x.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: x.id, name: n }); }}><Pencil size={11} /></button>
+                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" aria-label="Delete the style (the types made with it stay as they are)" onClick={async () => { if (await confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: x.id }); }}><Trash2 size={11} /></button>
                   </li>
                 ))}
               </ul>

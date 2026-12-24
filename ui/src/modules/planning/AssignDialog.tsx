@@ -29,7 +29,7 @@ export function AssignDialog() {
       <div className="dialog assign-dialog" data-testid="assign-dialog">
         <header className="dialog-head">
           <span className="panel-title">Add to task</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">{`${ids.length} selected`}</p>

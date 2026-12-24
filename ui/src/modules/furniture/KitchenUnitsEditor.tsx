@@ -76,9 +76,9 @@ function UnitsLine({ upper, list, cat, onChange }: { upper: boolean; list: Kitch
               </label>
             ))}
             <span className="grow" />
-            <button type="button" className="icon mini" title="Move left" disabled={i === 0} onClick={() => onChange(moveUnit(list, i, -1))}><ChevronLeft size={12} /></button>
-            <button type="button" className="icon mini" title="Move right" disabled={i === list.length - 1} onClick={() => onChange(moveUnit(list, i, 1))}><ChevronRight size={12} /></button>
-            <button type="button" className="icon mini" title="Take it out" onClick={() => onChange(removeUnit(list, i))}><Trash2 size={11} /></button>
+            <button type="button" className="icon mini" title="Move left" aria-label="Move left" disabled={i === 0} onClick={() => onChange(moveUnit(list, i, -1))}><ChevronLeft size={12} /></button>
+            <button type="button" className="icon mini" title="Move right" aria-label="Move right" disabled={i === list.length - 1} onClick={() => onChange(moveUnit(list, i, 1))}><ChevronRight size={12} /></button>
+            <button type="button" className="icon mini" title="Take it out" aria-label="Take it out" onClick={() => onChange(removeUnit(list, i))}><Trash2 size={11} /></button>
           </div>
         );
       })}

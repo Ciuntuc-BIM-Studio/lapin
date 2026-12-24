@@ -64,7 +64,7 @@ export function ShareDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog share-dialog" role="dialog" aria-label="Share session" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Share session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Share session</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!status?.active ? (
             <>
@@ -102,12 +102,12 @@ export function ShareDialog() {
                       {lan.addresses.length > 1
                         ? <select value={picked} data-field="share-lan-address" onChange={(e) => setPicked(Number(e.target.value))}>{lan.addresses.map((a, i) => <option key={a.address} value={i} data-no-i18n>{a.address}:{lan.port} ({a.interface})</option>)}</select>
                         : <input readOnly data-no-i18n value={`${here?.address}:${lan.port}`} onFocus={(e) => e.target.select()} />}
-                      <button type="button" className="icon" title="Copy the address" onClick={() => copy(`${here?.address}:${lan.port}`, 'The address')}><Copy size={14} /></button>
+                      <button type="button" className="icon" title="Copy the address" aria-label="Copy the address" onClick={() => copy(`${here?.address}:${lan.port}`, 'The address')}><Copy size={14} /></button>
                     </dd>
                     <dt>Code</dt>
-                    <dd className="share-secret"><input readOnly data-field="share-code" value={status!.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" onClick={() => copy(status!.code ?? '', 'The code')}><Copy size={14} /></button></dd>
+                    <dd className="share-secret"><input readOnly data-field="share-code" value={status!.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" aria-label="Copy the code" onClick={() => copy(status!.code ?? '', 'The code')}><Copy size={14} /></button></dd>
                     <dt>Invitation</dt>
-                    <dd className="share-secret"><input readOnly value={here?.invitation ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the invitation: the address and the code in one" onClick={() => copy(here?.invitation ?? '', 'The invitation')}><Copy size={14} /></button></dd>
+                    <dd className="share-secret"><input readOnly value={here?.invitation ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the invitation: the address and the code in one" aria-label="Copy the invitation: the address and the code in one" onClick={() => copy(here?.invitation ?? '', 'The invitation')}><Copy size={14} /></button></dd>
                   </dl>
                 )}
               {lan.addresses.length > 1 && <p className="muted small">This computer is on several networks: give the address of the one the others are on.</p>}
@@ -119,9 +119,9 @@ export function ShareDialog() {
               <p className="muted small">Send the link to whoever joins from a browser, or the code to whoever joins from Lapin (Join session…). Anyone with them can join until you stop sharing.</p>
               <dl className="fields">
                 <dt>Link</dt>
-                <dd className="share-secret"><input readOnly value={status.link ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the link" onClick={() => copy(status.link ?? '', 'The link')}><Copy size={14} /></button></dd>
+                <dd className="share-secret"><input readOnly value={status.link ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the link" aria-label="Copy the link" onClick={() => copy(status.link ?? '', 'The link')}><Copy size={14} /></button></dd>
                 <dt>Code</dt>
-                <dd className="share-secret"><input readOnly value={status.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" onClick={() => copy(status.code ?? '', 'The code')}><Copy size={14} /></button></dd>
+                <dd className="share-secret"><input readOnly value={status.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" aria-label="Copy the code" onClick={() => copy(status.code ?? '', 'The code')}><Copy size={14} /></button></dd>
               </dl>
               <People participants={participants} guests={guests} call={call} />
             </>
@@ -185,7 +185,7 @@ export function JoinDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog" role="dialog" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Join session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Join session</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Paste the link or the code the host sent you. You work in their project, on their computer: what you draw is theirs, and you undo only your own edits.</p>
           <dl className="fields">
@@ -244,11 +244,11 @@ export function Participants() {
   return (
     <span className="participants" aria-label="In the session">
       {participants.map((p) => (
-        <button type="button" key={p.id} className={`participant${p.id === me ? ' me' : ''}`} onClick={() => p.id !== me && follow(p)} title={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`}>
+        <button type="button" key={p.id} className={`participant${p.id === me ? ' me' : ''}`} onClick={() => p.id !== me && follow(p)} title={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`} aria-label={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`}>
           <Avatar p={p} />
         </button>
       ))}
-      {!isGuest() && <button type="button" className="icon mini" title="Share session" onClick={() => useUi.setState({ dialog: 'share' })}><Users size={14} /></button>}
+      {!isGuest() && <button type="button" className="icon mini" title="Share session" aria-label="Share session" onClick={() => useUi.setState({ dialog: 'share' })}><Users size={14} /></button>}
     </span>
   );
 }

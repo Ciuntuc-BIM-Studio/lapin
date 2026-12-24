@@ -23,7 +23,7 @@ export function ReferenceModelBand() {
         <span data-no-i18n>{r.title}</span> <span className="muted" data-no-i18n>{r.file}</span>
         {n ? <button type="button" className="link small" data-cde="reference-ids" onClick={() => setOpen(!open)}><ShieldCheck size={12} /> <b>IDS</b> <span data-no-i18n>{n.passed}</span> <span>passing</span> · <span data-no-i18n>{n.failed}</span> <span>failing</span></button>
           : <span className="muted small">No IDS report</span>}
-        <button type="button" className="icon mini" title="Close" onClick={() => useCde.setState({ reference: null })}><X size={12} /></button>
+        <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={() => useCde.setState({ reference: null })}><X size={12} /></button>
       </div>
       {open && r.ids && <div className="reference-band-report"><IdsReportView ids={r.ids} /></div>}
     </div>

@@ -97,11 +97,11 @@ export function ProjectMap() {
 
   const plus = (g: MapNode): React.ReactNode => {
     switch (g.key) {
-      case 'levels': return <button type="button" className="icon mini" title="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>;
-      case 'section': return <button type="button" className="icon mini" title="Draw a section line in the plan" onClick={() => useUi.setState({ view: 'plan', tool: 'view.section' })}><Plus size={14} /></button>;
-      case 'elevation': return <button type="button" className="icon mini" title="The four elevations" onClick={() => void (async () => { for (const direction of ['south', 'east', 'north', 'west']) await execute('view.create', { kind: 'elevation', direction }); })()}><Plus size={14} /></button>;
-      case '3d': return <button type="button" className="icon mini" title="Save the camera as a 3D view" onClick={save3d}><Plus size={14} /></button>;
-      case 'sheet': return <button type="button" className="icon mini" title="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const n = made(r); if (n) useUi.setState({ view: 'sheet', sheetId: n, selection: n, selected: [n] }); })}><Plus size={14} /></button>;
+      case 'levels': return <button type="button" className="icon mini" title="New level above" aria-label="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>;
+      case 'section': return <button type="button" className="icon mini" title="Draw a section line in the plan" aria-label="Draw a section line in the plan" onClick={() => useUi.setState({ view: 'plan', tool: 'view.section' })}><Plus size={14} /></button>;
+      case 'elevation': return <button type="button" className="icon mini" title="The four elevations" aria-label="The four elevations" onClick={() => void (async () => { for (const direction of ['south', 'east', 'north', 'west']) await execute('view.create', { kind: 'elevation', direction }); })()}><Plus size={14} /></button>;
+      case '3d': return <button type="button" className="icon mini" title="Save the camera as a 3D view" aria-label="Save the camera as a 3D view" onClick={save3d}><Plus size={14} /></button>;
+      case 'sheet': return <button type="button" className="icon mini" title="New sheet" aria-label="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const n = made(r); if (n) useUi.setState({ view: 'sheet', sheetId: n, selection: n, selected: [n] }); })}><Plus size={14} /></button>;
       case 'site': return (
         <select className="mini-select" value="" title="New site plan or location plan" aria-label="New site drawing"
           onChange={(e) => { const p = e.target.value as SitePurpose; if (p) void createSiteView(p).then((id) => { const n = id ? useSession.getState().nodes.get(id) : undefined; if (id) useUi.setState({ view: 'plan', storeyId: String(n?.props.storeyId ?? active?.id ?? ''), planViewId: id, selection: id, selected: [id] }); }); }}>

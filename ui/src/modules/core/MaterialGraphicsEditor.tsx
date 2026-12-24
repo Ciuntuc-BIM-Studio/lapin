@@ -161,7 +161,7 @@ export function MaterialGraphicsEditor({ m, hatches, targets, compact = false }:
             </button>
           );
         })}
-        {kind !== 'section' && m.own[kind] && <button type="button" className="icon mini" title="As the section" onClick={() => send(null)}><RotateCcw size={11} /></button>}
+        {kind !== 'section' && m.own[kind] && <button type="button" className="icon mini" title="As the section" aria-label="As the section" onClick={() => send(null)}><RotateCcw size={11} /></button>}
       </div>
       {ids.length > 1 && <p className="small gfx-multi" data-testid="material-graphics-multi">{`Changes go to all ${ids.length} selected materials.`}</p>}
       <MaterialGraphicsPreview id={m.id} kind={kind} draft={draft} scale={prefs.scale} layout={prefs.layout} width={compact ? 300 : 340}

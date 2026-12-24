@@ -71,7 +71,7 @@ export function RoomColorsDialog() {
       <div className="dialog wide room-colors" role="dialog" aria-label="Room colours" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Room colours</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row vv-set">
@@ -118,7 +118,7 @@ export function RoomColorsDialog() {
                     <td>
                       <span className="pick">
                         <ColourField value={entry?.color ?? '#ffffff'} onChange={(v) => set(value, { color: v })} />
-                        {entry?.color && <button type="button" className="icon mini" title="No fill colour" onClick={() => set(value, { color: null })}><X size={10} /></button>}
+                        {entry?.color && <button type="button" className="icon mini" title="No fill colour" aria-label="No fill colour" onClick={() => set(value, { color: null })}><X size={10} /></button>}
                       </span>
                     </td>
                     {/* The fill colour's opacity (forum #79): empty or 100 is opaque. */}
@@ -134,7 +134,7 @@ export function RoomColorsDialog() {
                       onCommit={(v) => { if (v != null) set(value, { hatchScale: v }); }} /></td>
                     <td><ColourField disabled={!entry?.hatch} value={entry?.hatchColor ?? '#555555'} onChange={(v) => set(value, { hatchColor: v })} /></td>
                     <td><HatchSwatch hatch={entry?.hatch ?? null} scale={entry?.hatchScale ?? 1} fill={entry?.color ? withOpacity(entry.color, entry.opacity) : entry?.hatch ? '#ffffff' : null} size={28} /></td>
-                    <td>{entry && <button type="button" className="icon mini" title="Take the value out of the scheme" onClick={() => void execute('architecture.setColorSchemeEntry', { id: scheme.id, value, remove: true })}><Trash2 size={11} /></button>}</td>
+                    <td>{entry && <button type="button" className="icon mini" title="Take the value out of the scheme" aria-label="Take the value out of the scheme" onClick={() => void execute('architecture.setColorSchemeEntry', { id: scheme.id, value, remove: true })}><Trash2 size={11} /></button>}</td>
                   </tr>
                 ))}
               </tbody>

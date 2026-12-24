@@ -90,7 +90,7 @@ export function RoomSection({ node }: { node: NodeDto }) {
         <dt title="The room's own colour, over its colour scheme's">Own colour</dt>
         <dd>
           <ColourField value={str('fillColor') || '#ffffff'} onChange={(v) => update('fillColor', v)} />
-          {str('fillColor') && <button type="button" className="icon mini" title="As its scheme says" onClick={() => update('fillColor', null)}><X size={10} /></button>}
+          {str('fillColor') && <button type="button" className="icon mini" title="As its scheme says" aria-label="As its scheme says" onClick={() => update('fillColor', null)}><X size={10} /></button>}
         </dd>
         {/* The room's own opacity over its scheme entry's (forum #79): empty, its scheme's. */}
         <dt title="How much of the room's colour covers the plan under it, 0–100 %; empty: as its scheme says">Own opacity</dt>
@@ -132,7 +132,7 @@ export function RoomViewSection({ node }: { node: NodeDto }) {
           <option value="">none</option>
           {s.schemes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
-        <button type="button" className="icon mini" title="Room colours…" onClick={() => useUi.setState({ dialog: 'roomColors' })}><Palette size={12} /></button>
+        <button type="button" className="icon mini" title="Room colours…" aria-label="Room colours…" onClick={() => useUi.setState({ dialog: 'roomColors' })}><Palette size={12} /></button>
       </dd>
     </dl>
   );

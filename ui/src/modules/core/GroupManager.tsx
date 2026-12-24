@@ -24,7 +24,7 @@ const SHORT: Record<GroupMode, string> = { visible: 'V', grey: 'G', hidden: 'I' 
 function Modes({ value, onPick, follow, testId, label }: { value: GroupMode | null; onPick: (m: GroupMode | null) => void; follow?: boolean; testId: string; label: string }) {
   return (
     <span className="gm-modes" role="radiogroup" aria-label={label} data-gm={testId}>
-      {follow && <button type="button" role="radio" aria-checked={value == null} className={`gm-mode${value == null ? ' on' : ''}`} title="As in the project" onClick={() => onPick(null)}>—</button>}
+      {follow && <button type="button" role="radio" aria-checked={value == null} className={`gm-mode${value == null ? ' on' : ''}`} title="As in the project" aria-label="As in the project" onClick={() => onPick(null)}>—</button>}
       {GROUP_MODES.map((m) => (
         <button key={m} type="button" role="radio" aria-checked={value === m} data-mode={m} className={`gm-mode gm-${m}${value === m ? ' on' : ''}`} title={MODE_LABEL[m]} onClick={() => onPick(m)}>{SHORT[m]}</button>
       ))}
@@ -37,7 +37,7 @@ function Section({ id, label, count, folded, toggle, children }: { id: string; l
   return (
     <div className="tree-group" data-gm-section={id}>
       <div className="tree-label">
-        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} aria-expanded={!folded} onClick={toggle}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} aria-label={folded ? 'Expand' : 'Collapse'} aria-expanded={!folded} onClick={toggle}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
         {label}<span className="count">{count}</span>
       </div>
       {!folded && children}
@@ -85,9 +85,9 @@ export function GroupManager() {
       <Modes value={r.display} label="In the project" testId="project" onPick={(m) => { if (m) setProject([r.id], m); }} />
       {front.id && <Modes value={r.viewDisplay} label="In this view" testId="view" follow onPick={(m) => setView([r.id], m)} />}
       <span className="gm-actions">
-        <button type="button" className="icon mini" title="Select the group" onClick={() => select([r.id])}><MousePointer2 size={12} /></button>
-        <button type="button" className="icon mini" data-gm-action="edit" title="Edit group: its members picked one by one, Done closes it" onClick={() => { select([r.id]); openGroup(r.id); }}><PencilRuler size={12} /></button>
-        <button type="button" className="icon mini" data-gm-action="zoom" title="Zoom to group" onClick={() => zoomTo(r)}><ZoomIn size={12} /></button>
+        <button type="button" className="icon mini" title="Select the group" aria-label="Select the group" onClick={() => select([r.id])}><MousePointer2 size={12} /></button>
+        <button type="button" className="icon mini" data-gm-action="edit" title="Edit group: its members picked one by one, Done closes it" aria-label="Edit group: its members picked one by one, Done closes it" onClick={() => { select([r.id]); openGroup(r.id); }}><PencilRuler size={12} /></button>
+        <button type="button" className="icon mini" data-gm-action="zoom" title="Zoom to group" aria-label="Zoom to group" onClick={() => zoomTo(r)}><ZoomIn size={12} /></button>
       </span>
     </div>
   );
@@ -97,8 +97,8 @@ export function GroupManager() {
       <span className="gm-count muted small">{linkKindLabel(l)}</span>
       <Modes value={linkMode(l)} label="In the project" testId="link" onPick={(m) => { if (m) void execute('link.update', { id: l.id, ...linkPatch(m) }); }} />
       <span className="gm-actions">
-        {l.props.kind === 'xref' && <button type="button" className="icon mini" title="Select it: its placement, layers and file in Properties" onClick={() => select([l.id])}><MousePointer2 size={12} /></button>}
-        <button type="button" className="icon mini" title="Manage → Links" onClick={() => useUi.setState({ dialog: 'links' })}><Link2 size={12} /></button>
+        {l.props.kind === 'xref' && <button type="button" className="icon mini" title="Select it: its placement, layers and file in Properties" aria-label="Select it: its placement, layers and file in Properties" onClick={() => select([l.id])}><MousePointer2 size={12} /></button>}
+        <button type="button" className="icon mini" title="Manage → Links" aria-label="Manage → Links" onClick={() => useUi.setState({ dialog: 'links' })}><Link2 size={12} /></button>
       </span>
     </div>
   );

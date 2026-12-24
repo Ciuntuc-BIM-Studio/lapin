@@ -47,7 +47,7 @@ function AttrRow({ attr, index, onChange, onRemove }: { attr: SymAttr; index: nu
       <td><input value={key} data-field={`sy-attr-key-${index}`} data-no-i18n onChange={(e) => setKey(e.target.value)} onBlur={() => { const k = attributeKey(key) || attr.key; setKey(k); if (k !== attr.key) onChange({ key: k }); }} /></td>
       <td><input value={label} data-field={`sy-attr-label-${index}`} data-no-i18n onChange={(e) => setLabel(e.target.value)} onBlur={() => { if (label !== attr.label) onChange({ label }); }} /></td>
       <td><input value={def} data-field={`sy-attr-default-${index}`} data-no-i18n onChange={(e) => setDef(e.target.value)} onBlur={() => { if (def !== attr.default) onChange({ default: def }); }} /></td>
-      <td><button type="button" className="icon" title="Remove the attribute" data-field={`sy-attr-remove-${index}`} onClick={onRemove}><Trash2 size={13} /></button></td>
+      <td><button type="button" className="icon" title="Remove the attribute" aria-label="Remove the attribute" data-field={`sy-attr-remove-${index}`} onClick={onRemove}><Trash2 size={13} /></button></td>
     </tr>
   );
 }
@@ -392,7 +392,7 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
           <span className="panel-title">{title ?? 'Symbol editor'}</span>
           <input className="tb-name" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-label="Name" data-field="sy-name" data-no-i18n />
           <span className="grow" />
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="tb-body">
           <nav className="tb-tools" aria-label="Tools">
@@ -401,13 +401,13 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
                 onClick={() => { setTool(x.id); setDraft(null); setPendingText(null); }}><x.icon size={16} /></button>
             ))}
             <span className="tb-sep" />
-            <button type="button" className="icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={past.current.length === 0}><Undo2 size={15} /></button>
-            <button type="button" className="icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={future.current.length === 0}><Redo2 size={15} /></button>
-            <button type="button" className="icon" title="Delete the selected item (Delete)" onClick={remove} disabled={sel == null} data-field="sy-delete-item"><Trash2 size={15} /></button>
+            <button type="button" className="icon" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)" onClick={undo} disabled={past.current.length === 0}><Undo2 size={15} /></button>
+            <button type="button" className="icon" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)" onClick={redo} disabled={future.current.length === 0}><Redo2 size={15} /></button>
+            <button type="button" className="icon" title="Delete the selected item (Delete)" aria-label="Delete the selected item (Delete)" onClick={remove} disabled={sel == null} data-field="sy-delete-item"><Trash2 size={15} /></button>
             <span className="tb-sep" />
-            <button type="button" className="icon" title="Zoom in" onClick={() => setCam((c) => camZoomAt(c, [c.cx, c.cy], 1 / 1.25))}><ZoomIn size={15} /></button>
-            <button type="button" className="icon" title="Zoom out" onClick={() => setCam((c) => camZoomAt(c, [c.cx, c.cy], 1.25))}><ZoomOut size={15} /></button>
-            <button type="button" className="icon" title="Fit to view (double-click MMB)" onClick={() => setCam(camFit(d.items))} data-field="sy-zoom-fit"><Maximize2 size={15} /></button>
+            <button type="button" className="icon" title="Zoom in" aria-label="Zoom in" onClick={() => setCam((c) => camZoomAt(c, [c.cx, c.cy], 1 / 1.25))}><ZoomIn size={15} /></button>
+            <button type="button" className="icon" title="Zoom out" aria-label="Zoom out" onClick={() => setCam((c) => camZoomAt(c, [c.cx, c.cy], 1.25))}><ZoomOut size={15} /></button>
+            <button type="button" className="icon" title="Fit to view (double-click MMB)" aria-label="Fit to view (double-click MMB)" onClick={() => setCam(camFit(d.items))} data-field="sy-zoom-fit"><Maximize2 size={15} /></button>
           </nav>
           <section className="tb-canvas-wrap">
             <div className="tb-statusbar small">
@@ -561,8 +561,8 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
                     <li key={l.id} className={activeLayer === l.id ? 'on' : ''}>
                       <div className="row between" style={{ gap: 4 }}>
                         <button type="button" className="link" onClick={() => setActiveLayer(l.id)} data-no-i18n>{l.name}</button>
-                        <button type="button" className="icon mini" title="Toggle visibility" onClick={() => setLayer(l.id, { visible: !vis })}>{vis ? <Eye size={12} /> : <EyeOff size={12} />}</button>
-                        <button type="button" className="icon mini" title="Remove layer" onClick={() => removeLayer(l.id)}><Trash2 size={12} /></button>
+                        <button type="button" className="icon mini" title="Toggle visibility" aria-label="Toggle visibility" onClick={() => setLayer(l.id, { visible: !vis })}>{vis ? <Eye size={12} /> : <EyeOff size={12} />}</button>
+                        <button type="button" className="icon mini" title="Remove layer" aria-label="Remove layer" onClick={() => removeLayer(l.id)}><Trash2 size={12} /></button>
                       </div>
                       <div className="row" style={{ gap: 4, marginTop: 2 }}>
                         <input className="input small" value={String(l.opacity ?? 100)} title="Opacity (0–100, {attr.key} or {= formula})" placeholder="100"

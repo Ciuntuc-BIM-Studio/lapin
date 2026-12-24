@@ -57,8 +57,8 @@ function StringList<K extends string>({ items, labels, onChange }: { items: { ki
           <label title={labels[s.kind][1]} style={{ flex: 1 }}>
             <input type="checkbox" checked={s.on} onChange={(e) => onChange(items.map((x, k) => (k === i ? { ...x, on: e.target.checked } : x)))} /> {labels[s.kind][0]}
           </label>
-          <button type="button" className="icon" title="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></button>
-          <button type="button" className="icon" title="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></button>
+          <button type="button" className="icon" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></button>
+          <button type="button" className="icon" title="Move down" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></button>
         </li>
       ))}
     </ol>
@@ -121,7 +121,7 @@ export function DimensionRulesDialog() {
       <div className="dialog" data-dimension-rules>
         <header className="dialog-head">
           <span className="panel-title">Dimension rules</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {!ext || !room ? <p className="muted">Loading…</p> : (<>

@@ -179,12 +179,12 @@ export function HeatingDialog() {
   const save = (key: string, value: unknown) => { if (systemId) void execute('mep.setHeatingSettings', { systemId, settings: { [key]: value } }); };
   const mark = (indicative: boolean, back: () => void) => (indicative
     ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
-    : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={back}><RotateCcw size={11} /></button>);
+    : <button type="button" className="icon mini" title="Back to Lapin's value" aria-label="Back to Lapin's value" onClick={back}><RotateCcw size={11} /></button>);
   const saveRoom = (key: string, value: unknown) => void execute('mep.setRoomSettings', { settings: { [key]: value } });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Heating calculation" data-dialog="mep-heating" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Heating calculation</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Heating calculation</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <h4>Pipes and emitters</h4>
           {!systemId && <p className="muted">The project has no heating system yet.</p>}

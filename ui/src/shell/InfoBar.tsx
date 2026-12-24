@@ -54,7 +54,7 @@ export function InfoBar({ look }: { look?: InfoBarLook } = {}) {
   return (
     <div className={`info-bar${folded ? ' folded' : ''}`} role="region" aria-label="Info bar" data-testid="info-bar">
       <button type="button" className="icon mini info-bar-fold" data-action="info-bar-fold" aria-expanded={!folded}
-        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
+        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} aria-label={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
       {subject.kind === 'tool' ? <ToolInfo id={subject.id} folded={folded} />
         : subject.kind === 'command' ? <CommandInfo name={subject.name} folded={folded} />
         : subject.kind === 'selection' ? <SelectionInfo id={subject.id} folded={folded} />

@@ -85,7 +85,7 @@ export function SlabEdgeFinishDialog() {
   return (
     <div className="dialog-backdrop" onClick={close}>
       <div className="dialog" role="dialog" aria-label="Finish edges" data-testid="slab-edge-finish" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Finish edges</span><span className="muted small" data-no-i18n>{name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Finish edges</span><span className="muted small" data-no-i18n>{name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.</p>
           {!edges && <p className="muted small">Reading the floor's edges…</p>}

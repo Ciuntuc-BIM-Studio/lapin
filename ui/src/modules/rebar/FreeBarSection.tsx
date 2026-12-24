@@ -181,8 +181,8 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
                 </td>
               ))}
               <td style={{ whiteSpace: 'nowrap' }}>
-                {i + 1 < pts.length && <button className="ghost small" title="Add a point after this one, halfway to the next" onClick={() => setPoints(insertPoint(pts, i))}>+</button>}
-                {pts.length > 2 && <button className="ghost small" title="Remove this point" onClick={() => setPoints(removePoint(pts, i))}>−</button>}
+                {i + 1 < pts.length && <button className="ghost small" title="Add a point after this one, halfway to the next" aria-label="Add a point after this one, halfway to the next" onClick={() => setPoints(insertPoint(pts, i))}>+</button>}
+                {pts.length > 2 && <button className="ghost small" title="Remove this point" aria-label="Remove this point" onClick={() => setPoints(removePoint(pts, i))}>−</button>}
               </td>
             </tr>
           ))}
@@ -209,7 +209,7 @@ function AnchorsBlock({ node, anchored, onSet }: { node: NodeDto; anchored?: Bar
           <div key={id} className="row small" data-field="free-bar-anchor">
             <span data-no-i18n>{nodes.get(id)?.name ?? anchored?.find((x) => x.host === id)?.name ?? id}</span>
             {typeof length === 'number' && <span className="muted" data-no-i18n>{lengthText(length)}</span>}
-            <button type="button" className="ghost small" title="No longer anchored into this member" onClick={() => onSet({ anchorHosts: ids.filter((x) => x !== id) })}>×</button>
+            <button type="button" className="ghost small" title="No longer anchored into this member" aria-label="No longer anchored into this member" onClick={() => onSet({ anchorHosts: ids.filter((x) => x !== id) })}>×</button>
           </div>
         );
       })}

@@ -232,7 +232,7 @@ export function ViewportHud() {
               </button>
             );
           })}
-          <button type="button" className="hotbar-hide" data-testid="quick-tools-hide" title={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} onClick={() => setQuickToolsHidden(scope, true)}>
+          <button type="button" className="hotbar-hide" data-testid="quick-tools-hide" title={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} aria-label={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} onClick={() => setQuickToolsHidden(scope, true)}>
             {docked ? <ChevronLeft size={13} /> : <ChevronDown size={13} />}
           </button>
         </div>

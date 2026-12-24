@@ -65,7 +65,7 @@ export function ToolTypePicker({ tool, testId }: { tool: ToolDef; testId?: strin
         {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
       {typed.dialog && (
-        <button type="button" className="icon" title="Edit types…" onClick={() => useUi.setState({ dialog: typed.dialog! })}>
+        <button type="button" className="icon" title="Edit types…" aria-label="Edit types…" onClick={() => useUi.setState({ dialog: typed.dialog! })}>
           <Settings2 size={14} />
         </button>
       )}

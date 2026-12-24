@@ -13,7 +13,7 @@ export function BrushDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Terrain brush" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Terrain brush</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Terrain brush</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Radius</dt><dd><LengthField metres={b.radius} min={0.25} onCommit={(m) => { if (m != null) setBrush({ radius: m }); }} /></dd>

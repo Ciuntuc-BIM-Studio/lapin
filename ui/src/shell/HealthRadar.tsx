@@ -66,7 +66,7 @@ export function HealthRadar() {
         <div ref={pop} className="health-popover" role="dialog" aria-label="Model health radar" data-testid="health-popover" style={at ? { left: at.left, bottom: at.bottom } : { left: -9999, bottom: 0 }}>
           <header className="health-head">
             <span>Model health radar</span>
-            <button type="button" className="icon mini" title="Close" onClick={() => setOpen(false)}><X size={12} /></button>
+            <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={() => setOpen(false)}><X size={12} /></button>
           </header>
           {count === 0 ? (
             <p className="muted small">No geometric or storey issues detected.</p>
@@ -79,7 +79,7 @@ export function HealthRadar() {
                     <b data-no-i18n>{it.label}</b>
                     <span className="muted small">{it.detail}</span>
                   </span>
-                  <button type="button" className="icon mini" title={it.nodeIds && it.nodeIds.length > 1 ? 'Select both and zoom' : 'Select and zoom'} onClick={() => focusIssue(it.nodeIds ?? [it.nodeId])}><Crosshair size={13} /></button>
+                  <button type="button" className="icon mini" title={it.nodeIds && it.nodeIds.length > 1 ? 'Select both and zoom' : 'Select and zoom'} aria-label={it.nodeIds && it.nodeIds.length > 1 ? 'Select both and zoom' : 'Select and zoom'} onClick={() => focusIssue(it.nodeIds ?? [it.nodeId])}><Crosshair size={13} /></button>
                 </li>
               ))}
             </ul>

@@ -123,7 +123,7 @@ function HaunchRules({ node, which, h }: { node: NodeDto; which: 'start' | 'end'
       {/* The heading spans the row: "Vută la început" and its kin are longer than the label column (decision 273). */}
       <dt className="eyebrow wide" title={h.own ? 'Set on its own: the hall keeps it' : undefined}>
         <span>{which === 'start' ? 'Haunch at the start' : 'Haunch at the end'}</span>
-        <button type="button" className="icon mini" title="No haunch here" disabled={ro} onClick={() => void execute('steel.setHaunch', { id: node.id, end: which, haunch: null })}>×</button>
+        <button type="button" className="icon mini" title="No haunch here" aria-label="No haunch here" disabled={ro} onClick={() => void execute('steel.setHaunch', { id: node.id, end: which, haunch: null })}>×</button>
       </dt>
       <dt>Made</dt>
       <dd><select className="cell" data-field={`steel-haunch-${which}-kind`} value={h.kind ?? 'cut'} disabled={ro} onChange={(e) => send({ kind: e.target.value as HaunchDto['kind'] })}>
@@ -172,7 +172,7 @@ export function SteelSection({ node }: { node: NodeDto }) {
             <select value={type?.id ?? ''} disabled={!node.editable} data-field="steel-type" onChange={(ev) => void execute('steel.setType', { ids: sameKind(node), typeId: ev.target.value })}>
               {types.map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
             </select>
-            <button type="button" className="icon" title="Steel types…" onClick={() => useUi.setState({ dialog: 'steelTypes' })}><Settings2 size={14} /></button>
+            <button type="button" className="icon" title="Steel types…" aria-label="Steel types…" onClick={() => useUi.setState({ dialog: 'steelTypes' })}><Settings2 size={14} /></button>
           </span>
         </label>
       )}

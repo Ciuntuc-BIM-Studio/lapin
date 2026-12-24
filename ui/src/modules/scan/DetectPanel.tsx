@@ -219,7 +219,7 @@ export function DetectPanel() {
   return (
     <div className="dialog-backdrop scan-backdrop">
       <div className="dialog scan-dialog scan-detect" role="dialog" aria-label="Scan candidates" data-testid="scan-detect" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Scan candidates</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Scan candidates</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body scan-body">
           <div className="scan-zone">
             <div className="row small">

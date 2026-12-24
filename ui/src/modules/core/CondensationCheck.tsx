@@ -61,7 +61,7 @@ export function CondensationCheck({ node }: { node: NodeDto }) {
       <p className="muted small" data-testid="condensation-from">
         <span>Design condition:</span> <span>{FROM[c.conditionsFrom]}</span>
         {own && node.editable && (
-          <> <button type="button" className="icon" data-field="condensation-reset" title="Back to the project’s design condition" onClick={() => set(null)}><RotateCcw size={13} /></button></>
+          <> <button type="button" className="icon" data-field="condensation-reset" title="Back to the project’s design condition" aria-label="Back to the project’s design condition" onClick={() => set(null)}><RotateCcw size={13} /></button></>
         )}
       </p>
       {!c.complete && c.missing.length > 0 && (
