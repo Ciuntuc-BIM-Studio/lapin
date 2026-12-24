@@ -119,7 +119,7 @@ function DesignFields({ node }: { node: NodeDto }) {
       <dl className="fields" data-testid="design-values">
         <dt className="eyebrow">Design values</dt><dd />
       </dl>
-      <div className="row wrap">
+      <div className="row design-fields">
         {num('ky', 'ky', 'The buckling length factor about the strong axis (0.3 to 10): the buckling length is this times the bar\'s length; empty: 1')}
         {num('kz', 'kz', 'The buckling length factor about the weak axis (0.3 to 10); empty: 1')}
         {num('lcrY', 'Lcr,y (m)', 'The buckling length about the strong axis, in metres: instead of the factor')}
