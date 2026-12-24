@@ -7,6 +7,8 @@ export const ES: Record<string, string> = {
   "model elements come in as drawing": "los elementos del modelo llegan como dibujo",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "No pegados, copiados donde no se hace ningún dibujo (cópielos en una planta, una sección o un alzado):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Pegado como dibujo: los elementos del modelo son ahora líneas y sombreados, en un grupo.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Cota de vuelta a su sitio",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Restricciones ocultas",
   "Constraints shown": "Restricciones visibles",

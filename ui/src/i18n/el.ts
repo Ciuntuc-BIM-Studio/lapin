@@ -5,6 +5,8 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Η διάσταση πίσω στη θέση της",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Οι περιορισμοί είναι κρυφοί",
   "Constraints shown": "Οι περιορισμοί εμφανίζονται",

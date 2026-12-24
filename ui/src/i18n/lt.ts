@@ -15,6 +15,8 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Matmuo atgal į savo vietą",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Apribojimai paslėpti",
   "Constraints shown": "Apribojimai rodomi",

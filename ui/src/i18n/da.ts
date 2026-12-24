@@ -7,6 +7,8 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Målet tilbage på sin plads",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Begrænsninger skjult",
   "Constraints shown": "Begrænsninger vist",

@@ -7,6 +7,8 @@ export const IT: Record<string, string> = {
   "model elements come in as drawing": "gli elementi del modello entrano come disegno",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non incollati, copiati dove non si fa alcun disegno (copiali in una pianta, una sezione o un prospetto):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Incollato come disegno: gli elementi del modello sono ora linee e retini, in un gruppo.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Quota di nuovo al suo posto",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Vincoli nascosti",
   "Constraints shown": "Vincoli visibili",

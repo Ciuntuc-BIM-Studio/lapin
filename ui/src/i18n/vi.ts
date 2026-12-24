@@ -24,6 +24,8 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Đưa kích thước về chỗ cũ",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Đã ẩn ràng buộc",
   "Constraints shown": "Đang hiện ràng buộc",

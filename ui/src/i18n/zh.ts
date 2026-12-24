@@ -7,6 +7,8 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "尺寸放回原处",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "约束已隐藏",
   "Constraints shown": "约束已显示",

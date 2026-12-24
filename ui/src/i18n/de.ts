@@ -7,6 +7,8 @@ export const DE: Record<string, string> = {
   "model elements come in as drawing": "Modellelemente kommen als Zeichnung",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nicht eingefügt, kopiert, wo keine Zeichnung entsteht (in einem Grundriss, Schnitt oder einer Ansicht kopieren):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Als Zeichnung eingefügt: die Modellelemente sind jetzt Linien und Schraffuren in einer Gruppe.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Maß zurück an seinen Platz",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Abhängigkeiten ausgeblendet",
   "Constraints shown": "Abhängigkeiten eingeblendet",

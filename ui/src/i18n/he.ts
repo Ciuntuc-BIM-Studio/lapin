@@ -21,6 +21,8 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "החזרת המידה למקומה",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "אילוצים מוסתרים",
   "Constraints shown": "אילוצים מוצגים",

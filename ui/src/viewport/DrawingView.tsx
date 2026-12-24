@@ -81,6 +81,8 @@ import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
 import { ViewZoom } from './ViewZoom';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
+import { movePartDim, partDimAt, partDimItems } from './partDimDrag';
+import type { MarkDto } from '../platform/module';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetFrameOf, insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
@@ -137,7 +139,10 @@ export function DrawingView() {
   /** What a click would select under the cursor now (lit; null while a tool or a step takes the point). */
   const [hoverId, setHoverId] = useState<string | null>(null);
   /** A press; `carry`: the selection it was pressed on (a drag moves it, or copies it with Ctrl/⌘/Alt), from `base` (the press, snapped). */
-  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string } | null>(null);
+  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string; /** Pressed on one of an element view's part dimensions (decision 582): dragged off its place. */ partDim?: { key: string; mark: MarkDto; base: Vec2 } } | null>(null);
+  /** A part dimension being dragged: its mark and how far it has gone; or the one under the cursor, lit. */
+  const [partGhost, setPartGhost] = useState<{ mark: MarkDto; by: Vec2 } | null>(null);
+  const [partHover, setPartHover] = useState<MarkDto | null>(null);
   /** A selection box or lasso being dragged (screen px); Space turns the box into a lasso. */
   const [box, setBox] = useState<SelectDrag | null>(null);
   useLassoKey(!!box, setBox);
@@ -602,6 +607,16 @@ export function DrawingView() {
           }
           if (middleTwice.current(e)) { fit(); return; }
           if (editor.onPointerDown(e)) return;
+          // Pressed on a part's dimension string on its element view (a shop drawing's): a drag moves it off its place.
+          if (e.button === 0 && id && !tool?.gesture && !useCad.getState().step && turnableElementView(node)) {
+            const { raw } = at(e);
+            const pd = partDimAt(id, raw, 6 / v.scale, drawing?.marks);
+            if (pd) {
+              drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, partDim: { ...pd, base: raw } };
+              (e.target as Element).setPointerCapture?.(e.pointerId);
+              return;
+            }
+          }
           // Pressed on what is selected, with no tool or command running: a drag carries the selection.
           let carry: string[] | undefined;
           let base: Vec2 | undefined;
@@ -621,6 +636,14 @@ export function DrawingView() {
           const d = drag.current;
           if (d) {
             if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true;
+            if (d.partDim) {
+              if (d.moved) {
+                const r = ref.current!.getBoundingClientRect();
+                const to = toWorld(e.clientX - r.left, e.clientY - r.top);
+                setPartGhost({ mark: d.partDim.mark, by: { x: to.x - d.partDim.base.x, y: to.y - d.partDim.base.y } });
+              }
+              return;
+            }
             const step = useCad.getState().step;
             // Left drag on the selection: carried as a move grip carries it (the trace from the press, the readout, snaps from the base).
             if (d.moved && (e.buttons === 1 || autoholdOn()) && d.carry && d.base) {
@@ -666,10 +689,13 @@ export function DrawingView() {
             const idle = useHighlight.getState().preselect && (!g || selecting) && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
             const id = idle ? (selecting && g && 'types' in g ? pickFor(here.raw, g.types)?.id ?? null : pickAny(here.raw, linksNow())) : null;
             setHoverId((cur) => (cur === id ? cur : id));
+            // A part dimension under the cursor, with nothing to do but select: lit, as it can be dragged.
+            const pd = !g && !step && !d && node && turnableElementView(node) ? partDimAt(node.id, here.raw, 6 / v.scale, drawing?.marks)?.mark ?? null : null;
+            setPartHover((cur) => (cur?.id === pd?.id ? cur : pd));
           }
           trackTagHover(here.raw, { pickElement: (q) => pickAny(q, true), pickTag: (q) => { const t = pickDrawing(q, 6 / v.scale, drawing?.marks, nodes, (n) => n.props.predefinedType === 'TAG'); return t ?? null; }, anyTags, busy: !!tool?.gesture || !!d });
         }}
-        onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) { carryEnd(); clearLiveRise(); } }}
+        onPointerCancel={() => { drag.current = null; setBox(null); setPartGhost(null); if (carrying()) { carryEnd(); clearLiveRise(); } }}
         onPointerUp={(e) => {
           if (editor.onPointerUp()) return;
           // Autohold: the button is let go, the body drag is not.
@@ -677,6 +703,15 @@ export function DrawingView() {
           spendOverride(e);
           const d = drag.current;
           drag.current = null;
+          if (d?.partDim) {
+            setPartGhost(null);
+            if (d.moved && id) {
+              const r = ref.current!.getBoundingClientRect();
+              const to = toWorld(e.clientX - r.left, e.clientY - r.top);
+              void movePartDim(id, d.partDim.key, { x: to.x - d.partDim.base.x, y: to.y - d.partDim.base.y });
+              return;
+            }
+          }
           if (box) {
             const b = box;
             setBox(null);
@@ -710,12 +745,14 @@ export function DrawingView() {
           if (d && !d.moved && e.button === 2 && !useCad.getState().step) {
             // On a grip with a menu of its own (a curtain wall's grid line: remove it, back to its rule; forum topic 401): that menu.
             if (!tool?.gesture && editor.onContextMenu(e)) return;
-            const under = pickAny(at(e).raw);
+            const here = at(e).raw;
+            const under = pickAny(here);
             const target = under ? pickTarget(under) : null;
+            const pd = id && turnableElementView(node) ? partDimAt(id, here, 6 / v.scale, drawing?.marks) : null;
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
             // The Quad when it is chosen for the right click (in-app report #296, decision 4180): drafting views, sections and a sheet's paper.
-            openContextOrQuad(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
+            openContextOrQuad(e.clientX, e.clientY, [...(pd && id ? partDimItems(id, pd.key, node) : []), ...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
             return;
           }
           if (!d || d.moved || e.button !== 0) return;
@@ -754,6 +791,12 @@ export function DrawingView() {
         ))}
         {markPaths((linkedMarks ?? []).filter((m) => markSelected(m.id, shown)), 'sel', toScreen).map((p) => (
           <path key={p.key} className="plan-mark selected" d={p.d} />
+        ))}
+        {partHover && !partGhost && markPaths([partHover], 'partdim-hover', toScreen).map((p) => (
+          <path key={p.key} className="plan-mark plan-hover-mark" aria-hidden="true" data-testid="part-dim-hover" d={p.d} />
+        ))}
+        {partGhost && markPaths([{ id: partGhost.mark.id, segments: partGhost.mark.segments.map((c, i) => c + (i % 2 ? partGhost.by.y : partGhost.by.x)) }], 'partdim-ghost', toScreen).map((p) => (
+          <path key={p.key} className="plan-preview" data-testid="part-dim-ghost" d={p.d} fill="none" stroke="currentColor" strokeDasharray="5 4" opacity={0.7} />
         ))}
         {datum && <DatumMark at={toScreen(datum)} to={pts.length === 0 && hover ? toScreen(hover.point) : null} />}
         {pts.length > 0 && (() => {

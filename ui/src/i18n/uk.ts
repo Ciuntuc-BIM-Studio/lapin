@@ -7,6 +7,8 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // A part's dimension strings dragged on its element view (decision 582).
+  "Dimension back in its place": "Розмір назад на своє місце",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Обмеження приховано",
   "Constraints shown": "Обмеження показано",
