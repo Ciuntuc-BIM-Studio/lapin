@@ -226,7 +226,10 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             {
                 var path = PathOf(p);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                await File.WriteAllTextAsync(path, (string?)p["code"] ?? "", new UTF8Encoding(false));
+                // Written whole or not at all (audit E18): a full disk or a crash mid-write leaves the script as it was. A file the
+                // user may not write stays theirs (a rename would replace it): opened for writing first, so the refusal says why.
+                if (File.Exists(path)) using (File.Open(path, FileMode.Open, FileAccess.Write)) { }
+                Lapin.Platform.AtomicFile.WriteText(path, (string?)p["code"] ?? "");
                 return new JsonObject { ["name"] = Path.GetFileName(path), ["modified"] = File.GetLastWriteTimeUtc(path).ToString("O") };
             }
             case "script.delete":
