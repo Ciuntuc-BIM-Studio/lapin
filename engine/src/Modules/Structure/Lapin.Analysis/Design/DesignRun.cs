@@ -1253,14 +1253,25 @@ public sealed class DesignRun
         if (Run.SlsqShellNodal() is { Count: > 0 })
             rows.Add(new Check("concrete.crack", "Crack width", $"{norm} 7.3.4, Table 7.1N", 0, [],
                 "The ribs of a ribbed floor are not checked for crack width here (7.3.4 of the rib's T-section is not worked out), so the row is not verified.", false));
+        rows.AddRange(PunchingRowsNotVerified(c, nodes,
+            "The slab is a ribbed floor: the punching shear at this column is not checked (the ribs' bars are not a slab's top mesh across the column, and the solid zone round it is not read), so the row is not verified."));
+        return rows;
+    }
+
+    /// <summary>
+    /// A punching row (6.4), not verified and with <paramref name="note"/> as its reason, for each column that meets the slab and has no
+    /// beams framing in along two plan ways: the columns the solid slab checks, under the keys and names of its rows.
+    /// </summary>
+    List<Check> PunchingRowsNotVerified(ConcreteValues c, int[] nodes, string note)
+    {
+        var rows = new List<Check>();
         var ends = ColumnEnds(nodes.ToHashSet());
         var beams = BeamDirections(ends);
         var shown = ColumnNames(ends);
         foreach (var n in ends.Keys.Order())
         {
             if (beams.TryGetValue(n, out var framed) && TwoWays(framed)) continue;
-            rows.Add(new Check($"concrete.punching:{Run.Problem.Problem.NodeIds[n]}", $"Punching shear (column {shown[n]})", $"{norm} 6.4", 0, [],
-                "The slab is a ribbed floor: the punching shear at this column is not checked (the ribs' bars are not a slab's top mesh across the column, and the solid zone round it is not read), so the row is not verified.", false));
+            rows.Add(new Check($"concrete.punching:{Run.Problem.Problem.NodeIds[n]}", $"Punching shear (column {shown[n]})", $"{c.Ndp.Norm} 6.4", 0, [], note, false));
         }
         return rows;
     }
@@ -1392,7 +1403,15 @@ public sealed class DesignRun
         // set d, so the two settle in turns (three at most): at the project's depth, then at the depth its bars give. Not c.Edge,
         // which takes the stirrups out as well. The JRC's 210 mm slab of 30 mm cover and Ø16 settles at the 0.164 m it prints.
         var projectDepth = c.Cover + c.Bar;
-        if (outline is not { Count: >= 3 } || t - projectDepth <= 1e-6) return;
+        if (outline is not { Count: >= 3 }) return;
+        // A slab no deeper than the cover and the bar leaves no effective depth to check at (the cover from the design, 4.4.1, can take
+        // it all): the rows stay, not verified, where a silent return would drop them from the surface's list.
+        if (t - projectDepth <= 1e-6)
+        {
+            checks.AddRange(PunchingRowsNotVerified(c, nodes,
+                $"The slab ({Checks.F(t * 1000, "0.###")} mm) is no deeper than the cover and the bar ({Checks.F(c.Cover * 1000, "0.###")} + {Checks.F(c.Bar * 1000, "0.###")} mm), so there is no effective depth to check the punching shear at this column: the row is not verified."));
+            return;
+        }
         var onSlab = nodes.ToHashSet();
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var ends = ColumnEnds(onSlab);

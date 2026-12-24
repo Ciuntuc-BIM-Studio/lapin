@@ -1479,9 +1479,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     /// on the middle column's own lines each way (6.4.3's adjacent spans are the spans on the column's line); being at the edge they
     /// are left out of the punching check, so the slab still answers with the one interior column's.
     /// </summary>
-    internal static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null, bool above = false)
+    internal static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null, bool above = false, double slabThickness = 0.2)
     {
-        var t = AnalysisRunTests.Frame6x4(rebar: true);
+        var t = AnalysisRunTests.Frame6x4(rebar: true, slabThickness: slabThickness);
         var f = t.F;
         var type = (string)f.Run("structure.createColumnType", new JsonObject
         {
