@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLIP_HEADER, clipDrawing, clipFrame, ghostOf, isClipText, pasteArgs, pasteHint, placingFrame } from './clipboard';
+import { CLIP_HEADER, clipDrawing, clipFactor, clipFrame, destinationName, ghostOf, isClipText, pasteArgs, pasteHint, placingFrame } from './clipboard';
 import type { NodeDto } from '../engine/protocol';
 
 /** The clip on the system clipboard (forum topic 435, docs/plan-copy-between-projects.md): recognised by its header, its frame read for the ghost. */
@@ -77,5 +77,48 @@ describe('a clip\'s drawing', () => {
   it('is named in the hint, with the destination', () => {
     expect(pasteHint('Foundation details', true)).toContain('“Foundation details” · model elements come in as drawing');
     expect(pasteHint('Ground floor', false)).not.toContain('drawing');
+  });
+});
+
+/** On a sheet (decision 620): a paste goes onto its paper (`paper:<sheet>`), scaled between the paper and a view as the engine scales it. */
+describe('pasting on a sheet', () => {
+  const nodes = new Map<string, NodeDto>([['st1', { id: 'st1', name: 'Ground floor' } as NodeDto], ['sh1', { id: 'sh1', name: 'A101 Plans' } as NodeDto]]);
+  const ui = { storeyId: 'st1', view: 'plan' as const, planViewId: null, drawingViewId: null, view3dId: null, sheetId: null, scheduleId: null };
+
+  it('sends the paper of the sheet open, not the sheet, with no storey', () => {
+    expect(pasteArgs({ ...ui, view: 'drawing', drawingViewId: 'paper:sh1' }, nodes, 'T', { x: 0.1, y: 0.2 })).toEqual({ text: 'T', viewId: 'paper:sh1', at: [0.1, 0.2] });
+    expect(pasteArgs({ ...ui, view: 'sheet', sheetId: 'sh1' }, nodes, 'T', null)).toEqual({ text: 'T', viewId: 'paper:sh1' });
+    // A sheet deleted since: no view goes.
+    expect(pasteArgs({ ...ui, view: 'drawing', drawingViewId: 'paper:gone' }, nodes, 'T', null)).toEqual({ text: 'T' });
+  });
+
+  it('names the sheet as the destination', () => {
+    expect(destinationName('paper:sh1', 'st1', nodes)).toBe('A101 Plans');
+  });
+
+  const fromView = `${CLIP_HEADER},"base":[1,1,0],"extent":[1,1,2,1],"entities":[{"ref":"a","class":"IfcAnnotation","name":"L","attrs":{},"view":{"kind":"drafting","scale":50}}]}`;
+  const fromPaper = `${CLIP_HEADER},"base":[0.05,0.05,0],"extent":[0.05,0.05,0.15,0.05],"entities":[{"ref":"a","class":"IfcAnnotation","name":"L","attrs":{},"view":{"kind":"paper","scale":1}}]}`;
+
+  it('scales drafting from a view at 1:50 onto paper by 1/50, from paper onto a view by its scale, and keeps it between papers or views', () => {
+    expect(clipFactor(fromView, { paper: true, scale: null }, false)).toBeCloseTo(0.02, 12);
+    expect(clipFactor(fromPaper, { paper: false, scale: 20 }, false)).toBe(20);
+    expect(clipFactor(fromPaper, { paper: true, scale: null }, false)).toBe(1);
+    expect(clipFactor(fromView, { paper: false, scale: 20 }, false)).toBe(1);
+  });
+
+  it('shows the ghost at the size it will have: a 1 m line from 1:50 is 20 mm on paper', () => {
+    const own = { text: fromView, base: { x: 1, y: 1 }, extent: [1, 1, 2, 1] as [number, number, number, number], ghost: [{ type: 'line' as const, a: { x: 1, y: 1 }, b: { x: 2, y: 1 } }] };
+    const f = placingFrame(fromView, own, true, { paper: true, scale: null });
+    expect(f.asDrawing).toBe(false);
+    const g = f.ghost[0] as { a: { x: number }; b: { x: number } };
+    expect(g.b.x - g.a.x).toBeCloseTo(0.02, 12);
+    expect(g.a.x).toBe(1);
+  });
+
+  it('scales a model drawing onto paper by its view\'s scale', () => {
+    const d = `${CLIP_HEADER},"entities":[],"drawing":{"view":{"scale":50},"base":[0,0],"items":[{"t":"line","layer":"CUT","a":[0,0],"b":[4,0]}]}}`;
+    const f = placingFrame(d, null, true, { paper: true, scale: null });
+    expect(f.asDrawing).toBe(true);
+    expect((f.ghost[0] as { b: { x: number } }).b.x).toBeCloseTo(0.08, 12);
   });
 });

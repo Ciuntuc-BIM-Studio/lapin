@@ -66,8 +66,9 @@ public static class Clips
         var chosen = picked.Select(e => e.Id).ToHashSet();
         foreach (var e in picked)
         {
-            if (Structure.Contains(e.Class) || e.Class is Views.Class or Groups.Class) continue;
-            if (e.Class == IfcClass.Annotation) { if (e.Str("viewId") != null) Take(e); continue; }
+            // A sheet is no element to copy (Duplicate sheet copies one, with what is drawn on its paper).
+            if (Structure.Contains(e.Class) || e.Class is Views.Class or Groups.Class or Sheets.Class) continue;
+            if (e.Class == IfcClass.Annotation) { if (e.Str("viewId") != null || SheetSymbol(m, e) != null) Take(e); continue; }
             // A door or window goes with its wall, an opening with what it voids.
             if ((StoreyMove.Host(m, e) ?? (e.Class == IfcClass.OpeningElement ? m.RelatingOf(e.Id, IfcClass.RelVoidsElement) : null)) is { } host)
             {
@@ -125,7 +126,7 @@ public static class Clips
         var entities = new JsonArray();
         foreach (var e in list)
         {
-            var item = Item(e);
+            var item = SheetSymbol(m, e) is { } sheetOwn ? PaperItem(e, sheetOwn) : Item(e);
             if (Spatial.StoreyOf(m, e.Id) is { } s) item["storey"] = StoreyIndex(s);
             if (e.Class == IfcClass.Annotation && e.Str("viewId") is { } vid && Views.Find(m, vid) is { } view)
             {
@@ -134,6 +135,7 @@ public static class Clips
                 if (view.NumOrNull("scale") is { } sc) vo["scale"] = sc;
                 item["view"] = vo;
             }
+            else if (SheetSymbol(m, e) != null) item["view"] = new JsonObject { ["kind"] = PaperViews.Kind, ["scale"] = 1 };
             item["known"] = q.Describe(e.Class) != null;
             Outside(e.Attrs);
             entities.Add((JsonNode)item);
@@ -219,6 +221,24 @@ public static class Clips
 
     static double R(double v) => Math.Round(v, 6);
 
+    /// <summary>The sheet of a symbol placed on the sheet itself (<c>sheetId</c>, paper mm, y down: Place symbol on a sheet); null for any other.</summary>
+    static Entity? SheetSymbol(IModelView m, Entity e) =>
+        e.Class == IfcClass.Annotation && e.PredefinedType == Symbols.Predefined && e.Str("viewId") == null && e.Str("sheetId") is { } sid && m.Get(sid) is { Class: Sheets.Class } sheet ? sheet : null;
+
+    /// <summary>
+    /// A sheet's own symbol as the clip holds it: on its paper's view (<c>paper:&lt;sheet&gt;</c>, metres, y up), as anything drawn on the
+    /// paper is, so it pastes onto any paper or view the same way: its point taken across (y runs up there), its turn as it reads on the paper.
+    /// </summary>
+    static JsonObject PaperItem(Entity e, Entity sheet)
+    {
+        var o = Item(e);
+        var attrs = (JsonObject)o["attrs"]!;
+        attrs.Remove("sheetId");
+        attrs["viewId"] = PaperViews.IdOf(sheet.Id);
+        if (Args.TryPoint(attrs["at"]) is { } at) { var v = PaperViews.ToView(at, Sheets.PaperOf(sheet).H); attrs["at"] = new JsonArray(R(v.X), R(v.Y)); }
+        return o;
+    }
+
     static JsonObject Item(Entity e)
     {
         var o = new JsonObject { ["ref"] = e.Id, ["class"] = e.Class, ["name"] = e.Name };
@@ -251,8 +271,23 @@ public static class Clips
         }
         if (double.IsInfinity(x))
             foreach (var e in list.Where(e => e.Class == IfcClass.Annotation))
+            {
+                if (SheetSymbol(q.Model, e) is { } sheet)
+                {
+                    if (Args.TryPoint(PaperItem(e, sheet)["attrs"]!["at"]) is { } sp) Add(sp.X, sp.Y, sp.X, sp.Y);
+                    continue;
+                }
                 foreach (var key in new[] { "at", "start", "end", "a", "b" })
                     if (Args.TryPoint(e.Attrs[key]) is { } p) Add(p.X, p.Y, p.X, p.Y);
+                // A drafted shape's own points (a line's ends, a polyline's corners, a circle's centre), a dimension's string.
+                if (e.Attrs["shape"] is JsonObject sh)
+                {
+                    foreach (var key in new[] { "a", "b", "c" })
+                        if (Args.TryPoint(sh[key]) is { } p) Add(p.X, p.Y, p.X, p.Y);
+                    foreach (var p in (sh["pts"] as JsonArray ?? []).Select(Args.TryPoint).OfType<Vec2>()) Add(p.X, p.Y, p.X, p.Y);
+                }
+                foreach (var p in (e.Attrs["pts"] as JsonArray ?? []).Select(Args.TryPoint).OfType<Vec2>()) Add(p.X, p.Y, p.X, p.Y);
+            }
         if (double.IsInfinity(x)) (x, y, X, Y) = (0, 0, 0, 0);
         return (new Vec3(x, y, storeys.FirstOrDefault()?.Num("elevation") ?? 0), new Vec2(X, Y));
     }
@@ -344,7 +379,9 @@ public static class Clips
         // A drafting view holds drawing alone (forum topic 619): the model elements come as the drawing the clip carries of them, their
         // tags drawn in it; a dimension between them stays, a free one measuring the drawing; none of their types or materials comes.
         var onto = activeView != null ? Views.Find(m, activeView) : null;
-        var asDrawing = onto != null && onto.Str("kind") == "drafting" && clip.Entities.Any(e => e.Class != IfcClass.Annotation);
+        // A sheet's paper holds drawing alone too, at 1:1 (decision 620): the drawing comes scaled to print the size it printed.
+        var ontoPaper = PaperViews.Is(onto);
+        var asDrawing = onto != null && (onto.Str("kind") == "drafting" || ontoPaper) && clip.Entities.Any(e => e.Class != IfcClass.Annotation);
         var drawn = new HashSet<string>();
         var undrawn = new List<ClipItem>();
         var freed = new Dictionary<string, JsonArray?>();
@@ -397,9 +434,20 @@ public static class Clips
             if (ViewFor(e) == null) leftOut.Add(e.Ref);
         var placing = clip.Entities.Where(e => !leftOut.Contains(e.Ref) && !drawn.Contains(e.Ref)).ToList();
         if (asDrawing && clip.Drawing == null && !placing.Any(e => e.Known))
-            throw new CommandException("A drafting view takes the model's elements as drawing: copy them in a plan, a section or an elevation, then paste them here.");
+            throw new CommandException(ontoPaper
+                ? "A sheet takes the model's elements as drawing only: copy them in a plan, a section or an elevation, then paste them here (or place that view on the sheet)."
+                : "A drafting view takes the model's elements as drawing: copy them in a plan, a section or an elevation, then paste them here.");
         if (!placing.Any(e => e.Known) && !(asDrawing && clip.Drawing != null))
             throw new CommandException($"Nothing in the clip can be pasted here: {Names(clip, leftOut)} {(leftOut.Count == 1 ? "comes" : "come")} from a module this edition of Lapin does not have, or from a view it cannot find.");
+
+        // Between a view of the model's scale and a sheet's paper (1:1, paper metres): what is drawn is scaled to print the size it
+        // printed, by the view's scale (1/scale onto paper, scale off it); between views of the model, or papers, it keeps its size.
+        var factors = new Dictionary<string, double>();
+        foreach (var e in placing.Where(e => e.Class == IfcClass.Annotation))
+            if (PaperFactor(m, e, ViewFor(e)) is var k && Math.Abs(k - 1) > 1e-12) factors[e.Ref] = k;
+        var drawingFactor = asDrawing && clip.Drawing != null && ontoPaper ? 1 / DrawingScale(clip.Drawing) : 1;
+        if ((factors.Count > 0 || Math.Abs(drawingFactor - 1) > 1e-12) && at == null)
+            throw new CommandException("Click where it goes: drawing taken between a sheet's paper and a view changes its size, so it keeps no place of its own there.");
 
         // The resources by the type pack rules: types reused or made, materials matched by name.
         var keptTypes = clip.Pack.Types.Where(t => ctx.Describe(t.Class) != null || !t.Class.EndsWith("Type", StringComparison.Ordinal)).ToList();
@@ -472,8 +520,17 @@ public static class Clips
         if (by.Length > 1e-9 && tops.Count > 0)
             ElementTransform.Run(ctx, new JsonObject { ["ids"] = new JsonArray([.. tops.Select(x => (JsonNode)x)]), ["op"] = "move", ["by"] = new JsonArray(by.X, by.Y) });
 
+        // Scaled between the paper and a view about where the clip's base went (the point clicked).
+        var anchor = (asDrawing && clip.Drawing != null ? ClipDrawings.Base(clip.Drawing) : new Vec2(clip.Base.X, clip.Base.Y)) + by;
+        if (factors.Count > 0)
+        {
+            var rescale = ctx.Services.All<IDraftingImport>().FirstOrDefault() ?? throw new CommandException("This edition of Lapin has no drafting to scale the pasted drawing with.");
+            foreach (var g in factors.Where(x => map.TryGetValue(x.Key, out var id) && m.Get(id) != null).GroupBy(x => x.Value))
+                rescale.Rescale(ctx, [.. g.Select(x => map[x.Key])], anchor, g.Key);
+        }
+
         // The model elements' drawing, made drafting where it goes, one group with what was pasted beside it.
-        var drawing = asDrawing && clip.Drawing != null ? ClipDrawings.Paste(ctx, drafting!, clip.Drawing, activeView!, by) : [];
+        var drawing = asDrawing && clip.Drawing != null ? ClipDrawings.Paste(ctx, drafting!, clip.Drawing, activeView!, by, drawingFactor) : [];
         if (drawing.Count > 0) Groups.Make(ctx, ClipDrawings.GroupName(clip.Drawing!), [.. drawing, .. tops.Where(x => m.Get(x) != null)]);
 
         return new JsonObject
@@ -487,6 +544,31 @@ public static class Clips
             ["leftOut"] = new JsonArray([.. clip.Entities.Where(e => e.Known && leftOut.Contains(e.Ref) && !HostLeftOnly(e.Ref)).Select(e => (JsonNode)new JsonObject { ["name"] = e.Name, ["class"] = e.Class })]),
         };
         bool HostLeftOnly(string id) => hostOf.TryGetValue(id, out var h) && leftOut.Contains(h);
+    }
+
+    /// <summary>A view's scale for what is drawn on it: a sheet's paper 1, a 3D view none, any other its own (100 when it has none, as it draws).</summary>
+    static double? ScaleOf(string? kind, double? scale) => kind switch { PaperViews.Kind => 1, "3d" => null, _ => scale is > 0 ? scale : 100 };
+
+    /// <summary>The scale a clip's drawing was drawn at (100 when it says none).</summary>
+    static double DrawingScale(JsonObject drawing) => Json.Number(drawing["view"]?["scale"]) is > 0 and var s ? s : 100;
+
+    /// <summary>
+    /// What a drafted item's points are scaled by pasted onto <paramref name="viewId"/>: 1 between two views of the model's scale or two
+    /// papers; from a view onto a sheet's paper 1/its scale, from the paper onto a view that view's scale. Refused, with why, when the
+    /// scale on the other side is not known (a 3D view's), rather than pasted at a size it never had.
+    /// </summary>
+    static double PaperFactor(IModelView m, ClipItem e, string? viewId)
+    {
+        if (viewId == null || Views.Find(m, viewId) is not { } to) return 1;
+        var toKind = to.Str("kind") ?? "plan";
+        var fromKind = (string?)e.View?["kind"] ?? "plan";
+        var (fromPaper, toPaper) = (fromKind == PaperViews.Kind, toKind == PaperViews.Kind);
+        if (fromPaper == toPaper) return 1;
+        if (toPaper)
+            return ScaleOf(fromKind, Json.Number(e.View?["scale"])) is { } s ? 1 / s
+                : throw new CommandException($"„{e.Name}” was drawn in a 3D view, which has no scale: on a sheet it would have no size to print at. Copy it from a 2D view.");
+        return ScaleOf(toKind, to.NumOrNull("scale")) is { } t ? t
+            : throw new CommandException("What is drawn on a sheet's paper is sized in paper millimetres: paste it onto a sheet or a 2D view (a plan, a section, an elevation, a drafting view), whose scale sizes it; a 3D view has none.");
     }
 
     static string Names(Clip clip, IReadOnlySet<string> refs) =>

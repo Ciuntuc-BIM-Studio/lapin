@@ -168,6 +168,21 @@ What you paste is one group, so it moves as one; open the group (double-click) t
 
 The drawing is made when you copy, so the view must be one that draws the model: elements copied in the 3D view cannot be pasted into a drafting view (Lapin says so: copy them in a plan, a section or an elevation). Pasted into a plan or the 3D view, the same copy still brings the elements themselves.
 
+### Pasting onto a sheet
+
+What you draw on a sheet is on its paper, in millimetres on paper. Press <kbd>Ctrl</kbd> <kbd>V</kbd> on a sheet (or on its paper, opened with **Annotate**) and the paste goes there; the hint names the sheet, and what you paste follows the cursor at the size it will have:
+
+- **From a sheet.** Lines, texts, dimensions, hatches and symbols copied on one sheet's paper paste onto the same sheet or another one at the same size.
+- **From a view.** Drafting copied in a drafting view, a plan, a section or an elevation is scaled by that view's scale, so it prints the size it printed: a 1 m line drawn at 1:50 is 20 mm on the paper. Texts and dimension texts keep their height on paper, and so do hatches whose pattern is sized on paper; a pattern at real size is scaled with the lines.
+- **Model elements.** Copied in a plan, a section or an elevation, they come as that view's drawing at its scale, in one group, as in a drafting view. The elements themselves never go on a sheet: copied in the 3D view, they are refused, and Lapin says why. To show the model on a sheet, place its view there.
+- **Back into a view.** What you copy on a sheet and paste into a drafting view or a plan is scaled by that view's scale (20 mm on paper is 1 m at 1:50). A 3D view has no scale, so Lapin refuses it there.
+
+Between a sheet and a view, click where it goes: <kbd>Enter</kbd> and **Paste in place** are refused, as the view's coordinates are no place on the paper. The paste is one step you can undo.
+
+![Pasting onto a sheet: the footings' drawing on the cursor at the plan's scale, and the hint naming the sheet](shots/paste-on-sheet-ghost.webp)
+
+![The strip foundation pasted onto the sheet's paper: the size it prints at in its plan](shots/paste-on-sheet.webp)
+
 ### Pinning
 
 Pin what must not move by mistake: an imported model, the grid, a survey drawing. Select it and choose **Modify → Pin**, or tick **Pinned** under **Placement** in its properties. A pinned element is not moved, rotated, mirrored, raised, sent to another storey or deleted, and it shows no grips. Its other fields still change: its type, height or material. It can still be copied, and the copy is not pinned. A wall joined to it that moves keeps the pinned wall's ends where they are. Pinning a group pins its members; a group with a pinned member does not move. **Modify → Unpin** (<kbd>UP</kbd>) lets it go again. Any element can be pinned: a wall, a reference from an imported file, a drafted line.

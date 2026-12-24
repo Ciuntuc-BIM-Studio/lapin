@@ -47,4 +47,11 @@ public interface IDraftingImport
 
     /// <summary>The project's hatch pattern nearest to a fill's name (its own of that name, else one its words name: brick, concrete, insulation…; else 45° lines).</summary>
     string Pattern(IModelView m, string fillName);
+
+    /// <summary>
+    /// Drafting taken between a view of the model's scale and a sheet's paper (a paste onto paper, or from it): its points scaled by
+    /// <paramref name="factor"/> about <paramref name="centre"/>, what is sized on paper kept (texts' heights, dimensions' texts, paper
+    /// symbols, hatches laid on paper, pens), what is sized in the view's metres scaled with it, so it prints the size it printed.
+    /// </summary>
+    void Rescale(ICommandContext ctx, IReadOnlyList<string> ids, Vec2 centre, double factor);
 }

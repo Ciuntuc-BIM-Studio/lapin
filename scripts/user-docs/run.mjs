@@ -311,6 +311,12 @@ function tools(page, url, folder, lang) {
   }
   const t = {
     page, taken, files, lang,
+    /**
+     * The interface in the picture's language now, before what the picture shows is made: a text the interface composes when a step
+     * starts (a placing step's hint, built from several phrases) is made in that language, which switching at the picture cannot do.
+     * The next picture puts English back after it.
+     */
+    speak: () => (lang === 'en' ? Promise.resolve() : speak(lang)),
     /** A command of the engine, as the interface sends it. */
     cmd: (command, args = {}) => page.evaluate(async ([c, a]) => (await import('/src/engine/session.ts')).execute(c, a), [command, args]),
     /** A call of the engine's protocol (doc.snapshot, session.info…). */

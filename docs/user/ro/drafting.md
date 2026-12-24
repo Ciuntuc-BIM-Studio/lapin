@@ -168,6 +168,21 @@ Ce lipești e un singur grup, deci se mută dintr-o bucată; deschide grupul (du
 
 Desenul se face când copiezi, deci vederea trebuie să fie una care desenează modelul: elementele copiate în vederea 3D nu pot fi lipite într-o vedere de desen (Lapin îți spune: copiază-le într-un plan, o secțiune sau o fațadă). Lipită într-un plan sau în vederea 3D, aceeași copie aduce în continuare elementele însele.
 
+### Lipirea pe o planșă
+
+Ce desenezi pe o planșă stă pe hârtia ei, în milimetri de hârtie. Apasă <kbd>Ctrl</kbd> <kbd>V</kbd> pe o planșă (sau pe hârtia ei, deschisă cu **Annotate**) și lipirea merge acolo; indicația numește planșa, iar ce lipești urmează cursorul la mărimea pe care o va avea:
+
+- **De pe o planșă.** Liniile, textele, cotele, hașurile și simbolurile copiate pe hârtia unei planșe se lipesc pe aceeași planșă sau pe alta la aceeași mărime.
+- **Dintr-o vedere.** Desenul copiat într-o vedere de desen, un plan, o secțiune sau o fațadă e scalat după scara acelei vederi, ca să se tipărească la mărimea la care se tipărea: o linie de 1 m desenată la 1:50 are 20 mm pe hârtie. Textele și textele cotelor își păstrează înălțimea pe hârtie, la fel hașurile al căror model e dimensionat pe hârtie; un model la mărime reală se scalează odată cu liniile.
+- **Elementele modelului.** Copiate într-un plan, o secțiune sau o fațadă, vin ca desenul acelei vederi, la scara ei, într-un grup, ca într-o vedere de desen. Elementele însele nu ajung niciodată pe o planșă: copiate în vederea 3D, sunt refuzate, iar Lapin îți spune de ce. Ca să arăți modelul pe o planșă, așază vederea lui pe ea.
+- **Înapoi într-o vedere.** Ce copiezi pe o planșă și lipești într-o vedere de desen sau într-un plan e scalat după scara acelei vederi (20 mm pe hârtie înseamnă 1 m la 1:50). O vedere 3D nu are scară, așa că Lapin refuză lipirea acolo.
+
+Între o planșă și o vedere, dă clic unde vrei să ajungă: <kbd>Enter</kbd> și **Paste in place** sunt refuzate, pentru că coordonatele vederii nu înseamnă niciun loc pe hârtie. Lipirea este un singur pas pe care îl poți anula.
+
+![Lipirea pe o planșă: desenul fundațiilor pe cursor la scara planului și indicația care numește planșa](shots/paste-on-sheet-ghost.webp)
+
+![Fundația continuă lipită pe hârtia planșei: la mărimea la care se tipărește în planul ei](shots/paste-on-sheet.webp)
+
 ### Fixarea
 
 Fixează ce nu trebuie să se miște din greșeală: un model importat, caroiajul, un desen de releveu. Selectează-l și alege **Modifică → Fixează**, sau bifează **Fixat** la **Amplasare** în proprietățile lui. Un element fixat nu se mută, nu se rotește, nu se oglindește, nu se ridică, nu trece pe alt nivel și nu se șterge, și nu are grip-uri. Celelalte câmpuri ale lui se schimbă în continuare: tipul, înălțimea sau materialul. Se poate totuși copia, iar copia nu e fixată. Un perete legat de el care se mută lasă capetele peretelui fixat unde sunt. Fixarea unui grup fixează membrii lui; un grup cu un membru fixat nu se mută. **Modifică → Eliberează** (<kbd>UP</kbd>) îl lasă din nou liber. Orice element poate fi fixat: un perete, o referință dintr-un fișier importat, o linie desenată.

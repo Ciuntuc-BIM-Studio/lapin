@@ -13,6 +13,8 @@ namespace Lapin.Drafting.Cad;
 /// </summary>
 public sealed class DraftingImport : IDraftingImport
 {
+    public void Rescale(ICommandContext ctx, IReadOnlyList<string> ids, Vec2 centre, double factor) => DraftCommands.Rescale(ctx, ids, centre, factor);
+
     public string Layer(IEdit edit, string name, string? color = null, double? weight = null, string? lineType = null)
     {
         var layers = Drafts.Layers(edit.Model).ToList();

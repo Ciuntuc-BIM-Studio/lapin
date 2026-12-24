@@ -200,8 +200,28 @@ public static class DraftCommands
         return new JsonObject { ["id"] = e.Id };
     }
 
+    /// <summary>
+    /// Drafting taken between a view of the model's scale and a sheet's paper (a paste: <see cref="IDraftingImport.Rescale"/>): its
+    /// points scaled by <paramref name="k"/> about <paramref name="c"/>, what is sized on paper kept (a text's height and margin, a
+    /// dimension's text and ticks, a paper symbol, a hatch whose pattern is laid on paper, pens), what is sized in the view's metres
+    /// scaled with it (a text's box width, a symbol drawn at real size, a hatch laid at real size), so it prints the size it printed.
+    /// What scaling does not carry (a tag, a table, a legend) has its point taken there.
+    /// </summary>
+    public static void Rescale(ICommandContext ctx, IReadOnlyList<string> ids, Vec2 c, double k)
+    {
+        if (ids.Count == 0 || Math.Abs(k - 1) < 1e-12) return;
+        var carried = new HashSet<string>();
+        Transform(ctx, new JsonObject { ["op"] = "scale", ["center"] = new JsonArray(c.X, c.Y), ["factor"] = k, ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]) }, true, carried);
+        var rest = ids.Where(id => !carried.Contains(id) && ctx.Model.Get(id) is { Class: IfcClass.Annotation }).ToHashSet();
+        var t = new Placement2D(p => c + (p - c) * k, 0, false);
+        foreach (var id in rest)
+            if (ctx.Model.Get(id) is { } e) Placement.Transform(ctx, e, t, rest);
+    }
+
     /// <summary>drafting.transform's work: drafted shapes and texts moved, copied, turned, mirrored or scaled (calibrateImage scales a PDF's group by it too).</summary>
-    public static JsonObject Transform(ICommandContext ctx, JsonObject a)
+    /// <param name="keepPaper">A scale between a view and a sheet's paper (<see cref="Rescale"/>): what is sized on paper keeps its size.</param>
+    /// <param name="carriedOut">Takes the ids it carried.</param>
+    public static JsonObject Transform(ICommandContext ctx, JsonObject a, bool keepPaper = false, HashSet<string>? carriedOut = null)
     {
         var op = (string?)a["op"] ?? "move";
         Func<Vec2, Vec2> point;
@@ -257,7 +277,9 @@ public static class DraftCommands
                     break;
                 }
                 case "scale" when Json.Number(a["factor"]) is { } k && Math.Abs(k) > 1e-9:
-                    h["scale"] = Math.Round((Json.Number(h["scale"]) ?? 1) * Math.Abs(k), 9);
+                    // Between a view and the paper, a pattern laid on paper keeps its size there; one laid at real size goes with the view's metres.
+                    if (!keepPaper || HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", DraftingResources.Patterns(ctx.Model)) is { } hp && HatchScale.UnitsOf(hp, Drafts.UnitsOf(h)) == HatchUnits.Model)
+                        h["scale"] = Math.Round((Json.Number(h["scale"]) ?? 1) * Math.Abs(k), 9);
                     if (k < 0) angle += 180;
                     break;
             }
@@ -310,7 +332,8 @@ public static class DraftCommands
                 };
                 // A sheet's own symbol (paper mm, y down), moved on its paper's view, takes the move across.
                 SymbolInstances.Carry(attrs, AnnotationPlacement.OnPaper(ctx.Model, attrs, place));
-                if (op == "scale" && Json.Number(a["factor"]) is { } k)
+                // Between a view and the paper, a symbol drawn on paper keeps its size; one drawn at real size goes with the view's metres.
+                if (op == "scale" && Json.Number(a["factor"]) is { } k && (!keepPaper || Symbols.DefOf(ctx.Model, e.Str("symbolId"))?.Scale == "model"))
                 {
                     attrs["scale"] = Math.Round((Json.Number(attrs["scale"]) is > 0 and var s0 ? s0 : 1) * Math.Abs(k), 9);
                     // A negative factor is a half turn about the centre.
@@ -325,7 +348,12 @@ public static class DraftCommands
                 // Its leader's arrow and bends go with it (decision 620).
                 if (Texts.Leader(e) is { Count: > 0 } leader) attrs["leader"] = new JsonArray([.. leader.Select(p => (JsonNode)new JsonArray(point(p).X, point(p).Y))]);
                 // Scaled, its height, box and margin go by the factor too, alone or in a group (in-app report #305, decision 3310).
-                if (op == "scale" && Json.Number(a["factor"]) is { } tk) Texts.Scale(attrs, e, DraftingResources.Book(ctx.Model), tk);
+                if (op == "scale" && Json.Number(a["factor"]) is { } tk)
+                {
+                    // Between a view and the paper its height stays (paper mm): its box's width is the view's metres.
+                    if (!keepPaper) Texts.Scale(attrs, e, DraftingResources.Book(ctx.Model), tk);
+                    else if (e.NumOrNull("width") is { } w && w > 0) attrs["width"] = Math.Round(w * Math.Abs(tk), 9);
+                }
             }
             else if (e.PredefinedType is DrawingKeys.Legend or DrawingKeys.ScaleBar && attrs["at"] is JsonArray kat)
             {
@@ -363,6 +391,7 @@ public static class DraftCommands
             }
             else ctx.Replace(e.With(attrs: attrs));
             carried.Add(e.Id);
+            carriedOut?.Add(e.Id);
         }
         // A hatch bound to its outlines (decision 1260) goes on following them when they went with it (a copy follows their copies);
         // carried without them, it lets go and stays where it was put.

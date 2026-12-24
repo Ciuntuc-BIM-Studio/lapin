@@ -322,17 +322,21 @@ public static class ClipDrawings
     public static string GroupName(JsonObject drawing) => $"Drawing from {(string?)drawing["view"]?["name"] ?? "a view"}";
 
     /// <summary>
-    /// The drawing pasted onto the drafting view <paramref name="viewId"/>, moved by <paramref name="by"/>, as drafting made by the
-    /// drafting module (<see cref="IDraftingImport"/>); the patterns it brings added to the project's. The ids made.
+    /// The drawing pasted onto the drafting view (or the sheet's paper) <paramref name="viewId"/>, moved by <paramref name="by"/> and
+    /// scaled by <paramref name="k"/> about its base (onto paper 1/its view's scale, so it prints the size it printed: its pens, texts
+    /// and hatches laid on paper keep their size, those laid at real size go with it), as drafting made by the drafting module
+    /// (<see cref="IDraftingImport"/>); the patterns it brings added to the project's. The ids made.
     /// </summary>
-    public static List<string> Paste(ICommandContext ctx, IDraftingImport imp, JsonObject drawing, string viewId, Vec2 by)
+    public static List<string> Paste(ICommandContext ctx, IDraftingImport imp, JsonObject drawing, string viewId, Vec2 by, double k = 1)
     {
         var m = ctx.Model;
         BringPatterns(ctx, (string?)drawing["patterns"]);
         var own = DraftingResources.Patterns(m);
         var layers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string Layer(string name) => layers.TryGetValue(name, out var l) ? l : layers[name] = imp.Layer(ctx, name);
-        Vec2 Pt(JsonNode? n) => (Args.TryPoint(n) ?? default) + by;
+        var b0 = Base(drawing);
+        Vec2 Map(Vec2 p) => b0 + by + (p - b0) * k;
+        Vec2 Pt(JsonNode? n) => Map(Args.TryPoint(n) ?? default);
         List<Vec2> Pts(JsonNode? n) => [.. (n as JsonArray ?? []).Select(Pt)];
         var made = new List<string>();
         foreach (var it in (drawing["items"] as JsonArray ?? []).OfType<JsonObject>())
@@ -345,11 +349,11 @@ public static class ClipDrawings
                 "line" => imp.Curve(ctx, id, viewId, DraftCurve.Line(Pt(it["a"]), Pt(it["b"])), layer, style),
                 "polyline" => imp.Curve(ctx, id, viewId, new DraftCurve("polyline", Pts(it["pts"]), it["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c,
                     Bulges: it["bulges"] is JsonArray bl ? [.. bl.Select(b => Json.Number(b) ?? 0)] : null), layer, style),
-                "circle" => imp.Curve(ctx, id, viewId, DraftCurve.Circle(Pt(it["c"]), Json.Number(it["r"]) ?? 0), layer, style),
-                "arc" => imp.Curve(ctx, id, viewId, DraftCurve.Arc(Pt(it["c"]), Json.Number(it["r"]) ?? 0, Json.Number(it["start"]) ?? 0, Json.Number(it["end"]) ?? 0), layer, style),
-                "ellipse" when Args.TryPoint(it["m"]) is { } major => imp.Curve(ctx, id, viewId, new DraftCurve("ellipse", [], Centre: Pt(it["c"]), Radius: major.Length,
+                "circle" => imp.Curve(ctx, id, viewId, DraftCurve.Circle(Pt(it["c"]), (Json.Number(it["r"]) ?? 0) * k), layer, style),
+                "arc" => imp.Curve(ctx, id, viewId, DraftCurve.Arc(Pt(it["c"]), (Json.Number(it["r"]) ?? 0) * k, Json.Number(it["start"]) ?? 0, Json.Number(it["end"]) ?? 0), layer, style),
+                "ellipse" when Args.TryPoint(it["m"]) is { } major => imp.Curve(ctx, id, viewId, new DraftCurve("ellipse", [], Centre: Pt(it["c"]), Radius: major.Length * k,
                     Start: Json.Number(it["start"]) ?? 0, End: Json.Number(it["end"]) ?? 0, Ratio: Json.Number(it["ratio"]) ?? 1, Angle: Math.Atan2(major.Y, major.X)), layer, style),
-                "hatch" => Hatch(ctx, imp, id, viewId, it, layer, style, own, by),
+                "hatch" => Hatch(ctx, imp, id, viewId, it, layer, style, own, Map, k),
                 "text" => imp.Text(ctx, id, viewId, Pt(it["at"]), (string?)it["text"] ?? "", Json.Number(it["height"]) ?? 2.5, Json.Number(it["angle"]) ?? 0, (string?)it["align"] ?? "left", layer, style),
                 _ => null,
             };
@@ -358,9 +362,9 @@ public static class ClipDrawings
         return made;
     }
 
-    static Entity? Hatch(ICommandContext ctx, IDraftingImport imp, string id, string viewId, JsonObject it, string layer, DraftStyle style, IReadOnlyList<HatchPattern> own, Vec2 by)
+    static Entity? Hatch(ICommandContext ctx, IDraftingImport imp, string id, string viewId, JsonObject it, string layer, DraftStyle style, IReadOnlyList<HatchPattern> own, Func<Vec2, Vec2> map, double k)
     {
-        var loops = (it["loops"] as JsonArray ?? []).OfType<JsonArray>().Select(l => (IReadOnlyList<Vec2>)[.. l.Select(p => (Args.TryPoint(p) ?? default) + by)]).ToList();
+        var loops = (it["loops"] as JsonArray ?? []).OfType<JsonArray>().Select(l => (IReadOnlyList<Vec2>)[.. l.Select(p => map(Args.TryPoint(p) ?? default))]).ToList();
         var name = (string?)it["pattern"] ?? "SOLID";
         var pattern = HatchLibrary.Find(name, own) is { } found ? found.Name : imp.Pattern(ctx.Model, name);
         if (imp.Hatch(ctx, id, viewId, loops, pattern, Json.Number(it["angle"]) ?? 0, layer, style with { Weight = style.Weight, LineType = null }) is not { } e) return null;
@@ -368,9 +372,11 @@ public static class ClipDrawings
         // Its size as it was laid, and where from.
         var attrs = e.CloneAttrs();
         var h = (JsonObject)attrs["hatch"]!;
-        if (Json.Number(it["scale"]) is { } sc && sc > 0) h["scale"] = sc;
+        // Laid at real size, it goes with the drawing's scale; laid on paper, it keeps its size there.
+        var model = (string?)it["units"] == "model";
+        if (Json.Number(it["scale"]) is { } sc && sc > 0) h["scale"] = model ? Math.Round(sc * Math.Abs(k), 9) : sc;
         if ((string?)it["units"] is "paper" or "model") h["units"] = (string)it["units"]!;
-        if (Args.TryPoint(it["origin"]) is { } o) h["origin"] = new JsonArray(R(o.X + by.X), R(o.Y + by.Y));
+        if (Args.TryPoint(it["origin"]) is { } o) { var mo = map(o); h["origin"] = new JsonArray(R(mo.X), R(mo.Y)); }
         var replaced = e.With(attrs: attrs);
         ctx.Replace(replaced);
         return replaced;
