@@ -1334,6 +1334,7 @@
     {"name":"analysis.seismic","module":"analysis","args":[]},
     {"name":"analysis.seismicOptions","module":"analysis","args":[]},
     {"name":"analysis.spectrum","module":"analysis","args":[]},
+    {"name":"analysis.strutAndTie","module":"analysis","args":[{"name":"nodes"},{"name":"struts"},{"name":"ties"},{"name":"thickness","type":"float"},{"name":"fck","type":"float"},{"name":"material","type":"str"}]},
     {"name":"analysis.supportOptions","module":"analysis","args":[{"name":"id","type":"str"}]},
     {"name":"analysis.supports","module":"analysis","args":[{"name":"bars","type":"bool"}]},
     {"name":"analysis.walls","module":"analysis","args":[]},

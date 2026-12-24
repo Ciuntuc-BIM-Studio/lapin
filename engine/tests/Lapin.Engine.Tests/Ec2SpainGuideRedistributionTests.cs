@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
 
@@ -14,10 +15,11 @@ namespace Lapin.Engine.Tests;
 /// xu/d (<see cref="ConcreteNdp.XuMax"/>) sets K' and the arm at K', and a bending design that reaches it adds compression
 /// steel, so a profile that holds eq. 5.6's 0.25 designs every section at x/d ≤ 0.25. Those tests run. The engine has no
 /// virtual-frame (equivalent-frame) method for a flat slab, none of Figure 5.5.2.a's total moments or Table 5.5.2.a's strip
-/// shares, no plastic analysis, no ductility limit that depends on the concrete's strength, and no strut-and-tie model; it
-/// analyses a slab with its own model and Wood-Armer's moments and checks punching at the columns. So the other tests are
-/// skipped with that gap named, to be re-pointed at the check when it exists; they call the stubs at the end of this class,
-/// which say what each takes. No feature was built for them.
+/// shares, no plastic analysis, no ductility limit that depends on the concrete's strength, and finds no region of
+/// discontinuity; it analyses a slab with its own model and Wood-Armer's moments and checks punching at the columns. A
+/// strut-and-tie model the caller gives is solved and checked (<c>analysis.strutAndTie</c>), and its test runs. The other
+/// tests are skipped with their gap named, to be re-pointed at the check when it exists; they call the stubs at the end of
+/// this class, which say what each takes.
 /// </para>
 /// <para>
 /// The Código Estructural's own Anejo 19 (BOE-A-2021-13681) is the guide's source, and the tests say where it differs. Its
@@ -44,9 +46,8 @@ public class Ec2SpainGuideRedistributionTests
         + "and a rule pack bounds it to 0.2-0.8: the Código Estructural's x/d ≤ 0.15 from 55 N/mm² (Anejo 19 5.6.2(2)) cannot be held, "
         + "and no check reads the type of steel or the moment ratio at the supports that 5.6.2(2) also asks. There is no plastic analysis.";
 
-    const string StrutAndTieGap = "Gap: the engine builds no strut-and-tie model: it finds no region of discontinuity, takes no struts, ties or nodes from a "
-        + "load path, and solves no truss for them. The one strut-and-tie model it has is the footing's of Figure 9.13 (FootingDesign), which "
-        + "is tested with §9.6.";
+    const string RegionGap = "Gap: the engine finds no region of discontinuity: a strut-and-tie model's nodes, struts and ties are the caller's "
+        + "(analysis.strutAndTie), and nothing says where on a member one is needed.";
 
     /// <summary>Spain's profile, taken by name as a project names it: a missing profile reads the recommended one and fails on its values.</summary>
     static readonly ConcreteNdp Es = ConcreteNdp.Of("es");
@@ -316,7 +317,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(0.069346, 0.95 / 1.5 * 0.775 * 0.15 * (1 - 0.775 * 0.15 / 2), 6);
     }
 
-    [Fact(Skip = StrutAndTieGap)]
+    [Fact(Skip = RegionGap)]
     public void Clause_5_6_2_a_region_of_discontinuity_reaches_one_section_depth_from_the_discontinuity()
     {
         // §5.6.2, printed page 61: the D regions, "aquellas en las que no existe una distribución lineal de las deformaciones en
@@ -330,7 +331,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(1.7, region.LinearEach, 9);
     }
 
-    [Fact(Skip = StrutAndTieGap)]
+    [Fact]
     public void Clause_5_6_2_the_forces_of_a_strut_and_tie_model_come_from_equilibrium_with_the_ultimate_loads_and_the_tie_is_the_steel()
     {
         // §5.6.2, printed page 61: "Las fuerzas de los elementos de un modelo de bielas y tirantes deben determinarse
@@ -369,8 +370,26 @@ public class Ec2SpainGuideRedistributionTests
     /// <summary>The length of a region of discontinuity of a beam under a concentrated load, and of each region of linear strains beside it (m): page 61.</summary>
     static (double Length, double LinearEach) DiscontinuityRegion(double h, double contact, double beamLength) => throw Missing("the regions of discontinuity");
 
-    /// <summary>The strut's compression and the tie's tension (kN) of a one-load truss on two supports, the angle of its struts (degrees) and the tie's steel (m²) at fyd (MPa).</summary>
-    static (double AngleDegrees, double Strut, double Tie, double TieSteel) StrutAndTieTruss(double load, double span, double tieDepth, double fyd) => throw Missing("a strut-and-tie model");
+    /// <summary>The strut's compression and the tie's tension (kN) of a one-load truss on two supports, the angle of its struts (degrees) and the tie's steel (m²) at fyd (MPa), as <c>analysis.strutAndTie</c> solves it.</summary>
+    static (double AngleDegrees, double Strut, double Tie, double TieSteel) StrutAndTieTruss(double load, double span, double tieDepth, double fyd)
+    {
+        static JsonObject Node(string id, double x, double y) => new() { ["id"] = id, ["x"] = x, ["y"] = y };
+        var (left, right, top) = (Node("A", 0, 0), Node("B", span, 0), Node("C", span / 2, tieDepth));
+        (left["support"], right["support"], top["fy"]) = ("xy", "y", -load);
+        static JsonObject Strut(string id, string from) => new() { ["id"] = id, ["from"] = from, ["to"] = "C", ["width"] = 0.25 };
+        var r = LoadCaseTests.F().Session.Query("analysis.strutAndTie", new JsonObject
+        {
+            // The project's B 500 S and γs = 1.15 give the fyd the page works with.
+            ["fck"] = 25, ["thickness"] = 0.4, ["nodes"] = new JsonArray(left, right, top), ["struts"] = new JsonArray(Strut("AC", "A"), Strut("BC", "B")),
+            ["ties"] = new JsonArray(new JsonObject { ["id"] = "AB", ["from"] = "A", ["to"] = "B" }),
+        })!;
+        Assert.Equal(fyd, (double)r["fyd"]!, 3);
+        var tie = r["ties"]![0]!;
+        var steel = (double)tie["checks"]![0]!["values"]!.AsArray().Single(v => (string?)v!["name"] == "As,req")!["value"]!;
+        // The strut's slope as the forces at its support give it: the reaction over the tie.
+        var angle = Math.Atan2((double)r["nodes"]![0]!["ry"]!, (double)tie["force"]!) * 180 / Math.PI;
+        return (angle, -(double)r["struts"]![0]!["force"]!, (double)tie["force"]!, steel / 1e6);
+    }
 
     static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
 }

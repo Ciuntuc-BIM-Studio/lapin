@@ -95,6 +95,11 @@ namespace Lapin.Analysis.Design;
 /// <param name="RibTransverseRatio">5.3.1(6): transverse ribs are at a clear spacing of at most this times the slab's overall depth (10 recommended).</param>
 /// <param name="RibWideFlangeRatio">7.4.2(2): the span/depth limit is reduced where the flange breadth over the rib's breadth is above this (3 recommended).</param>
 /// <param name="RibWideFlangeFactor">7.4.2(2): the factor the limit of such a slab is multiplied by (0.8 recommended).</param>
+/// <param name="NuPrimeFck">The fck ν' falls from, in MPa, 6.5.2(2) eq. 6.57N: ν' = 1 − fck/NuPrimeFck (250 recommended).</param>
+/// <param name="NodeK1">k1 of 6.5.4(4)(a), a node with no tie anchored in it: σRd,max = k1 ν' fcd (1.0 recommended).</param>
+/// <param name="NodeK2">k2 of 6.5.4(4)(b), a node with ties anchored in one direction (0.85 recommended).</param>
+/// <param name="NodeK3">k3 of 6.5.4(4)(c), a node with ties anchored in more than one direction (0.75 recommended).</param>
+/// <param name="NodeK4">k4 of 6.5.4(6), the most a node in triaxial compression takes: k4 ν' fcd (3.0 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -115,7 +120,8 @@ public sealed record ConcreteNdp(
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
     double FootingBarMin = 8,
     double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
-    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
+    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8,
+    double NuPrimeFck = 250, double NodeK1 = 1.0, double NodeK2 = 0.85, double NodeK3 = 0.75, double NodeK4 = 3.0)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
