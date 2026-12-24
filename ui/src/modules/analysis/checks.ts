@@ -319,7 +319,7 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number; jointSurface?: string; jointWidth?: number }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
@@ -328,7 +328,8 @@ export function ownDesign(attr: unknown): OwnDesign {
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
   return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
     ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined,
-    ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2') };
+    ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2'),
+    jointSurface: typeof a.jointSurface === 'string' ? a.jointSurface : undefined, jointWidth: n('jointWidth') };
 }
 
 /** A number typed: empty is null (the default again), a number as typed (a comma too), anything else undefined (not applied). */
@@ -337,6 +338,15 @@ export function parseDesignValue(text: string): number | null | undefined {
   if (s === '') return null;
   const v = Number(s);
   return Number.isFinite(v) ? v : undefined;
+}
+
+/** A concrete beam's joint surfaces (EN 1992-1-1 6.2.5(2)), by analysis.setDesign's words, from the smoothest. */
+export const JOINT_LABEL: Record<string, string> = { verySmooth: 'Very smooth surface', smooth: 'Smooth surface', rough: 'Rough surface', indented: 'Indented surface' };
+
+/** A typed joint width: as {@link parseDesignValue}, with a number outside what analysis.setDesign takes (0.05 to 3 m) not applied. */
+export function parseJointWidth(text: string): number | null | undefined {
+  const v = parseDesignValue(text);
+  return v == null || (v >= 0.05 && v <= 3) ? v : undefined;
 }
 
 /** The range of each rib value of a slab that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */

@@ -13,6 +13,8 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
 {
     public IReadOnlyList<StirrupZone>? ProvidedStirrups { get; init; }
     public double? ProvidedBars { get; init; }
+    /// <summary>The joint a beam's 6.2.5 check is made on, when its design values name one.</summary>
+    public BeamJoint? Joint { get; init; }
     public string LengthsSource { get; init; } = "";
     /// <summary>
     /// The effective flange width of 5.3.2.1 for sagging bending (m): the slab the beam carries as its compression flange and
@@ -48,6 +50,12 @@ public sealed record LeverArmReading(double? Ratio, ForceSet Set, bool AsMinGove
 
 /// <summary>A stretch of a bar (m from its i end) and the Asw/s (m²/m) its type's stirrups give there.</summary>
 public sealed record StirrupZone(double From, double To, double AswS);
+
+/// <summary>
+/// A beam's joint between concretes cast at different times (6.2.5): its surface (<see cref="JointShear.Surfaces"/>), its width
+/// bi (m) and the fck of the other concrete (Pa); the check takes the weaker of that and the member's.
+/// </summary>
+public sealed record BeamJoint(string Surface, double Width, double Fck);
 
 /// <summary>What a concrete member needs: bottom and top bars (beams), the bars all round (columns), the stirrups (m², m²/m).</summary>
 public sealed record Required(double Bottom, double Top, double Total, double Stirrups, double Side = 0);
@@ -356,7 +364,7 @@ public static class ConcreteMembers
             {
                 var (a, b) = (zones[z].From, zones[z].To);
                 var at = f.Sections.Where(s => s.X > a && s.X < b).Append(f.At(a)).Append(f.At(b));
-                var r = at.Max(s => StirrupNeed(m, s, bottom, top));
+                var r = at.Max(s => Math.Max(StirrupNeed(m, s, bottom, top), JointNeed(m, f, s)));
                 if (r > req[z] || gov[z] == null) (req[z], gov[z]) = (r, f);
             }
         }
@@ -370,7 +378,8 @@ public static class ConcreteMembers
             values.Add(new($"Asw/s provided{label}", Cm2(zones[i].AswS), "cm²/m"));
         }
         return new Check("concrete.stirrupsProvided", "Stirrups provided", $"{N} 6.2.3", u[w], values,
-            "From the type's stirrups (the rebar module's settings), each zone against the shear where it lies; the zones taken over the bar's analytical length.")
+            "From the type's stirrups (the rebar module's settings), each zone against the shear where it lies; the zones taken over the bar's analytical length."
+            + (m.Joint != null ? " Each zone also against what the joint between concretes needs there (6.2.5)." : ""))
             { Combination = gov[w]?.Key, CombinationName = gov[w]?.Name, X = (zones[w].From + zones[w].To) / 2 };
     }
 
@@ -476,6 +485,12 @@ public static class ConcreteMembers
             var sagging = f.Sections.Where(s => s.Mz > 0).ToList();
             if (sagging.Count > 0) yield return FlangeShear(m, sagging.MaxBy(s => Math.Abs(s.Vy)));
         }
+        // The joint's stress grows with the shear alone, so its section is the shear's.
+        if (m.Joint is { } joint && d > 0)
+        {
+            need[3] = Math.Max(need[3], JointNeed(m, f, vs));
+            yield return JointCheck(m, joint, f, vs);
+        }
         if (Math.Abs(f.Tension) > 0.1 * m.Ac * c.Fcd || f.Compression > 0.1 * m.Ac * c.Fcd)
             yield return new Check("concrete.axial", "Axial force in a beam", N, 0, [new("N", Math.Max(f.Tension, f.Compression), "kN")], "The beam carries an axial force over 0.1 Ac fcd: check it as a column.", false);
     }
@@ -521,6 +536,58 @@ public static class ConcreteMembers
                 ? $"The other overhang, b_i {F(barsSide, "0.###")} m and h_f {F(barsHf, "0.###")} m, needs the links above, where this side needs {F(Cm2(ws.AsfS), "0.##")} cm²/m. "
                 : "")
             + "The flange force grows as V/z of the sagging moment's largest shear, z = 0.9 d; combined transverse bending (6.2.4(5)), a tension flange and 6.2.4(7)'s anchorage are not taken.") { X = at.X };
+    }
+
+    /// <summary>The member's values at the weaker of the two concretes, whose fctd and fcd the joint takes (6.2.5(1)).</summary>
+    static ConcreteValues JointConcrete(ConcreteMember m, BeamJoint j) => m.C with { Fck = Math.Min(m.C.Fck, j.Fck) };
+
+    /// <summary>The surface's c and μ, c halved in a seismic combination, a dynamic load (6.2.5(5)).</summary>
+    static (double C, double Mu) JointSurface(BeamJoint j, ForceSet f)
+    {
+        var (c, mu) = JointShear.Coefficients(j.Surface);
+        return (f.Seismic ? c / 2 : c, mu);
+    }
+
+    /// <summary>vEdi at a section (kN/m²): the whole shear crosses the joint (β = 1), over z = 0.9 d.</summary>
+    static double JointStress(ConcreteMember m, BeamJoint j, Section s) => JointShear.Stress(s.Vy, 1, 0.9 * (m.H - m.C.Edge), j.Width);
+
+    /// <summary>The links (m²/m) a section's joint needs: none over the cap, where no links help.</summary>
+    static double JointNeed(ConcreteMember m, ForceSet f, Section s)
+    {
+        if (m.Joint is not { } j || m.H <= m.C.Edge) return 0;
+        var c = JointConcrete(m, j);
+        var stress = JointStress(m, j, s);
+        return stress > JointShear.Cap(c) ? 0 : JointShear.RequiredRatio(stress, JointSurface(j, f), c) * j.Width;
+    }
+
+    /// <summary>
+    /// The shear at the joint between concretes (6.2.5). As with the web–flange junction, the utilisation is the stress over the
+    /// most the joint can carry at all, so it fails only past that; under it the links are designed and join the stirrups needed.
+    /// </summary>
+    static Check JointCheck(ConcreteMember m, BeamJoint j, ForceSet f, Section at)
+    {
+        var N = NormOf(m);
+        var c = JointConcrete(m, j);
+        var surface = JointSurface(j, f);
+        var stress = JointStress(m, j, at);
+        var cap = JointShear.Cap(c);
+        var links = JointNeed(m, f, at);
+        var values = new List<Shown>
+        {
+            new("VEd", Math.Abs(at.Vy), "kN"), new("vEdi", stress, "kN/m²"), new("b_i", j.Width, "m"), new("c", surface.C, ""), new("μ", surface.Mu, ""),
+            new("fctd", c.Fctd * 1000, "kN/m²"), new("c fctd", JointShear.Cohesion(surface, c), "kN/m²"), new("vRd,max", cap, "kN/m²"),
+        };
+        if (stress <= cap) values.AddRange([new("ρ", links / j.Width * 100, "%"), new("Asw/s", Cm2(links), "cm²/m")]);
+        var named = j.Surface == "verySmooth" ? "very smooth" : j.Surface;
+        return new Check("concrete.joint", "Shear at the joint between concretes", $"{N} 6.2.5", stress / cap, values,
+            (stress > cap
+                ? "vEdi is over 0.5 ν fcd (eq. 6.25): no links carry it, so the joint needs more width or a stronger concrete. "
+                : links > 0
+                    ? $"vEdi over c fctd: links of Asw/s = {F(Cm2(links), "0.##")} cm²/m across the joint, anchored on both sides of it (6.2.5(1)); the shear links that cross it count. "
+                    : "vEdi ≤ c fctd: the joint needs no links of its own. ")
+            + $"Utilisation: vEdi over 0.5 ν fcd. A {named} surface (6.2.5(2){(j.Surface == "verySmooth" ? ", c at the lower end of its range" : "")}); β = 1 and z = 0.9 d, as though the whole force crossed the joint (on the safe side), no stress across it (σn = 0) and links at 90°. "
+            + (f.Seismic ? "c is halved: a seismic combination is a dynamic load (6.2.5(5))." : "Fatigue and other dynamic loads, which halve c (6.2.5(5)), are not looked for.")
+            + (c.Fck < m.C.Fck ? $" fctd and fcd are the weaker concrete's, fck {F(c.FckMpa, "0.#")} MPa." : "")) { X = at.X };
     }
 
     /// <summary>The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second order M2.</summary>

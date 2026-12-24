@@ -560,6 +560,72 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_beam_given_a_joint_surface_gets_the_6_2_5_check_and_loses_it_when_cleared()
+    {
+        // GitHub #120, shear at joints (EN 1992-1-1 6.2.5): the joint between concretes cast at different times is the beam's own
+        // design value, its width the web's unless given.
+        var (f, beam, col) = SimplySupportedBeam();
+        JsonObject Member() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!.AsObject();
+        JsonObject? Joint() => Member()["checks"]!.AsArray().Select(c => c!.AsObject()).SingleOrDefault(c => (string?)c["key"] == "concrete.joint");
+        double Stirrups() => (double)Member()["reinforcement"]!["stirrups"]!;
+        void Set(string key, JsonNode? value) => f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), [key] = value });
+
+        Assert.Null(Joint());
+        var shearOnly = Stirrups();
+
+        Set("jointSurface", "rough");
+        var rough = Joint()!;
+        Assert.Equal(0.3, Val(rough, "b_i"), 9);
+        Assert.Equal(0.4, Val(rough, "c"), 9);
+        Assert.Equal(0.7, Val(rough, "μ"), 9);
+        Assert.True(Val(rough, "Asw/s") > shearOnly, rough.ToJsonString());
+        Assert.Equal(Val(rough, "Asw/s"), Stirrups(), 3);
+        // vEdi = VEd/(z b_i) with z = 0.9 d, d = 500 − (30 + 8 + 8) = 454 mm, and the VEd the shear check reads.
+        var shear = Member()["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.shear");
+        Assert.Equal(Val(shear, "VEd") / (0.9 * 0.454 * 0.3), Val(rough, "vEdi"), 0);
+
+        Set("jointWidth", 0.15);
+        Assert.Equal(0.15, Val(Joint()!, "b_i"), 9);
+        Assert.Equal(2 * Val(rough, "vEdi"), Val(Joint()!, "vEdi"), 0);
+
+        // Only a surface of the clause, on an element, is a joint.
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["jointSurface"] = "polished" }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["jointSurface"] = "rough" }));
+
+        // A column is not checked for it, and says so.
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(col), ["jointSurface"] = "rough" });
+        var column = Q(f, "check", new JsonObject { ["id"] = col })["members"]!.AsArray()[0]!.AsObject();
+        Assert.Contains(column["notes"]!.AsArray(), n => ((string)n!).Contains("on beams only"));
+
+        Set("jointSurface", null);
+        Assert.Null(Joint());
+        Assert.Equal(shearOnly, Stirrups(), 6);
+
+        // The clause is EN 1992-1-1's: under ACI 318-25 the joint is listed as not verified.
+        Set("jointSurface", "rough");
+        f.Run("analysis.setDesign", new JsonObject { ["concreteStandard"] = "ACI318-25" });
+        var aci = Joint()!;
+        Assert.False((bool)aci["done"]!);
+    }
+
+    [Fact]
+    public void A_joint_under_a_weaker_slab_takes_the_slabs_concrete()
+    {
+        // 6.2.5(1)'s fctd and ν fcd are the weaker concrete's: a C40/50 beam under the frame's C25/30 slab takes fctd =
+        // 0.7 × 0.30 × 25^(2/3) / 1.5 = 1.197 N/mm²; a C25/30 beam's own is the same, a C16/20 beam's lower one stays.
+        foreach (var (grade, fctd) in new[] { ("Concrete C40/50", 1197.0), ("Concrete C16/20", 889.0) })
+        {
+            var t = AnalysisRunTests.Frame6x4(beamMaterial: grade);
+            var f = t.F;
+            f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+            f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Beams[0]), ["jointSurface"] = "smooth" });
+            var joint = Q(f, "check", new JsonObject { ["id"] = t.Beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+                .Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.joint");
+            Assert.Equal(fctd, Val(joint, "fctd"), 0);
+        }
+    }
+
+    [Fact]
     public void The_concrete_frame_is_checked_bar_by_bar_and_its_slab_gets_its_reinforcement()
     {
         var t = AnalysisRunTests.Frame6x4();
