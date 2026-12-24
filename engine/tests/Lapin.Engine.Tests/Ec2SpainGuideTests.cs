@@ -179,6 +179,8 @@ public class Ec2SpainGuideTests
         // order. Lapin holds C at 0.7 (the value the guide itself takes when rm is unknown, its A's default), so its
         // λlim = 14.5 and the column is slender: it adds M2 by nominal curvature (5.7.6, pages 67-68) where the guide's own
         // C would not. That C is a profile's or the check's to compute, and Lapin's does not.
+        // M2 is at the minimum steel, which counts fyc,d ≤ 400 MPa (eq. 9.14): 0.1 × 1000/400 = 2.5 cm², so ω = As fyd/(Ac fcd) =
+        // 0.060, Kr = (1 + ω − n)/(1 + ω − 0.4) = 0.764, and M2 = N Kr (εyd/(0.45 d)) l0²/10 with d = 254 mm = 13.09 kN·m.
         var member = new ConcreteMember(0.3, 0.3, 3.0, true, C30, 3.0, 3.0);
         var (checks, _) = ConcreteMembers.Check(member, [Set(3.0, x => -30 + 20 * x, _ => -1000)]);
         var column = Get(checks, "concrete.column");
@@ -187,7 +189,7 @@ public class Ec2SpainGuideTests
         Assert.Equal(34.641, V(column, "λ (strong)"), 3);
         Assert.Equal(14.4629, V(column, "λlim"), 4);
         Assert.Equal(55.79, 20 * 0.7 * 1.1 * 2.7 / Math.Sqrt(0.555556), 2);
-        Assert.Equal(13.06, V(column, "M2 (strong)"), 2);
+        Assert.Equal(13.09, V(column, "M2 (strong)"), 2);
         Assert.True(V(column, "M2 (strong)") > 0);
         Assert.Contains("Slender", column.Note);
     }
@@ -580,6 +582,10 @@ public class Ec2SpainGuideTests
             CotThetaMax = 2.0,
             WmaxXd1 = 0.2, WmaxXd2 = 0.2, WmaxXd3 = 0.2, WmaxXs1 = 0.2, WmaxXs2 = 0.2, WmaxXs3 = 0.1,
             WmaxXa1 = 0.2, WmaxXa2 = 0.1, WmaxXa3 = 0.1,
+            // The column's fyc,d cap (eq. 9.14, page 144), the wall's horizontal share of Ac (eq. 9.20, page 147) and Tables 7.1.3.a
+            // and 7.1.3.b (page 108).
+            ColumnFycdMax = 400, WallHorizontalRatioB400 = 0.004, WallHorizontalRatioB500 = 0.0032, WallHorizontalThicknessMax = 0.5,
+            CrackControlTables = CrackControlTables.Spain,
             FootingBarMin = 12,
         };
         Assert.Equal(expected, Es);

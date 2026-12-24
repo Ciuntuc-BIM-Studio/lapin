@@ -112,6 +112,22 @@ public static class ConcreteDesign
     public static double MinAs(double b, double d, ConcreteValues c) => Math.Max(c.Ndp.AsMinRatio * c.Fctm / c.FykMpa, c.Ndp.AsMinFloor) * b * d;
 
     /// <summary>
+    /// fyc,d (kN/m²), the strength a column's least longitudinal steel counts in As,min = 0.1 NEd/fyc,d (9.5.2(2)): fyd, at most the
+    /// profile's <see cref="ConcreteNdp.ColumnFycdMax"/>.
+    /// </summary>
+    public static double ColumnFycd(ConcreteValues c) => c.Ndp.ColumnFycdMax is { } cap ? Math.Min(c.Fyd, cap * 1000) : c.Fyd;
+
+    /// <summary>
+    /// A wall's least horizontal steel (m² a metre of height, both faces together) of thickness t (m) where the profile states a share of
+    /// Ac in place of 9.6.3(1)'s rule (<see cref="ConcreteNdp.WallHorizontalRatioB400"/> under fyk 500 MPa,
+    /// <see cref="ConcreteNdp.WallHorizontalRatioB500"/> from it); null where it states none.
+    /// </summary>
+    public static double? WallHorizontalMin(double t, ConcreteValues c) =>
+        (c.FykMpa < 500 ? c.Ndp.WallHorizontalRatioB400 : c.Ndp.WallHorizontalRatioB500) is { } ratio
+            ? ratio * Math.Min(t, c.Ndp.WallHorizontalThicknessMax ?? t)
+            : null;
+
+    /// <summary>
     /// VRd,c (kN), 6.2.2(1) eq. 6.2a/b: [CRd,c k (100 ρl fck)^(1/3) + k1 σcp] bw d ≥ (vmin + k1 σcp) bw d, with k1 the profile's
     /// 0.15 and σcp (MPa, compression positive, at most 0.2 fcd) the section's axial stress. σcp is nought for a section with no
     /// axial force, and a member in net tension loses resistance with it; the result never drops below zero.
