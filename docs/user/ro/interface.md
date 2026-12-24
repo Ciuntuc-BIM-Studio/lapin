@@ -296,7 +296,7 @@ Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține
 - Dai clic pe o unealtă ca în ribon. Ce cere după aceea se cere unde s-a cerut mereu: în linia de comandă și în bara de opțiuni. **Clic dreapta** pe o unealtă dă meniul ribonului, cu **Adaugă la bara plutitoare**; clic dreapta pe fundalul coloanei o ascunde.
 - O unealtă cu pictograma ei desenată (perete, ușă, fereastră, planșeu, stâlp, grindă, acoperiș, scară, cameră, cotă, text, linie, polilinie, dreptunghi, cerc, hașură, secțiune, fațadă, 3D, mutare, copiere, rotire, oglindire, tăiere, decalare) o arată; oricare alta o păstrează pe a butonului din ribon.
 
-Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, coloana apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales. Ribonul nu e ascuns: merge ca înainte, iar locul lui (**Poziția ribonului**, sau modul Focus) rămâne la alegerea ta.
+O instalare nouă nu arată niciodată coloana, nici în Comfortable, nici în alt stil: apare doar când o pornești tu sau cu layout-ul de mai jos. Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, coloana apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales. Ribonul nu e ascuns: merge ca înainte, iar locul lui (**Poziția ribonului**, sau modul Focus) rămâne la alegerea ta.
 
 ![Coloana de unelte cu grupul Design deschis](shots/tool-column.webp)
 

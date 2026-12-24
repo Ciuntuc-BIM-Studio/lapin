@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { PRESETS } from './interface';
+import { columnVisible } from '../shell/toolColumnState';
 import { LAYOUT_PARTS, LAYOUT_STYLE_DEFAULT, layoutPartOn, readLayoutStyle } from './layoutStyle';
 
 describe('the optional interface layout', () => {
@@ -29,5 +31,17 @@ describe('the optional interface layout', () => {
   it('says where each part mounts, each once', () => {
     expect(new Set(LAYOUT_PARTS.map((p) => p.id)).size).toBe(LAYOUT_PARTS.length);
     expect(Object.fromEntries(LAYOUT_PARTS.map((p) => [p.id, p.mount]))).toEqual({ infoBar: 'underRibbon', toolColumn: 'leftEdge', projectMap: 'sidePanel', classicMenus: 'aboveRibbon' });
+  });
+
+  it('shows no tool column on a first start, whatever the interface preset (decision 4544): only the user\'s own choice or the optional layout puts it there', () => {
+    const fresh = readLayoutStyle(null);
+    expect(layoutPartOn(fresh, 'toolColumn')).toBe(false);
+    expect(columnVisible(null, layoutPartOn(fresh, 'toolColumn'))).toBe(false);
+    // the presets say nothing of the column: it is not one of their parts
+    for (const p of Object.values(PRESETS)) expect(Object.keys(p)).not.toContain('toolColumn');
+    // a user who turned it on (or chose the layout) keeps it
+    expect(columnVisible(true, false)).toBe(true);
+    expect(columnVisible(null, layoutPartOn(readLayoutStyle({ style: 'infoBar' }), 'toolColumn'))).toBe(true);
+    expect(columnVisible(false, true)).toBe(false);
   });
 });

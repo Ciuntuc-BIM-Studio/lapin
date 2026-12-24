@@ -302,7 +302,7 @@ Drag the window by its title bar and resize it from its corner; Lapin remembers 
 - Click a tool as in the ribbon. What it asks next is asked where it always was: in the command line and the options bar. **Right-click** a tool for the ribbon's menu, with **Add to the floating toolbar**; right-click the column's background to hide it.
 - A tool with its own drawn icon (wall, door, window, floor, column, beam, roof, stair, room, dimension, text, line, polyline, rectangle, circle, hatch, section, elevation, 3D, move, copy, rotate, mirror, trim, offset) shows it; any other keeps the icon its ribbon button has.
 
-With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the column is shown by default and its tick there hides it; once you have shown or hidden it yourself, your choice stays. The ribbon is not hidden: it works as before, and the ribbon's own place (**Ribbon position**, or the Focus mode) is still yours to set.
+A new installation never shows the column, in Comfortable or any other style: it appears only when you turn it on, or with the layout below. With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the column is shown by default and its tick there hides it; once you have shown or hidden it yourself, your choice stays. The ribbon is not hidden: it works as before, and the ribbon's own place (**Ribbon position**, or the Focus mode) is still yours to set.
 
 ![The tool column with the Design group open](shots/tool-column.webp)
 
