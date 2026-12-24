@@ -61,18 +61,18 @@ public class Ec2TorsionTests
         Assert.Equal(200, V(t, "s,max"), 6);
         // With no moment the bars are As,min = 1.8166 cm² a face. ΣAsl goes round uk: 0.20625/1.225 of it to the bottom and to
         // the top (1.4154 cm²), 0.40625/1.225 to each side (2.7879 cm²).
-        Assert.Equal(5.5734e-4, need.Stirrups, 7);
-        Assert.Equal((1.8166 + 1.4154) * 1e-4, need.Bottom, 7);
-        Assert.Equal((1.8166 + 1.4154) * 1e-4, need.Top, 7);
-        Assert.Equal((1.8166 + 1.4154) * 2e-4, need.Total, 7);
-        Assert.Equal(2.7879e-4, need.Side, 7);
+        Assert.Equal(5.5734e-4, need.Stirrups, 1e-8);
+        Assert.Equal((1.8166 + 1.4154) * 1e-4, need.Bottom, 1e-8);
+        Assert.Equal((1.8166 + 1.4154) * 1e-4, need.Top, 1e-8);
+        Assert.Equal((1.8166 + 1.4154) * 2e-4, need.Total, 1e-8);
+        Assert.Equal(2.7879e-4, need.Side, 1e-8);
 
         // The same beam and shear without torsion keeps what it had.
         var (plain, was) = ConcreteMembers.Check(Beam(), [Set(150, 0)]);
         Assert.DoesNotContain(plain, c => c.Key == "concrete.torsion");
         Assert.DoesNotContain("Torsion", Get(plain, "concrete.shear").Note);
-        Assert.Equal(3.3774e-4, was.Stirrups, 7);
-        Assert.Equal(1.8166e-4, was.Bottom, 7);
+        Assert.Equal(3.3774e-4, was.Stirrups, 1e-8);
+        Assert.Equal(1.8166e-4, was.Bottom, 1e-8);
         Assert.Equal(0, was.Side);
     }
 
@@ -93,7 +93,7 @@ public class Ec2TorsionTests
         // steel is asked for it: the links stay the shear's own, 300/(0.4086 × 434 783 × 2.5) = 6.7547 cm²/m.
         var (over, need) = ConcreteMembers.Check(Beam(), [Set(300, 60)]);
         Assert.Equal(1.3926, Get(over, "concrete.torsion").Utilisation, 3);
-        Assert.Equal(6.7547e-4, need.Stirrups, 7);
+        Assert.Equal(6.7547e-4, need.Stirrups, 1e-8);
         Assert.Equal(0, need.Side);
     }
 
@@ -109,7 +109,7 @@ public class Ec2TorsionTests
         Assert.Equal(0, V(t, "At/s"));
         Assert.Equal(0, V(t, "ΣAsl"));
         Assert.Equal(2.4, V(t, "Asw/s"), 3);
-        Assert.Equal(2.4e-4, need.Stirrups, 7);
+        Assert.Equal(2.4e-4, need.Stirrups, 1e-8);
         Assert.Equal(0, need.Side);
         // Ø8 at 250 (4.021 cm²/m) is past 9.2.3(3)'s 200 mm, which binds torsion links only: the minimum ones are the area's.
         Assert.Equal(2.4 / 4.0212, Get(checks, "concrete.stirrupsProvided").Utilisation, 4);
@@ -135,9 +135,9 @@ public class Ec2TorsionTests
         var m = new ConcreteMember(0.3, 0.5, 3, true, C25, 3, 3) { ProvidedBars = 8 * Math.PI * 0.016 * 0.016 / 4 };
         var (checks, need) = ConcreteMembers.Check(m, [Set(150, 20, n: -500, l: 3)]);
         Assert.Equal(8.4065, V(Get(checks, "concrete.torsion"), "ΣAsl"), 1e-4);
-        Assert.Equal((3.0 + 8.4065) * 1e-4, need.Total, 7);
+        Assert.Equal((3.0 + 8.4065) * 1e-4, need.Total, 1e-8);
         Assert.Equal((3.0 + 8.4065) / 16.085, Get(checks, "concrete.barsProvided").Utilisation, 4);
-        Assert.Equal(5.5734e-4, need.Stirrups, 7);
+        Assert.Equal(5.5734e-4, need.Stirrups, 1e-8);
     }
 
     [Fact]
