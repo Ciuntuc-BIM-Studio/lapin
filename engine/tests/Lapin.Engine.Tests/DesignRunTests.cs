@@ -74,17 +74,65 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["partitions"] = null });
         Assert.Equal(1.0, Num(Row(), "F2"), 9);
 
-        // 4 Ø20 along the bottom face, drawn in a section through the beam's axis.
-        var top = Lapin.Structure.Beams.Top(f.Model, f.Model.Get(beam)!);
-        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0.03), ["end"] = new JsonArray(9, 0.03), ["scale"] = 50 })!["id"]!;
-        f.Run("rebar.add", new JsonObject
-        {
-            ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, top - 0.45), ["params"] = new JsonObject { ["length"] = 7 },
-            ["diameter"] = 0.020, ["layer"] = "Bottom", ["across"] = new JsonObject { ["count"] = 4, ["mode"] = "cover" },
-        });
+        LayFourBottomBars(f, beam, 9);
         var withBars = Row();
         var provided = 4 * Math.PI * 0.020 * 0.020 / 4;
         Assert.Equal(provided / Need(), Num(withBars, "F3") / Num(plain, "F3"), 2);
+    }
+
+    /// <summary>4 Ø20 of 7 m on a beam's bottom face, drawn in a section through its axis; returns the bar's id.</summary>
+    static string LayFourBottomBars(Fixture f, string beam, double span)
+    {
+        var top = Lapin.Structure.Beams.Top(f.Model, f.Model.Get(beam)!);
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0.03), ["end"] = new JsonArray(span, 0.03), ["scale"] = 50 })!["id"]!;
+        return (string)f.Run("rebar.add", new JsonObject
+        {
+            ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, top - 0.45), ["params"] = new JsonObject { ["length"] = 7 },
+            ["diameter"] = 0.020, ["layer"] = "Bottom", ["across"] = new JsonObject { ["count"] = 4, ["mode"] = "cover" },
+        })!["id"]!;
+    }
+
+    [Fact]
+    public void The_span_depth_row_does_not_add_up_the_pieces_of_a_bar_split_in_two_as_if_they_lay_side_by_side()
+    {
+        // EN 1992-1-1 7.4.2(2), eq. 7.17: As,prov is the steel across the section the moment governs. rebar.split cuts a bar into a first piece
+        // and a second one that carries the same host, layer, diameter and copies across, laid end to end along the lap: 4 Ø20 split in two are
+        // still 4 Ø20 at any section, never 8, so the reading that halved σs and doubled F3 would double the span/depth limit. The face's
+        // steel at a section that cannot be told is not credited: the row reads as if no bars were laid.
+        var (f, beam, _) = SimplySupportedBeam(load: 12, span: 9, rebar: true);
+        JsonObject Row() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        var plain = Row();
+        var bar = LayFourBottomBars(f, beam, 9);
+        var whole = Row();
+        Assert.True(Num(whole, "F3") > Num(plain, "F3"), "the bar laid whole is credited");
+        f.Run("rebar.split", new JsonObject { ["id"] = bar, ["station"] = 3.5, ["lap"] = 0.8 });
+        var split = Row();
+        Assert.Equal(Num(plain, "F3"), Num(split, "F3"), 9);
+        Assert.Equal(Num(plain, "σs"), Num(split, "σs"), 9);
+        Assert.Contains("bars spliced along the face are not counted", (string?)split["note"]);
+    }
+
+    [Fact]
+    public void The_span_depth_row_reads_the_span_a_support_that_holds_nothing_across_it_leaves_whole()
+    {
+        // EN 1992-1-1 7.4.2(1) and (2): L is the effective span. A support placed at midspan of a 9 m beam that holds x and y only holds nothing
+        // vertically, so the two 4.5 m pieces the analysis cuts are one span of 9 m: L/d = 9/d and F2 = 7/9 (the beam carries partitions), not
+        // the piece's 4.5/d and F2 = 1 that every piece read before.
+        var (f, beam, _) = SimplySupportedBeam(load: 30, span: 9);
+        var z = (double)NodeSupportTests.NodeOf(f, 0, 0, 2.75)["at"]![2]!;
+        f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(4.5, 0, z), ["dofs"] = new JsonArray("held", "held", "free", "free", "free", "free") });
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["partitions"] = "yes" });
+        var members = Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(2, members.Count);
+        foreach (var member in members)
+        {
+            var row = member["checks"]!.AsArray().Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
+            double Num(string name) => (double)row["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+            Assert.Equal(7.0 / 9.0, Num("F2"), 4);
+            Assert.Equal(9.0 / 0.454, Num("L/d"), 2);
+        }
     }
 
     static double FootingValue(JsonObject check, string name) => (double)check["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;

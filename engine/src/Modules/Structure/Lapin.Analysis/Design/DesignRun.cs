@@ -368,11 +368,16 @@ public sealed class DesignRun
                         LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
                         SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
-                        SystemKey = systemKey, Partitions = (string?)own?[DesignSettings.PartitionsKey] == "yes",
+                        SystemKey = systemKey, Partitions = (string?)own?[DesignSettings.PartitionsKey] == "yes", BendingSpan = spanY.Length,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     var (modelledBottom, modelledTop, _, _) = column ? default : ModelledBars(m, src.SourceId);
-                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, ProvidedBottom = modelledBottom, ProvidedTop = modelledTop };
+                    var (splicedBottom, splicedTop) = column ? default : SplicedFaces(m, src.SourceId);
+                    cm = cm with
+                    {
+                        ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, ProvidedBottom = splicedBottom ? null : modelledBottom, ProvidedTop = splicedTop ? null : modelledTop,
+                        SplicedBottom = splicedBottom, SplicedTop = splicedTop,
+                    };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -716,6 +721,18 @@ public sealed class DesignRun
         var (bottom, bb) = Face("Bottom");
         var (top, tb) = Face("Top");
         return (bottom, top, bb, tb);
+    }
+
+    /// <summary>
+    /// The faces whose modelled bars include a split one: <c>rebar.split</c> writes <c>lapOffset</c> on the second piece, which lies
+    /// end to end with the first, so <see cref="ModelledBars"/>'s sum over the face counts that steel twice at any one section.
+    /// </summary>
+    (bool Bottom, bool Top) SplicedFaces(IModelView m, string sourceId)
+    {
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        if (!_barsByHost.TryGetValue(sourceId, out var list)) return default;
+        bool Face(string layer) => list.Any(b => string.Equals(b.Str("layer"), layer, StringComparison.OrdinalIgnoreCase) && b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9);
+        return (Face("Bottom"), Face("Top"));
     }
 
     Dictionary<string, List<Entity>>? _setsByHost;

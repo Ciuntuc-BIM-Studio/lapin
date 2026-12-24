@@ -230,4 +230,23 @@ public class Ec2SpanDepthFactorsTests
         Assert.Equal(310.0, V(minimum, "σs"), 9);
         Assert.True(double.IsFinite(V(minimum, "limit")));
     }
+
+    [Fact]
+    public void Clause_7_4_2_a_member_that_hogs_only_is_read_at_its_top_face_where_both_faces_need_the_same_minimum()
+    {
+        // The beam of the lightly loaded test turned over: hogging 30 kN·m at its root bends the top face (1.5387 cm²), and both faces get
+        // As,min = 2.0514 cm², so the needs tie. The face is then the one of the larger moment, the top, not the bottom that a tie went to:
+        // with 2.5 cm² of top bars laid and the quasi-permanent moment 0.7 of M, σs = 434.78 × 0.7 × 1.5387/2.5 = 187.32 MPa, F3 = 1.65490,
+        // limit 191.823 and utilisation 0.07298, the numbers of the same member sagging with its bottom bars laid.
+        var l = 6.356;
+        var uls = Hogging(l, 30);
+        var row = Row(Beam(l) with { ProvidedTop = 2.5e-4 }, uls, Quasi(uls, 0.7));
+        Assert.Equal(187.3223, V(row, "σs"), 3);
+        Assert.Equal(1.65490, V(row, "F3"), 5);
+        Assert.Equal(191.823, V(row, "limit"), 2);
+        Assert.Equal(0.07298, row.Utilisation, 5);
+        // The bars laid on the other face are not read.
+        var wrongFace = Row(Beam(l) with { ProvidedTop = 2.5e-4, ProvidedBottom = 9e-4 }, uls, Quasi(uls, 0.7));
+        Assert.Equal(187.3223, V(wrongFace, "σs"), 3);
+    }
 }
