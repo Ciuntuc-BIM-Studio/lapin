@@ -315,6 +315,9 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     };
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerup', onUp, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) drops the drag like Esc.
+    const onCancel = () => { if (!dragRef.current) return; setDrag(null); restore(); };
+    window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
     const release = claimValue({
       text: () => dragRef.current?.text ?? '',
@@ -331,6 +334,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
       if (frameReq) cancelAnimationFrame(frameReq);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
       release();
     };

@@ -1207,6 +1207,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = () => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c1, true);
       const d = current;
       setDrag(null);
       if (!d?.at) return;
@@ -1215,6 +1216,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c1 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c1, true); setDrag(null); };
+    window.addEventListener('pointercancel', c1, true);
   };
   const roomsStep = st.step === 'rooms';
   const reach = 12 * px, min = 20 * px;
@@ -1230,11 +1234,15 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c2, true);
       setKdrag(null);
       done(pts, ev);
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c2 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c2, true); setKdrag(null); };
+    window.addEventListener('pointercancel', c2, true);
   };
   // A line drawn: a knife on this storey (on every storey with Advanced's switch), selected once made.
   const addKnife = (k: NonNullable<ReturnType<typeof knifeFromStroke>>) => {
@@ -1293,6 +1301,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       const dup = (ev: PointerEvent) => {
         window.removeEventListener('pointermove', dmove, true);
         window.removeEventListener('pointerup', dup, true);
+        window.removeEventListener('pointercancel', c3, true);
         setKdrag(null);
         if (dcur?.kind !== 'diagonal' || !dcur.p) { tap(ev); return; }
         const r = diagonalDrop(k, grip, p0, dcur.p, s, 12 * px);
@@ -1300,6 +1309,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       };
       window.addEventListener('pointermove', dmove, true);
       window.addEventListener('pointerup', dup, true);
+      // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+      const c3 = () => { window.removeEventListener('pointermove', dmove, true); window.removeEventListener('pointerup', dup, true); window.removeEventListener('pointercancel', c3, true); setKdrag(null); };
+      window.addEventListener('pointercancel', c3, true);
       return;
     }
     let cur: KnifeDrag = { kind: 'move', knife: k, p: null, alt: e.altKey };
@@ -1312,6 +1324,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c4, true);
       setKdrag(null);
       if (cur?.kind !== 'move' || !cur.p) { tap(ev); return; }
       const op = knifeDrop(k, cur.p, read.axes, cur.alt, 12 * px);
@@ -1319,6 +1332,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c4 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c4, true); setKdrag(null); };
+    window.addEventListener('pointercancel', c4, true);
   };
   // A line pressed in Rooms (a boundary piece, or a line with no piece): a click selects the line drawn there and opens the
   // boundary menu (Shift: the whole boundary, decision 3846); a stroke from it draws a new line, a T; the line selected, dragged,

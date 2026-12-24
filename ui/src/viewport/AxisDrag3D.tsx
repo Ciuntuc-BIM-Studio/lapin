@@ -136,6 +136,9 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) drops the drag like Esc.
+    const onCancel = () => { swallowUp.current = false; if (!grab.current) return; grab.current = false; cancelAxisDrag(); };
+    window.addEventListener('pointercancel', onCancel, true);
     const onKeyUp = (e: KeyboardEvent) => { if (e.key === 'Control' || e.key === 'Meta') hold(false); };
     const onBlur = () => hold(false);
     window.addEventListener('keydown', onKey, true);
@@ -148,6 +151,7 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
     };
   }, [spec, camera, canvas]);
 

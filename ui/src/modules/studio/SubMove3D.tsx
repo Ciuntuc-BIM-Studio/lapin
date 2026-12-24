@@ -48,6 +48,13 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
 
   // Left when the view is not 3D or the solid is gone; the move just dropped forgotten when the model changes otherwise.
   useEffect(() => { if (job && (view !== '3d' || !nodes.get(job.id))) endSubMove(); }, [job, view, nodes]);
+  // The model stepped (Ctrl+Z, a guest's edit) while a move is on: its star and picks belong to the old geometry, so the move ends.
+  const jobVersion = useRef<number | null>(null);
+  useEffect(() => {
+    if (!job) { jobVersion.current = null; return; }
+    if (jobVersion.current === null) { jobVersion.current = version; return; }
+    if (version !== jobVersion.current) { jobVersion.current = null; endSubMove(); }
+  }, [!!job, version]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const a = useSubMove.getState().after; if (a && a.version !== version) useSubMove.setState({ after: null }); }, [version]);
   useEffect(() => { invalidate?.current?.(); }, [job?.id, invalidate]);
 
@@ -174,6 +181,9 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) drops a drag from the arrow like Esc.
+    const onCancel = () => { swallowUp = false; if (useSubMove.getState().job?.drag) endSubMove(); };
+    window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
     return () => {
       cancelAnimationFrame(frame);
@@ -181,6 +191,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

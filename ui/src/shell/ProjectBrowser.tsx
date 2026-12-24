@@ -45,6 +45,7 @@ import { LEVELS_FOLD, levelsShown } from './levelList';
 import { newSheetEntries, numberingOn, type SheetNumberingInfo } from '../modules/core/sheetNumbering';
 import { openStandards } from '../modules/core/standardsTab';
 import { readSegment, SEGMENT_HINT, SEGMENT_LABEL, SEGMENTS, segmentAfterKey, segmentShowsKind, segmentShowsSection, writeSegment, type Segment } from './browserSegments';
+import { runSteps } from '../viewport/grips';
 
 const TAB_KEY = 'lapin.browser.tab';
 
@@ -223,7 +224,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   });
   const updateCamera = (id: string) => void execute('view.setCamera', { id, camera: cameraNow() }).then(() => notify('The view keeps the camera as it is now.'));
   const addElevations = async (discipline: string) => {
-    for (const direction of ['south', 'east', 'north', 'west']) await execute('view.create', { kind: 'elevation', direction, discipline });
+    // One undo step for the four.
+    await runSteps(['south', 'east', 'north', 'west'].map((direction) => ({ command: 'view.create', args: { kind: 'elevation', direction, discipline } })));
   };
 
   // The level's own plan view is on while its plan is shown with none chosen (decision 386).

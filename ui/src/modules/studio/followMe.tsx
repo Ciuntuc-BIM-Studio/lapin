@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import type { Overlay3DProps, ToolDef, ToolInput } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
+import { NumberField } from '../../shell/cells';
 import { execute, query, useSession } from '../../engine/session';
 import { useCameraWhile, type Vec3 } from '../../viewport/camera';
 import { projector } from '../../viewport/scene3d';
@@ -109,7 +110,7 @@ function FollowMeBar() {
           {profiles.map((p) => <option key={p.id} value={p.id} data-no-i18n>{p.name}</option>)}
         </select>
         {!s.library && <input className="cell" value={s.section} placeholder="IPE 200" aria-label="Steel section" onChange={(e) => set({ section: e.target.value })} />}
-        <label>Turn (°) <input className="cell" type="number" value={s.rotation} onChange={(e) => set({ rotation: Number(e.target.value) || 0 })} style={{ width: 56 }} /></label>
+        <label>Turn (°) <NumberField value={s.rotation} onCommit={(n) => set({ rotation: n ?? 0 })} style={{ width: 56 }} testId="follow-me-turn" /></label>
       </>}
       <label>Path <select value={s.path} onChange={(e) => set({ path: e.target.value as FollowPath })}>
         <option value="pick">A line, spline, 3D path or face picked</option><option value="edges">Edges of the model</option><option value="draw">Drawn in 3D</option>

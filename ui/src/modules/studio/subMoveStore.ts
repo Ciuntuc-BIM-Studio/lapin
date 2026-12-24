@@ -140,10 +140,18 @@ export async function checkSubMove(by: V3): Promise<void> {
 export async function commitSubMove(by: V3, typed: boolean): Promise<boolean> {
   const job = useSubMove.getState().job;
   if (!job) return false;
+  const pick = useSubPick.getState();
+  const kept = { picked: pick.picked, also: pick.also };
   endSubMove();
   useSubPick.setState({ picked: null, also: [], hover: null });
   const r = await execute('studio.moveSub', moveArgs(job.id, job.picks, by, job.fold));
-  if (r === null) { const e = useSession.getState().error; if (e) notify(e); return false; }
+  if (r === null) {
+    const e = useSession.getState().error;
+    if (e) notify(e);
+    // The move stays as it was (its pick, its typed value) unless another began meanwhile: refused, it is tried again, not thrown away.
+    if (!useSubMove.getState().job && !useSubPick.getState().picked) { useSubPick.setState(kept); useSubMove.setState({ job: { ...job, drag: false } }); }
+    return false;
+  }
   if (!typed) {
     const at = { x: job.base.x + by[0], y: job.base.y + by[1], z: job.base.z + by[2] };
     useSubMove.setState({ after: { id: job.id, picks: job.picks, by, fold: job.fold, at, text: '', version: useSession.getState().version } });

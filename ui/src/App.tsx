@@ -199,7 +199,8 @@ function useSideloadDrop() {
     const over = (e: DragEvent) => { if (has(e)) e.preventDefault(); };
     const drop = (e: DragEvent) => {
       const f = packageOf(e.dataTransfer?.files);
-      if (!f) return;
+      // A file dropped where no view takes it would make the browser open it in place of the app: said, not followed.
+      if (!f) { if (has(e) && !e.defaultPrevented) { e.preventDefault(); notify('Use File → Open to open a file.'); } return; }
       e.preventDefault();
       void dropPackage(f);
     };

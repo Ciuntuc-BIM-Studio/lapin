@@ -30,6 +30,20 @@ export function surveyPoints(text: string): SurveyPoint[] {
   return out;
 }
 
+/**
+ * Whether a line looks like a decimal comma between spaces ("0 0 100,50"): with no ';' or tab the engine (and surveyPoints) splits
+ * "100,50" into two numbers, so the line is misread without a word (audit 24.12.2026, finding 11). Said in the dialog.
+ */
+export function hasSpacedDecimalComma(text: string): boolean {
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/^﻿/, '').trim();
+    if (!line || line.startsWith('#') || line.startsWith('//') || /[;\t]/.test(line) || line.includes('.')) continue;
+    const f = line.split(/ +/);
+    if (f.length >= 2 && f.some((x) => /^[+-]?\d+,\d+$/.test(x))) return true;
+  }
+  return false;
+}
+
 /** The lowest surveyed elevation rounded down to the metre (what ±0.00 defaults to), or null with no point. */
 export function lowestElevation(points: SurveyPoint[]): number | null {
   let min = Infinity;
