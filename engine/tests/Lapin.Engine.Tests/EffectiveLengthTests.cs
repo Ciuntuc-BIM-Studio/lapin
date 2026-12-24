@@ -102,6 +102,24 @@ public class EffectiveLengthTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_concrete_wall_in_the_plane_of_bending_holds_both_ends_rigid()
+    {
+        // A wall along X from the corner column: along X both ends take the floor of 0.1 and the direction is braced, so eq. 5.15
+        // gives 0.5 × 2.9 × (1 + 0.1/0.55) = 1.71 m. Along Y the wall gives nothing and the column keeps its 3.67 m.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var wall = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Concrete 20", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        f.Run("architecture.addWall", new JsonObject { ["storeyId"] = t.Ground, ["typeId"] = wall, ["x1"] = 0, ["y1"] = 0, ["x2"] = 3, ["y2"] = 0 });
+        Assert.Equal([1.714, 3.666], Used(f, t.Columns[0]), Close);
+        var (_, lengths) = Lengths(f, t.Columns[0]);
+        var alongX = new[] { lengths["y"]!, lengths["z"]! }.Single(a => (double)a["used"]! < 2);
+        Assert.Contains("eq. 5.15: k1 = 0.10, k2 = 0.10", (string?)alongX["how"]);
+    }
+
+    [Fact]
     public void The_columns_own_bracing_is_taken_over_the_models()
     {
         // The same corner column, braced by its own setting in a model with no wall: eq. 5.15 both ways, 1.82 m and 1.76 m.
