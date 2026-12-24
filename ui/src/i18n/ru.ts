@@ -20299,6 +20299,30 @@ export const RU: Record<string, string> = {
   "Duplicate schedule": "Дублировать ведомость",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Сохранить проём как есть (размер, верх и отделка; тип ставится внутрь)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Используйте File → Open, чтобы открыть файл.",
+  "Updates are checked in the built app, not in development.": "Обновления проверяются только в собранном приложении, а не при разработке.",
+  "Save the project first: its versions live in its file.": "Сначала сохраните проект: его версии хранятся в его файле.",
+  "Opening the version in another Lapin window.": "Версия открывается в другом окне Lapin.",
+  "Your unsaved work is back. Save it to keep it.": "Ваша несохранённая работа восстановлена. Сохраните её, чтобы не потерять.",
+  "The engine stopped and was restarted.": "Движок остановился и был перезапущен.",
+  "The engine stopped; restarting…": "Движок остановился; перезапуск…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Не удалось перезапустить движок: закройте и снова откройте Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Местоположение не найдено. Попробуйте название города, адрес или \"lat, lon\".",
+  "Could not reach the geocoding service.": "Не удалось связаться со службой геокодирования.",
+  "Choose at least terrain, orthophoto, or buildings.": "Выберите хотя бы рельеф, ортофотоплан или здания.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Не удалось загрузить здания OpenStreetMap; рельеф и ортофотоплан сохранены.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Выберите GeoTIFF или JPEG/PNG вместе с его world-файлом.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Выберите файл GeoTIFF DEM (.tif или .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Выберите изображение карты высот в оттенках серого (PNG или JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Введите два числа: минимальную и максимальную отметку (макс. > мин.).",
+  "Enter positive width and height in metres.": "Введите положительные ширину и высоту в метрах.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Сначала подключите облако точек (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Сначала подключите классифицированное облако точек (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "выровнен",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ выбрать · Tab ввести · Enter выполнить · Esc выйти",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Запятая между цифрами с пробелами вокруг (как в 0 0 100,50) читается как два числа. Используйте точку для десятичных дробей или поставьте ; между полями.",
+  "The move could not be undone, so the typed distance was not applied.": "Перемещение не удалось отменить, поэтому введённое расстояние не применено.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

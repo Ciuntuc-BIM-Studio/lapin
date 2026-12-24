@@ -20654,6 +20654,30 @@ export const JA: Record<string, string> = {
   "Duplicate schedule": "集計表を複製",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': '穴をそのまま残す（サイズ、頭部、仕上げ。タイプはその内側に収まる）',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "ファイルを開くには「ファイル」→「開く」を使用します。",
+  "Updates are checked in the built app, not in development.": "アップデートの確認はビルド済みアプリでのみ行われ、開発中は行われません。",
+  "Save the project first: its versions live in its file.": "先にプロジェクトを保存してください。バージョンはプロジェクトのファイル内に保存されます。",
+  "Opening the version in another Lapin window.": "別の Lapin ウィンドウでバージョンを開いています。",
+  "Your unsaved work is back. Save it to keep it.": "未保存の作業が復元されました。保持するには保存してください。",
+  "The engine stopped and was restarted.": "エンジンが停止しましたが、再起動されました。",
+  "The engine stopped; restarting…": "エンジンが停止しました。再起動しています…",
+  "The engine could not be restarted: quit and reopen Lapin.": "エンジンを再起動できませんでした。Lapin を終了して開き直してください。",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "場所が見つかりません。都市名、住所、または \"lat, lon\" をお試しください。",
+  "Could not reach the geocoding service.": "ジオコーディングサービスに接続できませんでした。",
+  "Choose at least terrain, orthophoto, or buildings.": "地形、オルソ画像、建物のうち少なくとも1つを選択してください。",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "OpenStreetMap の建物を取得できませんでした。地形とオルソ画像は保持されています。",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "GeoTIFF、または JPEG/PNG とそのワールドファイルを選択してください。",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "GeoTIFF DEM ファイル（.tif または .tiff）を選択してください。",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "グレースケールのハイトマップ画像（PNG または JPEG）を選択してください。",
+  "Enter two numbers: min, max elevation (max > min).": "2つの数値を入力してください：最小標高、最大標高（最大 > 最小）。",
+  "Enter positive width and height in metres.": "幅と高さをメートル単位の正の値で入力してください。",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "先に点群をリンクしてください（挿入 → 点群をリンク、LAS/LAZ/E57/PLY/XYZ）。",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "先に分類済みの点群をリンクしてください（挿入 → 点群をリンク、LAS/LAZ）。",
+  "aligned": "整列済み",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ 選択 · Tab 入力 · Enter 実行 · Esc 閉じる",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "数字の間にあり前後にスペースがあるカンマ（例：0 0 100,50）は、2つの数値として読み取られます。小数には小数点を使うか、フィールドの間に ; を入れてください。",
+  "The move could not be undone, so the typed distance was not applied.": "移動を元に戻せなかったため、入力した距離は適用されませんでした。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

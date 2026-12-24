@@ -81,7 +81,7 @@ export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
       {AXES.map(({ axis, key, dir }) => {
         const tip = project({ x: pivot.x + dir.x * L, y: pivot.y + dir.y * L, z: pivot.z + dir.z * L });
         if (!tip) return null;
-        const title = why ?? t(`Move along ${key.toUpperCase()}`);
+        const title = why ?? t(key === 'x' ? 'Move along X' : key === 'y' ? 'Move along Y' : 'Move along Z');
         return (
           <g key={axis} opacity={why ? 0.35 : 1}>
             <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[key]} strokeWidth={2.5} pointerEvents="none" />

@@ -20289,6 +20289,30 @@ export const LT: Record<string, string> = {
   "Duplicate schedule": "Dubliuoti žiniaraštį",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Palikti angą kaip yra (jos dydis, viršus ir apdaila; tipas stovi jos viduje)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Naudokite File → Open, kad atidarytumėte failą.",
+  "Updates are checked in the built app, not in development.": "Atnaujinimai tikrinami tik sukompiliuotoje programoje, ne kūrimo metu.",
+  "Save the project first: its versions live in its file.": "Pirmiausia išsaugokite projektą: jo versijos yra jo faile.",
+  "Opening the version in another Lapin window.": "Versija atidaroma kitame Lapin lange.",
+  "Your unsaved work is back. Save it to keep it.": "Jūsų neišsaugotas darbas atkurtas. Išsaugokite jį, kad išliktų.",
+  "The engine stopped and was restarted.": "Variklis sustojo ir buvo paleistas iš naujo.",
+  "The engine stopped; restarting…": "Variklis sustojo; paleidžiamas iš naujo…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Variklio nepavyko paleisti iš naujo: uždarykite ir vėl atidarykite Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Vieta nerasta. Išbandykite miesto pavadinimą, gatvės adresą arba \"lat, lon\".",
+  "Could not reach the geocoding service.": "Nepavyko pasiekti geokodavimo paslaugos.",
+  "Choose at least terrain, orthophoto, or buildings.": "Pasirinkite bent reljefą, ortofotografiją arba pastatus.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Nepavyko gauti OpenStreetMap pastatų; reljefas ir ortofotografija palikti.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Pasirinkite GeoTIFF arba JPEG/PNG kartu su jo world failu.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Pasirinkite GeoTIFF DEM failą (.tif arba .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Pasirinkite pilkų atspalvių aukščių žemėlapio vaizdą (PNG arba JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Įveskite du skaičius: mažiausią ir didžiausią altitudę (maks. > min.).",
+  "Enter positive width and height in metres.": "Įveskite teigiamą plotį ir aukštį metrais.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Pirmiausia susiekite taškų debesį (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Pirmiausia susiekite klasifikuotą taškų debesį (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "lygiuotas",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ rinktis · Tab įvesti · Enter vykdyti · Esc išeiti",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Kablelis tarp skaitmenų su tarpais aplink (kaip 0 0 100,50) skaitomas kaip du skaičiai. Dešimtainėms dalims naudokite tašką arba tarp laukų įrašykite ;.",
+  "The move could not be undone, so the typed distance was not applied.": "Perkėlimo nepavyko atšaukti, todėl įvestas atstumas nebuvo pritaikytas.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

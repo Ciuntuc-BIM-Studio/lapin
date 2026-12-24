@@ -20421,6 +20421,30 @@ export const HE: Record<string, string> = {
   "Duplicate schedule": "שכפל טבלת פריטים",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'השאר את החור כפי שהוא (גודלו, ראשו וגימורו; הסוג עומד בתוכו)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "השתמשו ב-קובץ → פתיחה כדי לפתוח קובץ.",
+  "Updates are checked in the built app, not in development.": "עדכונים נבדקים באפליקציה המהודרת, לא בזמן פיתוח.",
+  "Save the project first: its versions live in its file.": "שמרו קודם את הפרויקט: הגרסאות שלו נשמרות בקובץ שלו.",
+  "Opening the version in another Lapin window.": "פותח את הגרסה בחלון אחר של Lapin.",
+  "Your unsaved work is back. Save it to keep it.": "העבודה שלא נשמרה שוחזרה. שמרו אותה כדי לא לאבד אותה.",
+  "The engine stopped and was restarted.": "המנוע נעצר והופעל מחדש.",
+  "The engine stopped; restarting…": "המנוע נעצר; מופעל מחדש…",
+  "The engine could not be restarted: quit and reopen Lapin.": "לא ניתן היה להפעיל מחדש את המנוע: סגרו ופתחו מחדש את Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "המיקום לא נמצא. נסו שם עיר, כתובת רחוב או \"lat, lon\".",
+  "Could not reach the geocoding service.": "לא ניתן היה להתחבר לשירות הגיאוקידוד.",
+  "Choose at least terrain, orthophoto, or buildings.": "בחרו לפחות שטח, אורתופוטו או מבנים.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "לא ניתן היה להוריד את מבני OpenStreetMap; השטח והאורתופוטו נשמרו.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "בחרו קובץ GeoTIFF, או JPEG/PNG יחד עם קובץ ה-world שלו.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "בחרו קובץ GeoTIFF DEM (‎.tif או ‎.tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "בחרו תמונת מפת גבהים בגווני אפור (PNG או JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "הזינו שני מספרים: גובה מינימלי, גובה מקסימלי (מקסימום > מינימום).",
+  "Enter positive width and height in metres.": "הזינו רוחב וגובה חיוביים במטרים.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "קודם קשרו ענן נקודות (הוספה → קישור ענן נקודות, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "קודם קשרו ענן נקודות מסווג (הוספה → קישור ענן נקודות, LAS/LAZ).",
+  "aligned": "מיושר",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ בחירה · Tab הקלדה · Enter הרצה · Esc יציאה",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "פסיק בין ספרות עם רווחים סביבו (כמו 0 0 100,50) נקרא כשני מספרים. השתמשו בנקודה לשברים עשרוניים, או הוסיפו ; בין השדות.",
+  "The move could not be undone, so the typed distance was not applied.": "לא ניתן היה לבטל את ההזזה, ולכן המרחק שהוקלד לא הוחל.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

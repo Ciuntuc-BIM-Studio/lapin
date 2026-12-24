@@ -20321,6 +20321,30 @@ export const TH: Record<string, string> = {
   "Duplicate schedule": "ทำสำเนาตารางรายการ",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'คงช่องไว้ตามเดิม (ขนาด หัว และผิว; ชนิดอยู่ภายในช่อง)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "ใช้ ไฟล์ → เปิด เพื่อเปิดไฟล์.",
+  "Updates are checked in the built app, not in development.": "การอัปเดตจะถูกตรวจสอบในแอปที่บิลด์แล้ว ไม่ใช่ระหว่างการพัฒนา.",
+  "Save the project first: its versions live in its file.": "บันทึกโปรเจกต์ก่อน: เวอร์ชันของโปรเจกต์เก็บอยู่ในไฟล์ของโปรเจกต์.",
+  "Opening the version in another Lapin window.": "กำลังเปิดเวอร์ชันในหน้าต่าง Lapin อีกหน้าต่าง.",
+  "Your unsaved work is back. Save it to keep it.": "งานที่ยังไม่ได้บันทึกของคุณกลับมาแล้ว บันทึกเพื่อเก็บไว้.",
+  "The engine stopped and was restarted.": "เอนจินหยุดทำงานและถูกเริ่มใหม่แล้ว.",
+  "The engine stopped; restarting…": "เอนจินหยุดทำงาน; กำลังเริ่มใหม่…",
+  "The engine could not be restarted: quit and reopen Lapin.": "ไม่สามารถเริ่มเอนจินใหม่ได้: ออกจาก Lapin แล้วเปิดใหม่.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "ไม่พบตำแหน่ง ลองใช้ชื่อเมือง ที่อยู่ถนน หรือ \"lat, lon\".",
+  "Could not reach the geocoding service.": "ไม่สามารถเชื่อมต่อบริการจีโอโค้ดดิงได้.",
+  "Choose at least terrain, orthophoto, or buildings.": "เลือกอย่างน้อยภูมิประเทศ ภาพออร์โธ หรืออาคาร.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "ไม่สามารถดึงอาคารจาก OpenStreetMap ได้; เก็บภูมิประเทศและภาพออร์โธไว้แล้ว.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "เลือก GeoTIFF หรือ JPEG/PNG พร้อมไฟล์ world ของภาพนั้น.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "เลือกไฟล์ GeoTIFF DEM (.tif หรือ .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "เลือกภาพเฮกต์แมปแบบระดับสีเทา (PNG หรือ JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "ป้อนตัวเลขสองค่า: ระดับสูงต่ำสุด, สูงสุด (สูงสุด > ต่ำสุด).",
+  "Enter positive width and height in metres.": "ป้อนความกว้างและความสูงที่เป็นค่าบวกในหน่วยเมตร.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "เชื่อมโยงพอยต์คลาวด์ก่อน (แทรก → เชื่อมโยงพอยต์คลาวด์, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "เชื่อมโยงพอยต์คลาวด์ที่จำแนกประเภทแล้วก่อน (แทรก → เชื่อมโยงพอยต์คลาวด์, LAS/LAZ).",
+  "aligned": "จัดแนวแล้ว",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ เลือก · Tab พิมพ์ · Enter รัน · Esc ออก",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "เครื่องหมายจุลภาคระหว่างตัวเลขที่มีช่องว่างล้อมรอบ (เช่น 0 0 100,50) จะถูกอ่านเป็นตัวเลขสองค่า ใช้จุดสำหรับทศนิยม หรือใส่ ; ระหว่างช่อง.",
+  "The move could not be undone, so the typed distance was not applied.": "ไม่สามารถเลิกทำการย้ายได้ จึงไม่ได้ใช้ระยะที่พิมพ์.",
 };
 
 /** Phrases with a number or a name in them. */

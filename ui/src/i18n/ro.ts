@@ -14098,6 +14098,30 @@ export const RO: Record<string, string> = {
   "Duplicate schedule": "Duplică extrasul",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Păstrează golul așa cum este (mărimea, capul și finisajul lui; tipul stă în interiorul lui)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Folosește Fișier → Deschide ca să deschizi un fișier.",
+  "Updates are checked in the built app, not in development.": "Actualizările se verifică în aplicația instalată, nu în dezvoltare.",
+  "Save the project first: its versions live in its file.": "Salvează mai întâi proiectul: versiunile lui se află în fișierul lui.",
+  "Opening the version in another Lapin window.": "Versiunea se deschide într-o altă fereastră Lapin.",
+  "Your unsaved work is back. Save it to keep it.": "Lucrul nesalvat a fost recuperat. Salvează-l ca să-l păstrezi.",
+  "The engine stopped and was restarted.": "Motorul s-a oprit și a fost repornit.",
+  "The engine stopped; restarting…": "Motorul s-a oprit; repornește…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Motorul nu a putut fi repornit: închide Lapin și deschide-l din nou.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Locul nu a fost găsit. Încearcă numele unui oraș, o adresă sau „lat, lon”.",
+  "Could not reach the geocoding service.": "Serviciul de geocodare nu a putut fi contactat.",
+  "Choose at least terrain, orthophoto, or buildings.": "Alege cel puțin terenul, ortofotoplanul sau clădirile.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Clădirile din OpenStreetMap nu au putut fi aduse; terenul și ortofotoplanul au fost păstrate.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Alege un GeoTIFF sau un JPEG/PNG împreună cu fișierul lui world.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Alege un fișier GeoTIFF DEM (.tif sau .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Alege o imagine de înălțimi în tonuri de gri (PNG sau JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Scrie două numere: cota minimă și maximă (max > min).",
+  "Enter positive width and height in metres.": "Scrie o lățime și o înălțime pozitive, în metri.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Leagă mai întâi un nor de puncte (Inserează → Leagă nor de puncte, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Leagă mai întâi un nor de puncte clasificat (Inserează → Leagă nor de puncte, LAS/LAZ).",
+  "aligned": "aliniat",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ alege · Tab îl scrie · Enter rulează · Esc iese",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "O virgulă între cifre, cu spații în jur (ca în 0 0 100,50), se citește ca două numere. Folosește punctul pentru zecimale sau pune ; între câmpuri.",
+  "The move could not be undone, so the typed distance was not applied.": "Mutarea nu a putut fi anulată, deci distanța scrisă nu a fost aplicată.",
 };
 
 /** Phrases with a number or a name in them. */

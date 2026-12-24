@@ -14102,6 +14102,30 @@ export const DE: Record<string, string> = {
   "Duplicate schedule": "Bauteilliste duplizieren",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Loch so lassen, wie es ist (Größe, Kopf und Oberfläche; der Typ steht darin)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Öffnen Sie eine Datei mit File → Open.",
+  "Updates are checked in the built app, not in development.": "Updates werden nur in der installierten App geprüft, nicht in der Entwicklung.",
+  "Save the project first: its versions live in its file.": "Speichern Sie zuerst das Projekt: Seine Versionen liegen in seiner Datei.",
+  "Opening the version in another Lapin window.": "Die Version wird in einem anderen Lapin-Fenster geöffnet.",
+  "Your unsaved work is back. Save it to keep it.": "Ihre nicht gespeicherte Arbeit ist wieder da. Speichern Sie sie, um sie zu behalten.",
+  "The engine stopped and was restarted.": "Die Engine wurde angehalten und neu gestartet.",
+  "The engine stopped; restarting…": "Die Engine wurde angehalten; Neustart …",
+  "The engine could not be restarted: quit and reopen Lapin.": "Die Engine konnte nicht neu gestartet werden: Beenden Sie Lapin und öffnen Sie es erneut.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Ort nicht gefunden. Versuchen Sie einen Ortsnamen, eine Adresse oder \"lat, lon\".",
+  "Could not reach the geocoding service.": "Der Geokodierungsdienst ist nicht erreichbar.",
+  "Choose at least terrain, orthophoto, or buildings.": "Wählen Sie mindestens Gelände, Orthofoto oder Gebäude.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "OpenStreetMap-Gebäude konnten nicht abgerufen werden; Gelände und Orthofoto wurden beibehalten.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Wählen Sie ein GeoTIFF oder ein JPEG/PNG zusammen mit seiner World-Datei.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Wählen Sie eine GeoTIFF-DEM-Datei (.tif oder .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Wählen Sie ein Graustufen-Höhenbild (PNG oder JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Geben Sie zwei Zahlen ein: minimale, maximale Höhe (max > min).",
+  "Enter positive width and height in metres.": "Geben Sie eine positive Breite und Höhe in Metern ein.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Verknüpfen Sie zuerst eine Punktwolke (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Verknüpfen Sie zuerst eine klassifizierte Punktwolke (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "ausgerichtet",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ wählen · Tab übernehmen · Enter ausführen · Esc verlassen",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Ein Komma zwischen Ziffern mit Leerzeichen davor und danach (wie 0 0 100,50) wird als zwei Zahlen gelesen. Verwenden Sie einen Punkt für Dezimalstellen oder setzen Sie ; zwischen die Felder.",
+  "The move could not be undone, so the typed distance was not applied.": "Die Verschiebung konnte nicht rückgängig gemacht werden, daher wurde der eingegebene Abstand nicht angewendet.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

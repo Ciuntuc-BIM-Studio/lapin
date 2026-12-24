@@ -14139,6 +14139,30 @@ export const DA: Record<string, string> = {
   "Duplicate schedule": "Duplikér skema",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Behold hullet, som det er (dets størrelse, top og afslutning; typen står inde i det)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Brug File → Open for at åbne en fil.",
+  "Updates are checked in the built app, not in development.": "Opdateringer søges kun i den byggede app, ikke under udvikling.",
+  "Save the project first: its versions live in its file.": "Gem først projektet: dets versioner ligger i dets fil.",
+  "Opening the version in another Lapin window.": "Åbner versionen i et andet Lapin-vindue.",
+  "Your unsaved work is back. Save it to keep it.": "Dit ikke-gemte arbejde er tilbage. Gem det for at beholde det.",
+  "The engine stopped and was restarted.": "Motoren stoppede og blev genstartet.",
+  "The engine stopped; restarting…": "Motoren stoppede; genstarter…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Motoren kunne ikke genstartes: luk og åbn Lapin igen.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Stedet blev ikke fundet. Prøv et bynavn, en adresse eller \"lat, lon\".",
+  "Could not reach the geocoding service.": "Kunne ikke få forbindelse til geokodningstjenesten.",
+  "Choose at least terrain, orthophoto, or buildings.": "Vælg mindst terræn, ortofoto eller bygninger.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "OpenStreetMap-bygninger kunne ikke hentes; terræn og ortofoto blev beholdt.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Vælg en GeoTIFF eller en JPEG/PNG sammen med dens world-fil.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Vælg en GeoTIFF DEM-fil (.tif eller .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Vælg et gråtonebillede som højdekort (PNG eller JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Angiv to tal: min., maks. kote (maks. > min.).",
+  "Enter positive width and height in metres.": "Angiv en positiv bredde og højde i meter.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Tilknyt først en punktsky (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Tilknyt først en klassificeret punktsky (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "justeret",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ vælg · Tab skriv det · Enter kør · Esc forlad",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Et komma mellem cifre med mellemrum omkring (som 0 0 100,50) læses som to tal. Brug punktum til decimaler, eller sæt ; mellem felterne.",
+  "The move could not be undone, so the typed distance was not applied.": "Flytningen kunne ikke fortrydes, så den indtastede afstand blev ikke anvendt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -20343,6 +20343,30 @@ export const VI: Record<string, string> = {
   "Duplicate schedule": "Nhân bản bảng thống kê",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Giữ nguyên lỗ mở (kích thước, đỉnh và hoàn thiện; loại nằm bên trong)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Dùng Tệp → Mở để mở một tệp.",
+  "Updates are checked in the built app, not in development.": "Bản cập nhật chỉ được kiểm tra trong ứng dụng đã đóng gói, không phải khi đang phát triển.",
+  "Save the project first: its versions live in its file.": "Hãy lưu dự án trước: các phiên bản của nó nằm trong tệp của dự án.",
+  "Opening the version in another Lapin window.": "Đang mở phiên bản trong một cửa sổ Lapin khác.",
+  "Your unsaved work is back. Save it to keep it.": "Công việc chưa lưu của bạn đã được khôi phục. Hãy lưu để giữ lại.",
+  "The engine stopped and was restarted.": "Engine đã dừng và đã được khởi động lại.",
+  "The engine stopped; restarting…": "Engine đã dừng; đang khởi động lại…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Không thể khởi động lại engine: hãy thoát và mở lại Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Không tìm thấy vị trí. Hãy thử tên thành phố, địa chỉ đường phố hoặc \"lat, lon\".",
+  "Could not reach the geocoding service.": "Không thể kết nối tới dịch vụ mã hóa địa lý.",
+  "Choose at least terrain, orthophoto, or buildings.": "Hãy chọn ít nhất địa hình, ảnh trực giao hoặc công trình.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Không thể tải các công trình OpenStreetMap; địa hình và ảnh trực giao vẫn được giữ lại.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Hãy chọn một GeoTIFF, hoặc JPEG/PNG cùng với tệp world của nó.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Hãy chọn một tệp GeoTIFF DEM (.tif hoặc .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Hãy chọn một ảnh bản đồ độ cao thang xám (PNG hoặc JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Nhập hai số: cao độ nhỏ nhất, lớn nhất (lớn nhất > nhỏ nhất).",
+  "Enter positive width and height in metres.": "Nhập chiều rộng và chiều cao dương theo mét.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Hãy liên kết đám mây điểm trước (Chèn → Liên kết đám mây điểm, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Hãy liên kết đám mây điểm đã phân loại trước (Chèn → Liên kết đám mây điểm, LAS/LAZ).",
+  "aligned": "căn thẳng hàng",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ chọn · Tab nhập · Enter chạy · Esc thoát",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Dấu phẩy giữa các chữ số có khoảng trắng hai bên (như 0 0 100,50) được đọc là hai số. Hãy dùng dấu chấm cho số thập phân, hoặc đặt ; giữa các trường.",
+  "The move could not be undone, so the typed distance was not applied.": "Không thể hoàn tác thao tác di chuyển, nên khoảng cách đã nhập không được áp dụng.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

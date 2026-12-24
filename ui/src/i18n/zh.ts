@@ -14137,6 +14137,30 @@ export const ZH: Record<string, string> = {
   "Duplicate schedule": "复制明细表",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': '保持洞口原样（尺寸、顶部和饰面不变；类型放在其中）',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "使用“文件 → 打开”来打开文件。",
+  "Updates are checked in the built app, not in development.": "更新仅在已构建的应用中检查，开发环境下不检查。",
+  "Save the project first: its versions live in its file.": "请先保存项目：其版本保存在项目文件中。",
+  "Opening the version in another Lapin window.": "正在另一个 Lapin 窗口中打开该版本。",
+  "Your unsaved work is back. Save it to keep it.": "您未保存的工作已恢复。请保存以保留。",
+  "The engine stopped and was restarted.": "引擎已停止并已重新启动。",
+  "The engine stopped; restarting…": "引擎已停止；正在重新启动…",
+  "The engine could not be restarted: quit and reopen Lapin.": "无法重新启动引擎：请退出并重新打开 Lapin。",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "未找到该位置。请尝试城市名称、街道地址或 \"lat, lon\"。",
+  "Could not reach the geocoding service.": "无法连接到地理编码服务。",
+  "Choose at least terrain, orthophoto, or buildings.": "请至少选择地形、正射影像或建筑物。",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "无法获取 OpenStreetMap 建筑物；已保留地形和正射影像。",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "请选择 GeoTIFF，或 JPEG/PNG 及其世界文件。",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "请选择 GeoTIFF DEM 文件（.tif 或 .tiff）。",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "请选择灰度高度图图像（PNG 或 JPEG）。",
+  "Enter two numbers: min, max elevation (max > min).": "请输入两个数字：最小、最大高程（最大 > 最小）。",
+  "Enter positive width and height in metres.": "请输入以米为单位的正数宽度和高度。",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "请先链接点云（插入 → 链接点云，LAS/LAZ/E57/PLY/XYZ）。",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "请先链接已分类的点云（插入 → 链接点云，LAS/LAZ）。",
+  "aligned": "已对齐",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ 选择 · Tab 输入 · Enter 运行 · Esc 退出",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "数字之间、两侧带空格的逗号（如 0 0 100,50）会被读作两个数字。小数请使用小数点，或在字段之间加上 ;。",
+  "The move could not be undone, so the typed distance was not applied.": "无法撤销该移动，因此未应用所输入的距离。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

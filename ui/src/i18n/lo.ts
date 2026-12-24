@@ -14198,6 +14198,30 @@ export const LO: Record<string, string> = {
   "Duplicate schedule": "ສຳເນົາຕາຕະລາງລາຍການ",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'ຮັກສາຮູໄວ້ຕາມເດີມ (ຂະໜາດ, ຫົວ ແລະ ການແຕ່ງ; ຊະນິດຢູ່ພາຍໃນ)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "ໃຊ້ ໄຟລ໌ → ເປີດ ເພື່ອເປີດໄຟລ໌.",
+  "Updates are checked in the built app, not in development.": "ການອັບເດດຖືກກວດສອບໃນແອັບທີ່ບິວແລ້ວ, ບໍ່ແມ່ນໃນລະຫວ່າງການພັດທະນາ.",
+  "Save the project first: its versions live in its file.": "ບັນທຶກໂປຣເຈັກກ່ອນ: ເວີຊັນຂອງມັນຢູ່ໃນໄຟລ໌ຂອງມັນ.",
+  "Opening the version in another Lapin window.": "ກຳລັງເປີດເວີຊັນໃນໜ້າຕ່າງ Lapin ອື່ນ.",
+  "Your unsaved work is back. Save it to keep it.": "ງານທີ່ຍັງບໍ່ໄດ້ບັນທຶກຂອງທ່ານກັບຄືນມາແລ້ວ. ບັນທຶກເພື່ອເກັບໄວ້.",
+  "The engine stopped and was restarted.": "ເອັນຈິນຢຸດເຮັດວຽກ ແລະ ຖືກເລີ່ມໃໝ່ແລ້ວ.",
+  "The engine stopped; restarting…": "ເອັນຈິນຢຸດເຮັດວຽກ; ກຳລັງເລີ່ມໃໝ່…",
+  "The engine could not be restarted: quit and reopen Lapin.": "ບໍ່ສາມາດເລີ່ມເອັນຈິນໃໝ່ໄດ້: ອອກຈາກ Lapin ແລ້ວເປີດໃໝ່.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "ບໍ່ພົບສະຖານທີ່. ລອງໃສ່ຊື່ເມືອງ, ທີ່ຢູ່ຖະໜົນ ຫຼື \"lat, lon\".",
+  "Could not reach the geocoding service.": "ບໍ່ສາມາດເຊື່ອມຕໍ່ບໍລິການ geocoding ໄດ້.",
+  "Choose at least terrain, orthophoto, or buildings.": "ເລືອກຢ່າງໜ້ອຍ ພູມປະເທດ, ພາບ orthophoto ຫຼື ອາຄານ.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "ບໍ່ສາມາດດຶງອາຄານຈາກ OpenStreetMap ໄດ້; ພູມປະເທດ ແລະ orthophoto ຖືກເກັບໄວ້.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "ເລືອກ GeoTIFF, ຫຼື JPEG/PNG ພ້ອມກັບໄຟລ໌ world ຂອງມັນ.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "ເລືອກໄຟລ໌ GeoTIFF DEM (.tif ຫຼື .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "ເລືອກຮູບ heightmap ແບບສີເທົາ (PNG ຫຼື JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "ປ້ອນເລກສອງຄ່າ: ລະດັບສູງຕ່ຳສຸດ, ສູງສຸດ (ສູງສຸດ > ຕ່ຳສຸດ).",
+  "Enter positive width and height in metres.": "ປ້ອນຄວາມກວ້າງ ແລະ ຄວາມສູງທີ່ເປັນຄ່າບວກເປັນແມັດ.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "ເຊື່ອມໂຍງ point cloud ກ່ອນ (ແຊກ → ເຊື່ອມໂຍງ point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "ເຊື່ອມໂຍງ point cloud ທີ່ຈັດປະເພດແລ້ວກ່ອນ (ແຊກ → ເຊື່ອມໂຍງ point cloud, LAS/LAZ).",
+  "aligned": "ຈັດແນວແລ້ວ",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ ເລືອກ · Tab ພິມ · Enter ແລ່ນ · Esc ອອກ",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "ເຄື່ອງໝາຍຈຸດ​ຂັ້ນລະຫວ່າງຕົວເລກທີ່ມີຊ່ອງວ່າງອ້ອມ (ເຊັ່ນ 0 0 100,50) ຈະຖືກອ່ານເປັນເລກສອງຄ່າ. ໃຊ້ຈຸດສຳລັບທົດສະນິຍົມ, ຫຼື ໃສ່ ; ລະຫວ່າງຊ່ອງ.",
+  "The move could not be undone, so the typed distance was not applied.": "ບໍ່ສາມາດຍົກເລີກການຍ້າຍໄດ້, ດັ່ງນັ້ນໄລຍະທີ່ພິມຈຶ່ງບໍ່ຖືກນຳໃຊ້.",
 };
 
 /** Phrases with a number or a name in them. */

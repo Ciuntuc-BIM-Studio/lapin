@@ -20264,6 +20264,30 @@ export const EL: Record<string, string> = {
   "Duplicate schedule": "Διπλασιασμός πίνακα",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Διατήρηση της οπής ως έχει (μέγεθος, κεφαλή και τελείωμα· ο τύπος μπαίνει μέσα της)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Χρησιμοποιήστε Αρχείο → Άνοιγμα για να ανοίξετε ένα αρχείο.",
+  "Updates are checked in the built app, not in development.": "Οι ενημερώσεις ελέγχονται στην τελική εφαρμογή, όχι κατά την ανάπτυξη.",
+  "Save the project first: its versions live in its file.": "Αποθηκεύστε πρώτα το έργο: οι εκδόσεις του βρίσκονται στο αρχείο του.",
+  "Opening the version in another Lapin window.": "Άνοιγμα της έκδοσης σε άλλο παράθυρο του Lapin.",
+  "Your unsaved work is back. Save it to keep it.": "Η μη αποθηκευμένη εργασία σας επανήλθε. Αποθηκεύστε την για να τη κρατήσετε.",
+  "The engine stopped and was restarted.": "Η μηχανή σταμάτησε και επανεκκινήθηκε.",
+  "The engine stopped; restarting…": "Η μηχανή σταμάτησε· γίνεται επανεκκίνηση…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Δεν ήταν δυνατή η επανεκκίνηση της μηχανής: κλείστε και ανοίξτε ξανά το Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Η τοποθεσία δεν βρέθηκε. Δοκιμάστε όνομα πόλης, διεύθυνση οδού ή \"lat, lon\".",
+  "Could not reach the geocoding service.": "Δεν ήταν δυνατή η σύνδεση με την υπηρεσία γεωκωδικοποίησης.",
+  "Choose at least terrain, orthophoto, or buildings.": "Επιλέξτε τουλάχιστον έδαφος, ορθοφωτογραφία ή κτίρια.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Τα κτίρια του OpenStreetMap δεν ήταν δυνατό να ληφθούν· το έδαφος και η ορθοφωτογραφία διατηρήθηκαν.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Επιλέξτε ένα GeoTIFF ή ένα JPEG/PNG μαζί με το αρχείο world του.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Επιλέξτε ένα αρχείο GeoTIFF DEM (.tif ή .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Επιλέξτε μια εικόνα χάρτη υψών σε κλίμακα του γκρι (PNG ή JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Εισαγάγετε δύο αριθμούς: ελάχιστο, μέγιστο υψόμετρο (μέγ. > ελάχ.).",
+  "Enter positive width and height in metres.": "Εισαγάγετε θετικό πλάτος και ύψος σε μέτρα.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Συνδέστε πρώτα ένα νέφος σημείων (Εισαγωγή → Σύνδεση νέφους σημείων, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Συνδέστε πρώτα ένα ταξινομημένο νέφος σημείων (Εισαγωγή → Σύνδεση νέφους σημείων, LAS/LAZ).",
+  "aligned": "ευθυγραμμισμένο",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ επιλογή · Tab πληκτρολόγηση · Enter εκτέλεση · Esc έξοδος",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Ένα κόμμα ανάμεσα σε ψηφία με κενά γύρω του (όπως 0 0 100,50) διαβάζεται ως δύο αριθμοί. Χρησιμοποιήστε τελεία για τα δεκαδικά ή βάλτε ; ανάμεσα στα πεδία.",
+  "The move could not be undone, so the typed distance was not applied.": "Η μετακίνηση δεν μπόρεσε να αναιρεθεί, γι' αυτό η πληκτρολογημένη απόσταση δεν εφαρμόστηκε.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -20299,6 +20299,30 @@ export const UK: Record<string, string> = {
   "Duplicate schedule": "Дублювати відомість",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Зберегти отвір як є (розмір, верх і оздоблення; тип стає всередину)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Використайте File → Open, щоб відкрити файл.",
+  "Updates are checked in the built app, not in development.": "Оновлення перевіряються лише у зібраному застосунку, а не під час розробки.",
+  "Save the project first: its versions live in its file.": "Спершу збережіть проєкт: його версії зберігаються в його файлі.",
+  "Opening the version in another Lapin window.": "Відкриваємо версію в іншому вікні Lapin.",
+  "Your unsaved work is back. Save it to keep it.": "Вашу незбережену роботу відновлено. Збережіть її, щоб не втратити.",
+  "The engine stopped and was restarted.": "Рушій зупинився і був перезапущений.",
+  "The engine stopped; restarting…": "Рушій зупинився; перезапуск…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Не вдалося перезапустити рушій: закрийте й знову відкрийте Lapin.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Місце не знайдено. Спробуйте назву міста, адресу або \"lat, lon\".",
+  "Could not reach the geocoding service.": "Не вдалося зв'язатися зі службою геокодування.",
+  "Choose at least terrain, orthophoto, or buildings.": "Виберіть принаймні рельєф, ортофотоплан або будівлі.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "Не вдалося завантажити будівлі OpenStreetMap; рельєф та ортофотоплан збережено.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Виберіть GeoTIFF або JPEG/PNG разом з його world-файлом.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Виберіть файл GeoTIFF DEM (.tif або .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Виберіть зображення карти висот у відтінках сірого (PNG або JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Введіть два числа: мінімальну та максимальну позначку (макс. > мін.).",
+  "Enter positive width and height in metres.": "Введіть додатні ширину та висоту в метрах.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Спершу підключіть хмару точок (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Спершу підключіть класифіковану хмару точок (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "вирівняний",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ вибрати · Tab ввести · Enter виконати · Esc вийти",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Кома між цифрами з пробілами навколо (як у 0 0 100,50) читається як два числа. Використовуйте крапку для десяткових дробів або поставте ; між полями.",
+  "The move could not be undone, so the typed distance was not applied.": "Переміщення не вдалося скасувати, тому введену відстань не застосовано.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

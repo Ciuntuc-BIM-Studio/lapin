@@ -20321,6 +20321,30 @@ export const SV: Record<string, string> = {
   "Duplicate schedule": "Duplicera förteckning",
   // Keep the hole when an opening is filled (decision 4460).
   'Keep the hole as it is (its size, head and finish; the type stands inside it)': 'Behåll hålet som det är (dess storlek, överdel och ytskikt; typen står inuti)',
+  // Phrases of the interface audit of 24.12.2026 (notices that had no translation).
+  "Use File → Open to open a file.": "Använd File → Open för att öppna en fil.",
+  "Updates are checked in the built app, not in development.": "Uppdateringar söks bara i den byggda appen, inte under utveckling.",
+  "Save the project first: its versions live in its file.": "Spara projektet först: dess versioner finns i dess fil.",
+  "Opening the version in another Lapin window.": "Öppnar versionen i ett annat Lapin-fönster.",
+  "Your unsaved work is back. Save it to keep it.": "Ditt osparade arbete är tillbaka. Spara det för att behålla det.",
+  "The engine stopped and was restarted.": "Motorn stannade och startades om.",
+  "The engine stopped; restarting…": "Motorn stannade; startar om…",
+  "The engine could not be restarted: quit and reopen Lapin.": "Motorn kunde inte startas om: avsluta och öppna Lapin igen.",
+  "Location not found. Try a city name, street address, or \"lat, lon\".": "Platsen hittades inte. Prova ett ortnamn, en adress eller \"lat, lon\".",
+  "Could not reach the geocoding service.": "Det gick inte att nå geokodningstjänsten.",
+  "Choose at least terrain, orthophoto, or buildings.": "Välj minst terräng, ortofoto eller byggnader.",
+  "OpenStreetMap buildings could not be fetched; terrain and orthophoto were kept.": "OpenStreetMap-byggnader kunde inte hämtas; terräng och ortofoto behölls.",
+  "Pick a GeoTIFF, or a JPEG/PNG together with its world file.": "Välj en GeoTIFF, eller en JPEG/PNG tillsammans med dess world-fil.",
+  "Pick a GeoTIFF DEM file (.tif or .tiff).": "Välj en GeoTIFF DEM-fil (.tif eller .tiff).",
+  "Pick a grayscale heightmap image (PNG or JPEG).": "Välj en gråskalebild som höjdkarta (PNG eller JPEG).",
+  "Enter two numbers: min, max elevation (max > min).": "Ange två tal: min, max höjd (max > min).",
+  "Enter positive width and height in metres.": "Ange positiv bredd och höjd i meter.",
+  "Link a point cloud first (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).": "Länka först ett punktmoln (Insert → Link point cloud, LAS/LAZ/E57/PLY/XYZ).",
+  "Link a classified point cloud first (Insert → Link point cloud, LAS/LAZ).": "Länka först ett klassificerat punktmoln (Insert → Link point cloud, LAS/LAZ).",
+  "aligned": "justerad",
+  "↑↓ choose · Tab type it · Enter run · Esc leave": "↑↓ välj · Tab skriv det · Enter kör · Esc lämna",
+  "A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.": "Ett komma mellan siffror med mellanslag runt (som 0 0 100,50) tolkas som två tal. Använd punkt för decimaler, eller sätt ; mellan fälten.",
+  "The move could not be undone, so the typed distance was not applied.": "Flytten kunde inte ångras, så det inskrivna avståndet tillämpades inte.",
 };
 
 /** Phrases with a number or a name in them. */
