@@ -392,7 +392,7 @@ export function ExtensionsDialog() {
   const updates = updatesHere(installed, list).length;
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Extensions" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog extensions-dialog" data-dialog="extensions" style={{ width: 860 }}>
+      <div data-enter="own" className="dialog extensions-dialog" data-dialog="extensions" style={{ width: 860 }}>
         <header className="dialog-head">
           <span className="panel-title">Extensions</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>

@@ -96,7 +96,7 @@ export function VersionsDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Versions" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Versions" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Versions · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="version-save">

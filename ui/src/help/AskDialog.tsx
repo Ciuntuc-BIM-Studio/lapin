@@ -57,7 +57,7 @@ export function AskDialog({ onClose, onReport }: { onClose: () => void; onReport
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(onClose)}>
-      <div className="dialog ask-dialog" role="dialog" aria-label="Ask Lapin" tabIndex={-1} ref={focus} onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog ask-dialog" role="dialog" aria-label="Ask Lapin" tabIndex={-1} ref={focus} onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title"><BunnyIcon size={16} /> Ask Lapin</span>
           <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>

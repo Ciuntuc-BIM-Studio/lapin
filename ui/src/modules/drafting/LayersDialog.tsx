@@ -26,7 +26,7 @@ export function LayersDialog() {
   const set = (name: string, patch: Partial<Layer> & { newName?: string }) => void execute('drafting.setLayer', { name, ...patch });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Drafting layers" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Drafting layers" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Drafting layers</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
         <LayerCombosPart />

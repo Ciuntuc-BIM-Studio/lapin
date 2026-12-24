@@ -264,7 +264,7 @@ export function PreferencesDialog() {
   const theme = (choice: ThemeChoice) => { setPrefs({ theme: choice }); useUi.setState({ theme: resolveTheme(choice) }); };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Preferences" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog prefs-dialog" data-testid="preferences">
+      <div data-enter="own" className="dialog prefs-dialog" data-testid="preferences">
         <header className="dialog-head">
           <span className="panel-title">Preferences</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>

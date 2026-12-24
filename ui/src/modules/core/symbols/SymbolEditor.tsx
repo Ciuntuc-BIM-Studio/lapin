@@ -387,7 +387,7 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
 
   return (
     <div className="dialog-backdrop">
-      <div className="dialog tb-designer sy-editor" role="dialog" aria-label="Symbol editor" data-dialog="symbol-editor" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog tb-designer sy-editor" role="dialog" aria-label="Symbol editor" data-dialog="symbol-editor" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">{title ?? 'Symbol editor'}</span>
           <input className="tb-name" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-label="Name" data-field="sy-name" data-no-i18n />

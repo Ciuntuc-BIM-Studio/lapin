@@ -21,7 +21,7 @@ export function TempDimPropertiesDialog() {
   const ok = () => { setPrefs({ tempDimRef: choice.walls, tempDimOpeningRef: choice.openings }); close(); };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog temp-dim-dialog" role="dialog" aria-label="Temporary dimension properties" data-testid="temp-dim-dialog" onClick={(e) => e.stopPropagation()}
+      <div data-enter="own" className="dialog temp-dim-dialog" role="dialog" aria-label="Temporary dimension properties" data-testid="temp-dim-dialog" onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
         <header className="dialog-head"><span className="panel-title">Temporary dimension properties</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">

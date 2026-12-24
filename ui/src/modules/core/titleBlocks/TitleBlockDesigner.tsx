@@ -260,7 +260,7 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
     setTool('text');
   };
 
-  if (!t) return <div className="dialog-backdrop"><div className="dialog"><p className="muted">Reading…</p></div></div>;
+  if (!t) return <div className="dialog-backdrop"><div data-enter="own" className="dialog"><p className="muted">Reading…</p></div></div>;
   const item = sel != null ? t.items[sel] : null;
   const vb = { x: -PAD, y: -PAD, w: t.w + 2 * PAD, h: t.h + 2 * PAD };
   const Y = (y: number) => t.h - y;
@@ -353,7 +353,7 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
   const textItem = item?.type === 'text' ? item : null;
   return (
     <div className="dialog-backdrop">
-      <div className="dialog tb-designer" role="dialog" aria-label="Title block designer" data-dialog="title-block-designer" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog tb-designer" role="dialog" aria-label="Title block designer" data-dialog="title-block-designer" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Title block designer</span>
           <input className="tb-name" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-label="Name" data-field="tb-name" data-no-i18n />

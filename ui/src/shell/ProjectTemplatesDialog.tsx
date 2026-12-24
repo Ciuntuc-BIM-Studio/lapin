@@ -60,7 +60,7 @@ export function SaveTemplateDialog() {
   };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Save as template" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog" data-testid="save-template" style={{ width: 460 }}>
+      <div data-enter="own" className="dialog" data-testid="save-template" style={{ width: 460 }}>
         <header className="dialog-head">
           <span className="panel-title">Save as template</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
@@ -171,7 +171,7 @@ export function ProjectTemplatesDialog() {
   };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Project templates" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog" data-testid="project-templates" style={{ width: 700 }}>
+      <div data-enter="own" className="dialog" data-testid="project-templates" style={{ width: 700 }}>
         <header className="dialog-head">
           <span className="panel-title">Project templates</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>

@@ -125,7 +125,7 @@ export function CdeAdminDialog() {
   const close = () => useUi.setState({ dialog: 'remote' });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Administration" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Administration" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title"><ShieldCheck size={14} /> Administration · <span data-no-i18n>{server}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">{server ? <AdminPanel server={server} /> : <p className="muted">No server.</p>}</div>
         <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>

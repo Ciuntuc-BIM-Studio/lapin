@@ -21274,7 +21274,7 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=levels] [data-map-row]').count() > 0, 'the map lists the levels with their plans');
       await t.page.locator('[data-testid=project-map] input[type=search]').fill('3D');
       await t.wait(200);
-      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=3d]').count() === 1, 'the search keeps the 3D views');
+      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group="3d"]').count() === 1, 'the search keeps the 3D views');
       await t.shot('project-map', { of: '[data-testid=project-map]', pad: 6 });
       await t.page.locator('[data-testid=project-map] input[type=search]').fill('');
       await t.page.locator('[data-testid=project-map] [data-map-row="3d"] .tree-item').dblclick();

@@ -62,7 +62,7 @@ export function AreaSchemesDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide room-colors" role="dialog" aria-label="Area schemes" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide room-colors" role="dialog" aria-label="Area schemes" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Area schemes</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>

@@ -4,7 +4,9 @@
  *    on the backdrop does not), see `backdropClose`;
  *  - focus goes into the dialog when it opens and back to where it was when it closes, and the dialog is modal for assistive
  *    technology (`useDialogLayer`, mounted once in the App, applies this to every `.dialog-backdrop`, old markup included);
- *  - Escape closes it, also from a field (app/keys.ts), unless the field took the key first.
+ *  - Escape closes it, also from a field (app/keys.ts), unless the field took the key first;
+ *  - Enter in a one-line field accepts it, like the footer's primary button (audit P2, `enterAccepts`): for every dialog, old
+ *    markup included, unless the field or the dialog handled the key itself (`data-enter="own"`, a prevented key, a blurred field).
  * `Dialog` is the markup with the existing class names (`dialog-backdrop`, `dialog`, `dialog-head`, `dialog-body`,
  * `dialog-foot`) so tests and guide scenes keep finding what they drive.
  * `resizable` lets the user drag the dialog's corner to a size of their own, its body scrolling and its content reflowing
@@ -35,6 +37,27 @@ export function Dialog({ title, onClose, children, footer, className, backdropCl
       </div>
     </div>
   );
+}
+
+/** Field kinds whose Enter means "I am done typing". */
+const ENTER_INPUTS = new Set(['text', 'number', 'search', 'email', 'url', 'tel', 'password', '']);
+
+/**
+ * Whether an Enter pressed in a dialog accepts it (audit P2): a one-line field (never a textarea, a select, a button, a
+ * checkbox or a range) whose Enter nobody handled: not prevented, not blurring the field (the cells commit that way), no
+ * Ctrl/Cmd/Alt/Shift, no input method composing, and not inside a part marked `data-enter="own"`.
+ */
+export function enterAccepts(k: {
+  key: string; defaultPrevented: boolean; mod: boolean; composing: boolean;
+  tag: string; inputType?: string; own: boolean; stillFocused: boolean;
+}): boolean {
+  if (k.key !== 'Enter' || k.defaultPrevented || k.mod || k.composing || k.own || !k.stillFocused) return false;
+  return k.tag === 'INPUT' && ENTER_INPUTS.has((k.inputType ?? 'text').toLowerCase());
+}
+
+/** Ctrl/Cmd+Enter in a text area accepts the dialog too. */
+export function ctrlEnterAccepts(k: { key: string; defaultPrevented: boolean; ctrlOrMeta: boolean; tag: string; own: boolean }): boolean {
+  return k.key === 'Enter' && k.ctrlOrMeta && !k.defaultPrevented && !k.own && k.tag === 'TEXTAREA';
 }
 
 /** The backdrops now on the screen, newest last. */
@@ -78,9 +101,26 @@ export function useDialogLayer(): void {
       if (!all.length) before = null;
       open = all.length;
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter') return;
+      const all = layers();
+      const top = all[all.length - 1];
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      if (!top || !t || !top.contains(t)) return;
+      const own = !!t.closest('[data-enter="own"]');
+      const ok = enterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, mod: e.ctrlKey || e.metaKey || e.altKey || e.shiftKey, composing: e.isComposing,
+        tag: t.tagName, inputType: (t as HTMLInputElement).type, own, stillFocused: document.activeElement === t })
+        || ctrlEnterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, ctrlOrMeta: e.ctrlKey || e.metaKey, tag: t.tagName, own });
+      if (!ok) return;
+      const primary = top.querySelector<HTMLButtonElement>('.dialog-foot .btn.primary:not(:disabled)');
+      if (!primary) return;
+      e.preventDefault();
+      primary.click();
+    };
+    document.addEventListener('keydown', onKey);
     const mo = new MutationObserver(() => sync());
     mo.observe(document.body, { childList: true, subtree: true });
     sync();
-    return () => mo.disconnect();
+    return () => { mo.disconnect(); document.removeEventListener('keydown', onKey); };
   }, []);
 }

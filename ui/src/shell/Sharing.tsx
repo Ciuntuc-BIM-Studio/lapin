@@ -63,7 +63,7 @@ export function ShareDialog() {
   const unreachable = error?.endsWith(UNREACHABLE_HINT) ? error.slice(0, -UNREACHABLE_HINT.length).trim() : null;
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog share-dialog" role="dialog" aria-label="Share session" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog share-dialog" role="dialog" aria-label="Share session" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Share session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!status?.active ? (
@@ -184,7 +184,7 @@ export function JoinDialog() {
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog" role="dialog" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Join session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Paste the link or the code the host sent you. You work in their project, on their computer: what you draw is theirs, and you undo only your own edits.</p>
@@ -262,7 +262,7 @@ export function GuestBar() {
   if (ended) {
     return (
       <div className="dialog-backdrop">
-        <div className="dialog" role="alertdialog" aria-label="Session ended">
+        <div data-enter="own" className="dialog" role="alertdialog" aria-label="Session ended">
           <header className="dialog-head"><span className="panel-title">The session ended</span></header>
           <div className="dialog-body"><p>{ended}</p></div>
           <footer className="dialog-foot"><button type="button" className="btn primary" onClick={leave}>Back to Lapin</button></footer>

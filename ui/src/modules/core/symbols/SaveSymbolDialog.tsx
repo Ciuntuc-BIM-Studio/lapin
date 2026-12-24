@@ -37,7 +37,7 @@ export function SaveSymbolDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog tpl-save" role="dialog" aria-label="Save as symbol" data-dialog="save-symbol" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog tpl-save" role="dialog" aria-label="Save as symbol" data-dialog="save-symbol" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Save as symbol</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <label className="doc-info-row"><span className="muted small">Name</span>

@@ -96,7 +96,7 @@ export function RemoteDialog() {
   const remote = status?.remotes[0] ?? null;
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Collaborate" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Collaborate" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Collaborate · {projectTitle(path)}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {status === null && <p className="muted">Reading the history…</p>}
@@ -383,7 +383,7 @@ export function OpenFromServerDialog() {
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Open from server" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Open from server" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Open from server</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The project is copied from the server or folder into a new file on this computer, and opened.</p>
@@ -434,7 +434,7 @@ export function SaveToServerDialog() {
   };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label="Save to server" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog" role="dialog" aria-label="Save to server" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Save to server</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!status && <p className="muted">Reading the history…</p>}
