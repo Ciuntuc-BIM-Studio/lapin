@@ -4617,6 +4617,18 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .vv-dialog > .dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .vv-dialog > .dialog-body > * { flex: none; }
 .vv-dialog > .dialog-body > .vv-content { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* The same on the dialog frame (audit P3): the frame's centre holds the body, which scrolls its tab's content. */
+.dialog.dframe.vv-dialog { width: min(1500px, calc(100vw - 32px)); height: calc(100vh - 64px); }
+.vv-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 10px 14px; }
+.vv-body > * { flex: none; }
+.vv-body > .vv-content { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.vv-body .vv-view-options { padding: 4px 0 6px; max-width: 520px; }
+.vv-body .vv-own-annotations { padding: 0 0 6px; }
+.vv-body .vv-view-options .dframe-control > select { width: 100%; }
+.field-schedule-dialog .dframe-row { grid-template-columns: minmax(220px, 360px) minmax(0, 1fr) auto; }
+.field-schedule-dialog .dframe-label-text { white-space: normal; }
+.vv-body .dframe-row { grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) auto; }
+.dialog-pinned .dialog.dframe.vv-dialog { width: 100%; height: auto; }
 
 /* The Quad (in-app idea #296): four quadrants at the cursor for the selection. */
 .quad { position: fixed; z-index: 61; width: 460px; max-width: calc(100vw - 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule-strong); border: 1px solid var(--rule-strong); border-radius: 6px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); overflow: hidden; }

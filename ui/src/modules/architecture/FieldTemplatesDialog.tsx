@@ -7,6 +7,8 @@
 
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
+import { DialogFrame } from '../../shell/DialogFrame';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { FileUp, HardDriveDownload, Package, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
@@ -40,15 +42,12 @@ export function FieldTemplatesDialog() {
   useEffect(() => { void keptTemplates().then(setKept); }, [version]);
   useEffect(() => { void shippedTemplates().then(setShipped); }, []);
   const close = () => useUi.setState({ dialog: null });
+  const frameOn = useDialogFrames((st) => st.newFrame);
   const fromFile = async () => {
     const f = await pickFile('Schedule template (.lapinschedule)', [TEMPLATE_EXT, 'json']);
     if (f && !(await make(new TextDecoder().decode(f.bytes)))) notify('That file is not a schedule template.');
   };
-  return (
-    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label="New schedule from a template" data-testid="field-templates-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">New schedule from a template</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
-        <div className="dialog-body">
+  const inner = (<>
           <p className="muted small">A template is a field schedule's setup: its filter, grouping and columns. Save one from a field schedule (Template…), then make a schedule from it in any project.</p>
           {shipped.length > 0 && <>
             <h4 className="eyebrow"><Package size={12} /> Shipped with Lapin</h4>
@@ -74,8 +73,18 @@ export function FieldTemplatesDialog() {
           <div className="row"><button type="button" className="btn" data-testid="template-from-file" onClick={() => void fromFile()}><FileUp size={14} />From a file…</button></div>
           <FirmFolderFiles ext={TEMPLATE_EXT} onPick={async (f) => { if (!(await make(new TextDecoder().decode(f.bytes)))) notify('That file is not a schedule template.'); }}
             save={{ disabled: kept.length === 0, choices: kept.map((f) => f.name), get: async (name) => { const f = kept.find((x) => x.name === name); return f ? { text: f.text, name: f.name } : null; } }} />
-        </div>
-        <DialogFooter mode="live" onClose={close} livePrimary={false} />
+  </>);
+  const footer = <DialogFooter mode="live" onClose={close} livePrimary={false} />;
+  if (frameOn) {
+    return <DialogFrame id="fieldTemplates" dataDialog="fieldTemplates" testId="field-templates-dialog" className="dframe-small" title="New schedule from a template" onClose={close} backdropCloses
+      centre={<div className="dframe-pad">{inner}</div>} footer={footer} />;
+  }
+  return (
+    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
+      <div className="dialog" role="dialog" aria-label="New schedule from a template" data-testid="field-templates-dialog" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">New schedule from a template</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
+        <div className="dialog-body">{inner}</div>
+        {footer}
       </div>
     </div>
   );

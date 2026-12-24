@@ -112,3 +112,8 @@
 .dframe-browser .furniture-new > :is(select, .btn) { width: 100%; min-width: 0; justify-content: flex-start; }
 .dframe-browser .furniture-new + .eyebrow, .dframe-browser .eyebrow { margin-top: 10px; }
 .dframe-centre > .dframe-empty, .dframe-centre [data-testid="furniture-type-edit"] > .muted { padding: 8px 10px; }
+
+/* A frame for a short dialog (a list and a few buttons): its height follows its content (audit P3). */
+.dialog.dframe.dframe-small { width: min(560px, calc(100vw - 32px)); min-width: 0; height: auto; min-height: 0; max-height: calc(100vh - 64px); }
+.dialog.dframe.dframe-small > .dialog-body { overflow: auto; }
+.dframe-pad { padding: 10px 14px; min-height: 0; overflow-y: auto; }

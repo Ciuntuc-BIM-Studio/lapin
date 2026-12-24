@@ -6,6 +6,8 @@
  */
 
 import { NumberField } from '../../shell/cells';
+import { DialogFrame, FrameRow } from '../../shell/DialogFrame';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Plus, TableCellsMerge, Trash2, X } from 'lucide-react';
@@ -55,6 +57,7 @@ export function FieldScheduleDialog() {
   // The filter's conditions in the one editor: all or any, and groups of them inside.
   const [group, setGroup] = useState<UGroup>(() => { const f = (node?.props.fields as FieldOptions | undefined)?.filter; return fromNativeGroup({ match: f?.match, conditions: f?.conditions, nested: f?.nested }); });
   const close = () => useUi.setState({ dialog: null });
+  const frameOn = useDialogFrames((st) => st.newFrame);
   useEffect(() => {
     let live = true;
     for (const d of DIMENSIONS) void fieldValues(d.field).then((v) => { if (live) setValues((x) => ({ ...x, [d.key]: v })); });
@@ -78,21 +81,17 @@ export function FieldScheduleDialog() {
     const r = await execute('architecture.updateSchedule', { id: node.id, fields: cleanOptions(o) });
     if (r !== null) close(); else notify('The schedule was not changed: see the message at the bottom.');
   };
-  return (
-    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div data-enter="own" className="dialog wide field-schedule-dialog" role="dialog" aria-label="Field schedule" data-testid="field-schedule-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title" data-no-i18n>{node.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
-        <div className="dialog-body">
+  const inner = (<>
           <p className="muted small">A field schedule lists any field of the elements, the model's own and those a file brings (a property of an imported IFC): filter them, group them and add up their values. It follows the model.</p>
 
           {(sources.length > 0 || o.source) && <>
             <h4 className="eyebrow">Rows</h4>
             <p className="muted small">One row for each element, or for each part of the elements (a plant of a planting, a timber member): the fields of the part first, then its element's.</p>
-            <select value={o.source ?? ''} data-testid="fs-source" aria-label="Rows" onChange={(e) => setO({ ...o, source: e.target.value || undefined })}>
+            <div className="dframe-group-body"><FrameRow label="Rows"><select value={o.source ?? ''} data-testid="fs-source" aria-label="Rows" onChange={(e) => setO({ ...o, source: e.target.value || undefined })}>
               <option value="">Elements</option>
               {sources.map((x) => <option key={x.source} value={x.source}>{x.label}</option>)}
               {o.source && !sources.some((x) => x.source === o.source) && <option value={o.source} data-no-i18n>{o.source}</option>}
-            </select>
+            </select></FrameRow></div>
           </>}
 
           <h4 className="eyebrow">Which elements</h4>
@@ -114,9 +113,9 @@ export function FieldScheduleDialog() {
             ))}
             <button type="button" className="btn small" data-testid="fs-add-group" onClick={() => setO({ ...o, groupBy: [...groupBy, ''] })}><Plus size={12} />Field</button>
           </div>
-          {groupBy.length > 0 && <label className="check"><input type="checkbox" checked={o.groupColumns !== false} onChange={(e) => setO({ ...o, groupColumns: e.target.checked ? undefined : false })} data-testid="fs-group-columns" />Show the grouping fields as the first columns</label>}
+          {groupBy.length > 0 && <FrameRow label="Show the grouping fields as the first columns"><input type="checkbox" checked={o.groupColumns !== false} onChange={(e) => setO({ ...o, groupColumns: e.target.checked ? undefined : false })} data-testid="fs-group-columns" /></FrameRow>}
           {/* Rychlas's right-hand table (forum topic 121): a storey written once over its rows. */}
-          {groupBy.length > 0 && o.groupColumns !== false && <label className="check" title={MERGE_TIP}><input type="checkbox" checked={o.mergeGroups === true} onChange={(e) => setO({ ...o, mergeGroups: e.target.checked || undefined })} data-testid="fs-merge-groups" />Merge their repeated values</label>}
+          {groupBy.length > 0 && o.groupColumns !== false && <FrameRow label="Merge their repeated values" title={MERGE_TIP}><input type="checkbox" checked={o.mergeGroups === true} onChange={(e) => setO({ ...o, mergeGroups: e.target.checked || undefined })} data-testid="fs-merge-groups" /></FrameRow>}
 
           <h4 className="eyebrow">Columns</h4>
           <p className="muted small">A field or a formula (= NetSideArea * 1.1). When rows are grouped, the aggregate says how a column's values are added up.</p>
@@ -178,16 +177,26 @@ export function FieldScheduleDialog() {
             <button type="button" className="btn small" data-testid="fs-add-subtotal" onClick={() => setO({ ...o, subtotals: [...subtotals, ''] })}><Plus size={12} />Field</button>
           </div>
 
-          <div className="row">
-            <label className="check"><input type="checkbox" checked={o.totals !== false} onChange={(e) => setO({ ...o, totals: e.target.checked })} data-testid="fs-totals" />Total row</label>
-            {o.totals !== false && <label className="check"><input type="checkbox" checked={o.totals === 'always'} onChange={(e) => setO({ ...o, totals: e.target.checked ? 'always' : true })} data-testid="fs-totals-always" />Total row under a single row too</label>}
-            <label className="check"><input type="checkbox" checked={o.count !== false} onChange={(e) => setO({ ...o, count: e.target.checked })} data-testid="fs-count" />Count column when grouped</label>
-            {!o.source && <label className="check" title="The elements of the linked projects held apart, read-only rows, their link named in the Link field"><input type="checkbox" checked={o.links === true} onChange={(e) => setO({ ...o, links: e.target.checked || undefined })} data-testid="fs-links" />Linked elements</label>}
+          <div className="dframe-group-body">
+            <FrameRow label="Total row"><input type="checkbox" checked={o.totals !== false} onChange={(e) => setO({ ...o, totals: e.target.checked })} data-testid="fs-totals" /></FrameRow>
+            {o.totals !== false && <FrameRow label="Total row under a single row too"><input type="checkbox" checked={o.totals === 'always'} onChange={(e) => setO({ ...o, totals: e.target.checked ? 'always' : true })} data-testid="fs-totals-always" /></FrameRow>}
+            <FrameRow label="Count column when grouped"><input type="checkbox" checked={o.count !== false} onChange={(e) => setO({ ...o, count: e.target.checked })} data-testid="fs-count" /></FrameRow>
+            {!o.source && <FrameRow label="Linked elements" title="The elements of the linked projects held apart, read-only rows, their link named in the Link field"><input type="checkbox" checked={o.links === true} onChange={(e) => setO({ ...o, links: e.target.checked || undefined })} data-testid="fs-links" /></FrameRow>}
           </div>
-        </div>
-        <DialogFooter mode="commit"
+  </>);
+  const footer = <DialogFooter mode="commit"
           onClose={close}
-          primary={{ label: 'Apply', 'data-testid': 'fs-apply', onClick: () => void apply() }} />
+          primary={{ label: 'Apply', 'data-testid': 'fs-apply', onClick: () => void apply() }} />;
+  if (frameOn) {
+    return <DialogFrame id="fieldSchedule" dataDialog="fieldSchedule" testId="field-schedule-dialog" className="wide field-schedule-dialog" title={node.name} rawTitle onClose={close} backdropCloses
+      centre={<div className="dframe-pad" data-enter="own">{inner}</div>} footer={footer} />;
+  }
+  return (
+    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
+      <div data-enter="own" className="dialog wide field-schedule-dialog" role="dialog" aria-label="Field schedule" data-testid="field-schedule-dialog" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title" data-no-i18n>{node.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
+        <div className="dialog-body">{inner}</div>
+        {footer}
       </div>
     </div>
   );

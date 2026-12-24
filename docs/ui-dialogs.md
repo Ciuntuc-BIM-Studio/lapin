@@ -23,6 +23,8 @@ Tracks audit P1, P3 and P23 of `docs/audit-2026-12-24.md` (decisions 4563–4566
 
 ## On the frame or the shared field row
 
+- `modules/architecture/FieldScheduleDialog.tsx`
+- `modules/architecture/FieldTemplatesDialog.tsx`
 - `modules/archicad/LibraryPartsDialog.tsx`
 - `modules/architecture/JoineryDialog.tsx`
 - `modules/architecture/RoofDialog.tsx`
@@ -34,6 +36,8 @@ Tracks audit P1, P3 and P23 of `docs/audit-2026-12-24.md` (decisions 4563–4566
 - `modules/core/MaterialsDialog.tsx`
 - `modules/core/ProfilesDialog.tsx`
 - `modules/core/symbols/SymbolsDialog.tsx`
+- `modules/core/VisibilityDialog.tsx`
+- `modules/cost/SchedulesDialog.tsx`
 - `modules/drafting/DimensionRulesDialog.tsx`
 - `modules/furniture/FurnitureLibraryDialog.tsx`
 - `modules/furniture/FurnitureTypesDialog.tsx`
@@ -46,13 +50,17 @@ Tracks audit P1, P3 and P23 of `docs/audit-2026-12-24.md` (decisions 4563–4566
 Door and window configurator, wall, floor (slab), stair, structure and furniture types, roofs, the libraries (hatches, profiles,
 symbols, line types) and **Materials** (with its R382 fixes: the name / category / "Draws as" row wraps without squeezing its
 boxes, a map's label sits level with its picture) were already on the frame; the frame being the default is what P3 changes for
-them. **Dimension rules** moved onto `FrameRow` in this pass.
+them. **Dimension rules** moved onto `FrameRow` in the first pass; **Visibility / Graphics** and the schedule dialogs in the second (below).
 
 ## Not yet on the frame (footer migrated, fields still their own grid)
 
-In the order they should move (by use): Visibility / Graphics (`modules/core/VisibilityDialog.tsx`), schedules
-(`modules/architecture/FieldScheduleDialog.tsx`, `modules/cost/SchedulesDialog.tsx`, schedule settings in
-`modules/core/ViewSettings.tsx`), then the rest:
+The frame on or off (View → Interface…) chooses between the two shapes of a migrated dialog; one body serves both.
+
+- **Visibility / Graphics** (`modules/core/VisibilityDialog.tsx`): `DialogFrame` with `pin="visibility"` (the head's Pin as panel, so the pinned dock tab is the same component), no rail or preview; the body (graphics set row, tabs, tables) in the centre, the footer a live `DialogFooter`. The Level of development, Hidden lines and "Only this view's own annotations" rows are `FrameRow`s; the category tables stay tables (they are grids of many columns, not label and control).
+- **Schedules** (`modules/cost/SchedulesDialog.tsx`, `modules/architecture/FieldScheduleDialog.tsx`, `modules/architecture/FieldTemplatesDialog.tsx`): `DialogFrame` (a small frame for the list and the templates). In the field schedule's editor the source (Rows) and the totals / grouping tick boxes are `FrameRow`s; the lists of group, column, sort and subtotal fields stay their own rows. The schedule's side settings (`viewport/ScheduleSettings.tsx`) are a panel of the schedule's view, not a dialog, and are not on the frame.
+- `DialogFrame` got `testId` (the old dialog's `data-testid`, so scenes and tests find it), `backdropCloses` (a click on the backdrop closes it, as the old dialogs did) and `rawTitle` (a schedule's own name is never translated).
+
+## Not yet on the frame (footer migrated, fields still their own grid)
 
 - `App.tsx`
 - `help/AskDialog.tsx`
@@ -71,8 +79,6 @@ In the order they should move (by use): Visibility / Graphics (`modules/core/Vis
 - `modules/architecture/CurtainWallDialog.tsx`
 - `modules/architecture/Egress.tsx`
 - `modules/architecture/EnergyExportDialog.tsx`
-- `modules/architecture/FieldScheduleDialog.tsx`
-- `modules/architecture/FieldTemplatesDialog.tsx`
 - `modules/architecture/JoineryData.tsx`
 - `modules/architecture/JoineryStylesDialog.tsx`
 - `modules/architecture/OpeningDialog.tsx`
@@ -149,7 +155,6 @@ In the order they should move (by use): Visibility / Graphics (`modules/core/Vis
 - `modules/core/VersionsDialog.tsx`
 - `modules/core/ViewRangeDialog.tsx`
 - `modules/core/ViewSettings.tsx`
-- `modules/core/VisibilityDialog.tsx`
 - `modules/core/cde/CheckDialog.tsx`
 - `modules/core/cde/IssueDialog.tsx`
 - `modules/core/cde/ProjectFolderDialog.tsx`
@@ -174,7 +179,6 @@ In the order they should move (by use): Visibility / Graphics (`modules/core/Vis
 - `modules/core/titleBlocks/TitleBlocksDialog.tsx`
 - `modules/cost/MapArticlesDialog.tsx`
 - `modules/cost/PriceListsDialog.tsx`
-- `modules/cost/SchedulesDialog.tsx`
 - `modules/daylight/DaylightDialog.tsx`
 - `modules/drafting/GridDialog.tsx`
 - `modules/drafting/ImportDxfDialog.tsx`

@@ -16,7 +16,7 @@ import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUp, Che
 import { EMPTY_FRAME, isCollapsed, shownTab, tabKeyTarget, toggleGroup, useFrameState, withHidden, withTab, type FrameState } from './dialogFrameState';
 import { PinButton } from './PinButton';
 import './dialogFrame.css';
-import { DialogFooter } from './Dialog';
+import { backdropClose, DialogFooter } from './Dialog';
 
 interface FrameCtx { state: FrameState; update: (f: (s: FrameState) => FrameState) => void }
 const Ctx = createContext<FrameCtx | null>(null);
@@ -151,9 +151,13 @@ export function PreviewPane({ id, views, active, onSelect, label, children }: { 
  * The dialog: header (title, roll up, close), the three zones, the footer. `rail` and `browser` are the left zone (omitted: no
  * left zone); `centre` and `preview` the others; `footer` is an `ActionBar`. `id` names the dialog for what it remembers.
  */
-export function DialogFrame({ id, pin, title, onClose, rail, browser, centre, preview, footer, className, labels, dataDialog }: {
+export function DialogFrame({ id, pin, title, onClose, rail, browser, centre, preview, footer, className, labels, dataDialog, testId, backdropCloses, rawTitle, titleNode }: {
   id: string; title: string; onClose: () => void;
   /** The dialog's id in `useUi.dialog` when it may be pinned as a panel of the Properties dock (audit P23). */ pin?: string;
+  /** The title as markup, where part of it is translated and part is a name (`Visibility / Graphics · {view}`); `title` stays its plain text for the label. */ titleNode?: ReactNode;
+  /** A click on the backdrop closes the dialog, as the old dialogs did that had it. */ backdropCloses?: boolean;
+  /** The title is a name of the user's own (a schedule's): never translated. */ rawTitle?: boolean;
+  /** The `data-testid` the old dialog had, when scenes or tests find it by one (else `dframe-<id>`). */ testId?: string;
   /** The `data-dialog` the old dialog had, when it had one (scenes, tests and tools find the dialog by it); else the id. */ dataDialog?: string;
   rail?: readonly RailItem[]; browser?: (railId: string) => ReactNode;
   centre: ReactNode; preview?: ReactNode; footer?: ReactNode; className?: string;
@@ -167,10 +171,10 @@ export function DialogFrame({ id, pin, title, onClose, rail, browser, centre, pr
   const railOn = shownTab(railIds, state.rail);
   const hidden = state.hidden;
   return (
-    <div className="dialog-backdrop" role="dialog" aria-label={title} aria-modal="true" tabIndex={-1} data-dialog={dataDialog ?? id}>
-      <div className={`dialog dframe resizable${rolled ? ' rolled' : ''}${hidden ? ' browser-hidden' : ''}${preview ? '' : ' no-preview'}${className ? ` ${className}` : ''}`} data-testid={`dframe-${id}`}>
+    <div className="dialog-backdrop" onMouseDown={backdropCloses ? backdropClose(onClose) : undefined} role="dialog" aria-label={title} aria-modal="true" tabIndex={-1} data-dialog={dataDialog ?? id}>
+      <div className={`dialog dframe resizable${rolled ? ' rolled' : ''}${hidden ? ' browser-hidden' : ''}${preview ? '' : ' no-preview'}${className ? ` ${className}` : ''}`} data-testid={testId ?? `dframe-${id}`}>
         <header className="dialog-head">
-          <span className="panel-title">{title}</span>
+          <span className="panel-title" data-no-i18n={rawTitle ? true : undefined}>{titleNode ?? title}</span>
           <button type="button" className="icon" title={rolled ? words.unroll : words.roll} aria-label={rolled ? words.unroll : words.roll} aria-expanded={!rolled} data-action="dframe-roll" onClick={() => setRolled(!rolled)}>
             {rolled ? <ChevronsDown size={14} /> : <ChevronsUp size={14} />}</button>
           {pin && <PinButton id={pin} />}

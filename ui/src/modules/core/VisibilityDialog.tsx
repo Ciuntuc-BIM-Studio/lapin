@@ -12,6 +12,8 @@ import { NumberField } from '../../shell/cells';
 import { confirmAction, promptText } from '../../shell/prompts';
 import { PinButton } from '../../shell/PinButton';
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
+import { DialogFrame, FrameRow } from '../../shell/DialogFrame';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { ColourField } from '../../shell/ColourField';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLineTypes } from './lineTypes/lineTypes';
@@ -170,6 +172,7 @@ export function VisibilityDialog() {
   // The shared-set notice, answered for this view and set: keep editing the set.
   const [keepShared, setKeepShared] = useState<string | null>(null);
   const close = () => useUi.setState({ dialog: null });
+  const frameOn = useDialogFrames((st) => st.newFrame);
 
   useEffect(() => { void frontView().then((id) => { if (!id) { notify('Open a plan, a section, an elevation or the 3D first.'); close(); } else setTarget(id); }); }, []);
   useEffect(() => {
@@ -319,15 +322,7 @@ export function VisibilityDialog() {
 
   const custom = links.find((l) => l.id === linkOpen && v.graphics?.links?.[l.id]?.display === 'custom');
 
-  return (
-    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head">
-          <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
-          <PinButton id="visibility" />
-          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
-        </header>
-        <div className="dialog-body">
+  const inner = (<>
           {shared && keepShared !== `${target}:${v.graphicsSet}` && (
             <div className="vv-shared" role="alert" data-testid="vv-shared">
               <strong>Shared graphics set</strong>
@@ -353,8 +348,10 @@ export function VisibilityDialog() {
             {v.fromStyle && <button type="button" className="btn" title="Graphics of this view's own, starting from the style's set" onClick={() => void execute('view.useGraphicsSet', { id: target, setId: null })}>Make them this view's own</button>}
             {v.styleSet && !v.fromStyle && v.graphicsSet !== v.styleSet && <button type="button" className="btn" data-testid="vv-reset-style" title="The view follows its style's graphics set again; its own settings are dropped" onClick={() => void execute('view.resetGraphicsToStyle', { id: target })}>Reset to style</button>}
             {setName && <span className="muted small">Changes here change „{setName}” in every view that takes it.</span>}
+          </div>
+          <div className="dframe-group-body vv-view-options">
             {(view || target === '3d') && (
-              <label className="row" title={LOD_HELP}><span className="muted small">Level of development</span>
+              <FrameRow label="Level of development" title={LOD_HELP}>
                 <select data-testid="vv-detail" value={v.ownDetail != null ? String(v.ownDetail) : ''} onChange={(e) => {
                   // The view's own level (a set's old coarse, medium or fine taken out, so the choice rules).
                   if (v.graphics?.detailLevel != null) void execute('view.graphics', { id: target, detailLevel: null });
@@ -363,14 +360,14 @@ export function VisibilityDialog() {
                   <option value="">as its style: {lodLabel(v.styleDetail)}</option>
                   {LODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
-              </label>
+              </FrameRow>
             )}
             {view && (
-              <label className="row"><span className="muted small">Hidden lines</span>
+              <FrameRow label="Hidden lines">
                 <select value={String(view.props.hiddenLines ?? 'auto')} onChange={(e) => void execute('element.update', { id: target, attrs: { hiddenLines: e.target.value } })}>
                   <option value="auto">by the view's kind</option><option value="show">shown</option><option value="hide">hidden</option>
                 </select>
-              </label>
+              </FrameRow>
             )}
           </div>
           <div className="tabs-inline" role="tablist">
@@ -391,11 +388,10 @@ export function VisibilityDialog() {
           {tab === 'classes' && classTable(classes)}
           {tab === 'annotations' && (
             <>
-            <label className="check vv-own-annotations" title="Leave out the annotations that come from elsewhere: the grids, the levels' marks, the rooms' stamps, other views' section, elevation and callout marks. This view's own texts, dimensions, tags, symbols, north arrow and scale bar stay. One annotation alone: select it, right-click → Hide in view.">
+            <div className="dframe-group-body vv-own-annotations"><FrameRow label="Only this view's own annotations" title="Leave out the annotations that come from elsewhere: the grids, the levels' marks, the rooms' stamps, other views' section, elevation and callout marks. This view's own texts, dimensions, tags, symbols, north arrow and scale bar stay. One annotation alone: select it, right-click → Hide in view.">
               <input type="checkbox" data-own-annotations checked={!!v.graphics?.ownAnnotationsOnly}
                 onChange={(e) => void execute('view.graphics', { id: target, ownAnnotationsOnly: e.target.checked })} />
-              <span>Only this view's own annotations</span>
-            </label>
+            </FrameRow></div>
             <table className="layer-table vv-annotations">
               <thead><tr><th>Shown</th><th>Category</th><th>Colour</th><th>Halftone</th></tr></thead>
               <tbody>
@@ -508,8 +504,27 @@ export function VisibilityDialog() {
             )
           )}
           </div>
-        </div>
-        <DialogFooter mode="live" onClose={close} error={error} />
+  </>);
+  const footer = <DialogFooter mode="live" onClose={close} error={error} />;
+  const heading = `Visibility / Graphics · ${target === '3d' ? '3D' : view?.name ?? 'View'}`;
+
+  if (frameOn) {
+    return (
+      <DialogFrame id="visibility" pin="visibility" testId="vv-dialog" className="wide vv-dialog vv-framed" title={heading} titleNode={<>Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</>} onClose={close}
+        centre={<div className="vv-body">{inner}</div>} footer={footer} />
+    );
+  }
+
+  return (
+    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
+      <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head">
+          <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
+          <PinButton id="visibility" />
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
+        </header>
+        <div className="dialog-body">{inner}</div>
+        {footer}
       </div>
     </div>
   );
