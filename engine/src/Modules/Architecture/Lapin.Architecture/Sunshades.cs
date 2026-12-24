@@ -168,9 +168,8 @@ public static class Sunshades
     public static double BoxInWall(IModelView m, Entity fill)
     {
         var h = 0.0;
-        foreach (var e in m.OfClass(Class))
+        foreach (var e in On(m, fill))
         {
-            if (e.Str("host") != fill.Id) continue;
             var s = SpecOf(m, e);
             if (s.Kind.Key == Shutter && s.Str("position") == "monoblock") h = Math.Max(h, s.Num("boxHeight"));
         }
@@ -194,9 +193,8 @@ public static class Sunshades
     public static Openings.Monoblock? MonoblockOf(IModelView m, Entity fill)
     {
         Openings.Monoblock? best = null;
-        foreach (var e in m.OfClass(Class))
+        foreach (var e in On(m, fill))
         {
-            if (e.Str("host") != fill.Id) continue;
             var s = SpecOf(m, e);
             if (s.Kind.Key != Shutter || s.Str("position") != "monoblock") continue;
             var bh = s.Num("boxHeight");
@@ -208,7 +206,15 @@ public static class Sunshades
 
     /// <summary>The roller shutter on a door or window, if any (the first).</summary>
     public static Entity? ShutterOn(IModelView m, Entity fill) =>
-        m.OfClass(Class).FirstOrDefault(e => e.Str("host") == fill.Id && SpecOf(m, e).Kind.Key == Shutter);
+        On(m, fill).FirstOrDefault(e => SpecOf(m, e).Kind.Key == Shutter);
+
+    static readonly string[] Classes = [Class];
+
+    /// <summary>
+    /// The shading devices on a door or window, in the document's order: read from the store's index of what is hosted on it, so a
+    /// build reads only them, never every device of the model, and is built again only when one of its own changes (audit E13).
+    /// </summary>
+    public static IReadOnlyList<Entity> On(IModelView m, Entity fill) => HostedReads.On(m, fill.Id, Classes);
 
     /// <summary>A roller shutter's curtain: its top (under its box when the box is in the reveal), its width between the rails.</summary>
     public static (double Top, double Width) CurtainOf(ShadeSpec s, ShadeFrame f) =>
