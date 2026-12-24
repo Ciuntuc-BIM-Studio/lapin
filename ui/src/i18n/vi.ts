@@ -79,6 +79,24 @@ export const VI: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Dấu thập phân của các giá trị kích thước (và chiều cao dưới đường kích thước); feet và inch không có",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Theo mét: milimét viết như các chữ số khác, hoặc viết chỉ số trên sau hai chữ số thập phân như bản vẽ Đức (2.135 → 2,13⁵, 2.250 → 2,25), chiều dài được làm tròn một lần đến milimét nguyên. Chỉ khi đơn vị là mét; khi đó Số thập phân và Số không ở cuối không được dùng",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Với milimét chỉ số trên: chiều dài dưới một mét viết bằng xentimét (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Nhập DXF hoặc DWG…",
+  "Link DXF or DWG…": "Liên kết DXF hoặc DWG…",
+  "DXF or DWG drawing": "Bản vẽ DXF hoặc DWG",
+  "Bring a DXF or DWG drawing into this view": "Đưa một bản vẽ DXF hoặc DWG vào khung nhìn này",
+  "Import DWG": "Nhập DWG",
+  "Link DWG": "Liên kết DWG",
+  "Import DWG ·": "Nhập DWG ·",
+  "Import STEP…": "Nhập STEP…",
+  "STEP model": "Mô hình STEP",
+  "Import {0}": "Nhập {0}",
+  "Studio solids (editable)": "Khối đặc Studio (sửa được)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Các khối đặc của nó được đặt nơi tệp đặt chúng, theo đơn vị của chính tệp, trên tầng phía trước. Khối đặc mà Lapin không đọc trọn được vẫn là tham chiếu.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Đã nhập {0}: {1} khối đặc theo {2}, trong đó {3} khối đặc Studio.",
+  "Faces: {0} of {1} read as the file has them.": "Mặt: đã đọc {0} trên {1} đúng như trong tệp.",
+  "Drawn approximately: {0}.": "Vẽ gần đúng: {0}.",
+  "Left out: {0}.": "Bỏ qua: {0}.",
+  "{0} kept as references: {1}.": "{0} giữ làm tham chiếu: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Đã ẩn ràng buộc",
   "Constraints shown": "Đang hiện ràng buộc",
@@ -21216,4 +21234,6 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Vùng mặt bằng ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Cửa đi' : 'Cửa sổ'} ${m[2]} × ${m[3]} không nằm gọn trong lỗ mở (${m[4]} × ${m[5]}, giữ nguyên đỉnh): hãy chọn loại nhỏ hơn.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Chưa đọc được từ DWG: ${m[1]}. Lưu thành DXF, cùng bản vẽ đó sẽ mang vào những gì Lapin đọc được (mẫu tô, kích thước, elip, spline, thuộc tính).`],
 ];

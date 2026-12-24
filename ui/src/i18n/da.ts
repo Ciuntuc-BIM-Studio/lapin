@@ -62,6 +62,24 @@ export const DA: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Målenes decimaltegn (og højderne under linjen); fod og tommer har intet",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "I meter: millimeteren skrevet som de andre cifre, eller hævet efter to decimaler som på tyske tegninger (2.135 → 2,13⁵, 2.250 → 2,25), længden afrundet én gang til hele millimeter. Kun når enheden er meter; decimaler og afsluttende nuller ses der så bort fra",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Med hævede millimeter: en længde under én meter i centimeter (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Importér DXF eller DWG…",
+  "Link DXF or DWG…": "Sammenkæd DXF eller DWG…",
+  "DXF or DWG drawing": "DXF- eller DWG-tegning",
+  "Bring a DXF or DWG drawing into this view": "Hent en DXF- eller DWG-tegning ind i denne visning",
+  "Import DWG": "Importér DWG",
+  "Link DWG": "Sammenkæd DWG",
+  "Import DWG ·": "Importér DWG ·",
+  "Import STEP…": "Importér STEP…",
+  "STEP model": "STEP-model",
+  "Import {0}": "Importér {0}",
+  "Studio solids (editable)": "Studio-legemer (redigerbare)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Dens legemer kommer ind, hvor filen placerer dem, i dens egne enheder, på det forreste niveau. Et legeme, som Lapin ikke kan læse helt, forbliver en reference.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Importeret {0}: {1} legemer i {2}, heraf {3} Studio-legemer.",
+  "Faces: {0} of {1} read as the file has them.": "Flader: {0} af {1} læst, som filen har dem.",
+  "Drawn approximately: {0}.": "Tegnet tilnærmet: {0}.",
+  "Left out: {0}.": "Udeladt: {0}.",
+  "{0} kept as references: {1}.": "{0} beholdt som referencer: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Begrænsninger skjult",
   "Constraints shown": "Begrænsninger vist",
@@ -15011,4 +15029,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'En dør' : 'Et vindue'} ${m[2]} × ${m[3]} passer ikke inden for åbningens hul (${m[4]} × ${m[5]}, toppen bevaret): vælg en mindre type.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Endnu ikke læst fra en DWG: ${m[1]}. Gemt som DXF bringer samme tegning det, Lapin læser af dem (skraveringer, mål, ellipser, splines, attributter).`],
 ];

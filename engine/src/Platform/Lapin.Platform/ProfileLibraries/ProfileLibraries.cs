@@ -221,7 +221,7 @@ public static class ProjectProfiles
     /// <summary>A DXF's closed outlines (closed polylines with their bulges, circles), in metres (its units, else <paramref name="unit"/>, else a guess).</summary>
     public static List<List<Vec2>> DxfLoops(byte[] bytes, double? unit, out double factor)
     {
-        var doc = DxfReader.Read(bytes);
+        var doc = DrawingFiles.Read(bytes);
         var loops = new List<List<Vec2>>();
         foreach (var e in doc.Entities)
             switch (e)

@@ -72,7 +72,7 @@ public static class DxfImport
     {
         if ((string?)a["data"] is { Length: > 0 } data)
             return (Read(Convert.FromBase64String(data)), (string?)a["name"] ?? "drawing.dxf");
-        var path = HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF file?"));
+        var path = HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF or DWG file?"));
         if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
         return (Read(File.ReadAllBytes(path)), Path.GetFileName(path));
     }
@@ -81,7 +81,7 @@ public static class DxfImport
     static DxfDocument Read(byte[] bytes)
     {
         DxfDocument doc;
-        try { doc = DxfReader.Read(bytes); }
+        try { doc = DrawingFiles.Read(bytes); }
         catch (InvalidDataException e) { throw new CommandException(e.Message); }
         if (doc.Sections == 0 && !doc.Ended) throw new CommandException("This file is not a DXF Lapin can read: it has no DXF sections (HEADER, ENTITIES…).");
         return doc;
@@ -129,6 +129,17 @@ public static class DxfImport
                 var x => throw new CommandException($"„{x}” is not how texts are sized (file, paper, model)."),
             });
     }
+
+    /// <summary>A DWG version code's release ("AC1032" → "2018"), or null for one not known.</summary>
+    public static string? DwgRelease(string version) => version switch
+    {
+        "AC1012" => "R13", "AC1014" => "R14", "AC1015" => "2000", "AC1018" => "2004", "AC1021" => "2007", "AC1024" => "2010", "AC1027" => "2013", "AC1032" => "2018",
+        _ => null,
+    };
+
+    /// <summary>What a DWG held that its reader leaves out, said with the way round it.</summary>
+    static string DwgLeftOutNote(DxfDocument doc) =>
+        $"Not read from a DWG yet: {string.Join(", ", doc.LeftOut.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Value} {kv.Key}"))}. Saved as DXF, the same drawing brings in what Lapin reads of them (hatches, dimensions, ellipses, splines, attributes).";
 
     /// <summary>Whether a view mirrors an imported drawing: a section or elevation looking towards −X or −Y does; a plan never.</summary>
     public static bool FlipFor(Entity view) => Views.Look(view) is { } look && (Math.Abs(look.X) >= Math.Abs(look.Y) ? look.X : look.Y) < 0;
@@ -351,9 +362,14 @@ public static class DxfImport
             layers.Add((JsonNode)new JsonObject { ["name"] = name, ["color"] = l?.Color ?? "#18181b", ["visible"] = l?.Visible ?? true, ["locked"] = l?.Locked ?? false, ["count"] = perLayer.GetValueOrDefault(name), ["lineType"] = DxfCurves.LineType(l?.LineType, l != null ? doc.LineTypes.GetValueOrDefault(l.LineType) : null) });
         }
         var view = viewId != null ? Views.Find(m, viewId) : null;
+        foreach (var (k, v) in doc.LeftOut) other[k] = other.GetValueOrDefault(k) + v;
         return new JsonObject
         {
             ["version"] = doc.Version,
+            // DXF or DWG (read by the DWG reader into the same document), and a DWG's release as CAD programs name it ("2018").
+            ["format"] = doc.Format,
+            ["release"] = doc.Format == "DWG" ? DwgRelease(doc.Version) : null,
+            ["leftOutNote"] = doc.LeftOut.Count > 0 ? DwgLeftOutNote(doc) : null,
             // What $INSUNITS says (its code, and its unit's name; null: unitless, 0 or none), beside what the import takes (decision 998, stage 3).
             ["units"] = new JsonObject
             {
@@ -839,6 +855,13 @@ public static class DxfImport
         var notes = new JsonArray();
         var made = Surfaces(ctx, view, doc, run, surfaces, plan ? null : root.Inverse().Then(surfaceRoot), factor * o.Scale, fileName, o.SurfacesToTerrain, notes);
         run.Finish();
+        // A DWG's entities its reader does not bring in yet (hatches, dimensions, splines…: docs/plan-dwg.md): counted as skipped,
+        // and said, since the same drawing saved as DXF brings them.
+        if (doc.LeftOut.Count > 0)
+        {
+            foreach (var (k, v) in doc.LeftOut) run.Skipped[k] = run.Skipped.GetValueOrDefault(k) + v;
+            notes.Add((JsonNode)DwgLeftOutNote(doc));
+        }
         // What Lapin does not read, said once: ACIS bodies (3DSOLID, BODY, REGION, the SURFACE family) are counted as skipped.
         var acis = run.Skipped.Where(kv => Acis.Contains(kv.Key)).ToList();
         if (acis.Count > 0)

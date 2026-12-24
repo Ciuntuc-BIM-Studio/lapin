@@ -60,6 +60,24 @@ export const EL: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Η υποδιαστολή των διαστάσεων (και των υψών κάτω από τη γραμμή)· τα πόδια και οι ίντσες δεν έχουν",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Σε μέτρα: το χιλιοστό γράφεται όπως τα άλλα ψηφία ή ως εκθέτης μετά από δύο δεκαδικά, όπως στα γερμανικά σχέδια (2.135 → 2,13⁵, 2.250 → 2,25), με το μήκος στρογγυλεμένο μία φορά σε ακέραια χιλιοστά. Μόνο όταν η μονάδα είναι το μέτρο· τα δεκαδικά και τα μηδενικά στο τέλος τότε αγνοούνται",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Με χιλιοστά σε εκθέτη: ένα μήκος κάτω από ένα μέτρο σε εκατοστά (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Εισαγωγή DXF ή DWG…",
+  "Link DXF or DWG…": "Σύνδεση DXF ή DWG…",
+  "DXF or DWG drawing": "Σχέδιο DXF ή DWG",
+  "Bring a DXF or DWG drawing into this view": "Φέρτε ένα σχέδιο DXF ή DWG σε αυτή την όψη",
+  "Import DWG": "Εισαγωγή DWG",
+  "Link DWG": "Σύνδεση DWG",
+  "Import DWG ·": "Εισαγωγή DWG ·",
+  "Import STEP…": "Εισαγωγή STEP…",
+  "STEP model": "Μοντέλο STEP",
+  "Import {0}": "Εισαγωγή {0}",
+  "Studio solids (editable)": "Στερεά Studio (επεξεργάσιμα)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Τα στερεά του έρχονται εκεί όπου τα τοποθετεί το αρχείο, στις δικές του μονάδες, στο μπροστινό επίπεδο. Ένα στερεό που το Lapin δεν μπορεί να διαβάσει ολόκληρο μένει αναφορά.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Εισήχθη το {0}: {1} στερεά σε {2}, εκ των οποίων {3} στερεά Studio.",
+  "Faces: {0} of {1} read as the file has them.": "Όψεις: {0} από {1} διαβάστηκαν όπως τις έχει το αρχείο.",
+  "Drawn approximately: {0}.": "Σχεδιάστηκαν κατά προσέγγιση: {0}.",
+  "Left out: {0}.": "Παραλείφθηκαν: {0}.",
+  "{0} kept as references: {1}.": "{0} κρατήθηκαν ως αναφορές: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Οι περιορισμοί είναι κρυφοί",
   "Constraints shown": "Οι περιορισμοί εμφανίζονται",
@@ -21101,4 +21119,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Περιοχή κάτοψης ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Μια πόρτα' : 'Ένα παράθυρο'} ${m[2]} × ${m[3]} δεν χωράει μέσα στην οπή του ανοίγματος (${m[4]} × ${m[5]}, με την κεφαλή της): επιλέξτε μικρότερο τύπο.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Δεν διαβάζονται ακόμη από DWG: ${m[1]}. Αποθηκευμένο ως DXF, το ίδιο σχέδιο φέρνει ό,τι διαβάζει το Lapin από αυτά (διαγραμμίσεις, διαστάσεις, ελλείψεις, splines, χαρακτηριστικά).`],
 ];

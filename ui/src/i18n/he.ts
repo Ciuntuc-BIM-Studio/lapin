@@ -76,6 +76,24 @@ export const HE: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "הסימן העשרוני של המידות (ושל הגבהים מתחת לקו); לרגל ולאינץ' אין",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "במטרים: המילימטר נכתב כמו שאר הספרות, או בכתב עילי אחרי שתי ספרות עשרוניות כמו בשרטוטים גרמניים (2.135 → 2,13⁵, 2.250 → 2,25), והאורך מעוגל פעם אחת למילימטרים שלמים. רק כשהיחידה היא מטר; ספרות עשרוניות ואפסים בסוף אינם חלים אז",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "עם מילימטרים בכתב עילי: אורך של פחות ממטר בסנטימטרים (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "ייבוא DXF או DWG…",
+  "Link DXF or DWG…": "קשר DXF או DWG…",
+  "DXF or DWG drawing": "שרטוט DXF או DWG",
+  "Bring a DXF or DWG drawing into this view": "הבא שרטוט DXF או DWG לתצוגה זו",
+  "Import DWG": "ייבוא DWG",
+  "Link DWG": "קשר DWG",
+  "Import DWG ·": "ייבוא DWG ·",
+  "Import STEP…": "ייבוא STEP…",
+  "STEP model": "מודל STEP",
+  "Import {0}": "ייבוא {0}",
+  "Studio solids (editable)": "גופי Studio (ניתנים לעריכה)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "הגופים שלו מגיעים למקום שבו הקובץ מציב אותם, ביחידות שלו, במפלס שבחזית. גוף ש-Lapin אינו יכול לקרוא במלואו נשאר הפניה.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "יובא {0}: {1} גופים ב-{2}, מהם {3} גופי Studio.",
+  "Faces: {0} of {1} read as the file has them.": "פאות: {0} מתוך {1} נקראו כפי שהן בקובץ.",
+  "Drawn approximately: {0}.": "שורטטו בקירוב: {0}.",
+  "Left out: {0}.": "הושמטו: {0}.",
+  "{0} kept as references: {1}.": "{0} נשמרו כהפניות: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "אילוצים מוסתרים",
   "Constraints shown": "אילוצים מוצגים",
@@ -21288,4 +21306,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `אזור תוכנית ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'דלת' : 'חלון'} ${m[2]} × ${m[3]} לא נכנס/ת לתוך חור הפתח (${m[4]} × ${m[5]}, ראשו נשמר): בחר סוג קטן יותר.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `עדיין לא נקרא מ-DWG: ${m[1]}. כשהוא נשמר כ-DXF, אותו שרטוט מביא את מה ש-Lapin קורא מהם (מילויים, מידות, אליפסות, ספליינים, תכונות).`],
 ];

@@ -71,6 +71,24 @@ export const JA: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "寸法値（および寸法線の下の高さ）の小数点記号。フィート・インチにはありません",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "メートル単位で、ミリメートルを他の桁と同じに書くか、ドイツの図面のように小数2桁の後に上付きで書きます (2.135 → 2,13⁵、2.250 → 2,25)。長さは整数ミリメートルに一度だけ丸めます。単位がメートルのときのみ。小数桁数と末尾のゼロはそのとき使われません",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "上付きミリメートルのとき、1 メートル未満の長さをセンチメートルで書きます (0.885 → 88⁵、0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "DXF または DWG を読み込み…",
+  "Link DXF or DWG…": "DXF または DWG をリンク…",
+  "DXF or DWG drawing": "DXF または DWG 図面",
+  "Bring a DXF or DWG drawing into this view": "DXF または DWG 図面をこのビューに取り込む",
+  "Import DWG": "DWG を読み込み",
+  "Link DWG": "DWG をリンク",
+  "Import DWG ·": "DWG を読み込み ·",
+  "Import STEP…": "STEP を読み込み…",
+  "STEP model": "STEP モデル",
+  "Import {0}": "{0} を読み込み",
+  "Studio solids (editable)": "Studio ソリッド（編集可能）",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "ソリッドはファイルが配置した位置に、ファイル自身の単位で、手前のレベルに入ります。Lapin が完全に読めないソリッドは参照のまま残ります。",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "{0} を読み込みました：{2} のソリッド {1} 個、うち Studio ソリッド {3} 個。",
+  "Faces: {0} of {1} read as the file has them.": "面：{1} 面のうち {0} 面をファイルどおりに読み込みました。",
+  "Drawn approximately: {0}.": "近似で描画：{0}。",
+  "Left out: {0}.": "除外：{0}。",
+  "{0} kept as references: {1}.": "参照として保持：{0} 個（{1}）。",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "拘束は非表示",
   "Constraints shown": "拘束を表示中",
@@ -21521,4 +21539,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `プランリージョン ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ドア' : '窓'} ${m[2]} × ${m[3]} は開口の穴（${m[4]} × ${m[5]}、頭部はそのまま）の内側に収まりません。より小さいタイプを選んでください。`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `DWG からはまだ読み込まれません：${m[1]}。DXF として保存すると、同じ図面から Lapin が読めるもの（ハッチング、寸法、楕円、スプライン、属性）が取り込まれます。`],
 ];

@@ -122,6 +122,13 @@ public sealed record DxfOther(string Type) : DxfEntity;
 public sealed class DxfDocument
 {
     public string Version { get; init; } = "";
+    /// <summary>What the drawing was read from: "DXF", or "DWG" (the DWG reader, Lapin.Dwg, gives the same document).</summary>
+    public string Format { get; init; } = "DXF";
+    /// <summary>
+    /// The entities a reader counted but did not bring in, by type name, when it keeps them out of <see cref="Entities"/> (the DWG
+    /// reader's HATCH, DIMENSION, SPLINE…): what the import says it leaves out, beside the <see cref="DxfOther"/> records.
+    /// </summary>
+    public Dictionary<string, int> LeftOut { get; } = new(StringComparer.Ordinal);
     /// <summary>The file's first comment (group 999), where Lapin writes what wrote it (its view, profile and layer map, decision 1523); null: none.</summary>
     public string? Comment { get; init; }
     /// <summary>How many sections the file had (HEADER, TABLES, BLOCKS, ENTITIES…): none, and it was no DXF.</summary>
@@ -230,11 +237,14 @@ public static class DxfReader
     {
         if (bytes.StartsWith(BinarySentinel))
             return "This is a binary DXF; Lapin reads DXF files saved as text (ASCII). Save it again as DXF without the Binary option (in AutoCAD: Save As → Tools → Options → DXF Options), then import it.";
-        // A DWG begins with its version, AC1015, AC1032…, then bytes no text DXF has.
-        if (bytes.Length >= 6 && bytes[..4].SequenceEqual("AC10"u8) && bytes[4] is >= (byte)'0' and <= (byte)'9' && bytes[5] is >= (byte)'0' and <= (byte)'9')
+        if (IsDwg(bytes))
             return "This is a DWG file, not a DXF. Save it as DXF (in AutoCAD: Save As → AutoCAD DXF), then import it.";
         return null;
     }
+
+    /// <summary>Whether the bytes are a DWG: it begins with its version, AC1015, AC1032…, then bytes no text DXF has.</summary>
+    public static bool IsDwg(ReadOnlySpan<byte> bytes) =>
+        bytes.Length >= 6 && bytes[..4].SequenceEqual("AC10"u8) && bytes[4] is >= (byte)'0' and <= (byte)'9' && bytes[5] is >= (byte)'0' and <= (byte)'9';
 
     public static DxfDocument Read(string text)
     {

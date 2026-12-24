@@ -173,8 +173,8 @@ async fn engine_url(engine: State<'_, Arc<Engine>>) -> Result<String, String> {
 }
 
 /// The kinds of file another instance opens on its own (`open_separately`, LAPIN_OPEN): a Lapin
-/// project, an IFC or a DXF, as the interface's startup file takes them.
-const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf"];
+/// project, an IFC, a DXF or a DWG, as the interface's startup file takes them.
+const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf", "dwg"];
 
 /// The documents the system may open with their own program (`open_path`): drawings, models,
 /// sheets, tables, pictures, text and archives; never a program, a script or an app bundle.

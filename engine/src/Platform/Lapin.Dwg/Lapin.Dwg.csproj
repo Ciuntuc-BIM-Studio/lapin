@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The DWG reader (docs/plan-dwg.md), written after the Open Design Alliance's public Open Design Specification for .dwg
+    files (5.4.1), with no dependency. It gives the DXF importer's DxfDocument, so a DWG imports as a DXF does. An assembly
+    of its own so the browser's engine runs it in the interpreter (scripts/build-web.mjs, INTERPRETED): its bit-level code
+    stays out of dotnet.native.wasm. Compiled code reaches it only through DrawingFiles.Read (Lapin.Platform).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Lapin.Drawing/Lapin.Drawing.csproj" />
+    <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The DWG reader's bit codes, decompression and checks are tested directly. -->
+    <InternalsVisibleTo Include="Lapin.Engine.Tests" />
+  </ItemGroup>
+</Project>

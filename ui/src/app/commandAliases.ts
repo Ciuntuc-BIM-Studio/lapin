@@ -155,6 +155,8 @@ AutoCAD | revcloud | cad.revcloud
 AutoCAD | erase | modify.delete
 AutoCAD | dxf import | drafting.importDxf
 AutoCAD | dwgattach | drafting.importDxf
+AutoCAD | dwg import | drafting.importDxf
+AutoCAD | open dwg | drafting.importDxf
 AutoCAD | undo history | app.undoHistory
 SketchUp | push pull | studio.pushPull
 SketchUp | pushpull | studio.pushPull

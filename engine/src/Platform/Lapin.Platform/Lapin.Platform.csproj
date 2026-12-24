@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../Model/Lapin.Model/Lapin.Model.csproj" />
     <ProjectReference Include="../Lapin.Drawing/Lapin.Drawing.csproj" />
+    <ProjectReference Include="../Lapin.Dwg/Lapin.Dwg.csproj" />
     <!-- Point clouds: their readers and octree (docs/point-clouds.md). -->
     <ProjectReference Include="../Lapin.PointClouds/Lapin.PointClouds.csproj" />
     <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" />

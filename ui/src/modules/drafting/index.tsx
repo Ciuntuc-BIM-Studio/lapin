@@ -1236,7 +1236,7 @@ const drafting: LapinModule = {
         // Drafted lines and shapes made into elements by the modules' converters (docs/plan-user-extensibility.md §7.4–7.5).
         { label: 'Convert', named: 1, tools: [], small: [{ id: 'drafting.convert', label: 'Convert to…', icon: Replace, tooltip: 'Turn drafted lines and shapes into building elements', run: () => void convertSelection() }, { id: 'drafting.convertLayers', label: 'Convert layers…', icon: Layers, tooltip: 'Turn every drafted shape on chosen layers into elements', run: () => void convertLayersInFront() }] },
         { label: 'Layers', named: 1, tools: [], small: [cad('layerVis', 'Layer visibility', Eye, 'LAYERVIS', 'Click an object to hide or lock its whole layer; hovering lights the layer first'), { id: 'drafting.layers', label: 'Layers', icon: Layers, tooltip: 'Set the drafting layers: colour, line type and what is shown', run: () => useUi.setState({ dialog: 'draftLayers' }) }] },
-        { label: 'Import', named: 2, tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, tooltip: 'Bring a DXF drawing into this view', run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, tooltip: 'Place a PDF or an image under the drawing to trace over it', run: () => void importTrace() }, scaleImage] },
+        { label: 'Import', named: 2, tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, tooltip: 'Bring a DXF or DWG drawing into this view', run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, tooltip: 'Place a PDF or an image under the drawing to trace over it', run: () => void importTrace() }, scaleImage] },
       ],
     },
     {

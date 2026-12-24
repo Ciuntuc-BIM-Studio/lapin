@@ -62,6 +62,24 @@ export const LO: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "ເຄື່ອງໝາຍທົດສະນິຍົມຂອງຄ່າຂະໜາດ (ແລະ ຄວາມສູງລຸ່ມເສັ້ນ); ຟຸດ ແລະ ນິ້ວບໍ່ມີ",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "ເປັນແມັດ: ຂຽນມິນລີແມັດຄືກັບຕົວເລກອື່ນ ຫຼື ຍົກສູງຫຼັງທົດສະນິຍົມສອງຕຳແໜ່ງ ຄືແບບແຕ້ມເຢຍລະມັນ (2.135 → 2,13⁵, 2.250 → 2,25), ປັດຄວາມຍາວເປັນມິນລີແມັດເຕັມພຽງເທື່ອດຽວ. ສະເພາະເມື່ອຫົວໜ່ວຍເປັນແມັດ; ຈຳນວນທົດສະນິຍົມ ແລະ ເລກສູນທ້າຍຈະບໍ່ຖືກນຳໃຊ້",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "ເມື່ອມິນລີແມັດຍົກສູງ: ຄວາມຍາວຕ່ຳກວ່າໜຶ່ງແມັດຂຽນເປັນຊັງຕີແມັດ (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "ນຳເຂົ້າ DXF ຫຼື DWG…",
+  "Link DXF or DWG…": "ເຊື່ອມ DXF ຫຼື DWG…",
+  "DXF or DWG drawing": "ແບບແຕ້ມ DXF ຫຼື DWG",
+  "Bring a DXF or DWG drawing into this view": "ນຳແບບແຕ້ມ DXF ຫຼື DWG ເຂົ້າມາໃນມຸມມອງນີ້",
+  "Import DWG": "ນຳເຂົ້າ DWG",
+  "Link DWG": "ເຊື່ອມ DWG",
+  "Import DWG ·": "ນຳເຂົ້າ DWG ·",
+  "Import STEP…": "ນຳເຂົ້າ STEP…",
+  "STEP model": "ແບບຈຳລອງ STEP",
+  "Import {0}": "ນຳເຂົ້າ {0}",
+  "Studio solids (editable)": "ຮູບຊົງຕັນ Studio (ແກ້ໄຂໄດ້)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "ຮູບຊົງຕັນຂອງມັນຈະຖືກວາງບ່ອນທີ່ໄຟລ໌ກຳນົດ, ໃນຫົວໜ່ວຍຂອງໄຟລ໌ເອງ, ເທິງຊັ້ນທາງໜ້າ. ຮູບຊົງຕັນທີ່ Lapin ອ່ານບໍ່ໄດ້ທັງໝົດຈະຍັງເປັນການອ້າງອີງ.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "ນຳເຂົ້າ {0} ແລ້ວ: ຮູບຊົງຕັນ {1} ອັນ ໃນ {2}, ໃນນັ້ນເປັນຮູບຊົງຕັນ Studio {3} ອັນ.",
+  "Faces: {0} of {1} read as the file has them.": "ໜ້າ: ອ່ານໄດ້ຕາມໄຟລ໌ {0} ຈາກ {1}.",
+  "Drawn approximately: {0}.": "ແຕ້ມໂດຍປະມານ: {0}.",
+  "Left out: {0}.": "ປະໄວ້: {0}.",
+  "{0} kept as references: {1}.": "ເກັບໄວ້ເປັນການອ້າງອີງ {0}: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ເງື່ອນໄຂຈຳກັດຖືກເຊື່ອງ",
   "Constraints shown": "ສະແດງເງື່ອນໄຂຈຳກັດ",
@@ -15068,4 +15086,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `ເຂດແຜນຜັງ ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ປະຕູ' : 'ປ່ອງຢ້ຽມ'} ${m[2]} × ${m[3]} ບໍ່ພໍດີພາຍໃນຮູຂອງຊ່ອງເປີດ (${m[4]} × ${m[5]}, ຮັກສາຫົວໄວ້): ເລືອກຊະນິດທີ່ນ້ອຍກວ່າ.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ຍັງອ່ານຈາກ DWG ບໍ່ໄດ້: ${m[1]}. ເມື່ອບັນທຶກເປັນ DXF, ແບບແຕ້ມດຽວກັນຈະນຳສິ່ງທີ່ Lapin ອ່ານໄດ້ເຂົ້າມາ (ລາຍຂີດ, ມິຕິ, ວົງຮີ, ສະໄປລ໌, ຄຸນລັກສະນະ).`],
 ];

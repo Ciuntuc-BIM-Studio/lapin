@@ -13,8 +13,9 @@
     <EmbeddedResource Include="MaterialStandards/*.json" LogicalName="Lapin.Drawing.MaterialStandards.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The DWG reader's bit codes, decompression and checks are tested directly. -->
     <InternalsVisibleTo Include="Lapin.Engine.Tests" />
+    <!-- The DWG reader (its own assembly) gives MTEXT the DXF reader's records. -->
+    <InternalsVisibleTo Include="Lapin.Dwg" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Model/Lapin.Model/Lapin.Model.csproj" />

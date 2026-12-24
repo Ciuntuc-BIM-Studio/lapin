@@ -4900,6 +4900,56 @@ export const scenes = [
     },
   },
   {
+    // A DWG through Import DXF's dialog and a STEP file's solids into Studio (audit of 24.12.2026, A2): the engine tests' own DWG
+    // (Fixtures/dwg, written for those tests) with its format named in the File row; a small assembly exported as STEP by Lapin and
+    // brought back as Studio solids, with what was read said.
+    id: 'dwg-step-import',
+    touches: ['drafting', 'studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ view: 'plan', planViewId: null, keyPlan: false });
+      await t.fit();
+      const { readFileSync } = await import('node:fs');
+      const dwg = readFileSync(new URL('../../engine/tests/Lapin.Engine.Tests/Fixtures/dwg/synthetic_AC1032.dwg', import.meta.url)).toString('base64');
+      await page.evaluate(async (data) => {
+        (await import('/src/engine/files.ts')).dxfFile.current = { name: 'site-plan.dwg', data };
+        (await import('/src/app/store.ts')).useUi.setState({ dialog: 'importDxf' });
+      }, dwg);
+      const dialog = '[role=dialog][aria-label="Import DWG"]';
+      await t.until(async () => (await page.locator(`${dialog} [data-field=dxf-file]`).count()) > 0, 'the dialog reads the DWG');
+      t.expect((await page.locator(`${dialog} [data-field=dxf-file]`).innerText()).includes('AC1032'), 'the File row names the DWG format');
+      t.expect(await page.locator(`${dialog} .dxf-layers td`, { hasText: 'WALLS' }).count() > 0, 'its layers are listed');
+      await t.shot('dwg-import', { of: dialog, pad: 4 });
+      await t.ui({ dialog: null });
+      await page.evaluate(() => localStorage.removeItem('lapin.starting'));
+
+      // STEP: a plate with four posts and a ball, written by Lapin's STEP export, then imported into a fresh project.
+      await t.fresh();
+      await t.cmd('studio.primitive', { shape: 'box', at: [0, 0], width: 1.2, length: 0.8, height: 0.06, name: 'Base plate' });
+      for (const [x, y] of [[-0.5, -0.3], [0.5, -0.3], [0.5, 0.3], [-0.5, 0.3]]) await t.cmd('studio.primitive', { shape: 'cylinder', at: [x, y], radius: 0.04, height: 0.7, name: 'Post' });
+      await t.cmd('studio.primitive', { shape: 'sphere', at: [0, 0], radius: 0.2, name: 'Ball' });
+      const step = await t.call('project.exportStep', {});
+      t.expect(typeof step?.data === 'string', 'the STEP export gives the file');
+      // Three page loads within seconds read as starts that did not finish (safe mode's count, decision 1273): this scene's own
+      // loads are cleared from it, so the picture shows the app as a user starts it.
+      await page.evaluate(() => localStorage.removeItem('lapin.starting'));
+      await t.fresh();
+      const r = await t.cmd('studio.importStep', { name: 'bracket.step', data: step.data });
+      t.expect(r?.solids === 6 && r?.made === 6, `the six solids come in as Studio solids (${r?.made} of ${r?.solids})`);
+      t.expect(r?.faces?.read === r?.faces?.total, 'every face is read as the file has it');
+      await t.ui({ view: '3d', keyPlan: false, selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -Math.PI * 0.7, pitch: -0.45 }, false));
+      await t.fit();
+      // What the import says, checked as the interface words it (the picture shows the solids: the notice's numbers stay English in a translation).
+      const said = await page.evaluate(async (r) => (await import('/src/modules/studio/stepImport.ts')).stepSummary(r), r);
+      t.expect(said.includes('6 solids') && said.includes('Faces:'), `the import says what it read (${said})`);
+      await t.wait(1500);
+      await t.shot('studio-step-import', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Archicad library parts read without Archicad (AC4, decision 1061): Lapin's own test parts (engine tests' fixtures/gsm, written by
     // Lapin as XML and compiled by Archicad's converter), so no Graphisoft file is needed. The window's formulas show; Load makes the types.
     id: 'archicad-library-parts',

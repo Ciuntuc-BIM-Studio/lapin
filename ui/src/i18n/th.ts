@@ -60,6 +60,24 @@ export const TH: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "เครื่องหมายทศนิยมของค่ามิติ (และความสูงใต้เส้น) ฟุตและนิ้วไม่มี",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "หน่วยเมตร: เขียนมิลลิเมตรเหมือนตัวเลขอื่น หรือยกสูงหลังทศนิยมสองตำแหน่งแบบแบบก่อสร้างเยอรมัน (2.135 → 2,13⁵, 2.250 → 2,25) โดยปัดความยาวเป็นมิลลิเมตรเต็มเพียงครั้งเดียว ใช้เฉพาะเมื่อหน่วยเป็นเมตร และจะไม่ใช้ทศนิยมกับศูนย์ท้ายทศนิยม",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "เมื่อมิลลิเมตรยกสูง: ความยาวต่ำกว่าหนึ่งเมตรเขียนเป็นเซนติเมตร (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "นำเข้า DXF หรือ DWG…",
+  "Link DXF or DWG…": "ลิงก์ DXF หรือ DWG…",
+  "DXF or DWG drawing": "แบบ DXF หรือ DWG",
+  "Bring a DXF or DWG drawing into this view": "นำแบบ DXF หรือ DWG เข้ามาในมุมมองนี้",
+  "Import DWG": "นำเข้า DWG",
+  "Link DWG": "ลิงก์ DWG",
+  "Import DWG ·": "นำเข้า DWG ·",
+  "Import STEP…": "นำเข้า STEP…",
+  "STEP model": "โมเดล STEP",
+  "Import {0}": "นำเข้า {0}",
+  "Studio solids (editable)": "ทรงตัน Studio (แก้ไขได้)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "ทรงตันของไฟล์จะวางตามตำแหน่งที่ไฟล์กำหนด ในหน่วยของไฟล์เอง บนระดับด้านหน้า ทรงตันที่ Lapin อ่านได้ไม่ครบจะคงเป็นการอ้างอิง.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "นำเข้า {0} แล้ว: ทรงตัน {1} ชิ้น หน่วย {2} ในจำนวนนี้เป็นทรงตัน Studio {3} ชิ้น.",
+  "Faces: {0} of {1} read as the file has them.": "ผิว: อ่านได้ตามไฟล์ {0} จาก {1}.",
+  "Drawn approximately: {0}.": "วาดโดยประมาณ: {0}.",
+  "Left out: {0}.": "ละไว้: {0}.",
+  "{0} kept as references: {1}.": "คงไว้เป็นการอ้างอิง {0}: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "ซ่อนข้อจำกัดแล้ว",
   "Constraints shown": "แสดงข้อจำกัดอยู่",
@@ -21190,4 +21208,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `ขอบเขตแปลน ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ประตู' : 'หน้าต่าง'} ${m[2]} × ${m[3]} ไม่พอดีภายในช่องของช่องเปิด (${m[4]} × ${m[5]}, คงหัวไว้): เลือกชนิดที่เล็กกว่า`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ยังอ่านจาก DWG ไม่ได้: ${m[1]} เมื่อบันทึกเป็น DXF แบบเดียวกันจะนำสิ่งที่ Lapin อ่านได้เข้ามา (ลายแรเงา มิติ วงรี สไปลน์ แอตทริบิวต์)`],
 ];

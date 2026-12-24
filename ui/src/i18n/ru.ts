@@ -62,6 +62,24 @@ export const RU: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Десятичный разделитель размеров (и высот под размерной линией); у футов и дюймов его нет",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "В метрах: миллиметр пишется как остальные цифры или надстрочно после двух знаков после запятой, как на немецких чертежах (2.135 → 2,13⁵, 2.250 → 2,25); длина округляется один раз до целых миллиметров. Только когда единица — метр; десятичные знаки и конечные нули тогда не учитываются",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "С надстрочными миллиметрами: длина меньше метра в сантиметрах (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Импорт DXF или DWG…",
+  "Link DXF or DWG…": "Связать DXF или DWG…",
+  "DXF or DWG drawing": "Чертёж DXF или DWG",
+  "Bring a DXF or DWG drawing into this view": "Перенести чертёж DXF или DWG в этот вид",
+  "Import DWG": "Импорт DWG",
+  "Link DWG": "Связать DWG",
+  "Import DWG ·": "Импорт DWG ·",
+  "Import STEP…": "Импорт STEP…",
+  "STEP model": "Модель STEP",
+  "Import {0}": "Импорт {0}",
+  "Studio solids (editable)": "Тела Studio (редактируемые)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Его тела появляются там, где их размещает файл, в его собственных единицах, на переднем уровне. Тело, которое Lapin не может прочитать целиком, остаётся ссылкой.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Импортировано {0}: тел — {1}, в {2}, из них тел Studio — {3}.",
+  "Faces: {0} of {1} read as the file has them.": "Грани: {0} из {1} прочитаны так, как они записаны в файле.",
+  "Drawn approximately: {0}.": "Нарисовано приближённо: {0}.",
+  "Left out: {0}.": "Пропущено: {0}.",
+  "{0} kept as references: {1}.": "Оставлено ссылками — {0}: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Ограничения скрыты",
   "Constraints shown": "Ограничения показаны",
@@ -21173,4 +21191,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Область плана ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Дверь' : 'Окно'} ${m[2]} × ${m[3]} не помещается в проём (${m[4]} × ${m[5]}, верх сохранён): выберите тип меньше.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Из DWG пока не читается: ${m[1]}. Сохранённый как DXF, тот же чертёж приносит то, что Lapin из них читает (штриховки, размеры, эллипсы, сплайны, атрибуты).`],
 ];

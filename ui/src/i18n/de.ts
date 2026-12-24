@@ -62,6 +62,24 @@ export const DE: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Das Dezimalzeichen der Maßzahlen (und der Höhen unter der Maßlinie); Fuß und Zoll haben keines",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "In Metern: der Millimeter wie die übrigen Ziffern geschrieben oder nach zwei Dezimalstellen hochgestellt, wie in deutschen Zeichnungen (2.135 → 2,13⁵, 2.250 → 2,25); die Länge wird einmal auf ganze Millimeter gerundet. Nur wenn die Einheit Meter ist; Dezimalstellen und Nachkommanullen bleiben dann unberücksichtigt",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Mit hochgestellten Millimetern: eine Länge unter einem Meter in Zentimetern (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "DXF oder DWG importieren…",
+  "Link DXF or DWG…": "DXF oder DWG verknüpfen…",
+  "DXF or DWG drawing": "DXF- oder DWG-Zeichnung",
+  "Bring a DXF or DWG drawing into this view": "Eine DXF- oder DWG-Zeichnung in diese Ansicht holen",
+  "Import DWG": "DWG importieren",
+  "Link DWG": "DWG verknüpfen",
+  "Import DWG ·": "DWG importieren ·",
+  "Import STEP…": "STEP importieren…",
+  "STEP model": "STEP-Modell",
+  "Import {0}": "{0} importieren",
+  "Studio solids (editable)": "Studio-Körper (bearbeitbar)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Seine Körper kommen dorthin, wo die Datei sie platziert, in ihren eigenen Einheiten, auf die vordere Ebene. Ein Körper, den Lapin nicht vollständig lesen kann, bleibt eine Referenz.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "{0} importiert: {1} Körper in {2}, davon {3} Studio-Körper.",
+  "Faces: {0} of {1} read as the file has them.": "Flächen: {0} von {1} so gelesen, wie die Datei sie hat.",
+  "Drawn approximately: {0}.": "Näherungsweise gezeichnet: {0}.",
+  "Left out: {0}.": "Ausgelassen: {0}.",
+  "{0} kept as references: {1}.": "{0} als Referenzen behalten: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Abhängigkeiten ausgeblendet",
   "Constraints shown": "Abhängigkeiten eingeblendet",
@@ -14974,4 +14992,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Grundrissbereich ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Eine Tür' : 'Ein Fenster'} ${m[2]} × ${m[3]} passt nicht in das Loch der Öffnung (${m[4]} × ${m[5]}, Kopf beibehalten): Wählen Sie einen kleineren Typ.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Aus einer DWG noch nicht gelesen: ${m[1]}. Als DXF gespeichert, bringt dieselbe Zeichnung mit, was Lapin davon liest (Schraffuren, Bemaßungen, Ellipsen, Splines, Attribute).`],
 ];

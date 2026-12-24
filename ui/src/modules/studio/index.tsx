@@ -1045,6 +1045,8 @@ const studio: LapinModule = {
       },
     ],
   }],
+  // File → Import → Import STEP… (docs/plan-studio-parametric.md X2): a STEP file's solids as Studio body solids.
+  fileActions: [{ id: 'studio.importStep', section: 'import', label: 'Import STEP…', run: () => { void import('./stepImport').then((m) => m.importStep()); } }],
   dialogs: { savePart: SavePartDialog, parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [

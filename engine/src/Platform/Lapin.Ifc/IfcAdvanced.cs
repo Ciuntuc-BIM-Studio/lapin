@@ -16,6 +16,9 @@ public sealed partial class IfcModel
     /// <summary>A representation item of the file (a B-rep, an extrusion…) as triangles in its own coordinates (no placement), or null when it is not one Lapin reads.</summary>
     public MeshBuilder? ItemMesh(int id) => File.Get(new StepRef(id)) is { } s ? Solid(s) : null;
 
+    /// <summary>An IfcAxis2Placement of the file as a transform (its origin in metres), the identity when there is none.</summary>
+    public Xf Axis2Placement(int id) => Axis2(new StepRef(id));
+
     MeshBuilder AdvancedFaces(IEnumerable<StepEntity> faces)
     {
         var m = new MeshBuilder();

@@ -60,6 +60,24 @@ export const SV: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Måttens decimaltecken (och höjdernas under linjen); fot och tum har inget",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "I meter: millimetern skriven som de andra siffrorna, eller upphöjd efter två decimaler som på tyska ritningar (2.135 → 2,13⁵, 2.250 → 2,25), längden avrundad en gång till hela millimeter. Bara när enheten är meter; Decimaler och Avslutande nollor gäller då inte",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Med upphöjda millimeter: en längd under en meter i centimeter (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Importera DXF eller DWG…",
+  "Link DXF or DWG…": "Länka DXF eller DWG…",
+  "DXF or DWG drawing": "DXF- eller DWG-ritning",
+  "Bring a DXF or DWG drawing into this view": "Hämta en DXF- eller DWG-ritning till den här vyn",
+  "Import DWG": "Importera DWG",
+  "Link DWG": "Länka DWG",
+  "Import DWG ·": "Importera DWG ·",
+  "Import STEP…": "Importera STEP…",
+  "STEP model": "STEP-modell",
+  "Import {0}": "Importera {0}",
+  "Studio solids (editable)": "Studio-solider (redigerbara)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Dess solider kommer dit filen placerar dem, i dess egna enheter, på det främre planet. En solid som Lapin inte kan läsa hel förblir en referens.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Importerade {0}: {1} solider i {2}, varav {3} Studio-solider.",
+  "Faces: {0} of {1} read as the file has them.": "Ytor: {0} av {1} lästa som filen har dem.",
+  "Drawn approximately: {0}.": "Ritade ungefärligt: {0}.",
+  "Left out: {0}.": "Utelämnade: {0}.",
+  "{0} kept as references: {1}.": "{0} behållna som referenser: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Begränsningar dolda",
   "Constraints shown": "Begränsningar visas",
@@ -21190,4 +21208,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'En dörr' : 'Ett fönster'} ${m[2]} × ${m[3]} ryms inte inom öppningens hål (${m[4]} × ${m[5]}, överdelen behållen): välj en mindre typ.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Läses ännu inte från en DWG: ${m[1]}. Sparad som DXF tar samma ritning med det Lapin läser av dem (skrafferingar, måttsättningar, ellipser, splines, attribut).`],
 ];

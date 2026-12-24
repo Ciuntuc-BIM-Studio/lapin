@@ -62,6 +62,24 @@ export const ZH: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "尺寸值（及尺寸线下高度）的小数点符号；英尺和英寸没有",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "以米为单位时：毫米与其他数字同样书写，或像德国图纸那样在两位小数后上标书写 (2.135 → 2,13⁵，2.250 → 2,25)，长度只舍入一次到整毫米。仅当单位为米时；此时不考虑小数位数和尾随零",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "毫米上标时：不足一米的长度以厘米书写 (0.885 → 88⁵，0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "导入 DXF 或 DWG…",
+  "Link DXF or DWG…": "链接 DXF 或 DWG…",
+  "DXF or DWG drawing": "DXF 或 DWG 图纸",
+  "Bring a DXF or DWG drawing into this view": "将 DXF 或 DWG 图纸带入此视图",
+  "Import DWG": "导入 DWG",
+  "Link DWG": "链接 DWG",
+  "Import DWG ·": "导入 DWG ·",
+  "Import STEP…": "导入 STEP…",
+  "STEP model": "STEP 模型",
+  "Import {0}": "导入 {0}",
+  "Studio solids (editable)": "Studio 实体（可编辑）",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "其实体按文件的放置位置、以文件自身的单位放到前方的楼层上。Lapin 无法完整读取的实体保留为参照。",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "已导入 {0}：{1} 个实体，单位 {2}，其中 {3} 个为 Studio 实体。",
+  "Faces: {0} of {1} read as the file has them.": "面：{1} 个面中有 {0} 个按文件原样读取。",
+  "Drawn approximately: {0}.": "近似绘制：{0}。",
+  "Left out: {0}.": "已略去：{0}。",
+  "{0} kept as references: {1}.": "{0} 个保留为参照：{1}。",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "约束已隐藏",
   "Constraints shown": "约束已显示",
@@ -15006,4 +15024,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `平面分区 ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? '门' : '窗'} ${m[2]} × ${m[3]} 放不进洞口（${m[4]} × ${m[5]}，保留其顶部）：请选择更小的类型。`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `尚不能从 DWG 读取：${m[1]}。另存为 DXF 后，同一图纸会带入 Lapin 能读取的内容（填充图案、尺寸、椭圆、样条曲线、属性）。`],
 ];

@@ -30,8 +30,7 @@ public sealed class DwgResult
 /// </summary>
 public static class DwgReader
 {
-    public static bool IsDwg(ReadOnlySpan<byte> bytes) =>
-        bytes.Length >= 6 && bytes[..4].SequenceEqual("AC10"u8) && bytes[4] is >= (byte)'0' and <= (byte)'9' && bytes[5] is >= (byte)'0' and <= (byte)'9';
+    public static bool IsDwg(ReadOnlySpan<byte> bytes) => DxfReader.IsDwg(bytes);
 
     public static DxfDocument Read(byte[] bytes) => Load(bytes).Document;
 
@@ -160,7 +159,7 @@ public static class DwgReader
             ObjectMap(_c.Section("AcDb:Handles"));
             _objects = _c.Section("AcDb:AcDbObjects");
 
-            var doc = new DxfDocument { Version = _version, Units = _units, Sections = 1, Ended = true };
+            var doc = new DxfDocument { Version = _version, Format = "DWG", Units = _units, Sections = 1, Ended = true };
             _result = new DwgResult { Document = doc, Version = _version, PageChecksumMismatches = _c.ChecksumMismatches };
 
             // Tables: every LAYER, LTYPE and BLOCK_HEADER object in the map.
@@ -223,6 +222,9 @@ public static class DwgReader
                 }
                 if (!model) doc.Blocks.TryAdd(b.Name, new DxfBlock(b.Name, b.Base, paper ? [] : list));
             }
+            // What was counted and not brought in, for the import to say (the DXF reader keeps such records as DxfOther).
+            // A layout's VIEWPORT is paper space's machinery, not drawing: never said.
+            foreach (var (k, v) in _result.Skipped) if (k != "VIEWPORT") doc.LeftOut[k] = v;
             return _result;
         }
 

@@ -25,6 +25,11 @@ import { shortNumber } from '../../platform/vec';
 
 interface Info {
   version: string;
+  /** DXF, or DWG: read by Lapin's DWG reader into the same drawing (docs/dxf-import.md, DWG), with its release ("2018"). */
+  format?: 'DXF' | 'DWG';
+  release?: string | null;
+  /** What a DWG holds that its reader leaves out, and the way round it (saved as DXF). */
+  leftOutNote?: string | null;
   units: DxfUnitsInfo;
   extents: { min: number[]; max: number[] } | null;
   counts: Record<string, number>;
@@ -169,10 +174,13 @@ export function ImportDxfDialog() {
       setBusy(false);
     }
   };
+  // A DWG goes through the same dialog, named for what was picked.
+  const dwg = /\.dwg$/i.test(file.name);
+  const title = xref ? (dwg ? 'Link DWG' : 'Link DXF') : dwg ? 'Import DWG' : 'Import DXF';
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label={xref ? 'Link DXF' : 'Import DXF'} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">{xref ? 'Link DXF' : 'Import DXF'} · {file.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
+      <div className="dialog" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">{title} · {file.name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {problem && <p className="muted" role="alert" data-field="dxf-problem">{problem}</p>}
           {problem && detail && <p className="muted small" data-field="dxf-problem-detail">{detail}</p>}
@@ -181,7 +189,7 @@ export function ImportDxfDialog() {
             <>
               <dl className="fields">
                 <dt>{xref ? 'Onto' : 'Into'}</dt><dd>{view ? `${view.name} (${info.view?.kind ?? 'view'}, 1:${info.view?.scale ?? 100})` : '…'}</dd>
-                <dt>File</dt><dd className="muted small">{info.version || 'DXF'}{extent ? ` · ${extent}` : ''}{info.blocks ? ` · ${info.blocks} blocks` : ''}</dd>
+                <dt>File</dt><dd className="muted small" data-field="dxf-file">{info.format === 'DWG' ? `DWG${info.release ? ` ${info.release}` : ''} (${info.version})` : info.version || 'DXF'}{extent ? ` · ${extent}` : ''}{info.blocks ? ` · ${info.blocks} blocks` : ''}</dd>
                 {info.view?.kind === 'plan' && (
                   <>
                     <dt title="By the map's coordinates: the file's x and y are eastings and northings (a cadastral plan in Stereo 70), laid through the project's survey point and its angle to true north (Manage → Location)">Placed</dt>
@@ -291,6 +299,7 @@ export function ImportDxfDialog() {
               </dl>
               {xref && <p className="muted small" data-field="dxf-xref-note">Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.</p>}
               <p className="muted small">{byMap ? (info.map?.georeferenced ? `Laid by the project's map coordinates${info.map.crs ? ` (${info.map.crs})` : ''}.` : xref ? 'The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.' : 'The project is not tied to the map yet: the drawing ties it, its survey point on the drawing\'s lower-left corner (Manage → Location).') : willFlip ? 'The drawing will be mirrored for this view.' : 'The drawing keeps its orientation.'} {Object.keys(info.unsupported).length ? `Not brought in: ${Object.entries(info.unsupported).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')}.` : ''}</p>
+              {info.leftOutNote && <p className="muted small" data-field="dxf-dwg-left-out">{info.leftOutNote}</p>}
               <table className="layer-table dxf-layers">
                 <thead><tr><th>{xref ? 'Shown' : 'Import'}</th><th data-i18n-ctx="cad">Layer</th><th>Colour</th><th>Line</th><th>Shown</th><th>Entities</th></tr></thead>
                 <tbody>

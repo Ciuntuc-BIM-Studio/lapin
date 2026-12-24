@@ -62,6 +62,24 @@ export const UK: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Десятковий роздільник розмірів (і висот під розмірною лінією); у футів і дюймів його немає",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "У метрах: міліметр пишеться як інші цифри або надрядково після двох знаків після коми, як на німецьких кресленнях (2.135 → 2,13⁵, 2.250 → 2,25); довжина округлюється один раз до цілих міліметрів. Лише коли одиниця — метр; десяткові знаки й кінцеві нулі тоді не враховуються",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "З надрядковими міліметрами: довжина менше метра в сантиметрах (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Імпорт DXF або DWG…",
+  "Link DXF or DWG…": "Зв’язати DXF або DWG…",
+  "DXF or DWG drawing": "Креслення DXF або DWG",
+  "Bring a DXF or DWG drawing into this view": "Перенести креслення DXF або DWG у цей вид",
+  "Import DWG": "Імпорт DWG",
+  "Link DWG": "Зв’язати DWG",
+  "Import DWG ·": "Імпорт DWG ·",
+  "Import STEP…": "Імпорт STEP…",
+  "STEP model": "Модель STEP",
+  "Import {0}": "Імпорт {0}",
+  "Studio solids (editable)": "Тіла Studio (редаговані)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Його тіла з’являються там, де їх розміщує файл, у його власних одиницях, на передньому рівні. Тіло, яке Lapin не може прочитати цілком, лишається посиланням.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Імпортовано {0}: тіл — {1}, у {2}, з них тіл Studio — {3}.",
+  "Faces: {0} of {1} read as the file has them.": "Грані: {0} з {1} прочитано так, як вони записані у файлі.",
+  "Drawn approximately: {0}.": "Намальовано наближено: {0}.",
+  "Left out: {0}.": "Пропущено: {0}.",
+  "{0} kept as references: {1}.": "Залишено посиланнями — {0}: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Обмеження приховано",
   "Constraints shown": "Обмеження показано",
@@ -21175,4 +21193,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Область плану ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Двері' : 'Вікно'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'не вміщуються' : 'не вміщується'} в отвір (${m[4]} × ${m[5]}, верх збережено): виберіть менший тип.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `З DWG поки не читається: ${m[1]}. Збережене як DXF, те саме креслення приносить те, що Lapin з них читає (штрихування, розміри, еліпси, сплайни, атрибути).`],
 ];

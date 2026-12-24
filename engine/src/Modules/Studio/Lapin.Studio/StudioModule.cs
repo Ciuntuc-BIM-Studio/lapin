@@ -189,6 +189,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<ICutFill>(new StudioCutFill());
         // An import's references made editable on request (the import's third way, docs/spec-ifc.md).
         r.Service<IReferenceEditor>(new ReferenceSolids());
+        // File → Import STEP… (docs/plan-studio-parametric.md X2): a STEP file's solids as Studio body solids.
+        StepImport.Register(r);
         r.Service<IElementUpdate>(new Boxes());
         r.Service<IDeletion>(new Boxes());
         // A solid drawn from a sketch on a plan goes with its sketch, when no other solid is made from it (forum topic 362, decision 1080).

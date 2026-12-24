@@ -70,6 +70,24 @@ export const LT: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Matmenų (ir aukščių po linija) dešimtainis skirtukas; pėdos ir coliai jo neturi",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Metrais: milimetras rašomas kaip kiti skaitmenys arba pakeltas po dviejų dešimtainių skaitmenų, kaip vokiškuose brėžiniuose (2.135 → 2,13⁵, 2.250 → 2,25); ilgis vieną kartą suapvalinamas iki sveikų milimetrų. Tik kai vienetas yra metras; dešimtainiai skaitmenys ir galiniai nuliai tada nepaisomi",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Su pakeltais milimetrais: trumpesnis nei metras ilgis centimetrais (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Importuoti DXF arba DWG…",
+  "Link DXF or DWG…": "Susieti DXF arba DWG…",
+  "DXF or DWG drawing": "DXF arba DWG brėžinys",
+  "Bring a DXF or DWG drawing into this view": "Įkelti DXF arba DWG brėžinį į šį vaizdą",
+  "Import DWG": "Importuoti DWG",
+  "Link DWG": "Susieti DWG",
+  "Import DWG ·": "Importuoti DWG ·",
+  "Import STEP…": "Importuoti STEP…",
+  "STEP model": "STEP modelis",
+  "Import {0}": "Importuoti {0}",
+  "Studio solids (editable)": "Studijos kietieji kūnai (redaguojami)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Jo kietieji kūnai atsiranda ten, kur juos padeda failas, jo paties vienetais, priekiniame lygyje. Kietasis kūnas, kurio Lapin negali perskaityti viso, lieka nuoroda.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Importuota {0}: {1} kietųjų kūnų {2}, iš jų {3} Studijos kietieji kūnai.",
+  "Faces: {0} of {1} read as the file has them.": "Paviršiai: {0} iš {1} perskaityti taip, kaip juos turi failas.",
+  "Drawn approximately: {0}.": "Nubraižyta apytiksliai: {0}.",
+  "Left out: {0}.": "Praleista: {0}.",
+  "{0} kept as references: {1}.": "{0} palikta kaip nuorodos: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Apribojimai paslėpti",
   "Constraints shown": "Apribojimai rodomi",
@@ -21106,4 +21124,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Plano sritis ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Durys' : 'Langas'} ${m[2]} × ${m[3]} netelpa angos kiaurymėje (${m[4]} × ${m[5]}, viršus išlaikytas): pasirinkite mažesnį tipą.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Iš DWG dar neskaitoma: ${m[1]}. Išsaugotas kaip DXF, tas pats brėžinys atneša tai, ką Lapin iš jų skaito (užbrūkšniavimus, matmenis, elipses, splainus, atributus).`],
 ];

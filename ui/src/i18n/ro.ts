@@ -60,6 +60,24 @@ export const RO: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Separatorul zecimal al cotelor (și al înălțimilor de sub linie); picioarele și țolii nu au",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "În metri: milimetrul scris ca celelalte cifre, sau ridicat după două zecimale, cum fac desenele germane (2.135 → 2,13⁵, 2.250 → 2,25), lungimea rotunjită o singură dată la milimetri întregi. Doar când unitatea este metrul; Zecimalele și Zerourile de la final nu se mai aplică",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Cu milimetri ridicați: o lungime sub un metru în centimetri (0.885 → 88⁵, 0.250 → 25)",
+  // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
+  "Import DXF or DWG…": "Importă DXF sau DWG…",
+  "Link DXF or DWG…": "Leagă DXF sau DWG…",
+  "DXF or DWG drawing": "Desen DXF sau DWG",
+  "Bring a DXF or DWG drawing into this view": "Adu un desen DXF sau DWG în această vedere",
+  "Import DWG": "Importă DWG",
+  "Link DWG": "Leagă DWG",
+  "Import DWG ·": "Importă DWG ·",
+  "Import STEP…": "Importă STEP…",
+  "STEP model": "Model STEP",
+  "Import {0}": "Importă {0}",
+  "Studio solids (editable)": "Solide Studio (editabile)",
+  "Its solids come in where the file places them, in its own units, on the level in front. A solid Lapin cannot read whole stays a reference.": "Solidele lui vin acolo unde le așază fișierul, în unitățile lui, pe nivelul din față. Un solid pe care Lapin nu îl poate citi întreg rămâne referință.",
+  "Imported {0}: {1} solids in {2}, {3} of them Studio solids.": "Importat {0}: {1} solide în {2}, dintre care {3} solide Studio.",
+  "Faces: {0} of {1} read as the file has them.": "Fețe: {0} din {1} citite așa cum le are fișierul.",
+  "Drawn approximately: {0}.": "Desenate aproximativ: {0}.",
+  "Left out: {0}.": "Lăsate deoparte: {0}.",
+  "{0} kept as references: {1}.": "{0} păstrate ca referințe: {1}.",
   // Audit 24.12.2026 quick wins (UI/UX).
   "Constraints hidden": "Constrângeri ascunse",
   "Constraints shown": "Constrângeri afișate",
@@ -14968,4 +14986,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Regiune de plan ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'O ușă' : 'O fereastră'} ${m[2]} × ${m[3]} nu încape în golul deschiderii (${m[4]} × ${m[5]}, cu capul păstrat): alege un tip mai mic.`],
+  // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
+  [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Necitite încă dintr-un DWG: ${m[1]}. Salvat ca DXF, același desen aduce ce citește Lapin din ele (hașuri, cote, elipse, spline, atribute).`],
 ];

@@ -152,7 +152,7 @@ public static class DxfXrefs
     static DxfDocument Read(byte[] bytes)
     {
         DxfDocument doc;
-        try { doc = DxfReader.Read(bytes); }
+        try { doc = DrawingFiles.Read(bytes); }
         catch (InvalidDataException e) { throw new CommandException(e.Message); }
         if (doc.Sections == 0 && !doc.Ended) throw new CommandException("This file is not a DXF Lapin can read: it has no DXF sections (HEADER, ENTITIES…).");
         return doc;
@@ -721,7 +721,7 @@ public static class DxfXrefs
         }
         else
         {
-            path = Path.GetFullPath(HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF file?")));
+            path = Path.GetFullPath(HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF or DWG file?")));
             if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
             name = Path.GetFileName(path);
         }

@@ -1,6 +1,6 @@
 # Importul DXF
 
-Un DXF intră într-o vedere (plan, secțiune, fațadă) ca desen nativ Lapin: straturi de desen, linii, polilinii, cercuri, arce, hașuri, texte și cote, editabile ca orice formă desenată în Lapin. Nu rămâne nimic „imagine” sau „referință”. Comanda este `drafting.importDxf`, rezumatul dinainte de import `drafting.dxfInfo`; în aplicație: File → Import DXF…, sau butonul Import DXF din tab-ul Draft. Importul e un singur pas de undo.
+Un DXF intră într-o vedere (plan, secțiune, fațadă) ca desen nativ Lapin: straturi de desen, linii, polilinii, cercuri, arce, hașuri, texte și cote, editabile ca orice formă desenată în Lapin. Nu rămâne nimic „imagine” sau „referință”. Comanda este `drafting.importDxf`, rezumatul dinainte de import `drafting.dxfInfo`; în aplicație: File → Import DXF or DWG…, sau butonul Import DXF din tab-ul Draft. Importul e un singur pas de undo. Un DWG trece pe același drum (secțiunea DWG de mai jos).
 
 ## Ce devine ce
 
@@ -82,7 +82,17 @@ Desenul importat e desen al proiectului: se salvează în `.lapin` cu straturile
 
 ## Fișiere pe care nu le citește (forumul, subiectul 217)
 
-Dialogul de import întreabă motorul `drafting.dxfInfo` și arată fie rezumatul, fie de ce nu îl are (`ui/src/modules/drafting/dxfInfo.ts`); nu rămâne niciodată pe „Reading the file…”. Așteaptă cât un import (10 minute), cu secundele scurse arătate după 3 s. Motorul refuză cu o frază: un DXF binar (santinela `AutoCAD Binary DXF`: de salvat ca text), un DWG redenumit `.dxf`, un fișier fără nicio secțiune DXF, și un desen ale cărui blocuri se desfac în peste 2.000.000 de entități (`DxfImport.MaxPlaced`: blocuri în blocuri sau un MINSERT de mii de rânduri și coloane; numește blocul). Un BOM UTF-8 la început e ignorat (ascundea antetul: versiunea și unitățile); unghiurile absurde ale unui arc (1e17°) nu mai țin bucla de normalizare la nesfârșit (`DxfCurves.Sweep`). Teste: `DxfReadingTests`, `dxfInfo.test.ts`.
+Dialogul de import întreabă motorul `drafting.dxfInfo` și arată fie rezumatul, fie de ce nu îl are (`ui/src/modules/drafting/dxfInfo.ts`); nu rămâne niciodată pe „Reading the file…”. Așteaptă cât un import (10 minute), cu secundele scurse arătate după 3 s. Motorul refuză cu o frază: un DXF binar (santinela `AutoCAD Binary DXF`: de salvat ca text), un DWG într-o versiune necitită (numită, cu sfatul de a-l salva ca DXF), un fișier fără nicio secțiune DXF, și un desen ale cărui blocuri se desfac în peste 2.000.000 de entități (`DxfImport.MaxPlaced`: blocuri în blocuri sau un MINSERT de mii de rânduri și coloane; numește blocul). Un BOM UTF-8 la început e ignorat (ascundea antetul: versiunea și unitățile); unghiurile absurde ale unui arc (1e17°) nu mai țin bucla de normalizare la nesfârșit (`DxfCurves.Sweep`). Teste: `DxfReadingTests`, `dxfInfo.test.ts`.
+
+## DWG (auditul din 24.12.2026, A2.1; decizia 961, 3252 F4)
+
+Un DWG intră pe același drum ca un DXF: `DrawingFiles.Read` (Lapin.Platform) îl recunoaște după semnătură (`AC10nn`) și îl dă cititorului DWG (`Lapin.Dwg`, scris după Open Design Specification 5.4.1 a ODA, fără nicio dependență; docs/plan-dwg.md), care întoarce același `DxfDocument` ca `DxfReader`. Tot ce vine după citire e comun: `drafting.dxfInfo`, `drafting.importDxf`, `drafting.linkDxf` (și reîncărcarea legăturilor), conturul unui profil din DXF; dialogul, opțiunile (straturi, unități, mărimea textelor „as in the file”, blocuri ca simboluri, în plan, secțiune, fațadă sau plan de situație) și pasul de undo sunt aceleași. Un DWG dintr-un fișier Lapin nu poartă XDATA-ul lui Lapin, deci, ca un DXF străin, primește GlobalId-uri noi la fiecare import.
+
+- **Versiuni citite:** AC1018 (2004), AC1024 (2010), AC1027 (2013), AC1032 (2018). Refuzate cu versiunea numită și sfatul DXF: AC1021 (2007: „save it as DWG 2010 or later, or as DXF”), AC1012/14/15 (R13–2000), orice alt cod.
+- **Ce citește:** $INSUNITS, LAYER, LTYPE, blocurile, LINE, CIRCLE, ARC, LWPOLYLINE (cu bulge), TEXT, MTEXT, INSERT/MINSERT, POINT. Restul (HATCH, DIMENSION, ELLIPSE, SPLINE, ATTRIB, POLYLINE 2D/3D, LEADER, proxy-uri…) e numărat în `DxfDocument.LeftOut`, arătat de dialog în „Not brought in” și spus de import într-o notă („Not read from a DWG yet: … Saved as DXF, the same drawing brings in what Lapin reads of them”); VIEWPORT (mecanica spațiului hârtie) nu e spus. 3DFACE nu e citit încă din DWG.
+- **Interfața:** File → Import DXF or DWG… și Link DXF or DWG… aleg `.dxf` și `.dwg` (desktop și browser); dialogul se numește Import DWG / Link DWG, iar rândul File spune `DWG 2018 (AC1032)`. Pe desktop, un DWG deschis separat dintr-o legătură (`PROJECT_FILES` în `desktop/src-tauri/src/lib.rs`) deschide dialogul pe un proiect nou, ca un DXF. Nu există drag-and-drop pentru DXF, deci nici pentru DWG.
+- **Browserul:** `Lapin.Dwg` e un asamblaj al lui, lăsat interpretorului (`INTERPRETED` în `scripts/build-web.mjs`: încărcat la start, în afara AOT, deci codul lui pe biți nu intră în `dotnet.native.wasm`); nu e o parte leneșă, pentru că codul compilat îi numește rezultatele, iar o parte leneșă atinsă printr-o instanță generică e adusă la întâmplare. Compilatul îl atinge doar prin `DrawingFiles.Dwg` (o metodă proprie, neinlinată).
+- **Teste:** `DwgStepImportTests` (dxfInfo și importul în cele patru versiuni, cu un pas de undo; legătura; refuzurile), `DwgReaderTests` (cititorul).
 
 ## Legat fără import (XREF)
 
