@@ -1307,6 +1307,18 @@ public static class Views
     /// <summary>A view's drawing with its annotations; for print (sheets, PDF, DXF) construction lines are left out.</summary>
     /// <param name="insets">Whether the views inset in this one are drawn (an inset does not draw its source's own insets).</param>
     /// <param name="withMarks">Whether the annotations' pens join the drawing's (an inset takes the drawing alone and lays the marks out itself); the marks are returned either way.</param>
+    /// <summary>
+    /// A module's marks that could not be drawn (audit E16): the view is drawn without them, never blanked with its sheets and PDFs.
+    /// A refusal (<see cref="CommandException"/>) is the module's own word and stays quiet, as before; anything else is a fault,
+    /// written to the engine's log and told beside the drawing, as <see cref="PaperViews"/> does on paper.
+    /// </summary>
+    static void AnnotationFailed(IQueryContext q, object source, Exception ex)
+    {
+        if (ex is CommandException) return;
+        Console.Error.WriteLine($"[engine] {source.GetType().Name} could not draw on the view: {ex}");
+        q.Warn($"Part of what is drawn on the view is missing: {source.GetType().Name} failed ({ex.Message}).");
+    }
+
     public static Rendered Render(IQueryContext q, Entity view, bool print = false, bool insets = true, bool withMarks = true)
     {
         var m = q.Model;
@@ -1507,7 +1519,7 @@ public static class Views
         if (spec.Kind == "3d" && laid == null)
             foreach (var source in q.Services.All<IView3dAnnotations>())
                 try { marks.AddRange(source.Marks3d(ctx)); }
-                catch (CommandException) { }
+                catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException)) { AnnotationFailed(q, source, ex); }
         if (flat && !paper)
         {
             // Legends and scale bars (decision 620).
@@ -1520,7 +1532,7 @@ public static class Views
             marks.AddRange(PlanRegions.Marks(ctx));
             foreach (var source in q.Services.All<IViewAnnotations>())
                 try { marks.AddRange(source.Marks(ctx)); }
-                catch (CommandException) { }
+                catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException)) { AnnotationFailed(q, source, ex); }
             // An element of a design option the view does not show goes with its marks, as its body does (a room's fill and stamp, a
             // module's symbol, which the element filters never see), and so do the tags of it (docs/plan-design-options.md).
             if (DesignOptions.Any(m))
