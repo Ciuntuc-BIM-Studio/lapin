@@ -15589,7 +15589,7 @@ export const HE: Record<string, string> = {
   "The model has no project.": "למודל אין פרויקט.",
   "The seismic results are asked through the analysis queries.": "התוצאות הסיסמיות נשלפות באמצעות שאילתות הניתוח.",
   "The seismic analysis did not run: analysis.modal says why.": "הניתוח הסיסמי לא הורץ: analysis.modal מסביר מדוע.",
-  "An envelope is „uls”, „sls” or „seismic”.": "מעטפת היא „uls”, „sls” או „seismic”.",
+  "An envelope is „uls”, „sls”, „equ” or „seismic”.": "מעטפת היא „uls”, „sls”, „equ” או „seismic”.",
   "Not made yet: expressions 6.10a and 6.10b, snow with the imposed load on roofs (EN 1991-1-1 3.3.2), CR 0-2012's values; the seismic combination comes with the seismic parameters (its own envelope).": "טרם נעשה: ביטויים 6.10a ו-6.10b, שלג עם עומס שימושי על גגות (EN 1991-1-1 3.3.2), ערכי CR 0-2012; הצירוף הסיסמי מגיע עם הפרמטרים הסיסמיים (מעטפת משלו).",
   "The seismic code": "התקן הסיסמי",
   "The design ground acceleration ag (a fraction of g)": "תאוצת הקרקע לתכן ag (חלק מ-g)",
@@ -15780,7 +15780,7 @@ export const HE: Record<string, string> = {
   "Frequent (SLS)": "תדיר (SLS)",
   "Quasi-permanent (SLS)": "כמעט קבוע (SLS)",
   "Seismic (with AEd)": "סיסמי (עם AEd)",
-  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "מקדם לכל מקרה עומס שהצירוף כולל; שדה ריק משמיט את המקרה. צירופים גבוליים ומקריים נכנסים למעטפת הגבולית ולבדיקות, צירופי שירותיות נכנסים למעטפות שלהם (האופייני גם לבדיקות השקיעה), וצירוף סיסמי הוא המקדמים שלו ± AEd לאחר שהוזנו הפרמטרים הסיסמיים.",
+  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, equilibrium ones to the EQU envelope only, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "מקדם לכל מקרה עומס שהצירוף כולל; שדה ריק משמיט את המקרה. צירופים גבוליים ומקריים נכנסים למעטפת הגבולית ולבדיקות, צירופי שיווי משקל למעטפת EQU בלבד, צירופי שירותיות נכנסים למעטפות שלהם (האופייני גם לבדיקות השקיעה), וצירוף סיסמי הוא המקדמים שלו ± AEd לאחר שהוזנו הפרמטרים הסיסמיים.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "להמחשה: CR 0-2012 (γG 1.35, γQ 1.5 לפי טבלה 7.2, ψ לפי טבלה 7.1: שלג 0.7, 0.5, 0.4; רוח 0.7, 0.2, 0).",
   "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "להמחשה: CTE DB SE (ספרד), טבלאות 4.1 ו-4.2 שלו: γG 1.35 בלתי נוח ו-0.80 נוח, γQ 1.5, ψ לפי הטבלה שלו (שלג למגרשים עד 1000 מ׳; רוח 0.6, 0.5, 0); לחץ קרקע 1.35 ו-0.70 ולחץ מים 1.20 ו-0.90 למקרים הקבועים מסוגים אלה.",
   "Edition of the rules": "מהדורת התקנים",
@@ -20564,6 +20564,11 @@ export const HE: Record<string, string> = {
   "Essentials: each group shows its large tools and one More ▾": "יסודות: כל קבוצה מציגה את הכלים הגדולים שלה ו\"עוד ▾\" אחד",
   "All: every tool of each group": "הכול: כל כלי בכל קבוצה",
   "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "כרטיסי התפקידים במסך הפתיחה מתחילים אדריכלים ומהנדסים ב\"יסודות\"; הכלים הגדולים נשארים בטווח הראייה והקטנים של כל קבוצה במרחק לחיצה תחת \"עוד ▾\". \"הכול\" מציג הכול, כמו קודם.",
+  // The equilibrium (EQU) combinations (issue #120).
+  "Equilibrium (EQU)": "שיווי משקל (EQU)",
+  "Equilibrium, EQU (envelope)": "שיווי משקל, EQU (מעטפת)",
+  "Equilibrium (EQU) combinations": "צירופי שיווי משקל (EQU)",
+  "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "יצירת הצירופים גם להתהפכות, להחלקה ולהתרוממות (EN 1990 טבלה A1.2(A)): כל מקרה קבוע וכל אזור מקבל בנפרד γG,sup או γG,inf",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20945,7 +20950,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} חדרים מקטגוריה ${m[2]} אינם נכללים באף מקרה: analysis.addMissingCases יוצר את Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ריק: לא נכלל בצירופים.`],
   [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `המיקומים של עומס נקודתי נייד הם חלופות: כל צירוף לוקח אחד מהם (${m[1]} צירופים).`],
-  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” מועמס לפי אזורים (${m[2]}) כשהוא הפעולה המובילה בצירוף גבולי סופי (${m[3] === 'every arrangement' ? 'כל הסידורים' : 'EN 1992-1-1 5.1.3: כל האזורים, אזורים לסירוגין, כל שני אזורים סמוכים'}): ${m[4]} ${m[4] === '1' ? 'צירוף' : 'צירופים'}. בשאר המקומות כל האזורים שלו מועמסים (נלווה, 6.10a, שימוש).`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. (Where it accompanies one, or in 6\.10a, those arrangements or none \(EN 1990 6\.4\.3\.2\)\. Elsewhere all its zones are loaded \(serviceability\)\.|Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.)$/, (m) => `„${m[1]}” מועמס לפי אזורים (${m[2]}) כשהוא הפעולה המובילה בצירוף גבולי סופי (${m[3] === 'every arrangement' ? 'כל הסידורים' : 'EN 1992-1-1 5.1.3: כל האזורים, אזורים לסירוגין, כל שני אזורים סמוכים'}): ${m[4]} ${m[4] === '1' ? 'צירוף' : 'צירופים'}. ${m[5].startsWith('Where') ? "כשהוא נלווה, או ב-6.10a, אותם סידורים או כלום (EN 1990 6.4.3.2). בשאר המקומות כל האזורים שלו מועמסים (שימוש)." : "בשאר המקומות כל האזורים שלו מועמסים (נלווה, 6.10a, שימוש)."}`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `ל„${m[1]}” יש אזורים (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'צירופי ASCE 7' : 'הצירופים שברשימת הכללים'} מעמיסים את כולם; העמסה לפי אזורים נעשית רק בצירופים של EN 1990 עצמו.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” היא פעולה מקרית: הצירוף המקרי טרם נוצר.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `ל-„${m[1]}” אין קטגוריה: ערכי ψ שלו הם של קטגוריה A‏ (0.7, 0.5, 0.3).`],
@@ -21308,4 +21313,9 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'דלת' : 'חלון'} ${m[2]} × ${m[3]} לא נכנס/ת לתוך חור הפתח (${m[4]} × ${m[5]}, ראשו נשמר): בחר סוג קטן יותר.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `עדיין לא נקרא מ-DWG: ${m[1]}. כשהוא נשמר כ-DXF, אותו שרטוט מביא את מה ש-Lapin קורא מהם (מילויים, מידות, אליפסות, ספליינים, תכונות).`],
+  // The equilibrium (EQU) notes (issue #120).
+  [/^(.+) has no equilibrium \(EQU\) factors: no equilibrium combinations are made\.$/, (m) => `ל-${HE[m[1]] ?? m[1]} אין מקדמי שיווי משקל (EQU): לא נוצרים צירופי שיווי משקל.`],
+  [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `הסידורים הנלווים היו יוצרים יותר מ-${m[1]} צירופים גבוליים: כל מקרה נלווה מעמיס את כל האזורים שלו.`],
+  [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `צירופי שיווי המשקל (EQU) לא נוצרים: החלקים הקבועים והסידורים המשתנים נותנים יותר מ-${m[1]}. תנו פחות אזורים או מקרים קבועים.`],
+  [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `שיווי משקל (EQU), ${m[1].replace(/Table (\S+)/, "טבלה $1").replace(', stability', ", יציבות")}: γG,sup ${m[2]} או γG,inf ${m[3]} על כל מקרה קבוע ואזור כפעולה בפני עצמה, γQ ${m[4]} על הפעולות המשתנות כשהן מערערות יציבות (ψ0 על הנלוות) ולא כלום כשהן מייצבות: ${m[5]} ${m[5] === '1' ? "צירוף" : "צירופים"}, במעטפת EQU בלבד; בדיקות התכן לוקחות את הצירופים הגבוליים.`],
 ];

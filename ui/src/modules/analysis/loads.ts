@@ -29,7 +29,7 @@ export interface LoadsDto {
   notes: string[];
 }
 export interface CategoryDto { key: string; label: string; qk: number; default: number; overridden: boolean }
-export type CombinationKind = 'uls' | 'sls-characteristic' | 'sls-frequent' | 'sls-quasi' | 'seismic' | 'accidental';
+export type CombinationKind = 'uls' | 'sls-characteristic' | 'sls-frequent' | 'sls-quasi' | 'seismic' | 'accidental' | 'equ';
 /** A set of factors: Lapin's en and cr0, or one of the rule pack's (docs/plan-national-packs.md N1). */
 export type FactorSet = string;
 export type PsiCategory = Record<'0' | '1' | '2', number>;
@@ -54,14 +54,16 @@ export interface CombinationOptionsDto {
   sets: Record<string, CombinationSetDto>;
   /** The project's safety class and its γd (1 without one); the set it names that the rules in use lack; the snow zone the site falls in. */
   safetyClass?: string | null; gammaD?: number; missingSet?: string; snowZone?: { from: number; s0k: number; psi: PsiCategory };
+  /** Whether the equilibrium (EQU) combinations are made as well. */
+  equilibrium?: boolean;
 }
 export interface CombinationsDto { combinations: CombinationDto[]; options?: CombinationOptionsDto; kinds?: CombinationKind[]; notes: string[] }
 
 /** The kinds a user combination can have, in the order the form lists them. */
-export const COMBINATION_KINDS: CombinationKind[] = ['uls', 'sls-characteristic', 'sls-frequent', 'sls-quasi', 'seismic', 'accidental'];
+export const COMBINATION_KINDS: CombinationKind[] = ['uls', 'sls-characteristic', 'sls-frequent', 'sls-quasi', 'seismic', 'accidental', 'equ'];
 export const COMBINATION_KIND_LABEL: Record<CombinationKind, string> = {
   uls: 'Ultimate (ULS)', 'sls-characteristic': 'Characteristic (SLS)', 'sls-frequent': 'Frequent (SLS)', 'sls-quasi': 'Quasi-permanent (SLS)',
-  seismic: 'Seismic (with AEd)', accidental: 'Accidental',
+  seismic: 'Seismic (with AEd)', accidental: 'Accidental', equ: 'Equilibrium (EQU)',
 };
 export const FACTOR_SET_LABEL: Record<string, string> = { cr0: 'CR 0-2012 (Romania)', en: 'EN 1990 Annex A1, recommended', es: 'CTE DB SE (Spain)' };
 
@@ -89,10 +91,13 @@ export function caseCategoryKeys(actionType: string, usageKeys: string[]): strin
 /** The categories of the ψ table, in the engine's order. */
 export const PSI_CATEGORIES = ['A', 'A-stairs', 'A-balcony', 'B', 'C1', 'C2', 'C3', 'C4', 'C5', 'D1', 'D2', 'E1', 'F', 'G', 'H', 'snow', 'wind'] as const;
 
-/** The ultimate group holds the ULS, accidental and seismic combinations; the serviceability group the SLS ones. */
+/** The ultimate group holds the ULS, accidental and seismic combinations, the equilibrium group the EQU ones, the serviceability group the SLS ones. */
 export const isUltimate = (k: CombinationKind): boolean => k === 'uls' || k === 'accidental' || k === 'seismic';
-export function groupCombinations(list: CombinationDto[]): { ultimate: CombinationDto[]; serviceability: CombinationDto[] } {
-  return { ultimate: list.filter((c) => isUltimate(c.kind)), serviceability: list.filter((c) => !isUltimate(c.kind)) };
+export function groupCombinations(list: CombinationDto[]): { ultimate: CombinationDto[]; equilibrium: CombinationDto[]; serviceability: CombinationDto[] } {
+  return {
+    ultimate: list.filter((c) => isUltimate(c.kind)), equilibrium: list.filter((c) => c.kind === 'equ'),
+    serviceability: list.filter((c) => !isUltimate(c.kind) && c.kind !== 'equ'),
+  };
 }
 
 /** The factors typed for a combination (one text per case id): empty and zero fields left out; undefined when one does not read. */

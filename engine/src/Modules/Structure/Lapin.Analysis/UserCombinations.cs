@@ -12,7 +12,7 @@ public sealed record UserCombination(string Id, string Name, string Kind, IReadO
 
 /// <summary>
 /// The user's combinations (<c>IfcStructuralLoadGroup</c>, Kind resource, as IFC calls a combination): a name, a kind (uls,
-/// sls-characteristic, sls-frequent, sls-quasi, seismic, accidental) and a factor on each case it takes. Their key is
+/// sls-characteristic, sls-frequent, sls-quasi, seismic, accidental, equ) and a factor on each case it takes. Their key is
 /// <c>user/&lt;id&gt;</c>. Made, changed and removed by analysis.addCombination, updateCombination, removeCombination, one
 /// undo step each. A case removed while a combination names it leaves the combination in the model, out of the results, said.
 /// </summary>
@@ -20,10 +20,10 @@ public static class UserCombinations
 {
     public const string Class = "IfcStructuralLoadGroup";
     public const string KeyPrefix = "user/";
-    public const string Uls = "uls", SlsCharacteristic = "sls-characteristic", SlsFrequent = "sls-frequent", SlsQuasi = "sls-quasi", Seismic = "seismic", Accidental = "accidental";
-    public static readonly string[] Kinds = [Uls, SlsCharacteristic, SlsFrequent, SlsQuasi, Seismic, Accidental];
+    public const string Uls = "uls", SlsCharacteristic = "sls-characteristic", SlsFrequent = "sls-frequent", SlsQuasi = "sls-quasi", Seismic = "seismic", Accidental = "accidental", Equilibrium = "equ";
+    public static readonly string[] Kinds = [Uls, SlsCharacteristic, SlsFrequent, SlsQuasi, Seismic, Accidental, Equilibrium];
 
-    /// <summary>The kinds whose combinations are ultimate design situations: the ULS envelope and the design checks.</summary>
+    /// <summary>The kinds whose combinations are ultimate design situations: the ULS envelope and the design checks. Not equilibrium's: its factors are not a member's strength's.</summary>
     public static bool Ultimate(string kind) => kind is Uls or Accidental;
 
     public static UserCombination Read(Entity e) => new(e.Id, e.Name, e.Str("kind") is { } k && Kinds.Contains(k) ? k : Uls,

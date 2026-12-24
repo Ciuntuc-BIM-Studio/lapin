@@ -48,7 +48,7 @@ export interface DiagramDto { kind: string; key: string; quantity: string; unit:
 
 // ── What is shown: the case, combination or envelope, and the quantity ──
 
-export type Pick = { kind: 'case' | 'combination'; key: string } | { kind: 'envelope'; key: 'uls' | 'sls' | 'seismic' };
+export type Pick = { kind: 'case' | 'combination'; key: string } | { kind: 'envelope'; key: 'uls' | 'sls' | 'equ' | 'seismic' };
 export const QUANTITIES = ['N', 'Vy', 'Vz', 'T', 'My', 'Mz', 'deformed'] as const;
 export type Quantity = typeof QUANTITIES[number];
 export const QUANTITY_LABEL: Record<Quantity, string> = {
@@ -67,7 +67,7 @@ export function pickFrom(v: string): Pick | null {
   if (i < 0) return null;
   const kind = v.slice(0, i), key = v.slice(i + 1);
   if (kind === 'case' || kind === 'combination') return { kind, key };
-  if (kind === 'envelope' && (key === 'uls' || key === 'sls' || key === 'seismic')) return { kind, key };
+  if (kind === 'envelope' && (key === 'uls' || key === 'sls' || key === 'equ' || key === 'seismic')) return { kind, key };
   return null;
 }
 
@@ -83,7 +83,8 @@ export function pickChoices(run: RunDto, seismic = false): { group: 'Load cases'
   for (const c of run.cases) out.push({ group: 'Load cases', pick: { kind: 'case', key: c.id }, label: c.code });
   for (const c of run.combinations) out.push({ group: 'Combinations', pick: { kind: 'combination', key: c.key }, label: c.name || c.key });
   if (run.combinations.some((c) => c.kind === 'uls')) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'uls' }, label: 'Ultimate limit state (envelope)' });
-  if (run.combinations.some((c) => c.kind !== 'uls')) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'sls' }, label: 'Serviceability limit state (envelope)' });
+  if (run.combinations.some((c) => c.kind.startsWith('sls'))) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'sls' }, label: 'Serviceability limit state (envelope)' });
+  if (run.combinations.some((c) => c.kind === 'equ')) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'equ' }, label: 'Equilibrium, EQU (envelope)' });
   if (seismic) out.push({ group: 'Envelopes', pick: { kind: 'envelope', key: 'seismic' }, label: 'Seismic combination' });
   return out;
 }
