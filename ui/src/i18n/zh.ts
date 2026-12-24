@@ -14457,6 +14457,19 @@ export const ZH: Record<string, string> = {
   "Its end does not join automatically.": "它的终点不会自动连接。",
   "Its body could not be built: {problem}": "无法生成它的主体：{problem}",
   "Built with a problem: {problem}": "已生成，但存在问题：{problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "整体二阶效应",
+  "Second-order effects": "二阶效应",
+  "May be ignored": "可以忽略",
+  "May not be ignored": "不可忽略",
+  "The building's total vertical load: the largest of the ultimate combinations": "建筑的总竖向荷载：各承载能力极限组合中的最大值",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "整体二阶效应可忽略的荷载上限（式5.18，k1）",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "对经验算在承载能力极限状态下不开裂的墙，采用 k2 的同一上限",
+  "The number of storeys above the building's foot": "建筑底部以上的楼层数",
+  "The height from the lowest wall or column foot to the top": "从最低的墙脚或柱脚到顶部的高度",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "墙的刚度，Ecm/γcE 乘以未开裂截面惯性矩：取各楼层中的最小值",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "式(5.18)还要求平面大致对称、墙体无大开洞且在底部固结、竖向荷载逐层大致均匀增加：此处未校核（其他情况见附录H）。",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "墙体按线支座处理，其自重未计入反力：请按壳单元建模（analysis.setOptions shells）。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -15203,4 +15216,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? '门' : '窗'} ${m[2]} × ${m[3]} 放不进洞口（${m[4]} × ${m[5]}，保留其顶部）：请选择更小的类型。`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `尚不能从 DWG 读取：${m[1]}。另存为 DXF 后，同一图纸会带入 Lapin 能读取的内容（填充图案、尺寸、椭圆、样条曲线、属性）。`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `${m[2]} m 至 ${m[3]} m 之间没有沿 ${m[1]} 方向的混凝土墙：式(5.18)适用于剪力墙抗侧体系，不适用于框架（附录H）。`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}：FV,Ed 超过式(5.18)的上限，沿 ${m[2].replace(' and ', " 和 ")} 方向的二阶效应不可忽略：请在设计中考虑（5.8.2(6)）；此处的柱校核假定框架有侧向支撑。`],
 ];

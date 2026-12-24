@@ -20641,6 +20641,19 @@ export const TH: Record<string, string> = {
   "Its end does not join automatically.": "ปลายของมันไม่เชื่อมอัตโนมัติ.",
   "Its body could not be built: {problem}": "สร้างตัวทรงของมันไม่ได้: {problem}",
   "Built with a problem: {problem}": "สร้างแล้วแต่มีปัญหา: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "ผลลำดับที่สองทั้งโครงสร้าง",
+  "Second-order effects": "ผลลำดับที่สอง",
+  "May be ignored": "ละเลยได้",
+  "May not be ignored": "ละเลยไม่ได้",
+  "The building's total vertical load: the largest of the ultimate combinations": "น้ำหนักแนวดิ่งทั้งหมดของอาคาร: ค่ามากที่สุดของชุดรวมแรงที่สภาวะขีดสุด",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "น้ำหนักสูงสุดที่ยังละเลยผลลำดับที่สองทั้งโครงสร้างได้ (สมการ 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "ขีดจำกัดเดียวกันที่ใช้ k2 สำหรับผนังที่ตรวจแล้วว่าไม่แตกร้าวในสภาวะขีดสุด",
+  "The number of storeys above the building's foot": "จำนวนชั้นเหนือฐานอาคาร",
+  "The height from the lowest wall or column foot to the top": "ความสูงจากฐานผนังหรือฐานเสาที่ต่ำที่สุดถึงยอด",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "ความแข็งของผนัง Ecm/γcE คูณโมเมนต์ความเฉื่อยของหน้าตัดไม่แตกร้าว: ค่าน้อยที่สุดของทุกชั้น",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "สมการ (5.18) ยังต้องการผังที่สมมาตรพอสมควร ผนังที่ไม่มีช่องเปิดขนาดใหญ่และยึดแน่นที่ฐาน และน้ำหนักแนวดิ่งที่เพิ่มขึ้นใกล้เคียงกันในแต่ละชั้น: ไม่ได้ตรวจสอบที่นี่ (ภาคผนวก H ครอบคลุมกรณีอื่น)",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "ผนังเป็นที่รองรับแบบเส้น น้ำหนักของผนังจึงไม่อยู่ในแรงปฏิกิริยา: ให้จำลองเป็นเปลือกบาง (analysis.setOptions shells)",
 };
 
 /** Phrases with a number or a name in them. */
@@ -21387,4 +21400,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ประตู' : 'หน้าต่าง'} ${m[2]} × ${m[3]} ไม่พอดีภายในช่องของช่องเปิด (${m[4]} × ${m[5]}, คงหัวไว้): เลือกชนิดที่เล็กกว่า`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ยังอ่านจาก DWG ไม่ได้: ${m[1]} เมื่อบันทึกเป็น DXF แบบเดียวกันจะนำสิ่งที่ Lapin อ่านได้เข้ามา (ลายแรเงา มิติ วงรี สไปลน์ แอตทริบิวต์)`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `ไม่มีผนังคอนกรีตตามแนว ${m[1]} ตั้งแต่ ${m[2]} ม. ถึง ${m[3]} ม.: สมการ (5.18) ครอบคลุมการค้ำยันด้วยผนัง ไม่ใช่โครงข้อแข็ง (ภาคผนวก H)`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: ละเลยผลลำดับที่สองตามแนว ${m[2].replace(' and ', " และ ")} ไม่ได้ เพราะ FV,Ed เกินขีดจำกัดของสมการ (5.18): ต้องนำมาคิดในการออกแบบ (5.8.2(6)); การตรวจสอบเสาที่นี่สมมติว่าโครงถูกค้ำยัน`],
 ];

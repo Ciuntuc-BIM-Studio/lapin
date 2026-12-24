@@ -14422,6 +14422,19 @@ export const DE: Record<string, string> = {
   "Its end does not join automatically.": "Sein Ende wird nicht automatisch verbunden.",
   "Its body could not be built: {problem}": "Sein Körper konnte nicht erstellt werden: {problem}",
   "Built with a problem: {problem}": "Mit einem Problem erstellt: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globale Effekte nach Theorie 2. Ordnung",
+  "Second-order effects": "Effekte 2. Ordnung",
+  "May be ignored": "Dürfen vernachlässigt werden",
+  "May not be ignored": "Dürfen nicht vernachlässigt werden",
+  "The building's total vertical load: the largest of the ultimate combinations": "Die gesamte Vertikallast des Gebäudes: die größte der Grenzzustandskombinationen",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Die Last, bis zu der globale Effekte 2. Ordnung vernachlässigt werden dürfen (Gl. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Dieselbe Grenze mit k2, für Wände, die im Grenzzustand der Tragfähigkeit als ungerissen nachgewiesen sind",
+  "The number of storeys above the building's foot": "Die Anzahl der Geschosse über dem Gebäudefuß",
+  "The height from the lowest wall or column foot to the top": "Die Höhe vom tiefsten Wand- oder Stützenfuß bis zur Oberkante",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Die Steifigkeit der Wände, Ecm/γcE mal ihr Flächenträgheitsmoment im ungerissenen Zustand: der kleinste Wert der Geschosse",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Gl. (5.18) setzt auch einen annähernd symmetrischen Grundriss, am Fuß starr eingespannte Wände ohne große Öffnungen und eine je Geschoss etwa gleich zunehmende Vertikallast voraus: hier nicht geprüft (Anhang H behandelt andere Fälle).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Die Wände sind Linienlager, ihr Eigengewicht fehlt daher in den Auflagerkräften: als Schalen modellieren (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -15171,4 +15184,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Eine Tür' : 'Ein Fenster'} ${m[2]} × ${m[3]} passt nicht in das Loch der Öffnung (${m[4]} × ${m[5]}, Kopf beibehalten): Wählen Sie einen kleineren Typ.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Aus einer DWG noch nicht gelesen: ${m[1]}. Als DXF gespeichert, bringt dieselbe Zeichnung mit, was Lapin davon liest (Schraffuren, Bemaßungen, Ellipsen, Splines, Attribute).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Keine Betonwand verläuft in Richtung ${m[1]} von ${m[2]} m bis ${m[3]} m: Gl. (5.18) gilt für die Aussteifung durch Wände, nicht durch Rahmen (Anhang H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: Effekte 2. Ordnung dürfen in Richtung ${m[2].replace(' and ', " und ")} nicht vernachlässigt werden, da FV,Ed über der Grenze von Gl. (5.18) liegt: in der Bemessung berücksichtigen (5.8.2(6)); die Stützennachweise hier setzen einen ausgesteiften Rahmen voraus.`],
 ];

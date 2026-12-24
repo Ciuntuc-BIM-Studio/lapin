@@ -14418,6 +14418,19 @@ export const RO: Record<string, string> = {
   "Its end does not join automatically.": "Capătul lui nu se îmbină automat.",
   "Its body could not be built: {problem}": "Corpul lui nu a putut fi construit: {problem}",
   "Built with a problem: {problem}": "Construit cu o problemă: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Efecte globale de ordinul doi",
+  "Second-order effects": "Efecte de ordinul doi",
+  "May be ignored": "Pot fi neglijate",
+  "May not be ignored": "Nu pot fi neglijate",
+  "The building's total vertical load: the largest of the ultimate combinations": "Încărcarea verticală totală a clădirii: cea mai mare dintre combinațiile de rezistență",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Încărcarea până la care efectele globale de ordinul doi pot fi neglijate (rel. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Aceeași limită cu k2, pentru pereți verificați ca nefisurați la starea limită ultimă",
+  "The number of storeys above the building's foot": "Numărul de niveluri de deasupra bazei clădirii",
+  "The height from the lowest wall or column foot to the top": "Înălțimea de la cel mai de jos picior de perete sau de stâlp până sus",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Rigiditatea pereților, Ecm/γcE înmulțit cu momentul de inerție nefisurat: cea mai mică dintre niveluri",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Rel. (5.18) cere și un plan rezonabil de simetric, pereți fără goluri mari, încastrați la bază, și o încărcare verticală care crește aproximativ la fel pe fiecare nivel: nu se verifică aici (Anexa H tratează celelalte cazuri).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Pereții sunt reazeme liniare, deci greutatea lor nu e în reacțiuni: modelează-i ca elemente de placă (analysis.setOptions shells).",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15165,4 +15178,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'O ușă' : 'O fereastră'} ${m[2]} × ${m[3]} nu încape în golul deschiderii (${m[4]} × ${m[5]}, cu capul păstrat): alege un tip mai mic.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Necitite încă dintr-un DWG: ${m[1]}. Salvat ca DXF, același desen aduce ce citește Lapin din ele (hașuri, cote, elipse, spline, atribute).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Niciun perete de beton pe ${m[1]} de la ${m[2]} m la ${m[3]} m: rel. (5.18) acoperă contravântuirea cu pereți, nu cu cadre (Anexa H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: efectele de ordinul doi nu pot fi neglijate pe ${m[2].replace(' and ', " și ")}, FV,Ed depășind limita din rel. (5.18): ține cont de ele la proiectare (5.8.2(6)); verificările stâlpilor de aici presupun un cadru contravântuit.`],
 ];

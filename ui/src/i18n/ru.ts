@@ -20619,6 +20619,19 @@ export const RU: Record<string, string> = {
   "Its end does not join automatically.": "Его конец не соединяется автоматически.",
   "Its body could not be built: {problem}": "Его тело не удалось построить: {problem}",
   "Built with a problem: {problem}": "Построен с проблемой: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Общие эффекты второго порядка",
+  "Second-order effects": "Эффекты второго порядка",
+  "May be ignored": "Можно не учитывать",
+  "May not be ignored": "Нельзя не учитывать",
+  "The building's total vertical load: the largest of the ultimate combinations": "Полная вертикальная нагрузка здания: наибольшая из расчётных сочетаний по несущей способности",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Нагрузка, до которой общие эффекты второго порядка можно не учитывать (формула 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Тот же предел с k2 для стен, для которых проверено отсутствие трещин в предельном состоянии по несущей способности",
+  "The number of storeys above the building's foot": "Число этажей выше основания здания",
+  "The height from the lowest wall or column foot to the top": "Высота от самого низкого основания стены или колонны до верха",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Жёсткость стен, Ecm/γcE, умноженное на момент инерции сечения без трещин: наименьшая по этажам",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Формула (5.18) требует также достаточно симметричного плана, стен без больших проёмов, жёстко защемлённых в основании, и вертикальной нагрузки, растущей примерно одинаково по этажам: здесь это не проверяется (другие случаи — в приложении H).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Стены заданы как линейные опоры, поэтому их вес не входит в реакции: смоделируйте их оболочками (analysis.setOptions shells).",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -21370,4 +21383,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Дверь' : 'Окно'} ${m[2]} × ${m[3]} не помещается в проём (${m[4]} × ${m[5]}, верх сохранён): выберите тип меньше.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Из DWG пока не читается: ${m[1]}. Сохранённый как DXF, тот же чертёж приносит то, что Lapin из них читает (штриховки, размеры, эллипсы, сплайны, атрибуты).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Нет бетонной стены вдоль ${m[1]} от ${m[2]} м до ${m[3]} м: формула (5.18) относится к связям из стен, а не из рам (приложение H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: эффекты второго порядка вдоль ${m[2].replace(' and ', " и ")} нельзя не учитывать, так как FV,Ed превышает предел по формуле (5.18): учтите их при расчёте (5.8.2(6)); проверки колонн здесь предполагают раскреплённый каркас.`],
 ];

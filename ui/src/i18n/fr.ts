@@ -14426,6 +14426,19 @@ export const FR: Record<string, string> = {
   "Its end does not join automatically.": "Sa fin ne se joint pas automatiquement.",
   "Its body could not be built: {problem}": "Son corps n’a pas pu être construit : {problem}",
   "Built with a problem: {problem}": "Construit avec un problème : {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Effets globaux du second ordre",
+  "Second-order effects": "Effets du second ordre",
+  "May be ignored": "Peuvent être négligés",
+  "May not be ignored": "Ne peuvent pas être négligés",
+  "The building's total vertical load: the largest of the ultimate combinations": "La charge verticale totale du bâtiment : la plus grande des combinaisons ultimes",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "La charge jusqu'à laquelle les effets globaux du second ordre peuvent être négligés (éq. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "La même limite avec k2, pour des voiles vérifiés non fissurés à l'état limite ultime",
+  "The number of storeys above the building's foot": "Le nombre d'étages au-dessus de la base du bâtiment",
+  "The height from the lowest wall or column foot to the top": "La hauteur du pied de voile ou de poteau le plus bas jusqu'au sommet",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "La rigidité des voiles, Ecm/γcE fois leur moment d'inertie non fissuré : la plus faible des étages",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "L'éq. (5.18) demande aussi un plan raisonnablement symétrique, des voiles sans grandes ouvertures, encastrés à la base, et une charge verticale qui croît à peu près également par étage : non vérifié ici (l'Annexe H traite les autres cas).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Les voiles sont des appuis linéaires, leur poids n'est donc pas dans les réactions : modélisez-les en coques (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -15175,4 +15188,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Une porte' : 'Une fenêtre'} ${m[2]} × ${m[3]} ne tient pas dans le trou de la baie (${m[4]} × ${m[5]}, sa tête conservée) : choisissez un type plus petit.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Pas encore lu depuis un DWG : ${m[1]}. Enregistré en DXF, le même dessin apporte ce que Lapin en lit (hachures, cotes, ellipses, splines, attributs).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Aucun voile en béton n'est orienté selon ${m[1]} de ${m[2]} m à ${m[3]} m : l'éq. (5.18) couvre le contreventement par voiles, pas par portiques (Annexe H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]} : les effets du second ordre ne peuvent pas être négligés selon ${m[2].replace(' and ', " et ")}, FV,Ed dépassant la limite de l'éq. (5.18) : prenez-les en compte dans le calcul (5.8.2(6)) ; les vérifications de poteaux ici supposent une ossature contreventée.`],
 ];

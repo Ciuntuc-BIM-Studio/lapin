@@ -20641,6 +20641,19 @@ export const SV: Record<string, string> = {
   "Its end does not join automatically.": "Dess slut sammanfogas inte automatiskt.",
   "Its body could not be built: {problem}": "Dess kropp kunde inte byggas: {problem}",
   "Built with a problem: {problem}": "Byggd med ett problem: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globala andra ordningens effekter",
+  "Second-order effects": "Andra ordningens effekter",
+  "May be ignored": "Kan försummas",
+  "May not be ignored": "Kan inte försummas",
+  "The building's total vertical load: the largest of the ultimate combinations": "Byggnadens totala vertikallast: den största av brottkombinationerna",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Den last upp till vilken globala andra ordningens effekter kan försummas (ekv. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Samma gräns med k2, för väggar som visats vara osprickna i brottgränstillståndet",
+  "The number of storeys above the building's foot": "Antalet våningar ovanför byggnadens fot",
+  "The height from the lowest wall or column foot to the top": "Höjden från den lägsta vägg- eller pelarfoten till toppen",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Väggarnas styvhet, Ecm/γcE gånger det ospruckna tröghetsmomentet: den minsta av våningarna",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Ekv. (5.18) kräver också en någorlunda symmetrisk plan, väggar utan stora öppningar fast inspända i basen och en vertikallast som ökar ungefär lika per våning: kontrolleras inte här (bilaga H täcker andra fall).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Väggarna är linjestöd, så deras egentyngd ingår inte i reaktionerna: modellera dem som skal (analysis.setOptions shells).",
 };
 
 /** Phrases with a number or a name in them. */
@@ -21387,4 +21400,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'En dörr' : 'Ett fönster'} ${m[2]} × ${m[3]} ryms inte inom öppningens hål (${m[4]} × ${m[5]}, överdelen behållen): välj en mindre typ.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Läses ännu inte från en DWG: ${m[1]}. Sparad som DXF tar samma ritning med det Lapin läser av dem (skrafferingar, måttsättningar, ellipser, splines, attribut).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Ingen betongvägg går längs ${m[1]} från ${m[2]} m till ${m[3]} m: ekv. (5.18) gäller stabilisering med väggar, inte med ramar (bilaga H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: andra ordningens effekter kan inte försummas längs ${m[2].replace(' and ', " och ")}, eftersom FV,Ed överskrider gränsen i ekv. (5.18): ta med dem i dimensioneringen (5.8.2(6)); pelarkontrollerna här förutsätter en stagad ram.`],
 ];

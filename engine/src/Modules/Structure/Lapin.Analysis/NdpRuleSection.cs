@@ -90,6 +90,9 @@ public sealed class NdpRuleSection : IRuleSection
         new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
         new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
         new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
+        new("swayK1", 0.1, 0.62, "k1 of 5.8.3.3(1), eq. (5.18): global second-order effects, the bracing cracked"),
+        new("swayK2", 0.1, 1.2, "k2 of 5.8.3.3(2): the bracing verified uncracked"),
+        new("gammaCE", 1.0, 2.0, "γcE of 5.8.6(3), Ecm's factor for the design stiffness"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -236,6 +239,9 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
         if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
         if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
+        if (D(values, "swayK1") is { } sw1) p = p with { SwayK1 = sw1 };
+        if (D(values, "swayK2") is { } sw2) p = p with { SwayK2 = sw2 };
+        if (D(values, "gammaCE") is { } gce) p = p with { GammaCE = gce };
         return p;
     }
 

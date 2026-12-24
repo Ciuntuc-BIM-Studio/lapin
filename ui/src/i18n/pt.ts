@@ -14462,6 +14462,19 @@ export const PT: Record<string, string> = {
   "Its end does not join automatically.": "O fim dele não se une automaticamente.",
   "Its body could not be built: {problem}": "Não foi possível construir o corpo dele: {problem}",
   "Built with a problem: {problem}": "Construído com um problema: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Efeitos globais de segunda ordem",
+  "Second-order effects": "Efeitos de segunda ordem",
+  "May be ignored": "Podem ser desprezados",
+  "May not be ignored": "Não podem ser desprezados",
+  "The building's total vertical load: the largest of the ultimate combinations": "A carga vertical total do edifício: a maior das combinações últimas",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "A carga até a qual os efeitos globais de segunda ordem podem ser desprezados (eq. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "O mesmo limite com k2, para paredes verificadas como não fissuradas no estado limite último",
+  "The number of storeys above the building's foot": "O número de pavimentos acima da base do edifício",
+  "The height from the lowest wall or column foot to the top": "A altura da base de parede ou pilar mais baixa até o topo",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "A rigidez das paredes, Ecm/γcE vezes o momento de inércia não fissurado: a menor dos pavimentos",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "A eq. (5.18) também exige uma planta razoavelmente simétrica, paredes sem grandes aberturas, engastadas na base, e uma carga vertical que cresça de modo parecido a cada pavimento: não verificado aqui (o Anexo H trata os outros casos).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "As paredes são apoios lineares, então o peso delas não está nas reações: modele-as como cascas (analysis.setOptions shells).",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -15210,4 +15223,7 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Uma porta' : 'Uma janela'} ${m[2]} × ${m[3]} não cabe dentro do vão da abertura (${m[4]} × ${m[5]}, com o topo mantido): escolha um tipo menor.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Ainda não lido de um DWG: ${m[1]}. Salvo como DXF, o mesmo desenho traz o que o Lapin lê dele (hachuras, cotas, elipses, splines, atributos).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Nenhuma parede de concreto corre segundo ${m[1]} de ${m[2]} m a ${m[3]} m: a eq. (5.18) cobre o contraventamento por paredes, não por pórticos (Anexo H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: os efeitos de segunda ordem não podem ser desprezados segundo ${m[2].replace(' and ', " e ")}, pois FV,Ed excede o limite da eq. (5.18): considere-os no projeto (5.8.2(6)); as verificações de pilares aqui supõem um pórtico contraventado.`],
 ];

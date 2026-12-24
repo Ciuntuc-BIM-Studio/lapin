@@ -167,9 +167,23 @@ public sealed class DesignRun
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { CheckFootings(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
+        try { CheckGlobalSecondOrder(m, project); }
+        catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Practices(m); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         Ms = sw.Elapsed.TotalMilliseconds;
+    }
+
+    List<GlobalSecondOrder.Row> _secondOrder = [];
+
+    /// <summary>EN 1992-1-1 5.8.3.3 on the whole building; ACI 318 has its own stability index, which is not computed.</summary>
+    void CheckGlobalSecondOrder(IModelView m, JsonObject? project)
+    {
+        if (DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318) return;
+        _secondOrder = GlobalSecondOrder.Rows(Run, _concreteNdp, id => MaterialOf(m, id)?.Mat);
+        var over = _secondOrder.Where(r => r.Check.Done && r.Check.Utilisation > 1 + 1e-9).ToList();
+        if (over.Count > 0)
+            Notes.Add($"{over[0].Check.Clause}: second-order effects may not be ignored along {string.Join(" and ", over.Select(r => r.Direction))}, FV,Ed being over eq. (5.18)'s limit: take them into the design (5.8.2(6)); the column checks here assume a braced frame.");
     }
 
     SteelNdp _steelNdp = SteelNdp.RecommendedProfile;
@@ -1975,6 +1989,13 @@ public sealed class DesignRun
         {
             ["id"] = x.SourceId, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+        }).ToArray());
+        // A verdict on the whole building, so no storey filters it.
+        o["globalSecondOrder"] = new JsonArray(_secondOrder.Where(_ => material is null or "concrete").Select(r =>
+        {
+            var row = r.Check.ToJson();
+            row["direction"] = r.Direction;
+            return (JsonNode)row;
         }).ToArray());
         // The notices of the modules whose walls are listed (an experimental module's), for every table and colouring to show.
         o["notices"] = Strings(_checkers.Values.Where(c => c.Notice != null && Walls.Any(w => w.Material == c.Kind)).Select(c => c.Notice!));
