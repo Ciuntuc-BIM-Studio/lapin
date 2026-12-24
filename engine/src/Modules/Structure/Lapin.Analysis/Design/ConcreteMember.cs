@@ -63,7 +63,7 @@ public static class ConcreteMembers
 {
     static double Cm2(double m2) => m2 * 1e4;
 
-    /// <summary>A torsion moment (kN·m) up to this is the solver's rounding, not an action on the member.</summary>
+    /// <summary>A torsion moment (kN·m) up to this is taken as none, so the solver's rounding adds no Torsion row.</summary>
     const double TorsionNoise = 0.01;
 
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
