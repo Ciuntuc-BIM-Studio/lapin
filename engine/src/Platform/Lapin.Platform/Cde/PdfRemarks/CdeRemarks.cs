@@ -293,7 +293,7 @@ public static class CdeRemarks
     {
         r.Class(new(Class, "Remark", [], "#c0392b", Kind: "resource", Template: false));
 
-        // Remarks as cde.readPdf (the host) or cde.pdfRemarks read them: added or, read from the same file again, updated.
+        // Remarks as cde.readPdf (the host, from a path or the bytes) reads them: added or, read from the same file again, updated.
         r.Command("cde.importRemarks", "Read PDF remarks", (ctx, a) =>
         {
             var (added, updated, ids) = Import(ctx, a["remarks"] as JsonArray ?? []);
@@ -319,16 +319,7 @@ public static class CdeRemarks
             return null;
         });
 
+        // catalogue description: A sheet's remarks (from a reviewed PDF): {sheetId?} → [remark]; every sheet's without one.
         r.Query("cde.remarks", (q, a) => new JsonArray(Of(q.Model, (string?)a["sheetId"]).Select(e => (JsonNode)ToJson(e)).ToArray()));
-
-        // A PDF's remarks from its bytes (base64), for a browser that has no file to point at; the host's cde.readPdf also takes a path and the folder's manifests.
-        r.Query("cde.pdfRemarks", (q, a) =>
-        {
-            byte[] bytes;
-            try { bytes = Convert.FromBase64String((string?)a["data"] ?? ""); }
-            catch (FormatException) { throw new CommandException("The file's bytes are not base64."); }
-            if (bytes.Length == 0) throw new CommandException("The file is empty.");
-            return FromPdf(q.Model, bytes, (string?)a["name"] ?? "file.pdf", null, (string?)a["sheetId"]);
-        });
     }
 }

@@ -179,7 +179,7 @@ public class RoofPanelProfileTests
         changed["profiles"]![0]!["valleyGap"] = 70;
         var row = ((JsonObject)b.Session.Query("library.preview", new JsonObject { ["text"] = changed.ToJsonString() })!)["rows"]![0]!;
         Assert.Equal(("id", "update"), ((string)row["status"]!, (string)row["choice"]!));
-        var both = (JsonObject)b.Run("roofpanels.importProfiles", new JsonObject { ["text"] = changed.ToJsonString(), ["all"] = "both" })!;
+        var both = (JsonObject)b.Run("library.import", new JsonObject { ["text"] = changed.ToJsonString(), ["all"] = "both" })!;
         Assert.Equal(["Office Balcanic (2)"], both["renamed"]!.AsArray().Select(x => (string)x!).ToArray());
         Assert.NotNull(ProjectProfiles.Find(b.Model, $"{copy}-2"));
         b.Session.Undo();

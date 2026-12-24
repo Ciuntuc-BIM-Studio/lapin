@@ -219,14 +219,6 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             return new JsonObject { ["ids"] = made, ["skipped"] = skipped };
         });
 
-        // What an outline would make, for the interface to say before converting: {id} → {width, length, profile} or {problem}.
-        r.Query("readSketch", (q, a) =>
-        {
-            var (band, _, problem) = SketchMembers.Read(q.Model, q.Services, (string?)a["id"] ?? "");
-            if (band == null) return new JsonObject { ["problem"] = problem };
-            return new JsonObject { ["width"] = Math.Round(band.Width, 6), ["length"] = Math.Round(band.Length, 6) };
-        });
-
         r.Catalog("profiles", new JsonArray(Section.Catalogue.Values.Select(p => (JsonNode)p.ToJson()).ToArray()));
 
         // SDNF 3.0 (docs/sdnf.md, decision 463): {storeys?, kinds?, hidden?} → {name, data (base64 ASCII), report}.
