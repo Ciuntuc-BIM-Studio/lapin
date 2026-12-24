@@ -698,13 +698,23 @@ public sealed class DesignRun
     Dictionary<string, List<Entity>>? _barsByHost;
 
     /// <summary>
+    /// The bars hosted by a beam or slab, by host, cached for this run's model revision. A copy made by <c>rebar.duplicateAs</c> keeps its
+    /// original's host, layer, diameter and counts but only stands for the bar already in place, so it is left out as the schedule leaves it.
+    /// </summary>
+    List<Entity>? BarsOf(IModelView m, string sourceId)
+    {
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 } && b.Str("original") == null)
+            .GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        return _barsByHost.GetValueOrDefault(sourceId);
+    }
+
+    /// <summary>
     /// The bars the rebar module models on a beam's faces (<c>LapinRebar</c> hosted by it, layer Top or Bottom): each face's area
     /// (m², the bars × their copies across, as if all cross one section) and its largest diameter; null for a face without bars.
     /// </summary>
     (double? Bottom, double? Top, double? BottomBar, double? TopBar) ModelledBars(IModelView m, string sourceId)
     {
-        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
-        if (!_barsByHost.TryGetValue(sourceId, out var list)) return (null, null, null, null);
+        if (BarsOf(m, sourceId) is not { } list) return (null, null, null, null);
         (double? Area, double? Bar) Face(string layer)
         {
             double area = 0, dia = 0;
@@ -729,8 +739,7 @@ public sealed class DesignRun
     /// </summary>
     (bool Bottom, bool Top) SplicedFaces(IModelView m, string sourceId)
     {
-        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
-        if (!_barsByHost.TryGetValue(sourceId, out var list)) return default;
+        if (BarsOf(m, sourceId) is not { } list) return default;
         bool Face(string layer) => list.Any(b => string.Equals(b.Str("layer"), layer, StringComparison.OrdinalIgnoreCase) && b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9);
         return (Face("Bottom"), Face("Top"));
     }

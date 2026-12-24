@@ -115,6 +115,23 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_span_depth_row_counts_a_bar_once_where_a_copy_of_it_is_drawn_in_another_view()
+    {
+        // EN 1992-1-1 7.4.2(2), eq. 7.17: As,prov is the steel the beam has. rebar.duplicateAs puts a bar in another view to show it there; the copy keeps the
+        // original's host, layer, diameter and copies across but stands for the bar already in place, so 4 Ø20 and a copy of them are still 4 Ø20, never 8.
+        var (f, beam, _) = SimplySupportedBeam(load: 12, span: 9, rebar: true);
+        JsonObject Row() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        var bar = LayFourBottomBars(f, beam, 9);
+        var once = Row();
+        f.Run("rebar.duplicateAs", new JsonObject { ["id"] = bar, ["view"] = "front", ["at"] = new JsonArray(1, 0.5) });
+        var withCopy = Row();
+        Assert.Equal(Num(once, "σs"), Num(withCopy, "σs"), 9);
+        Assert.Equal(Num(once, "F3"), Num(withCopy, "F3"), 9);
+    }
+
+    [Fact]
     public void The_span_depth_row_reads_the_span_a_support_that_holds_nothing_across_it_leaves_whole()
     {
         // EN 1992-1-1 7.4.2(1) and (2): L is the effective span. A support placed at midspan of a 9 m beam that holds x and y only holds nothing
