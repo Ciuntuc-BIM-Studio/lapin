@@ -14189,6 +14189,22 @@ export const RO: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fixează ca panou lângă proprietăți, modificările se aplică pe loc",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nimic nu e fixat. Folosește Fixează ca panou în antetul Materialelor sau al Vizibilității / Graficii.",
   "Close the pinned panel": "Închide panoul fixat",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Începe cu",
+  "Place a door": "Plasează o ușă",
+  "Add dimensions": "Adaugă cote",
+  "Make a section": "Fă o secțiune",
+  "Put views on a sheet": "Pune vederile pe o planșă",
+  "First steps": "Primii pași",
+  "Hide these suggestions": "Ascunde aceste sugestii",
+  "Used to": "Obișnuit cu",
+  "Lapin's own mouse and keys": "Mouse-ul și tastele proprii Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Setează mouse-ul, setul de scurtături și cuvintele pe care Comenzi… le găsește primele",
+  "More tools of this group": "Mai multe unelte ale acestui grup",
+  "Ribbon density": "Densitatea ribbonului",
+  "Essentials: each group shows its large tools and one More ▾": "Esențiale: fiecare grup arată uneltele mari și un Mai multe ▾",
+  "All: every tool of each group": "Toate: fiecare unealtă din fiecare grup",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Cardurile de rol de pe ecranul de start încep Arhitecți și ingineri cu Esențiale; uneltele mari rămân la vedere, iar cele mici ale fiecărui grup sunt la un clic sub Mai multe ▾. Toate arată tot, ca înainte.",
 };
 
 /** Phrases with a number or a name in them. */

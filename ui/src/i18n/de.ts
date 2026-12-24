@@ -14193,6 +14193,22 @@ export const DE: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Als Bereich neben den Eigenschaften anheften, Änderungen gelten sofort",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nichts ist angeheftet. Nutze „Als Bereich anheften“ im Kopf von Materialien oder Sichtbarkeit / Grafik.",
   "Close the pinned panel": "Angehefteten Bereich schließen",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Starten mit",
+  "Place a door": "Tür platzieren",
+  "Add dimensions": "Bemaßung hinzufügen",
+  "Make a section": "Schnitt erstellen",
+  "Put views on a sheet": "Ansichten auf einem Plan anordnen",
+  "First steps": "Erste Schritte",
+  "Hide these suggestions": "Diese Vorschläge ausblenden",
+  "Used to": "Gewohnt an",
+  "Lapin's own mouse and keys": "Lapins eigene Maus und Tasten",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Legt Maus, Kürzel-Satz und die Wörter fest, die Befehle… zuerst findet",
+  "More tools of this group": "Weitere Werkzeuge dieser Gruppe",
+  "Ribbon density": "Menüband-Dichte",
+  "Essentials: each group shows its large tools and one More ▾": "Wesentliches: Jede Gruppe zeigt ihre großen Werkzeuge und ein Mehr ▾",
+  "All: every tool of each group": "Alle: jedes Werkzeug jeder Gruppe",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Die Rollenkarten auf dem Startbildschirm beginnen Architekten und Ingenieure mit Wesentliches; die großen Werkzeuge bleiben sichtbar, die kleinen jeder Gruppe sind einen Klick entfernt unter Mehr ▾. Alle zeigt alles, wie bisher.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

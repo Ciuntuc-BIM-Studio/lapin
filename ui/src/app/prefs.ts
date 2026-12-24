@@ -188,6 +188,14 @@ export interface Prefs {
   interfaceStyle: InterfaceStyleId | null;
   /** The first-start choice of an interface style was shown (chosen or skipped), or this profile is older than it: never asked again. */
   styleAsked: boolean;
+  /** How much of each ribbon group shows (audit P27): its large tools and one More ▾ with the small ones (Essentials), or everything (All, the default). */
+  ribbonDensity: RibbonDensity;
+  /** The user picked the density themselves (Preferences → Interface): a role card no longer sets it. */
+  ribbonDensityChosen: boolean;
+  /** The program the user is used to (audit P37, app/usedTo.ts): its words rank first in Commands…; null: none. */
+  usedTo: UsedToId | null;
+  /** The first-wall strip over an empty plan (audit P9, shell/FirstSteps.tsx) was dismissed or the first wall was drawn: never shown again. */
+  firstStepsDone: boolean;
   /** File → Share session… through a relay of the user's own (decision 1115; wss://…/relay); null: Lapin's (or LAPIN_RELAY when set). */
   shareRelay: string | null;
   /** The port File → Share session… on this local network tries first (the next free when taken). */
@@ -231,6 +239,12 @@ export function clampUiTextSize(v: unknown): number {
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
 export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] as const;
 export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
+/** The ribbon's densities (audit P27). */
+export const RIBBON_DENSITIES = ['all', 'essentials'] as const;
+export type RibbonDensity = (typeof RIBBON_DENSITIES)[number];
+/** The programs a user can say they are used to (audit P37). */
+export const USED_TO_IDS = ['revit', 'archicad', 'autocad', 'sketchup', 'vectorworks'] as const;
+export type UsedToId = (typeof USED_TO_IDS)[number];
 /** The intervals Autosave offers, minutes (0: off). */
 export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
 /** The undo step limits Preferences offers (0: every step, the default). */
@@ -301,6 +315,7 @@ export const DEFAULT_PREFS: Prefs = {
   flowChosen: false,
   interfaceStyle: null,
   styleAsked: false,
+  ribbonDensity: 'all', ribbonDensityChosen: false, usedTo: null, firstStepsDone: false,
   shareRelay: null,
   shareLanPort: 47830,
   autosaveMinutes: 0,
@@ -393,6 +408,11 @@ export function readPrefs(stored: unknown): Prefs {
     interfaceStyle: pick<InterfaceStyleId | null>(o.interfaceStyle, INTERFACE_STYLE_IDS, null),
     // Preferences kept before the choice existed are a profile already in use: it is not asked there (Preferences offers it).
     styleAsked: o.styleAsked === true || (stored != null && typeof stored === 'object' && !('styleAsked' in stored)),
+    ribbonDensity: pick(o.ribbonDensity, RIBBON_DENSITIES, 'all'),
+    ribbonDensityChosen: o.ribbonDensityChosen === true,
+    usedTo: pick<UsedToId | null>(o.usedTo, USED_TO_IDS, null),
+    // A profile kept from before the strip existed is in use already: it never sees the strip.
+    firstStepsDone: o.firstStepsDone === true || (stored != null && typeof stored === 'object' && !('firstStepsDone' in stored)),
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),

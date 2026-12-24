@@ -14289,6 +14289,22 @@ export const LO: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "ປັກໝຸດເປັນແຜງຂ້າງຄຸນສົມບັດ ການປ່ຽນແປງມີຜົນທັນທີ",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ບໍ່ມີຫຍັງຖືກປັກໝຸດ. ໃຊ້ ປັກໝຸດເປັນແຜງ ທີ່ຫົວຂອງວັດສະດຸ ຫຼື ການເບິ່ງເຫັນ / ກຣາຟິກ.",
   "Close the pinned panel": "ປິດແຜງທີ່ປັກໝຸດ",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "ເລີ່ມດ້ວຍ",
+  "Place a door": "ວາງປະຕູ",
+  "Add dimensions": "ເພີ່ມເສັ້ນບອກຂະໜາດ",
+  "Make a section": "ສ້າງຮູບໜ້າຕັດ",
+  "Put views on a sheet": "ວາງມຸມມອງໃສ່ແຜ່ນແບບ",
+  "First steps": "ຂັ້ນຕອນທຳອິດ",
+  "Hide these suggestions": "ເຊື່ອງຄຳແນະນຳເຫຼົ່ານີ້",
+  "Used to": "ຄຸ້ນເຄີຍກັບ",
+  "Lapin's own mouse and keys": "ເມົ້າ ແລະ ປຸ່ມຂອງ Lapin ເອງ",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "ກຳນົດເມົ້າ, ຊຸດທາງລັດ ແລະ ຄຳທີ່ ຄຳສັ່ງ… ຊອກຫາກ່ອນ",
+  "More tools of this group": "ເຄື່ອງມືເພີ່ມເຕີມຂອງກຸ່ມນີ້",
+  "Ribbon density": "ຄວາມໜາແໜ້ນຂອງແຖບເຄື່ອງມື",
+  "Essentials: each group shows its large tools and one More ▾": "ພື້ນຖານ: ແຕ່ລະກຸ່ມສະແດງເຄື່ອງມືໃຫຍ່ ແລະ ເພີ່ມເຕີມ ▾ ໜຶ່ງອັນ",
+  "All: every tool of each group": "ທັງໝົດ: ທຸກເຄື່ອງມືຂອງແຕ່ລະກຸ່ມ",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "ບັດບົດບາດໃນໜ້າເລີ່ມຕົ້ນເລີ່ມ ສະຖາປະນິກ ແລະ ວິສະວະກອນ ໃນ ພື້ນຖານ; ເຄື່ອງມືໃຫຍ່ຍັງເຫັນຢູ່ ແລະ ເຄື່ອງມືນ້ອຍຂອງແຕ່ລະກຸ່ມຢູ່ຫ່າງພຽງຄລິກດຽວພາຍໃຕ້ ເພີ່ມເຕີມ ▾. ທັງໝົດ ສະແດງທຸກຢ່າງ ຄືເກົ່າ.",
 };
 
 /** Phrases with a number or a name in them. */

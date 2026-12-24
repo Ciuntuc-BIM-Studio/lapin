@@ -9,6 +9,7 @@ import { choosePreset, chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_I
 import { NAV_STYLE_IDS, NAV_STYLES, type NavStyleId } from '../app/navStyle';
 import { setPrefs, turnOnFlowExtras, usePrefs } from '../app/prefs';
 import { launchRoleSandbox } from '../app/onboarding';
+import { applyUsedTo, USED_TO } from '../app/usedTo';
 import { useSession } from '../engine/session';
 import { ribbonTabs } from '../platform/modules';
 
@@ -67,9 +68,13 @@ export function WorkspaceSelect() {
  * Game-like role selector for the start screen (a Flow extra, Preferences → General): picks discipline tabs, the role's
  * 1–9 quick tools (roleHotbars), the interface mode and the mouse style.
  */
+/** The roles whose cards start with the Essentials ribbon (audit P27): the full ribbon stays for Drafting 2D, All, and whoever chose a density. */
+export const ESSENTIALS_ROLES: readonly WorkspaceId[] = ['architecture', 'structure', 'mep', 'site'];
+
 export function RoleSelector() {
   const s = useInterface();
   const navStyle = usePrefs((p) => p.navStyle);
+  const usedTo = usePrefs((p) => p.usedTo);
   const connected = useSession((st) => st.connected);
   return (
     <section className="role-setup" aria-label="Choose your role" data-testid="role-selector">
@@ -100,7 +105,7 @@ export function RoleSelector() {
           const on = s.workspace === id;
           return (
             <button type="button" key={id} role="radio" aria-checked={on} data-role={id} className={`role-card${on ? ' on' : ''}`}
-              onClick={() => { chooseWorkspace(id); setPrefs({ roleHotbars: true }); }}>
+              onClick={() => { chooseWorkspace(id); setPrefs({ roleHotbars: true, ...(usePrefs.getState().ribbonDensityChosen ? {} : { ribbonDensity: ESSENTIALS_ROLES.includes(id) ? 'essentials' : 'all' }) }); }}>
               <span className="role-icon"><Icon size={17} strokeWidth={1.6} /></span>
               <span className="role-body">
                 <span className="role-title">{title}</span>
@@ -108,6 +113,16 @@ export function RoleSelector() {
               </span>
             </button>
           );
+        })}
+      </div>
+      {/* Audit P37: the program a user comes from sets the mouse, the keys and the palette's words in one choice. */}
+      <div className="role-used" role="radiogroup" aria-label="Used to" data-testid="used-to">
+        <span className="eyebrow">Used to</span>
+        {USED_TO.map((u) => {
+          const on = (usedTo ?? 'none') === u.id;
+          return <button type="button" key={u.id} role="radio" aria-checked={on} data-used-to={u.id} className={`role-pill role-used-pill${on ? ' on' : ''}`}
+            title={u.id === 'none' ? 'Lapin\'s own mouse and keys' : 'Sets the mouse, the shortcut set and the words Commands… finds first'} onClick={() => applyUsedTo(u.id)}>
+            {u.id === 'none' ? <span>none</span> : <span data-no-i18n>{u.label}</span>}</button>;
         })}
       </div>
     </section>

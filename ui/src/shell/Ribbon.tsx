@@ -30,6 +30,7 @@ import { useInterface, visibleTabIds } from '../app/interface';
 import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
 import { MY_TAB, isMyTab, tabList, useMyTools } from '../app/myTools';
 import { placeOf, useRibbonDock } from '../app/ribbonDock';
+import { openContextMenu, type MenuItem } from './ContextMenu';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { SplitArrow } from './SplitArrow';
@@ -225,6 +226,24 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const wrap = (tl: ToolDef, kind: 'large' | 'row', btn: React.ReactNode, key = tl.id) => tl.split
     ? <div className={`tool-split ${kind}`} key={key}>{btn}<SplitArrow tool={tl} /></div>
     : btn;
+  // Essentials (audit P27): a group keeps its large tools and gathers its small ones, when it has two or more, under one More ▾.
+  const essentials = usePrefs((p) => p.ribbonDensity) === 'essentials';
+  const folded = (g: { tools: ToolDef[]; small?: ToolDef[] }): boolean => essentials && g.tools.length > 0 && (g.small?.length ?? 0) >= 2;
+  const moreMenu = (g: RibbonGroupDef & { small?: ToolDef[] }, e: React.MouseEvent<HTMLButtonElement>) => {
+    const btn = e.currentTarget;
+    const r = btn.getBoundingClientRect();
+    const items: MenuItem[] = (g.small ?? []).map((tl) => {
+      const shown = shownOf(tl);
+      return { label: shown.label, icon: <GroupIcon tool={shown} group={g} size={14} strokeWidth={1.6} />, checked: on(tl), disabled: off(tl), shortcut: bindingText(tl.id).split(', ')[0] || undefined, onSelect: () => press(tl, btn) };
+    });
+    openContextMenu(r.left, r.bottom + 2, items);
+  };
+  const moreButton = (g: RibbonGroupDef & { small?: ToolDef[] }, kind: 'row' | 'icon') => (
+    <button type="button" key={`${g.label}-more`} className={`tool ${kind === 'icon' ? 'icon-only' : 'small'} group-more${(g.small ?? []).some(on) ? ' on' : ''}`} data-testid="group-more" data-group-more={g.label}
+      title="More tools of this group" aria-label="More tools of this group" onClick={(e) => moreMenu(g, e)}>
+      {kind === 'icon' ? null : <span>More</span>}<ChevronDown size={kind === 'icon' ? 14 : 10} strokeWidth={2} aria-hidden />
+    </button>
+  );
   // The ⚙ sits beside the scrolling band, not over its last button (a flyout or a dropped band has no room for it beside: it stays in the band).
   const beside = !drop && !flyout;
   const shell = (band: React.ReactNode) => beside ? <div className="band-shell">{band}{gear}</div> : band;
@@ -233,7 +252,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
       {tab.groups.map((g, gi) => (
         <div className="group-inline" key={g.label} role="group" aria-label={g.label}>
           {flyout ? <span className="group-flyout-label">{g.label}</span> : gi > 0 && <span className="group-rule" aria-hidden />}
-          {[...g.tools, ...(g.small ?? [])].map((tl) => {
+          {[...g.tools, ...(folded(g) ? [] : g.small ?? [])].map((tl) => {
             const shown = shownOf(tl);
             return wrap(tl, 'row', (
               <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label, g.label)} data-tip-tool={shown.id} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
@@ -265,7 +284,8 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
                 </button>
               ));
             })}
-            {g.small && g.small.length > 0 && (
+            {g.small && g.small.length > 0 && folded(g) && <div className="small-tools">{moreButton(g, 'row')}</div>}
+            {g.small && g.small.length > 0 && !folded(g) && (
               <div className="small-tools">
                 {g.small.map((tl) => {
                   const shown = shownOf(tl);

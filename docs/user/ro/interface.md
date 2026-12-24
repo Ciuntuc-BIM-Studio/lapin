@@ -18,7 +18,9 @@ Celelalte taburi își adună variantele la fel (▾ arată un pulldown; aceeaș
 
 Când uneltele panglicii sunt mai late decât fereastra, rotița mouse-ului deasupra lor le derulează în lateral.
 
-Taburile stau pe un singur rând. Când fereastra e prea îngustă pentru toate, ultimele trec sub **Mai multe**, la capătul rândului; tabul pe care ești și **Vedere** (cutia de secțiune, ferestrele, Interfață…) rămân mereu la vedere.
+Taburile stau pe un singur rând. ![Tab-ul Architecture în Esențiale](shots/ribbon-essentials.webp)
+
+Când fereastra e prea îngustă pentru toate, ultimele trec sub **Mai multe**, la capătul rândului; tabul pe care ești și **Vedere** (cutia de secțiune, ferestrele, Interfață…) rămân mereu la vedere.
 
 Taburile sunt grupate după lucrul pe care îl servesc. **Interior** cuprinde finisajele și mobilierul. **Teren** cuprinde terenul, amenajarea peisagistică și organizarea de șantier (schele și cofraje). **Execuție** cuprinde programul lucrărilor și devizul (4D și 5D).
 
@@ -68,6 +70,12 @@ Sub părți, **Taburi**: debifează taburile din ribbon de care nu ai nevoie (un
 ![Vizibilitate / Grafică fixată lângă plan](shots/pinned-panel.webp)
 
 Lapin îți păstrează alegerea pe acest calculator, pentru tine. Aplicația desktop și browserul o țin separat.
+
+## Densitatea panglicii
+
+Fiecare grup al panglicii are unelte mari și, alături, unelte mici. **Esențiale** arată uneltele mari ale grupului și le strânge pe cele mici sub un singur **Mai multe ▾**, care le deschide ca listă (cu tastele lor); un grup cu o singură unealtă mică o păstrează la vedere. **Toate** arată fiecare unealtă, cum a fost mereu panglica. Cărțile de rol de pe ecranul de start (Arhitect, Inginer structurist, Inginer instalații, Drumuri și teren) pornesc în Esențiale; Desen 2D, Toate disciplinele și fiecare copie deja existentă rămân pe Toate. O schimbi în **Fișier → Preferințe → Interfață → Densitatea ribbonului**; după ce ai făcut-o, o carte de rol nu o mai schimbă.
+
+Când fereastra e prea îngustă pentru toate tab-urile, cele care nu încap trec sub **Mai multe**, dar ultimele două tab-uri folosite rămân la vedere lângă cel curent și **Vizualizare**, nu mereu primele.
 
 ## Flow și extrasele lui
 

@@ -20512,6 +20512,22 @@ export const HE: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "הצמד כלוח ליד המאפיינים, שינויים חלים מיד",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "שום דבר אינו מוצמד. השתמשו ב״הצמד כלוח״ בכותרת של חומרים או של נראות / גרפיקה.",
   "Close the pinned panel": "סגור את הלוח המוצמד",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "התחילו עם",
+  "Place a door": "הצבת דלת",
+  "Add dimensions": "הוספת מידות",
+  "Make a section": "יצירת חתך",
+  "Put views on a sheet": "הצבת תצוגות על גיליון",
+  "First steps": "צעדים ראשונים",
+  "Hide these suggestions": "הסתרת ההצעות האלה",
+  "Used to": "רגילים ל",
+  "Lapin's own mouse and keys": "העכבר והמקשים של Lapin עצמו",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "קובע את העכבר, את ערכת הקיצורים ואת המילים ש\"פקודות…\" מוצאת תחילה",
+  "More tools of this group": "עוד כלים בקבוצה זו",
+  "Ribbon density": "צפיפות הסרט",
+  "Essentials: each group shows its large tools and one More ▾": "יסודות: כל קבוצה מציגה את הכלים הגדולים שלה ו\"עוד ▾\" אחד",
+  "All: every tool of each group": "הכול: כל כלי בכל קבוצה",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "כרטיסי התפקידים במסך הפתיחה מתחילים אדריכלים ומהנדסים ב\"יסודות\"; הכלים הגדולים נשארים בטווח הראייה והקטנים של כל קבוצה במרחק לחיצה תחת \"עוד ▾\". \"הכול\" מציג הכול, כמו קודם.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

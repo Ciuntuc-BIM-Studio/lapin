@@ -14228,6 +14228,22 @@ export const ZH: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "固定为属性旁的面板，更改即时生效",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "没有固定的内容。请使用材料或可见性 / 图形标题栏中的“固定为面板”。",
   "Close the pinned panel": "关闭固定的面板",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "从这里开始",
+  "Place a door": "放置门",
+  "Add dimensions": "添加尺寸标注",
+  "Make a section": "创建剖面",
+  "Put views on a sheet": "将视图放到图纸上",
+  "First steps": "第一步",
+  "Hide these suggestions": "隐藏这些建议",
+  "Used to": "习惯使用",
+  "Lapin's own mouse and keys": "Lapin 自带的鼠标和按键",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "设置鼠标、快捷键方案以及命令…优先查找的词",
+  "More tools of this group": "此组的更多工具",
+  "Ribbon density": "功能区密度",
+  "Essentials: each group shows its large tools and one More ▾": "精简：每组显示其大工具和一个“更多 ▾”",
+  "All: every tool of each group": "全部：每组的所有工具",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "开始屏幕上的角色卡片让建筑师和工程师从“精简”开始；大工具保持可见，每组的小工具在“更多 ▾”下一键可达。“全部”像以前一样显示所有内容。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

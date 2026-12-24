@@ -24,7 +24,15 @@ With a project open, press **Back to** *(its name)*, the first button, or <kbd>E
 
 ![The start screen](shots/start-screen.webp)
 
+**Your role, and what you are used to.** Beside the recent projects, the role cards (**Architect**, **Structural engineer**, **Roads & site**, **MEP engineer**, **Drafting 2D**, **All disciplines**) choose the ribbon tabs. A second row under them, **Used to**, takes the program you come from: **Revit**, **Archicad**, **AutoCAD**, **SketchUp**, **Vectorworks** or **none**. One click sets the mouse style, the shortcut set (and whether typed letters start a tool) the way that program has them, and **Commands…** (<kbd>Ctrl</kbd> <kbd>K</kbd>) then finds a command by that program's word first (type *grid* and it offers **Axis**, naming the Lapin word). **none** puts Lapin's own back. Each stays changeable afterwards in **File → Preferences**; the window stays in Comfortable. For Architects, Structural and MEP engineers and Roads & site, the card also starts the ribbon in **Essentials** ([View → Interface](interface.md#the-ribbons-density)).
+
 A new project already has three levels: **Foundations** (−1.50), **Ground floor** (±0.00) and **First floor** (+3.00). It opens on the ground floor's plan, ready for the first wall.
+
+![The Used to row under the role cards](shots/used-to.webp)
+
+**The first steps.** In a new, empty project the plan shows a strip at its top: **Draw a wall**, **Place a door**, **Add dimensions**, **Make a section**, **Put views on a sheet**. Each button arms that tool (its letters are in the tooltip). The strip is shown once: it goes away for good with the first wall you draw, or with its **×** (**Hide these suggestions**), and does not come back in other projects.
+
+![The first steps over an empty plan](shots/first-steps.webp)
 
 ## The window
 

@@ -14233,6 +14233,22 @@ export const PT: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fixar como painel ao lado das propriedades, as alterações aplicam-se à medida que as faz",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nada está fixado. Use Fixar como painel no cabeçalho de Materiais ou de Visibilidade / Gráficos.",
   "Close the pinned panel": "Fechar o painel fixado",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Comece com",
+  "Place a door": "Colocar uma porta",
+  "Add dimensions": "Adicionar cotas",
+  "Make a section": "Criar um corte",
+  "Put views on a sheet": "Colocar vistas numa prancha",
+  "First steps": "Primeiros passos",
+  "Hide these suggestions": "Ocultar estas sugestões",
+  "Used to": "Acostumado a",
+  "Lapin's own mouse and keys": "Mouse e teclas próprios do Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Define o mouse, o conjunto de atalhos e as palavras que Comandos… encontra primeiro",
+  "More tools of this group": "Mais ferramentas deste grupo",
+  "Ribbon density": "Densidade da faixa de opções",
+  "Essentials: each group shows its large tools and one More ▾": "Essenciais: cada grupo mostra suas ferramentas grandes e um Mais ▾",
+  "All: every tool of each group": "Tudo: todas as ferramentas de cada grupo",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Os cartões de função na tela inicial começam Arquitetos e engenheiros em Essenciais; as ferramentas grandes continuam à vista e as pequenas de cada grupo ficam a um clique em Mais ▾. Tudo mostra tudo, como antes.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

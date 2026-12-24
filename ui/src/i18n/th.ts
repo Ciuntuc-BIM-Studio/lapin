@@ -20412,6 +20412,22 @@ export const TH: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "ปักหมุดเป็นแผงข้างคุณสมบัติ การเปลี่ยนแปลงมีผลทันที",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ไม่มีสิ่งที่ปักหมุดไว้ ใช้ ปักหมุดเป็นแผง ที่ส่วนหัวของวัสดุหรือการมองเห็น / กราฟิก.",
   "Close the pinned panel": "ปิดแผงที่ปักหมุด",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "เริ่มด้วย",
+  "Place a door": "วางประตู",
+  "Add dimensions": "เพิ่มขนาด",
+  "Make a section": "สร้างรูปตัด",
+  "Put views on a sheet": "วางมุมมองบนแผ่นแบบ",
+  "First steps": "ขั้นตอนแรก",
+  "Hide these suggestions": "ซ่อนคำแนะนำเหล่านี้",
+  "Used to": "คุ้นเคยกับ",
+  "Lapin's own mouse and keys": "เมาส์และปุ่มเฉพาะของ Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "ตั้งค่าเมาส์ ชุดปุ่มลัด และคำที่ คำสั่ง… ค้นพบก่อน",
+  "More tools of this group": "เครื่องมือเพิ่มเติมของกลุ่มนี้",
+  "Ribbon density": "ความหนาแน่นของริบบอน",
+  "Essentials: each group shows its large tools and one More ▾": "สำคัญ: แต่ละกลุ่มแสดงเครื่องมือขนาดใหญ่และ เพิ่มเติม ▾ หนึ่งปุ่ม",
+  "All: every tool of each group": "ทั้งหมด: ทุกเครื่องมือของแต่ละกลุ่ม",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "การ์ดบทบาทในหน้าเริ่มต้นเริ่ม สถาปนิกและวิศวกร ที่ สำคัญ เครื่องมือใหญ่ยังคงมองเห็นได้ และเครื่องมือเล็กของแต่ละกลุ่มอยู่ห่างเพียงคลิกเดียวใต้ เพิ่มเติม ▾ ทั้งหมด แสดงทุกอย่างเหมือนเดิม",
 };
 
 /** Phrases with a number or a name in them. */

@@ -14197,6 +14197,22 @@ export const FR: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Épingler comme panneau à côté des propriétés, les changements s'appliquent au fur et à mesure",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Rien n'est épinglé. Utilisez Épingler comme panneau dans l'en-tête de Matériaux ou de Visibilité / Graphismes.",
   "Close the pinned panel": "Fermer le panneau épinglé",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Commencer par",
+  "Place a door": "Placer une porte",
+  "Add dimensions": "Ajouter des cotes",
+  "Make a section": "Créer une coupe",
+  "Put views on a sheet": "Placer des vues sur une feuille",
+  "First steps": "Premiers pas",
+  "Hide these suggestions": "Masquer ces suggestions",
+  "Used to": "Habitué à",
+  "Lapin's own mouse and keys": "Souris et touches propres à Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Règle la souris, le jeu de raccourcis et les mots que Commandes… trouve en premier",
+  "More tools of this group": "Plus d’outils de ce groupe",
+  "Ribbon density": "Densité du ruban",
+  "Essentials: each group shows its large tools and one More ▾": "Essentiels : chaque groupe montre ses grands outils et un Plus ▾",
+  "All: every tool of each group": "Tout : chaque outil de chaque groupe",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Les cartes de rôle de l’écran d’accueil démarrent Architectes et ingénieurs en Essentiels ; les grands outils restent visibles et les petits de chaque groupe sont à un clic sous Plus ▾. Tout affiche tout, comme avant.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

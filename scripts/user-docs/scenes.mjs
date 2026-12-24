@@ -1112,6 +1112,50 @@ export const scenes = [
     },
   },
   {
+    // The first hour (audit P9, P27, P37): the "Used to" row of the role cards, the Essentials ribbon a role card starts, and the strip of
+    // first steps over an empty plan (gone for good with the first wall).
+    id: 'first-hour',
+    touches: ['architecture', 'core', 'drafting'],
+    async run(t) {
+      await t.start();
+      // (The role cards are a Flow extra: on in a fresh profile, but a worker's profile may have had them off.)
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ roleCards: true }); });
+      await t.wait(300);
+      await t.page.waitForSelector('[data-testid=used-to]');
+      t.expect(await t.page.locator('[data-testid=used-to] [role=radio]').count() === 6, 'Revit, Archicad, AutoCAD, SketchUp, Vectorworks and none');
+      await t.page.locator('[data-testid=used-to] [data-used-to=sketchup]').click();
+      await t.page.locator('[data-role=architecture]').click();
+      await t.wait(300);
+      await t.shot('used-to', { of: '[data-testid=role-selector]' });
+      const s = await t.page.evaluate(async () => ({
+        prefs: (await import('/src/app/prefs.ts')).usePrefs.getState(),
+        keys: (await import('/src/app/shortcuts.ts')).useKeymap.getState(),
+      }));
+      t.expect(s.prefs.usedTo === 'sketchup' && s.prefs.navStyle === 'sketchup' && s.keys.preset === 'sketchup', 'Used to: SketchUp sets the mouse and the keys');
+      t.expect(s.prefs.ribbonDensity === 'essentials', 'the Architect card starts the Essentials ribbon');
+      await t.fresh();
+      await t.page.evaluate(async () => { (await import('/src/shell/FirstSteps.tsx')).showFirstSteps(true); (await import('/src/app/prefs.ts')).setPrefs({ firstStepsDone: false, ribbonDensity: 'essentials' }); });
+      await t.page.locator('.tab-strip [data-tab=architecture]').click();
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-testid=group-more]').count() > 0, 'the Essentials ribbon gathers small tools under More');
+      await t.shot('ribbon-essentials', { of: '.topbar', pad: 0 });
+      await t.page.waitForSelector('[data-testid=first-steps]');
+      t.expect(await t.page.locator('[data-testid=first-steps] .first-step').count() === 5, 'five first steps');
+      await t.shot('first-steps', { of: '.view-area', pad: 0 });
+      await t.page.locator('[data-testid=first-steps] [data-step=wall]').click();
+      await t.wait(300);
+      t.expect((await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool)) === 'architecture.wall', 'the button arms the Wall tool');
+      for (const [x, y] of [[-1, -1], [8, -1]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(250); }
+      await t.keys('Escape', 'Escape');
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=first-steps]').count() === 0, 'the first wall ends the strip');
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.getState().firstStepsDone), 'and it is not shown again');
+      await t.page.evaluate(async () => { (await import('/src/shell/FirstSteps.tsx')).showFirstSteps(null); (await import('/src/app/prefs.ts')).setPrefs({ ribbonDensity: 'all', usedTo: null }); });
+    },
+  },
+  {
     id: 'walls',
     async run(t) {
       await t.fresh();

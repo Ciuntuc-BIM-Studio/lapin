@@ -365,6 +365,13 @@ export function PreferencesDialog() {
               <h4 data-pref="interface">Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
                 <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button></p>
+              <fieldset className="seg-pref" data-pref="ribbon-density" role="radiogroup" aria-label="Ribbon density">
+                <legend className="small">Ribbon density</legend>
+                {([['essentials', 'Essentials: each group shows its large tools and one More ▾'], ['all', 'All: every tool of each group']] as const).map(([id, label]) => (
+                  <label key={id} className="row small"><input type="radio" name="Ribbon density" data-field={`prefs-ribbon-${id}`} checked={p.ribbonDensity === id} onChange={() => setPrefs({ ribbonDensity: id, ribbonDensityChosen: true })} /> {label}</label>
+                ))}
+              </fieldset>
+              <p className="muted small">The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.</p>
               {macDesktop() && <label data-pref="native-menu" className="row small"><input type="checkbox" data-field="prefs-native-menu" checked={p.nativeMenu} onChange={(e) => setPrefs({ nativeMenu: e.target.checked })} /> Use the macOS menu bar for the menus</label>}
               {macDesktop() && <p className="muted small">The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.</p>}
               <label data-pref="open-props" className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>

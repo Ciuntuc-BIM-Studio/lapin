@@ -20355,6 +20355,22 @@ export const EL: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Καρφίτσωμα ως πάνελ δίπλα στις ιδιότητες, οι αλλαγές εφαρμόζονται αμέσως",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Τίποτα δεν είναι καρφιτσωμένο. Χρησιμοποιήστε το Καρφίτσωμα ως πάνελ στην κεφαλίδα των Υλικών ή της Ορατότητας / Γραφικών.",
   "Close the pinned panel": "Κλείσιμο του καρφιτσωμένου πάνελ",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Ξεκινήστε με",
+  "Place a door": "Τοποθέτηση πόρτας",
+  "Add dimensions": "Προσθήκη διαστάσεων",
+  "Make a section": "Δημιουργία τομής",
+  "Put views on a sheet": "Τοποθέτηση προβολών σε φύλλο",
+  "First steps": "Πρώτα βήματα",
+  "Hide these suggestions": "Απόκρυψη αυτών των προτάσεων",
+  "Used to": "Συνηθισμένος σε",
+  "Lapin's own mouse and keys": "Το δικό του ποντίκι και πλήκτρα του Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Ορίζει το ποντίκι, το σετ συντομεύσεων και τις λέξεις που βρίσκουν πρώτες οι Εντολές…",
+  "More tools of this group": "Περισσότερα εργαλεία αυτής της ομάδας",
+  "Ribbon density": "Πυκνότητα κορδέλας",
+  "Essentials: each group shows its large tools and one More ▾": "Βασικά: κάθε ομάδα δείχνει τα μεγάλα εργαλεία της και ένα Περισσότερα ▾",
+  "All: every tool of each group": "Όλα: κάθε εργαλείο κάθε ομάδας",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Οι κάρτες ρόλων στην αρχική οθόνη ξεκινούν Αρχιτέκτονες και μηχανικοί στα Βασικά· τα μεγάλα εργαλεία μένουν ορατά και τα μικρά κάθε ομάδας απέχουν ένα κλικ, κάτω από Περισσότερα ▾. Το Όλα δείχνει τα πάντα, όπως πριν.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

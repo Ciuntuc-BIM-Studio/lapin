@@ -20412,6 +20412,22 @@ export const SV: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fäst som panel bredvid egenskaperna, ändringar gäller direkt",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Inget är fäst. Använd Fäst som panel i huvudet på Material eller Synlighet / Grafik.",
   "Close the pinned panel": "Stäng den fästa panelen",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Börja med",
+  "Place a door": "Placera en dörr",
+  "Add dimensions": "Lägg till mått",
+  "Make a section": "Skapa en sektion",
+  "Put views on a sheet": "Lägg vyer på ett ritningsblad",
+  "First steps": "Första stegen",
+  "Hide these suggestions": "Dölj dessa förslag",
+  "Used to": "Van vid",
+  "Lapin's own mouse and keys": "Lapins egen mus och egna tangenter",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Ställer in musen, genvägsuppsättningen och orden som Kommandon… hittar först",
+  "More tools of this group": "Fler verktyg i den här gruppen",
+  "Ribbon density": "Menybandets täthet",
+  "Essentials: each group shows its large tools and one More ▾": "Grundläggande: varje grupp visar sina stora verktyg och en Mer ▾",
+  "All: every tool of each group": "Alla: alla verktyg i varje grupp",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Rollkorten på startskärmen startar Arkitekter och ingenjörer i Grundläggande; de stora verktygen förblir synliga och varje grupps små ligger ett klick bort under Mer ▾. Alla visar allt, som förut.",
 };
 
 /** Phrases with a number or a name in them. */

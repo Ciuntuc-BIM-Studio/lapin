@@ -20390,6 +20390,22 @@ export const RU: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Закрепить как панель рядом со свойствами, изменения применяются сразу",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Ничего не закреплено. Используйте «Закрепить как панель» в заголовке «Материалов» или «Видимости / Графики».",
   "Close the pinned panel": "Закрыть закреплённую панель",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Начните с",
+  "Place a door": "Поставить дверь",
+  "Add dimensions": "Добавить размеры",
+  "Make a section": "Создать разрез",
+  "Put views on a sheet": "Разместить виды на листе",
+  "First steps": "Первые шаги",
+  "Hide these suggestions": "Скрыть эти подсказки",
+  "Used to": "Привыкли к",
+  "Lapin's own mouse and keys": "Собственные мышь и клавиши Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Задаёт мышь, набор сочетаний клавиш и слова, которые Команды… находят первыми",
+  "More tools of this group": "Ещё инструменты этой группы",
+  "Ribbon density": "Плотность ленты",
+  "Essentials: each group shows its large tools and one More ▾": "Основное: каждая группа показывает крупные инструменты и одну кнопку Ещё ▾",
+  "All: every tool of each group": "Всё: все инструменты каждой группы",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Карточки ролей на начальном экране начинают Архитекторов и инженеров с «Основного»; крупные инструменты остаются на виду, а мелкие в каждой группе доступны одним щелчком под Ещё ▾. «Всё» показывает всё, как раньше.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

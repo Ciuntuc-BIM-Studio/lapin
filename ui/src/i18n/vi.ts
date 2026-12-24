@@ -20434,6 +20434,22 @@ export const VI: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Ghim thành bảng bên cạnh thuộc tính, thay đổi được áp dụng ngay",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Chưa ghim gì. Dùng Ghim thành bảng ở phần đầu của Vật liệu hoặc Hiển thị / Đồ họa.",
   "Close the pinned panel": "Đóng bảng đã ghim",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Bắt đầu với",
+  "Place a door": "Đặt cửa đi",
+  "Add dimensions": "Thêm kích thước",
+  "Make a section": "Tạo mặt cắt",
+  "Put views on a sheet": "Đặt các khung nhìn lên bản vẽ",
+  "First steps": "Bước đầu tiên",
+  "Hide these suggestions": "Ẩn các gợi ý này",
+  "Used to": "Quen dùng",
+  "Lapin's own mouse and keys": "Chuột và phím riêng của Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Đặt chuột, bộ phím tắt và các từ mà Lệnh… tìm trước",
+  "More tools of this group": "Thêm công cụ của nhóm này",
+  "Ribbon density": "Mật độ ribbon",
+  "Essentials: each group shows its large tools and one More ▾": "Cơ bản: mỗi nhóm hiện các công cụ lớn và một nút Thêm ▾",
+  "All: every tool of each group": "Tất cả: mọi công cụ của từng nhóm",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Các thẻ vai trò trên màn hình bắt đầu khởi đầu Kiến trúc sư và kỹ sư ở Cơ bản; các công cụ lớn vẫn hiện rõ và công cụ nhỏ của mỗi nhóm chỉ cách một cú nhấp dưới Thêm ▾. Tất cả hiện mọi thứ, như trước.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

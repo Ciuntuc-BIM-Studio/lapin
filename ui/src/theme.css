@@ -4958,3 +4958,17 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .dialog-pinned .pinned-close { position: absolute; top: 9px; right: 8px; }
 .pinned-empty { padding: 12px; }
 .dialog-pinned .dialog-foot [data-action="dialog-close"] { display: none; }
+/* Used to… (audit P37): the second row of the role cards, one pill each. */
+.role-used { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.role-used > .eyebrow { margin: 0 4px 0 0; }
+.role-used-pill { border: 1px solid var(--rule); border-radius: 3px; background: var(--panel); }
+.role-used-pill + .role-used-pill { border-inline-start: 1px solid var(--rule); }
+
+/* The first steps over an empty plan (audit P9, shell/FirstSteps.tsx). */
+.first-steps { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px 5px; width: max-content; max-width: calc(100% - 24px); padding: 4px 6px; background: var(--hud); border: 1px solid var(--rule-strong); border-radius: 4px; backdrop-filter: blur(4px); font-size: 12px; pointer-events: auto; }
+.first-steps-title { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding-inline: 2px; }
+.first-step { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; white-space: nowrap; border: 1px solid var(--rule); border-radius: 3px; background: var(--panel); color: var(--ink); font-size: 12px; cursor: pointer; }
+.first-step:hover { background: var(--wash); border-color: var(--accent); }
+.first-step kbd { font-size: 10px; color: var(--muted); }
+.first-steps { position: relative; padding-inline-end: 28px; }
+.first-steps > .icon { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); }

@@ -11,7 +11,8 @@ import { useUi } from '../app/store';
 import { bindingText, commands, runCommand, useBindings } from '../app/commands';
 import { findTool } from '../platform/modules';
 import { t } from '../i18n';
-import { aliasesOf, matchedAlias } from '../app/commandAliases';
+import { ALIAS_PROGRAM, aliasesOf, matchedAlias, programAliasMatches } from '../app/commandAliases';
+import { usePrefs } from '../app/prefs';
 
 const RECENT_KEY = 'lapin.palette.recent';
 const MAX_RECENT = 8;
@@ -59,6 +60,9 @@ export function CommandPalette() {
   const [at, setAt] = useState(0);
   const close = () => useUi.setState({ dialog: null });
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // The program the user said they are used to (start screen, audit P37): its words rank before the names that only contain them.
+  const usedTo = usePrefs((p) => p.usedTo);
+  const program = usedTo ? ALIAS_PROGRAM[usedTo] : null;
   // A command matches when each word is in its name or its tab (substring or fuzzy), in English or in the language shown.
   const list = useMemo(() => {
     if (!words.length) {
@@ -75,11 +79,12 @@ export function CommandPalette() {
         const a = aliasesOf(c.id).map((x) => x.word.toLowerCase()).join(' ');
         if (a && words.every((w) => a.includes(w) || text.includes(w))) s = 3;
       }
+      if (programAliasMatches(c.id, words, program)) s = s < 0 ? 0.5 : Math.min(s, 0.5);
       if (s >= 0) scored.push({ c, s });
     }
     scored.sort((a, b) => a.s - b.s || (recentRank.get(a.c.id) ?? 999) - (recentRank.get(b.c.id) ?? 999));
     return scored.slice(0, 60).map((x) => x.c);
-  }, [all, words, recent, recentRank]);
+  }, [all, words, recent, recentRank, program]);
   const run = (id: string) => { noteRecent(id); close(); setTimeout(() => runCommand(id), 0); };
   return (
     <div className="dialog-backdrop palette-backdrop" role="dialog" aria-label="Commands" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -99,7 +104,7 @@ export function CommandPalette() {
             const Icon = tool?.icon;
             const isRecent = !words.length && recentRank.has(c.id);
             const nameText = `${c.label} ${c.category} ${c.group ?? ''} ${t(c.label)} ${t(c.category)}`.toLowerCase();
-            const alias = matchedAlias(c.id, words, matchScore(nameText, words) >= 0);
+            const alias = matchedAlias(c.id, words, matchScore(nameText, words) >= 0, program);
             return (
               <li key={c.id} role="option" aria-selected={i === at} className={i === at ? 'on' : undefined} onMouseEnter={() => setAt(i)} onMouseDown={(e) => { e.preventDefault(); run(c.id); }}>
                 <span className="palette-icon" aria-hidden>{Icon ? <Icon size={14} strokeWidth={1.6} /> : isRecent ? <Clock size={13} className="muted" /> : null}</span>

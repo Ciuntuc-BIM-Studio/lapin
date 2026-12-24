@@ -71,6 +71,14 @@ Below the parts, **Tabs**: untick the ribbon tabs you do without (an architect m
 
 Lapin keeps your choice on this computer, for you. The desktop app and the browser keep theirs apart.
 
+## The ribbon's density
+
+Each ribbon group holds large tools and, beside them, small ones. **Essentials** shows a group's large tools and gathers its small ones under one **More ▾**, which opens them as a list (with their keys); a group with a single small tool keeps it in sight. **All** shows every tool, as the ribbon always did. The role cards on the start screen (Architect, Structural engineer, MEP engineer, Roads & site) begin in Essentials; Drafting 2D, All disciplines and every copy that already existed stay on All. Switch it in **File → Preferences → Interface → Ribbon density**; once you have, a role card no longer changes it.
+
+![The Architecture tab in Essentials](shots/ribbon-essentials.webp)
+
+When the window is too narrow for every tab, the tabs that do not fit go under **More**, but the two tabs you used last stay in sight beside the current one and **View**, instead of always the first ones.
+
 ## Flow and its extras
 
 Lapin starts in **Comfortable**, the full interface, with the **Flow extras** below turned on. **Flow** is the lighter alternative: the view first, the ribbon dropping from its tabs and both side panels folded to rails, while the quick tools' rail (left) and the general tools' rail (right) stay, as in every mode. Pick it on the start screen, under **Workspace**, or in **View → Interface…**. Unticking **Flow** on the start screen turns the extras off and brings Comfortable back. The floating row of quick tools at the bottom of the view is still there as a choice under **Quick tools** in the same dialog, but no mode uses it. A copy of Lapin that had Flow chosen keeps Flow, with the quick tools' rail docked; one that had never chosen a mode starts in Comfortable.

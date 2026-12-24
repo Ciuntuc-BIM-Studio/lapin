@@ -20380,6 +20380,22 @@ export const LT: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Prisegti kaip skydelį šalia savybių, pakeitimai taikomi iškart",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Niekas neprisegta. Naudokite Prisegti kaip skydelį Medžiagų arba Matomumo / Grafikos antraštėje.",
   "Close the pinned panel": "Uždaryti prisegtą skydelį",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Pradėkite nuo",
+  "Place a door": "Įdėti duris",
+  "Add dimensions": "Pridėti matmenis",
+  "Make a section": "Sukurti pjūvį",
+  "Put views on a sheet": "Padėti vaizdus ant lapo",
+  "First steps": "Pirmieji žingsniai",
+  "Hide these suggestions": "Slėpti šiuos pasiūlymus",
+  "Used to": "Įpratę prie",
+  "Lapin's own mouse and keys": "Lapin pelė ir klavišai",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Nustato pelę, spartiųjų klavišų rinkinį ir žodžius, kuriuos Komandos… randa pirmiausia",
+  "More tools of this group": "Daugiau šios grupės įrankių",
+  "Ribbon density": "Juostos tankis",
+  "Essentials: each group shows its large tools and one More ▾": "Pagrindiniai: kiekviena grupė rodo didelius įrankius ir vieną Daugiau ▾",
+  "All: every tool of each group": "Visi: visi kiekvienos grupės įrankiai",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Pradžios ekrano vaidmenų kortelės pradeda Architektai ir inžinieriai nuo Pagrindinių; dideli įrankiai lieka matomi, o mažieji kiekvienoje grupėje yra vienu spustelėjimu po Daugiau ▾. Visi rodo viską, kaip anksčiau.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

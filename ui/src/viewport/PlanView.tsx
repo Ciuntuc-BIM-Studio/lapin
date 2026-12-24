@@ -125,6 +125,7 @@ import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, use
 import { endDirection, isArcChain, isMixedChain, keepsDot, pieceTail, pointsBack, runBefore } from './chainArcs';
 import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 import { isLinkedKey, useLinkedPicks, withLinked } from './linkedPicks';
+import { FirstSteps } from '../shell/FirstSteps';
 import { Docked } from '../shell/OverlayDock';
 
 type View = View2; // scale = px per metre
@@ -1729,6 +1730,7 @@ export function PlanView() {
 
   return (
     <div className="view-pane">
+      <FirstSteps />
       <Docked at="tb" order={1}>
         <div className="view-toolbar">
   {(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (

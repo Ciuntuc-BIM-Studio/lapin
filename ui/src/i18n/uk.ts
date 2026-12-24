@@ -20390,6 +20390,22 @@ export const UK: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Закріпити як панель поруч із властивостями, зміни застосовуються одразу",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Нічого не закріплено. Скористайтеся «Закріпити як панель» у заголовку «Матеріалів» або «Видимості / Графіки».",
   "Close the pinned panel": "Закрити закріплену панель",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Почніть із",
+  "Place a door": "Поставити двері",
+  "Add dimensions": "Додати розміри",
+  "Make a section": "Створити розріз",
+  "Put views on a sheet": "Розмістити вигляди на аркуші",
+  "First steps": "Перші кроки",
+  "Hide these suggestions": "Приховати ці підказки",
+  "Used to": "Звикли до",
+  "Lapin's own mouse and keys": "Власні миша й клавіші Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Налаштовує мишу, набір скорочень клавіш і слова, які Команди… знаходять першими",
+  "More tools of this group": "Ще інструменти цієї групи",
+  "Ribbon density": "Щільність стрічки",
+  "Essentials: each group shows its large tools and one More ▾": "Основне: кожна група показує великі інструменти й одну кнопку Ще ▾",
+  "All: every tool of each group": "Усе: усі інструменти кожної групи",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Картки ролей на початковому екрані починають Архітекторів та інженерів з «Основного»; великі інструменти залишаються на виду, а малі в кожній групі доступні одним клацанням під Ще ▾. «Усе» показує все, як раніше.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -14230,6 +14230,22 @@ export const DA: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fastgør som panel ved siden af egenskaberne, ændringer gælder med det samme",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Intet er fastgjort. Brug Fastgør som panel i hovedet på Materialer eller Synlighed / Grafik.",
   "Close the pinned panel": "Luk det fastgjorte panel",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Start med",
+  "Place a door": "Placér en dør",
+  "Add dimensions": "Tilføj mål",
+  "Make a section": "Lav et snit",
+  "Put views on a sheet": "Læg visninger på et tegningsark",
+  "First steps": "Første skridt",
+  "Hide these suggestions": "Skjul disse forslag",
+  "Used to": "Vant til",
+  "Lapin's own mouse and keys": "Lapins egen mus og taster",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Indstiller musen, genvejssættet og de ord, som Kommandoer… finder først",
+  "More tools of this group": "Flere værktøjer i denne gruppe",
+  "Ribbon density": "Båndets tæthed",
+  "Essentials: each group shows its large tools and one More ▾": "Basis: hver gruppe viser sine store værktøjer og én Mere ▾",
+  "All: every tool of each group": "Alle: alle værktøjer i hver gruppe",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Rollekortene på startskærmen begynder Arkitekter og ingeniører i Basis; de store værktøjer er stadig synlige, og hver gruppes små er ét klik væk under Mere ▾. Alle viser alt, som før.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

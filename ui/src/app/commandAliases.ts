@@ -5,7 +5,7 @@
  * command line's own words stay in `viewport/cad/vocabulary.json`. One row is `program | word | command id`.
  */
 
-export type AliasProgram = 'Revit' | 'Archicad' | 'AutoCAD' | 'SketchUp';
+export type AliasProgram = 'Revit' | 'Archicad' | 'AutoCAD' | 'SketchUp' | 'Vectorworks';
 
 export interface CommandAlias { program: AliasProgram; word: string; id: string }
 
@@ -181,6 +181,19 @@ SketchUp | previous | app.zoomPrevious
 SketchUp | explode | cad.explode
 SketchUp | make group | modify.group
 SketchUp | make component | modify.component
+Vectorworks | design layer | manage.levels
+Vectorworks | design layers | manage.levels
+Vectorworks | sheet layer | sheet
+Vectorworks | viewport | app.placeOnSheet
+Vectorworks | symbol | cad.symbol
+Vectorworks | class | cad.layerVis
+Vectorworks | classes | cad.layerVis
+Vectorworks | extrude | studio.extrude
+Vectorworks | push pull | studio.pushPull
+Vectorworks | clip cube | view.sectionBox
+Vectorworks | hybrid symbol | modify.component
+Vectorworks | fillet | cad.fillet
+Vectorworks | offset | cad.offset
 `;
 
 export const COMMAND_ALIASES: readonly CommandAlias[] = ROWS.trim().split('\n').map((line) => {
@@ -195,7 +208,16 @@ export function aliasesOf(id: string): CommandAlias[] { return COMMAND_ALIASES.f
  * The alias a query found a command by, when the command's own name did not carry the words: "Revit · grid". Null when the
  * name (or category) already matched, or no alias of the command holds every word.
  */
-export function matchedAlias(id: string, words: readonly string[], nameMatched: boolean): CommandAlias | null {
+export function matchedAlias(id: string, words: readonly string[], nameMatched: boolean, usedTo: AliasProgram | null = null): CommandAlias | null {
   if (nameMatched || !words.length) return null;
-  return aliasesOf(id).find((a) => words.every((w) => a.word.toLowerCase().includes(w))) ?? null;
+  const found = aliasesOf(id).filter((a) => words.every((w) => a.word.toLowerCase().includes(w)));
+  return found.find((a) => a.program === usedTo) ?? found[0] ?? null;
+}
+
+/** The program a user said they are used to (audit P37, Preferences' `usedTo`), as the aliases name it. */
+export const ALIAS_PROGRAM: Record<string, AliasProgram> = { revit: 'Revit', archicad: 'Archicad', autocad: 'AutoCAD', sketchup: 'SketchUp', vectorworks: 'Vectorworks' };
+
+/** Whether some alias of the command, in that program, holds every word: the palette ranks such a command first. */
+export function programAliasMatches(id: string, words: readonly string[], program: AliasProgram | null): boolean {
+  return !!program && words.length > 0 && aliasesOf(id).some((a) => a.program === program && words.every((w) => a.word.toLowerCase().includes(w)));
 }

@@ -14235,6 +14235,22 @@ export const PL: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Przypnij jako panel obok właściwości, zmiany działają od razu",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nic nie jest przypięte. Użyj Przypnij jako panel w nagłówku Materiałów lub Widoczności / Grafiki.",
   "Close the pinned panel": "Zamknij przypięty panel",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "Zacznij od",
+  "Place a door": "Umieść drzwi",
+  "Add dimensions": "Dodaj wymiary",
+  "Make a section": "Utwórz przekrój",
+  "Put views on a sheet": "Umieść widoki na arkuszu",
+  "First steps": "Pierwsze kroki",
+  "Hide these suggestions": "Ukryj te sugestie",
+  "Used to": "Przyzwyczajony do",
+  "Lapin's own mouse and keys": "Własna mysz i klawisze Lapin",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "Ustawia mysz, zestaw skrótów i słowa, które Polecenia… znajdują najpierw",
+  "More tools of this group": "Więcej narzędzi tej grupy",
+  "Ribbon density": "Gęstość wstążki",
+  "Essentials: each group shows its large tools and one More ▾": "Podstawowe: każda grupa pokazuje duże narzędzia i jedno Więcej ▾",
+  "All: every tool of each group": "Wszystko: każde narzędzie każdej grupy",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "Karty ról na ekranie startowym zaczynają Architektów i inżynierów od Podstawowych; duże narzędzia pozostają na widoku, a małe w każdej grupie są o jedno kliknięcie dalej pod Więcej ▾. Wszystko pokazuje wszystko, jak dawniej.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

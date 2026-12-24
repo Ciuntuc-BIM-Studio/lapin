@@ -20745,6 +20745,22 @@ export const JA: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "プロパティの横にパネルとして固定します。変更はその場で反映されます",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "固定されたものはありません。マテリアルまたは表示 / グラフィックスの見出しにある「パネルとして固定」を使ってください。",
   "Close the pinned panel": "固定したパネルを閉じる",
+  // The first hour (audit P9, P27, P37).
+  "Start with": "最初に",
+  "Place a door": "ドアを配置",
+  "Add dimensions": "寸法を追加",
+  "Make a section": "断面図を作成",
+  "Put views on a sheet": "ビューをシートに配置",
+  "First steps": "最初のステップ",
+  "Hide these suggestions": "これらの提案を非表示",
+  "Used to": "慣れているソフト",
+  "Lapin's own mouse and keys": "Lapin 独自のマウスとキー",
+  "Sets the mouse, the shortcut set and the words Commands… finds first": "マウス、ショートカットセット、コマンド…が最初に見つける語を設定します",
+  "More tools of this group": "このグループのその他のツール",
+  "Ribbon density": "リボンの密度",
+  "Essentials: each group shows its large tools and one More ▾": "基本: 各グループに大きなツールと「その他 ▾」を1つ表示",
+  "All: every tool of each group": "すべて: 各グループのすべてのツール",
+  "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "スタート画面のロールカードは、建築家とエンジニアを「基本」で開始します。大きなツールは表示されたままで、各グループの小さなツールは「その他 ▾」の下にワンクリックで表示されます。「すべて」は従来どおりすべてを表示します。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
