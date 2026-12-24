@@ -102,6 +102,10 @@ export function CurtainSystemSection({ node }: { node: NodeDto }) {
                 onClick={() => { const c = node.props.contour as number[][]; void execute('architecture.updateCurtainSystem', { id: node.id, gridOrigin: c[refEdge] }); }}>Grid from the reference corner</button>}
         </span>
       )}
+      <span className="row">
+        <button type="button" className="btn" data-action="curtain-system-cells" title="Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's"
+          onClick={() => useUi.setState({ dialog: 'curtainSystemCells', selection: node.id })}>Panels and members…</button>
+      </span>
       <dl className="fields">
         <dt>Use</dt><dd>{USE_LABELS[use] ?? use}</dd>
         <dt>Of its type</dt><dd className="num">{type ? relatedOf(model, type.id, 'IfcRelDefinesByType').length : 0}</dd>

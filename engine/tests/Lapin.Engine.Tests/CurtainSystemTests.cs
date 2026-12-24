@@ -119,6 +119,37 @@ public class CurtainSystemTests
     }
 
     [Fact]
+    public void Its_panels_and_members_dialog_reads_every_piece_in_plan_by_its_key_and_what_is_set_on_the_system()
+    {
+        var f = new Fixture();
+        var id = Add(f, GridType(f), Pts((0, 0), (4, 0), (4, 3), (0, 3)), pitch: 30);
+        JsonArray Pieces() => (JsonArray)((JsonObject)f.Session.Query("architecture.curtainSystemCells", new JsonObject { ["id"] = id })!)["pieces"]!;
+        JsonObject Piece(string key) => Pieces().OfType<JsonObject>().Single(p => (string)p["key"]! == key);
+        var panels = Pieces().OfType<JsonObject>().Where(p => (string)p["role"]! == "panel").ToList();
+        // One per panel built (the 3 m up the slope is longer than 3 m, so more rows than flat).
+        var built = Parts(f, id, "panel").Count;
+        Assert.True(built >= 12);
+        Assert.Equal(built, panels.Count);
+        Assert.All(panels, p => Assert.False((bool)p["own"]!));
+        // In plan: the panels lie within the 4 × 3 m outline, sloped or not.
+        Assert.All(panels, p => Assert.All((JsonArray)p["points"]!, q => { Assert.InRange((double)q![0]!, -1e-6, 4 + 1e-6); Assert.InRange((double)q[1]!, -1e-6, 3 + 1e-6); }));
+        // A cell emptied stays listed, so it can be given its type's panel again.
+        f.Run("architecture.setCurtainSystemPanels", new JsonObject { ["id"] = id, ["keys"] = new JsonArray("panel:1:1"), ["kind"] = "empty" });
+        Assert.True((bool)Piece("panel:1:1")["own"]!);
+        Assert.Equal("panel:1:1", (string)Piece("panel:1:1")["cell"]!);
+        f.Run("architecture.setCurtainSystemPanels", new JsonObject { ["id"] = id, ["keys"] = new JsonArray("panel:1:1"), ["kind"] = null });
+        Assert.False((bool)Piece("panel:1:1")["own"]!);
+        Assert.Equal(built, Parts(f, id, "panel").Count);
+        // A member given a profile of its own reads as the system's own.
+        var mullion = Pieces().OfType<JsonObject>().First(p => (string)p["role"]! == "mullion");
+        var key = (string)mullion["key"]!;
+        f.Run("architecture.setCurtainSystemMembers", new JsonObject { ["id"] = id, ["keys"] = new JsonArray(key), ["profile"] = new JsonObject { ["width"] = 0.08, ["depth"] = 0.2 } });
+        Assert.True((bool)Piece(key)["own"]!);
+        f.Run("architecture.setCurtainSystemMembers", new JsonObject { ["id"] = id, ["keys"] = new JsonArray(key), ["clear"] = true });
+        Assert.False((bool)Piece(key)["own"]!);
+    }
+
+    [Fact]
     public void A_3_by_4_pergola_has_2_beams_under_its_rafters_and_4_posts_to_the_floor()
     {
         var f = new Fixture();

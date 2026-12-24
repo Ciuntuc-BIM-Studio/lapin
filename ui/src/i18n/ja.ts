@@ -34,6 +34,18 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "カーテンシステムのパネルと部材",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "平面でパネルまたは部材をクリックします（Shift または Ctrl/⌘ で追加）。下で指定した内容は選んだものに適用され、外形やグリッドが変わっても保たれます。",
+  "Every panel": "すべてのパネル",
+  "members": "部材",
+  "Curtain panel types": "カーテンパネルタイプ",
+  "The chosen panels go back to the curtain system type's panel": "選んだパネルをカーテンシステムタイプのパネルに戻す",
+  "A plain rectangle of the type's size, no library profile": "タイプのサイズの単純な矩形（ライブラリ断面なし）",
+  "The chosen members go back to the curtain system type's": "選んだ部材をカーテンシステムタイプのものに戻す",
+  "The type's member": "タイプの部材",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "平面でパネルと部材を選択：パネルの種類やタイプ、部材の断面、またはタイプの設定に戻す",
+  "Panels and members…": "パネルと部材…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "孔",
   "Through": "貫通部位",

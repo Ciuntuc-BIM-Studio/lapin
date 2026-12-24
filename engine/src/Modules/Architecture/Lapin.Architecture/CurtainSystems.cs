@@ -250,7 +250,8 @@ public static class CurtainSystems
             if (kind != null && !CurtainSystemSettings.Panels.Contains(kind)) throw new CommandException("A panel is glass, opaque or empty.");
             if ((string?)a["typeId"] is { } typeId)
                 kind = CurtainCells.PanelSpecOf(ctx.Model, typeId) != null ? typeId : throw new CommandException("There is no such curtain panel type.");
-            var known = LayoutOf(ctx.Model, e)?.Pieces.Where(p => p.Role == "panel").Select(p => CellOf(p.Key)).ToHashSet() ?? [];
+            // Every cell of the grid counts, an emptied one (or one of a type with empty panels) too, so it can be given a panel again.
+            var known = AllCellsOf(ctx.Model, e)?.Pieces.Where(p => p.Role == "panel").Select(p => CellOf(p.Key)).ToHashSet() ?? [];
             if (keys.FirstOrDefault(k => !known.Contains(k)) is { } bad) throw new CommandException($"The curtain system has no panel „{bad}”.");
             var attrs = e.CloneAttrs();
             var cells = attrs[CellsKey] as JsonObject ?? new JsonObject();
@@ -359,6 +360,34 @@ public static class CurtainSystems
             Spatial.Contain(ctx, storeyId, e.Id);
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
             return new JsonObject { ["id"] = e.Id, ["pitch"] = pitch };
+        });
+
+        // A system's pieces as its geometry lays them, in plan, for its panels and members dialog: {id} → {pieces: [{role, key, cell?,
+        // infill?, own, points}]}; `cell`: a panel's cell key (what setCurtainSystemPanels takes), `own`: its cell or its member styled
+        // on the system itself, not by its type.
+        r.Query("curtainSystemCells", (q, a) =>
+        {
+            var e = Spatial.Require(q.Model, (string?)a["id"], Class);
+            var layout = LayoutOf(q.Model, e) ?? throw new CommandException($"„{e.Name}” has no type.");
+            var plane = PlaneOf(q.Model, e);
+            var cells = e.Attrs[CellsKey] as JsonObject;
+            var styles = e.Attrs[StylesKey] as JsonObject;
+            // The panels from every cell of the grid (an emptied one keeps its place, its infill "empty"), the members as laid.
+            var infill = layout.Pieces.Where(p => p.Role == "panel").GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.First().Infill);
+            var all = AllCellsOf(q.Model, e)!.Pieces.Where(p => p.Role == "panel").Concat(layout.Pieces.Where(p => p.Role != "panel"));
+            return new JsonObject
+            {
+                ["problem"] = layout.Problems.FirstOrDefault(),
+                ["pieces"] = new JsonArray(all.Select(p =>
+                {
+                    var o = new JsonObject { ["role"] = p.Role, ["key"] = p.Key };
+                    var own = p.Role == "panel" ? cells?.ContainsKey(CellOf(p.Key)) == true : styles?.ContainsKey(p.Key) == true;
+                    if (p.Role == "panel") { o["cell"] = CellOf(p.Key); o["infill"] = infill.TryGetValue(p.Key, out var f) ? f : "empty"; }
+                    o["own"] = own;
+                    o["points"] = new JsonArray(PlanOutline(plane, p).Select(v => (JsonNode)new JsonArray(Math.Round(v.X, 6), Math.Round(v.Y, 6))).ToArray());
+                    return (JsonNode)o;
+                }).ToArray()),
+            };
         });
 
         // The configurator's preview (the engine's, as the element's): a length × width rectangle at the pitch, its pieces in plan.
@@ -523,6 +552,19 @@ public static class CurtainSystems
         var (ring, labels) = Built(e);
         return Lay(CurtainSpec.From(type.Attrs["spec"]), CurtainSystemSettings.From(type.Attrs["system"]), PlaneOf(m, e), ring, e.Attrs[CellsKey] as JsonObject,
             Holes(e), e.Attrs[StylesKey] as JsonObject, labels, id => CurtainCells.PanelSpecOf(m, id));
+    }
+
+    /// <summary>
+    /// Every cell of a system's grid, each laid as a panel whatever its infill (an emptied cell, or a type whose panels are empty, keeps
+    /// its place and key), the members as laid: what the cells can be picked from (null: it has no type).
+    /// </summary>
+    public static CurtainSystemLayout? AllCellsOf(IModelView m, Entity e)
+    {
+        var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType);
+        if (type == null) return null;
+        var (ring, labels) = Built(e);
+        var s = CurtainSystemSettings.From(type.Attrs["system"]) with { Panel = "glass" };
+        return Lay(CurtainSpec.From(type.Attrs["spec"]), s, PlaneOf(m, e), ring, null, Holes(e), e.Attrs[StylesKey] as JsonObject, labels);
     }
 
     /// <summary>The key a curtain system keeps its chosen members' own styles under (S5): by piece key or by role, as a curtain wall's.</summary>

@@ -1357,6 +1357,7 @@
     {"name":"architecture.curtainCells","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.curtainGrid","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.curtainMembers","module":"architecture","args":[{"name":"id","type":"str"}]},
+    {"name":"architecture.curtainSystemCells","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.curtainSystemPreview","module":"architecture","args":[{"name":"spec"},{"name":"system"},{"name":"length","type":"float"},{"name":"width","type":"float"},{"name":"pitch","type":"float"}]},
     {"name":"architecture.curtainWallPreview","module":"architecture","args":[{"name":"spec"},{"name":"length","type":"float"},{"name":"height","type":"float"}]},
     {"name":"architecture.energyExport","module":"architecture","args":[{"name":"format","type":"str"},{"name":"storeys","type":"list"}]},

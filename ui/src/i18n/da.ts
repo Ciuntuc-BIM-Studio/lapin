@@ -25,6 +25,18 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Facadesystemets paneler og profiler",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Klik på et panel eller en profil i plan (Shift eller Ctrl/⌘ tilføjer flere). Det, du giver nedenfor, går til de valgte; de beholder det, når omridset eller rasteret ændres.",
+  "Every panel": "Alle paneler",
+  "members": "profiler",
+  "Curtain panel types": "Facadepaneltyper",
+  "The chosen panels go back to the curtain system type's panel": "De valgte paneler går tilbage til facadesystemtypens panel",
+  "A plain rectangle of the type's size, no library profile": "Et simpelt rektangel i typens størrelse, ingen biblioteksprofil",
+  "The chosen members go back to the curtain system type's": "De valgte profiler går tilbage til facadesystemtypens",
+  "The type's member": "Typens profil",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Vælg paneler og profiler i plan: et panels art eller type, en profils tværsnit, eller tilbage til typens",
+  "Panels and members…": "Paneler og profiler…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Huller",
   "Through": "Gennem",

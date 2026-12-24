@@ -25,6 +25,18 @@ export const ES: Record<string, string> = {
   "model elements come in as drawing": "los elementos del modelo llegan como dibujo",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "No pegados, copiados donde no se hace ningún dibujo (cópielos en una planta, una sección o un alzado):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Pegado como dibujo: los elementos del modelo son ahora líneas y sombreados, en un grupo.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Paneles y montantes del sistema de muro cortina",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Haga clic en un panel o un montante en planta (Mayús o Ctrl/⌘ añade más). Lo que asigne abajo va a los elegidos; lo conservan cuando cambian el contorno o la retícula.",
+  "Every panel": "Todos los paneles",
+  "members": "montantes",
+  "Curtain panel types": "Tipos de panel de muro cortina",
+  "The chosen panels go back to the curtain system type's panel": "Los paneles elegidos vuelven al panel del tipo de sistema",
+  "A plain rectangle of the type's size, no library profile": "Un rectángulo simple del tamaño del tipo, sin perfil de biblioteca",
+  "The chosen members go back to the curtain system type's": "Los montantes elegidos vuelven a los del tipo de sistema",
+  "The type's member": "Montante del tipo",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Elija paneles y montantes en planta: el tipo o la clase de un panel, el perfil de un montante, o volver a los del tipo",
+  "Panels and members…": "Paneles y montantes…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Agujeros",
   "Through": "A través de",

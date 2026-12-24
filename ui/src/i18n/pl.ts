@@ -25,6 +25,18 @@ export const PL: Record<string, string> = {
   "model elements come in as drawing": "elementy modelu wchodzą jako rysunek",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nie wklejono, skopiowane tam, gdzie nie powstaje rysunek (skopiuj je w rzucie, przekroju lub elewacji):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Wklejono jako rysunek: elementy modelu są teraz liniami i kreskowaniami, w jednej grupie.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Panele i profile systemu fasadowego",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Kliknij panel lub profil na rzucie (Shift lub Ctrl/⌘ dodaje kolejne). To, co nadasz poniżej, trafia do wybranych; zachowują to, gdy zmieni się obrys lub siatka.",
+  "Every panel": "Wszystkie panele",
+  "members": "profile",
+  "Curtain panel types": "Typy paneli fasadowych",
+  "The chosen panels go back to the curtain system type's panel": "Wybrane panele wracają do panelu typu systemu",
+  "A plain rectangle of the type's size, no library profile": "Zwykły prostokąt w rozmiarze typu, bez profilu z biblioteki",
+  "The chosen members go back to the curtain system type's": "Wybrane profile wracają do profili typu systemu",
+  "The type's member": "Profil typu",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Wybierz panele i profile na rzucie: rodzaj lub typ panelu, przekrój profilu albo powrót do typu",
+  "Panels and members…": "Panele i profile…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Otwory",
   "Through": "Przez",

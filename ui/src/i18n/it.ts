@@ -25,6 +25,18 @@ export const IT: Record<string, string> = {
   "model elements come in as drawing": "gli elementi del modello entrano come disegno",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non incollati, copiati dove non si fa alcun disegno (copiali in una pianta, una sezione o un prospetto):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Incollato come disegno: gli elementi del modello sono ora linee e retini, in un gruppo.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Pannelli e montanti del sistema di facciata",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Fate clic su un pannello o un montante in pianta (Maiusc o Ctrl/⌘ ne aggiunge altri). Ciò che assegnate sotto va a quelli scelti; lo mantengono quando cambiano il contorno o la griglia.",
+  "Every panel": "Tutti i pannelli",
+  "members": "montanti",
+  "Curtain panel types": "Tipi di pannello di facciata",
+  "The chosen panels go back to the curtain system type's panel": "I pannelli scelti tornano al pannello del tipo di sistema",
+  "A plain rectangle of the type's size, no library profile": "Un semplice rettangolo della misura del tipo, senza profilo di libreria",
+  "The chosen members go back to the curtain system type's": "I montanti scelti tornano a quelli del tipo di sistema",
+  "The type's member": "Montante del tipo",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Scegliete pannelli e montanti in pianta: il genere o il tipo di un pannello, il profilo di un montante, o tornare a quelli del tipo",
+  "Panels and members…": "Pannelli e montanti…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Fori",
   "Through": "Attraverso",

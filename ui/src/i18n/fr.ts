@@ -25,6 +25,18 @@ export const FR: Record<string, string> = {
   "model elements come in as drawing": "les éléments du modèle arrivent en dessin",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non collés, copiés là où aucun dessin n’est fait (copiez-les dans un plan, une coupe ou une élévation) :",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Collé en dessin : les éléments du modèle sont maintenant des lignes et des hachures, en un groupe.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Panneaux et profilés du système de façade",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Cliquez sur un panneau ou un profilé en plan (Maj ou Ctrl/⌘ en ajoute). Ce que vous donnez ci-dessous va aux éléments choisis ; ils le gardent quand le contour ou la trame change.",
+  "Every panel": "Tous les panneaux",
+  "members": "profilés",
+  "Curtain panel types": "Types de panneaux de façade",
+  "The chosen panels go back to the curtain system type's panel": "Les panneaux choisis reprennent le panneau du type de système",
+  "A plain rectangle of the type's size, no library profile": "Un simple rectangle à la taille du type, sans profil de bibliothèque",
+  "The chosen members go back to the curtain system type's": "Les profilés choisis reprennent ceux du type de système",
+  "The type's member": "Profilé du type",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Choisir des panneaux et des profilés en plan : la nature ou le type d'un panneau, la section d'un profilé, ou revenir à ceux du type",
+  "Panels and members…": "Panneaux et profilés…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Trous",
   "Through": "À travers",

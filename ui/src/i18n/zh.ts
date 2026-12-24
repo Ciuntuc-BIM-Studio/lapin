@@ -25,6 +25,18 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "幕墙系统的面板与杆件",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "在平面中单击面板或杆件（Shift 或 Ctrl/⌘ 可多选）。下方设置应用于所选项；轮廓或网格改变时仍保留。",
+  "Every panel": "所有面板",
+  "members": "杆件",
+  "Curtain panel types": "幕墙面板类型",
+  "The chosen panels go back to the curtain system type's panel": "所选面板恢复为幕墙系统类型的面板",
+  "A plain rectangle of the type's size, no library profile": "按类型尺寸的普通矩形，不用库截面",
+  "The chosen members go back to the curtain system type's": "所选杆件恢复为幕墙系统类型的设置",
+  "The type's member": "类型的杆件",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "在平面中选择面板和杆件：面板的种类或类型、杆件的截面，或恢复为类型设置",
+  "Panels and members…": "面板与杆件…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "孔",
   "Through": "穿过",

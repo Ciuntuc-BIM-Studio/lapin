@@ -23,6 +23,18 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Πάνελ και μέλη συστήματος υαλοπετάσματος",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Κάντε κλικ σε ένα πάνελ ή ένα μέλος στην κάτοψη (Shift ή Ctrl/⌘ προσθέτει κι άλλα). Ό,τι δώσετε παρακάτω πηγαίνει στα επιλεγμένα· το κρατούν όταν αλλάζει το περίγραμμα ή ο κάνναβος.",
+  "Every panel": "Όλα τα πάνελ",
+  "members": "μέλη",
+  "Curtain panel types": "Τύποι πάνελ υαλοπετάσματος",
+  "The chosen panels go back to the curtain system type's panel": "Τα επιλεγμένα πάνελ επιστρέφουν στο πάνελ του τύπου του συστήματος",
+  "A plain rectangle of the type's size, no library profile": "Απλό ορθογώνιο στο μέγεθος του τύπου, χωρίς προφίλ βιβλιοθήκης",
+  "The chosen members go back to the curtain system type's": "Τα επιλεγμένα μέλη επιστρέφουν σε αυτά του τύπου του συστήματος",
+  "The type's member": "Μέλος του τύπου",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Επιλέξτε πάνελ και μέλη στην κάτοψη: είδος ή τύπο πάνελ, διατομή μέλους, ή επιστροφή σε αυτά του τύπου",
+  "Panels and members…": "Πάνελ και μέλη…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Οπές",
   "Through": "Μέσα από",

@@ -25,6 +25,18 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Панели и профили навесной системы",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Щёлкните панель или профиль на плане (Shift или Ctrl/⌘ добавляет ещё). То, что вы зададите ниже, получат выбранные; они сохранят это при изменении контура или сетки.",
+  "Every panel": "Все панели",
+  "members": "профили",
+  "Curtain panel types": "Типы панелей навесной стены",
+  "The chosen panels go back to the curtain system type's panel": "Выбранные панели возвращаются к панели типа системы",
+  "A plain rectangle of the type's size, no library profile": "Простой прямоугольник размера типа, без профиля из библиотеки",
+  "The chosen members go back to the curtain system type's": "Выбранные профили возвращаются к профилям типа системы",
+  "The type's member": "Профиль типа",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Выберите панели и профили на плане: вид или тип панели, сечение профиля, или вернуть к типу",
+  "Panels and members…": "Панели и профили…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Отверстия",
   "Through": "Через",

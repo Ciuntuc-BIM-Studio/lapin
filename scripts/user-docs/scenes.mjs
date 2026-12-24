@@ -24760,6 +24760,21 @@ export const scenes = [
     touches: ['architecture'],
     async run(t) {
       await t.fresh();
+      // Panels and members…: the lean-to's pieces in plan, two panels chosen and made opaque.
+      await t.ui({ selection: glazed, selected: [glazed] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-system-cells]').first().click();
+      const cells = t.page.locator('[data-testid=curtain-system-cells]');
+      await cells.waitFor({ timeout: 10000 });
+      await t.until(async () => (await cells.locator('[data-role=panel]').count()) > 4, 'the dialog draws the system\'s panels in plan');
+      await cells.locator('[data-role=panel]').nth(0).click();
+      await cells.locator('[data-role=panel]').nth(1).click({ modifiers: ['Shift'] });
+      await cells.locator('[data-field=system-panel-kind]').selectOption('opaque');
+      await cells.locator('[data-action=system-panel-apply]').click();
+      await t.until(async () => Object.keys((await t.nodes()).find((n) => n.id === glazed)?.props.cells ?? {}).length === 2, 'the two chosen panels are the system\'s own (architecture.setCurtainSystemPanels)');
+      await t.wait(600);
+      await t.shot('curtain-system-cells', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
       const { storey } = await house(t, { roof: false });
       const typeId = (await t.cmd('architecture.createCurtainWallType', { name: 'Shopfront', spec: { u: { mode: 'max', spacing: 1.5 }, v: { mode: 'offsets', offsets: [2.6] } } })).id;
       const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 6, y2: -4, height: 3, typeId })).id;

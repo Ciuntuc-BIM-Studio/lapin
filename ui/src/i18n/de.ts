@@ -25,6 +25,18 @@ export const DE: Record<string, string> = {
   "model elements come in as drawing": "Modellelemente kommen als Zeichnung",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nicht eingefügt, kopiert, wo keine Zeichnung entsteht (in einem Grundriss, Schnitt oder einer Ansicht kopieren):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Als Zeichnung eingefügt: die Modellelemente sind jetzt Linien und Schraffuren in einer Gruppe.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Paneele und Profile des Fassadensystems",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Klicken Sie im Grundriss auf ein Paneel oder ein Profil (Umschalt oder Strg/⌘ fügt weitere hinzu). Was Sie unten vergeben, geht an die gewählten; sie behalten es, wenn sich Umriss oder Raster ändern.",
+  "Every panel": "Alle Paneele",
+  "members": "Profile",
+  "Curtain panel types": "Fassadenpaneeltypen",
+  "The chosen panels go back to the curtain system type's panel": "Die gewählten Paneele erhalten wieder das Paneel des Systemtyps",
+  "A plain rectangle of the type's size, no library profile": "Ein einfaches Rechteck in der Größe des Typs, kein Bibliotheksprofil",
+  "The chosen members go back to the curtain system type's": "Die gewählten Profile erhalten wieder die des Systemtyps",
+  "The type's member": "Profil des Typs",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Paneele und Profile im Grundriss wählen: Art oder Typ eines Paneels, Querschnitt eines Profils, oder zurück zum Typ",
+  "Panels and members…": "Paneele und Profile…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Bohrungen",
   "Through": "Durch",

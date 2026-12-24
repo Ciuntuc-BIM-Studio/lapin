@@ -25,6 +25,18 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "ແຜ່ນ ແລະ ໂຄງຂອງລະບົບຜະໜັງມ່ານ",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "ຄລິກແຜ່ນ ຫຼື ໂຄງໃນແຜນ (Shift ຫຼື Ctrl/⌘ ເພີ່ມອີກ). ສິ່ງທີ່ທ່ານໃຫ້ຂ້າງລຸ່ມຈະໄປຫາອັນທີ່ເລືອກ; ພວກມັນຮັກສາໄວ້ເມື່ອຂອບ ຫຼື ຕາຂ່າຍປ່ຽນ.",
+  "Every panel": "ທຸກແຜ່ນ",
+  "members": "ໂຄງ",
+  "Curtain panel types": "ປະເພດແຜ່ນຜະໜັງມ່ານ",
+  "The chosen panels go back to the curtain system type's panel": "ແຜ່ນທີ່ເລືອກກັບໄປເປັນແຜ່ນຂອງປະເພດລະບົບ",
+  "A plain rectangle of the type's size, no library profile": "ສີ່ຫຼ່ຽມທຳມະດາຂະໜາດຂອງປະເພດ, ບໍ່ມີໂປຣໄຟລ໌ຫ້ອງສະໝຸດ",
+  "The chosen members go back to the curtain system type's": "ໂຄງທີ່ເລືອກກັບໄປເປັນຂອງປະເພດລະບົບ",
+  "The type's member": "ໂຄງຂອງປະເພດ",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "ເລືອກແຜ່ນ ແລະ ໂຄງໃນແຜນ: ຊະນິດ ຫຼື ປະເພດຂອງແຜ່ນ, ໜ້າຕັດຂອງໂຄງ, ຫຼື ກັບໄປເປັນຂອງປະເພດ",
+  "Panels and members…": "ແຜ່ນ ແລະ ໂຄງ…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "ຮູ",
   "Through": "ຜ່ານ",

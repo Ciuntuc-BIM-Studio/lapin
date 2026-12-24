@@ -39,6 +39,18 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "לוחות ואלמנטים של מערכת קיר מסך",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "לחצו על לוח או אלמנט בתוכנית (Shift או Ctrl/⌘ מוסיפים עוד). מה שתיתנו למטה עובר לנבחרים; הם שומרים עליו כשהקווי המתאר או הרשת משתנים.",
+  "Every panel": "כל הלוחות",
+  "members": "אלמנטים",
+  "Curtain panel types": "סוגי לוחות קיר מסך",
+  "The chosen panels go back to the curtain system type's panel": "הלוחות הנבחרים חוזרים ללוח של סוג המערכת",
+  "A plain rectangle of the type's size, no library profile": "מלבן פשוט בגודל הסוג, ללא פרופיל מספרייה",
+  "The chosen members go back to the curtain system type's": "האלמנטים הנבחרים חוזרים לאלה של סוג המערכת",
+  "The type's member": "האלמנט של הסוג",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "בחרו לוחות ואלמנטים בתוכנית: סוג או טיפוס של לוח, פרופיל של אלמנט, או חזרה לאלה של הסוג",
+  "Panels and members…": "לוחות ואלמנטים…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "חורים",
   "Through": "דרך",

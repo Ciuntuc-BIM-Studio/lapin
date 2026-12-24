@@ -23,6 +23,18 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Panourile și profilele sistemului cortină",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Dă clic pe un panou sau un profil în plan (Shift sau Ctrl/⌘ adaugă altele). Ce dai mai jos merge la cele alese; îl păstrează când se schimbă conturul sau rețeaua.",
+  "Every panel": "Toate panourile",
+  "members": "profile",
+  "Curtain panel types": "Tipuri de panouri cortină",
+  "The chosen panels go back to the curtain system type's panel": "Panourile alese revin la panoul tipului de sistem cortină",
+  "A plain rectangle of the type's size, no library profile": "Un dreptunghi simplu de mărimea tipului, fără profil din bibliotecă",
+  "The chosen members go back to the curtain system type's": "Profilele alese revin la cele ale tipului de sistem cortină",
+  "The type's member": "Profilul tipului",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Alege panouri și profile în plan: felul sau tipul unui panou, secțiunea unui profil, ori înapoi la cele ale tipului",
+  "Panels and members…": "Panouri și profile…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Găuri",
   "Through": "Prin",

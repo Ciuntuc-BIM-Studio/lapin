@@ -42,6 +42,18 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Tấm và thanh của hệ vách kính",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Bấm vào một tấm hoặc thanh trên mặt bằng (Shift hoặc Ctrl/⌘ để chọn thêm). Những gì bạn gán bên dưới áp cho các mục đã chọn; chúng giữ nguyên khi đường bao hoặc lưới thay đổi.",
+  "Every panel": "Mọi tấm",
+  "members": "thanh",
+  "Curtain panel types": "Loại tấm vách kính",
+  "The chosen panels go back to the curtain system type's panel": "Các tấm đã chọn trở về tấm của loại hệ",
+  "A plain rectangle of the type's size, no library profile": "Hình chữ nhật đơn giản theo kích thước của loại, không dùng tiết diện thư viện",
+  "The chosen members go back to the curtain system type's": "Các thanh đã chọn trở về của loại hệ",
+  "The type's member": "Thanh của loại",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Chọn tấm và thanh trên mặt bằng: loại tấm hoặc kiểu, tiết diện thanh, hoặc trở về của loại",
+  "Panels and members…": "Tấm và thanh…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Lỗ",
   "Through": "Xuyên qua",

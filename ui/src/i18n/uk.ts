@@ -25,6 +25,18 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
+  "Curtain system panels and members": "Панелі та профілі навісної системи",
+  "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Клацніть панель або профіль на плані (Shift або Ctrl/⌘ додає ще). Те, що ви задасте нижче, отримають вибрані; вони збережуть це, коли зміниться контур чи сітка.",
+  "Every panel": "Усі панелі",
+  "members": "профілі",
+  "Curtain panel types": "Типи панелей навісної стіни",
+  "The chosen panels go back to the curtain system type's panel": "Вибрані панелі повертаються до панелі типу системи",
+  "A plain rectangle of the type's size, no library profile": "Простий прямокутник розміру типу, без профілю з бібліотеки",
+  "The chosen members go back to the curtain system type's": "Вибрані профілі повертаються до профілів типу системи",
+  "The type's member": "Профіль типу",
+  "Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's": "Виберіть панелі та профілі на плані: вид чи тип панелі, переріз профілю, або повернути до типу",
+  "Panels and members…": "Панелі та профілі…",
   // A steel member's holes in its Properties (decision 582).
   "Holes": "Отвори",
   "Through": "Через",
