@@ -14,7 +14,8 @@ import { viewIdOfTab } from '../shell/browserFind';
 import { moved, registerCommand, shapesOf, startCommand, type Step } from '../viewport/cad/session';
 import type { Shape } from '../viewport/cad/shapes';
 import type { Vec2 } from '../platform/module';
-import { notify, useUi } from './store';
+import { notify, useUi, type UiState } from './store';
+import type { NodeDto } from '../engine/protocol';
 
 /** The clip's header: what a text on the clipboard starts with when it is a Lapin clip. */
 export const CLIP_HEADER = '{"format":"lapin-clip"';
@@ -80,13 +81,31 @@ export async function pasteClip(inPlace: boolean): Promise<void> {
   if (inPlace) { await paste(text, null); return; }
   pending = text;
   await startCommand('PASTECLIP');
+  // A start refused while another command runs must not leave its text for a later PASTE.
+  pending = null;
+}
+
+/**
+ * The `clip.paste` arguments for what the window shows. A drafting view, section or elevation has no storey: only its view id goes
+ * (the storey of the plan before it would point the engine to the wrong place, forum topic 619); and only ids that still exist.
+ */
+export function pasteArgs(ui: Pick<UiState, 'storeyId' | 'view' | 'planViewId' | 'drawingViewId' | 'view3dId' | 'sheetId' | 'scheduleId'>, nodes: ReadonlyMap<string, NodeDto>, text: string, at: Vec2 | null): Record<string, unknown> {
+  const exists = (id: string | null | undefined): id is string => !!id && (nodes.has(id) || id === '3d' || id.startsWith('plan:'));
+  const storeyId = ui.storeyId && nodes.has(ui.storeyId) ? ui.storeyId : null;
+  const viewId = viewIdOfTab({ ...ui, storeyId }, nodes);
+  const hasStorey = ui.view === 'plan' || ui.view === '3d';
+  return {
+    text,
+    ...(hasStorey && storeyId ? { storeyId } : {}),
+    ...(exists(viewId) ? { viewId } : {}),
+    ...(at ? { at: [at.x, at.y] } : {}),
+  };
 }
 
 /** The clip pasted onto the active storey and view, its base at `at` (null: where it was); the copies selected. */
 async function paste(text: string, at: Vec2 | null): Promise<void> {
   const ui = useUi.getState();
-  const viewId = viewIdOfTab(ui, useSession.getState().nodes);
-  const r = await execute('clip.paste', { text, ...(ui.storeyId ? { storeyId: ui.storeyId } : {}), ...(viewId ? { viewId } : {}), ...(at ? { at: [at.x, at.y] } : {}) }) as
+  const r = await execute('clip.paste', pasteArgs(ui, useSession.getState().nodes, text, at)) as
     { ids?: string[]; leftOut?: { name: string; class: string }[] } | null;
   if (!r) return;
   if (r.ids?.length) useUi.setState({ selected: r.ids, selection: r.ids[r.ids.length - 1] });
@@ -94,10 +113,11 @@ async function paste(text: string, at: Vec2 | null): Promise<void> {
 }
 
 /** The placing step: the clip's outline on the cursor from its base point; a click puts it there, Enter where it was. */
-function placing(): Step | null {
-  const text = pending;
+async function placing(): Promise<Step | null> {
+  // Set by Ctrl+V; typed PASTE / PASTECLIP in the command line reads the clipboard itself.
+  const text = pending ?? await clipText();
   pending = null;
-  if (!text) return null;
+  if (!text) { notify(t('Nothing to paste: select elements and press Ctrl+C first.')); return null; }
   const own = held?.text === text ? held : null;
   const { base, extent } = own ?? clipFrame(text);
   const ghost = ghostOf({ extent, ghost: own?.ghost ?? [] });

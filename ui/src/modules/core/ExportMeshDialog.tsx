@@ -82,9 +82,10 @@ export function ExportMeshDialog() {
     setBusy(true);
     const view = what === 'view' ? { viewId: view3dId ?? '3d', hidden, ...(cuts && planes.length ? { planes } : {}) }
       : what === 'box' && box ? { planes: boxPlanes(box) } : {};
-    await exportFile('project.exportMesh', { format, edges: edges && hasEdges, origin, ...view, ...(phase ? { phase } : {}), ...(voids ? { voids: true } : {}), ...(instances && sharesShapes ? { instances: true } : {}), ...(clouds && hasClouds && takesClouds ? { pointClouds: true } : {}) }, `${projectTitle(path)}.${ext}`, ext);
+    // Stays open (options kept) when the save was cancelled or the export failed; the notice says which.
+    const ok = await exportFile('project.exportMesh', { format, edges: edges && hasEdges, origin, ...view, ...(phase ? { phase } : {}), ...(voids ? { voids: true } : {}), ...(instances && sharesShapes ? { instances: true } : {}), ...(clouds && hasClouds && takesClouds ? { pointClouds: true } : {}) }, `${projectTitle(path)}.${ext}`, ext);
     setBusy(false);
-    close();
+    if (ok) close();
   };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>

@@ -12,10 +12,12 @@
  * commits once on release as a single undo step; integer fields stay whole.
  */
 
-import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { formatLength, unitLabel, useStandards } from '../engine/unitsStore';
 import { commitLength, commitNumber, NO_COMMIT, type CommitRules } from './fieldCommit';
 import { usePrefs } from '../app/prefs';
+import { useSession } from '../engine/session';
+import { isImeEnter } from './ime';
 
 export interface ScrubConfig {
   start: number;
@@ -44,7 +46,7 @@ export function scrubValue(start: number, dx: number, cfg: Pick<ScrubConfig, 'st
 
 /** A cell: commits on blur or Enter, Escape restores; an onCommit that returns false (refused) puts the value back. */
 export function Cell({ value, onCommit, suffix, placeholder, className, readOnly, title, style, testId, scrub }: {
-  value: string; onCommit: (text: string) => boolean | void; suffix?: string; placeholder?: string; className?: string; readOnly?: boolean; title?: string;
+  value: string; onCommit: (text: string) => boolean | void | Promise<boolean | void>; suffix?: string; placeholder?: string; className?: string; readOnly?: boolean; title?: string;
   /** The input's own style (a width in a row of fields). */
   style?: CSSProperties;
   /** The input's data-field, for the guide's scenes and tests. */
@@ -54,6 +56,14 @@ export function Cell({ value, onCommit, suffix, placeholder, className, readOnly
 }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
+  // The engine refused an edit (its banner shows, the model keeps the old value, so `value` did not change): a cell that is not
+  // being typed in shows the model's value again, not the refused one (audit 24.12.2026, finding 5).
+  const error = useSession((s) => s.error);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (error && document.activeElement !== inputRef.current) setText(value); }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
+  // An Alt-drag still running when the cell goes: its listeners end with it, and nothing is committed (finding 17).
+  const endScrub = useRef<(() => void) | null>(null);
+  useEffect(() => () => endScrub.current?.(), []);
 
   const startScrub = (e: ReactPointerEvent) => {
     if (!scrub || readOnly || e.button !== 0) return;
@@ -68,12 +78,17 @@ export function Cell({ value, onCommit, suffix, placeholder, className, readOnly
       latest = scrubValue(scrub.start, dx, scrub, { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey });
       setText(scrub.format(latest));
     };
-    const onUp = () => {
+    const stop = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      endScrub.current = null;
+    };
+    const onUp = () => {
+      stop();
       if (moved && latest !== scrub.start) scrub.commit(latest);
     };
+    endScrub.current = stop;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
@@ -81,12 +96,17 @@ export function Cell({ value, onCommit, suffix, placeholder, className, readOnly
 
   return (
     <span className="cell-wrap" style={style ? { width: 'auto' } : undefined}>
-      <input className={`cell${className ? ` ${className}` : ''}`} value={text} placeholder={placeholder} readOnly={readOnly} title={title} style={style} data-field={testId}
+      <input ref={inputRef} className={`cell${className ? ` ${className}` : ''}`} value={text} placeholder={placeholder} readOnly={readOnly} title={title} style={style} data-field={testId}
         onPointerDown={(e) => { if (e.altKey && scrub) startScrub(e); }}
         onChange={(e) => setText(e.target.value)}
-        onBlur={() => { if (text !== value && onCommit(text) === false) setText(value); }}
+        onBlur={() => {
+          if (text === value) return;
+          const r = onCommit(text);
+          if (r === false) setText(value);
+          else if (r && typeof (r as Promise<unknown>).then === 'function') void (r as Promise<boolean | void>).then((ok) => { if (ok === false) setText(value); });
+        }}
         // Enter blurs (which commits); not prevented, so the properties panel's keys still move down.
-        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape' && text !== value) { setText(value); e.preventDefault(); } }} />
+        onKeyDown={(e) => { if (e.key === 'Enter') { if (!isImeEnter(e)) e.currentTarget.blur(); } else if (e.key === 'Escape' && text !== value) { setText(value); e.preventDefault(); } }} />
       {suffix && (
         <span className={`cell-unit${scrub && !readOnly ? ' scrubbable' : ''}`}
           title={scrub && !readOnly ? 'Drag left/right to adjust · Shift: fine · Ctrl: coarse' : undefined}

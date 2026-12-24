@@ -14,6 +14,7 @@ import { execute, query, useSession } from '../engine/session';
 import { parseColourFile } from '../app/colourBooks';
 import { notify } from '../app/store';
 import type { NodeDto } from '../engine/protocol';
+import { isImeEnter } from './ime';
 
 /** The project's palette, as the engine keeps it on the project (a list of #rrggbb). */
 export const projectPaletteOf = (raw: unknown): string[] => cleanColours(raw);
@@ -217,7 +218,7 @@ export function PaletteManager({ current }: { current?: string }) {
       ))}
       <span className="cp-add">
         <input type="text" placeholder="Palette name" aria-label="Palette name" value={name} onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) { setPalettes(createPalette(palettes, name)); setName(''); } }} />
+          onKeyDown={(e) => { if (e.key === 'Enter' && !isImeEnter(e) && name.trim()) { setPalettes(createPalette(palettes, name)); setName(''); } }} />
         <button type="button" className="btn compact" disabled={!name.trim()} onClick={() => { setPalettes(createPalette(palettes, name)); setName(''); }}><Plus size={12} />New palette</button>
       </span>
       <p className="muted small">Kept on this computer, for every project.</p>

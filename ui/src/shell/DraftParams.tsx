@@ -16,6 +16,7 @@ import { SUGGESTED, useStandardProps } from './ParamsSection';
 import { addDef, addDraft, defsFor, patchDraft } from './typeParamDraft';
 import { useParamDefs } from '../modules/core/classifications/classifications';
 import { defNamed } from '../modules/core/classifications/classModel';
+import { isImeEnter } from './ime';
 
 const KINDS = ['text', 'number', 'length', 'area', 'angle', 'bool', 'choice'] as const;
 
@@ -63,7 +64,7 @@ export function DraftParams({ typeClass, params, onChange }: { typeClass: string
         </dl>
       )}
       <div className="param-add">
-        <input placeholder="New parameter" value={name} list="draft-param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
+        <input placeholder="New parameter" value={name} list="draft-param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeEnter(e)) void add(); }} />
         <datalist id="draft-param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <select value={kind} onChange={(e) => setKind(e.target.value)} title="Kind">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
         <button type="button" className="icon" title="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>

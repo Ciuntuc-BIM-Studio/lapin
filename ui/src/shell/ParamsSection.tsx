@@ -19,6 +19,7 @@ import { useParamDefs } from '../modules/core/classifications/classifications';
 import { defNamed } from '../modules/core/classifications/classModel';
 import { useIfcClassInfo } from './IfcClassSection';
 import type { NodeDto } from '../engine/protocol';
+import { isImeEnter } from './ime';
 
 // ─── The user's own parameters ──────────────────────────────────────────────
 
@@ -149,7 +150,7 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
         </div>
       )}
       <div className="param-add param-new">
-        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
+        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeEnter(e)) void add(); }} />
         <datalist id="param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <input placeholder="Set (Lapin_Parameters)" value={newSet} list={`param-sets-${node.id}`} data-param-new-set title="The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)" onChange={(e) => setNewSet(e.target.value)} />
         <datalist id={`param-sets-${node.id}`}>{psets.filter((x) => !x.startsWith('Pset_')).map((x) => <option key={x} value={x} />)}</datalist>
