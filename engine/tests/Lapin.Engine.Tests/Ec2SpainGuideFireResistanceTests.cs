@@ -1,4 +1,5 @@
 using Lapin.Analysis.Design;
+using static Lapin.Analysis.Design.FireResistance;
 
 namespace Lapin.Engine.Tests;
 
@@ -11,12 +12,11 @@ namespace Lapin.Engine.Tests;
 /// 4.2.6). It works no element end to end, so the examples here are chosen from its tables, each worked out by hand at the
 /// printed page it names.
 /// <para>
-/// What exists and what does not. The one thing of the block the engine has is <see cref="ConcreteValues.Edge"/>, the distance
-/// from a face to a bar's axis (page 46's "recubrimiento mecánico"), and that test runs. The engine has no fire-resistance
-/// check: no R or REI rating of a member, none of the tables, no a_m of a bar layout (page 46's corrected mean), no fire cover
-/// in the largest-of-three of §1.3.1, none of the curtailment rules of 4.2.2-4.2.5. A FireRating on a wall type or a door
-/// (<c>Pset_WallCommon</c>) is text for schedules that no check reads. So the other tests are skipped with that gap named, to
-/// be re-pointed at the check when it exists; they call the stubs at the end of this class, which say what each takes.
+/// What exists. <see cref="FireResistance"/> reads the guide's four tables as printed and its clauses 4.2.1-4.2.6, the corrected mean
+/// a_m of page 46 and the cover that a_m asks; the one thing of the block the engine had before it, <see cref="ConcreteValues.Edge"/>
+/// (the distance from a face to a bar's axis, page 46's "recubrimiento mecánico"), is what a test turns into a_m. The check does
+/// not lay out the bars of a member: each example gives them. A FireRating on a wall type or a door (<c>Pset_WallCommon</c>) is
+/// text for schedules that no check reads.
 /// </para>
 /// <para>
 /// The Código Estructural's own Anejo 20 (BOE-A-2021-13681) has other tables, and the guide says so on page 45 ("criterios
@@ -40,10 +40,6 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class Ec2SpainGuideFireResistanceTests
 {
-    const string Gap = "Gap: the engine has no fire-resistance check: nothing rates a concrete member R or REI, reads the tables of the guide's §4.2 "
-        + "(CTE DB SI Anexo C), or takes the a_m of a bar layout (page 46). The FireRating of a wall type or a door is text no check reads. "
-        + "Only ConcreteValues.Edge, the mechanical cover to a bar's axis, exists.";
-
     [Fact]
     public void Page_46_the_mechanical_cover_to_a_bars_axis_is_the_geometric_cover_plus_the_link_plus_half_the_bar()
     {
@@ -57,7 +53,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(0.040, new ConcreteValues(30e6, Cover: 0.0195, Bar: 0.025, Stirrup: 0.008).Edge, 9);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Page_46_the_simplified_a_m_is_the_mean_of_the_bars_axis_distances_less_10_mm_at_corners_and_5_mm_elsewhere()
     {
         // §4.2, printed page 46: a_m "se calcula, de forma simplificada, como la media de los recubrimientos mecánicos corregidos
@@ -71,22 +67,22 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(40.5, MeanAxisDistance(bars), 6);
     }
 
-    [Fact(Skip = Gap)]
-    public void Clause_1_3_1_the_fire_cover_enters_the_largest_of_the_three_minimum_covers_and_the_tolerance_is_added()
+    [Fact]
+    public void Clause_1_3_1_the_fire_cover_to_the_links_that_a_m_40_asks_of_the_column_is_29_5_mm()
     {
         // §1.3-1.3.2, printed pages 6-7, and §4.2, page 46: c_min is the largest of the covers for bond (c_min,b = the bar's
         // diameter, 1.3.2), durability (Table 4.1.3.a, page 44) and fire (page 45), and c_nom = c_min + Δc_dev (eq. 1.1) with
-        // Δc_dev = 10 mm; the guide does not say whether the tolerance applies to a fire cover, and this reads its chain literally. The 300 mm column above must reach a_m = 40 mm for R 120 (Table 4.2.1.a), and its mean correction is
-        // (4 × 10 + 4 × 5)/8 = 7.5 mm, so its bars' axes are to lie 47.5 mm from the faces: with ϕ8 links and ϕ20 bars that is a
-        // cover to the links of 47.5 − 8 − 10 = 29.5 mm. Bond asks 20 mm and durability, XC1 with CEM I and fck between 25 and 40
-        // MPa, 15 mm (Table 4.1.3.a), so fire governs: c_min = 29.5 mm and c_nom = 39.5 mm.
-        var (fire, min, nominal) = NominalCover(requiredAm: 40, meanCorrection: 7.5, bar: 20, link: 8, durability: 15, tolerance: 10);
-        Assert.Equal(29.5, fire, 6);
-        Assert.Equal(29.5, min, 6);
-        Assert.Equal(39.5, nominal, 6);
+        // Δc_dev = 10 mm; the guide does not say whether the tolerance applies to a fire cover, and this reads its chain literally.
+        // The 300 mm column above must reach a_m = 40 mm for R 120 (Table 4.2.1.a), and its mean correction is (4 × 10 + 4 × 5)/8 =
+        // 7.5 mm, so its bars' axes are to lie 47.5 mm from the faces: with ϕ8 links and ϕ20 bars that is a cover to the links of
+        // 47.5 − 8 − 10 = 29.5 mm. Bond asks 20 mm and durability, XC1 with CEM I and fck between 25 and 40 MPa, 15 mm (Table
+        // 4.1.3.a), so fire governs: c_min = 29.5 mm and c_nom = 39.5 mm. The largest of the three and the tolerance are the cover
+        // design's (Ec2SpainGuideExposureCoverTests); this test holds the fire term they take.
+        Assert.Equal(7.5, MeanCorrection(corners: 4, others: 4), 6);
+        Assert.Equal(29.5, CoverToLinks(requiredAm: 40, meanCorrection: 7.5, bar: 20, link: 8), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_1_a_a_300_mm_column_with_a_m_40_5_is_R_120_and_not_R_180()
     {
         // §4.2.1, Table 4.2.1.a, printed page 47 (CTE DB SI C.2.2): columns of 3 or 4 exposed faces, "lado menor b_min / a_m": R 90
@@ -98,7 +94,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.True(ColumnMeets(90, 300, 40.5));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_1_a_column_over_2_percent_steel_beyond_R_90_carries_it_on_all_its_faces()
     {
         // §4.2.1, printed page 47: "Para resistencias al fuego mayores que R 90 y cuando la armadura del soporte sea superior al
@@ -110,7 +106,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.False(BarsOnAllFaces(120, 4 * 314.159, 300 * 300));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_1_a_a_200_mm_bearing_wall_is_R_90_exposed_on_both_faces_and_R_120_on_one()
     {
         // §4.2.1, Table 4.2.1.a, printed page 47: bearing walls "expuesto por ambas caras" R 90 160/25, R 120 180/35; "expuesto por
@@ -122,7 +118,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.False(WallMeets(180, 200, 30, bothFaces: false));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_2_a_a_300_by_500_beam_with_a_m_40_5_is_R_120_by_option_3_on_three_faces()
     {
         // §4.2.2, Table 4.2.2.a, printed pages 47-48 (CTE DB SI C.2.3): "b_min / a_m" in four options, and a least web b_0,min.
@@ -135,7 +131,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(1, BeamOption(90, b: 300, am: 40.5, web: 300, fourFacesArea: null));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_2_a_beam_exposed_on_every_face_also_needs_an_area_of_twice_b_min_squared()
     {
         // §4.2.2, printed page 47: "En el caso de vigas expuestas en todas sus caras deberá verificarse, además de las condiciones
@@ -146,7 +142,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(1, BeamOption(90, b: 300, am: 40.5, web: 300, fourFacesArea: 300 * 500));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_2_negative_steel_over_a_support_runs_33_percent_of_the_span_at_25_percent_from_R_90()
     {
         // §4.2.2, printed page 47, repeated for solid slabs on line supports (4.2.3, page 49), two-way ribbed slabs on line
@@ -161,17 +157,17 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Null(NegativeSteel(60, span: 6.0, supportSteel: 4 * 314.159));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clauses_4_2_3_and_4_2_4_on_point_supports_20_percent_of_the_top_steel_runs_the_whole_span_from_R_90()
     {
         // §4.2.3, printed page 49, and §4.2.4, page 50: on point supports "el 20 % de la armadura superior sobre soportes deberá
         // prolongarse a lo largo de todo el tramo" for R 90 or more (in a ribbed slab, spread along the support band). Over a column
         // with 1500 mm² of top steel that is 0.20 × 1500 = 300 mm² through the span at R 90, and none at R 60.
-        Assert.Equal(300, TopSteelThroughSpan(90, topSteelOverColumn: 1500), 6);
-        Assert.Equal(0, TopSteelThroughSpan(60, topSteelOverColumn: 1500), 6);
+        Assert.Equal(300, TopSteelThroughSpan(90, topSteelOverSupport: 1500), 6);
+        Assert.Equal(0, TopSteelThroughSpan(60, topSteelOverSupport: 1500), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_3_a_a_160_mm_one_way_slab_with_a_m_31_is_REI_90_not_REI_120()
     {
         // §4.2.3, Table 4.2.3.a, printed page 49 (CTE DB SI C.2.3.3): one-way, a_m REI 90 25 mm (h_min 100), REI 120 35 mm (h_min
@@ -184,7 +180,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.False(SlabMeets(120, 160, axis - 5, lyOverLx: null, separating: true));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_3_a_a_two_way_slab_asks_less_the_squarer_it_is()
     {
         // §4.2.3, Table 4.2.3.a, printed page 49: two-way a_m, l_y/l_x up to 1.5: REI 120 20 mm, REI 180 30 mm (h_min 150), REI 240
@@ -198,7 +194,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.False(SlabMeets(180, 160, 31, lyOverLx: 7.2 / 4.0, separating: true));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_3_a_slab_needs_h_min_only_when_it_must_separate_and_a_screed_counts_towards_it()
     {
         // §4.2.3, printed pages 48-49: "si la losa debe cumplir una función de compartimentación de incendios (criterios R, E e I)
@@ -213,7 +209,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.True(SlabMeets(60, 90, 31, lyOverLx: null, separating: true));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Table_4_2_4_a_ribs_of_160_mm_with_a_m_40_5_hold_REI_90_and_ribs_of_250_mm_REI_120()
     {
         // §4.2.4, Table 4.2.4.a, printed page 50 (CTE DB SI C.2.3.4): "b_min / a_m" in three options. REI 90 reads 120/40, 200/30,
@@ -227,7 +223,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(0, RibOption(180, rib: 250, am: 40.5));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_5_a_floor_takes_the_slab_table_to_R_120_with_infill_and_a_lower_finish_and_the_beam_table_otherwise()
     {
         // §4.2.5, printed pages 50-51 (CTE DB SI C.2.3.5): with ceramic or concrete infill and a lower finish, up to R 120 it is
@@ -239,7 +235,7 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal("4.2.2.a", FloorTable(90, ceramicOrConcreteInfill: true, lowerFinish: false));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_6_gypsum_plaster_counts_as_1_8_times_its_thickness_of_concrete_and_a_ceramic_infill_as_twice()
     {
         // §4.2.6, printed page 51: "Los revestimientos con mortero de yeso pueden considerarse como espesores adicionales de
@@ -248,13 +244,13 @@ public class Ec2SpainGuideFireResistanceTests
         // espesores adicionales de hormigón equivalentes a dos veces el espesor real de la bovedilla". 15 mm of gypsum plaster on a
         // ceiling at R 120 are 27 mm of concrete, 20 mm on a wall at R 180 are 36 mm, and on a ceiling at R 180 nothing; a 25 mm
         // ceramic infill piece is 50 mm.
-        Assert.Equal(27, EquivalentConcrete("gypsum", 15, 120, onCeiling: true), 6);
-        Assert.Equal(36, EquivalentConcrete("gypsum", 20, 180, onCeiling: false), 6);
-        Assert.Equal(0, EquivalentConcrete("gypsum", 20, 180, onCeiling: true), 6);
-        Assert.Equal(50, EquivalentConcrete("ceramic", 25, 120, onCeiling: false), 6);
+        Assert.Equal(27, EquivalentConcrete(FireLayer.GypsumPlaster, 15, 120, onCeiling: true), 6);
+        Assert.Equal(36, EquivalentConcrete(FireLayer.GypsumPlaster, 20, 180, onCeiling: false), 6);
+        Assert.Equal(0, EquivalentConcrete(FireLayer.GypsumPlaster, 20, 180, onCeiling: true), 6);
+        Assert.Equal(50, EquivalentConcrete(FireLayer.CeramicInfill, 25, 120, onCeiling: false), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_4_2_5_a_ceiling_plaster_lifts_a_joist_floor_from_REI_60_to_REI_120()
     {
         // §4.2.5 and §4.2.6, printed pages 50-51: for a floor with ceramic infill the a_m of a one-way solid slab is to be met, and
@@ -266,51 +262,8 @@ public class Ec2SpainGuideFireResistanceTests
         Assert.Equal(28, axis, 6);
         Assert.True(SlabMeets(60, 250, axis - 5, lyOverLx: null, separating: false));
         Assert.False(SlabMeets(90, 250, axis - 5, lyOverLx: null, separating: false));
-        var plaster = EquivalentConcrete("gypsum", 15, 120, onCeiling: true);
+        var plaster = EquivalentConcrete(FireLayer.GypsumPlaster, 15, 120, onCeiling: true);
         Assert.Equal(50, axis - 5 + plaster, 6);
         Assert.True(SlabMeets(120, 250, axis - 5 + plaster, lyOverLx: null, separating: false));
     }
-
-    // What the skipped tests call once the engine has the clauses. Distances in mm, areas in mm², spans in m, R in minutes
-    // (R 120 is 120); a Meets takes the guide's table for the member and answers whether the member holds that R.
-
-    /// <summary>Page 46: the mean of the bars' axis distances (mm) less 10 mm for a corner bar and 5 mm for any other.</summary>
-    static double MeanAxisDistance(params (double Axis, bool Corner)[] bars) =>
-        throw Missing("the corrected mean a_m of page 46");
-
-    /// <summary>§1.3.1 with page 46: the fire cover needed for a table's a_m, c_min (the largest of bond, durability and fire) and c_nom, in mm.</summary>
-    static (double Fire, double Min, double Nominal) NominalCover(double requiredAm, double meanCorrection, double bar, double link, double durability, double tolerance) =>
-        throw Missing("the fire cover and c_nom of §1.3.1");
-
-    /// <summary>Table 4.2.1.a, columns: whether b_min (the lesser side) and a_m hold the R.</summary>
-    static bool ColumnMeets(int r, double bMin, double am) => throw Missing("Table 4.2.1.a for columns");
-
-    /// <summary>Clause 4.2.1: whether a column's steel must be spread over all its faces (R above 90 and over 2 % of the concrete).</summary>
-    static bool BarsOnAllFaces(int r, double steel, double concrete) => throw Missing("the all-faces rule of 4.2.1");
-
-    /// <summary>Table 4.2.1.a, bearing walls: whether thickness and a_m hold the R with one face or both exposed.</summary>
-    static bool WallMeets(int r, double thickness, double am, bool bothFaces) => throw Missing("Table 4.2.1.a for walls");
-
-    /// <summary>Table 4.2.2.a, beams: the first option of the R that b_min, a_m and the web hold (1 to 4), 0 if none; a four-face beam also needs 2 b_min² of area.</summary>
-    static int BeamOption(int r, double b, double am, double web, double? fourFacesArea) => throw Missing("Table 4.2.2.a");
-
-    /// <summary>Clauses 4.2.2-4.2.5: the extent (m) and least area (mm²) of negative steel from R 90, null below it.</summary>
-    static (double Length, double MinArea)? NegativeSteel(int r, double span, double supportSteel) => throw Missing("the negative-steel rule of 4.2.2-4.2.5");
-
-    /// <summary>Clauses 4.2.3 and 4.2.4: the area (mm²) of top steel over a point support that runs the whole span, from R 90.</summary>
-    static double TopSteelThroughSpan(int r, double topSteelOverColumn) => throw Missing("the point-support rule of 4.2.3-4.2.4");
-
-    /// <summary>Table 4.2.3.a, solid slabs: whether thickness and a_m hold the REI (the thickness only when it separates); l_y/l_x null is one-way.</summary>
-    static bool SlabMeets(int r, double h, double am, double? lyOverLx, bool separating) => throw Missing("Table 4.2.3.a");
-
-    /// <summary>Table 4.2.4.a, ribbed slabs: the first option of the R that the rib width and a_m hold (1 to 3), 0 if none.</summary>
-    static int RibOption(int r, double rib, double am) => throw Missing("Table 4.2.4.a");
-
-    /// <summary>Clause 4.2.5: the table a one-way floor of that R is read from.</summary>
-    static string FloorTable(int r, bool ceramicOrConcreteInfill, bool lowerFinish) => throw Missing("the table choice of 4.2.5");
-
-    /// <summary>Clause 4.2.6: the thickness (mm) of concrete a layer counts as at the R, "gypsum" (1.8) or "ceramic" (2) infill; none for a ceiling's plaster above R 120.</summary>
-    static double EquivalentConcrete(string layer, double thickness, int r, bool onCeiling) => throw Missing("the equivalent thicknesses of 4.2.6");
-
-    static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
 }
