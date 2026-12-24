@@ -20781,6 +20781,17 @@ export const JA: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "プロパティの横にパネルとして固定します。変更はその場で反映されます",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "固定されたものはありません。マテリアルまたは表示 / グラフィックスの見出しにある「パネルとして固定」を使ってください。",
   "Close the pinned panel": "固定したパネルを閉じる",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "仮想ラーメン（EN 1992-1-1 附属書I）",
+  "Column strip": "柱列帯",
+  "Middle strip": "中間帯",
+  "Top steel at supports, bottom steel in spans.": "支点は上端筋、スパンは下端筋。",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "帯の分担：Guía CE 表5.5.2.a。全モーメント：Guía CE 図5.5.2.a。",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "帯の分担：EN 1992-1-1 表I.1の範囲の中央値。全モーメント：Guía CE 図5.5.2.a。",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "隣り合うスパンの差が15 %を超えます：指針のモーメント分担はあまり合いません。",
+  "Walls carry this slab too: the frames read the columns only.": "このスラブは壁でも支持されます：ラーメンは柱のみを考慮します。",
+  "The columns make no rectangular grid, so there are no virtual frames.": "柱が矩形グリッドを成さないため、仮想ラーメンはありません。",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "解析と並べる手計算法です：上の検討は有限要素モデルによります。",
   // The first hour (audit P9, P27, P37).
   "Start with": "最初に",
   "Place a door": "ドアを配置",
@@ -21539,6 +21550,13 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `プランリージョン ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ドア' : '窓'} ${m[2]} × ${m[3]} は開口の穴（${m[4]} × ${m[5]}、頭部はそのまま）の内側に収まりません。より小さいタイプを選んでください。`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `支点${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `スパン${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `${m[1]}方向のラーメン、柱列${m[2]}/${m[3]}：幅${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `柱上、柱列から${m[1]} m以内：${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `端柱が受けられる${m[1]} kN·mに制限し、超過分は端スパンへ。`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `片持ちのモーメントが端柱の受けられる${m[1]} kN·mを超えます。`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `DWG からはまだ読み込まれません：${m[1]}。DXF として保存すると、同じ図面から Lapin が読めるもの（ハッチング、寸法、楕円、スプライン、属性）が取り込まれます。`],
 ];

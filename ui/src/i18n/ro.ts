@@ -14225,6 +14225,17 @@ export const RO: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fixează ca panou lângă proprietăți, modificările se aplică pe loc",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nimic nu e fixat. Folosește Fixează ca panou în antetul Materialelor sau al Vizibilității / Graficii.",
   "Close the pinned panel": "Închide panoul fixat",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Cadre înlocuitoare (SR EN 1992-1-1 Anexa I)",
+  "Column strip": "Fâșie de reazem",
+  "Middle strip": "Fâșie de câmp",
+  "Top steel at supports, bottom steel in spans.": "Armătură sus la reazeme, jos în deschideri.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Repartiția pe fâșii: Guía CE Tabelul 5.5.2.a; momente totale: Guía CE Figura 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Repartiția pe fâșii: mijlocul intervalelor din SR EN 1992-1-1 Tabelul I.1; momente totale: Guía CE Figura 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Deschiderile vecine diferă cu peste 15 %: repartiția momentelor din ghid li se potrivește mai puțin.",
+  "Walls carry this slab too: the frames read the columns only.": "Și pereți poartă această placă: cadrele iau în seamă numai stâlpii.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Stâlpii nu formează o rețea dreptunghiulară, deci nu sunt cadre înlocuitoare.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "O metodă de mână alături de analiză: verificările de mai sus vin din modelul cu elemente finite.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Începe cu",
   "Place a door": "Plasează o ușă",
@@ -14986,6 +14997,13 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `Regiune de plan ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'O ușă' : 'O fereastră'} ${m[2]} × ${m[3]} nu încape în golul deschiderii (${m[4]} × ${m[5]}, cu capul păstrat): alege un tip mai mic.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Reazem ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Deschidere ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Cadru după ${m[1]}, șirul de stâlpi ${m[2]} din ${m[3]}: lat de ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Peste stâlp, până la ${m[1]} m de axul lui: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Limitat la cât preia stâlpul de margine, ${m[1]} kN·m; surplusul trece în deschiderea marginală.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Momentul consolei depășește cât preia stâlpul de margine, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Necitite încă dintr-un DWG: ${m[1]}. Salvat ca DXF, același desen aduce ce citește Lapin din ele (hașuri, cote, elipse, spline, atribute).`],
 ];

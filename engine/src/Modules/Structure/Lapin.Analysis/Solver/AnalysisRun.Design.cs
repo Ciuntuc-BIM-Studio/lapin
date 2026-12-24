@@ -291,6 +291,23 @@ public sealed partial class AnalysisRun
         return (u.Sets, u.Durations, u.Seismic, run);
     }
 
+    /// <summary>
+    /// The largest load per unit area (kN/m², downwards) an ultimate combination spreads over these shells, and that combination:
+    /// its surface loads (self weight, area loads and line loads spread over a slab) over their area. Loads on nodes and bars are not
+    /// in it. Null when no ultimate combination loads them.
+    /// </summary>
+    public (double P, string Key, string Name)? UltimateSurfaceLoad(IReadOnlyList<int> shells)
+    {
+        var p = Problem.Problem;
+        var area = shells.ToDictionary(k => k, k => VecMath.NewellNormal(p.Shells[k].Nodes.Select(n => p.Nodes[n]).ToList()).Length);
+        var total = area.Values.Sum();
+        var cases = Problem.Cases.ToDictionary(c => c.Loads.Id, c => c.Loads.Surface.Where(x => area.ContainsKey(x.Shell)).Sum(x => -x.Q.Z * area[x.Shell]));
+        var best = Combinations.Where(c => c.Kind == UserCombinations.Uls)
+            .Select(c => (P: c.Factors.Sum(f => f.Value * cases.GetValueOrDefault(f.Case.Id)) / total, c.Key, c.Name))
+            .OrderByDescending(x => x.P).FirstOrDefault();
+        return total > 0 && best.P > 0 ? best : null;
+    }
+
     /// <summary>The characteristic SLS combinations as factors on the cases.</summary>
     public List<(string Key, string Name, List<(int Case, double Factor)> Terms)> CharacteristicTerms()
     {

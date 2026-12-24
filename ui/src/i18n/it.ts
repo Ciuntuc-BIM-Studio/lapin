@@ -14232,6 +14232,17 @@ export const IT: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fissa come pannello accanto alle proprietà, le modifiche si applicano subito",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Niente è fissato. Usa Fissa come pannello nell'intestazione di Materiali o di Visibilità / Grafica.",
   "Close the pinned panel": "Chiudi il pannello fissato",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Telai equivalenti (EN 1992-1-1 Appendice I)",
+  "Column strip": "Striscia di colonna",
+  "Middle strip": "Striscia centrale",
+  "Top steel at supports, bottom steel in spans.": "Armatura superiore agli appoggi, inferiore in campata.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Ripartizione tra le strisce: Guía CE Tabella 5.5.2.a; momenti totali: Guía CE Figura 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Ripartizione tra le strisce: il valore medio degli intervalli della Tabella I.1 dell’EN 1992-1-1; momenti totali: Guía CE Figura 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Le campate adiacenti differiscono di oltre il 15 %: la ripartizione dei momenti della guida è meno adatta.",
+  "Walls carry this slab too: the frames read the columns only.": "Anche delle pareti portano questa piastra: i telai considerano solo i pilastri.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "I pilastri non formano una griglia rettangolare, quindi non ci sono telai equivalenti.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Un metodo manuale accanto all’analisi: le verifiche qui sopra vengono dal modello agli elementi finiti.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Inizia con",
   "Place a door": "Posiziona una porta",
@@ -14994,6 +15005,13 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Regione di pianta ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Una porta' : 'Una finestra'} ${m[2]} × ${m[3]} non sta dentro il foro dell'apertura (${m[4]} × ${m[5]}, testa mantenuta): scegli un tipo più piccolo.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Appoggio ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Campata ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Telaio lungo ${m[1]}, allineamento di pilastri ${m[2]} di ${m[3]}: largo ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Sul pilastro, entro ${m[1]} m dal suo allineamento: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Limitato a quanto prende il pilastro di bordo, ${m[1]} kN·m; l’eccesso va alla campata di estremità.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Il momento dello sbalzo supera quanto prende il pilastro di bordo, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Non ancora letto da un DWG: ${m[1]}. Salvato come DXF, lo stesso disegno porta ciò che Lapin ne legge (retini, quote, ellissi, spline, attributi).`],
 ];

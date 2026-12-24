@@ -14229,6 +14229,17 @@ export const DE: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Als Bereich neben den Eigenschaften anheften, Änderungen gelten sofort",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nichts ist angeheftet. Nutze „Als Bereich anheften“ im Kopf von Materialien oder Sichtbarkeit / Grafik.",
   "Close the pinned panel": "Angehefteten Bereich schließen",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Ersatzrahmen (EN 1992-1-1 Anhang I)",
+  "Column strip": "Gurtstreifen",
+  "Middle strip": "Feldstreifen",
+  "Top steel at supports, bottom steel in spans.": "Obere Bewehrung über den Stützen, untere Bewehrung in den Feldern.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Streifenanteile: Guía CE Tabelle 5.5.2.a; Gesamtmomente: Guía CE Bild 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Streifenanteile: Mitte der Bereiche aus EN 1992-1-1 Tabelle I.1; Gesamtmomente: Guía CE Bild 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Benachbarte Stützweiten unterscheiden sich um mehr als 15 %: die Momentenanteile der Richtlinie passen dann weniger.",
+  "Walls carry this slab too: the frames read the columns only.": "Auch Wände tragen diese Decke: die Ersatzrahmen berücksichtigen nur die Stützen.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Die Stützen bilden kein rechtwinkliges Raster, daher gibt es keine Ersatzrahmen.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Ein Handrechenverfahren neben der Berechnung: die Nachweise oben kommen aus dem Finite-Elemente-Modell.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Starten mit",
   "Place a door": "Tür platzieren",
@@ -14992,6 +15003,13 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Grundrissbereich ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Eine Tür' : 'Ein Fenster'} ${m[2]} × ${m[3]} passt nicht in das Loch der Öffnung (${m[4]} × ${m[5]}, Kopf beibehalten): Wählen Sie einen kleineren Typ.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Auflager ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Feld ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Rahmen in ${m[1]}-Richtung, Stützenreihe ${m[2]} von ${m[3]}: ${m[4]} m breit`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Über der Stütze, bis ${m[1]} m beiderseits ihrer Achse: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Auf das begrenzt, was die Randstütze aufnimmt, ${m[1]} kN·m; der Rest geht ins Endfeld.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Das Kragmoment ist größer als das, was die Randstütze aufnimmt, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Aus einer DWG noch nicht gelesen: ${m[1]}. Als DXF gespeichert, bringt dieselbe Zeichnung mit, was Lapin davon liest (Schraffuren, Bemaßungen, Ellipsen, Splines, Attribute).`],
 ];

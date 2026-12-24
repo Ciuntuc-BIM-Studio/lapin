@@ -51,6 +51,19 @@ export interface BarReinforcementDto { bottom?: number; top?: number; total?: nu
 export interface FootingReinforcementDto { asL: number; asB: number; barsL: number; barsB: number; unit?: string }
 export interface ElementCheckDto extends CheckedDto {
   checks: CheckLineDto[]; notes?: string[]; reinforcement?: BarReinforcementDto | ReinforcementLayersDto | FootingReinforcementDto | null;
+  /** A flat slab's virtual frames (a level concrete slab on columns, not a two-way slab on beams). */
+  frames?: FlatSlabFramesDto | null;
+}
+/** One strip of a virtual frame's section: its width (m), moment (kN·m/m) and steel (cm²/m). */
+export interface FrameStripDto { width: number; m: number; as: number }
+/** A support (numbered from 1) or the span after it: the total moment (kN·m), the strips', and at interior supports the steel over the column (cm²/m) within halfWidth (m) of its line; limit/over: what an edge column takes (kN·m). */
+export interface FrameSectionDto {
+  kind: 'exterior' | 'interior' | 'span'; support: number; total: number; column: FrameStripDto; middle: FrameStripDto;
+  concentrated: number | null; halfWidth: number | null; limit: number | null; over: number | null;
+}
+export interface FlatSlabFramesDto {
+  p: number; combination: string; combinationName: string; spanish: boolean; walls: boolean; unevenSpans: boolean; reason: 'grid' | null;
+  frames: { axis: 'x' | 'y'; line: number; lines: number; width: number; spans: number[]; sections: FrameSectionDto[] }[];
 }
 export interface ElementChecksDto { id: string; indicative: boolean; members: ElementCheckDto[]; surfaces: ElementCheckDto[]; walls: ElementCheckDto[]; footings?: ElementCheckDto[] }
 

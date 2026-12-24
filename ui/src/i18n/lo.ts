@@ -14325,6 +14325,17 @@ export const LO: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "ປັກໝຸດເປັນແຜງຂ້າງຄຸນສົມບັດ ການປ່ຽນແປງມີຜົນທັນທີ",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ບໍ່ມີຫຍັງຖືກປັກໝຸດ. ໃຊ້ ປັກໝຸດເປັນແຜງ ທີ່ຫົວຂອງວັດສະດຸ ຫຼື ການເບິ່ງເຫັນ / ກຣາຟິກ.",
   "Close the pinned panel": "ປິດແຜງທີ່ປັກໝຸດ",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "ໂຄງເຟຣມສົມມຸດ (EN 1992-1-1 ພາກຜະໜວກ I)",
+  "Column strip": "ແຖບເສົາ",
+  "Middle strip": "ແຖບກາງ",
+  "Top steel at supports, bottom steel in spans.": "ເຫຼັກເທິງຢູ່ບ່ອນຮອງຮັບ, ເຫຼັກລຸ່ມຢູ່ຊ່ວງ.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "ການແບ່ງແຖບ: Guía CE ຕາຕະລາງ 5.5.2.a; ໂມເມັນລວມ: Guía CE ຮູບ 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "ການແບ່ງແຖບ: ຄ່າກາງຂອງຊ່ວງໃນ EN 1992-1-1 ຕາຕະລາງ I.1; ໂມເມັນລວມ: Guía CE ຮູບ 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "ຊ່ວງຕິດກັນຕ່າງກັນເກີນ 15 %: ການແບ່ງໂມເມັນຂອງຄູ່ມືເໝາະກັບມັນໜ້ອຍລົງ.",
+  "Walls carry this slab too: the frames read the columns only.": "ຝາກໍຮອງຮັບແຜ່ນພື້ນນີ້ນຳ: ໂຄງເຟຣມຄິດແຕ່ເສົາ.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "ເສົາບໍ່ເປັນຕາຕະລາງສີ່ແຈສາກ, ຈຶ່ງບໍ່ມີໂຄງເຟຣມສົມມຸດ.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "ວິທີຄິດດ້ວຍມືຄຽງຂ້າງການວິເຄາະ: ການກວດຂ້າງເທິງມາຈາກແບບຈຳລອງໄຟໄນ້ເອລີເມັນ.",
   // The first hour (audit P9, P27, P37).
   "Start with": "ເລີ່ມດ້ວຍ",
   "Place a door": "ວາງປະຕູ",
@@ -15086,6 +15097,13 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `ເຂດແຜນຜັງ ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ປະຕູ' : 'ປ່ອງຢ້ຽມ'} ${m[2]} × ${m[3]} ບໍ່ພໍດີພາຍໃນຮູຂອງຊ່ອງເປີດ (${m[4]} × ${m[5]}, ຮັກສາຫົວໄວ້): ເລືອກຊະນິດທີ່ນ້ອຍກວ່າ.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `ບ່ອນຮອງຮັບ ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `ຊ່ວງ ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `ໂຄງເຟຣມຕາມ ${m[1]}, ແຖວເສົາ ${m[2]} ຈາກ ${m[3]}: ກວ້າງ ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `ເທິງເສົາ, ພາຍໃນ ${m[1]} m ຈາກແນວຂອງມັນ: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `ຈຳກັດຕາມທີ່ເສົາຂອບຮັບໄດ້, ${m[1]} kN·m; ສ່ວນເກີນໄປຫາຊ່ວງທ້າຍ.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `ໂມເມັນຂອງສ່ວນຍື່ນເກີນທີ່ເສົາຂອບຮັບໄດ້, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ຍັງອ່ານຈາກ DWG ບໍ່ໄດ້: ${m[1]}. ເມື່ອບັນທຶກເປັນ DXF, ແບບແຕ້ມດຽວກັນຈະນຳສິ່ງທີ່ Lapin ອ່ານໄດ້ເຂົ້າມາ (ລາຍຂີດ, ມິຕິ, ວົງຮີ, ສະໄປລ໌, ຄຸນລັກສະນະ).`],
 ];

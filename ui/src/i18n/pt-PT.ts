@@ -14393,6 +14393,17 @@ export const PT_PT: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Fixar como painel ao lado das propriedades, as alterações aplicam-se à medida que as faz",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Nada está fixado. Usa Fixar como painel no cabeçalho de Materiais ou de Visibilidade / Gráficos.",
   "Close the pinned panel": "Fechar o painel fixado",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Pórticos virtuais (EN 1992-1-1 Anexo I)",
+  "Column strip": "Faixa dos pilares",
+  "Middle strip": "Faixa central",
+  "Top steel at supports, bottom steel in spans.": "Armadura superior nos apoios, inferior nos vãos.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Repartição pelas faixas: Guía CE Quadro 5.5.2.a; momentos totais: Guía CE Figura 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Repartição pelas faixas: o meio dos intervalos do Quadro I.1 da EN 1992-1-1; momentos totais: Guía CE Figura 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Os vãos adjacentes diferem em mais de 15 %: a repartição de momentos do guia adequa-se-lhes menos.",
+  "Walls carry this slab too: the frames read the columns only.": "Paredes também suportam esta laje: os pórticos consideram apenas os pilares.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Os pilares não formam uma malha retangular, pelo que não há pórticos virtuais.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Um método manual a par da análise: as verificações acima vêm do modelo de elementos finitos.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Comece com",
   "Place a door": "Colocar uma porta",
@@ -15154,6 +15165,13 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Região de planta ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Uma porta' : 'Uma janela'} ${m[2]} × ${m[3]} não cabe dentro do vão da abertura (${m[4]} × ${m[5]}, com o topo mantido): escolha um tipo mais pequeno.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Apoio ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Vão ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Pórtico segundo ${m[1]}, alinhamento de pilares ${m[2]} de ${m[3]}: ${m[4]} m de largura`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Sobre o pilar, até ${m[1]} m do seu alinhamento: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Limitado ao que o pilar de bordo absorve, ${m[1]} kN·m; o excesso passa para o vão extremo.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `O momento da consola excede o que o pilar de bordo absorve, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Ainda não lido de um DWG: ${m[1]}. Guardado como DXF, o mesmo desenho traz o que o Lapin lê dele (tramas, cotas, elipses, splines, atributos).`],
 ];

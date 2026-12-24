@@ -12,6 +12,7 @@ import {
   type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type RibKey, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
+import { VirtualFrames } from './VirtualFrames';
 
 /**
  * What analysis.check says of an element, asked again for every run (the checks are derived, never kept). The answer carries the
@@ -85,6 +86,7 @@ function Member({ m }: { m: ElementCheckDto }) {
       )}
       {(m.notes ?? []).map((n, i) => <p key={i} className="muted small">{n}</p>)}
       {m.reinforcement && <Reinforcement r={m.reinforcement} kind={m.kind} />}
+      {m.frames && <VirtualFrames f={m.frames} />}
     </div>
   );
 }

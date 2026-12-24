@@ -20448,6 +20448,17 @@ export const TH: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "ปักหมุดเป็นแผงข้างคุณสมบัติ การเปลี่ยนแปลงมีผลทันที",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "ไม่มีสิ่งที่ปักหมุดไว้ ใช้ ปักหมุดเป็นแผง ที่ส่วนหัวของวัสดุหรือการมองเห็น / กราฟิก.",
   "Close the pinned panel": "ปิดแผงที่ปักหมุด",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "โครงข้อแข็งเสมือน (EN 1992-1-1 ภาคผนวก I)",
+  "Column strip": "แถบเสา",
+  "Middle strip": "แถบกลาง",
+  "Top steel at supports, bottom steel in spans.": "เหล็กบนที่จุดรองรับ เหล็กล่างในช่วง.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "สัดส่วนแถบ: Guía CE ตาราง 5.5.2.a; โมเมนต์รวม: Guía CE รูป 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "สัดส่วนแถบ: ค่ากลางของช่วงใน EN 1992-1-1 ตาราง I.1; โมเมนต์รวม: Guía CE รูป 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "ช่วงที่ติดกันต่างกันเกิน 15 %: สัดส่วนโมเมนต์ของคู่มือเหมาะกับช่วงเหล่านี้น้อยลง.",
+  "Walls carry this slab too: the frames read the columns only.": "ผนังก็รองรับแผ่นพื้นนี้ด้วย: โครงข้อแข็งคิดเฉพาะเสา.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "เสาไม่เรียงเป็นตารางสี่เหลี่ยม จึงไม่มีโครงข้อแข็งเสมือน.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "วิธีคำนวณมือคู่กับการวิเคราะห์: การตรวจสอบด้านบนมาจากแบบจำลองไฟไนต์เอลิเมนต์.",
   // The first hour (audit P9, P27, P37).
   "Start with": "เริ่มด้วย",
   "Place a door": "วางประตู",
@@ -21208,6 +21219,13 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Plan region (\d+)$/, (m) => `ขอบเขตแปลน ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ประตู' : 'หน้าต่าง'} ${m[2]} × ${m[3]} ไม่พอดีภายในช่องของช่องเปิด (${m[4]} × ${m[5]}, คงหัวไว้): เลือกชนิดที่เล็กกว่า`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `จุดรองรับ ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `ช่วง ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `โครงข้อแข็งตามแกน ${m[1]}, แนวเสาที่ ${m[2]} จาก ${m[3]}: กว้าง ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `เหนือเสา ภายใน ${m[1]} m จากแนวเสา: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `จำกัดตามที่เสาริมรับได้ ${m[1]} kN·m; ส่วนเกินไปที่ช่วงริม.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `โมเมนต์ของคานยื่นเกินกว่าที่เสาริมรับได้ ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ยังอ่านจาก DWG ไม่ได้: ${m[1]} เมื่อบันทึกเป็น DXF แบบเดียวกันจะนำสิ่งที่ Lapin อ่านได้เข้ามา (ลายแรเงา มิติ วงรี สไปลน์ แอตทริบิวต์)`],
 ];

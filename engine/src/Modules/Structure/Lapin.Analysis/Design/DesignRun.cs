@@ -41,6 +41,8 @@ public sealed record LengthsInfo(double KLy, double KLz, string HowY, string How
 /// <summary>A concrete slab's or wall's reinforcement (m²/m at each node, four layers) and its checks.</summary>
 public sealed record SurfaceDesign(string Group, string SourceId, string Name, string Kind, string Material, string? StoreyId, int[] Nodes, double[][] Layers, List<Check> Checks, List<string> Notes)
 {
+    /// <summary>A flat slab's virtual frames (Annex I), a reading beside the checks; null for a surface that is not one.</summary>
+    public FlatSlabResult? Frames { get; init; }
     public static readonly string[] LayerNames = ["asxBottom", "asyBottom", "asxTop", "asyTop"];
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
@@ -1221,7 +1223,60 @@ public sealed class DesignRun
                 checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
             Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         }
-        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
+        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes)
+        {
+            Frames = slab && !sloping ? FlatSlabFrames(c, info.SourceId, g, nodes, shells, dx, dy) : null,
+        };
+    }
+
+    /// <summary>
+    /// The virtual frames of a level flat slab on columns under the largest load an ultimate combination spreads over it. Null for a slab
+    /// that is not one (fewer than four columns under it, beams two ways into all of them or into one inside the grid) or with no such load.
+    /// </summary>
+    FlatSlabResult? FlatSlabFrames(ConcreteValues c, string sourceId, string group, int[] nodes, List<int> shells, double dx, double dy)
+    {
+        var sp = Run.Problem;
+        var p = sp.Problem;
+        var outline = sp.Model.Shells.FirstOrDefault(x => x.Source.SourceId == sourceId)?.Source.Outline;
+        if (outline is not { Count: >= 3 }) return null;
+        var onSlab = nodes.ToHashSet();
+        // The columns that carry the slab: a piece going down from its node (a column standing on the slab is a load, not a support).
+        var ends = ColumnEnds(onSlab).Where(x => x.Value.Any(y => (y.End == 0 ? sp.Frames[y.Member].J : sp.Frames[y.Member].I).At.Z < p.Nodes[x.Key].Z))
+            .ToDictionary(x => x.Key, x => x.Value);
+        if (ends.Count < 4) return null;
+        var beams = BeamDirections(ends);
+        var twoWays = ends.Keys.Where(n => beams.TryGetValue(n, out var dirs) && TwoWays(dirs)).ToHashSet();
+        if (twoWays.Count == ends.Count) return null;
+        if (Run.UltimateSurfaceLoad(shells) is not { } load) return null;
+
+        // The grid's first axis: the outline's longest side, turned into the quarter about +x.
+        var longest = Enumerable.Range(0, outline.Count).Select(k => outline[(k + 1) % outline.Count] - outline[k]).MaxBy(e => e.Length);
+        var angle = Math.Atan2(longest.Y, longest.X);
+        angle -= Math.Round(angle / (Math.PI / 2)) * (Math.PI / 2);
+        var axis = new Vec2(Math.Cos(angle), Math.Sin(angle));
+        var order = ends.Keys.Order().ToList();
+        var columns = order.Select(n =>
+        {
+            var frame = sp.Frames[ends[n][ColumnSupport(n, ends[n])].Member];
+            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180 - angle);
+            var (along, across) = sh.Kind == "circle" ? (sh.Width, sh.Width)
+                : (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)), Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            return new FlatSlabColumn(new Vec2(p.Nodes[n].X, p.Nodes[n].Y), along, across, beams.ContainsKey(n));
+        }).ToList();
+        var (alongD, acrossD) = Math.Abs(axis.X) >= Math.Abs(axis.Y) ? (dx, dy) : (dy, dx);
+        var result = FlatSlab.Frames(columns, outline, axis, load.P, alongD, acrossD, c);
+        // Beams into a column inside the grid make a beam-and-slab floor, whose beams carry what the frames would give the slab.
+        if (result.Reason == null && twoWays.Any(n => Inside(columns, axis, order.IndexOf(n)))) return null;
+        var walls = p.Shells.Where(x => x.Group != group && x.Group != null && sp.Surfaces.TryGetValue(x.Group, out var other) && other.Kind == "wall").Any(x => x.Nodes.Any(onSlab.Contains));
+        return result with { Combination = load.Key, CombinationName = load.Name, Walls = walls };
+
+        // Columns on both sides of it along both axes: not on an edge line of the grid.
+        static bool Inside(List<FlatSlabColumn> columns, Vec2 axis, int k)
+        {
+            var at = columns[k].At;
+            bool Both(Vec2 way) => columns.Any(x => Vec2.Dot(x.At - at, way) > 0.5) && columns.Any(x => Vec2.Dot(x.At - at, way) < -0.5);
+            return Both(axis) && Both(axis.Perp);
+        }
     }
 
     /// <summary>
@@ -2020,6 +2075,7 @@ public sealed class DesignRun
             {
                 ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["governing"] = Gov(x.Governing),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
+                ["frames"] = x.Frames == null ? null : FramesJson(x.Frames),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
             ["footings"] = new JsonArray(fs.Select(x => (JsonNode)new JsonObject
@@ -2028,6 +2084,32 @@ public sealed class DesignRun
                 ["length"] = Math.Round(x.Length, 3), ["width"] = Math.Round(x.Width, 3), ["height"] = Math.Round(x.Height, 3),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()),
                 ["reinforcement"] = new JsonObject { ["asL"] = Math.Round(x.As[0] * 1e4, 3), ["asB"] = Math.Round(x.As[1] * 1e4, 3), ["barsL"] = x.Bars[0], ["barsB"] = x.Bars[1], ["unit"] = x.Kind == "strip" ? "cm²/m (bars: whole bars of the project's diameter, per metre of the strip)" : "cm² (bars: whole bars of the project's diameter)" },
+            }).ToArray()),
+        };
+    }
+
+    /// <summary>
+    /// A flat slab's virtual frames: {p (kN/m²), combination, combinationName, spanish, walls, unevenSpans, reason, frames: [{axis,
+    /// line, lines, width, spans, sections: [{kind: exterior | interior | span, support, total (kN·m), column, middle: {width (m),
+    /// m (kN·m/m), as (cm²/m)}, concentrated (cm²/m), halfWidth (m), limit, over (kN·m)}]}]}.
+    /// </summary>
+    static JsonObject FramesJson(FlatSlabResult f)
+    {
+        static double R(double v) => Math.Round(v, 3);
+        static JsonObject Strip(FlatSlabStrip s) => new() { ["width"] = R(s.Width), ["m"] = R(s.M), ["as"] = R(s.As * 1e4) };
+        return new JsonObject
+        {
+            ["p"] = R(f.P), ["combination"] = f.Combination, ["combinationName"] = f.CombinationName, ["spanish"] = f.Spanish, ["walls"] = f.Walls,
+            ["unevenSpans"] = f.UnevenSpans, ["reason"] = f.Reason,
+            ["frames"] = new JsonArray(f.Frames.Select(x => (JsonNode)new JsonObject
+            {
+                ["axis"] = x.Axis, ["line"] = x.Line, ["lines"] = x.Lines, ["width"] = R(x.Width), ["spans"] = new JsonArray(x.Spans.Select(l => (JsonNode)R(l)).ToArray()),
+                ["sections"] = new JsonArray(x.Sections.Select(s => (JsonNode)new JsonObject
+                {
+                    ["kind"] = s.Kind == FrameMoment.Span ? "span" : s.Kind == FrameMoment.ExteriorSupport ? "exterior" : "interior", ["support"] = s.Support, ["total"] = R(s.Total),
+                    ["column"] = Strip(s.Column), ["middle"] = Strip(s.Middle), ["concentrated"] = s.Concentrated is { } a ? R(a * 1e4) : null,
+                    ["halfWidth"] = s.ConcentratedHalf is { } h ? R(h) : null, ["limit"] = s.Limit is { } t ? R(t) : null, ["over"] = s.Over is { } o ? R(o) : null,
+                }).ToArray()),
             }).ToArray()),
         };
     }

@@ -20426,6 +20426,17 @@ export const UK: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Закріпити як панель поруч із властивостями, зміни застосовуються одразу",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Нічого не закріплено. Скористайтеся «Закріпити як панель» у заголовку «Матеріалів» або «Видимості / Графіки».",
   "Close the pinned panel": "Закрити закріплену панель",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Віртуальні рами (EN 1992-1-1 додаток I)",
+  "Column strip": "Надколонна смуга",
+  "Middle strip": "Пролітна смуга",
+  "Top steel at supports, bottom steel in spans.": "Верхня арматура над опорами, нижня в прольотах.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Частки смуг: Guía CE таблиця 5.5.2.a; сумарні моменти: Guía CE рисунок 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Частки смуг: середина діапазонів EN 1992-1-1 таблиці I.1; сумарні моменти: Guía CE рисунок 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Сусідні прольоти відрізняються більш ніж на 15 %: частки моментів із настанови підходять їм гірше.",
+  "Walls carry this slab too: the frames read the columns only.": "Цю плиту несуть і стіни: рами враховують лише колони.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Колони не утворюють прямокутної сітки, тому віртуальних рам немає.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Ручний метод поруч із розрахунком: перевірки вище отримано зі скінченно-елементної моделі.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Почніть із",
   "Place a door": "Поставити двері",
@@ -21193,6 +21204,13 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Область плану ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Двері' : 'Вікно'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'не вміщуються' : 'не вміщується'} в отвір (${m[4]} × ${m[5]}, верх збережено): виберіть менший тип.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Опора ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Проліт ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Рама вздовж ${m[1]}, ряд колон ${m[2]} з ${m[3]}: ширина ${m[4]} m`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Над колоною, до ${m[1]} m від її осі: ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Обмежено тим, що сприймає крайня колона, ${m[1]} kN·m; надлишок переходить у крайній проліт.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Момент консолі більший за той, що сприймає крайня колона, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `З DWG поки не читається: ${m[1]}. Збережене як DXF, те саме креслення приносить те, що Lapin з них читає (штрихування, розміри, еліпси, сплайни, атрибути).`],
 ];

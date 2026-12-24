@@ -14233,6 +14233,17 @@ export const FR: Record<string, string> = {
   "Pin as a panel beside the properties, changes apply as you make them": "Épingler comme panneau à côté des propriétés, les changements s'appliquent au fur et à mesure",
   "Nothing is pinned. Use Pin as panel in the head of Materials or Visibility / Graphics.": "Rien n'est épinglé. Utilisez Épingler comme panneau dans l'en-tête de Matériaux ou de Visibilité / Graphismes.",
   "Close the pinned panel": "Fermer le panneau épinglé",
+  // A flat slab's virtual frames (issue #120).
+  "Virtual frames (EN 1992-1-1 Annex I)": "Portiques équivalents (EN 1992-1-1 Annexe I)",
+  "Column strip": "Bande sur appuis",
+  "Middle strip": "Bande centrale",
+  "Top steel at supports, bottom steel in spans.": "Aciers supérieurs sur appuis, inférieurs en travées.",
+  "Strip shares: Guía CE Table 5.5.2.a; total moments: Guía CE Figure 5.5.2.a.": "Répartition par bandes : Guía CE Tableau 5.5.2.a ; moments totaux : Guía CE Figure 5.5.2.a.",
+  "Strip shares: the middle of EN 1992-1-1 Table I.1’s ranges; total moments: Guía CE Figure 5.5.2.a.": "Répartition par bandes : le milieu des plages du Tableau I.1 de l’EN 1992-1-1 ; moments totaux : Guía CE Figure 5.5.2.a.",
+  "Adjacent spans differ by more than 15 %: the guide’s shares of the moment suit them less.": "Les travées voisines diffèrent de plus de 15 % : la répartition des moments du guide leur convient moins.",
+  "Walls carry this slab too: the frames read the columns only.": "Cette dalle repose aussi sur des voiles : les portiques ne prennent que les poteaux.",
+  "The columns make no rectangular grid, so there are no virtual frames.": "Les poteaux ne forment pas une trame rectangulaire : il n’y a pas de portiques équivalents.",
+  "A hand method beside the analysis: the checks above come from the finite-element model.": "Une méthode manuelle à côté du calcul : les vérifications ci-dessus viennent du modèle aux éléments finis.",
   // The first hour (audit P9, P27, P37).
   "Start with": "Commencer par",
   "Place a door": "Placer une porte",
@@ -14996,6 +15007,13 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Plan region (\d+)$/, (m) => `Zone de plan ${m[1]}`],
   // A door or window that does not fit inside the hole it keeps (decision 4460).
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Une porte' : 'Une fenêtre'} ${m[2]} × ${m[3]} ne tient pas dans le trou de la baie (${m[4]} × ${m[5]}, sa tête conservée) : choisissez un type plus petit.`],
+  // A flat slab's virtual frames (issue #120).
+  [/^Support (\d+)$/, (m) => `Appui ${m[1]}`],
+  [/^Span (\d+)–(\d+)$/, (m) => `Travée ${m[1]}–${m[2]}`],
+  [/^Frame along (x|y), column line (\d+) of (\d+): (.+) m wide$/, (m) => `Portique selon ${m[1]}, file de poteaux ${m[2]} sur ${m[3]} : ${m[4]} m de large`],
+  [/^Over the column, within (.+) m of its line: (.+) cm²\/m$/, (m) => `Sur le poteau, à ${m[1]} m de part et d’autre de sa file : ${m[2]} cm²/m`],
+  [/^Limited to what the edge column takes, (.+) kN·m; the excess goes to the end span\.$/, (m) => `Limité à ce que reprend le poteau de rive, ${m[1]} kN·m ; l’excédent passe à la travée de rive.`],
+  [/^The cantilever’s moment is more than the edge column takes, (.+) kN·m\.$/, (m) => `Le moment de la console dépasse ce que reprend le poteau de rive, ${m[1]} kN·m.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Pas encore lu depuis un DWG : ${m[1]}. Enregistré en DXF, le même dessin apporte ce que Lapin en lit (hachures, cotes, ellipses, splines, attributs).`],
 ];

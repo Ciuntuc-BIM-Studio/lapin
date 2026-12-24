@@ -17,15 +17,15 @@ namespace Lapin.Engine.Tests;
 /// <para>
 /// What runs. The engine has, from this block: the layout of punching links (two perimeters at least, at most 0.75 d apart, the
 /// legs 1.5 d apart, the least density of eq. 9.12), the note that a slab under 200 mm takes no shear reinforcement, the count of
-/// bottom bars through an interior column, a column's least and greatest longitudinal steel, and a wall's vertical minimum and
-/// greatest steel. Those tests run. Two of its numbers differ from the guide's (a column's least steel at B500, a wall's
+/// bottom bars through an interior column, the effective width of an edge or a corner column (eqs 9.9 and 9.10) and the share of
+/// a flat slab's hogging steel over its column (page 141, <see cref="Lapin.Analysis.Design.FlatSlab"/>), a column's least and greatest longitudinal
+/// steel, and a wall's vertical minimum and greatest steel. Those tests run. Two of its numbers differ from the guide's (a column's least steel at B500, a wall's
 /// horizontal least steel); the engine's value is recorded in a running test and the guide's in a skipped one, so each way is
 /// stated and neither is lost.
 /// </para>
 /// <para>
 /// What is skipped, with the gap named in each test's skip reason: the spacing of a slab's bars (eq. 9.8), the steel at the
-/// supports of a slab (pages 140-141), the effective width of an edge or a corner column (eqs 9.9 and 9.10), the share of a flat
-/// slab's hogging steel over its column (page 141), the links of a one-way slab (eq. 9.11), a column's proportions, bar
+/// supports of a slab (pages 140-141), the links of a one-way slab (eq. 9.11), a column's proportions, bar
 /// diameters and bar counts, its links (eqs 9.16 and 9.17) and the restraint of its bars, a wall's tension-face share, bar
 /// spacing, transverse steel, and the horizontal minimum the guide gives (eqs 9.20 and 9.21). Each calls a stub at the end of the
 /// class that says what the missing check would take, so removing a skip without writing the check fails the test rather than
@@ -248,7 +248,7 @@ public class Ec2SpainGuideDetailingTests
         Assert.Equal(1.0, extent, 9);
     }
 
-    [Fact(Skip = GapEffectiveWidth)]
+    [Fact]
     public void Section_9_3_1_page_141_eqs_9_9_and_9_10_the_steel_perpendicular_to_a_free_edge_is_laid_in_the_effective_width()
     {
         // Figure 9.3.1.b: at an edge column be = c2 + y (9.9), at a corner column be = z + y/2 (9.10), with c2 the column's side along
@@ -258,7 +258,7 @@ public class Ec2SpainGuideDetailingTests
         Assert.Equal(0.65, EffectiveWidth(corner: true, c2: 0.4, y: 0.5, z: 0.4), 9);
     }
 
-    [Fact(Skip = GapColumnStrip)]
+    [Fact]
     public void Section_9_3_1_page_141_half_the_hogging_steel_over_an_interior_column_goes_in_a_quarter_of_the_frame_width()
     {
         // The Código Estructural's proposal for a flat slab: unless a stricter analysis says otherwise, half the virtual frame's
@@ -430,8 +430,6 @@ public class Ec2SpainGuideDetailingTests
 
     const string GapSlabSpacing = "Gap: the engine does not check the spacing of a solid slab's bars (eq. 9.8: 300 mm or 3 h): it designs areas a metre and reads the bars a rebar set lays only for the steel it provides.";
     const string GapSlabSupports = "Gap: the engine has no support-steel rule for a slab (the 0.5 and 0.25 shares of the span's steel and the 0.2 l extent): a solid slab's steel is Wood-Armer's at each node, not a detail at a linear support.";
-    const string GapEffectiveWidth = "Gap: the engine does not work the effective width be of an edge or a corner column (eqs 9.9 and 9.10) nor lay the steel in it.";
-    const string GapColumnStrip = "Gap: the engine has no virtual-frame split of a flat slab's hogging steel (half in a quarter of the width); a flat slab is a shell designed node by node.";
     const string GapSlabShearLinks = "Gap: the engine checks a one-way slab's shear only without shear reinforcement (concrete.slabShear) and designs no links for it, so eq. 9.11's st,max has nothing to read.";
     const string GapColumnSteelCap = "Gap: a column's least steel takes fyd whole (the Código Estructural's expression for simple compression), not fyc,d = min(fyd, 400 N/mm²) of eq. 9.14, and the profile holds no such cap.";
     const string GapColumnProportions = "Gap: the engine does not check a column's proportions (larger side under four times the smaller, 9.4).";
@@ -449,10 +447,15 @@ public class Ec2SpainGuideDetailingTests
     static (double As, double Extent) SupportSteel(double spanBottomAs, double span, bool interior) => throw Missing("the steel at a slab's supports of page 140");
 
     /// <summary>Eqs 9.9 and 9.10: the effective width be (m) of an edge or corner column, y from the column's face to the free edge.</summary>
-    static double EffectiveWidth(bool corner, double c2, double y, double z) => throw Missing("the effective width of eqs 9.9 and 9.10");
+    static double EffectiveWidth(bool corner, double c2, double y, double z) => Lapin.Analysis.Design.FlatSlab.EffectiveWidth(corner, c2, y, z);
 
     /// <summary>Page 141: the steel (cm²) and the width (m) of the strip that takes half the virtual frame's hogging steel, from its steel a metre (cm²/m) and its width (m).</summary>
-    static (double As, double Width) ColumnStripSteel(double hoggingAsPerMetre, double frameWidth) => throw Missing("the column strip of page 141");
+    static (double As, double Width) ColumnStripSteel(double hoggingAsPerMetre, double frameWidth)
+    {
+        // The frame's two strips of equal width, as the guide cuts it (page 59), each with the same steel a metre.
+        var (required, perMetre) = Lapin.Analysis.Design.FlatSlab.Concentrated((frameWidth / 2, frameWidth / 2), (hoggingAsPerMetre, hoggingAsPerMetre), 2, frameWidth);
+        return (required, required / perMetre);
+    }
 
     /// <summary>Eq. 9.11: the greatest spacing (m) of a one-way slab's shear links across it, at an effective depth d (m).</summary>
     static double MaxShearLinkSpacingAcross(double d) => throw Missing("eq. 9.11 for a one-way slab's links");

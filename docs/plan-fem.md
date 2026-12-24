@@ -818,6 +818,22 @@ Răspunsul utilizatorului la discuția despre practicile de proiect (04.12.2026)
 
 **Ne făcute.** Profilul zidăriei ca date; tabelul NDP beton din interfață arată numele, eticheta și plafonul, nu toate cele 19 valori (cele de oțel și lemn arată toate valorile).
 
+### 12.14 Cadrele înlocuitoare ale planșeului dală (issue #120)
+
+**Ce este.** O citire alături de verificările cu element finit, pentru cine lucrează planșeul dală de mână: `analysis.check` adaugă la o placă de beton orizontală pe stâlpi câmpul `frames` (SR EN 1992-1-1 / Codigo Estructural Anejo 19, Anexa I). Nu intră în gradele de utilizare și nu se stochează.
+
+**Care plăci.** Cel puțin patru stâlpi sub placă. Grinzi pe ambele direcții la toți stâlpii, sau la unul din interiorul rețelei: planșeu cu grinzi, fără cadre. Stâlpii se citesc ca rețea după latura cea mai lungă a conturului (linii la 0,5 m una de alta sunt una singură); dacă nu fac o rețea dreptunghiulară completă, `reason: "grid"`.
+
+**Încărcarea p** (`AnalysisRun.UltimateSurfaceLoad`): cea mai mare pe care o combinație SLU o întinde pe placă (încărcările ei de suprafață), împărțită la arie; încărcările pe noduri și bare nu intră.
+
+**Momentele** (`FlatSlab`): p·a·l²/8 pe deschidere, cu cotele din Ghidul spaniol la Codigo Estructural §5.5.2, Figura 5.5.2.a (deschidere marginală 0,30 / 0,52 / 0,70, interioară 0,65 / 0,35 / 0,65; la o singură deschidere 0,30 la reazeme și tot momentul în câmp); la un reazem comun se ia cel mai mare. Consola de dincolo de stâlpul marginal se verifică cu p·a·c²/2. La un stâlp marginal sau de colț fără grindă, momentul de reazem se limitează la 0,17 be·d²·fck (I.1.2(5), 9.4.2(1)), jumătate din reducere trecând în deschiderea marginală.
+
+**Fâșiile.** Fâșia de reazem ajunge la un sfert din deschiderea mai mică de fiecare parte a axului (sau la marginea plăcii); cotele ei sunt ale Tabelului 5.5.2.a cu profilul Spaniei, altfel mijlocul intervalelor din Tabelul I.1 (70 % reazem, 60 % câmp). Armătura se dimensionează cu `ConcreteDesign.Bending` și nu coboară sub As,min. La reazemele interioare, armătura concentrată peste stâlp (9.4.1(2)).
+
+**Spus, nu acoperit.** Deschideri vecine diferite cu peste 15 % și pereți care poartă și ei placa se semnalează. Transferul de moment la stâlpi prin rigiditate (cadrul echivalent cu stâlpi), punching-ul din cadre și armarea pe fâșii în desene nu se fac.
+
+**Teste:** `FlatSlabFramesTests` (modelul întreg), `Ec2SpainGuideRedistributionTests` și `Ec2SpainGuideDetailingTests` (cifrele ghidului), `Ec2WorkedExamplesCcipFlatSlabTests` (exemplul CCIP).
+
 ## 13. Combinațiile configurabile (specificația, 20.11.2026)
 
 Aprobat de utilizator (20.11.2026): coeficienții parțiali pe proiect, cu un set ales pe proiect (**CR 0-2012 implicit la proiectele noi**, EN 1990 Anexa A1 recomandat ca alternativă) și fiecare valoare schimbabilă peste set; combinațiile utilizatorului în tabul Combinations; generatele dezactivabile; 6.10a/6.10b ca opțiune. Ca tot ce ține de normă: valorile sunt ale utilizatorului, cele livrate orientative. Codul vechi rămâne implicitul, cu aceeași ieșire („extend, never break”).
