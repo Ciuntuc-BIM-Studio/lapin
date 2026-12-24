@@ -18,9 +18,9 @@ namespace Lapin.Engine.Tests;
 /// <para>
 /// What does not. The engine takes its slab moments from an analysis, so it has no coefficient method (Tables C2 and C3 of the book's
 /// appendix, which presume 15 % redistribution at the supports), no effective span of 5.3.2.2(1), no apportionment of a panel's moment to column and middle strips
-/// (Table I.1), no 9.4.1(2) concentration of the support steel over the column, no 9.4.2(1) transfer moment at an edge column and no
-/// 310/σs factor on the span/depth limit (7.17). Those tests are skipped with the gap named, to be pointed at the check when it
-/// exists; they call the stubs at the end of this class, which say what each takes.
+/// (Table I.1), no 9.4.1(2) concentration of the support steel over the column and no 9.4.2(1) transfer moment at an edge column.
+/// Those tests are skipped with the gap named, to be pointed at the check when it exists; they call the stubs at the end of this
+/// class, which say what each takes. The 310/σs factor on the span/depth limit (7.17) is not one of them: its test runs.
 /// </para>
 /// <para>
 /// Where the book reads differently from the engine. Its z/d comes from Table C5 to two decimals (0.94, 0.89, 0.95) and where it
@@ -42,6 +42,8 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
     // The book's "by inspection" arm, z = 0.95 d (pages 78, 81 and 82), as a profile that keeps z at most 0.95 d. Built, not registered:
     // a registered profile would join the list every project reads.
     static readonly ConcreteNdp Inspection = new("ccip-flat-slab-by-inspection", "CCIP: z ≤ 0.95 d", LeverArmMax: 0.95);
+    // The UK annex's F3 ≤ 1.5 (Table NA.5 note 5), which the book's span/depth checks take; EN 1992-1-1's own 7.4.2(2) has no ceiling.
+    static readonly ConcreteNdp UkAnnex = new("ccip-uk-annex", "CCIP: F3 ≤ 1.5", SteelStressFactorMax: 1.5);
 
     const double H = 0.300;
 
@@ -199,9 +201,10 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
     {
         // §3.4.5 b), printed pages 74-75: the sagging strip, ρ = 1324/(1000 × 260) = 0.51 %, fck 30, K = 1.2 (flat slab, Table 7.4N), the
         // effective span 9500 mm. The book's allowable is N × K × F1 × F2 × F3 = 20.3 × 1.2 × 1.0 × 1.0 × 1.50 = 36.5 and the actual
-        // 9500/260 = 36.5, so it passes with nothing to spare. Lapin applies eq. 7.16a alone (its row says so): with the steel it needs
-        // (1329.9 mm², ρ = 0.511 %) that is 20.13 × 1.2 = 24.15, so the same slab reads 36.54/24.15 = 1.51 and fails: the 310/σs factor
-        // of 7.17 (F3 = 1.50 here, its ceiling) is what it lacks. The factor is the skipped test further down.
+        // 9500/260 = 36.5, so it passes with nothing to spare. Lapin's row with no bars and no quasi-permanent moments is eq. 7.16a alone
+        // (F3 = 1): with the steel it needs (1329.9 mm², ρ = 0.511 %) that is 20.13 × 1.2 = 24.15, so the same slab reads 36.54/24.15 = 1.51
+        // and fails. The book's F3 (1.50, the UK annex's ceiling) takes the bars and the quasi-permanent moments, which the end of this
+        // test gives the row, and the test of F3 further down checks.
         Assert.Equal(1.2, Layer1.Ndp.KFlat, 9);
         var member = Member(Layer1, 9.5);
         var (checks, need) = ConcreteMembers.Check(member, [Sagging(9.5, 140.5)]);
@@ -216,6 +219,16 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         // the book's N = 20.3 (Table C10, rounded up from 20.13) puts it at 36.54.
         Assert.Equal(36.231, V(row, "limit") * 1.5, 3);
         Assert.Equal(36.54, 20.3 * 1.2 * 1.5, 2);
+        // The row with the book's bars (H20 at 1570 mm²/m) and the quasi-permanent moment its σsu takes, (8.5 + 0.3 × 4.0)/16.6 of the
+        // ultimate one: σsu = 434.78 × 0.58434 = 254.06 MPa, σs = 254.06 × 1329.87/1570 = 215.20, F3 = 1.4405 and the limit 34.794: the slab
+        // reads 1.05 where the book's 36.5 is its own 36.5. The book's δ = 1.03 (redistribution, which Lapin does not make) would bring σs
+        // to 208.9 and F3 to 1.484, and its rounding of N up to 20.3 the rest.
+        var (withBars, _) = ConcreteMembers.Check(member with { SystemKey = "flat", ProvidedBottom = 1570e-6 }, [Sagging(9.5, 140.5)], [Sagging(9.5, 140.5 * 9.7 / 16.6)]);
+        row = Get(withBars, "concrete.deflection");
+        Assert.Equal(215.2012, V(row, "σs"), 3);
+        Assert.Equal(1.44051, V(row, "F3"), 5);
+        Assert.Equal(34.7942, V(row, "limit"), 3);
+        Assert.Equal(1.0501, row.Utilisation, 4);
     }
 
     [Fact]
@@ -330,7 +343,7 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         Assert.Equal(206.9, EdgeColumnTransferMoment(0.4, 0.4, 0.26, 30, holeOnFace: 0.2), 0.1);
     }
 
-    [Fact(Skip = GapSigma)]
+    [Fact]
     public void Clause_7_4_2_the_CCIP_flat_slab_F3_is_310_over_the_steels_stress()
     {
         // §3.4.5 b), printed page 74, and §3.4.7 b), page 78: F3 = 310/σs ≤ 1.5 (7.17, Table NA.5 note 5), σs = σsu (As,req/As,prov)/δ,
@@ -338,10 +351,16 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         // δ = 1.03 the redistribution ratio, so σs = 253 × (1324/1570)/1.03 = 207 and F3 = 310/207 = 1.50 at the ceiling; allowable
         // l/d = 20.3 × 1.2 × 1.5 = 36.5. Grid 1's column strip: σsu = 283 (Gk/Qk = 3.6), δ = 1.08, σs = 283 × (959/1005)/1.08 = 250,
         // F3 = 1.24, allowable 26.2 × 1.2 × 1.24 = 39.0.
+        Assert.Equal(207.14, ConcreteDesign.ServiceSteelStress(253, 1324, 1570, 1.03), 2);
+        Assert.Equal(250.0, ConcreteDesign.ServiceSteelStress(283, 959, 1005, 1.08), 1);
         Assert.Equal(1.50, SteelStressFactor(253, 1324, 1570, 1.03), 0.01);
         Assert.Equal(1.24, SteelStressFactor(283, 959, 1005, 1.08), 0.01);
         Assert.Equal(36.5, 20.3 * 1.2 * SteelStressFactor(253, 1324, 1570, 1.03), 0.1);
         Assert.Equal(39.0, 26.2 * 1.2 * SteelStressFactor(283, 959, 1005, 1.08), 0.1);
+        // The ceiling is the annex's, not EN's: a stress of 200 MPa (310/200 = 1.55) is held to 1.5 here and raises the limit 1.55 times
+        // under the recommended profile, which has none.
+        Assert.Equal(1.5, ConcreteDesign.SteelStressFactor(200, UkAnnex), 9);
+        Assert.Equal(1.55, ConcreteDesign.SteelStressFactor(200, ConcreteNdp.RecommendedProfile), 9);
     }
 
     const string GapCoefficients = "Gap: the engine has no coefficient method for a slab's moments and shears (Tables C2 and C3 of the CCIP's appendix: "
@@ -355,9 +374,6 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
         + "of the column.";
 
     const string GapTransferMoment = "Gap: the engine has no 9.4.2(1) / Annex I.1.2(5) transfer moment to an edge or corner column, Mt = 0.17 be d² fck.";
-
-    const string GapSigma = "Gap: the engine has no 310/σs factor on the span/depth limit: the concrete.deflection row says it is \"without the 310/σs and long-span "
-        + "factors (7.17)\".";
 
     /// <summary>5.3.2.2(1)'s effective span (m) of a span between column centres: the clear span plus at each continuous support the smaller of h/2 and half the support's width.</summary>
     static double EffectiveSpan(double centres, double supportWidth, double h) => throw Missing("5.3.2.2(1)'s effective span");
@@ -399,8 +415,9 @@ public class Ec2WorkedExamplesCcipFlatSlabTests
     /// <summary>9.4.2(1)'s Mt = 0.17 be d² fck (kN·m) at an edge column: be = cz + y (m, y the distance of Figure 9.9 from the column's face to the slab's edge), d (m), fck (MPa); a hole on the column's face (its side, m) takes that off be.</summary>
     static double EdgeColumnTransferMoment(double cz, double y, double d, double fck, double holeOnFace = 0) => throw Missing("9.4.2(1)'s transfer moment");
 
-    /// <summary>7.17's F3 = 310/σs ≤ 1.5, σs = σsu (As,req/As,prov)/δ (σsu in MPa, the areas in mm²/m, δ the redistribution ratio).</summary>
-    static double SteelStressFactor(double sigmaSu, double asReq, double asProv, double delta) => throw Missing("7.17's 310/σs factor");
+    /// <summary>F3 of the UK annex: 310/σs capped at 1.5 (Table NA.5 note 5), σs = σsu (As,req/As,prov)/δ (σsu in MPa, the areas in mm²/m, δ the redistribution ratio).</summary>
+    static double SteelStressFactor(double sigmaSu, double asReq, double asProv, double delta) =>
+        ConcreteDesign.SteelStressFactor(ConcreteDesign.ServiceSteelStress(sigmaSu, asReq, asProv, delta), UkAnnex);
 
     static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
 }

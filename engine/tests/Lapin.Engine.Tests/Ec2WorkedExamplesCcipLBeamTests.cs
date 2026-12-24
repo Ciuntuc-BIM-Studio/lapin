@@ -258,7 +258,7 @@ public class Ec2WorkedExamplesCcipLBeamTests
     }
 
     [Fact]
-    public void Clause_7_4_2_the_CCIP_L_beam_span_AB_deflection_ratio_without_the_flange_and_long_span_factors()
+    public void Clause_7_4_2_the_CCIP_L_beam_span_AB_deflection_ratio_with_the_flange_and_long_span_factors()
     {
         // §4.2.6 b), pages 111-112: ρ = As,req/Ac = 4158/[350 × 668 + (1780 − 350) × 300] = 0.63 % on the area above the tension
         // steel (PD 6687), over ρ0 = √30/1000 = 0.55 %, so eq. 7.16b: N = 11 + 1.5 √30 ρ0/ρ = 18.2. The permissible l/d is
@@ -270,23 +270,37 @@ public class Ec2WorkedExamplesCcipLBeamTests
         Assert.Equal(16.9, 18.2 * 1.3 * 0.80 * 0.77 * 1.16, 1);
         Assert.Equal(13.5, 9000.0 / 668, 1);
         // The three factors are 7.4.2(2)'s and 7.17's, in the Código Estructural too (p. 98402): ×0.8 for a flange over three
-        // webs wide (beff/bw = 5.1), ×7/leff for a span over 7 m that carries partitions (7.0/9.0), ×310/σs (the book's 500/fyk ×
-        // As,prov/As,req = 4824/4158 = 1.16). Lapin's check takes N and K alone, and takes ρ on the web, not the book's area above
-        // the tension steel: ρ = 3999/(350 × 689) = 1.66 %, over ρ0, so N = 13.7 and its limit 17.8 where the book's is 16.9.
-        // Both pass the 9000/689 = 13.06 the one layer gives, at utilisation 0.73 against the book's 13.5/16.9 = 0.80.
+        // webs wide (beff/bw = 5.1), ×7/leff for a span over 7 m that carries partitions (7.0/9.0 = 0.78, the book's 0.77), ×310/σs
+        // (the book's 500/fyk × As,prov/As,req = 4824/4158 = 1.16). Lapin takes ρ on the web, not the book's area above the tension
+        // steel: ρ = 3999/(350 × 689) = 1.66 %, over ρ0, so N = 13.7 and its limit before the factors 17.83 where the book's is 18.2 × 1.3.
+        // Both pass the 9000/689 = 13.06 the one layer gives. ρ on the web alone (1.66 % against the book's 0.63 %) already lowers N
+        // and F1 lowers it again for the same flange, which PD 6687's area above the steel avoids: Lapin's limit is the more cautious.
         var c = Bars(C30Uk);
         var l = 9.0;
-        var (checks, _) = ConcreteMembers.Check(Beam(c, l, beff: 1.78), [Set(l, x => 1148 * 4 * x * (l - x) / (l * l), _ => 0)]);
-        var deflection = Get(checks, "concrete.deflection");
-        Assert.Equal(13.0624, V(deflection, "L/d"), 4);
-        Assert.Equal(1.3, V(deflection, "K"), 9);
-        Assert.Equal(1.6583, V(deflection, "ρ"), 4);
-        Assert.Equal(17.8277, V(deflection, "limit"), 4);
-        Assert.Equal(0.7327, deflection.Utilisation, 4);
-        Assert.Contains("without the 310/σs and long-span factors", deflection.Note);
-        // The book's three factors on Lapin's N as it stands: 17.83 × 0.8 × (7/9) × 1.16 = 12.9, under the 13.06 it checks. They
-        // would double count the flange: they need ρ taken on the area above the tension steel first, as the page's note says.
-        Assert.Equal(12.87, 17.8277 * 0.8 * (7.0 / 9.0) * (4824.0 / 4158), 2);
+        ForceSet Moments() => Set(l, x => 1148 * 4 * x * (l - x) / (l * l), _ => 0);
+
+        var (flangeOnly, need) = ConcreteMembers.Check(Beam(c, l, beff: 1.78), [Moments()]);
+        var row = Get(flangeOnly, "concrete.deflection");
+        Assert.Equal(13.0624, V(row, "L/d"), 4);
+        Assert.Equal(1.3, V(row, "K"), 9);
+        Assert.Equal(1.6583, V(row, "ρ"), 4);
+        Assert.Equal(0.8, V(row, "F1"), 9);
+        Assert.Equal(1.0, V(row, "F2"), 9);
+        Assert.Equal(1.0, V(row, "F3"), 9);
+        Assert.Equal(17.8277 * 0.8, V(row, "limit"), 3);
+        Assert.Equal(0.9159, row.Utilisation, 4);
+
+        // With the partitions the book names (F2 = 7/9) and its six H32, 4824 mm² (the book's As,prov), F3 is Lapin's
+        // 4824/3999 = 1.2063 (the book's 4824/4158 = 1.16, its As,req being larger).
+        var member = Beam(c, l, beff: 1.78) with { ProvidedBottom = 4824e-6, Partitions = true };
+        var (full, _) = ConcreteMembers.Check(member, [Moments()]);
+        row = Get(full, "concrete.deflection");
+        Assert.Equal(3998.96, need.Bottom * 1e6, 2);
+        Assert.Equal(7.0 / 9.0, V(row, "F2"), 9);
+        Assert.Equal(1.20631, V(row, "F3"), 5);
+        Assert.Equal(13.3814, V(row, "limit"), 3);
+        Assert.Equal(0.9762, row.Utilisation, 4);
+        Assert.True(row.Utilisation < 1);
     }
 
     // ── 4.2.7, support B (pp. 112-114) ──

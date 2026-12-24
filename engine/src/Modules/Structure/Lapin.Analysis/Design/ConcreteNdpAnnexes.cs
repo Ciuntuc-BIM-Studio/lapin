@@ -61,5 +61,10 @@ public static class ConcreteNdpAnnexes
         DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0,
         // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)
         // recommends 8 mm.
-        FootingBarMin: 12);
+        FootingBarMin: 12,
+        // §7.2.2 (pages 115-116): the Código's 310/σs "arroja valores de esbeltez atrevidos, que los autores desaconsejan", and the guide's
+        // eq. 7.16 takes its root. The Código sets no ceiling on the factor.
+        SteelStressExponent: 0.5,
+        // Table 7.2.2.a (page 114): the printed L/d of the table, which the member's row shows for pre-sizing.
+        SpanDepthTable: SpanDepthTable.Spain);
 }

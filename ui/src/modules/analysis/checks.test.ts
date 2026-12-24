@@ -152,6 +152,9 @@ describe('an element\'s checks and design values', () => {
     });
     // The second way of a waffle floor (issue #120): the ribs' way choice as its word, the second way's numbers as numbers.
     expect(ownDesign({ ribWays: 'two', ribSpacing2: 0.6, ribWidth2: 0.12, ribSpan2: 4, ribWays2: 'x' })).toEqual({ ribWays: 'two', ribSpacing2: 0.6, ribWidth2: 0.12, ribSpan2: 4 });
+    // Whether a beam carries partitions (EN 1992-1-1 7.4.2(2)'s long-span factor) is read as its word; a number there is dropped.
+    expect(ownDesign({ partitions: 'yes' })).toEqual({ partitions: 'yes' });
+    expect(ownDesign({ partitions: 1 })).toEqual({});
   });
   it('reads a typed value: empty is the default, a comma is a point, words are refused', () => {
     expect(parseDesignValue('')).toBeNull();

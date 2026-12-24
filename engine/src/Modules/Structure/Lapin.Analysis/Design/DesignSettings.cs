@@ -58,6 +58,12 @@ public static class DesignSettings
         new("ribSpan2", 0.5, 50, false, true, "the span of a waffle slab's second way of ribs (m; none: the slab's extent along them)"),
     ];
     public static readonly string[] Systems = ["simple", "end", "interior", "cantilever", "flat"];
+    /// <summary>
+    /// Whether a beam or slab carries partitions liable to be damaged by its deflection, which 7.4.2(2)'s F2 asks for before it
+    /// lowers the span/depth limit of a span over 7 m (8.5 m for a flat slab): no by default, the clause's own case being the exception.
+    /// </summary>
+    public static readonly string[] Partitions = ["no", "yes"];
+    public const string PartitionsKey = "partitions";
     /// <summary>Whether permanent blocks lie between a ribbed slab's ribs (the flange may then be 40 mm, 5.3.1(6)): no by default.</summary>
     public static readonly string[] RibBlocks = ["no", "yes"];
     public const string RibBlocksKey = "ribBlocks";
@@ -95,6 +101,7 @@ public static class DesignSettings
     static readonly ChoiceSpec[] ElementChoices =
     [
         new("system", () => Systems, $"The system is one of {string.Join(", ", Systems)}."),
+        new(PartitionsKey, () => Partitions, "Partitions liable to be damaged by the deflection are yes or no."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
         new(RibBlocksKey, () => RibBlocks, "Permanent blocks between the ribs are yes or no."),
         new(RibWaysKey, () => RibWays, "The ribs run one way or two (a waffle slab)."),

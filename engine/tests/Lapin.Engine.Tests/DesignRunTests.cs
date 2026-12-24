@@ -20,9 +20,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
     // A simply supported concrete beam (two pinned ends on columns, a uniform Q-A line load) with strong-axis bending only,
     // so the bending-only SLS checks complete rather than reporting the slab-coupled floor's weak-axis moment and tension.
-    static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30)
+    static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30, double span = 6, bool rebar = false)
     {
-        var f = LoadCaseTests.F();
+        var f = LoadCaseTests.F(rebar);
         var colType = (string)f.Run("structure.createColumnType", new JsonObject
         {
             ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
@@ -32,19 +32,59 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
             ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = AnalysisRunTests.Concrete,
         })!["id"]!;
         var col = "";
-        foreach (var x in new[] { 0.0, 6.0 })
+        foreach (var x in new[] { 0.0, span })
         {
             col = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = x, ["y"] = 0, ["typeId"] = colType })!["id"]!;
             f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = x, ["y"] = 0 });
         }
-        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = beamType })!["id"]!;
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = span, ["y2"] = 0, ["typeId"] = beamType })!["id"]!;
         f.Run("analysis.defaultCases", []);
         f.Run("analysis.setReleases", new JsonObject { ["ids"] = new JsonArray(beam), ["i"] = "pinned", ["j"] = "pinned" });
         f.Run("analysis.addLineLoad", new JsonObject
         {
-            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(6, 0), ["z"] = 2.75, ["value"] = load, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(span, 0), ["z"] = 2.75, ["value"] = load, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
         });
         return (f, beam, col);
+    }
+
+    [Fact]
+    public void The_span_depth_row_reads_the_partitions_a_beam_carries_and_the_bars_the_model_lays_in_it()
+    {
+        // Issue #120, EN 1992-1-1 7.4.2(2): a 9 m simply supported beam (L/d over 7 m's F2 only where it carries partitions) whose
+        // row shows F1, F2, F3 and σs. F2 follows the element's own choice, partitions yes or no (no by default). F3 = 310/σs, with
+        // σs = fyd Mqp/MEd As,req/As,prov, so the bars the rebar module lays on the bottom face (4 Ø20 here, 1256.6 mm²) divide σs by
+        // As,req/As,prov, and F3 moves by As,prov/As,req where it had read the steel the bending needs (As,prov = As,req).
+        var (f, beam, _) = SimplySupportedBeam(load: 30, span: 9, rebar: true);
+        JsonObject Row() => Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Single(c => (string?)c!["key"] == "concrete.deflection")!.AsObject();
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        double Need() => Num(Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Single(c => (string?)c!["key"] == "concrete.bending")!.AsObject(), "As bottom") * 1e-4;
+
+        var plain = Row();
+        Assert.Equal(1.0, Num(plain, "F2"), 9);
+        Assert.Equal(1.0, Num(plain, "F1"), 9);
+        Assert.Equal(310 / Num(plain, "σs"), Num(plain, "F3"), 3);
+
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["partitions"] = "yes" });
+        var partitions = Row();
+        Assert.Equal(7.0 / 9.0, Num(partitions, "F2"), 4);
+        Assert.Equal(Num(plain, "limit") * 7.0 / 9.0, Num(partitions, "limit"), 2);
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["partitions"] = "maybe" }));
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(beam), ["partitions"] = null });
+        Assert.Equal(1.0, Num(Row(), "F2"), 9);
+
+        // 4 Ø20 along the bottom face, drawn in a section through the beam's axis.
+        var top = Lapin.Structure.Beams.Top(f.Model, f.Model.Get(beam)!);
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0.03), ["end"] = new JsonArray(9, 0.03), ["scale"] = 50 })!["id"]!;
+        f.Run("rebar.add", new JsonObject
+        {
+            ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, top - 0.45), ["params"] = new JsonObject { ["length"] = 7 },
+            ["diameter"] = 0.020, ["layer"] = "Bottom", ["across"] = new JsonObject { ["count"] = 4, ["mode"] = "cover" },
+        });
+        var withBars = Row();
+        var provided = 4 * Math.PI * 0.020 * 0.020 / 4;
+        Assert.Equal(provided / Need(), Num(withBars, "F3") / Num(plain, "F3"), 2);
     }
 
     static double FootingValue(JsonObject check, string name) => (double)check["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;

@@ -22,6 +22,7 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double Fyd => Fyk / GammaS / 1000;
     public double FckMpa => Fck / 1e6;
     public double FykMpa => Fyk / 1e6;
+    public double FydMpa => Fyk / GammaS / 1e6;
     /// <summary>fctm (MPa), EN 1992-1-1 Table 3.1: 0.30 fck^(2/3) up to C50/60.</summary>
     public double Fctm => FckMpa <= 50 ? 0.30 * Math.Pow(FckMpa, 2.0 / 3) : 2.12 * Math.Log(1 + (FckMpa + 8) / 10);
     /// <summary>fctd (MPa), 3.1.6(2)P: αct fctk,0.05/γc, with fctk,0.05 = 0.7 fctm (Table 3.1).</summary>
@@ -211,6 +212,52 @@ public static class ConcreteDesign
         return rho <= rho0
             ? k * (11 + 1.5 * sq * rho0 / rho + 3.2 * sq * Math.Pow(rho0 / rho - 1, 1.5))
             : k * (11 + 1.5 * sq * rho0 / Math.Max(1e-9, rho - rho2) + sq / 12 * Math.Sqrt(rho2 / rho0));
+    }
+
+    /// <summary>
+    /// σsu (MPa), the steel stress the quasi-permanent moment gives where the ultimate moment would take the steel to fyd, on the
+    /// worked examples' approximation σsu = fyd Mqp/MEd (the CCIP's Figure C3 reads it from gk/qk and ψ2; the JRC's §3.3.1.4 writes it so):
+    /// one lever arm for both moments, which the cracked section's own would not give exactly.
+    /// </summary>
+    public static double SteelStressSu(double fydMpa, double mqp, double med) => fydMpa * mqp / med;
+
+    /// <summary>
+    /// σs (MPa) of 7.4.2(2) eq. 7.17 as the worked examples write it, σs = σsu (As,req/As,prov)/δ: the steel stress under the
+    /// quasi-permanent load, from the stress it has at ultimate σsu, the steel the bending needs against the steel provided and the
+    /// ratio δ of the moment after redistribution to the one before (1 where none is made).
+    /// </summary>
+    public static double ServiceSteelStress(double sigmaSu, double asReq, double asProv, double delta = 1.0) =>
+        sigmaSu * (asReq / asProv) / delta;
+
+    /// <summary>
+    /// σs (MPa) where the quasi-permanent moment is not known: 7.4.2(2)'s conservative estimate 310/σs = 500/(fyk As,req/As,prov), which
+    /// takes σs = 310 (fyk/500) As,req/As,prov. With no bars given (As,prov nought) As,prov is As,req.
+    /// </summary>
+    public static double SteelStressEq717(double fykMpa, double asReq, double asProv) =>
+        310 * (fykMpa / 500) * (asProv > 0 ? asReq / asProv : 1);
+
+    /// <summary>
+    /// F3 of 7.4.2(2): (310/σs)^e, e the profile's exponent (1 in EN 1992-1-1, ½ in the guide of Spain), held to the profile's ceiling
+    /// where it has one (1.5 in the UK annex). EN sets no floor, so a σs over 310 lowers the limit.
+    /// </summary>
+    public static double SteelStressFactor(double sigmaS, ConcreteNdp ndp)
+    {
+        var f = sigmaS > 0 ? Math.Pow(310 / sigmaS, ndp.SteelStressExponent) : double.PositiveInfinity;
+        return ndp.SteelStressFactorMax is { } max ? Math.Min(f, max) : f;
+    }
+
+    /// <summary>F1 of 7.4.2(2): the profile's factor (0.8) where a flange is wider than three webs (the profile's ratio); a flange of exactly three is not.</summary>
+    public static double WideFlangeFactor(double flangeOverWeb, ConcreteNdp ndp) =>
+        flangeOverWeb > ndp.RibWideFlangeRatio + 1e-9 ? ndp.RibWideFlangeFactor : 1.0;
+
+    /// <summary>
+    /// F2 of 7.4.2(2): 7/leff (m) for a beam or slab other than a flat slab spanning over 7 m, and 8.5/leff for a flat slab spanning over
+    /// 8.5 m, where it carries partitions liable to be damaged by the deflection; 1 without them.
+    /// </summary>
+    public static double LongSpanFactor(double leff, bool flatSlab, bool partitions)
+    {
+        var limit = flatSlab ? 8.5 : 7.0;
+        return partitions && leff > limit ? limit / leff : 1.0;
     }
 
     /// <summary>

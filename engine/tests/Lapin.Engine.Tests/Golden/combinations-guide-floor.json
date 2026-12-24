@@ -1613,19 +1613,19 @@
   "checks": [
     {
       "name": "B30x50",
-      "utilisation": 0.0786
+      "utilisation": 0.0667
     },
     {
       "name": "B30x50",
-      "utilisation": 0.0786
+      "utilisation": 0.0667
     },
     {
       "name": "B30x50",
-      "utilisation": 0.2658
+      "utilisation": 0.2172
     },
     {
       "name": "B30x50",
-      "utilisation": 0.2658
+      "utilisation": 0.2172
     },
     {
       "name": "C30x30",

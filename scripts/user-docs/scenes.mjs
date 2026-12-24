@@ -11051,6 +11051,11 @@ export const scenes = [
       await t.wait(700);
       const designed = (await t.nodes()).find((n) => n.id === beams[0]);
       t.expect(designed?.props?.analysisDesign?.llt === 3, `the beam's unrestrained length is its own value (${JSON.stringify(designed?.props?.analysisDesign)})`);
+      // Whether the beam carries partitions (7.4.2(2)'s long-span factor), chosen in its properties.
+      await t.page.locator('[data-testid=design-own-partitions]').selectOption('yes');
+      await t.wait(700);
+      const partitioned = (await t.nodes()).find((n) => n.id === beams[0]);
+      t.expect(partitioned?.props?.analysisDesign?.partitions === 'yes', `the beam is said to carry partitions (${JSON.stringify(partitioned?.props?.analysisDesign)})`);
       // A mechanism: every column's top end released in all six freedoms.
       await t.cmd('analysis.setReleases', { ids: columns, j: [true, true, true, true, true, true] });
       await t.wait(600);
