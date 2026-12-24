@@ -23,6 +23,10 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Flytta upp bland uppgifterna på dess nivå (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Flytta ned bland uppgifterna på dess nivå (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Välj en uppgift för att flytta den upp eller ned i Gantt-schemat.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Höjder ritade så många gånger högre än längder",
   "How far each cross section reaches either side of the line": "Hur långt varje tvärsektion når på var sida om linjen",

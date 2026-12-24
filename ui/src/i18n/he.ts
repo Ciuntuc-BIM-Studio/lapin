@@ -39,6 +39,10 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "הזז למעלה בין המשימות ברמה שלה (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "הזז למטה בין המשימות ברמה שלה (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "בחרו משימה אחת כדי להזיז אותה למעלה או למטה בגאנט.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "גבהים משורטטים גבוהים פי כך וכך מאורכים",
   "How far each cross section reaches either side of the line": "כמה רחוק כל חתך רוחב מגיע לכל צד של הקו",

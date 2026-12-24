@@ -25,6 +25,10 @@ export const FR: Record<string, string> = {
   "model elements come in as drawing": "les éléments du modèle arrivent en dessin",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Non collés, copiés là où aucun dessin n’est fait (copiez-les dans un plan, une coupe ou une élévation) :",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Collé en dessin : les éléments du modèle sont maintenant des lignes et des hachures, en un groupe.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Monter parmi les tâches de son niveau (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Descendre parmi les tâches de son niveau (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Sélectionnez une tâche pour la monter ou la descendre dans le Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Hauteurs dessinées autant de fois plus grandes que les longueurs",
   "How far each cross section reaches either side of the line": "Jusqu'où chaque profil en travers s'étend de part et d'autre de la ligne",

@@ -33,6 +33,10 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Perkelti aukštyn tarp to paties lygio užduočių (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Perkelti žemyn tarp to paties lygio užduočių (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Pasirinkite vieną užduotį, kad ją perkeltumėte aukštyn ar žemyn Ganto diagramoje.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Aukščiai braižomi tiek kartų didesni už ilgius",
   "How far each cross section reaches either side of the line": "Kiek kiekvienas skersinis pjūvis siekia į abi linijos puses",

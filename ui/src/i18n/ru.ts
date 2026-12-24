@@ -25,6 +25,10 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Вверх среди задач её уровня (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Вниз среди задач её уровня (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Выберите одну задачу, чтобы переместить её вверх или вниз в диаграмме Ганта.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Высоты рисуются во столько раз крупнее длин",
   "How far each cross section reaches either side of the line": "Насколько каждый поперечный профиль простирается по обе стороны линии",

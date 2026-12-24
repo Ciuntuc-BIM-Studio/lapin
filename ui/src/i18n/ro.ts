@@ -23,6 +23,10 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Mută în sus printre sarcinile de pe nivelul ei (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Mută în jos printre sarcinile de pe nivelul ei (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Selectează o singură sarcină ca s-o muți în sus sau în jos în Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Înălțimile desenate de atâtea ori mai mari decât lungimile",
   "How far each cross section reaches either side of the line": "Cât de departe ajunge fiecare profil transversal de o parte și de alta a liniei",

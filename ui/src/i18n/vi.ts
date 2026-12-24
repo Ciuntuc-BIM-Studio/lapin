@@ -42,6 +42,10 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Lên trên giữa các công việc cùng cấp (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Xuống dưới giữa các công việc cùng cấp (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Chọn một công việc để di chuyển lên hoặc xuống trong Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Chiều cao vẽ lớn gấp bao nhiêu lần chiều dài",
   "How far each cross section reaches either side of the line": "Mỗi mặt cắt ngang vươn ra mỗi bên của tuyến bao xa",

@@ -25,6 +25,10 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "ຍ້າຍຂຶ້ນລະຫວ່າງໜ້າວຽກໃນລະດັບດຽວກັນ (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "ຍ້າຍລົງລະຫວ່າງໜ້າວຽກໃນລະດັບດຽວກັນ (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "ເລືອກໜຶ່ງໜ້າວຽກເພື່ອຍ້າຍຂຶ້ນ ຫຼື ລົງໃນ Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "ຄວາມສູງແຕ້ມສູງກວ່າຄວາມຍາວຈຳນວນເທົ່ານີ້",
   "How far each cross section reaches either side of the line": "ແຕ່ລະໜ້າຕັດຂວາງໄປໄກເທົ່າໃດທັງສອງຂ້າງຂອງເສັ້ນ",

@@ -25,6 +25,10 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "在同级任务中上移 (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "在同级任务中下移 (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "请选择一项任务以在甘特图中上移或下移。",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "高度相对长度放大的倍数",
   "How far each cross section reaches either side of the line": "每个横断面向线两侧延伸的距离",

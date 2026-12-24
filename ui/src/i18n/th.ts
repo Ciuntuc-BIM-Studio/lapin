@@ -23,6 +23,10 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "ย้ายขึ้นในงานระดับเดียวกัน (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "ย้ายลงในงานระดับเดียวกัน (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "เลือกงานหนึ่งรายการเพื่อย้ายขึ้นหรือลงใน Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "วาดความสูงให้สูงกว่าความยาวกี่เท่า",
   "How far each cross section reaches either side of the line": "หน้าตัดขวางแต่ละหน้ายื่นออกไปแต่ละด้านของเส้นเท่าใด",

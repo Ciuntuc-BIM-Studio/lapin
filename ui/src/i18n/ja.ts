@@ -34,6 +34,10 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "同じ階層のタスク内で上へ (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "同じ階層のタスク内で下へ (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "ガントで上下に移動するタスクを 1 つ選択してください。",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "高さを長さの何倍で描くか",
   "How far each cross section reaches either side of the line": "各横断面が線の両側にどこまで伸びるか",

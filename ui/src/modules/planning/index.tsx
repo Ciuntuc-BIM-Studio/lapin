@@ -12,7 +12,7 @@
  * machines and formwork sets on the tasks, the daily histogram and the serial levelling.
  */
 
-import { BarChart3, RefreshCw, CalendarDays, ChartGantt, CheckCheck, CircleOff, CirclePlay, Clapperboard, Diamond, FileVideo, Flag, FlagOff, LayoutPanelTop, Sheet, FileDown, FileSpreadsheet, FileUp, IndentDecrease, IndentIncrease, Link2, ListPlus, Plus, Scale, SearchX, Unlink2, Users, Wand2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, BarChart3, RefreshCw, CalendarDays, ChartGantt, CheckCheck, CircleOff, CirclePlay, Clapperboard, Diamond, FileVideo, Flag, FlagOff, LayoutPanelTop, Sheet, FileDown, FileSpreadsheet, FileUp, IndentDecrease, IndentIncrease, Link2, ListPlus, Plus, Scale, SearchX, Unlink2, Users, Wand2 } from 'lucide-react';
 import type { LapinModule } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { exportIfc } from '../../engine/files';
@@ -20,7 +20,7 @@ import { TaskSection } from './TaskSection';
 import { SelectionToTask } from './SelectionToTask';
 import { ElementTasksSection, inSomeTask, TaskLinksSection } from './TaskLinksSection';
 import { ganttOnSheet, SimulationCard, SimulationLooks, toggleSimulation, ViewDateSection } from './SimulationView';
-import { addTask, assignSelection, clearBaseline, exportMsp, exportXlsx, importMsp, importProgress, retimeFromFields, indent, linkSelected, markSelection, openGantt, outdent, saveBaseline, selectUnlinked, taskElementsOf, unlinkSelected } from './schedule';
+import { addTask, assignSelection, clearBaseline, exportMsp, exportXlsx, importMsp, importProgress, retimeFromFields, indent, moveDown, moveUp, linkSelected, markSelection, openGantt, outdent, saveBaseline, selectUnlinked, taskElementsOf, unlinkSelected } from './schedule';
 import { lazyPart } from '../../platform/lazyPart';
 import { dateOf, dayOf, dragDays, namesOf, showDate, ticks } from './gantt';
 import { addGeneratorSection } from './generatorSections';
@@ -63,6 +63,8 @@ const planning: LapinModule = {
         small: [
           { id: 'planning.indent', label: 'Indent', icon: IndentIncrease, run: indent },
           { id: 'planning.outdent', label: 'Outdent', icon: IndentDecrease, run: outdent },
+          { id: 'planning.moveUp', label: 'Move up', icon: ArrowUp, run: moveUp },
+          { id: 'planning.moveDown', label: 'Move down', icon: ArrowDown, run: moveDown },
           { id: 'planning.link', label: 'Link tasks', icon: Link2, run: linkSelected },
           { id: 'planning.unlink', label: 'Unlink tasks', icon: Unlink2, run: unlinkSelected },
         ],

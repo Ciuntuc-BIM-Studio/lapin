@@ -13,6 +13,7 @@ summary: The work schedule in a Gantt chart: generated from the model or made by
 - **Calendar…**: the working days and hours, the holidays and the winter break (below).
 - **Task** and **Milestone**: a new task or milestone before the task selected in the Gantt (or at the end).
 - **Indent**, **Outdent**, **Link** and **Unlink**: the WBS and the links of the tasks selected.
+- **Move up** and **Move down** (<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> in the Gantt, or right-click a task): the task selected moves among the tasks at its level, its own tasks with it; the WBS numbers follow.
 - **Add to task…** (TA) and **Elements without a task**: the model's elements in the tasks (below).
 - **Simulate**, **Stages sheet…**, **Gantt on sheet** and **Export video…**: the 4D simulation, the model as the schedule has it on a day (below).
 - **Mark done** (MD), **Mark started** (MS), **Mark not started**, **Save baseline**, **Clear baseline** and **Import progress…**: progress and the baseline (below).

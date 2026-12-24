@@ -25,6 +25,10 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Flyt op blandt opgaverne på samme niveau (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Flyt ned blandt opgaverne på samme niveau (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Vælg én opgave for at flytte den op eller ned i Gantt-diagrammet.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Højder tegnet så mange gange højere end længder",
   "How far each cross section reaches either side of the line": "Hvor langt hvert tværsnit når til hver side af linjen",

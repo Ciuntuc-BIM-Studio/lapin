@@ -23,6 +23,10 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // Tasks moved up and down in the Gantt.
+  "Move up among the tasks at its level (Alt+↑)": "Μετακίνηση πάνω μεταξύ των εργασιών του επιπέδου της (Alt+↑)",
+  "Move down among the tasks at its level (Alt+↓)": "Μετακίνηση κάτω μεταξύ των εργασιών του επιπέδου της (Alt+↓)",
+  "Select one task to move it up or down in the Gantt.": "Επιλέξτε μία εργασία για να τη μετακινήσετε πάνω ή κάτω στο Gantt.",
   // A profile drawing changed in its Properties.
   "Heights drawn this many times taller than lengths": "Τα ύψη σχεδιάζονται τόσες φορές μεγαλύτερα από τα μήκη",
   "How far each cross section reaches either side of the line": "Πόσο εκτείνεται κάθε διατομή εκατέρωθεν της γραμμής",

@@ -101,6 +101,27 @@ export const linkSelected = onTasks('planning.linkChain', 'Select two tasks or m
 export const unlinkSelected = onTasks('planning.unlink', 'Select the tasks to unlink in the Gantt.');
 export const deleteSelected = onTasks('planning.deleteTasks', 'Select the tasks to delete in the Gantt.');
 
+/** The task selected moved up (−1) or down (+1) among those at its level, what is under it with it: one undo step. */
+export function moveTask(offset: -1 | 1): void {
+  const ids = selectedTasks();
+  if (ids.length !== 1) { notify('Select one task to move it up or down in the Gantt.'); return; }
+  void execute('planning.moveTask', { id: ids[0], offset });
+}
+export const moveUp = () => moveTask(-1);
+export const moveDown = () => moveTask(1);
+
+/** A task row's right-click: up and down among its siblings, in and out a level, deleted. */
+export function taskMenuItems(): { label: string; onSelect: () => void }[] {
+  const one = selectedTasks().length === 1;
+  return [
+    ...(one ? [{ label: 'Move up', onSelect: moveUp }, { label: 'Move down', onSelect: moveDown }] : []),
+    { label: 'Indent', onSelect: indent },
+    { label: 'Outdent', onSelect: outdent },
+    { label: 'Delete', onSelect: deleteSelected },
+  ];
+}
+
+
 const title = () => safeFileName(usePlanning.getState().data?.name ?? 'Work schedule', 'Work schedule');
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
