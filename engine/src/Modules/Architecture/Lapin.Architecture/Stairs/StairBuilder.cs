@@ -1194,9 +1194,22 @@ public static class StairBuilder
             if (existing != null) ctx.Remove(existing.Id);
             return;
         }
-        if (existing != null && m.RelatingOf(existing.Id, IfcClass.RelVoidsElement)?.Id == slab.Id) return;
-        if (existing != null) ctx.Remove(existing.Id);
-        var opening = new Entity(ctx.NewId(), IfcClass.OpeningElement, stair.Class == IfcClass.Ramp ? "Ramp opening" : "Stair opening", new JsonObject { ["stairId"] = stair.Id }, "OPENING");
+        if (existing != null)
+        {
+            if (m.RelatingOf(existing.Id, IfcClass.RelVoidsElement)?.Id == slab.Id) return;
+            // Now under another slab: the same opening, its GlobalId kept, voids that one instead (audit 24.12.2026, E23).
+            if (m.RelationsOf(existing.Id, IfcClass.RelVoidsElement).FirstOrDefault(r => r.Related.Contains(existing.Id)) is { } voids)
+            {
+                if (voids.Related.Count == 1) { ctx.ReplaceRelation(voids with { Relating = slab.Id }); return; }
+                ctx.Unrelate(IfcClass.RelVoidsElement, existing.Id);
+            }
+            ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelVoidsElement, slab.Id, [existing.Id]));
+            return;
+        }
+        // Made again (noOpening set and cleared, the stair back under a slab): the id derived from the stair's, the same each time.
+        var id = GlobalId.Derive(stair.Id, "stairOpening");
+        if (m.Get(id) != null) id = ctx.NewId();
+        var opening = new Entity(id, IfcClass.OpeningElement, stair.Class == IfcClass.Ramp ? "Ramp opening" : "Stair opening", new JsonObject { ["stairId"] = stair.Id }, "OPENING");
         ctx.Add(opening);
         ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelVoidsElement, slab.Id, [opening.Id]));
     }

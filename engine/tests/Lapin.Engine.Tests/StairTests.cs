@@ -128,6 +128,30 @@ public class StairTests
         Assert.Equal(before, f.Session.Geometry(slab)!.Parts.Sum(p => Measure.Volume(p.Solid)), 6);
     }
 
+    /// <summary>The floor opening keeps its GlobalId when the stair moves under another slab or the opening is switched off and on (audit 24.12.2026, E23).</summary>
+    [Fact]
+    public void A_stairs_opening_keeps_its_id_under_another_slab_and_when_made_again()
+    {
+        var f = TwoStoreys(out var upper);
+        JsonArray Box(double x0, double x1) => new(new JsonArray(x0, -2), new JsonArray(x1, -2), new JsonArray(x1, 6), new JsonArray(x0, 6));
+        var first = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = Box(-2, 8) })!["id"]!;
+        var second = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = Box(20, 30) })!["id"]!;
+        var id = Stair(f, "straight");
+        var opening = StairBuilder.OpeningOf(f.Model, id)!.Id;
+        Assert.Equal(first, f.Model.RelatingOf(opening, IfcClass.RelVoidsElement)!.Id);
+        f.Run("architecture.updateStair", new JsonObject { ["id"] = id, ["x"] = 22, ["y"] = 0 });
+        Assert.Equal(opening, StairBuilder.OpeningOf(f.Model, id)!.Id);
+        Assert.Equal(second, f.Model.RelatingOf(opening, IfcClass.RelVoidsElement)!.Id);
+        Assert.Single(f.Model.OfClass(IfcClass.OpeningElement));
+        f.Run("architecture.updateStair", new JsonObject { ["id"] = id, ["noOpening"] = true });
+        f.Run("architecture.updateStair", new JsonObject { ["id"] = id, ["noOpening"] = false });
+        var again = StairBuilder.OpeningOf(f.Model, id)!.Id;
+        f.Run("architecture.updateStair", new JsonObject { ["id"] = id, ["noOpening"] = true });
+        f.Run("architecture.updateStair", new JsonObject { ["id"] = id, ["noOpening"] = false });
+        Assert.Equal(again, StairBuilder.OpeningOf(f.Model, id)!.Id);
+        Assert.Equal(GlobalId.Derive(id, "stairOpening"), again);
+    }
+
     [Fact]
     public void A_stair_follows_its_type_and_what_it_fixes()
     {
