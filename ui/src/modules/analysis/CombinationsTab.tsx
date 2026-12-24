@@ -15,8 +15,9 @@ const setOptions = (args: Record<string, unknown>) => void execute('analysis.set
 
 export function CombinationsTab({ data, cases }: { data: CombinationsDto; cases: LoadCaseDto[] }) {
   useLang((s) => s.lang);
-  const { ultimate, serviceability } = groupCombinations(data.combinations);
+  const { ultimate, equilibrium, serviceability } = groupCombinations(data.combinations);
   const groups: [string, CombinationDto[]][] = [['Ultimate limit state', ultimate], ['Serviceability limit state', serviceability]];
+  if (equilibrium.length > 0) groups.splice(1, 0, ['Equilibrium (EQU)', equilibrium]);
   return (
     <>
       {data.options && <FactorsSection o={data.options} />}
@@ -88,6 +89,10 @@ function FactorsSection({ o }: { o: CombinationOptionsDto }) {
           </span>
         )}
       </div>
+      <label className="row small" title="Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own">
+        <input type="checkbox" data-testid="combo-equilibrium" checked={o.equilibrium === true} onChange={(e) => setOptions({ equilibrium: e.target.checked })} />
+        <span>Equilibrium (EQU) combinations</span>
+      </label>
       <details className="small" data-testid="combo-psi">
         <summary>ψ by category</summary>
         <table className="standards-table">
@@ -196,7 +201,7 @@ function AddCombination({ cases }: { cases: LoadCaseDto[] }) {
         </select>
       </div>
       <FactorFormAdd key={version} cases={cases} name={name} kind={kind} onDone={() => { setName(''); setVersion(version + 1); }} />
-      <p className="muted small">A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.</p>
+      <p className="muted small">A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, equilibrium ones to the EQU envelope only, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.</p>
     </>
   );
 }

@@ -15699,7 +15699,7 @@ export const JA: Record<string, string> = {
   "The model has no project.": "モデルにプロジェクトがありません。",
   "The seismic results are asked through the analysis queries.": "耐震の結果は解析クエリで取得します。",
   "The seismic analysis did not run: analysis.modal says why.": "耐震解析が実行されませんでした：理由はanalysis.modalで確認してください。",
-  "An envelope is „uls”, „sls” or „seismic”.": "包絡は「uls」「sls」または「seismic」です。",
+  "An envelope is „uls”, „sls”, „equ” or „seismic”.": "包絡は「uls」「sls」「equ」または「seismic」です。",
   "Not made yet: expressions 6.10a and 6.10b, snow with the imposed load on roofs (EN 1991-1-1 3.3.2), CR 0-2012's values; the seismic combination comes with the seismic parameters (its own envelope).": "未実装：式6.10aと6.10b、屋根の積載荷重と同時の積雪（EN 1991-1-1 3.3.2）、CR 0-2012の値。耐震組み合わせは耐震パラメータとともに提供されます（専用の包絡）。",
   "The seismic code": "耐震規準",
   "The design ground acceleration ag (a fraction of g)": "設計地盤加速度 ag（gの割合）",
@@ -15890,7 +15890,7 @@ export const JA: Record<string, string> = {
   "Frequent (SLS)": "頻発（SLS）",
   "Quasi-permanent (SLS)": "準永続（SLS）",
   "Seismic (with AEd)": "耐震（AEdあり）",
-  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "各ケースに掛ける係数。空欄のケースは除外されます。終局と偶発の組み合わせは終局包絡と検討に、使用限界の組み合わせはそれぞれの包絡に入ります（特性組み合わせはたわみの検討にも）。耐震の組み合わせは、耐震パラメータが指定されるとその係数 ± AEdになります。",
+  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, equilibrium ones to the EQU envelope only, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "各ケースに掛ける係数。空欄のケースは除外されます。終局と偶発の組み合わせは終局包絡と検討に、つり合いの組み合わせはEQU包絡のみに、使用限界の組み合わせはそれぞれの包絡に入ります（特性組み合わせはたわみの検討にも）。耐震の組み合わせは、耐震パラメータが指定されるとその係数 ± AEdになります。",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "目安：CR 0-2012（γG 1.35、γQ 1.5は表7.2、ψは表7.1：積雪 0.7、0.5、0.4、風 0.7、0.2、0）。",
   "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "目安：CTE DB SE（スペイン）。その表 4.1 と 4.2：γG 不利な側 1.35、有利な側 0.80、γQ 1.5、ψ はその表による（積雪は標高1000 mまでの敷地、風 0.6、0.5、0）、土圧 1.35 と 0.70、水圧 1.20 と 0.90（これらの種類の永続ケース）。",
   "Edition of the rules": "規定の版",
@@ -20797,6 +20797,11 @@ export const JA: Record<string, string> = {
   "Essentials: each group shows its large tools and one More ▾": "基本: 各グループに大きなツールと「その他 ▾」を1つ表示",
   "All: every tool of each group": "すべて: 各グループのすべてのツール",
   "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "スタート画面のロールカードは、建築家とエンジニアを「基本」で開始します。大きなツールは表示されたままで、各グループの小さなツールは「その他 ▾」の下にワンクリックで表示されます。「すべて」は従来どおりすべてを表示します。",
+  // The equilibrium (EQU) combinations (issue #120).
+  "Equilibrium (EQU)": "つり合い（EQU）",
+  "Equilibrium, EQU (envelope)": "つり合い、EQU（包絡）",
+  "Equilibrium (EQU) combinations": "つり合い（EQU）の組み合わせ",
+  "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "転倒・滑り・浮き上がりを検討する組み合わせも作ります（EN 1990 表A1.2(A)）：固定荷重ケースと各ゾーンはそれぞれγG,supまたはγG,infを取ります",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21178,7 +21183,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `カテゴリ ${m[2]} の部屋 ${m[1]} 件がどのケースにも含まれていません：analysis.addMissingCases が Q-${m[3]} を作成します。`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” は何も含まれていません：組み合わせから除外されます。`],
   [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `移動集中荷重の位置は代替案です：各組み合わせはそのうち1つを取ります（${m[1]} 個の組み合わせ）。`],
-  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” は終局限界状態の組み合わせで主たる作用となる場合、ゾーン ${m[2]} ごとに載荷されます（${m[3] === 'every arrangement' ? 'すべての配置' : 'EN 1992-1-1 5.1.3：全ゾーン、交互のゾーン、隣接する2ゾーンずつ'}）：${m[4]} ${m[4] === '1' ? '組み合わせ' : '組み合わせ'}。それ以外ではすべてのゾーンが載荷されます（従たる作用、6.10a、使用限界状態）。`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. (Where it accompanies one, or in 6\.10a, those arrangements or none \(EN 1990 6\.4\.3\.2\)\. Elsewhere all its zones are loaded \(serviceability\)\.|Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.)$/, (m) => `„${m[1]}” は終局限界状態の組み合わせで主たる作用となる場合、ゾーン ${m[2]} ごとに載荷されます（${m[3] === 'every arrangement' ? 'すべての配置' : 'EN 1992-1-1 5.1.3：全ゾーン、交互のゾーン、隣接する2ゾーンずつ'}）：${m[4]} ${m[4] === '1' ? '組み合わせ' : '組み合わせ'}。${m[5].startsWith('Where') ? "従たる作用となる場合と6.10aでは、その配置か無載荷です（EN 1990 6.4.3.2）。それ以外ではすべてのゾーンが載荷されます（使用限界状態）。" : "それ以外ではすべてのゾーンが載荷されます（従たる作用、6.10a、使用限界状態）。"}`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” にはゾーン（${m[2]}）があります：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 の組み合わせ' : 'ルールに記載された組み合わせ'}はすべてを載荷します。ゾーン載荷は EN 1990 の組み合わせでのみ行われます。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” は偶発作用です：偶発組み合わせはまだ作成されません。`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” にはカテゴリがありません：ψ にはカテゴリ A の値（0.7、0.5、0.3）を使用します。`],
@@ -21541,4 +21546,9 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ドア' : '窓'} ${m[2]} × ${m[3]} は開口の穴（${m[4]} × ${m[5]}、頭部はそのまま）の内側に収まりません。より小さいタイプを選んでください。`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `DWG からはまだ読み込まれません：${m[1]}。DXF として保存すると、同じ図面から Lapin が読めるもの（ハッチング、寸法、楕円、スプライン、属性）が取り込まれます。`],
+  // The equilibrium (EQU) notes (issue #120).
+  [/^(.+) has no equilibrium \(EQU\) factors: no equilibrium combinations are made\.$/, (m) => `${JA[m[1]] ?? m[1]}にはつり合い（EQU）の係数がないため、つり合いの組み合わせは作られません。`],
+  [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `従たる配置を組むと終局の組み合わせが${m[1]}を超えるため、従たる各ケースは全ゾーンに載荷します。`],
+  [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `つり合い（EQU）の組み合わせは作られません：固定荷重の部分と変動荷重の配置が${m[1]}を超えます。ゾーンか固定荷重ケースを減らしてください。`],
+  [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `つり合い（EQU）、${m[1].replace(/Table (\S+)/, "表$1").replace(', stability', ", 安定")}：固定荷重の各ケースとゾーンを独立した作用としてγG,sup ${m[2]}またはγG,inf ${m[3]}、変動作用は不安定化する側でγQ ${m[4]}（従たる作用はψ0）、安定化する側では載荷なし：${m[5]}組み合わせ、EQU包絡のみ。断面の検討は終局の組み合わせを使います。`],
 ];

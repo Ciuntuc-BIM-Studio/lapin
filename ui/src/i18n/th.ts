@@ -15527,7 +15527,7 @@ export const TH: Record<string, string> = {
   "The model has no project.": "แบบจำลองไม่มีโครงการ.",
   "The seismic results are asked through the analysis queries.": "ผลแผ่นดินไหวเรียกผ่านคำสั่งสอบถามของการวิเคราะห์.",
   "The seismic analysis did not run: analysis.modal says why.": "การวิเคราะห์แผ่นดินไหวไม่ได้ทำงาน: analysis.modal บอกสาเหตุ.",
-  "An envelope is „uls”, „sls” or „seismic”.": "เอนเวโลปคือ „uls”, „sls” หรือ „seismic”.",
+  "An envelope is „uls”, „sls”, „equ” or „seismic”.": "เอนเวโลปคือ „uls”, „sls”, „equ” หรือ „seismic”.",
   "Not made yet: expressions 6.10a and 6.10b, snow with the imposed load on roofs (EN 1991-1-1 3.3.2), CR 0-2012's values; the seismic combination comes with the seismic parameters (its own envelope).": "ยังไม่ได้ทำ: นิพจน์ 6.10a และ 6.10b, หิมะร่วมกับน้ำหนักบรรทุกจรบนหลังคา (EN 1991-1-1 3.3.2), ค่าของ CR 0-2012; การรวมน้ำหนักบรรทุกแผ่นดินไหวมาพร้อมกับพารามิเตอร์แผ่นดินไหว (เอนเวโลปของมันเอง).",
   "The seismic code": "มาตรฐานแผ่นดินไหว",
   "The design ground acceleration ag (a fraction of g)": "ความเร่งพื้นดินออกแบบ ag (เศษส่วนของ g)",
@@ -15718,7 +15718,7 @@ export const TH: Record<string, string> = {
   "Frequent (SLS)": "บ่อย (SLS)",
   "Quasi-permanent (SLS)": "กึ่งถาวร (SLS)",
   "Seismic (with AEd)": "แผ่นดินไหว (พร้อม AEd)",
-  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "ตัวประกอบของแต่ละกรณีที่นำมารวม; ช่องที่ว่างคือไม่รวมกรณีนั้น การรวมแบบประลัยและแบบอุบัติเหตุไปที่เอนเวโลปประลัยและการตรวจสอบ แบบสภาวะใช้งานไปที่เอนเวโลปของมัน (แบบลักษณะเฉพาะไปที่การตรวจสอบการแอ่นตัวด้วย) ส่วนแบบแผ่นดินไหวคือตัวประกอบของมัน ± AEd เมื่อระบุพารามิเตอร์แผ่นดินไหวแล้ว.",
+  "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, equilibrium ones to the EQU envelope only, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "ตัวประกอบของแต่ละกรณีที่นำมารวม; ช่องที่ว่างคือไม่รวมกรณีนั้น การรวมแบบประลัยและแบบอุบัติเหตุไปที่เอนเวโลปประลัยและการตรวจสอบ แบบสมดุลไปที่เอนเวโลป EQU เท่านั้น แบบสภาวะใช้งานไปที่เอนเวโลปของมัน (แบบลักษณะเฉพาะไปที่การตรวจสอบการแอ่นตัวด้วย) ส่วนแบบแผ่นดินไหวคือตัวประกอบของมัน ± AEd เมื่อระบุพารามิเตอร์แผ่นดินไหวแล้ว.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "ค่าบ่งชี้: CR 0-2012 (γG 1.35, γQ 1.5 ตามตารางที่ 7.2, ψ ตามตารางที่ 7.1: หิมะ 0.7, 0.5, 0.4; ลม 0.7, 0.2, 0).",
   "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "ค่าบ่งชี้: CTE DB SE (สเปน) ตาราง 4.1 และ 4.2 ของเอกสารนั้น: γG 1.35 เมื่อไม่เป็นผลดี และ 0.80 เมื่อเป็นผลดี, γQ 1.5, ψ ตามตารางของเอกสารนั้น (หิมะสำหรับที่ตั้งสูงไม่เกิน 1000 m; ลม 0.6, 0.5, 0); แรงดันดิน 1.35 และ 0.70 และแรงดันน้ำ 1.20 และ 0.90 สำหรับกรณีถาวรของประเภทเหล่านั้น.",
   "Edition of the rules": "ฉบับของกฎ",
@@ -20464,6 +20464,11 @@ export const TH: Record<string, string> = {
   "Essentials: each group shows its large tools and one More ▾": "สำคัญ: แต่ละกลุ่มแสดงเครื่องมือขนาดใหญ่และ เพิ่มเติม ▾ หนึ่งปุ่ม",
   "All: every tool of each group": "ทั้งหมด: ทุกเครื่องมือของแต่ละกลุ่ม",
   "The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.": "การ์ดบทบาทในหน้าเริ่มต้นเริ่ม สถาปนิกและวิศวกร ที่ สำคัญ เครื่องมือใหญ่ยังคงมองเห็นได้ และเครื่องมือเล็กของแต่ละกลุ่มอยู่ห่างเพียงคลิกเดียวใต้ เพิ่มเติม ▾ ทั้งหมด แสดงทุกอย่างเหมือนเดิม.",
+  // The equilibrium (EQU) combinations (issue #120).
+  "Equilibrium (EQU)": "สมดุล (EQU)",
+  "Equilibrium, EQU (envelope)": "สมดุล, EQU (เอนเวโลป)",
+  "Equilibrium (EQU) combinations": "การรวมสมดุล (EQU)",
+  "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "สร้างการรวมสำหรับการพลิกคว่ำ การเลื่อนไถล และการยกตัวด้วย (EN 1990 ตาราง A1.2(A)): แต่ละกรณีถาวรและแต่ละโซนใช้ γG,sup หรือ γG,inf แยกกัน",
 };
 
 /** Phrases with a number or a name in them. */
@@ -20847,7 +20852,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} ห้องในประเภท ${m[2]} ไม่อยู่ในกรณีใดเลย: analysis.addMissingCases จะสร้าง Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ไม่มีรายการใด: จึงไม่นับรวมในการรวมน้ำหนักบรรทุก.`],
   [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `ตำแหน่งของน้ำหนักบรรทุกจุดเคลื่อนที่เป็นทางเลือก: แต่ละการรวมเลือกหนึ่งตำแหน่ง (${m[1]} การรวม).`],
-  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” ถูกจัดน้ำหนักบรรทุกตามโซน (${m[2]}) เมื่อเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด (${m[3] === 'every arrangement' ? 'ทุกรูปแบบการจัด' : 'EN 1992-1-1 5.1.3: ทุกโซน, โซนเว้นโซน, ครั้งละสองโซนติดกัน'}): ${m[4]} ${m[4] === '1' ? 'การรวม' : 'การรวม'} ส่วนอื่นทุกโซนรับน้ำหนักบรรทุก (ร่วม, 6.10a, สภาวะใช้งาน).`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. (Where it accompanies one, or in 6\.10a, those arrangements or none \(EN 1990 6\.4\.3\.2\)\. Elsewhere all its zones are loaded \(serviceability\)\.|Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.)$/, (m) => `„${m[1]}” ถูกจัดน้ำหนักบรรทุกตามโซน (${m[2]}) เมื่อเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด (${m[3] === 'every arrangement' ? 'ทุกรูปแบบการจัด' : 'EN 1992-1-1 5.1.3: ทุกโซน, โซนเว้นโซน, ครั้งละสองโซนติดกัน'}): ${m[4]} ${m[4] === '1' ? 'การรวม' : 'การรวม'} ${m[5].startsWith('Where') ? "เมื่อเป็นแรงร่วม หรือใน 6.10a ใช้รูปแบบเหล่านั้นหรือไม่ใส่ (EN 1990 6.4.3.2). ส่วนอื่นทุกโซนรับน้ำหนักบรรทุก (สภาวะใช้งาน)." : "ส่วนอื่นทุกโซนรับน้ำหนักบรรทุก (ร่วม, 6.10a, สภาวะใช้งาน)."}`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” มีโซน (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'การรวมของ ASCE 7' : 'การรวมที่ระบุในกฎ'} รับน้ำหนักบรรทุกทุกโซน; การจัดน้ำหนักบรรทุกตามโซนทำเฉพาะการรวมของ EN 1990 เท่านั้น.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” เป็นการกระทำแบบอุบัติเหตุ: ยังไม่สร้างการรวมน้ำหนักบรรทุกแบบอุบัติเหตุ.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” ไม่มีประเภท: ใช้ค่า ψ ของประเภท A (0.7, 0.5, 0.3).`],
@@ -21210,4 +21215,9 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ประตู' : 'หน้าต่าง'} ${m[2]} × ${m[3]} ไม่พอดีภายในช่องของช่องเปิด (${m[4]} × ${m[5]}, คงหัวไว้): เลือกชนิดที่เล็กกว่า`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ยังอ่านจาก DWG ไม่ได้: ${m[1]} เมื่อบันทึกเป็น DXF แบบเดียวกันจะนำสิ่งที่ Lapin อ่านได้เข้ามา (ลายแรเงา มิติ วงรี สไปลน์ แอตทริบิวต์)`],
+  // The equilibrium (EQU) notes (issue #120).
+  [/^(.+) has no equilibrium \(EQU\) factors: no equilibrium combinations are made\.$/, (m) => `${TH[m[1]] ?? m[1]} ไม่มีค่าตัวประกอบสมดุล (EQU): จึงไม่สร้างการรวมสมดุล.`],
+  [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `รูปแบบร่วมจะให้การรวมประลัยเกิน ${m[1]}: แต่ละกรณีร่วมจึงรับน้ำหนักทุกโซน.`],
+  [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `ไม่สร้างการรวมสมดุล (EQU): ส่วนถาวรและรูปแบบแปรผันให้เกิน ${m[1]}. ระบุโซนหรือกรณีถาวรให้น้อยลง.`],
+  [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `สมดุล (EQU), ${m[1].replace(/Table (\S+)/, "ตาราง $1").replace(', stability', ", เสถียรภาพ")}: γG,sup ${m[2]} หรือ γG,inf ${m[3]} กับแต่ละกรณีถาวรและโซนเป็นแรงแยกกัน, γQ ${m[4]} กับแรงแปรผันเมื่อทำให้เสียสมดุล (ψ0 กับแรงร่วม) และไม่ใส่เมื่อช่วยสมดุล: ${m[5]} การรวม, เฉพาะในเอนเวโลป EQU; การตรวจสอบออกแบบใช้การรวมประลัย.`],
 ];

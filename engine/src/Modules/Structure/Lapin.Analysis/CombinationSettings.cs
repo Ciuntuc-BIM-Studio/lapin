@@ -9,7 +9,8 @@ namespace Lapin.Analysis;
 /// The project's combination factors (docs/plan-fem.md §13.1), on the IfcProject (<c>analysisCombinations</c>): the named set
 /// (<c>en</c>, EN 1990 Annex A1 recommended; <c>cr0</c>, CR 0-2012; <c>asce7</c>; <c>es</c>, Spain's CTE DB SE; or one of the
 /// rule pack's, docs/plan-national-packs.md N1, read from the pack in use), its safety class (γd), each factor the project's own
-/// on top of it (γG,sup, γG,inf, γQ, ψ by category), the expression of the fundamental combination (6.10, or 6.10a and 6.10b with ξ), and the generated
+/// on top of it (γG,sup, γG,inf, γQ, ψ by category), the expression of the fundamental combination (6.10, or 6.10a and 6.10b with ξ), whether the
+/// equilibrium (EQU) combinations are made (<c>equilibrium</c>, off unless asked), and the generated
 /// combinations switched off (their keys). A project without it (every project made before §13) has the set <c>en</c>:
 /// exactly the combinations it had; a new project is given <c>cr0</c> (<see cref="NewProject"/>). Indicative, the user's.
 /// </summary>
@@ -25,6 +26,17 @@ public sealed record CombinationSettings
 
     /// <summary>The partial factors of a kind of permanent action (<see cref="Categories.PermanentKinds"/>): where it is unfavourable and where it is favourable.</summary>
     public sealed record KindFactors(double Unfavourable, double Favourable);
+
+    /// <summary>
+    /// A set's factors for the equilibrium limit state (EQU): a permanent action's where it destabilises (γG,sup) and where it
+    /// stabilises (γG,inf), a destabilising variable action's (γQ; a stabilising one takes 0), and the kinds of permanent action
+    /// with their own. They are a table of their own, so the project's γ (6.10's) do not change them. <see cref="Source"/> names
+    /// the table.
+    /// </summary>
+    public sealed record EquilibriumFactors(string Source, double GammaGSup, double GammaGInf, double GammaQ)
+    {
+        public IReadOnlyDictionary<string, KindFactors> PermanentKinds { get; init; } = new Dictionary<string, KindFactors>();
+    }
 
     /// <summary>
     /// A named set of factors (docs/plan-national-packs.md, N1): its partial factors, ψ by category (of use, snow, wind; a
@@ -49,6 +61,9 @@ public sealed record CombinationSettings
         /// takes γG, as in EN 1990 Annex A1.
         /// </summary>
         public IReadOnlyDictionary<string, KindFactors> PermanentKinds { get; init; } = new Dictionary<string, KindFactors>();
+
+        /// <summary>The set's equilibrium (EQU) factors; none: the set has no such table (ASCE/SEI 7).</summary>
+        public EquilibriumFactors? Equilibrium { get; init; }
 
         /// <summary>ψ of a category (null for a case without one).</summary>
         public Psi? Table(string? category) => category != null && PsiTable.TryGetValue(category, out var p) ? p : null;
@@ -82,7 +97,10 @@ public sealed record CombinationSettings
         PsiKeys.Select(k => (k, f(k))).Where(x => x.Item2 != null).ToDictionary(x => x.k, x => x.Item2!);
 
     /// <summary>EN 1990 Annex A1, the recommended values: γ 1.35, 1.0, 1.5, ψ by Table A1.1 (<see cref="Categories.TableOf"/>).</summary>
-    public static readonly FactorSet EnSet = new(En, "EN 1990 Annex A1, recommended values", 1.35, 1.0, 1.5, TableFrom(Categories.TableOf));
+    public static readonly FactorSet EnSet = new(En, "EN 1990 Annex A1, recommended values", 1.35, 1.0, 1.5, TableFrom(Categories.TableOf))
+    {
+        Equilibrium = new("EN 1990 Table A1.2(A)", 1.10, 0.90, 1.5),
+    };
 
     /// <summary>
     /// CR 0-2012 (Cod de proiectare. Bazele proiectării construcțiilor): Table 7.2 (γ, the fundamental combination, 6.9) and
@@ -95,7 +113,10 @@ public sealed record CombinationSettings
         Categories.Wind => new Psi(0.7, 0.2, 0),
         "H" => new Psi(0.7, 0, 0),
         _ => Categories.TableOf(c),
-    }));
+    }))
+    {
+        Equilibrium = new("CR 0-2012 Table 7.3 (ECH)", 1.10, 0.90, 1.5),
+    };
 
     /// <summary>
     /// ASCE/SEI 7-22 §2.3.1's basic strength combinations (LRFD), for ACI 318-25 and AISC 360-22 (docs/plan-aci-aisc.md §5): its
@@ -125,6 +146,10 @@ public sealed record CombinationSettings
     }))
     {
         PermanentKinds = new Dictionary<string, KindFactors> { [Categories.Earth] = new(1.35, 0.70), [Categories.Water] = new(1.20, 0.90) },
+        Equilibrium = new("CTE DB SE Table 4.1, stability", 1.10, 0.90, 1.5)
+        {
+            PermanentKinds = new Dictionary<string, KindFactors> { [Categories.Earth] = new(1.35, 0.80), [Categories.Water] = new(1.05, 0.95) },
+        },
     };
 
     /// <summary>Lapin's set of a name (en for any other).</summary>
@@ -140,6 +165,8 @@ public sealed record CombinationSettings
     /// <summary>The project's safety class (a key of its set's <see cref="FactorSet.SafetyClasses"/>), when it names one.</summary>
     public string? SafetyClass { get; init; }
     public IReadOnlySet<string> Disabled { get; init; } = new HashSet<string>();
+    /// <summary>Whether the equilibrium (EQU) combinations are made.</summary>
+    public bool Equilibrium { get; init; }
     /// <summary>Whether the project says anything (a project without it gives exactly the combinations of before §13).</summary>
     public bool Stored { get; init; }
     /// <summary>The sets the project may use: its rule pack's, then Lapin's (<see cref="LoadRuleSection.Sets"/>).</summary>
@@ -213,6 +240,7 @@ public sealed record CombinationSettings
             OwnExpression = (string?)o["expression"] is { } e && Expressions.Contains(e) ? e : null,
             OwnXi = Num(o, "xi", 0.5, 1.0),
             SafetyClass = (string?)o["safetyClass"] is { Length: > 0 } sc ? sc : null,
+            Equilibrium = o["equilibrium"] is JsonValue equ && equ.TryGetValue<bool>(out var on) && on,
             Disabled = (o["disabled"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [],
             Stored = true,
         };
@@ -249,6 +277,7 @@ public sealed record CombinationSettings
             ["sets"] = new JsonObject(Sets.Select(x => KeyValuePair.Create(x.Key, (JsonNode?)SetJson(x.Value)))),
             ["safetyClass"] = SafetyClass, ["gammaD"] = GammaD,
         };
+        if (Equilibrium) o["equilibrium"] = true;
         if (MissingSet != null) o["missingSet"] = MissingSet;
         if (SnowZone is { } z) o["snowZone"] = new JsonObject { ["from"] = z.From, ["s0k"] = SnowS0k, ["psi"] = z.Psi.ToJson() };
         return o;
@@ -270,14 +299,14 @@ public sealed record CombinationSettings
     }
 
     /// <summary>
-    /// {set?, gammaGSup?, gammaGInf?, gammaQ?, psi?: {category: {0, 1, 2} | null} | null, expression?, xi?, safetyClass?}: written
+    /// {set?, gammaGSup?, gammaGInf?, gammaQ?, psi?: {category: {0, 1, 2} | null} | null, expression?, xi?, safetyClass?, equilibrium?}: written
     /// onto the project's own; null takes one back to the set's (the set itself back to en, as a project of before §13; the safety
-    /// class back to none, γd 1), absent leaves it. A set is one of the rule pack's or Lapin's; a safety class one of the set's.
+    /// class back to none, γd 1; equilibrium back to off), absent leaves it. A set is one of the rule pack's or Lapin's; a safety class one of the set's.
     /// </summary>
     public static void Write(ICommandContext ctx, JsonObject a)
     {
-        string[] keys = ["set", "gammaGSup", "gammaGInf", "gammaQ", "psi", "expression", "xi", "safetyClass"];
-        if (!keys.Any(a.ContainsKey)) throw new CommandException("Say the set, a partial factor, ψ, the expression, ξ or the safety class.");
+        string[] keys = ["set", "gammaGSup", "gammaGInf", "gammaQ", "psi", "expression", "xi", "safetyClass", "equilibrium"];
+        if (!keys.Any(a.ContainsKey)) throw new CommandException("Say the set, a partial factor, ψ, the expression, ξ, the safety class or whether to make the equilibrium combinations.");
         var own = Own(ctx, out var project);
         var sets = LoadRuleSection.Sets(ctx.Model);
         if (a.ContainsKey("set"))
@@ -302,6 +331,15 @@ public sealed record CombinationSettings
                 else if (Json.Number(a[key]) is { } v && double.IsFinite(v) && v >= min && v <= max) own[key] = v;
                 else throw new CommandException($"{what} is a number from {N(min)} to {N(max)}.");
             }
+        if (a.ContainsKey("equilibrium"))
+        {
+            if (a["equilibrium"] is null) own.Remove("equilibrium");
+            else if (a["equilibrium"] is JsonValue equ && equ.TryGetValue<bool>(out var on))
+            {
+                if (on) own["equilibrium"] = true; else own.Remove("equilibrium");
+            }
+            else throw new CommandException("equilibrium is true or false.");
+        }
         if (a.ContainsKey("expression"))
         {
             if (a["expression"] is null) own.Remove("expression");

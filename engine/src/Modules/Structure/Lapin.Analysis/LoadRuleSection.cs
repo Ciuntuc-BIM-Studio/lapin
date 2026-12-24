@@ -196,6 +196,9 @@ public sealed class LoadRuleSection : IRuleSection
         return new CombinationSettings.FactorSet(name, label, gSup, gInf, gQ, psi)
         {
             Expression = expression, Xi = xi, SnowZones = zones.OrderBy(z => z.From).ToList(), SafetyClasses = classes, Listed = listed, PermanentKinds = kinds,
+            // A pack states no equilibrium table: it keeps the one of the set it is completed from. A list of combinations is the
+            // whole of a set's, with no equilibrium ones to add.
+            Equilibrium = listed.Count > 0 ? null : basis.Equilibrium,
         };
     }
 
