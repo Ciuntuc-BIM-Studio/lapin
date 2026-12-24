@@ -20,6 +20,8 @@ Orice export și orice fișier salvat de Lapin cere întâi numele, cu numele pr
 
 Un fișier `.lapin` ține tot proiectul: modelul, vederile, planșele, materialele cu imaginile lor proprii și versiunile.
 
+**Copia de dinainte.** În aplicația desktop, fiecare salvare peste un fișier păstrează lângă el fișierul așa cum era înaintea acelei salvări, cu `.bak` adăugat la nume: salvarea lui `casa.lapin` păstrează copia de dinainte ca `casa.lapin.bak`. E o singură copie, înlocuită la fiecare salvare. Dacă o salvare a ieșit greșit (s-a salvat alt model sau fișierul nu se mai deschide), redenumește `casa.lapin.bak` cu un nume al lui, terminat în `.lapin`, de exemplu `casa-inainte.lapin`, și deschide-l. Browserul nu păstrează o astfel de copie: acolo fiecare salvare e un fișier al ei.
+
 ## Șabloane de proiect
 
 Un șablon e configurarea unui proiect fără modelul lui, ca tipurile și setările pe care le faci o dată să pornească orice proiect nou. **Fișier → Salvează ca șablon…** păstrează proiectul deschis sub un nume: tipurile de pereți, planșee, uși, ferestre, scări, tavane și structură, materialele și profilele, unitățile și standardele de desen (stiluri de text, de cote și de etichete, straturi), stilurile de vedere, etajele, vederile, planșele și cartușele, iar din informațiile proiectului ce ține de birou (proiectantul, cine semnează). Nu păstrează niciun element (niciun perete, niciun desen, nicio încăpere), nicio problemă sau observație, niciun deviz sau grafic și nici informațiile proprii lucrării (numărul, beneficiarul, amplasamentul și autorizația).

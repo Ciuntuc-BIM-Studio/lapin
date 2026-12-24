@@ -20,6 +20,8 @@ Every export and every file Lapin saves asks for its name first, with the projec
 
 A `.lapin` file holds the whole project: the model, the views, the sheets, the materials with their own images, and the versions.
 
+**The previous copy.** In the desktop app, each save over a file keeps the file as it was before that save beside it, with `.bak` added to its name: saving `house.lapin` keeps the copy before it as `house.lapin.bak`. There is one such copy, replaced at every save. If a save went wrong (the wrong model saved, or a file that no longer opens), rename `house.lapin.bak` to a name of its own ending in `.lapin`, such as `house-before.lapin`, and open it. The browser keeps no such copy: each save there is a file of its own.
+
 ## Project templates
 
 A template is a project's set-up without its model, so the types and settings you make once start every new project. **File → Save as template…** keeps the project open under a name: its wall, floor, door, window, stair, ceiling and structure types, its materials and profiles, its units and drafting standards (text, dimension and tag styles, layers), its view styles, storeys, views, sheets and title blocks, and of its information what belongs to the office (the designer, who signs). It keeps no element (no wall, no drawing, no room), no issue or remark, no estimate or schedule, and not the job's own information (its number, client, site and permit).

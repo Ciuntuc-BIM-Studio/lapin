@@ -49,6 +49,30 @@ public sealed class PackageTests : IDisposable
         Assert.Equal(2.5, (double)read["d"]["height"]!);
     }
 
+    /// <summary>
+    /// A whole number saved in a number column reads back as the journal reads it: an int (an item board's item index) as well as a
+    /// double; a fraction a double (audit 24.12.2026, E5).
+    /// </summary>
+    [Fact]
+    public void A_whole_number_attribute_reads_back_as_an_int_and_as_a_double()
+    {
+        var rows = new List<Entity>
+        {
+            new("a", "IfcAnnotation", "a", new JsonObject { ["item"] = 3, ["big"] = 123456789, ["k"] = new JsonArray(1, 2) }),
+            new("b", "IfcAnnotation", "b", new JsonObject { ["item"] = 2.5, ["big"] = -40000.0, ["k"] = new JsonArray(0.5) }),
+        };
+        var read = ArrowTables.ReadEntities(ArrowTables.WriteEntities(rows, id => id[0] - 'a')).ToDictionary(x => x.Entity.Id, x => x.Entity.Attrs);
+        Assert.True(read["a"]["item"]!.AsValue().TryGetValue<int>(out var i) && i == 3);
+        Assert.True(read["a"]["item"]!.AsValue().TryGetValue<double>(out var d) && d == 3);
+        Assert.Equal(123456789L, (long)read["a"]["big"]!);
+        Assert.True(read["a"]["k"]![1]!.AsValue().TryGetValue<int>(out var k) && k == 2);
+        Assert.Equal(2.5, (double)read["b"]["item"]!);
+        Assert.False(read["b"]["item"]!.AsValue().TryGetValue<int>(out _));
+        Assert.Equal(-40000, (int)read["b"]["big"]!);
+        Assert.Equal(0.5, (double)read["b"]["k"]![0]!);
+        foreach (var r in rows) Assert.True(JsonNode.DeepEquals(r.Attrs, read[r.Id]), read[r.Id].ToJsonString());
+    }
+
     static void SameModel(IModelView a, IModelView b)
     {
         Assert.Equal(a.Entities.Select(e => e.Id), b.Entities.Select(e => e.Id));   // creation order kept
@@ -85,6 +109,36 @@ public sealed class PackageTests : IDisposable
             Assert.Equal(f.Bounds(wall.Id), g.Bounds(wall.Id));
             Assert.Equal(f.Usage(wall.Id), g.Usage(wall.Id));
         }
+    }
+
+    /// <summary>A save over a file keeps the file as it was beside it, <c>.lapin.bak</c>: one copy, the one before the last save (audit 24.12.2026, E6).</summary>
+    [Fact]
+    public void A_save_keeps_the_previous_file_as_a_backup_beside_it()
+    {
+        var f = Project();
+        var path = PathOf("kept.lapin");
+        var bak = LapinPackage.BackupOf(path);
+        Assert.Equal(path + ".bak", bak);
+        var files = PackageFiles.Create();
+        files.Save(f.Session, path);
+        Assert.False(File.Exists(bak));   // nothing was there before
+        var first = File.ReadAllBytes(path);
+        var walls = f.Model.OfClass(IfcClass.Wall).Count();
+        f.Wall(0, 7, 4, 7);
+        files.Save(f.Session, path);
+        Assert.Equal(first, File.ReadAllBytes(bak));
+        var g = new Fixture();
+        PackageFiles.Open(g.Session, bak);
+        Assert.Equal(walls, g.Model.OfClass(IfcClass.Wall).Count());
+        // Saved again: the copy is the one before this save, and the project still opens whole.
+        var second = File.ReadAllBytes(path);
+        f.Wall(0, 9, 4, 9);
+        files.Save(f.Session, path);
+        Assert.Equal(second, File.ReadAllBytes(bak));
+        var h = new Fixture();
+        PackageFiles.Open(h.Session, path);
+        Assert.Equal(walls + 2, h.Model.OfClass(IfcClass.Wall).Count());
+        Assert.False(File.Exists(path + ".saving"));
     }
 
     [Fact]
