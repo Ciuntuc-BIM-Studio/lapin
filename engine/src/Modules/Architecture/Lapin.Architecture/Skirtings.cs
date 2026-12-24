@@ -478,7 +478,8 @@ public static class Skirtings
     {
         var o = new List<(double, double)>();
         var openings = new List<(Openings.WallFrame F, Openings.Placed P)>();
-        foreach (var w in m.OfClass(IfcClass.Wall))
+        // The walls near the line only (audit E14), not every wall of the model: a door is in a wall the line runs along.
+        foreach (var w in WallsNear.Along(m, WallsNear.Sides(pts, closed), WallsNear.Reach + off))
         {
             if (Spatial.StoreyOf(m, w.Id)?.Id != storeyId || w.Attrs["start"] == null) continue;
             foreach (var p in Openings.PlacedOn(m, w.Id))

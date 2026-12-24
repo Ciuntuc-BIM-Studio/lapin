@@ -580,7 +580,7 @@ public static class Rooms
     {
         if (room.Attrs["finishHatch"] is JsonValue on && on.TryGetValue<bool>(out var shows) && !shows) return null;
         var m = c.Model;
-        if (m.OfClass(RoomFinishes.Class).FirstOrDefault(e => e.Str("roomId") == room.Id && e.Str("part") == part) is not { } finish
+        if (RoomFinishes.PartsOf(m, room.Id).FirstOrDefault(e => e.Str("part") == part) is not { } finish
             || hidden.Contains(finish.Id) || graphics.Hides(finish)) return null;
         if (RoomFinishes.SpecOf(m, finish) is not { } spec || RoomFinishes.HatchOf(m, spec, part) is not { } h
             || HatchLibrary.Find(h.Pattern, patterns) is not { Solid: false } pattern) return null;
