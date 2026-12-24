@@ -380,7 +380,7 @@ function ErrorBox({ error }: { error: string }) {
   useLang((s) => s.lang);
   const shown = humanizeError(tr(error), nodes, tr);
   return (
-    <div className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
+    <div data-overlay="error" className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
       {shown.text}
       {shown.details && <details className="error-details" onClick={(e) => e.stopPropagation()}><summary>{tr('Details')}</summary><span>{shown.details}</span></details>}
     </div>

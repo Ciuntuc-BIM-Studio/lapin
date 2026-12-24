@@ -17,7 +17,7 @@ export function ReferenceModelBand() {
   if (!r) return null;
   const n = r.ids?.summary;
   return (
-    <div className="reference-band" data-cde-reference={r.document}>
+    <div data-overlay="reference-band" className="reference-band" data-cde-reference={r.document}>
       <div className="reference-band-line">
         <span className="chip">{r.withProject ? 'Linked, read-only' : 'Read-only'}</span>
         <span data-no-i18n>{r.title}</span> <span className="muted" data-no-i18n>{r.file}</span>

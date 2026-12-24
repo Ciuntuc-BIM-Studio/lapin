@@ -4888,3 +4888,6 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 
 .own-rules { margin: 6px 0; }
 .own-rules > summary { cursor: pointer; }
+
+/* Commands…: the word of another program a command was found by (audit P10). */
+.palette-alias { color: var(--accent); white-space: nowrap; }

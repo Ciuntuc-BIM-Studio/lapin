@@ -89,7 +89,7 @@ export function BuildReplay() {
   if (!open) return null;
   const shown = Math.min(step, total);
   return (
-    <div className="replay-bar" role="region" aria-label="Build replay" data-testid="build-replay">
+    <div data-overlay="replay-bar" className="replay-bar" role="region" aria-label="Build replay" data-testid="build-replay">
       <button type="button" className="icon mini" title={playing ? 'Pause' : 'Play'}
         onClick={() => useBuildReplay.setState((s) => ({ playing: !s.playing, step: s.step >= total ? 0 : s.step }))}>
         {playing ? <Pause size={13} /> : <Play size={13} />}

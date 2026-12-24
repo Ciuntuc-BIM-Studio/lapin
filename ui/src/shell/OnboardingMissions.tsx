@@ -52,7 +52,7 @@ export function OnboardingMissions() {
 
   if (minimized) {
     return (
-      <button type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
+      <button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
         <Sparkles size={13} />
         <span>Missions</span>
         <span className="mission-count">{totalDone}/{all.length}</span>
@@ -61,7 +61,7 @@ export function OnboardingMissions() {
   }
 
   return (
-    <aside className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
+    <aside data-overlay="mission-card" className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
       <header className="mission-head">
         <span className="mission-title"><Compass size={14} /><span>Missions</span><span data-no-i18n> · </span><span>{WORKSPACE_LABELS[workspace]}</span></span>
         <span className="mission-count">{totalDone}/{all.length}</span>

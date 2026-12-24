@@ -175,7 +175,7 @@ export function ViewportHud() {
       {xrayPeeking && <div className="xray-peek-badge" role="status">X-Ray peek · release <kbd data-no-i18n>X</kbd></div>}
       {/* Not over a schedule or a sheet: their toolbars run across the pane's top (reports #65, #170), and a schedule has no mode, level or snap to tell. */}
       {parts.hud === 'over' && !hudHidesOver(facts.view) && (
-        <div className="hud-card">
+        <div className="hud-card" data-overlay="hud-card">
           <span className="eyebrow">Mode</span><span>{facts.mode}</span>
           <span className="eyebrow">Level</span><span>{facts.level} <span className="accent">{facts.elevation}</span></span>
           <span className="eyebrow">View</span><span>{facts.view}</span>
@@ -193,7 +193,7 @@ export function ViewportHud() {
         </button>
       )}
       {floating && !hidden && (
-        <div className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
+        <div data-overlay="hotbar" className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
           {shown.map((id, i) => {
             const q = quickSlot(id);
             const t = q?.tool ?? null;

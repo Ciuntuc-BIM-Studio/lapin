@@ -35,7 +35,7 @@ export function PerformanceHud() {
   const row = (label: string, value: string, key = label) => <div key={key} className="perf-row"><span>{label}</span><b>{value}</b></div>;
   const gpuNa = snap && !snap.gpuTimer;
   return (
-    <div className="perf-hud" data-testid="perf-hud">
+    <div data-overlay="perf-hud" className="perf-hud" data-testid="perf-hud">
       <div className="perf-head">
         <span className="panel-title">Performance status</span>
         <button type="button" className="icon" onClick={() => setPerfStatus(false)} title="Close"><X size={12} /></button>

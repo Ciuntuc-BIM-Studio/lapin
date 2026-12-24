@@ -41,7 +41,7 @@ export function SelectionCard() {
     const fields = mainFields(cls?.fields, node.props);
     const keys = bindingText('app.propsOverlay').split(', ')[0];
     return (
-      <div className="sel-card props" role="region" aria-label="Selection">
+      <div data-overlay="sel-card" className="sel-card props" role="region" aria-label="Selection">
         <span className="eyebrow"><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 ? ` · ${count} selected` : ''}</span>
         <span className="panel-title">{node.name}</span>
         {node.editable && fields.length > 0 && <dl className="fields">{fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}
@@ -55,7 +55,7 @@ export function SelectionCard() {
   // Each button's keys as the user has them bound (Keyboard shortcuts…), not as written here.
   const tip = (label: string, id: string) => { const keys = bindingText(id).split(', ')[0] || findTool(id)?.shortcut; return keys ? `${label} — ${keys}` : label; };
   return (
-    <div className="sel-mini-bar" role="toolbar" aria-label="Selection actions" data-testid="selection-mini-bar">
+    <div data-overlay="sel-mini-bar" className="sel-mini-bar" role="toolbar" aria-label="Selection actions" data-testid="selection-mini-bar">
       <span className="sel-mini-tag">
         <span data-i18n-ctx="class">{cls?.label ?? node.type}</span>
         {count > 1 && <span className="muted" data-no-i18n> · {count}</span>}

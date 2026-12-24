@@ -1,7 +1,8 @@
 /**
  * Commands… (Ctrl+K): every command by its name, with its shortcuts from the
  * registry, recent commands first when opened empty, fuzzy matching and tool
- * icons; type to narrow, the arrows to choose, Enter to run.
+ * icons; type to narrow, the arrows to choose, Enter to run. A word from another program (Revit's "grid", AutoCAD's
+ * "xref", SketchUp's "push pull") finds the command too, the row saying which word it was (audit P10, commandAliases.ts).
  */
 
 import { useMemo, useState } from 'react';
@@ -10,6 +11,7 @@ import { useUi } from '../app/store';
 import { bindingText, commands, runCommand, useBindings } from '../app/commands';
 import { findTool } from '../platform/modules';
 import { t } from '../i18n';
+import { aliasesOf, matchedAlias } from '../app/commandAliases';
 
 const RECENT_KEY = 'lapin.palette.recent';
 const MAX_RECENT = 8;
@@ -67,7 +69,12 @@ export function CommandPalette() {
     const scored: { c: (typeof all)[number]; s: number }[] = [];
     for (const c of all) {
       const text = `${c.label} ${c.category} ${c.group ?? ''} ${t(c.label)} ${t(c.category)} ${bindingText(c.id)}`.toLowerCase();
-      const s = matchScore(text, words);
+      let s = matchScore(text, words);
+      // A word of another program: found by it, after the names that match on their own.
+      if (s < 0) {
+        const a = aliasesOf(c.id).map((x) => x.word.toLowerCase()).join(' ');
+        if (a && words.every((w) => a.includes(w) || text.includes(w))) s = 3;
+      }
       if (s >= 0) scored.push({ c, s });
     }
     scored.sort((a, b) => a.s - b.s || (recentRank.get(a.c.id) ?? 999) - (recentRank.get(b.c.id) ?? 999));
@@ -91,10 +98,13 @@ export function CommandPalette() {
             const tool = findTool(c.id);
             const Icon = tool?.icon;
             const isRecent = !words.length && recentRank.has(c.id);
+            const nameText = `${c.label} ${c.category} ${c.group ?? ''} ${t(c.label)} ${t(c.category)}`.toLowerCase();
+            const alias = matchedAlias(c.id, words, matchScore(nameText, words) >= 0);
             return (
               <li key={c.id} role="option" aria-selected={i === at} className={i === at ? 'on' : undefined} onMouseEnter={() => setAt(i)} onMouseDown={(e) => { e.preventDefault(); run(c.id); }}>
                 <span className="palette-icon" aria-hidden>{Icon ? <Icon size={14} strokeWidth={1.6} /> : isRecent ? <Clock size={13} className="muted" /> : null}</span>
                 <span>{c.label}</span>
+                {alias && <span className="palette-alias small" data-testid="palette-alias" data-no-i18n>{alias.program}: {alias.word} →</span>}
                 <span className="muted small"><span>{c.category}</span>{c.group && <> · <span>{c.group}</span></>}</span>
                 <span className="grow" />
                 {bindingText(c.id) && <kbd data-no-i18n>{bindingText(c.id)}</kbd>}

@@ -6,5 +6,5 @@ export function ScopeNote({ dialog }: { dialog: string | null }) {
   const text = scopeNote(dialog);
   const home = projectSettingsNote(dialog);
   if (!text && !home) return null;
-  return <div className="scope-note" role="note" data-testid="scope-note">{text && <span>{text}</span>}{text && home && ' '}{home && <span>{home}</span>}</div>;
+  return <div data-overlay="scope-note" className="scope-note" role="note" data-testid="scope-note">{text && <span>{text}</span>}{text && home && ' '}{home && <span>{home}</span>}</div>;
 }

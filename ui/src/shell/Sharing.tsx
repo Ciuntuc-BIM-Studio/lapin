@@ -271,7 +271,7 @@ export function GuestBar() {
     );
   }
   return (
-    <div className="guest-bar" role="status">
+    <div data-overlay="guest-bar" className="guest-bar" role="status">
       <Users size={13} />
       {welcome ? <span>In {welcome.host}'s session{welcome.role === 'viewer' ? ', to look' : ''}</span> : <span>Joining {invitation() ? 'the session' : ''}…</span>}
       {!connected && welcome && <span className="muted">· reconnecting…</span>}
