@@ -146,13 +146,12 @@ public static class ConcreteMembers
             values.AddRange([new("At/s", Cm2(atS), "cm²/m"), new("ΣAsl", Cm2(asl), "cm²"), new("Asw/s", Cm2(aswS), "cm²/m"), new("s,max", ConcreteDesign.TorsionLinkSpacing(m.B, m.H, d) * 1000, "mm")]);
         return new Check("concrete.torsion", "Torsion", clause, g.Utilisation, values,
             (g.Utilisation > 1
-                ? "TEd/TRd,max + VEd/VRd,max is over 1 even at the least cot θ (6.29): the section is too small. "
+                ? "TEd/TRd,max + VEd/VRd,max > 1 at the least cot θ (6.29): the section is too small. "
                 : minimum
                     ? "TEd/TRd,c + VEd/VRd,c ≤ 1: minimum reinforcement only (6.31). "
-                    : "Closed links, At/s in each leg and Asw/s in the two with the shear's, at no more than s,max (9.2.3(3)). ΣAsl is added to the longitudinal bars all round, one in each corner and no more than 350 mm apart (9.2.3(4)). ")
-            + "Utilisation: 6.29 at the least cot θ; the steel takes the largest cot θ it allows, one for shear and torsion (6.3.2(2)). "
-            + "A solid rectangle, a slab's flanges not counted; ΣAsl is not reduced in the compression zone (6.3.2(3)). "
-            + "Torsion that only comes from compatibility may be left to minimum reinforcement (6.3.1(2)): the engineer's judgement.") { X = at.X };
+                    : "Closed links no more than s,max apart: At/s in each leg, Asw/s in both with the shear's (9.2.3). ΣAsl goes round the section, a bar in each corner, 350 mm apart at most. ")
+            + "Utilisation: 6.29 at the least cot θ. A rectangle without flanges; ΣAsl not reduced in compression (6.3.2(3)). "
+            + "Compatibility torsion may be left to minimum reinforcement (6.3.1(2)).") { X = at.X };
     }
 
     /// <summary>

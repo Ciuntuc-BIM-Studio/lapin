@@ -141,7 +141,14 @@ public class SeismicFrameExampleTests(ITestOutputHelper output)
         Assert.InRange(D(columns[0]["utilisation"]), 0.175 - 0.005, 0.175 + 0.005);
         Assert.Equal("Axial force and biaxial bending", (string?)columns[0]["governing"]!["name"]);
         Assert.Equal("G1 + AEd", (string?)columns[0]["governing"]!["combinationName"]);
-        Assert.InRange(D(beams[0]["utilisation"]), 0.144 - 0.005, 0.144 + 0.005);
+        // The slabs twist the beams, so torsion with shear (EN 1992-1-1 6.3.2, eq. 6.29) governs them: the row's TEd and VEd against
+        // 30 × 50's TRd,max = 70.70 kN·m and VRd,max = 551.6 kN at cot θ = 1 in C25/30, worked by hand in Ec2TorsionTests.
+        Assert.InRange(D(beams[0]["utilisation"]), 0.196 - 0.005, 0.196 + 0.005);
+        Assert.Equal("Torsion", (string?)beams[0]["governing"]!["name"]);
+        var worstBeam = Q(f, "check", new JsonObject { ["id"] = (string)beams[0]["id"]! })["members"]!.AsArray().Single(m => (string?)m!["id"] == (string?)beams[0]["id"])!;
+        var torsion = worstBeam["checks"]!.AsArray().Single(c => (string?)c!["key"] == "concrete.torsion")!;
+        double Shown(string name) => D(torsion["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]);
+        Assert.Equal(Shown("TEd") / 70.697 + Shown("VEd") / 551.61, D(beams[0]["utilisation"]), 1e-3);
         output.WriteLine($"columns max {D(columns[0]["utilisation"]):0.###} {(string?)columns[0]["governing"]!["name"]} ({(string?)columns[0]["governing"]!["combinationName"]}); " +
             $"beams max {D(beams[0]["utilisation"]):0.###} {(string?)beams[0]["governing"]!["name"]} ({(string?)beams[0]["governing"]!["combinationName"]})");
 
