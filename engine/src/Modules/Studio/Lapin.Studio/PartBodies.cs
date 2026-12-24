@@ -14,9 +14,9 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp, PartPrimitives.Sphere, PartPrimitives.Torus];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
-    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "twistSteps", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
+    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "twistSteps", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius", "radius", PartPrimitives.TubeKey];
     /// <summary>
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
@@ -199,6 +199,8 @@ public static class PartBodies
         // A fixed body (decision 3805, stage U7): its triangles as kept, moved by its own offset.
         if (PartMesh.Is(b)) return [new(name, material, own.Length < 1e-12 ? PartMesh.Build(b, name) : SolidBuilder.Translate(PartMesh.Build(b, name), own), null)];
         if (PartSculptural.IsSculpturalOp(b)) return PartSculptural.BuildBody(def, b, values, name, _booleans);
+        // A sphere or a torus (the Christmas model's gap 3): no outline, its numbers and its offset.
+        if (PartPrimitives.Is(b)) return [new(name, material, PartPrimitives.Build(b, values, name, own), null)];
         double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
         var (outlines, plane, off, sketch) = Source(def, b, values, name);
         var (u, v, n) = Parts.Frame(plane);

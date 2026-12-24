@@ -25,6 +25,8 @@ import { EditBodyForm } from './PartBodyForm';
 import { EditPanelForm } from './PanelBodyForm';
 import type { PanelInfo } from './panels';
 import { FreeBodyForm } from './PartFreeForm';
+import { EditRoundForm } from './PartRoundForm';
+import { isRoundBody } from './roundBodyModel';
 import { enterPartCage } from './subdStore';
 import { PartSteps } from './PartSteps';
 import { enterPartSketch } from './PartSketchEdit';
@@ -108,6 +110,7 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
       </li>
       {editing && entry.body && <li className="form">{free
         ? <FreeBodyForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />
+        : isRoundBody(entry.body) ? <EditRoundForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />
         : entry.body.op === 'panel' ? <EditPanelForm tree={tree} body={entry.body as PanelInfo} name={name} onDone={() => setEditing(false)} />
         : <EditBodyForm tree={tree} body={entry.body} sketch={entry.sketch} name={name} onDone={() => setEditing(false)} />}</li>}
       {free && <li className="nested"><button type="button" className="link" data-part-body-shape={name} title="Pull the points of the body's cage in 3D" onClick={() => void enterPartCage(tree.id, name)}><PenTool size={12} />Edit shape</button></li>}
@@ -116,7 +119,7 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
   );
 }
 
-const OP_LABEL: Record<string, string> = { extrude: 'Extrude', revolve: 'Revolve', sweep: 'Sweep', loft: 'Loft', panel: 'Panel' };
+const OP_LABEL: Record<string, string> = { extrude: 'Extrude', revolve: 'Revolve', sweep: 'Sweep', loft: 'Loft', panel: 'Panel', sphere: 'Sphere', torus: 'Torus' };
 
 /** The browser: the origin planes, the bodies in order with their sketch under each, the steps, the elements. */
 export function PartTreePanel() {

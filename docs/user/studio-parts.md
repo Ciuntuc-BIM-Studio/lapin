@@ -118,6 +118,10 @@ A cushion that stays as wide and deep as the part says, raised in the middle.
 
 The **Make a part** button on a SubD solid's card (Studio page) does the same from a body you already shaped in the model.
 
+### Round bodies: Sphere and Torus
+
+A bulb, a bauble, a wreath: **Sphere** and **Torus** in the editor's tools add a round body with no sketch. A sphere has its **Radius**; a torus its **Ring radius** (to the middle of its tube), its **Tube radius** and its **Axis** (upright: lying flat, or along x or y: standing). **Centre x**, **y** and **z** place it from the part's origin. Each number takes a length or a formula of the parameters (`=R`), and the body joins, cuts or intersects the others as any body does. Both are as fine as every other curve of the model, and closed.
+
 ## The Parts editor
 
 Select a Studio solid or a placed part in 3D and do one of these: press **Tab**, **double-click** it, or use **Parts editor** in **Studio → Parts** or in its Properties. **New part** and **Open in Parts editor** in the Library open it too, with no object chosen.
@@ -139,6 +143,7 @@ The rest of the model fades and cannot be selected, but you can snap to it; **Sh
 | **Sketch** | A sketch on a plane of the part's origin, with an optional offset (a length or `=formula`). |
 | **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose), **Cut** (take it away from them) or **Intersect** (keep only what it shares with it). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
 | **Fillet**, **Chamfer**, **Push/Pull**, **Shell**, **Mirror**, **Array** | Studio's 3D tools. In the Parts editor what they make is a **step of the part**, so every object of the part has it and it follows the parameters. |
+| **Sphere**, **Torus** | A round body with no sketch: its radius (a torus' ring and tube radii and axis) and its centre, each a length or `=formula`. See [Round bodies](#round-bodies-sphere-and-torus). |
 | **Panel from face**, **Vertical panel**, **Horizontal panel**, **Frontal panel** | Panels made from the faces of the driving body: see [Panels from a driving body](#panels-from-a-driving-body). |
 
 Depth, angle and offsets accept a value in the project's unit or a formula of the parameters, with or without the leading `=` (`=W / 2` and `W / 2` are the same); so do the corners of a part written by hand or by a script.
@@ -372,6 +377,21 @@ The **Parts editor** includes a **Sculptural & CNC** tool group for ornamental a
 - **Deform** (`Bend`, `Twist`, `Taper`) and **Flow** (`Flow along curve`): deform or wrap any sculptural body along a curve while preserving watertightness.
 - **Trace**: traces closed contours from a reference PNG directly into an editable part sketch.
 - **CNC**: checks 3-axis vertical (`-Z`) undercuts, tight internal corners, thin walls and stock waste; exports binary **STL**, **3MF** (millimetres, Z-up, G54 origin) and **16-bit PNG heightmaps**; splits oversized parts into bed-sized **tiles with alignment pin holes**; or **slices** a solid into 2.5D sheet layers as a nested **DXF**.
+
+## Light strings
+
+A string of bulbs along an eave, scallops along a fence, a garland round a tree: select a placed part (a bulb made with **Sphere**), then **Studio → Modify → Arrays ▾ → Light string**.
+
+![A garland spiralling up a tree and a string scalloped along a fence, with its cable](shots/light-strings-3d.webp)
+
+![The Light string dialog](shots/light-strings-dialog.webp)
+
+- **Line**: **Points clicked in a plan** (at the **Height of the points** above the part's level; Enter ends them), **Along a line clicked in a plan** (a line, polyline, arc, wall or 3D path: a 3D path's heights are kept, so a string climbs a gable), or **A spiral round an upright axis** (its centre, **Bottom height**, **Spiral height**, **Turns**, and a **Radius at the bottom** and **at the top**: a cone for a tree).
+- **Copies given by** their **Spacing** (measured along the string) or their **Count** (shared out from end to end).
+- **Sag between the points**: how far the string hangs at the middle of each span, as a real cable does (**A catenary**) or as **A parabola**. **Hooks every** hangs it from more points along each straight run: a fence's scallops between its posts.
+- **Cable radius**: a thin closed cable along the string, made again with it (0: none).
+
+The string is one undo step and stays one arrangement: the selected bulb is its first copy, and every copy is the same part, drawn as instances of its one body however many there are. Change it in **Properties → Array**, or move the path it follows: the copies go to their new places and keep their identities (and their GlobalIds in IFC). Several parts alternating along one string (red, gold, green, blue) are made by a script with `typeIds`.
 
 ## Where to go next
 

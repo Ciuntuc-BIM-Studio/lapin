@@ -53,6 +53,10 @@ export function ArraySection({ node }: { node: NodeDto }) {
   const live = items.filter((i) => i.ids?.length).length;
   const kind = String(p.kind ?? 'row');
   const set = (args: Record<string, unknown>) => void execute('array.update', { id: arr.id, ...args });
+  const str = (args: Record<string, unknown>) => void execute('studio.updateLightString', { id: arr.id, ...args });
+  const head = typeof p.strand === 'string' ? nodes.get(p.strand) ?? arr : arr;
+  const cable = typeof head.props.cableId === 'string' ? nodes.get(head.props.cableId) : undefined;
+  const cableRadius = typeof cable?.props.radius === 'number' ? cable.props.radius : 0;
   const vec = (key: string, i: number): number => (Array.isArray(p[key]) ? Number((p[key] as number[])[i] ?? 0) : 0);
   const setVec = (key: string, i: number, m: number | null) => {
     if (m == null) return;
@@ -83,8 +87,8 @@ export function ArraySection({ node }: { node: NodeDto }) {
       </dl>}
       <dl className="fields">
         <dt>Kind</dt>
-        <dd className="ro">{kind === 'path' ? 'Along a path' : kind === 'polar' ? 'Round a centre' : kind === 'grid' ? 'In a grid' : 'In a row'}</dd>
-        {kind !== 'grid' && <>
+        <dd className="ro">{kind === 'string' ? 'Light string' : kind === 'path' ? 'Along a path' : kind === 'polar' ? 'Round a centre' : kind === 'grid' ? 'In a grid' : 'In a row'}</dd>
+        {kind !== 'grid' && kind !== 'string' && <>
           <dt>Copies</dt>
           <dd><NumberField value={live} onCommit={(n) => { if (n != null && n >= 1) set({ count: Math.round(n), ...(kind === 'row' && typeof p.spacing === 'number' ? { spacing: null } : {}) }); }} /></dd>
         </>}
@@ -115,6 +119,22 @@ export function ArraySection({ node }: { node: NodeDto }) {
           <dt>Angle filled (°)</dt><dd><NumberField value={num('angle')} onCommit={(n) => { if (n != null) set({ angle: n }); }} /></dd>
           <dt>Centre x</dt><dd><LengthCell metres={Array.isArray(p.center) ? Number((p.center as number[])[0]) : 0} onCommit={(m) => { if (m != null) set({ center: [m, Array.isArray(p.center) ? Number((p.center as number[])[1]) : 0] }); }} /></dd>
           <dt>Centre y</dt><dd><LengthCell metres={Array.isArray(p.center) ? Number((p.center as number[])[1]) : 0} onCommit={(m) => { if (m != null) set({ center: [Array.isArray(p.center) ? Number((p.center as number[])[0]) : 0, m] }); }} /></dd>
+        </>}
+        {/* A light string (decision 4509): changed as a whole (every part alternating along it), its copies keeping their ids. */}
+        {kind === 'string' && <>
+          <dt>Copies</dt><dd><NumberField value={num('count') ?? live} onCommit={(n) => { if (n != null && n >= 2) str({ count: Math.round(n), spacing: null }); }} /></dd>
+          <dt>Spacing</dt><dd><LengthCell metres={num('spacing')} placeholder="shared out" onCommit={(m) => str(m && m > 0 ? { spacing: m, count: null } : { spacing: null, count: live })} /></dd>
+          <dt>Start distance</dt><dd><LengthCell metres={num('start') ?? 0} onCommit={(m) => { if (m != null) str({ start: m }); }} /></dd>
+          <dt>End distance</dt><dd><LengthCell metres={num('end') ?? 0} onCommit={(m) => { if (m != null) str({ end: m }); }} /></dd>
+          {!p.spiral && <>
+            <dt>Sag between the points (0: taut)</dt><dd><LengthCell metres={num('sag') ?? 0} onCommit={(m) => { if (m != null && m >= 0) str({ sag: m }); }} /></dd>
+            <dt>Hooks every (0: at the points)</dt><dd><LengthCell metres={num('sagEvery') ?? 0} onCommit={(m) => { if (m != null && m >= 0) str({ sagEvery: m }); }} /></dd>
+            <dt>Hangs as</dt>
+            <dd><select value={String(p.sagShape ?? 'catenary')} onChange={(e) => str({ sagShape: e.target.value })}>
+              <option value="catenary">A catenary (a real cable)</option><option value="parabola">A parabola</option>
+            </select></dd>
+          </>}
+          <dt>Cable radius (0: no cable)</dt><dd><LengthCell metres={cableRadius} onCommit={(m) => { if (m != null) str({ cable: m > 0 ? m : null }); }} /></dd>
         </>}
         {kind === 'path' && <>
           <dt>Path</dt><dd className="ro">{alongNode ? <span data-no-i18n>{alongNode.name}</span> : typeof p.pathLost === 'string' && p.pathLost ? <><span>Drawn points</span> <span data-no-i18n>(„{p.pathLost}”)</span></> : 'Drawn points'}</dd>

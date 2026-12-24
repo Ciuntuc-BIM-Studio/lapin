@@ -30,7 +30,7 @@ export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mod
 export type LoftMatch = 'auto' | 'index' | 'length';
 
 export interface BodyInfo {
-  name?: string; op?: SolidOp | 'subd' | 'panel'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string;
+  name?: string; op?: SolidOp | 'subd' | 'panel' | 'sphere' | 'torus'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string;
   /** A revolve's axis: u, v, a line of its sketch, or a point and a direction on the sketch written in the definition. */
   axis?: string | { at: Cell[]; dir: Cell[] };
   /** A loft's further profiles: sketches by id, or outlines written in the definition ({points, plane?, offset?}). */
@@ -44,6 +44,8 @@ export interface BodyInfo {
   twistAbout?: Cell[]; twistSteps?: Cell;
   /** A free-form body's (`op: 'subd'`) own fields. */
   thickness?: Cell; offset?: Cell[]; side?: string; levels?: number; stretch?: ({ by: string; from: number } | null)[];
+  /** A round body's (`op: 'sphere' | 'torus'`) radius and a torus' tube radius. */
+  radius?: Cell; tube?: Cell;
 }
 type Cell = number | string;
 /** An outline a loft goes through, written in the definition rather than drawn in a sketch. */
@@ -97,7 +99,7 @@ export function cellOf(v: number | string | undefined, kind: 'length' | 'angle' 
 /** The form of an existing body, to edit it. */
 export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) => string): BodyForm {
   return {
-    op: b.op === 'subd' || b.op === 'panel' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
+    op: b.op === 'subd' || b.op === 'panel' || b.op === 'sphere' || b.op === 'torus' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
     angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: typeof b.axis === 'object' ? '' : b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
     profiles: (b.profiles ?? []).filter((p): p is string => typeof p === 'string'), holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
     taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),

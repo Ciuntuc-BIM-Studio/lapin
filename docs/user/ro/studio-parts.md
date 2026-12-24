@@ -118,6 +118,10 @@ O pernă care rămâne atât de lată și de adâncă cât spune piesa, ridicat�
 
 Butonul **Fă o piesă** din fișa unui solid SubD (pagina Studio) face același lucru dintr-un corp pe care l-ai modelat deja în model.
 
+### Corpuri rotunde: Sferă și Tor
+
+Un bec, un glob, o coroniță: **Sferă** și **Tor** din uneltele editorului adaugă un corp rotund, fără schiță. Sfera are **Raza**; torul **Raza inelului** (până la mijlocul tubului), **Raza tubului** și **Axa** (verticală: culcat, sau pe x ori y: în picioare). **Centru x**, **y** și **z** îl așază față de originea piesei. Fiecare număr ia o lungime sau o formulă a parametrilor (`=R`), iar corpul se îmbină, taie sau intersectează cu celelalte ca orice corp. Amândouă sunt la fel de fine ca orice altă curbă a modelului și închise.
+
 ## Editorul de piese
 
 Selectează în 3D un solid Studio sau o piesă plasată și fă una dintre acestea: apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editorul de piese** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** și **Deschide în editorul de piese** din Bibliotecă îl deschid și ele, fără niciun obiect ales.
@@ -139,6 +143,7 @@ Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de
 | **Schiță** | O schiță pe un plan al originii piesei, cu o decalare opțională (o lungime sau `=formulă`). |
 | **Extrudare**, **Revoluție**, **Măturare**, **Loft** | Un corp dintr-o schiță: pe o adâncime (sau în ambele sensuri), în jurul unei axe cu un unghi, de-a lungul unei schițe-traseu sau prin mai multe schițe. Fiecare are **Operație**: **Nou**, **Îmbină** (îl unește cu corpul dinainte sau cu cel ales), **Tăiere** (îl scade din ele) sau **Intersectează** (păstrează doar ce are în comun cu el). **Găuri din contururile interioare** face gaură din orice contur închis din interiorul celui al corpului, și din unul desenat mai târziu. Un corp poate avea **Material** propriu. |
 | **Racordare**, **Teșire**, **Împinge/Trage**, **Coajă**, **Oglindește**, **Repetare** | Uneltele 3D ale Studio. În Editorul de piese ce fac ele e un **pas al piesei**, deci îl are fiecare obiect al piesei și urmează parametrii. |
+| **Sferă**, **Tor** | Un corp rotund fără schiță: raza (la tor razele inelului și tubului și axa) și centrul, fiecare o lungime sau `=formulă`. Vezi [Corpuri rotunde](#corpuri-rotunde-sferă-și-tor). |
 | **Panou dintr-o față**, **Panou vertical**, **Panou orizontal**, **Panou frontal** | Panouri făcute din fețele corpului director: vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director). |
 
 Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului sau o formulă a parametrilor, cu sau fără `=` în față (`=W / 2` și `W / 2` sunt același lucru); la fel colțurile unei piese scrise de mână sau dintr-un script.
@@ -369,6 +374,21 @@ O singură piesă plasată stă acolo unde era selecția și rămâne selectată
 - **Deform** (`Bend`, `Twist`, `Taper`) și **Flow** (`Flow along curve`): deformează sau înfășoară orice corp sculptural pe o curbă păstrând etanșeitatea.
 - **Trace**: extrage contururi închise dintr-o imagine PNG de referință direct într-o schiță editabilă a piesei.
 - **CNC**: verifică subtăierile pe 3 axe (`-Z`), colțurile interioare prea strânse față de diametrul frezei, pereții subțiri și pierderea de material; exportă **STL binar**, **3MF** (milimetri, Z-up, origine `G54`) și **heightmap PNG 16-bit**; împarte piesele mari în **plăci pe dimensiunea mesei CNC cu găuri de dibluri** sau le **feliază** în straturi 2.5D exportate ca **DXF**.
+
+## Șiruri de lumini
+
+Un șir de becuri pe streașină, ghirlande pe un gard, o instalație în jurul unui brad: selectează o piesă așezată (un bec făcut cu **Sferă**), apoi **Studio → Modifică → Multiplicări ▾ → Șir de lumini**.
+
+![O instalație în spirală pe un brad și un șir în ghirlande de-a lungul unui gard, cu cablul lui](shots/light-strings-3d.webp)
+
+![Dialogul Șir de lumini](shots/light-strings-dialog.webp)
+
+- **Linie**: **Puncte alese într-un plan** (la **Înălțimea punctelor** deasupra nivelului piesei; Enter le încheie), **De-a lungul unei linii alese într-un plan** (o linie, o polilinie, un arc, un perete sau un traseu 3D: înălțimile traseului 3D se păstrează, deci un șir urcă pe un fronton) sau **O spirală în jurul unei axe verticale** (centrul, **Înălțimea de jos**, **Înălțimea spiralei**, numărul de ture și o **Raza la bază** și **la vârf**: un con, pentru un brad).
+- **Copii date de** **Pasul lor** (măsurat de-a lungul șirului) sau **Numărul lor** (împărțite de la un capăt la altul).
+- **Săgeata dintre puncte**: cât atârnă șirul la mijlocul fiecărei deschideri, ca un cablu real (**Un lănțișor**) sau ca o parabolă. **Cârlige la fiecare** îl agață de mai multe puncte pe fiecare porțiune dreaptă: ghirlandele unui gard între stâlpi.
+- **Raza cablului**: un cablu subțire și închis de-a lungul șirului, refăcut odată cu el (0: fără).
+
+Șirul e un singur pas de anulare și rămâne o singură aranjare: becul selectat e prima lui copie, iar toate copiile sunt aceeași piesă, desenate ca instanțe ale unui singur corp oricâte ar fi. Îl schimbi în **Proprietăți → Repetare** sau muți traseul pe care îl urmează: copiile merg în noile locuri și își păstrează identitatea (și GlobalId-urile în IFC). Mai multe piese care alternează pe un șir (roșu, auriu, verde, albastru) se fac dintr-un script, cu `typeIds`.
 
 ## Mai departe
 

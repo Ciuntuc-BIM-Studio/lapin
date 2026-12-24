@@ -28810,6 +28810,42 @@ export const scenes = [
     },
   },
   {
+    // Light strings (the Christmas model's gap 3): a bulb part of one Sphere body, a garland spiralling up a cone, a string
+    // scalloped between hooks along a fence with its thin cable, and the Light string dialog on a selected bulb.
+    id: 'light-strings',
+    touches: ['studio', 'architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      // The ground floor (elevation 0): a string's points are model heights, a wall's height is from its level.
+      const storeys = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey');
+      const storey = (storeys.find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? storeys[0]).id;
+      const bulb = (await t.cmd('studio.createPart', { name: 'Bulb', def: { ifcClass: 'IfcFurnishingElement', sketches: [], bodies: [{ name: 'Bulb', op: 'sphere', radius: 0.03 }] } })).id;
+      await t.cmd('studio.primitive', { shape: 'cone', storeyId: storey, at: [2, 2, 0], radius: 1.1, radius2: 0, height: 3.4 });
+      const garland = await t.cmd('studio.lightString', { typeId: bulb, storeyId: storey, spacing: 0.15, spiral: { center: [2, 2], z: 0.35, height: 2.8, turns: 6, radius: 1.05, radiusTop: 0.15 } });
+      t.expect(garland.ids.length > 100, `the garland hangs ${garland.ids.length} bulbs`);
+      await t.cmd('architecture.addWall', { storeyId: storey, x1: 5, y1: 0, x2: 11, y2: 0, height: 1.2 });
+      const fence = await t.cmd('studio.lightString', { typeId: bulb, storeyId: storey, points: [[5.05, -0.2, 1.16], [10.95, -0.2, 1.16]], spacing: 0.17, sag: 0.15, sagEvery: 1.5, cable: 0.004 });
+      t.expect(!!fence.cable, 'the fence string has its cable');
+      await open3d(t);
+      await t.ui({ selection: null, selected: [] });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 1.35, pitch: -0.18, distance: 13, target: { x: 6, y: 1, z: 1.4 } }, false));
+      await t.wait(2500);
+      await t.page.mouse.move(4, 4);
+      await t.shot('light-strings-3d', { of: '[data-testid=view3d]', pad: 0 });
+      // The dialog on a selected bulb (Studio → Modify → Arrays ▾ → Light string).
+      const first = garland.ids[0];
+      await t.ui({ selection: first, selected: [first] });
+      // Not awaited (it waits for the dialog's answer); its promise ends with the dialog or the page.
+      t.page.evaluate(async () => (await import('/src/modules/studio/lightStringTool.ts')).lightStringSelection()).catch(() => {});
+      await t.page.locator('.ask-box').waitFor({ timeout: 10_000 });
+      await t.wait(400);
+      t.expect(await t.page.locator('.ask-box [data-field=sag], .ask-box input').count() > 3, 'the Light string dialog asks its line, spacing and sag');
+      await t.shot('light-strings-dialog', { of: '.ask-box', pad: 8 });
+      await t.keys('Escape');
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // Design options (docs/plan-design-options.md O1–O3, forum topic 422; decisions 4020–4029): two kitchen layouts of one set,
     // each drawn while its option is edited (the status bar's chip says which), Manage → Design options… listing them with the
     // primary, the plan on Automatic showing the primary, a plan set to the other in its Properties, and Move to option… on the

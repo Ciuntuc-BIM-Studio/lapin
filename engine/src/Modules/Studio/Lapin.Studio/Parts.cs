@@ -220,6 +220,13 @@ public static class Parts
                 PartMesh.Check(bo, BodyName(bo, bodies.Count));
                 continue;
             }
+            if (PartPrimitives.Is(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartPrimitives.Check(bo, BodyName(bo, bodies.Count), defaults);
+                continue;
+            }
             if (PartSubD.Is(bo))
             {
                 bodies.Add((JsonNode)bo.DeepClone());
@@ -863,7 +870,7 @@ public static class Parts
             foreach (var b in (def?["bodies"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var name = BodyName(b, ++i);
-                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b) || PartMesh.Is(b)))
+                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b) || PartMesh.Is(b) || PartPrimitives.Is(b)))
                 {
                     var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
@@ -1083,6 +1090,7 @@ public static class Parts
         PartSketches.Register(r);
         PartEditor.Register(r);
         PartSubD.Register(r);
+        PartPrimitives.Register(r);
         PartPanels.Register(r);
         PartSculptural.Register(r);
         // The parameter table (P1).

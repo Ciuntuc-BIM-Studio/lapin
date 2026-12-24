@@ -188,6 +188,12 @@ public sealed partial class StudioModule
                 var (body, why) = PrimitiveBody(e, inner);
                 return (body, null, why);
             }
+            case LightStrings.CableOperation:
+            {
+                if (inner != null) return (null, null, "a light string's cable is not hollowed.");
+                var (body, why) = LightStrings.CableBody(e);
+                return (body, null, why);
+            }
             case SubDOperation:
             {
                 if (inner != null) return (null, null, "a SubD solid is not hollowed: give an open one a thickness instead.");

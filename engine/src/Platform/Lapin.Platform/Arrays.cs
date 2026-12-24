@@ -212,28 +212,7 @@ public static partial class Arrays
         // An array kept as an arrangement (docs: Modify → Array): {ids, count, step} in a row, {kind: "grid", count (columns),
         // step, rows, rowStep, levels, levelStep} in a grid, {kind: "polar", count, angle, center}
         // round a centre, or {kind: "path", along (an element) | points, count | spacing, start, end, offset, orient, flip, base}.
-        r.Command("array.update", "Change array", (ctx, a) =>
-        {
-            var array = Get(ctx.Model, a);
-            var attrs = array.CloneAttrs();
-            foreach (var key in RuleKeys)
-                if (a.ContainsKey(key))
-                {
-                    if (a[key] is null) attrs.Remove(key); else attrs[key] = a[key]!.DeepClone();
-                }
-            // A new path replaces the old (an element or points, not both); the base point and the reference direction stay, so
-            // each copy turns from the original as before.
-            if (a.ContainsKey("along") || a.ContainsKey("points"))
-            {
-                // A new path is followed from its start.
-                if (!a.ContainsKey("reverse")) attrs.Remove("reverse");
-                if (a.ContainsKey("along") && a["along"] is not null) attrs.Remove("points");
-                else if (a.ContainsKey("points") && a["points"] is not null) attrs.Remove("along");
-            }
-            Grips(ctx.Model, ctx.Services, attrs, a);
-            var rule = Rule.Of(ctx.Model, ctx.Services, attrs);
-            return Place(ctx, array, attrs, rule);
-        });
+        r.Command("array.update", "Change array", (ctx, a) => Update(ctx, Get(ctx.Model, a), a));
 
         // The copies left as they are, plain; the arrangement gone.
         r.Command("array.explode", "Explode array", (ctx, a) =>
@@ -275,6 +254,12 @@ public static partial class Arrays
                     ["x"] = Math.Round(p.Apply(rule.Base).X, 6), ["y"] = Math.Round(p.Apply(rule.Base).Y, 6), ["angle"] = Math.Round((p.Turn + (rule.RefAngle ?? 0)) * 180 / Math.PI, 6),
                 }).ToArray()),
             };
+            // A string's places and line in space too.
+            if (rule.Kind == StringKind && o["places"] is JsonArray placed)
+            {
+                for (var i = 0; i < poses.Count; i++) ((JsonObject)placed[i]!)["z"] = Math.Round((rule.BaseZ3 ?? 0) + poses[i].Z, 6);
+                if (rule.Line3 is { } l3) o["path3d"] = new JsonArray([.. l3.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 6), Math.Round(p.Y, 6), Math.Round(p.Z, 6)))]);
+            }
             if (path != null)
             {
                 o["path"] = SectionPaths.PointsJson(path.Drawn);
@@ -289,7 +274,7 @@ public static partial class Arrays
             ? Is(e) ? e : Of(m, id)?.Array ?? throw new CommandException($"„{e.Name}” is not in an array.")
             : throw new CommandException("Which array?");
 
-    static readonly string[] RuleKeys = ["kind", "count", "step", "fit", "angle", "center", "along", "points", "spacing", "start", "end", "offset", "orient", "flip", "base", "refAngle", "rows", "rowStep", "levels", "levelStep", "level", "rise", "baseZ", "reverse"];
+    static readonly string[] RuleKeys = ["kind", "count", "step", "fit", "angle", "center", "along", "points", "spacing", "start", "end", "offset", "orient", "flip", "base", "refAngle", "rows", "rowStep", "levels", "levelStep", "level", "rise", "baseZ", "reverse", "z", "spiral", "closed", "sag", "sagEvery", "sagShape", "cycle", "phase"];
 
     /// <summary>
     /// A start or an end given as a point (the array's grips, forum topic 381, decision 1176): along a path, <c>startAt</c> and
@@ -372,13 +357,27 @@ public static partial class Arrays
         public int Rows = 1, Levels = 1;
         public Vec3 RowStep, LevelStep;
         public List<int[]>? Cells;
+        /// <summary>A string (<see cref="StringKind"/>): its points in space, its height for points and lines in plan, its spiral, sag and cycle.</summary>
+        public List<Vec3>? Points3;
+        public double Z;
+        public Spiral? Spiral;
+        public bool Closed;
+        public double Sag, SagEvery;
+        public string SagShape = "catenary";
+        public int Cycle = 1, Phase;
+        /// <summary>A string's base point's height (its base's third number).</summary>
+        public double? BaseZ3;
+        /// <summary>A string's line as its poses were last worked out.</summary>
+        public List<Vec3>? Line3;
         IModelView? _m;
         IServices? _services;
+        internal IModelView? ModelView => _m;
+        internal IServices? Services => _services;
 
         public static Rule Of(IModelView m, IServices? services, JsonObject a)
         {
             var r = new Rule { _m = m, _services = services, Kind = (string?)a["kind"] ?? "row" };
-            if (r.Kind is not ("row" or "grid" or "polar" or "path")) throw new CommandException($"„{r.Kind}” is not a row, a grid, a polar array or one along a path.");
+            if (r.Kind is not ("row" or "grid" or "polar" or "path" or StringKind)) throw new CommandException($"„{r.Kind}” is not a row, a grid, a polar array, one along a path or a string.");
             r.Count = (int)Math.Round(Json.Number(a["count"]) ?? 0);
             switch (r.Kind)
             {
@@ -426,6 +425,9 @@ public static partial class Arrays
                     r.Angle = Json.Number(a["angle"]) ?? 360;
                     if (!double.IsFinite(r.Angle) || Math.Abs(r.Angle) < 1e-9 || Math.Abs(r.Angle) > 360) throw new CommandException("A polar array's angle filled is up to 360°, not 0 (negative: clockwise).");
                     r.Center = Args.Point(a["center"], "centre");
+                    break;
+                case StringKind:
+                    ReadString(r, a);
                     break;
                 default:
                     r.Along = (string?)a["along"] is { Length: > 0 } along ? along : null;
@@ -509,6 +511,12 @@ public static partial class Arrays
                     return o;
                 }
             }
+            if (Kind == StringKind)
+            {
+                var strung = StringPoses(this, out var sPath);
+                path = sPath;
+                return strung;
+            }
             var p = Path()!;
             path = p;
             var (s0, s1) = (Start, p.Length - End);
@@ -556,6 +564,11 @@ public static partial class Arrays
         /// <summary>What the rule is, to keep on the array (the base point and the reference direction fixed when it was made).</summary>
         public void Write(JsonObject attrs)
         {
+            if (Kind == StringKind)
+            {
+                attrs["base"] = new JsonArray(Math.Round(Base.X, 9), Math.Round(Base.Y, 9), Math.Round(BaseZ3 ?? 0, 9));
+                return;
+            }
             if (Kind == "path")
             {
                 attrs["base"] = new JsonArray(Math.Round(Base.X, 9), Math.Round(Base.Y, 9));
@@ -687,7 +700,7 @@ public static partial class Arrays
         attrs["items"] = ItemsJson(items);
         // A count follows from a spacing along a path when none was given: worked out each time, not kept.
         // A grid's count is its columns, kept as given.
-        if (!(rule.Kind == "path" && rule.Spacing != null && rule.Count < 2) && rule.Kind != "grid") attrs["count"] = poses.Count;
+        if (!(rule.Kind is "path" or StringKind && rule.Spacing != null && rule.Count < 2) && rule.Kind is not ("grid" or StringKind)) attrs["count"] = poses.Count;
         ctx.Replace(ctx.Model.Get(array.Id)!.With(attrs: attrs));
         return new JsonObject { ["count"] = poses.Count, ["moved"] = moved, ["added"] = added, ["removed"] = removed };
     }
@@ -803,10 +816,28 @@ public static partial class Arrays
                 var d = L(new Vec2(Json.Number(v.ElementAtOrDefault(0)) ?? 0, Json.Number(v.ElementAtOrDefault(1)) ?? 0));
                 attrs[key] = new JsonArray(Math.Round(d.X, 9), Math.Round(d.Y, 9), Json.Number(v.ElementAtOrDefault(2)) ?? 0);
             }
+        // A point's height (a string's points and base) kept.
+        JsonArray Pz(JsonNode? x)
+        {
+            var q = Pt(t.Point(Args.TryPoint(x) ?? default));
+            if (x is JsonArray { Count: >= 3 } a3) q.Add((JsonNode)(Json.Number(a3[2]) ?? 0));
+            return q;
+        }
         foreach (var key in new[] { "center", "base" })
-            if (Args.TryPoint(attrs[key]) is { } p) attrs[key] = Pt(t.Point(p));
+            if (Args.TryPoint(attrs[key]) is { }) attrs[key] = Pz(attrs[key]);
         if (attrs["points"] is JsonArray pts)
-            attrs["points"] = new JsonArray(pts.Select(x => (JsonNode)Pt(t.Point(Args.TryPoint(x) ?? default))).ToArray());
+            attrs["points"] = new JsonArray(pts.Select(x => (JsonNode)Pz(x)).ToArray());
+        if (attrs["spiral"] is JsonObject spiral && Args.TryPoint(spiral["center"]) is { } sc)
+        {
+            spiral["center"] = Pt(t.Point(sc));
+            if (Json.Number(spiral["startAngle"]) is var sa)
+            {
+                var d0 = L(new Vec2(1, 0));
+                var turn = Math.Atan2(d0.Y, d0.X) * 180 / Math.PI;
+                spiral["startAngle"] = Math.Round((t.Mirrored ? -(sa ?? 0) : sa ?? 0) + turn, 9);
+                if (t.Mirrored) spiral["clockwise"] = !(spiral["clockwise"] is JsonValue cw && cw.TryGetValue<bool>(out var c) && c);
+            }
+        }
         if (Json.Number(attrs["refAngle"]) is { } ra)
         {
             var d = L(new Vec2(Math.Cos(ra * Math.PI / 180), Math.Sin(ra * Math.PI / 180)));
@@ -978,7 +1009,7 @@ public static partial class Arrays
                 if (changed) attrs["items"] = ItemsJson(alive);
                 if (array.Str("along") is { } along)
                 {
-                    if (ctx.Model.Get(along) is not { } e || Follow(ctx.Model, ctx.Services, e) is not { } path)
+                    if (ctx.Model.Get(along) is not { } e || AlongKey(ctx.Model, ctx.Services, attrs, e) is not { } pathKeyNow)
                     {
                         // The path gone: its last line kept, so the array can still be changed.
                         var last = (string?)attrs["pathKey"];
@@ -987,6 +1018,13 @@ public static partial class Arrays
                         attrs.Remove("along");
                         attrs.Remove("pathKey");
                         attrs.Remove("pathName");
+                        if ((string?)attrs["kind"] == StringKind)
+                        {
+                            // A string keeps its line in space.
+                            attrs["points"] = new JsonArray([.. (last is { Length: > 0 } ? PointsOfKey3(last) : []).Select(p => (JsonNode)new JsonArray(p.X, p.Y, p.Z))]);
+                            ctx.Replace(array.With(attrs: attrs));
+                            continue;
+                        }
                         var line = last is { Length: > 0 } ? ArrayPath.PointsOfKey(last) : [];
                         // Followed from its end: its line kept the way the array ran along it.
                         if (attrs["reverse"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb) line.Reverse();
@@ -995,7 +1033,7 @@ public static partial class Arrays
                         ctx.Replace(array.With(attrs: attrs));
                         continue;
                     }
-                    if (path.Key != (string?)attrs["pathKey"])
+                    if (pathKeyNow != (string?)attrs["pathKey"])
                     {
                         ctx.Replace(array.With(attrs: attrs));
                         var now = ctx.Model.Get(array.Id)!;

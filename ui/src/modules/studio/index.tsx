@@ -15,6 +15,7 @@ import { confirmAction } from '../../shell/prompts';
 import {
   Boxes, PackagePlus, PackageCheck, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
   ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
+  Lightbulb,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, RibbonGroupDef, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
@@ -40,6 +41,7 @@ import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParam
 import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
+import { lightStringSelection } from './lightStringTool';
 import { faceDrag, faceOrRegion, regionDrag } from './directTools';
 import { SubPick3D } from './SubPick3D';
 import { SubMove3D } from './SubMove3D';
@@ -750,6 +752,9 @@ const solidsAndOthers = (): { solids: string[]; others: string[] } => {
   };
 };
 
+/** Copies of a placed part hung along a line: a light string (the Christmas model's gap 3; lightStringTool.ts). */
+const lightStringTool: ToolDef = { id: 'studio.lightString', label: 'Light string', icon: Lightbulb, run: () => void lightStringSelection() };
+
 const array: ToolDef = {
   id: 'studio.array', label: 'Array', icon: Grid3x3,
   run: () => {
@@ -1023,7 +1028,7 @@ const studio: LapinModule = {
         label: 'Modify',
         tools: [pushPull, dme, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
         small: [upTo, selectFilter, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
-          pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray]),
+          pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray, lightStringTool]),
           pulldownTool('studio.more.transform', 'Move, rotate, mirror', Move3d, [move3d, rotate3d, mirror3d])],
       },
       {

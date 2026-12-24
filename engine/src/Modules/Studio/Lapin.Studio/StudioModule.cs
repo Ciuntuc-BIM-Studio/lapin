@@ -136,6 +136,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // Parts (decision 517): a solid type carrying a definition, placed as Studio solids; the families of the user's own
         // (docs/plan-user-extensibility.md §5.6) are parts now, their commands shortcuts onto the parts' and saved ones upgraded.
         Parts.Register(r);
+        // Light strings (the Christmas model's gap 3): copies of a part strung along a line, kept as arrays, with their cable.
+        LightStrings.Register(r);
         // A placed part's published parameters as its fields (schedules, filters, formulas, tags), worked out on every ask (R6).
         PartFields.Register();
         Families.Register(r);
