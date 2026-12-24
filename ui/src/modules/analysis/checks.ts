@@ -357,11 +357,15 @@ export function parseRibValue(key: RibKey, text: string): number | null | undefi
 /** The range of the fire resistance R (minutes) that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
 export const FIRE_RANGE = [0, 240] as const;
 
-/** A typed fire resistance R: as {@link parseDesignValue}, with a number outside the engine's range not applied (undefined), so the field goes back to its saved value. */
+/**
+ * A typed fire resistance R, in whole minutes: as {@link parseDesignValue}, with a number outside the engine's range, or one with a
+ * fraction, not applied (undefined), so the field goes back to its saved value. The project's field shows 4 significant digits,
+ * which holds a whole number of minutes up to 240 exactly and would hide a fraction.
+ */
 export function parseFireResistance(text: string): number | null | undefined {
   const v = parseDesignValue(text);
   if (v == null) return v;
-  return v >= FIRE_RANGE[0] && v <= FIRE_RANGE[1] ? v : undefined;
+  return Number.isInteger(v) && v >= FIRE_RANGE[0] && v <= FIRE_RANGE[1] ? v : undefined;
 }
 
 export const SYSTEM_LABEL: Record<string, string> = {

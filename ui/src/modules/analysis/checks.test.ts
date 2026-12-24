@@ -172,7 +172,10 @@ describe('an element\'s checks and design values', () => {
     expect(parseFireResistance('-30')).toBeUndefined();
     expect(parseFireResistance('240')).toBe(240);
     expect(parseFireResistance('0')).toBe(0);
-    expect(parseFireResistance('90,5')).toBe(90.5);
+    // The project's field shows 4 significant digits: a fraction of a minute would be stored and shown as another number.
+    expect(parseFireResistance('60.001')).toBeUndefined();
+    expect(parseFireResistance('90,5')).toBeUndefined();
+    expect(parseFireResistance('90')).toBe(90);
     expect(parseFireResistance('')).toBeNull();
     expect(parseFireResistance('abc')).toBeUndefined();
   });
