@@ -489,7 +489,7 @@ public class UnitBoundaryTests : IDisposable
 
     /// <summary>
     /// A block of flats follows an edit of their type in reasonable time (decision 443). Checked by how the time grows, not by a
-    /// limit in seconds a slow runner broke (#81): the edit carried to 60 flats against the same edit carried to 15, timed in the
+    /// limit in seconds, which a slower runner breaks with nothing wrong (#81): the edit carried to 60 flats against the same edit carried to 15, timed in the
     /// same run, each at its best of three, apart from the parallel tests (<see cref="Scaling.Serial"/>). The time grows with
     /// about the square of the flats (17× for four times the flats), so the limit, 32, lies between that and the cube (64). Not
     /// seen: a slowdown that is the same at both sizes, or a cubic part too small beside the rest to nearly double the ratio.
