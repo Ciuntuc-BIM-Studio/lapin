@@ -25,6 +25,8 @@ export const PT_PT: Record<string, string> = {
   "model elements come in as drawing": "os elementos do modelo entram como desenho",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Não colados, copiados onde não se faz desenho (copie-os numa planta, num corte ou num alçado):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Colado como desenho: os elementos do modelo são agora linhas e tramas, num grupo.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "Outro tipo do mesmo papel: o dispositivo toma o seu corpo, as suas portas e o seu símbolo",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "Painéis e perfis do sistema de fachada",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Clique num painel ou perfil em planta (Shift ou Ctrl/⌘ acrescenta mais). O que atribuir abaixo vai para os escolhidos; mantêm-no quando o contorno ou a grelha mudam.",

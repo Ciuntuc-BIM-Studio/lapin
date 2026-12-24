@@ -55,7 +55,7 @@ import { useCarrierPrefs } from './carriers/carriers';
 import { CarrierSection } from './carriers/CarrierSection';
 import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
 import { CoverageOverlay, devicesAbove, mepLegend, tagDevices, tagSystem } from './planGraphics';
-import { alongWall, device, deviceGrips3d, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
+import { alongWall, device, DEVICE_CLASSES, deviceGrips3d, setDeviceType, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
 import { deviceKinds } from './DeviceTypesDialog';
 import { TYPE_CLASS as DEVICE_TYPE } from './DeviceTypesDialog';
 import { ConvertRuns3D } from './convertLines';
@@ -656,7 +656,7 @@ const mep: LapinModule = {
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).
   planOverlays: [CoverageOverlay, OpenEndsOverlay],
-  grips3d: { IfcOutlet: deviceGrips3d, IfcSwitchingDevice: deviceGrips3d, IfcLightFixture: deviceGrips3d, IfcAirTerminal: deviceGrips3d, IfcFireSuppressionTerminal: deviceGrips3d, IfcSensor: deviceGrips3d, IfcAlarm: deviceGrips3d },
+  grips3d: Object.fromEntries(DEVICE_CLASSES.map((c) => [c, deviceGrips3d])),
   grips: { ...byClass(grips), [FAN_CLASS]: fanGrips, [CARRIER_CLASS]: carrierGrips },
   // Create similar: a node by its role (its classes are many), a run on its system, a fan of its kind and type, a carrier of its type.
   similarFor: (n) => {
@@ -676,7 +676,8 @@ const mep: LapinModule = {
     return () => { usePlaceRole.setState({ role: r.id }); if (useUi.getState().tool !== place.id) activate(place); };
   },
   editType: { [FAN_TYPE]: (id) => { useFanTypesDialog.setState({ typeId: id }); useUi.setState({ dialog: 'fanTypes' }); }, [DEVICE_TYPE]: editDeviceType },
-  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }) },
+  // Match Type: a fan its fan type, a device another device type of its role.
+  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }), ...Object.fromEntries(DEVICE_CLASSES.map((c) => [c, setDeviceType])) },
   references: { ...byClass(references), [CARRIER_CLASS]: (n: NodeDto): RefLine[] => [{ points: carrierPoints(n), closed: false, kind: 'axis' }] },
 };
 

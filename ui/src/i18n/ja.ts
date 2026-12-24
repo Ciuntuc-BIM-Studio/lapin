@@ -34,6 +34,8 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "同じ役割の別タイプ：機器はその形状・ポート・記号を引き継ぎます",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "カーテンシステムのパネルと部材",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "平面でパネルまたは部材をクリックします（Shift または Ctrl/⌘ で追加）。下で指定した内容は選んだものに適用され、外形やグリッドが変わっても保たれます。",

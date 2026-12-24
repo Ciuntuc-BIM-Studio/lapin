@@ -33,6 +33,8 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "Kitas to paties vaidmens tipas: įrenginys gauna jo kūną, jungtis ir simbolį",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "Fasado sistemos plokštės ir profiliai",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Spustelėkite plokštę ar profilį plane (Shift arba Ctrl/⌘ prideda daugiau). Tai, ką priskirsite žemiau, gauna pasirinktieji; jie tai išlaiko, kai keičiasi kontūras ar tinklelis.",

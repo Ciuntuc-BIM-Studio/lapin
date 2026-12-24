@@ -14,7 +14,7 @@ import { setMep } from './prefs';
 import { editSystem } from './edit';
 import { roles, templates } from './network';
 import { isCarrier } from './carriers/carriers';
-import { DeviceRows } from './devices';
+import { DeviceRows, DeviceTypeRow } from './devices';
 import { FrameRows } from './frames';
 import { ElectricalRows } from './electrical';
 import { PlumbingRows } from './plumbing';
@@ -56,6 +56,7 @@ export function MepSection({ node }: { node: NodeDto }) {
           </span>
         </dd>
         {role && <><dt>Role</dt><dd>{role.label}{role.duty != null && role.dutyUnit ? <span className="muted"> · {Number(node.props.duty ?? role.duty)} {role.dutyUnit}</span> : null}</dd></>}
+        {!run && <DeviceTypeRow node={node} />}
         {!run && <DeviceRows node={node} />}
         {!run && <FrameRows node={node} />}
         {service === 'electrical' && <ElectricalRows node={node} />}

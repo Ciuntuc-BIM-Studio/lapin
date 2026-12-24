@@ -23,6 +23,8 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "Άλλος τύπος του ίδιου ρόλου: η συσκευή παίρνει το σώμα, τις θύρες και το σύμβολό του",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "Πάνελ και μέλη συστήματος υαλοπετάσματος",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Κάντε κλικ σε ένα πάνελ ή ένα μέλος στην κάτοψη (Shift ή Ctrl/⌘ προσθέτει κι άλλα). Ό,τι δώσετε παρακάτω πηγαίνει στα επιλεγμένα· το κρατούν όταν αλλάζει το περίγραμμα ή ο κάνναβος.",

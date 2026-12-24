@@ -23,6 +23,8 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "En annan typ med samma roll: enheten får dess kropp, portar och symbol",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "Glasfackssystemets paneler och profiler",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Klicka på en panel eller en profil i plan (Skift eller Ctrl/⌘ lägger till fler). Det du ger nedan går till de valda; de behåller det när konturen eller rutnätet ändras.",

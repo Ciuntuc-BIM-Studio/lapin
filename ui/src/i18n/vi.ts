@@ -42,6 +42,8 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "Loại khác cùng vai trò: thiết bị nhận thân, cổng và ký hiệu của loại đó",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "Tấm và thanh của hệ vách kính",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "Bấm vào một tấm hoặc thanh trên mặt bằng (Shift hoặc Ctrl/⌘ để chọn thêm). Những gì bạn gán bên dưới áp cho các mục đã chọn; chúng giữ nguyên khi đường bao hoặc lưới thay đổi.",

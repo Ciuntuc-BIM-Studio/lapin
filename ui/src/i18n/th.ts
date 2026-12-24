@@ -23,6 +23,8 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // A placed device's type changed in Properties.
+  "Another type of the same role: the device takes its body, ports and symbol": "ประเภทอื่นที่มีบทบาทเดียวกัน: อุปกรณ์จะใช้รูปทรง พอร์ต และสัญลักษณ์ของประเภทนั้น",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
   "Curtain system panels and members": "แผงและโครงของระบบผนังม่าน",
   "Click a panel or a member in plan (Shift or Ctrl/⌘ adds more). What you give below goes to the ones chosen; they keep it when the outline or the grid changes.": "คลิกแผงหรือโครงในแปลน (Shift หรือ Ctrl/⌘ เพิ่มอีก) สิ่งที่กำหนดด้านล่างจะไปยังรายการที่เลือก และยังคงอยู่เมื่อขอบเขตหรือกริดเปลี่ยน.",
