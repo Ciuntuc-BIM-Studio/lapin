@@ -79,6 +79,24 @@ public class ArrayParametricTests
         Assert.Equal(before, f.Model.RelatingOf(ids[1], IfcClass.RelDefinesByType)?.Id);
     }
 
+    /// <summary>The same type change sent as a batch's step (Match Properties, grips, a script's batch) reaches the copies too (audit 24.12.2026, E9).</summary>
+    [Fact]
+    public void The_original_s_type_given_in_a_batch_reaches_the_copies()
+    {
+        var (f, _, ids) = Row();
+        var brick = f.Type("Brick", ("Brick", 0.25, true));
+        var before = f.Model.RelatingOf(ids[1], IfcClass.RelDefinesByType)?.Id;
+        f.Run("edit.batch", new JsonObject
+        {
+            ["steps"] = new JsonArray(
+                new JsonObject { ["command"] = "architecture.setWallType", ["args"] = new JsonObject { ["id"] = ids[0], ["typeId"] = brick } },
+                new JsonObject { ["command"] = "architecture.updateWall", ["args"] = new JsonObject { ["id"] = ids[0], ["height"] = 2.6 } }),
+        });
+        Assert.All(ids, id => Assert.Equal(brick, f.Model.RelatingOf(id, IfcClass.RelDefinesByType)?.Id));
+        f.Session.Undo();
+        Assert.Equal(before, f.Model.RelatingOf(ids[1], IfcClass.RelDefinesByType)?.Id);
+    }
+
     [Fact]
     public void Where_the_original_is_stays_its_own()
     {
