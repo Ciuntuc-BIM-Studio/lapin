@@ -21126,6 +21126,7 @@ export const scenes = [
         }
         return { shown: vis.map((o) => o.name), out };
       });
+      const everShown = new Set();
       for (const [w, h] of [[1280, 720], [1302, 710]]) {
         await t.page.setViewportSize({ width: w, height: h });
         await t.wait(300);
@@ -21138,6 +21139,7 @@ export const scenes = [
             if (state === 'error') { await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' })); }
             await t.wait(400);
             const r = await overlaps();
+            for (const n of r.shown) everShown.add(n);
             t.expect(r.out.length === 0, `overlays in ${view} at ${w}×${h} with ${state} (shown: ${r.shown.join(', ')}): ${r.out.join('; ')}`);
             if (state === 'tool') await t.keys('Escape', 'Escape');
             if (state === 'error') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
@@ -21145,6 +21147,8 @@ export const scenes = [
           if (view === '3d') { await t.tool('view.plan'); await t.wait(600); }
         }
       }
+      // The check is only worth something while it sees the overlays: the card, the selection toolbar and the error at least.
+      for (const n of ['hud-card', 'sel-mini-bar', 'error']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
     },
   },
   {

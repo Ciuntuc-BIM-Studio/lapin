@@ -8,7 +8,7 @@ export const EL: Record<string, string> = {
   "Hide this": "Απόκρυψη",
   "Previous": "Προηγούμενο",
   "Use the Compact layout. Your window is small: Compact leaves more room for the drawing.": "Χρησιμοποιήστε τη συμπαγή διάταξη. Το παράθυρό σας είναι μικρό: η συμπαγής διάταξη αφήνει περισσότερο χώρο για το σχέδιο.",
-  "What is this?": "Τι είναι αυτό;",
+  "What is this?": "Τι είναι αυτό?",
   "an element that is not in the model any more": "ένα στοιχείο που δεν υπάρχει πλέον στο μοντέλο",
   "cancels the drag": "ακυρώνει τη μεταφορά",
   "constrains the move": "περιορίζει τη μετακίνηση",
