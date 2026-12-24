@@ -46,10 +46,16 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
 /// </summary>
 public sealed record LeverArmReading(double? Ratio, ForceSet Set, bool AsMinGoverns, double As, double AsMin);
 
-/// <summary>A stretch of a bar (m from its i end) and the Asw/s (m²/m) its type's stirrups give there.</summary>
-public sealed record StirrupZone(double From, double To, double AswS);
+/// <summary>
+/// A stretch of a bar (m from its i end), the Asw/s (m²/m) its type's stirrups give there and their step (m; 0 where not known,
+/// and then their spacing is not checked). In a beam they are one closed link of two legs.
+/// </summary>
+public sealed record StirrupZone(double From, double To, double AswS, double Step = 0);
 
-/// <summary>What a concrete member needs: bottom and top bars (beams), the bars all round (columns), the stirrups (m², m²/m).</summary>
+/// <summary>
+/// What a concrete member needs: bottom and top bars (beams), the bars all round (columns), the stirrups and each side face's
+/// bars (m², m²/m), torsion's longitudinal steel shared among them.
+/// </summary>
 public sealed record Required(double Bottom, double Top, double Total, double Stirrups, double Side = 0);
 
 /// <summary>The checks of a reinforced concrete beam or column (§12.3) and the reinforcement it needs.</summary>
@@ -57,14 +63,18 @@ public static class ConcreteMembers
 {
     static double Cm2(double m2) => m2 * 1e4;
 
+    /// <summary>A torsion moment (kN·m) up to this is taken as none, so the solver's rounding adds no Torsion row.</summary>
+    const double TorsionNoise = 0.01;
+
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
     static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
     public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null)
     {
         var N = NormOf(m);
-        var need = new double[5]; // bottom, top, total, stirrups, side
-        var checks = Worst(sets, f => m.Column ? Column(m, f, need) : Beam(m, f, need));
+        var need = new double[6]; // bottom, top, total, stirrups, side, torsion's longitudinal steel
+        var twisted = sets.Any(f => f.Sections.Any(s => Math.Abs(s.T) > TorsionNoise));
+        var checks = Worst(sets, f => m.Column ? Column(m, f, need, twisted) : Beam(m, f, need, twisted));
         var c = m.C;
         if (!m.Column)
         {
@@ -84,9 +94,64 @@ public static class ConcreteMembers
             }
         }
         else if (m.ProvidedBars is { } pb)
-            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
+            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", (need[2] + need[5]) / pb, [new("As required", Cm2(need[2] + need[5]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
-        return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
+        // 6.3.2(3): torsion's longitudinal steel goes round uk, on top of what bending and axial force need: each face takes the
+        // share of its side of the wall's centre line.
+        var (bottomBars, topBars, total, side) = (need[0], need[1], need[2], need[4]);
+        if (need[5] > 0 && ConcreteDesign.ThinWall(m.B, m.H, c) is { } wall)
+        {
+            var across = m.Column ? 0 : need[5] * (m.B - wall.Tef) / wall.Uk;
+            bottomBars += across;
+            topBars += across;
+            total += m.Column ? need[5] : 2 * across;
+            side += m.Column ? 0 : need[5] * (m.H - wall.Tef) / wall.Uk;
+        }
+        return (checks, new Required(bottomBars, topBars, total, need[3], side));
+    }
+
+    /// <summary>
+    /// Torsion with shear (6.3.2) at every section that carries it: the row shows the section where eq. 6.29 is used most, and
+    /// the steel is the most any section asks, added to <paramref name="need"/>. Null where the combination twists nowhere.
+    /// </summary>
+    static Check? Torsion(ConcreteMember m, ForceSet f, double bw, Func<Section, (double VEd, double VRdc)> shear, double[] need)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var d = m.H - c.Edge;
+        var clause = $"{N} 6.3.2, 9.2.3";
+        var twisted = f.Sections.Where(s => Math.Abs(s.T) > TorsionNoise).ToList();
+        if (twisted.Count == 0) return null;
+        (ConcreteDesign.TorsionReading R, Section At, double VEd, double VRdc)? worst = null;
+        double atS = 0, asl = 0, aswS = 0;
+        var minimum = true;
+        foreach (var s in twisted)
+        {
+            var (vEd, vRdc) = shear(s);
+            if (ConcreteDesign.Torsion(s.T, vEd, vRdc, m.B, m.H, bw, d, c) is not { } r)
+                return new Check("concrete.torsion", "Torsion", clause, 0, [new("TEd", f.MaxAbs(3), "kN·m")],
+                    "The thin wall of 6.3.2(1), at least twice the bars' axis distance, is as thick as the section: torsion is not verified.", false) { X = s.X };
+            if (worst is not { } w || r.Utilisation > w.R.Utilisation) worst = (r, s, vEd, vRdc);
+            (atS, asl, aswS) = (Math.Max(atS, r.AtS), Math.Max(asl, r.AslSum), Math.Max(aswS, r.AswS));
+            minimum &= r.MinimumOnly;
+        }
+        var (g, at, v, rc) = worst!.Value;
+        need[3] = Math.Max(need[3], aswS);
+        need[5] = Math.Max(need[5], asl);
+        List<Shown> values =
+            [new("TEd", Math.Abs(at.T), "kN·m"), new("VEd", v, "kN"), new("cot θ", g.CotTheta, ""), new("TRd,max", g.TRdMax, "kN·m"), new("VRd,max", g.VRdMax, "kN"),
+             new("TRd,c", g.TRdc, "kN·m"), new("VRd,c", rc, "kN"), new("tef", g.Tef * 1000, "mm"), new("Ak", g.Ak, "m²"), new("uk", g.Uk, "m")];
+        // A section that is too small has no steel that would do: zeros would read as none needed.
+        if (g.Utilisation <= 1)
+            values.AddRange([new("At/s", Cm2(atS), "cm²/m"), new("ΣAsl", Cm2(asl), "cm²"), new("Asw/s", Cm2(aswS), "cm²/m"), new("s,max", ConcreteDesign.TorsionLinkSpacing(m.B, m.H, d) * 1000, "mm")]);
+        return new Check("concrete.torsion", "Torsion", clause, g.Utilisation, values,
+            (g.Utilisation > 1
+                ? "TEd/TRd,max + VEd/VRd,max > 1 at the least cot θ (6.29): the section is too small. "
+                : minimum
+                    ? "TEd/TRd,c + VEd/VRd,c ≤ 1: minimum reinforcement only (6.31). "
+                    : "Closed links no more than s,max apart: At/s in each leg, Asw/s in both with the shear's (9.2.3). ΣAsl goes round the section, a bar in each corner, 350 mm apart at most. ")
+            + "Utilisation: 6.29 at the least cot θ. A rectangle without flanges; ΣAsl not reduced in compression (6.3.2(3)). "
+            + "Compatibility torsion may be left to minimum reinforcement (6.3.1(2)).") { X = at.X };
     }
 
     /// <summary>
@@ -349,18 +414,27 @@ public static class ConcreteMembers
         var N = NormOf(m);
         var req = new double[zones.Count];
         var gov = new ForceSet?[zones.Count];
+        var maxStep = new double[zones.Count]; // 9.2.3(3)'s, in the zones whose torsion needs designed links; else 0
+        var twisted = false;
         foreach (var f in sets)
         {
             var (bottom, top) = BeamBars(m, f);
             for (var z = 0; z < zones.Count; z++)
             {
                 var (a, b) = (zones[z].From, zones[z].To);
-                var at = f.Sections.Where(s => s.X > a && s.X < b).Append(f.At(a)).Append(f.At(b));
-                var r = at.Max(s => StirrupNeed(m, s, bottom, top));
+                var r = 0.0;
+                foreach (var s in f.Sections.Where(s => s.X > a && s.X < b).Append(f.At(a)).Append(f.At(b)))
+                {
+                    r = Math.Max(r, StirrupNeed(m, s, bottom, top));
+                    if (BeamTorsion(m, s, bottom, top) is not { } t) continue;
+                    twisted = true;
+                    r = Math.Max(r, t.Utilisation > 1 ? double.PositiveInfinity : t.AswS);
+                    if (!t.MinimumOnly) maxStep[z] = ConcreteDesign.TorsionLinkSpacing(m.B, m.H, m.H - m.C.Edge);
+                }
                 if (r > req[z] || gov[z] == null) (req[z], gov[z]) = (r, f);
             }
         }
-        var u = zones.Select((z, i) => z.AswS > 0 ? req[i] / z.AswS : 99).ToArray();
+        var u = zones.Select((z, i) => Math.Max(z.AswS > 0 ? req[i] / z.AswS : 99, maxStep[i] > 0 ? z.Step / maxStep[i] : 0)).ToArray();
         var w = Array.IndexOf(u, u.Max());
         var values = new List<Shown>();
         for (var i = 0; i < zones.Count; i++)
@@ -368,9 +442,13 @@ public static class ConcreteMembers
             var label = zones.Count == 1 ? "" : $" ({F(zones[i].From, "0.##")}–{F(zones[i].To, "0.##")} m)";
             values.Add(new($"Asw/s required{label}", double.IsFinite(req[i]) ? Cm2(req[i]) : 0, "cm²/m"));
             values.Add(new($"Asw/s provided{label}", Cm2(zones[i].AswS), "cm²/m"));
+            if (maxStep[i] <= 0 || zones[i].Step <= 0) continue;
+            values.Add(new($"s{label}", zones[i].Step * 1000, "mm"));
+            values.Add(new($"s,max{label}", maxStep[i] * 1000, "mm"));
         }
-        return new Check("concrete.stirrupsProvided", "Stirrups provided", $"{N} 6.2.3", u[w], values,
-            "From the type's stirrups (the rebar module's settings), each zone against the shear where it lies; the zones taken over the bar's analytical length.")
+        return new Check("concrete.stirrupsProvided", "Stirrups provided", twisted ? $"{N} 6.2.3, 6.3.2, 9.2.3" : $"{N} 6.2.3", u[w], values,
+            "From the type's stirrups (the rebar module's settings), each zone against the shear where it lies; the zones taken over the bar's analytical length."
+            + (twisted ? " Where the member twists, a zone also takes the torsion's links, and their spacing where 9.2.3(3) binds." : ""))
             { Combination = gov[w]?.Key, CombinationName = gov[w]?.Name, X = (zones[w].From + zones[w].To) / 2 };
     }
 
@@ -405,7 +483,17 @@ public static class ConcreteMembers
         return ConcreteDesign.Stirrups(vEd, m.B, d, c) is { } st ? (vEd <= vrdc ? st.AswSMin : st.AswS) : double.PositiveInfinity;
     }
 
-    static IEnumerable<Check> Beam(ConcreteMember m, ForceSet f, double[] need)
+    /// <summary>A beam section's torsion with its Vy (6.3); null where it carries none or the section has no thin wall.</summary>
+    static ConcreteDesign.TorsionReading? BeamTorsion(ConcreteMember m, Section s, double bottom, double top)
+    {
+        if (Math.Abs(s.T) <= TorsionNoise) return null;
+        var c = m.C;
+        var d = m.H - c.Edge;
+        var (vrdc, _, _) = ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c, SigmaCp(m, s));
+        return ConcreteDesign.Torsion(s.T, s.Vy, vrdc, m.B, m.H, m.B, d, c);
+    }
+
+    static IEnumerable<Check> Beam(ConcreteMember m, ForceSet f, double[] need, bool twisted)
     {
         var N = NormOf(m);
         var c = m.C;
@@ -464,9 +552,11 @@ public static class ConcreteMembers
                 [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("σcp", sigmaCp, "N/mm²"), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
                 (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "")
                 + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
-                + "Utilisation: VEd over VRd,max. VRd,c takes σcp = NEd/Ac (6.2.2(1)); VRd,max is at αcw = 1. Torsion not checked.") { X = vs.X };
+                + "Utilisation: VEd over VRd,max. VRd,c takes σcp = NEd/Ac (6.2.2(1)); VRd,max is at αcw = 1."
+                + (twisted ? " This is the shear alone: the Torsion row checks it with the torsion." : "")) { X = vs.X };
         }
         else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
+        if (Torsion(m, f, m.B, s => (Math.Abs(s.Vy), ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c, SigmaCp(m, s)).VRdc), need) is { } torsion) yield return torsion;
         // The web–flange junction of 6.2.4, where the beam carries a slab as its compression flange: the flange force grows with the
         // shear at the section where the moment is sagging (the slab in compression); a hogging section has the slab in tension and
         // the clause's tension-flange limits (cot θf ≤ 1.25), not taken here.
@@ -549,7 +639,7 @@ public static class ConcreteMembers
         return (Math.Max(md, Math.Abs(mSpan) + nEd * ei + m2), m2, true, lambda, lim);
     }
 
-    static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need)
+    static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need, bool twisted)
     {
         var N = NormOf(m);
         var c = m.C;
@@ -611,8 +701,10 @@ public static class ConcreteMembers
                 [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("σcp", sigmaCp, "N/mm²"), new("cot θ", st.CotTheta, ""), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(st.AswSMin), "cm²/m")],
                 (vEd <= vrdc ? "VEd ≤ VRd,c: 9.5.3's minimum links. " : "")
                 + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
-                + "VRd,c takes σcp = NEd/Ac (6.2.2(1)) with half the bars as ρl; VRd,max is at αcw = 1.") { X = vs.X };
+                + "VRd,c takes σcp = NEd/Ac (6.2.2(1)) with half the bars as ρl; VRd,max is at αcw = 1."
+                + (twisted ? " This is the shear alone: the Torsion row checks it with the torsion." : "")) { X = vs.X };
         }
         else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
+        if (Torsion(m, f, Math.Min(m.B, m.H), s => (Math.Max(Math.Abs(s.Vy), Math.Abs(s.Vz)), ConcreteDesign.VRdc(Math.Min(m.B, m.H), d, need2 / 2, c, SigmaCp(m, s)).VRdc), need) is { } torsion) yield return torsion;
     }
 }
