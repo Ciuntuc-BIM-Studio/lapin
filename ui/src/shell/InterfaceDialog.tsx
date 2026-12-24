@@ -51,7 +51,7 @@ const SIDE_LABELS: Record<LayoutName, string> = {
   default: 'Browser left, Properties right', swapped: 'Browser right, Properties left', bothLeft: 'Both panels on the left', bothRight: 'Both panels on the right',
 };
 
-const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Graphic overrides' };
+const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Visibility / Graphics' };
 
 const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On the left', right: 'On the right' };
 

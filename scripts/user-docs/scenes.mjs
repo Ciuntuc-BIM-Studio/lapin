@@ -21102,11 +21102,59 @@ export const scenes = [
     },
   },
   {
+    // No two floating overlays of a view lie on each other (audit P25 step 1; forum topic 606 and report 379 were such overlaps, fixed one
+    // by one): every `[data-overlay]` element on the screen is measured at 1280 × 720 and 1302 × 710, in the plan and in 3D, with nothing,
+    // a selection, a running tool and an error shown. Pictures: none, the scene only checks.
+    id: 'overlay-overlap',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.button('Architecture', { exact: true });
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, -1], [8, -1]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall');
+      t.expect(walls.length >= 1, 'a wall to select');
+      const overlaps = () => t.page.evaluate(() => {
+        const vis = [...document.querySelectorAll('[data-overlay]')].map((e) => ({ name: e.getAttribute('data-overlay'), r: e.getBoundingClientRect() }))
+          .filter((o) => o.r.width > 2 && o.r.height > 2 && getComputedStyle(document.querySelector(`[data-overlay="${o.name}"]`)).visibility !== 'hidden');
+        const out = [];
+        for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+          const a = vis[i].r, b = vis[j].r;
+          const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (w > 4 && h > 4) out.push(`${vis[i].name} × ${vis[j].name} (${Math.round(w)}×${Math.round(h)} px)`);
+        }
+        return { shown: vis.map((o) => o.name), out };
+      });
+      for (const [w, h] of [[1280, 720], [1302, 710]]) {
+        await t.page.setViewportSize({ width: w, height: h });
+        await t.wait(300);
+        for (const view of ['plan', '3d']) {
+          if (view === '3d') { await t.tool('view.3d'); await t.wait(1200); }
+          for (const state of ['nothing', 'selection', 'tool', 'error']) {
+            if (state === 'nothing') { await t.ui({ selection: null, selected: [] }); }
+            if (state === 'selection') await select(t, walls[0].id);
+            if (state === 'tool') { await t.keys('w', 'a'); }
+            if (state === 'error') { await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: 'There is no wall to join here.' })); }
+            await t.wait(400);
+            const r = await overlaps();
+            t.expect(r.out.length === 0, `overlays in ${view} at ${w}×${h} with ${state} (shown: ${r.shown.join(', ')}): ${r.out.join('; ')}`);
+            if (state === 'tool') await t.keys('Escape', 'Escape');
+            if (state === 'error') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
+          }
+          if (view === '3d') { await t.tool('view.plan'); await t.wait(600); }
+        }
+      }
+    },
+  },
+  {
     // The tool column (docs/plan-archicad-interface.md, A3, decision 3763): the ribbon's tools by function at the left edge.
     id: 'tool-column',
     touches: ['architecture', 'core', 'drafting'],
     async run(t) {
       await t.fresh();
+      // The column lists the active tab's tools: a fresh project opens on Draft, whose group has no Wall; the Architecture tab does.
+      await t.button('Architecture', { exact: true });
       await t.tool('view.panels.toolColumn');
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=tool-column]').count() === 1, 'View → Panels → Tool column shows the column');

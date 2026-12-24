@@ -41,6 +41,7 @@ import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
 import { activeStorey, engine, useSession } from './engine/session';
+import { fitChips } from './shell/statusFit';
 import { humanizeError } from './engine/humanizeError';
 import { watchImageAverages } from './viewport/imageAverage';
 import { useWalk } from './viewport/walk';
@@ -165,8 +166,21 @@ function StatusBar() {
   const healthOn = usePrefs((p) => p.healthRadar);
   const facts = useHudFacts();
   const merged = parts.commandLine === 'status';
+  // Whole chips only (audit P29): what does not fit is left out from the end, never cut mid-word.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const run = () => fitChips(el);
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(el);
+    const mo = new MutationObserver(run);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => { ro.disconnect(); mo.disconnect(); };
+  }, []);
   return (
-    <footer className={`status${merged ? ' line' : ''}`} data-testid={merged ? 'command-line' : undefined}>
+    <footer ref={bar} className={`status${merged ? ' line' : ''}`} data-testid={merged ? 'command-line' : undefined}>
       {merged
         ? <span className={`status-mode ${connected ? 'ok' : 'off'}`} title={connected ? 'Engine connected' : 'Engine offline'}>{facts.mode}</span>
         : <span className={connected ? 'ok' : 'off'}>{connected ? 'Engine connected' : 'Engine offline'}</span>}

@@ -20,6 +20,7 @@
  * decision 453).
  */
 
+import { useGripHover } from '../shell/idleHint';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
 import { useUi } from '../app/store';
@@ -220,6 +221,8 @@ export function useGripEditor(o: GripEditorOptions) {
   useEffect(() => () => setGripDrag(null), []);
   // Delete over a grip of a thing of its own removes that thing (decision 280).
   useEffect(() => { setHotRemove(hover?.members.length === 1 ? hover.members[0] : null); }, [hover]);
+  // The hint bar names the keys that work on the grip under the pointer (audit P11).
+  useEffect(() => { useGripHover.setState({ hover: hover ? (hover.members.length > 1 ? 'shared' : 'single') : null }); return () => useGripHover.setState({ hover: null }); }, [hover]);
   useEffect(() => () => setHotRemove(null), []);
 
   // Tab over a shared grip: the next owner, then all.

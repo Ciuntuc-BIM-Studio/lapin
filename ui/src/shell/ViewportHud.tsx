@@ -28,6 +28,7 @@ import { formatLevel, lengthText, useStandards } from '../engine/unitsStore';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { scopeOf, setQuickToolsHidden, useBars } from '../app/bars';
 import { useXrayPeek } from '../app/xrayPeek';
+import { idleHint, useGripHover } from './idleHint';
 
 const level = (e: number) => formatLevel(e);
 
@@ -95,6 +96,21 @@ function KeycapHint({ text }: { text: string }) {
       {splitHintTokens(text).map((tok, i) => tok.key
         ? <kbd key={i} className={`hint-key${held.has(tok.key) ? ' on' : ''}`} data-no-i18n>{tok.text}</kbd>
         : <span key={i}>{tok.text}</span>)}
+    </div>
+  );
+}
+
+/** With no tool on: the keys for the selection or for the grip under the pointer (audit P11). */
+function IdleHintBar({ tool }: { tool: string | null }) {
+  const selected = useUi((s) => s.selected.length);
+  const grip = useGripHover((s) => s.hover);
+  const keys = idleHint({ tool, grip, selected });
+  const box = useRef<HTMLDivElement>(null);
+  useBelowToolbar(box);
+  if (!keys) return null;
+  return (
+    <div ref={box} className="hud-hint idle" data-testid="idle-hint">
+      {keys.map((k, i) => <span key={k.key}>{i > 0 && ' · '}<kbd className="hint-key" data-no-i18n>{k.key}</kbd> {t(k.does)}</span>)}
     </div>
   );
 }
@@ -186,6 +202,7 @@ export function ViewportHud() {
       <ImpactReviewBar />
       {/* Keys drawn as keycaps is a Flow extra (Preferences → General); off, the hint reads as it did. */}
       {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <PlainHint text={hintText} />)}
+      {!hintText && parts.prompt === 'banner' && keycaps && <IdleHintBar tool={tool} />}
       <DrillCrumbs />
       {floating && hidden && (
         <button type="button" className={`hotbar-handle${docked ? ' docked' : ''}`} data-testid="quick-tools-show" title="Show the quick tools" onClick={() => setQuickToolsHidden(scope, false)}>

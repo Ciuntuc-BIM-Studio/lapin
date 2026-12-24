@@ -112,7 +112,7 @@ export function StagesDialog() {
             {dates.map((d, i) => (
               <span key={d} className="chip" title={tasksOn(timeline, d).map((t) => t.name).join(', ')} data-no-i18n>
                 {`${i + 1}. ${showDate(isoOf(d))}`}
-                {mode === 'own' && <button type="button" className="icon mini" onClick={() => setOwn(own.filter((x) => x !== d))}><X size={10} /></button>}
+                {mode === 'own' && <button type="button" className="icon mini" aria-label="Remove" title="Remove" onClick={() => setOwn(own.filter((x) => x !== d))}><X size={10} /></button>}
               </span>
             ))}
           </div>

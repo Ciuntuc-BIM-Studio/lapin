@@ -134,8 +134,8 @@ function GraphicsPill() {
   if (ui.view !== 'plan' && ui.view !== '3d' && ui.view !== 'drawing') return null;
   const open = () => { if (!id) void frontView().then((x) => { if (x) setMade(x); }); };
   return (
-    <QuickPill id="graphics" icon={<SlidersHorizontal size={12} aria-hidden="true" />} label="Graphic overrides" value={t(value)} onOpen={open}
-      title={`${t('Graphic overrides')}: ${t(value)} · ${t('The view in front: its style and its graphics set')}`}>
+    <QuickPill id="graphics" icon={<SlidersHorizontal size={12} aria-hidden="true" />} label="Visibility / Graphics" value={t(value)} onOpen={open}
+      title={`${t('Visibility / Graphics')}: ${t(value)} · ${t('The view in front: its style and its graphics set')}`}>
       {(close) => (
         <>
           {!info && <div className="status-pop-head">{t('Reading the view…')}</div>}

@@ -112,6 +112,12 @@ async function paste(text: string, at: Vec2 | null): Promise<void> {
   if (r.leftOut?.length) notify(`${t('Left out: this edition of Lapin has no module for')} ${r.leftOut.map((x) => x.name || x.class).join(', ')}`);
 }
 
+/** The name of what a paste lands on, for the hint (audit P20, forum topic 619): the view in front when it has a node, else the active storey's plan. */
+export function destinationName(viewId: string | null | undefined, storeyId: string | null | undefined, nodes: ReadonlyMap<string, { name: string }>): string | null {
+  const n = (viewId && nodes.get(viewId)) || (storeyId && nodes.get(storeyId)) || null;
+  return n?.name || null;
+}
+
 /** The placing step: the clip's outline on the cursor from its base point; a click puts it there, Enter where it was. */
 async function placing(): Promise<Step | null> {
   // Set by Ctrl+V; typed PASTE / PASTECLIP in the command line reads the clipboard itself.
@@ -121,9 +127,11 @@ async function placing(): Promise<Step | null> {
   const own = held?.text === text ? held : null;
   const { base, extent } = own ?? clipFrame(text);
   const ghost = ghostOf({ extent, ghost: own?.ghost ?? [] });
+  const ui = useUi.getState();
+  const dest = destinationName(viewIdOfTab(ui, useSession.getState().nodes), ui.storeyId, useSession.getState().nodes);
   return {
     prompt: t('Insertion point (Enter: where it was)'), want: 'point', base,
-    hint: t('Paste: click where the base point goes · Enter pastes it where it was · Esc cancels'),
+    hint: `${t('Paste: click where the base point goes · Enter pastes it where it was · Esc cancels')}${dest ? ` · ${t('Destination')}: “${dest}”` : ''}`,
     preview: (c) => ghost.map((s) => moved(s, { x: c.x - base.x, y: c.y - base.y })),
     point: async (p) => { await paste(text, p); return null; },
     enter: async () => { await paste(text, null); return null; },
