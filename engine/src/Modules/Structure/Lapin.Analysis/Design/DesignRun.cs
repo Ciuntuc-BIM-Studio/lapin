@@ -351,6 +351,8 @@ public sealed class DesignRun
                         (checks, need) = AciDesign.Check(AciBeamOf(m, project, own, src.SourceId, shape, l, fc.Value, k, e, cantilever, members, c.Ndp), sets);
                         break;
                     }
+                    // After the ACI branch, which takes its cover from the project's setting or the rebar layout.
+                    c = WithCover(c, project, slab: false);
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var flange = column ? default : Flange(f, e, sys, members, sp.Model);
                     var endI = EndOf(e.I, e.ReleaseI[5]);
@@ -522,6 +524,20 @@ public sealed class DesignRun
         catch (CommandException) { return; }
         if (g is not { } x || x.Alpha >= 10) return;
         Notes.Add($"EN 1993-1-1 5.2.1(3): αcr {(x.Bound ? "≥ " : "= ")}{x.Alpha:0.##} under „{x.Combination.Name}”, below 10: second-order effects must be taken (analysis.setOptions secondOrder, or the sway effects × 1/(1 − 1/αcr) when αcr ≥ 3); analysis.buckling gives every combination's.");
+    }
+
+    /// <summary>
+    /// The values with the cover to the stirrups that EN 1992-1-1 4.4.1 derives for this concrete when the project asks for it
+    /// (<c>coverFrom: design</c>), said once in the run's notes; the project's own cover when it does not, or when cmin,dur is neither
+    /// given nor in Table 4.4N (the note says so).
+    /// </summary>
+    ConcreteValues WithCover(ConcreteValues c, JsonObject? project, bool slab)
+    {
+        if (CoverDesign.Basis(project, c.Ndp, c.Bar, c.Stirrup) is not { } basis) return c;
+        var r = CoverDesign.Design(basis, c.FckMpa, slab);
+        var note = CoverDesign.Describe(basis, r, c.FckMpa, c.Cover);
+        if (!Notes.Contains(note)) Notes.Add(note);
+        return r.Why is null ? c with { Cover = r.Specified } : c;
     }
 
     /// <summary>
@@ -815,7 +831,7 @@ public sealed class DesignRun
                 nodal ??= Run.UlsShellNodal();
                 // A roof's planes are one source and one surface; any plane that rises takes the whole deck out of the rib checks.
                 var sloping = sp.Model.Shells.Any(x => x.Source.SourceId == info.SourceId && x.Source.Gradient.Length > 1e-6);
-                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, WithCover(cv with { Fck = fc.Value }, project, slab: info.Kind == "slab"), storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
             }
         }
         foreach (var (kind, names) in unchecked_)

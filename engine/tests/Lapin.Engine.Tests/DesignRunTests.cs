@@ -20,7 +20,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
     // A simply supported concrete beam (two pinned ends on columns, a uniform Q-A line load) with strong-axis bending only,
     // so the bending-only SLS checks complete rather than reporting the slab-coupled floor's weak-axis moment and tension.
-    static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30)
+    internal static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30)
     {
         var f = LoadCaseTests.F();
         var colType = (string)f.Run("structure.createColumnType", new JsonObject
@@ -1479,7 +1479,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     /// on the middle column's own lines each way (6.4.3's adjacent spans are the spans on the column's line); being at the edge they
     /// are left out of the punching check, so the slab still answers with the one interior column's.
     /// </summary>
-    static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null, bool above = false)
+    internal static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null, bool above = false)
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
@@ -1520,7 +1520,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     /// column also shows an interior column's "u1 (interior)"), as analysis.check answers them, or the one whose name holds
     /// <paramref name="column"/>.
     /// </summary>
-    static (JsonObject Check, JsonObject Surface) PunchingOf(Fixture f, string slab, string? column = null)
+    internal static (JsonObject Check, JsonObject Surface) PunchingOf(Fixture f, string slab, string? column = null)
     {
         var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
         var all = s["checks"]!.AsArray().Select(c => c!.AsObject()).Where(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true).ToList();
@@ -1530,7 +1530,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
             : all.Single(c => ((string?)c["name"])!.Contains(column)), s);
     }
 
-    static double Val(JsonObject check, string name) => check["values"]!.AsArray().First(v => (string?)v!["name"] == name)!["value"]!.GetValue<double>();
+    internal static double Val(JsonObject check, string name) => check["values"]!.AsArray().First(v => (string?)v!["name"] == name)!["value"]!.GetValue<double>();
 
     [Fact]
     public void The_punching_check_takes_rho_l_from_the_slabs_top_rebar_sets()

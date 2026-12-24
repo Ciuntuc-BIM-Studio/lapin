@@ -76,13 +76,15 @@ export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
   /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
   steel?: string; steelFyk?: number | null;
-  defaults: { serviceClass: number; cover: number; footingCover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
+  defaults: { serviceClass: number; cover: number; footingCover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; workingLife?: number; aggregate?: number; coverDurability?: number; coverFrom?: string; coverControl?: string; concreteQuality?: string; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];
   systems: string[];
   bucklingLengths?: string[];
   /** The concrete exposure classes a project may name: the crack-width limit wmax is read by them (EN 1992-1-1 Table 7.1N). */
   exposureClass?: string[];
+  /** Where the concrete cover comes from (the project's cover, or EN 1992-1-1 4.4.1's), the execution control that sets Δcdev and the concrete's quality control (Table 4.3N). */
+  coverFrom?: string[]; coverControl?: string[]; concreteQuality?: string[];
   /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
   concreteNdp?: string[];
   /** The profile a project takes when it names none (the engine's own values); the list's empty choice says so. */
@@ -363,6 +365,9 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 /** The project's design values as the fields write them (mm, MPa) and back (m, Pa). */
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
+  { key: 'workingLife', label: 'Working life (years)', scale: 1, title: "The design working life (10 to 200 years) that EN 1992-1-1 Table 4.3N's structural class reads when the cover comes from the design: 100 years or more raises the class by two (50 by default)" },
+  { key: 'aggregate', label: 'Aggregate (mm)', scale: 1000, title: "The nominal maximum aggregate size (EN 1992-1-1 4.4.1.2(3)): over 32 mm the bond cover cmin,b is 5 mm more; empty reads none" },
+  { key: 'coverDurability', label: 'cmin,dur (mm)', scale: 1000, title: "The durability cover cmin,dur as you give it, in place of Table 4.4N's: needed under a national annex whose own table Lapin does not hold (the Spanish profile), and for exposure classes with no column (XA)" },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },

@@ -137,13 +137,14 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         Assert.Equal(0.291, H - c.Edge, 9);
     }
 
-    [Fact(Skip = GapCover)]
+    [Fact]
     public void Section_5_4_1_pages_157_158_the_nominal_cover_is_the_largest_minimum_cover_plus_the_tolerance()
     {
         // §5.4.1, printed pages 157-158 (Exp. 4.1): cmin = max(cmin,b; cmin,dur) with cmin,b the bar's diameter (32 mm main bars,
-        // 10 mm links assumed) and cmin,dur = 25 mm for XC3/XC4 with XF1 (BS 8500-1 Table A4's, the UK annex's), Δcdev = 10 mm: cnom =
-        // 32 + 10 = 42 mm to the main bars, or 25 + 10 = 35 mm to the 8 mm links, which the book takes. The Código Estructural's
-        // Table 43.4.1 gives its own cmin,dur for the class and the working life (Ec2SpainGuideExposureCoverTests holds that gap).
+        // 10 mm links assumed) and cmin,dur = 25 mm for XC3/XC4 with XF1 (BS 8500-1 Table A4's, the UK annex's, given as the
+        // project's cmin,dur), Δcdev = 10 mm: cnom = 32 + 10 = 42 mm to the main bars, or 25 + 10 = 35 mm to the 8 mm links, which the
+        // book takes. The Código Estructural's Table 43.4.1 gives its own cmin,dur for the class and the working life, which the
+        // es profile leaves to the project (Ec2SpainGuideExposureCoverTests).
         var (min, nominal) = NominalCover(bar: 32, durability: 25, tolerance: 10);
         Assert.Equal(32, min, 6);
         Assert.Equal(42, nominal, 6);
@@ -417,8 +418,6 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
 
     // ── The gaps ──
 
-    const string GapCover = "Gap: the engine derives no cover: it takes the one the user gives and has no cmin from bond, durability and fire, no Δcdev and no aggregate size "
-        + "(Ec2SpainGuideExposureCoverTests names the same gap for the Spanish guide); only ConcreteValues.Edge, the distance of a bar's axis from the face, exists.";
     const string GapFire = "Gap: the engine has no fire-resistance check: nothing rates a concrete column R, reads the tabulated methods of EN 1992-1-2 (Method A, Table 5.2a; "
         + "Method B, Table 5.2b; Annex C) or Anejo 20 of the Código Estructural, or takes the load level n and the eccentricity of a fire design (Ec2SpainGuideFireResistanceTests names the same gap).";
     const string GapEffectiveLength = "Gap: the engine takes a column's buckling length from the user, from k L or from the structure's αcr; it does not compute Exp. (5.15)'s l0 "
@@ -429,8 +428,11 @@ public class Ec2WorkedExamplesCcipPerimeterColumnTests
         + "(Ec2SpainGuideDetailingTests names the same gap).";
 
     /// <summary>Exp. 4.1 with 5.4.1: cmin as the larger of the bar's diameter and the durability cover, and cnom = cmin + Δcdev, in mm.</summary>
-    static (double Min, double Nominal) NominalCover(double bar, double durability, double tolerance) =>
-        throw Missing("the nominal cover of 4.4.1");
+    static (double Min, double Nominal) NominalCover(double bar, double durability, double tolerance)
+    {
+        var r = CoverDesign.Nominal(bar / 1000, 0, durability / 1000, tolerance / 1000, 0, ConcreteNdp.RecommendedProfile);
+        return (r.Min * 1000, r.Nominal * 1000);
+    }
 
     /// <summary>EN 1992-1-2 Table 5.2a (Method A): the axis distance (mm) of a column of width b (mm) for the R and the load level μfi.</summary>
     static double FireAxisMethodA(int r, double b, double muFi) => throw Missing("Table 5.2a of EN 1992-1-2");

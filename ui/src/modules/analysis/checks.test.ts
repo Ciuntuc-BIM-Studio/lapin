@@ -95,6 +95,13 @@ describe('the footings (EN 1992-1-1 9.8.2)', () => {
     expect(projectText(0.07, f.scale)).toBe('70');
     expect(projectValue('70', f.scale)).toBe(0.07);
   });
+  it('has the cover design\'s values among the project\'s: the aggregate and cmin,dur in mm kept in m, the working life in years', () => {
+    const f = (key: string) => PROJECT_FIELDS.find((x) => x.key === key)!;
+    expect(projectValue('32', f('aggregate').scale)).toBe(0.032);
+    expect(projectValue('25', f('coverDurability').scale)).toBe(0.025);
+    expect(projectText(0.025, f('coverDurability').scale)).toBe('25');
+    expect(projectValue('100', f('workingLife').scale)).toBe(100);
+  });
 });
 
 describe('the slabs\' and walls\' reinforcement', () => {
