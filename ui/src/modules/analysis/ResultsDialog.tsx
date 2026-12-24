@@ -47,7 +47,7 @@ export function ResultsDialog() {
               </table>
             </>
           )}
-          {run.cases.length === 0 && <NoCases />}
+          {run.cases.length === 0 && !stale && <NoCases />}
           {run.ok && pick && (
             <>
               <div className="row">
