@@ -25,6 +25,12 @@ export const ZH: Record<string, string> = {
   "model elements come in as drawing": "模型元素以图纸形式粘贴",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "未粘贴：复制时所在位置不生成图纸（请在平面图、剖面图或立面图中复制）：",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "已作为图纸粘贴：模型元素现在是线和填充图案，在同一组中。",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "断开此端",
+  "Connect to the carrier nearby": "连接到附近的桥架",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "拖动控制点 · Ctrl 单击删除 · 右键：连接到附近的桥架或断开",
+  "Edit type: its name and size, for every carrier of it": "编辑类型：名称和尺寸，适用于该类型的所有桥架",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "每个点相对楼层的标高；留空：桥架的标高。标高变化处即升或降。",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "同一角色的另一类型：设备采用其形体、端口和符号",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

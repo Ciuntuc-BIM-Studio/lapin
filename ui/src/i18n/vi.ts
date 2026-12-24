@@ -42,6 +42,12 @@ export const VI: Record<string, string> = {
   "model elements come in as drawing": "các phần tử mô hình được dán thành bản vẽ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Không dán, được sao chép ở nơi không tạo bản vẽ (hãy sao chép chúng trong mặt bằng, mặt cắt hoặc mặt đứng):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Đã dán thành bản vẽ: các phần tử mô hình giờ là đường và mặt tô, trong một nhóm.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Ngắt đầu này",
+  "Connect to the carrier nearby": "Nối vào máng cáp gần đó",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Kéo tay nắm · Ctrl-bấm để bỏ · Chuột phải: nối vào máng gần đó, hoặc ngắt",
+  "Edit type: its name and size, for every carrier of it": "Sửa loại: tên và kích thước, cho mọi máng thuộc loại này",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Cao độ của từng điểm so với tầng; để trống: cao độ của máng. Đổi cao độ sẽ lên hoặc xuống tại đó.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Loại khác cùng vai trò: thiết bị nhận thân, cổng và ký hiệu của loại đó",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

@@ -39,6 +39,12 @@ export const HE: Record<string, string> = {
   "model elements come in as drawing": "רכיבי המודל נכנסים כשרטוט",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "לא הודבקו, הועתקו במקום שבו לא נוצר שרטוט (העתיקו אותם בתוכנית, בחתך או בחזית):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "הודבק כשרטוט: רכיבי המודל הם עכשיו קווים וקווקווים, בקבוצה אחת.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "נתק קצה זה",
+  "Connect to the carrier nearby": "חבר למוביל הכבלים הסמוך",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "גררו את הידית · Ctrl-לחיצה מסירה אותה · לחיצה ימנית: חיבור למוביל הסמוך או ניתוק",
+  "Edit type: its name and size, for every carrier of it": "עריכת סוג: שמו וגודלו, לכל המובילים שלו",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "גובה כל נקודה מעל הקומה; ריק: גובה המוביל. שינוי גובה עולה או יורד שם.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "סוג אחר באותו תפקיד: ההתקן מקבל את הגוף, החיבורים והסמל שלו",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

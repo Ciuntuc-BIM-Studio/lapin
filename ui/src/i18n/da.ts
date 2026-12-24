@@ -25,6 +25,12 @@ export const DA: Record<string, string> = {
   "model elements come in as drawing": "modelelementer kommer ind som tegning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Ikke indsat, kopieret hvor der ikke laves nogen tegning (kopiér dem i en plan, et snit eller en facade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Indsat som tegning: modelelementerne er nu linjer og skraveringer i én gruppe.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Frakobl denne ende",
+  "Connect to the carrier nearby": "Forbind til føringsvejen i nærheden",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Træk i håndtaget · Ctrl-klik fjerner det · Højreklik: forbind til føringsvejen i nærheden, eller frakobl",
+  "Edit type: its name and size, for every carrier of it": "Rediger type: navn og størrelse, for alle føringsveje af den",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Hvert punkts kote over etagen; tom: føringsvejens højde. En ændring af koten stiger eller falder der.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "En anden type med samme rolle: enheden får dens krop, porte og symbol",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

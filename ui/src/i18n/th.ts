@@ -23,6 +23,12 @@ export const TH: Record<string, string> = {
   "model elements come in as drawing": "องค์ประกอบของโมเดลเข้ามาเป็นแบบวาด",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ไม่ได้วาง คัดลอกในที่ที่ไม่มีการสร้างแบบวาด (คัดลอกในแปลน รูปตัด หรือรูปด้าน):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "วางเป็นแบบวาดแล้ว: องค์ประกอบของโมเดลตอนนี้เป็นเส้นและลายแฮตช์ ในกลุ่มเดียว.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "ตัดการเชื่อมต่อปลายนี้",
+  "Connect to the carrier nearby": "เชื่อมต่อกับรางเดินสายที่อยู่ใกล้",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "ลากจุดจับ · Ctrl-คลิกเพื่อนำออก · คลิกขวา: เชื่อมต่อกับรางที่อยู่ใกล้ หรือตัดการเชื่อมต่อ",
+  "Edit type: its name and size, for every carrier of it": "แก้ไขประเภท: ชื่อและขนาด สำหรับรางทุกเส้นของประเภทนี้",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "ระดับของแต่ละจุดเหนือชั้น ว่าง: ระดับของราง การเปลี่ยนระดับจะขึ้นหรือลงที่จุดนั้น.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "ประเภทอื่นที่มีบทบาทเดียวกัน: อุปกรณ์จะใช้รูปทรง พอร์ต และสัญลักษณ์ของประเภทนั้น",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

@@ -147,4 +147,68 @@ public class MepCarrierTests
         f.Session.Undo();
         Assert.Null(f.Model.Get(tray));
     }
+
+    [Fact]
+    public void A_carrier_point_given_its_own_level_rises_there_and_goes_back_to_the_elevation()
+    {
+        var f = new MepFixture();
+        var tray = Carrier(f, MepFixture.Pts((0, 0), (4, 0), (4, 3)), new JsonObject { ["preset"] = "tray200x60" });
+        f.Run("mep.setCarrierLevels", new JsonObject { ["id"] = tray, ["levels"] = new JsonArray(null, 3.0, 3.0) });
+        Assert.Equal([2.4, 3.0, 3.0], CableCarriers.Levels(f.Model.Get(tray)!));
+        // The rise at the second point: a vertical leg there, the body up to 3 m + half its height.
+        Assert.Equal(3.03, f.Bounds(tray, "carrier").Max.Z, 3);
+        // One level per point, or the command says so.
+        Assert.Throws<CommandException>(() => f.Run("mep.setCarrierLevels", new JsonObject { ["id"] = tray, ["levels"] = new JsonArray(3.0) }));
+        // Null everywhere: back on the elevation, nothing of its own kept.
+        f.Run("mep.setCarrierLevels", new JsonObject { ["id"] = tray, ["levels"] = new JsonArray(null, null, null) });
+        Assert.Null(f.Model.Get(tray)!.Attrs["levels"]);
+        Assert.Equal([2.4, 2.4, 2.4], CableCarriers.Levels(f.Model.Get(tray)!));
+        f.Session.Undo();
+        Assert.Equal([2.4, 3.0, 3.0], CableCarriers.Levels(f.Model.Get(tray)!));
+    }
+
+    [Fact]
+    public void A_carrier_end_connected_to_a_trunk_follows_it_and_lets_go_when_disconnected()
+    {
+        var f = new MepFixture();
+        var trunk = Carrier(f, MepFixture.Pts((0, 0), (6, 0)), new JsonObject { ["preset"] = "tray300x60", ["elevation"] = 2.8 });
+        // A branch drawn short of the trunk, at another level: its start connected at the trunk's nearest station (2 m along it).
+        var branch = Carrier(f, MepFixture.Pts((2, -0.5), (2, -3)), new JsonObject { ["preset"] = "tray100x60" });
+        f.Run("mep.connectCarrier", new JsonObject { ["id"] = branch, ["end"] = "start", ["to"] = new JsonObject { ["carrierId"] = trunk } });
+        var end = CableCarriers.EndOf(f.Model, f.Model.Get(branch)!, "start")!;
+        Assert.Equal(trunk, end.CarrierId);
+        Assert.Equal(2, end.Station, 6);
+        var (pts, levels) = CableCarriers.Followed(f.Model, f.Model.Get(branch)!);
+        Assert.Equal(0, pts[0].Y, 6);
+        Assert.Equal(2.8, levels[0], 6);
+        Assert.Equal(1, CarrierBodies.FittingsOf(f.Model, f.Model.Get(trunk)!).Tees);
+        // A loop is refused: the trunk cannot join the branch that joins it.
+        Assert.Throws<CommandException>(() => f.Run("mep.connectCarrier", new JsonObject { ["id"] = trunk, ["end"] = "end", ["to"] = new JsonObject { ["carrierId"] = branch } }));
+        // Disconnected: back where it was drawn, no tee; one undo step each.
+        f.Run("mep.disconnectCarrier", new JsonObject { ["id"] = branch, ["end"] = "start" });
+        Assert.Null(CableCarriers.EndOf(f.Model, f.Model.Get(branch)!, "start"));
+        Assert.Equal(-0.5, CableCarriers.Followed(f.Model, f.Model.Get(branch)!).Points[0].Y, 6);
+        Assert.Equal(0, CarrierBodies.FittingsOf(f.Model, f.Model.Get(trunk)!).Tees);
+        f.Session.Undo();
+        Assert.NotNull(CableCarriers.EndOf(f.Model, f.Model.Get(branch)!, "start"));
+    }
+
+    [Fact]
+    public void A_carrier_type_changed_changes_its_carriers_and_becomes_the_users_own()
+    {
+        var f = new MepFixture();
+        var tray = Carrier(f, MepFixture.Pts((0, 0), (4, 0)), new JsonObject { ["preset"] = "tray300x60" });
+        var type = CableCarriers.TypeOf(f.Model, f.Model.Get(tray)!)!;
+        f.Run("mep.updateCarrierType", new JsonObject { ["id"] = type.Id, ["name"] = "Tray 400", ["width"] = 0.4 });
+        var t = f.Model.Get(type.Id)!;
+        Assert.Equal("Tray 400", t.Name);
+        Assert.Null(t.Attrs["indicative"]);
+        Assert.Null(t.Attrs["preset"]);
+        Assert.Equal(0.4, CableCarriers.SpecOf(f.Model, f.Model.Get(tray)!).Width, 6);
+        // Another kind: its carriers take it, their IFC predefined type too.
+        f.Run("mep.updateCarrierType", new JsonObject { ["id"] = type.Id, ["kind"] = "trunking" });
+        Assert.Equal("trunking", f.Model.Get(tray)!.Str("kind"));
+        Assert.Throws<CommandException>(() => f.Run("mep.updateCarrierType", new JsonObject { ["id"] = type.Id, ["kind"] = "hose" }));
+        Assert.Throws<CommandException>(() => f.Run("mep.updateCarrierType", new JsonObject { ["id"] = type.Id, ["width"] = -1 }));
+    }
 }

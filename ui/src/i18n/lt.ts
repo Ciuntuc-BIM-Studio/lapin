@@ -33,6 +33,12 @@ export const LT: Record<string, string> = {
   "model elements come in as drawing": "modelio elementai įkeliami kaip brėžinys",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Neįklijuota, nukopijuota ten, kur brėžinys nesudaromas (kopijuokite plane, pjūvyje arba fasade):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Įklijuota kaip brėžinys: modelio elementai dabar yra linijos ir užtušavimai, vienoje grupėje.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Atjungti šį galą",
+  "Connect to the carrier nearby": "Prijungti prie šalia esančio kabelių loviaus",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Vilkite rankenėlę · Ctrl-spustelėjimas ją pašalina · Dešinysis spustelėjimas: prijungti prie šalia esančio loviaus arba atjungti",
+  "Edit type: its name and size, for every carrier of it": "Redaguoti tipą: pavadinimą ir dydį, visiems jo loviams",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Kiekvieno taško lygis virš aukšto; tuščia: loviaus aukštis. Lygio pokytis ten kyla arba leidžiasi.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Kitas to paties vaidmens tipas: įrenginys gauna jo kūną, jungtis ir simbolį",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

@@ -23,6 +23,12 @@ export const RO: Record<string, string> = {
   "model elements come in as drawing": "elementele modelului vin ca desen",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nelipite: au fost copiate unde nu se face niciun desen (copiază-le într-un plan, o secțiune sau o fațadă):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Lipite ca desen: elementele modelului sunt acum linii și hașuri, într-un singur grup.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Deconectează acest capăt",
+  "Connect to the carrier nearby": "Conectează la jgheabul de cabluri din apropiere",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Trage mânerul · Ctrl-clic îl scoate · Clic dreapta: conectează la jgheabul din apropiere sau deconectează",
+  "Edit type: its name and size, for every carrier of it": "Editează tipul: numele și mărimea, pentru toate jgheaburile lui",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Cota fiecărui punct deasupra nivelului; gol: cota jgheabului. O schimbare de cotă urcă sau coboară acolo.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Alt tip cu același rol: dispozitivul îi preia corpul, porturile și simbolul",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

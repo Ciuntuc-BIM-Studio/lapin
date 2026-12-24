@@ -25,6 +25,12 @@ export const UK: Record<string, string> = {
   "model elements come in as drawing": "елементи моделі вставляються як креслення",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопійовано там, де креслення не будується (скопіюйте їх на плані, у розрізі або на фасаді):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено як креслення: елементи моделі тепер лінії та штрихування, в одній групі.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Від'єднати цей кінець",
+  "Connect to the carrier nearby": "Під'єднати до сусіднього кабельного лотка",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Перетягніть ручку · Ctrl-клацання вилучає її · Правий клік: під'єднати до сусіднього лотка або від'єднати",
+  "Edit type: its name and size, for every carrier of it": "Редагувати тип: назва і розмір, для всіх його лотків",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Відмітка кожної точки над поверхом; порожньо: висота лотка. Зміна відмітки — підйом чи спуск у цій точці.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Інший тип тієї ж ролі: пристрій отримує його тіло, порти й позначення",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

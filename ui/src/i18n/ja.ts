@@ -34,6 +34,12 @@ export const JA: Record<string, string> = {
   "model elements come in as drawing": "モデル要素は図面として入ります",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "貼り付けていません。図面が作られない場所でコピーされました（平面図、断面図、立面図でコピーしてください）:",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "図面として貼り付けました: モデル要素は線とハッチングになり、1つのグループにまとめられています。",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "この端の接続を外す",
+  "Connect to the carrier nearby": "近くのケーブルラックに接続",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "ハンドルをドラッグ · Ctrl クリックで削除 · 右クリック：近くのケーブルラックに接続、または接続を外す",
+  "Edit type: its name and size, for every carrier of it": "タイプを編集：名前とサイズ（このタイプのすべてのラック）",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "各点の階からの高さ。空欄：ラックの高さ。高さが変わる点で立ち上がり・立ち下がりになります。",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "同じ役割の別タイプ：機器はその形状・ポート・記号を引き継ぎます",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

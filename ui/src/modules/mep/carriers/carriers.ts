@@ -86,3 +86,31 @@ export function fillText(f: CarrierFill | null): string {
   if (!f || f.count === 0) return 'no cables';
   return `${f.percent.toFixed(1)} % of ${f.limit} % · ${f.count} cables`;
 }
+
+/** Each point's own level (m above the storey), or null where it takes the carrier's elevation. */
+export function carrierLevels(n: NodeDto): (number | null)[] {
+  const count = carrierPoints(n).length;
+  const own = Array.isArray(n.props.levels) && n.props.levels.length === count ? (n.props.levels as unknown[]) : null;
+  return Array.from({ length: count }, (_, i) => (own && typeof own[i] === 'number' ? (own[i] as number) : null));
+}
+
+/** The levels with one point's changed (null: back to the elevation); null when none is left of its own (the engine drops them). */
+export function withLevel(levels: (number | null)[], i: number, v: number | null): (number | null)[] {
+  return levels.map((x, k) => (k === i ? v : x));
+}
+
+/**
+ * A carrier's end and what it can do with the carriers round it: the carrier its end is joined to (a relation from it to the
+ * carrier passing nearest the end), or the one nearby it may join (within `tol`, another of the storey's).
+ */
+export function endJoin(node: NodeDto, end: 'start' | 'end', nodes: Map<string, NodeDto>, relations: Iterable<{ class: string; relating: string; related: string[] }>, tol = 0.5): { joined?: string; near?: string } {
+  const pts = carrierPoints(node);
+  const p = end === 'start' ? pts[0] : pts[pts.length - 1];
+  if (!p) return {};
+  const others = [...nodes.values()].filter((n) => isCarrier(n) && n.id !== node.id);
+  const near = carrierEnd(others, p, tol, node.storeyId)?.carrierId;
+  const joinedTo = new Set<string>();
+  for (const r of relations) if (r.class === 'IfcRelConnectsPorts' && r.relating === node.id) for (const x of r.related) joinedTo.add(x);
+  if (near && joinedTo.has(near)) return { joined: near };
+  return near ? { near } : {};
+}

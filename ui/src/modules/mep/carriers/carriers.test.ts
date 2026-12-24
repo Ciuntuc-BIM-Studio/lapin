@@ -30,3 +30,23 @@ describe('a cable carrier drawn', () => {
     expect(fillText({ percent: 38.24, limit: 45, over: false, count: 3, cableIds: [], size: '40×40', kind: 'trunking' })).toBe('38.2 % of 45 % · 3 cables');
   });
 });
+
+describe("a cable carrier's levels and ends in Properties and on its grips", () => {
+  it('reads each point\'s own level, null where it takes the elevation, and changes one', async () => {
+    const { carrierLevels, withLevel } = await import('./carriers');
+    const n = { ...carrier('a', [[0, 0], [4, 0], [4, 3]]), props: { points: [[0, 0], [4, 0], [4, 3]], levels: [null, 3, 3] } } as unknown as NodeDto;
+    expect(carrierLevels(n)).toEqual([null, 3, 3]);
+    expect(carrierLevels(carrier('b', [[0, 0], [1, 0]]))).toEqual([null, null]);
+    expect(withLevel([null, 3, 3], 2, null)).toEqual([null, 3, null]);
+  });
+
+  it('offers to join the carrier passing by its end, or to let go of the one it is joined to', async () => {
+    const { endJoin } = await import('./carriers');
+    const trunk = carrier('t', [[0, 0], [6, 0]]);
+    const branch = carrier('b', [[2, -0.3], [2, -3]]);
+    const nodes = new Map([[trunk.id, trunk], [branch.id, branch]]);
+    expect(endJoin(branch, 'start', nodes, [])).toEqual({ near: 't' });
+    expect(endJoin(branch, 'end', nodes, [])).toEqual({});
+    expect(endJoin(branch, 'start', nodes, [{ class: 'IfcRelConnectsPorts', relating: 'b', related: ['t'] }])).toEqual({ joined: 't' });
+  });
+});

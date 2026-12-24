@@ -25,6 +25,12 @@ export const RU: Record<string, string> = {
   "model elements come in as drawing": "элементы модели вставляются как чертёж",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Не вставлено, скопировано там, где чертёж не строится (скопируйте их на плане, в разрезе или на фасаде):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Вставлено как чертёж: элементы модели теперь линии и штриховки, в одной группе.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Отсоединить этот конец",
+  "Connect to the carrier nearby": "Подключить к соседнему кабельному лотку",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Перетащите ручку · Ctrl-щелчок удаляет её · Правый щелчок: подключить к соседнему лотку или отсоединить",
+  "Edit type: its name and size, for every carrier of it": "Изменить тип: имя и размер, для всех его лотков",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Отметка каждой точки над этажом; пусто: высота лотка. Смена отметки — подъём или спуск в этой точке.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Другой тип той же роли: устройство получает его тело, порты и обозначение",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

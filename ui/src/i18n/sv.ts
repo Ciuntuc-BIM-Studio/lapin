@@ -23,6 +23,12 @@ export const SV: Record<string, string> = {
   "model elements come in as drawing": "modellelement kommer in som ritning",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Inte inklistrade, kopierade där ingen ritning görs (kopiera dem i en plan, en sektion eller en fasad):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Inklistrat som ritning: modellelementen är nu linjer och skrafferingar, i en grupp.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Koppla från denna ände",
+  "Connect to the carrier nearby": "Anslut till kabelstegen intill",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Dra i handtaget · Ctrl-klick tar bort det · Högerklick: anslut till kabelstegen intill, eller koppla från",
+  "Edit type: its name and size, for every carrier of it": "Redigera typ: namn och storlek, för alla kabelstegar av den",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Varje punkts nivå över våningen; tomt: kabelstegens höjd. En nivåändring stiger eller sjunker där.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "En annan typ med samma roll: enheten får dess kropp, portar och symbol",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

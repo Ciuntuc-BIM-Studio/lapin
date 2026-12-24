@@ -23,6 +23,12 @@ export const EL: Record<string, string> = {
   "model elements come in as drawing": "τα στοιχεία του μοντέλου έρχονται ως σχέδιο",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Δεν επικολλήθηκαν, αντιγράφηκαν όπου δεν γίνεται σχέδιο (αντιγράψτε τα σε κάτοψη, τομή ή όψη):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Επικολλήθηκαν ως σχέδιο: τα στοιχεία του μοντέλου είναι τώρα γραμμές και διαγραμμίσεις, σε μία ομάδα.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Αποσύνδεση αυτού του άκρου",
+  "Connect to the carrier nearby": "Σύνδεση με τη σχάρα δίπλα",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Σύρετε τη λαβή · Ctrl-κλικ την αφαιρεί · Δεξί κλικ: σύνδεση με τη σχάρα δίπλα ή αποσύνδεση",
+  "Edit type: its name and size, for every carrier of it": "Επεξεργασία τύπου: όνομα και μέγεθος, για όλες τις σχάρες του",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Η στάθμη κάθε σημείου πάνω από τον όροφο· κενό: το υψόμετρο της σχάρας. Μια αλλαγή στάθμης ανεβαίνει ή κατεβαίνει εκεί.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Άλλος τύπος του ίδιου ρόλου: η συσκευή παίρνει το σώμα, τις θύρες και το σύμβολό του",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

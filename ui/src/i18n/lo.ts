@@ -25,6 +25,12 @@ export const LO: Record<string, string> = {
   "model elements come in as drawing": "ອົງປະກອບຂອງແບບຈຳລອງເຂົ້າມາເປັນຮູບແຕ້ມ",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "ບໍ່ໄດ້ວາງ, ສຳເນົາໃນບ່ອນທີ່ບໍ່ມີການແຕ້ມ (ສຳເນົາພວກມັນໃນແຜນຜັງ, ໜ້າຕັດ ຫຼື ດ້ານ):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "ວາງເປັນຮູບແຕ້ມ: ອົງປະກອບຂອງແບບຈຳລອງຕອນນີ້ເປັນເສັ້ນ ແລະ ລາຍແລເງົາ, ໃນກຸ່ມດຽວ.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "ຕັດການເຊື່ອມຕໍ່ປາຍນີ້",
+  "Connect to the carrier nearby": "ເຊື່ອມຕໍ່ກັບຮາງສາຍໄຟທີ່ໃກ້",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "ລາກຈຸດຈັບ · Ctrl-ຄລິກເພື່ອເອົາອອກ · ຄລິກຂວາ: ເຊື່ອມຕໍ່ກັບຮາງທີ່ໃກ້ ຫຼື ຕັດການເຊື່ອມຕໍ່",
+  "Edit type: its name and size, for every carrier of it": "ແກ້ໄຂປະເພດ: ຊື່ ແລະ ຂະໜາດ, ສຳລັບທຸກຮາງຂອງມັນ",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "ລະດັບຂອງແຕ່ລະຈຸດເໜືອຊັ້ນ; ວ່າງ: ລະດັບຂອງຮາງ. ການປ່ຽນລະດັບຈະຂຶ້ນ ຫຼື ລົງທີ່ນັ້ນ.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "ປະເພດອື່ນຂອງບົດບາດດຽວກັນ: ອຸປະກອນຮັບຮູບຮ່າງ, ພອດ ແລະ ສັນຍາລັກຂອງມັນ",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).

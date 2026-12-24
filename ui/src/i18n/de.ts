@@ -25,6 +25,12 @@ export const DE: Record<string, string> = {
   "model elements come in as drawing": "Modellelemente kommen als Zeichnung",
   "Not pasted, copied where no drawing is made (copy them in a plan, a section or an elevation):": "Nicht eingefügt, kopiert, wo keine Zeichnung entsteht (in einem Grundriss, Schnitt oder einer Ansicht kopieren):",
   "Pasted as drawing: the model elements are lines and hatches now, in one group.": "Als Zeichnung eingefügt: die Modellelemente sind jetzt Linien und Schraffuren in einer Gruppe.",
+  // Cable carriers' levels, ends and type (audit A1.2).
+  "Disconnect this end": "Dieses Ende trennen",
+  "Connect to the carrier nearby": "Mit der Kabeltrasse daneben verbinden",
+  "Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect": "Griff ziehen · Strg-Klick nimmt ihn heraus · Rechtsklick: mit der Kabeltrasse daneben verbinden oder trennen",
+  "Edit type: its name and size, for every carrier of it": "Typ bearbeiten: Name und Größe, für alle Trassen dieses Typs",
+  "Each point's level above the storey; empty: the carrier's elevation. A change of level rises or drops there.": "Die Höhe jedes Punkts über dem Geschoss; leer: die Höhe der Trasse. Ein Höhenwechsel steigt oder fällt dort.",
   // A placed device's type changed in Properties.
   "Another type of the same role: the device takes its body, ports and symbol": "Ein anderer Typ derselben Rolle: das Gerät übernimmt seinen Körper, seine Anschlüsse und sein Symbol",
   // A curtain system's panels and members dialog (docs/plan-curtain-systems.md, S5).
