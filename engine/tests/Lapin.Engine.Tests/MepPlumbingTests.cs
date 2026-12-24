@@ -68,6 +68,10 @@ public sealed class MepPlumbingTests
         // A basin 1 unit (0.1 L/s), a sink 2 (0.2 L/s): 3 units, on the curve 0.1 + 0.3 × 2/3 = 0.3 L/s, also their sum.
         Assert.Equal(3, w.Units, 9);
         Assert.Equal(0.3, w.Flow, 9);
+        // The whole-system answer kept for scripts (the interface asks per element, mep.plumbingOf): the same flow.
+        var report = Assert.Single(f.Session.Query("mep.plumbing", new JsonObject { ["systemId"] = s })!.AsArray())!;
+        Assert.Equal(0.3, (double)report["flow"]!, 6);
+        Assert.Contains(f.Session.Query("mep.plumbing", new JsonObject())!.AsArray(), x => (string?)x!["id"] == s);
         var t = w.Runs.Single(r => r.RunId == trunk);
         Assert.Equal(0.3, t.Flow, 9);
         Assert.Equal(2, t.Fixtures);

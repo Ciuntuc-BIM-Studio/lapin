@@ -107,6 +107,7 @@ public static class Shells
         });
 
         // What of its shell an element was built for ({id}): {shell, name, storeyId, cell?, knife?, segment?}, or {} when none.
+        // catalogue description: What of its shell an element was built for: {id} → {shell, name, storeyId, cell?, knife?, segment?}, or {} when none. Nothing changes.
         r.Query("shellElement", (q, a) => ElementOf(q.Model, q.Services, (string?)a["id"] ?? "") ?? new JsonObject());
 
         // A new shell ({name?, spec? | footprint?: [[x, y], …] | rectangle?: [x1, y1, x2, y2]}): from a spec, a footprint drawn in plan
@@ -179,6 +180,7 @@ public static class Shells
         });
 
         // The shell built again whether or not it changed ({id, conflict?, axes?}): what Build in edit mode does.
+        // catalogue description: A shell's elements built again from it, changed or not (the interface's Build goes through applyShell {build}): {id, conflict?: replace | keep | ask | auto}.
         r.Command("buildShell", "Build shell", (ctx, a) =>
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;

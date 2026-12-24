@@ -84,6 +84,7 @@ public static class MemberFrameCommands
         });
 
         // {typeId, storeyId?, origin: [x, y, z] (storey-relative), xAxis?, yAxis?} → {id}: another frame of a type, upright along x by default.
+        // catalogue description: Another frame of a member-frame type at a point: {typeId, storeyId?, origin: [x, y, z] (storey-relative), xAxis?, yAxis?} → {id}; upright along x by default.
         r.Command("placeFrame", "Place member frame", (ctx, a) =>
         {
             var type = TypeOrThrow(ctx.Model, (string?)a["typeId"]);

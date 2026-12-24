@@ -96,6 +96,66 @@ Keys read further away than the catalogue looks are not listed; the command stil
 
 An argument that holds more than its name and type say carries a note (`// catalogue <key>: …` lines beside the code that reads it, served as the argument's `doc`), which is in the call's docstring and the stubs: `help(lapin.architecture.update_roof)` tells what `attrs.layers` takes. What a command or query gives back, where its source says (`// catalogue returns: …` lines; the scan module's say it for all of theirs), is the entry's `returns`, at the end of the docstring: `help(lapin.scan.detect)`.
 
+What a command or query does, where its source says it (`// catalogue description: …` on the lines just above its registration), is its `description`, at the head of its docstring and in the MCP bridge's `lapin_describe`.
+
+### Commands without a button
+
+Some commands and queries have no place in the interface: they are kept for scripts, notebooks, visual graphs and the MCP bridge (the command triage of 24.12.2026). Each is described in the catalogue and tested; by module:
+
+- **architecture**
+  - `architecture.buildShell`: a shell's elements built again, changed or not (the interface's Build goes through `applyShell {build}`).
+  - `architecture.createCurtainDoorType`, `architecture.createCurtainWindowType`: a door or window type for curtain walls from its leaves or lights, operation and size.
+  - `architecture.shellElement`: what of its shell an element was built for.
+  - `architecture.noonShade`: the projection a sunshade needs for full shade at noon on 21 June, without setting it (`architecture.shadeAtNoon` sets it).
+  - `architecture.stairSketch`, `architecture.stairSketchCheck`: a stair's plan sketch, and what a sketch would make before it is made (the stair sketch board asks both).
+- **civil**
+  - `civil.addTerrainPoint`, `civil.removeTerrainPoint`: one survey point added to a terrain or taken off it (the interface edits the whole list).
+  - `civil.setEdgeArc`: one edge of a civil outline bent into an arc, by its number.
+  - `civil.gradingShape`: a grading's edges in space, boundary, rulings, strips and notes.
+  - `civil.hardscapeEdges`: a hardscape's top edges at model heights.
+- **core**
+  - `browser.sets`: the project browser's sets, and whether they are the project's own.
+  - `cde.remarks`: a sheet's remarks from reviewed PDFs.
+  - `classification.addItems`: items added to a classification system in one step, or changed, by code.
+  - `element.features`, `element.frame`: an element's holes, notches and cut ends, and its own frame.
+  - `fields.setAlias`, `fields.removeAlias`: one field alias made, changed or removed by name (the dialog writes the whole list, `fields.setAliases`).
+  - `fields.importAliases`: field aliases from a file or from a list, `keep` leaving the project's as they are (`library.import` takes the file alone).
+  - `library.formats`: every kind of library file Lapin reads and writes.
+  - `params.scopes`: the scopes a formula may read on an element.
+  - `profiles.summaries`: profiles given, each with its area and mass worked out.
+  - `project.geo`: a plan point in map coordinates and longitude and latitude, or the other way.
+  - `rules.import`: a `.lapinrules` file brought in and, with `activate: true`, used at once (`library.import` only brings it in).
+  - `types.order`, `types.ordered`: a class's whole type order, set or read.
+  - `view.hidden3d`: what the 3D view leaves out.
+  - `view.planRegions`: a plan's regions.
+- **cost**: `cost.estimates`, the project's estimates.
+- **ideation**: `ideation.analyze`, a cell complex checked before `ideation.buildShell`.
+- **mep**: `mep.electrical`, `mep.heating`, `mep.plumbing`, `mep.ventilation` (every system's result, or one's: `systemId`), `mep.heatLoss` and `mep.airRooms` (every room's); the interface asks per element (`mep.electricalOf`, …).
+- **planning**: `planning.stateAt`, each element's state on a day.
+- **roofpanels**: `roofpanels.createProfile`, a roof panel profile made from its fields.
+- **scripting**: `scripting.cellConflicts`, what a notebook cell made that was changed since (the question before a run that replaces it).
+- **structure**: `structure.placeFrame`, another frame of a member-frame type at a point (the interface repeats frames, `structure.repeatFrame`).
+- **studio**
+  - `studio.partPanelJoints`: a part's panel joints.
+  - `studio.partSketchDrag`, `studio.partSketchDragPreview`, `studio.partSketchUpdateConstraint`, `studio.partSketchRemoveConstraint`: a part's stored sketch edited without opening a board, as `studio.partSketchAddConstraint` and `studio.partSketchSetShapes` do (the interface edits it on a board: `studio.editPartSketch`).
+
+### Old names kept for one release
+
+These names still run, as what replaced them, until the release after 0.1.4048; the catalogue lists them with `deprecated: true` and `use`, their docstring starts with "Deprecated", and the visual graphs' node list and the MCP search leave them out. Use instead:
+
+| Old name | Use |
+|---|---|
+| `studio.createFamily`, `studio.updateFamily`, `studio.deleteFamily` | `studio.createPart`, `studio.updatePart`, `studio.deletePart` |
+| `studio.placeFamily {familyId, …}` | `studio.placePart {typeId, …}` |
+| `studio.setFamilyValues` | `studio.setPartValues` |
+| `studio.familyPreview` | `studio.partPreview` (values that do not build answer `{ok: false, reason}` instead of an error) |
+| `studio.exportFamily` | `studio.exportPart` (a `.lapinpart`; `.lapinfamily` files still come in) |
+| `studio.importFamily`, `studio.importPart`, `roofpanels.importProfiles` | `library.import {text}` (every library file) |
+| `architecture.setBeamBlock {id, spec}` | `architecture.updateSlabType {id, beamBlock}` (`beamBlock: null`: a layered floor again) |
+| `architecture.duplicateSunshadeType` | `types.duplicate` |
+
+Removed with no old name kept (nothing maps onto the replacement's arguments): `architecture.setRailingArc` (use `architecture.updateRailing {id, points, arcs}`), `architecture.wallLines` (`view.dimLines {storeyId | id, kinds: ["wall"]}`, curved walls too), `cde.pdfRemarks` (the host's `cde.readPdf {data, name}`), `cde.setIssueVersion` (`cde.issue` records the version itself), `drafting.titleBlockBoard` (`drafting.finishTitleBlock` refuses for the same reasons), `steel.readSketch` (Convert to… says what an outline makes), `studio.outlineSketchView` and `studio.partSketchView` (`studio.editOutline`, `studio.editPartSketch` answer the board already open), `studio.partTypes` (the session's `catalogs["studio.partTypes"]`).
+
 ### Editor completion
 
 The published package carries `__init__.pyi` and `catalogue.json` for the Lapin it was made with: an editor completes `lapin.architecture.add_wall(` with its arguments and their types, and `lapin.model.walls`. For the Lapin open now (newer, or an edition with more modules):

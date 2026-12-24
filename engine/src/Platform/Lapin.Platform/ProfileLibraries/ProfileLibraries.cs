@@ -306,6 +306,7 @@ public static class ProfileLibraryCommands
         });
 
         // {profiles: [...]}: each with its summary (a library imported before, its list shown again).
+        // catalogue description: Profiles given ({profiles: [profile]}, a library imported before, its list shown again), each with its summary worked out (area, mass). Nothing changes.
         r.Query("profiles.summaries", (_, a) => new JsonArray((a["profiles"] as JsonArray ?? []).Select(SectionProfile.From).OfType<SectionProfile>().Select(p => (JsonNode)ProjectProfiles.WithSummary(p)).ToArray()));
 
         // {data}: a CSV or XLSX read, its headings, the first rows and each column's guessed meaning and unit.

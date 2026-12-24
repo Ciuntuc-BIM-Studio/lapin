@@ -228,6 +228,13 @@ public class FieldScheduleTests : IDisposable
         f.Session.Undo();
         Assert.Equal("E1", TagText.Value(f.Model, w1, "Phase"));
 
+        // One removed by name (fields.removeAlias, kept for scripts: the dialog writes the whole list): the field reads nothing.
+        f.Run("fields.removeAlias", new JsonObject { ["name"] = "phase" });
+        Assert.Equal("", TagText.Value(f.Model, w1, "Phase"));
+        Assert.Throws<CommandException>(() => f.Run("fields.removeAlias", new JsonObject { ["name"] = "Phase" }));
+        f.Session.Undo();
+        Assert.Equal("E1", TagText.Value(f.Model, w1, "Phase"));
+
         // Refused: a builtin's name, a dotted name, an alias without sources.
         Assert.Throws<CommandException>(() => f.Run("fields.setAlias", new JsonObject { ["name"] = "name", ["sources"] = A("Pset_Firma.Etapa") }));
         Assert.Throws<CommandException>(() => f.Run("fields.setAlias", new JsonObject { ["name"] = "Pset.X", ["sources"] = A("Pset_Firma.Etapa") }));

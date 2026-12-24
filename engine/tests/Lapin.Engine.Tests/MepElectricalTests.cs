@@ -32,6 +32,28 @@ public sealed class MepElectricalTests
         ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.SelectMany(b => b.Circuits).Single(c => c.Id == home || c.HomeRunId == home);
 
     [Fact]
+    public void The_whole_system_report_for_a_script_holds_the_same_circuit_and_names_an_outlet_no_board_reaches()
+    {
+        // mep.electrical: kept for scripts (the interface asks per element, mep.electricalOf); every system, or one.
+        var (f, s, board) = Board();
+        var a = Outlet(f, s, 10, 2300);
+        var run = Straight(f, s, 0, 10, board, a);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["cosPhi"] = 1, ["demandFactor"] = 1, ["section"] = 2.5 });
+        var alone = Outlet(f, s, 20, 500);
+        var all = f.Session.Query("mep.electrical", new JsonObject())!.AsArray();
+        var one = f.Session.Query("mep.electrical", new JsonObject { ["systemId"] = s })!.AsArray();
+        Assert.Single(one);
+        Assert.Contains(all, x => (string?)x!["id"] == s);
+        var c = one[0]!["boards"]![0]!["circuits"]![0]!;
+        Assert.Equal(10, (double)c["current"]!, 6);
+        Assert.Equal(1.8, (double)c["drop"]!, 6);
+        Assert.Contains(alone, one[0]!["unreached"]!.AsArray().Select(x => (string?)x));
+        var before = f.Model.Revision;
+        f.Session.Query("mep.electrical", new JsonObject());
+        Assert.Equal(before, f.Model.Revision);
+    }
+
+    [Fact]
     public void One_outlet_ten_metres_away_at_cos_phi_one_drops_1_8_volts()
     {
         var (f, s, board) = Board();

@@ -149,6 +149,7 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
         r.Query("madeBy", (q, a) => ScriptOutputs.MadeBy(q.Model, (string?)a["id"] ?? "", q.Services));
 
         // {source, cells: [id]}: what the cells' last runs made that was changed since by another step (the question before a run that replaces it).
+        // catalogue description: What a notebook's cells' last runs made that another step changed since (asked before a run that replaces it): {source, cells: [id]}. Nothing changes.
         r.Query("cellConflicts", (q, a) => ScriptOutputs.Edited(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource),
             (a["cells"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>(), q.Services));
 

@@ -63,6 +63,21 @@ public class CostTests
     static double N(JsonNode? n) => (double)n!;
 
     [Fact]
+    public void A_script_lists_the_project_s_estimates_by_id_and_name()
+    {
+        // cost.estimates: kept for scripts (the interface reads the estimates from the model).
+        var (f, _, _, est) = House();
+        var second = (string)f.Run("cost.createEstimate", new JsonObject { ["name"] = "Varianta 2" })!["id"]!;
+        var list = f.Session.Query("cost.estimates", new JsonObject())!.AsArray();
+        Assert.Equal(2, list.Count);
+        Assert.Equal("Deviz casă", (string?)list.Single(x => (string?)x!["id"] == est)!["name"]);
+        Assert.Contains(list, x => (string?)x!["id"] == second && (string?)x["name"] == "Varianta 2");
+        var before = f.Model.Revision;
+        f.Session.Query("cost.estimates", new JsonObject());
+        Assert.Equal(before, f.Model.Revision);
+    }
+
+    [Fact]
     public void Every_building_service_is_in_the_installations_chapter_by_its_supertype()
     {
         // A ventilation unit, its heat recovery, a damper, a sensor: services the chapter's words did not name.

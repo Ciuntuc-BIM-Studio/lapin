@@ -1405,6 +1405,7 @@ public static class Gradings
         });
 
         // A grading as it is now: its edges in space, its boundary and rulings, its strips' rays and daylight lines, its notes.
+        // catalogue description: A grading as it is now: its edges in space, its boundary and rulings, its strips' rays and daylight lines, its notes: {id}. Nothing changes.
         r.Query("gradingShape", (q, a) =>
         {
             var e = Require(q.Model, (string?)a["id"]);

@@ -320,7 +320,9 @@ public static partial class PartSketches
     static void RegisterEdit(IModuleRegistry r)
     {
         // A point of a part's sketch dragged: previewed with a placed part's values (nothing kept), then kept with the defaults.
+        // catalogue description: A point of a part's stored sketch dragged, nothing kept: {partId, sketchId, shape, part, to: [u, v], values?: instance | defaults} → {ok, reason?, shapes}.
         r.Query("partSketchDragPreview", DragPreview);
+        // catalogue description: A point of a part's stored sketch dragged and kept, solved with the defaults, without opening a board: {partId, sketchId, shape, part, to: [u, v]}.
         r.Command("partSketchDrag", "Drag in part sketch", Drag);
         // A part's sketches: added (empty, on an origin plane), renamed, removed while no body is drawn from them.
         r.Command("addPartSketch", "New part sketch", AddSketch);

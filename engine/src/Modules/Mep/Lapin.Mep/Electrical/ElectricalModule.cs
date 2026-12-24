@@ -22,6 +22,7 @@ public static class ElectricalModule
     public static void Register(IModuleRegistry r)
     {
         // {systemId?} → every electrical system's boards, circuits, runs and loads, and the loads no board reaches.
+        // catalogue description: Every electrical system's boards, circuits, runs and loads, and the loads no board reaches: {systemId?}. Nothing changes (the interface asks per element: mep.electricalOf).
         r.Query("electrical", (q, a) =>
         {
             var m = q.Model;

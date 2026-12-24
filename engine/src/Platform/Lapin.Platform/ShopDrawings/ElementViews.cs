@@ -407,6 +407,7 @@ public static class ElementViews
         });
 
         // An element's frame (its origin, axes and box): {id} → the frame, or null when it has no body.
+        // catalogue description: An element's own frame (its origin, axes and box): {id} → the frame, or null when it has no body. Nothing changes.
         r.Query("element.frame", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("There is no such element.");

@@ -572,6 +572,7 @@ public static class ShopDrawings
         });
 
         // An element's features in its frame (holes, notches, cut ends; decision 582): {id} → [{key, kind, at, axis, diameter?, size?, end?, planAngle?, elevAngle?}].
+        // catalogue description: An element's features in its own frame (holes, notches, cut ends; decision 582): {id} → [{key, kind, at, axis, …}]. Nothing changes.
         r.Query("element.features", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("There is no such element.");

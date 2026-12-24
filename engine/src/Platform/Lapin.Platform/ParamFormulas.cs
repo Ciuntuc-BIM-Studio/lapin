@@ -252,6 +252,7 @@ public static class ParamFormulas
         });
 
         // The scopes a formula or a field may read on an element (decision 551): each with the entity it names there, if any.
+        // catalogue description: The scopes a formula or a field may read on an element (decision 551), each with the entity it names there: {id}. Nothing changes.
         r.Query("params.scopes", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "");

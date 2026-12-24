@@ -51,6 +51,11 @@ public sealed class MepVentilationTests
         var air = Air(f, s);
         Assert.Equal(fan, air.Fan);
         Assert.Equal(60, air.Flow, 9);
+        // The whole-system answer kept for scripts (the interface asks per element, mep.ventilationOf): the same fan and flow.
+        var report = Assert.Single(f.Session.Query("mep.ventilation", new JsonObject { ["systemId"] = s })!.AsArray())!;
+        Assert.Equal(fan, (string?)report["fan"]);
+        Assert.Equal(60, (double)report["flow"]!, 6);
+        Assert.Contains(f.Session.Query("mep.ventilation", new JsonObject())!.AsArray(), x => (string?)x!["id"] == s);
         var t = air.Runs.Single(r => r.RunId == trunk);
         Assert.Equal(60, t.Flow, 9);
         Assert.Equal(2, t.Terminals);
@@ -145,6 +150,10 @@ public sealed class MepVentilationTests
         Assert.Equal(30, (double)g["supply"]!, 6);
         Assert.Equal(30, (double)g["extract"]!, 6);
         Assert.True((bool)g["balanced"]!);
+        // Every room and department in one answer (kept for scripts): the same numbers.
+        var all = (JsonObject)f.Session.Query("mep.airRooms", new JsonObject())!;
+        Assert.Equal(30, (double)all["rooms"]!.AsArray().Single(x => (string?)x!["id"] == bath)!["extract"]!, 6);
+        Assert.True((bool)Assert.Single(all["groups"]!.AsArray())!["balanced"]!);
         // A room's own people; the project's own rate for its use.
         f.Run("mep.setRoom", new JsonObject { ["id"] = living, ["occupants"] = 4 });
         Assert.Equal(Math.Round(Math.Max(28, 0.5 * volume / 3.6), 2), (double)((JsonObject)Of(living)["room"]!)["needSupply"]!, 6);

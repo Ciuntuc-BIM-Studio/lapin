@@ -461,6 +461,7 @@ public static class SiteCommands
         });
 
         // T3: Add a survey point to an existing terrain (samples ground if z omitted).
+        // catalogue description: One survey point added to a terrain: {terrainId?, x, y, z?} (no terrainId: the terrain under the point); without z, the ground's height there.
         r.Command("addTerrainPoint", "Add terrain point", (ctx, a) =>
         {
             var xy = Args.Point(a, "x", "y");
@@ -478,6 +479,7 @@ public static class SiteCommands
         });
 
         // T3: Remove a survey point from a terrain.
+        // catalogue description: One survey point taken off a terrain: {id, index}.
         r.Command("removeTerrainPoint", "Remove terrain point", (ctx, a) =>
         {
             var t = Terrain(ctx.Model, (string?)a["id"]);

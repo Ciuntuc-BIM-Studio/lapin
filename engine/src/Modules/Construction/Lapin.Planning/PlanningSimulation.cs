@@ -25,6 +25,7 @@ public sealed partial class PlanningModule
         r.Query("timeline", (q, _) => Timeline.Of(q).ToJson());
 
         // Each element's state on a day (those the schedule knows), and the tasks under way that day.
+        // catalogue description: Each element's state on a day (those the schedule knows) and the tasks under way that day: {date}. Nothing changes.
         r.Query("stateAt", (q, a) =>
         {
             var d = DateArg(a["date"], "date");

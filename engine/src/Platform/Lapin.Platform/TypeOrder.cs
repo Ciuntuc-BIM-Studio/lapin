@@ -115,6 +115,7 @@ public static class TypeOrder
         });
 
         // A class's whole order ({class, ids}): the types named in that order, the others after them.
+        // catalogue description: A class's whole type order at once: {class, ids}: the types named in that order, the others after them.
         r.Command("types.order", "Order types", (ctx, a) =>
         {
             var cls = (string?)a["class"] ?? throw new CommandException("Which class of types?");
@@ -125,6 +126,7 @@ public static class TypeOrder
         });
 
         // A class's types in the project's order → [{id, name}].
+        // catalogue description: A class's types in the project's order: {class} → [{id, name}]. Nothing changes.
         r.Query("types.ordered", (q, a) =>
         {
             var cls = (string?)a["class"] ?? throw new CommandException("Which class of types?");

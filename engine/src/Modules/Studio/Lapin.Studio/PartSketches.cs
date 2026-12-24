@@ -592,7 +592,9 @@ public static partial class PartSketches
         // A part's own sketch edited (the edit mode): {partId, sketchId, …}; one undo step each, solved with the defaults, every
         // placed part rebuilding; a conflict, or values of a placed part the sketch cannot take, refused.
         r.Command("partSketchAddConstraint", "Constraint", AddConstraint);
+        // catalogue description: A constraint of a part's stored sketch changed, without opening a board: {partId, sketchId, id, value?, formula?, driving?, place?}; values a placed part cannot take are refused.
         r.Command("partSketchUpdateConstraint", "Change constraint", UpdateConstraint);
+        // catalogue description: Constraints of a part's stored sketch removed, without opening a board: {partId, sketchId, id | ids}.
         r.Command("partSketchRemoveConstraint", "Remove constraint", RemoveConstraint);
         r.Command("partSketchSetShapes", "Edit part sketch", SetShapes);
         RegisterEdit(r);

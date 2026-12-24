@@ -43,6 +43,26 @@ public class PlanRegionTests
     static List<DLine> Lines(ViewDrawing d, string element, string role) => [.. d.Lines.Where(l => l.Element == element && l.Role == role)];
 
     [Fact]
+    public void A_script_lists_a_plan_s_regions_with_their_ranges_and_another_plan_has_none()
+    {
+        // view.planRegions: kept for scripts (decision 1661, R1); each region as view.planRegion describes it.
+        var f = F();
+        var plan = Plan(f);
+        var other = Plan(f);
+        var a = Region(f, plan, Rect(0, 0, 8, 4), cut: 2.0);
+        var b = Region(f, plan, Rect(10, 0, 14, 4), cut: 0.6);
+        var list = f.Session.Query("view.planRegions", new JsonObject { ["viewId"] = plan })!.AsArray();
+        Assert.Equal(new[] { a, b }.Order(), list.Select(x => (string)x!["id"]!).Order());
+        var ra = list.Single(x => (string?)x!["id"] == a)!;
+        Assert.Equal(2.0, (double)ra["cutHeight"]!, 9);
+        Assert.Equal(32, (double)ra["area"]!, 6);
+        Assert.Equal(plan, (string?)ra["viewId"]);
+        Assert.True(JsonNode.DeepEquals(f.Session.Query("view.planRegion", new JsonObject { ["id"] = b }), list.Single(x => (string?)x!["id"] == b)));
+        Assert.Empty(f.Session.Query("view.planRegions", new JsonObject { ["viewId"] = other })!.AsArray());
+        Assert.Empty(f.Session.Query("view.planRegions", new JsonObject { ["viewId"] = "nowhere" })!.AsArray());
+    }
+
+    [Fact]
     public void A_mezzanine_inside_a_region_is_cut_at_the_regions_height_and_the_rest_at_the_plans()
     {
         var f = F();

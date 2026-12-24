@@ -186,6 +186,7 @@ public static class Classifications
         });
 
         // Items added to a system, or their title and parent changed (by code).
+        // catalogue description: Items added to a classification system in one step, or their title and parent changed, by code: {id | system (the system's id or name), items: [{code, title?, parent?}]}.
         r.Command("classification.addItems", "Classification items", (ctx, a) =>
         {
             var s = Require(ctx.Model, (string?)a["id"] ?? (string?)a["system"]);

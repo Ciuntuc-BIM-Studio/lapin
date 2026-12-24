@@ -22,6 +22,7 @@ public static class PlumbingModule
     public static void Register(IModuleRegistry r)
     {
         // {systemId?} → every water (cold, hot) and drainage system's result.
+        // catalogue description: Every water (cold, hot) and drainage system's result: {systemId?}. Nothing changes.
         r.Query("plumbing", (q, a) =>
         {
             var m = q.Model;

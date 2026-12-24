@@ -43,6 +43,7 @@ public static class LibraryImports
     {
         // Every kind of library file Lapin reads and writes: {formats: [{format, extension, what, version, owner, envelope, imports}]};
         // `imports`: this edition takes it into a project through library.import.
+        // catalogue description: Every kind of library file Lapin reads and writes, and whether this edition takes it in through library.import (for extension authors). Nothing changes.
         r.Query("library.formats", (q, _) =>
         {
             var have = q.Services.All<ILibraryFormat>().Select(f => f.Spec.Format).ToHashSet();

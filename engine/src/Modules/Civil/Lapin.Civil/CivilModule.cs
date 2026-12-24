@@ -331,6 +331,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             ReplaceOutline(ctx, e, key, arcsKey, c, r2);
             return null;
         });
+        // catalogue description: One edge of a civil outline bent into an arc, or straight again: {id, index (the edge), rise (m off its chord; 0 straight)}.
         r.Command("setEdgeArc", "Edge arc", (ctx, a) =>
         {
             var (e, key, arcsKey, corners, rises) = OutlineOf(ctx, a);

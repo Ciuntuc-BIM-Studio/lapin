@@ -45,6 +45,7 @@ public sealed class IdeationModule : ILapinModule
 
         // The cell complex alone ({id}): outline, partitions, adjacencies (T-junctions split, 1 mm), overlaps, rooms. Read only:
         // ideation.buildShell is what makes the shell.
+        // catalogue description: A cell complex checked before ideation.buildShell: {id} → its outline, partitions, adjacencies, overlaps and rooms. Nothing changes.
         r.Query("analyze", (q, a) =>
         {
             var board = Ideations.Board(q.Model, (string?)a["id"]);

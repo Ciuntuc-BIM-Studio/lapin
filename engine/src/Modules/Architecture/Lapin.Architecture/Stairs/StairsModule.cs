@@ -228,6 +228,7 @@ public static class StairsModule
         });
 
         // {id} → {boundary, riser, path, landing?, flip}: a stair's sketch in plan, to draw it again (null: drawn by its type's shape).
+        // catalogue description: A stair's plan sketch, to draw it again: {id}. Nothing changes; the stair sketch board (studio.editStairSketch) reads it.
         r.Query("stairSketch", (q, a) =>
         {
             var stair = RequireStair(q.Model, (string?)a["id"]);
@@ -237,6 +238,7 @@ public static class StairsModule
 
         // {storeyId, typeId?, id?, boundary, riser?, path?, landing?, flip?} → {ok, error?, risers, riserHeight, tread, needed, checks}: what a sketch
         // would make, while it is drawn (the risers drawn, how many the rules ask for the height).
+        // catalogue description: What a stair sketch would make, before it is made: {storeyId, typeId?, id?, boundary, riser?, path?, landing?, flip?} → {ok, error?, risers, riserHeight, tread, needed, checks}. Nothing changes.
         r.Query("stairSketchCheck", (q, a) =>
         {
             var m = q.Model;

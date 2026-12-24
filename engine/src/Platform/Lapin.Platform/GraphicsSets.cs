@@ -460,6 +460,7 @@ public static class GraphicsSets
 
         // What the 3D view hides: the elements its categories and classes leave out.
         // What the 3D hides: {3D}'s, or a saved 3D view's (id).
+        // catalogue description: What the 3D view hides: the elements its categories and classes leave out, the {3D} view's or a saved 3D view's ({id}). Nothing changes.
         r.Query("view.hidden3d", (q, a) =>
         {
             var id = (string?)a["id"];

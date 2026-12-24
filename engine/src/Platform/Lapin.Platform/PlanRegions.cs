@@ -406,6 +406,7 @@ public static class PlanRegions
             q.Model.Get((string?)a["id"] ?? "") is { } e && Is(e) && Views.Find(q.Model, e.Str("viewId") ?? "") is { } view ? Describe(q.Model, view, e) : null);
 
         // A plan's regions: {viewId}.
+        // catalogue description: A plan's regions (decision 1661): {viewId} → [region]. Nothing changes.
         r.Query("view.planRegions", (q, a) =>
             Views.Find(q.Model, (string?)a["viewId"] ?? "") is { } view
                 ? new JsonArray([.. Of(q.Model, view.Id).Select(e => (JsonNode)Describe(q.Model, view, e))])
