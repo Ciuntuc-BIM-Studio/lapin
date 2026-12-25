@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Pencil, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { ofClass, relatedOf } from '../../engine/model';
@@ -23,6 +23,23 @@ const CUSTOM = ['RHS', 'CHS', 'C', 'Z', 'SIGMA'];
 export function SectionGlyph({ section, size = 36 }: { section: SectionDto | undefined; size?: number }) {
   if (!section) return null;
   return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><path d={sectionPath(section, size)} fill="currentColor" fillRule="evenodd" opacity={0.75} /></svg>;
+}
+
+/**
+ * What a member type's edit sends (steel.updateType): its new section (a catalogue name, or one of its own dimensions), and
+ * its name only when it was typed anew, so a type named after its section takes the new section's name by itself.
+ */
+export function updateTypeArgs(id: string, oldName: string, typed: string, section: string | Record<string, unknown>): Record<string, unknown> {
+  const name = typed.trim();
+  return { id, section, ...(name && name !== oldName ? { name } : {}) };
+}
+
+/** A type's section as the form shows it: its catalogue name when the catalogue has it, else its own shape's dimensions; null for one the form cannot show (a library's). */
+export function formOf(s: SectionDto | undefined, catalogue: readonly SectionDto[]): { profile: string } | { kind: string; d: number; w: number; t: number; lip: number } | null {
+  if (!s) return null;
+  if (s.name && catalogue.some((p) => p.name === s.name)) return { profile: s.name };
+  if (s.kind && CUSTOM.includes(s.kind)) return { kind: s.kind, d: s.depth ?? 0.2, w: s.width ?? 0.1, t: s.web ?? 0.005, lip: s.lip ?? 0 };
+  return null;
 }
 
 export function SteelTypesDialog() {
@@ -47,6 +64,28 @@ export function SteelTypesDialog() {
   const lib = useLibraryPick();
   const section: SectionDto | undefined = fromLibrary ? lib.section ?? undefined
     : own ? { kind, width: w, depth: kind === 'CHS' ? w : d, web: t, flange: t, lip: ['C', 'Z', 'SIGMA'].includes(kind) ? lip : 0 } : catalogue.find((p) => p.name === profile);
+
+  // A member type being changed (steel.updateType): its section and name in the form, its members following.
+  const [editing, setEditing] = useState<string | null>(null);
+  const edited = editing ? types.find((x) => x.id === editing) : undefined;
+  const edit = (id: string) => {
+    const ty = types.find((x) => x.id === id);
+    const form = formOf(ty?.props.section as SectionDto | undefined, catalogue);
+    if (!ty || !form) return;
+    setEditing(id);
+    setMade('member');
+    setName(ty.name);
+    if ('profile' in form) setProfile(form.profile);
+    else { setProfile(''); setKind(form.kind); setD(form.d); setW(form.w); setT(form.t); setLip(form.lip); }
+  };
+  const change = async () => {
+    if (!edited) return;
+    const sec = own ? { kind, width: w, depth: kind === 'CHS' ? w : d, thickness: t, lip: ['C', 'Z', 'SIGMA'].includes(kind) ? lip : 0 } : profile;
+    const args = fromLibrary ? (lib.picked ? { id: edited.id, profile: lib.picked.profile, library: lib.picked.library, ...(name.trim() && name.trim() !== edited.name ? { name: name.trim() } : {}) } : null) : updateTypeArgs(edited.id, edited.name, name, sec);
+    if (!args) return;
+    await execute('steel.updateType', args);
+    if (!useSession.getState().error) { setEditing(null); setName(''); }
+  };
 
   const create = async () => {
     if (fromLibrary && !lib.picked) return;
@@ -74,6 +113,7 @@ export function SteelTypesDialog() {
                   <li key={ty.id} className="tree-item" title="Place members with it" onClick={() => useUi.setState({ memberTypeId: ty.id })}>
                     <SectionGlyph section={s} size={20} /> <span data-no-i18n>{ty.name}</span>
                     <span className="muted small" data-no-i18n> · {s ? `${kgPerMetre(s).toFixed(1)} kg/m` : ''} · {relatedOf(model, ty.id, 'IfcRelDefinesByType').length}</span>
+                    {formOf(s, catalogue) && <button type="button" className="icon mini" data-field="steel-edit-type" title="Change its section or name: its members follow" aria-label="Change its section or name: its members follow" onClick={(e) => { e.stopPropagation(); edit(ty.id); }}><Pencil size={11} /></button>}
                     <button type="button" className="icon mini" title="Delete the type (refused while elements use it)" aria-label="Delete the type (refused while elements use it)" onClick={(e) => { e.stopPropagation(); void deleteType(ty.id); }}><Trash2 size={11} /></button>
                   </li>
                 );
@@ -82,7 +122,8 @@ export function SteelTypesDialog() {
             {types.length > 0 && <SaveTypeToLibrary ids={types.map((x) => x.id)} name="Steel types" />}
           </div>
           <div className="type-edit">
-            <p className="eyebrow">New steel type</p>
+            <p className="eyebrow">{edited ? 'Change member type' : 'New steel type'}</p>
+            {edited && <p className="small" data-no-i18n>{edited.name}</p>}
             <label className="field-line"><span className="eyebrow">Profile</span>
               <select value={profile} data-field="steel-profile" onChange={(e) => setProfile(e.target.value)}>
                 {catalogue.map((p) => <option key={p.name} value={p.name} data-no-i18n>{p.name}</option>)}
@@ -106,13 +147,16 @@ export function SteelTypesDialog() {
               <SectionGlyph section={section} size={64} />
               <span className="small" data-no-i18n>{sectionLabel(section)}{section ? ` · ${(fromLibrary && lib.mass != null ? lib.mass : kgPerMetre(section)).toFixed(1)} kg/m` : ''}</span>
             </div>
-            <label className="field-line"><span className="eyebrow">Used as</span>
+            {!edited && <label className="field-line"><span className="eyebrow">Used as</span>
               <select value={made} data-field="steel-made" onChange={(e) => setMade(e.target.value as Made)}>
                 <option value="member">member type</option><option value="beam">beam type</option><option value="column">column type</option>
               </select>
-            </label>
+            </label>}
             <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>
-            <div className="row"><span className="grow" /><button type="button" className="btn primary" data-field="steel-create-type" onClick={() => void create()}>Create type</button></div>
+            <div className="row"><span className="grow" />
+              {edited
+                ? <><button type="button" className="btn" onClick={() => { setEditing(null); setName(''); }}>Cancel</button><button type="button" className="btn primary" data-field="steel-change-type" onClick={() => void change()}>Change type</button></>
+                : <button type="button" className="btn primary" data-field="steel-create-type" onClick={() => void create()}>Create type</button>}</div>
             {error && <p className="error-text" role="alert">{error}</p>}
           </div>
         </div>

@@ -114,6 +114,11 @@ function HoleRules({ node }: { node: NodeDto }) {
   );
 }
 
+/** The sections a flip turns the other way (an angle, a channel, a cold-formed C, Z or Σ); the others are the same mirrored. */
+export const FLIP_KINDS = ['L', 'U', 'C', 'Z', 'SIGMA'];
+/** Flip section: the members chosen mirrored across their up, back again when flipped (steel.flip, one undo step). */
+export const flipMembers = (ids: string[]) => execute('steel.flip', { ids });
+
 /** The kinds whose depth can vary along a member (the engine's `Taper.Kinds` less the rectangle, concrete's). */
 export const TAPER_KINDS = ['I', 'U', 'T', 'RHS'];
 export interface TaperDto { startDepth?: number; endDepth?: number; align?: 'top' | 'bottom' | 'center' }
@@ -211,6 +216,13 @@ export function SteelSection({ node }: { node: NodeDto }) {
       )}
       {!member && <p className="muted small" data-no-i18n>{sectionLabel(section)}</p>}
       <dl className="fields">
+        {member && FLIP_KINDS.includes(section?.kind ?? '') && <>
+          <dt title="The section mirrored across its up: an angle or a channel faces the other way">Flipped</dt>
+          <dd className="row">
+            <span className="grow small" data-field="steel-flipped">{node.props.flipped === true ? 'Yes' : 'No'}</span>
+            <button type="button" className="btn" data-field="steel-flip" disabled={!node.editable} onClick={() => void flipMembers(sameKind(node))}>Flip section</button>
+          </dd>
+        </>}
         {member && <>
           <dt title="Over the storey's level">Start height</dt>
           <dd><LengthField metres={s[2] ?? 0} readOnly={!node.editable} testId="steel-z1" onCommit={(v) => { if (v != null) void execute('steel.updateMember', { id: node.id, z1: v }); }} /></dd>
