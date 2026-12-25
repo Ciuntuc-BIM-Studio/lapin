@@ -29,6 +29,9 @@ await loadAllLanguages();
 const COVER_NOTES = {
   derived: "Cover (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Table 4.4N, XC2, structural class S4 of Table 4.3N: fck 25 MPa, 50 years); cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, taken as 35 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
   given: "Cover (EN 1992-1-1 4.4.1): cmin,dur 20 mm (the project's); cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 20 mm; Δcdev 5 mm; cnom 25 mm, taken as 25 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
+  // The same with an aggregate over 32 mm (4.4.1.2(3)): cmin,b 8 + 5 = 13 mm, which the note says.
+  derivedAggregate: "Cover (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Table 4.4N, XC2, structural class S4 of Table 4.3N: fck 25 MPa, 50 years); cmin,b 13 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter, plus 5 mm for an aggregate over 32 mm); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, taken as 35 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
+  givenAggregate: "Cover (EN 1992-1-1 4.4.1): cmin,dur 20 mm (the project's); cmin,b 13 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter, plus 5 mm for an aggregate over 32 mm); cmin 20 mm; Δcdev 5 mm; cnom 25 mm, taken as 25 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
   noOwnTable: "Cover (EN 1992-1-1 4.4.1) not derived: Código Estructural, Anejo 19 (Spain) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur (coverDurability). The project's cover 30 mm is taken.",
   noColumn: "Cover (EN 1992-1-1 4.4.1) not derived: Table 4.4N has no column for XA1: give cmin,dur (coverDurability). The project's cover 30 mm is taken.",
 };
@@ -419,6 +422,8 @@ describe('the languages', () => {
     // The cover design's run notes (EN 1992-1-1 4.4.1, issue #120).
     COVER_NOTES.derived,
     COVER_NOTES.given,
+    COVER_NOTES.derivedAggregate,
+    COVER_NOTES.givenAggregate,
     COVER_NOTES.noOwnTable,
     COVER_NOTES.noColumn,
   ];
@@ -700,6 +705,18 @@ describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
       const given = translate(COVER_NOTES.given, id);
       expect(given, `${id}: given`).not.toBeNull();
       for (const kept of ['cmin,dur 20', 'cmin 20', 'Δcdev 5', 'cnom 25']) expect(given, `${id}: ${kept}`).toContain(kept);
+      // The aggregate's allowance is said in the language of the note, with the 5 mm it adds and the 32 mm it starts over.
+      const derivedAggregate = translate(COVER_NOTES.derivedAggregate, id);
+      expect(derivedAggregate, `${id}: derived with aggregate`).not.toBeNull();
+      expect(derivedAggregate, `${id}: derived with aggregate`).not.toBe(derived);
+      for (const kept of ['cmin,b 13', 'cmin 25', 'cnom 35']) expect(derivedAggregate, `${id}: ${kept}`).toContain(kept);
+      // 5 and 32 stand alone only in the clause, so finding them as whole numbers finds the clause.
+      for (const alone of [5, 32]) expect(derivedAggregate, `${id}: ${alone}`).toMatch(new RegExp(`(^|[^\\d.])${alone}([^\\d]|$)`));
+      const givenAggregate = translate(COVER_NOTES.givenAggregate, id);
+      expect(givenAggregate, `${id}: given with aggregate`).not.toBeNull();
+      expect(givenAggregate, `${id}: given with aggregate`).not.toBe(given);
+      for (const kept of ['cmin,b 13', 'cmin 20', 'cnom 25']) expect(givenAggregate, `${id}: ${kept}`).toContain(kept);
+      for (const alone of [32]) expect(givenAggregate, `${id}: ${alone}`).toMatch(new RegExp(`(^|[^\\d.])${alone}([^\\d]|$)`));
       const own = translate(COVER_NOTES.noOwnTable, id);
       expect(own, `${id}: own table`).toContain('Código Estructural, Anejo 19 (Spain)');
       expect(own, `${id}: own table`).toContain('30');
@@ -715,6 +732,11 @@ describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
   it('says the derived note in Romanian and German as the engineers there name the parts', () => {
     expect(translate(COVER_NOTES.derived, 'ro')).toBe('Acoperire (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Tabelul 4.4N, XC2, clasa structurală S4 din Tabelul 4.3N: fck 25 MPa, 50 ani); cmin,b 8 mm (cea mai mare dintre bara de 16 mm minus etrierul de 8 mm și diametrul propriu al etrierului); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, luată ca 35 mm până la etrieri (setarea de acoperire a proiectului nu se folosește). Rezistența la foc nu se citește.');
     expect(translate(COVER_NOTES.noColumn, 'de')).toBe('Betondeckung (EN 1992-1-1 4.4.1) nicht ermittelt: Tabelle 4.4N hat keine Spalte für XA1: cmin,dur angeben (coverDurability). Die Betondeckung des Projekts von 30 mm wird verwendet.');
+  });
+
+  it('says what the aggregate adds to cmin,b in Romanian and German', () => {
+    expect(translate(COVER_NOTES.derivedAggregate, 'ro')).toBe('Acoperire (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Tabelul 4.4N, XC2, clasa structurală S4 din Tabelul 4.3N: fck 25 MPa, 50 ani); cmin,b 13 mm (cea mai mare dintre bara de 16 mm minus etrierul de 8 mm și diametrul propriu al etrierului, plus 5 mm pentru un agregat peste 32 mm); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, luată ca 35 mm până la etrieri (setarea de acoperire a proiectului nu se folosește). Rezistența la foc nu se citește.');
+    expect(translate(COVER_NOTES.givenAggregate, 'de')).toContain('cmin,b 13 mm (der größere Wert aus dem Stab von 16 mm abzüglich seines Bügels von 8 mm und dem eigenen Durchmesser des Bügels, zuzüglich 5 mm für ein Größtkorn über 32 mm); cmin 20 mm');
   });
 
   it('says them in Romanian and Spanish as the engineers there name them', () => {

@@ -42,8 +42,12 @@ public sealed record LengthsInfo(double KLy, double KLz, string HowY, string How
 public sealed record SurfaceDesign(string Group, string SourceId, string Name, string Kind, string Material, string? StoreyId, int[] Nodes, double[][] Layers, List<Check> Checks, List<string> Notes)
 {
     public static readonly string[] LayerNames = ["asxBottom", "asyBottom", "asxTop", "asyTop"];
+    /// <summary>False for a slab with no effective depth to design the bars at: its layers are zeros that mean nothing, and its summary says not verified rather than 0 and ok.</summary>
+    public bool Designed { get; init; } = true;
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
+    /// <summary>Whether the surface was verified at all: designed, and at least one of its checks complete.</summary>
+    public bool Done => Designed && Checks.Any(c => c.Done);
 }
 
 /// <summary>
@@ -352,7 +356,8 @@ public sealed class DesignRun
                         break;
                     }
                     // After the ACI branch, which takes its cover from the project's setting or the rebar layout.
-                    c = WithCover(c, project, slab: false);
+                    var ownDiameters = OwnDiameters(m, src.SourceId, column);
+                    c = WithCover(c, project, slab: false, ownDiameters.Bar, ownDiameters.Stirrup);
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var flange = column ? default : Flange(f, e, sys, members, sp.Model);
                     var endI = EndOf(e.I, e.ReleaseI[5]);
@@ -373,6 +378,11 @@ public sealed class DesignRun
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    if (ConcreteMembers.NoDepth(cm) is { } shallow)
+                    {
+                        checks = shallow;
+                        break;
+                    }
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -527,13 +537,35 @@ public sealed class DesignRun
     }
 
     /// <summary>
+    /// The diameters a member's own reinforcement gives: its type's stirrups when they are on, and its largest bar (a column's, from
+    /// its type's column bars, or a beam's, from the bars modelled on its faces); null for what the model does not give.
+    /// </summary>
+    (double? Bar, double? Stirrup) OwnDiameters(IModelView m, string sourceId, bool column)
+    {
+        double? bar = null, stirrup = null;
+        if (m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is { } type)
+        {
+            if (type.Attrs[StirrupLayout.Key] is JsonObject s && StirrupLayout.From(s) is { Enabled: true } sl) stirrup = sl.Diameter;
+            if (column && type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bar = bl.Diameter;
+        }
+        if (!column)
+        {
+            var modelled = ModelledBars(m, sourceId);
+            bar = modelled.BottomBar is { } bb ? Math.Max(bb, modelled.TopBar ?? 0) : modelled.TopBar;
+        }
+        return (bar, stirrup);
+    }
+
+    /// <summary>
     /// The values with the cover to the stirrups that EN 1992-1-1 4.4.1 derives for this concrete when the project asks for it
     /// (<c>coverFrom: design</c>), said once in the run's notes; the project's own cover when it does not, or when cmin,dur is neither
     /// given nor in Table 4.4N (the note says so).
     /// </summary>
-    ConcreteValues WithCover(ConcreteValues c, JsonObject? project, bool slab)
+    ConcreteValues WithCover(ConcreteValues c, JsonObject? project, bool slab, double? bar = null, double? stirrup = null)
     {
-        if (CoverDesign.Basis(project, c.Ndp, c.Bar, c.Stirrup) is not { } basis) return c;
+        // cmin,b is the bond of the member's own bars and stirrups where the model gives them; the project's diameters stand for the rest.
+        // The effective depth keeps the project's, as it does when the cover is the setting's.
+        if (CoverDesign.Basis(project, c.Ndp, bar ?? c.Bar, stirrup ?? c.Stirrup) is not { } basis) return c;
         var r = CoverDesign.Design(basis, c.FckMpa, slab);
         var note = CoverDesign.Describe(basis, r, c.FckMpa, c.Cover);
         if (!Notes.Contains(note)) Notes.Add(note);
@@ -831,7 +863,7 @@ public sealed class DesignRun
                 nodal ??= Run.UlsShellNodal();
                 // A roof's planes are one source and one surface; any plane that rises takes the whole deck out of the rib checks.
                 var sloping = sp.Model.Shells.Any(x => x.Source.SourceId == info.SourceId && x.Source.Gradient.Length > 1e-6);
-                Surfaces.Add(Reinforcement(m, rebarCover, g, info, WithCover(cv with { Fck = fc.Value }, project, slab: info.Kind == "slab"), storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, WithCover(cv with { Fck = fc.Value }, project, slab: info.Kind == "slab", SlabSets(m, info.SourceId).Select(x => x.NumOrNull("diameter")).Max()), storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
             }
         }
         foreach (var (kind, names) in unchecked_)
@@ -1251,7 +1283,7 @@ public sealed class DesignRun
                 checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
             Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         }
-        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
+        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes) { Designed = !noDepth };
     }
 
     /// <summary>
@@ -1489,8 +1521,16 @@ public sealed class DesignRun
             // a shallower d raises vEd faster than vRd,c (vEd ∝ 1/d, vRd,c ∝ d^(-1/3) through ρl = As/(b d)) at a fixed load.
             // A slab no deeper than the project's cover and bar (the cover from the design, 4.4.1, can take it all) has no strip to
             // start from: it starts at the slab's thickness, the most a depth can be, so top bars laid with a smaller cover can still set one.
-            var d = t - projectDepth > 1e-6 ? t - projectDepth : t;
+            var noProjectDepth = t - projectDepth <= 1e-6;
+            var d = noProjectDepth ? t : t - projectDepth;
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            // A set round the column over a region smaller than 3t either side does not hold the first strip: it is tried again over strips
+            // of half, a quarter and an eighth of the thickness, the first where bars are found setting the depth the passes below refine.
+            for (var shrink = 2; noProjectDepth && laid.DepthX == null && laid.DepthY == null && shrink <= 8; shrink *= 2)
+            {
+                d = t / shrink;
+                laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            }
             var seen = new List<double> { d };
             var unsettled = false;
             for (var pass = 0; pass < 8; pass++)
@@ -2022,8 +2062,8 @@ public sealed class DesignRun
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
-            ["reinforcement"] = new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))),
+            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+            ["reinforcement"] = x.Designed ? new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))) : null,
         }).ToArray());
         o["walls"] = new JsonArray(Walls.Where(x => WallChecked(x.Material) && Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
@@ -2077,7 +2117,8 @@ public sealed class DesignRun
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["governing"] = Gov(x.Governing),
+                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999,
+                ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
@@ -2203,7 +2244,7 @@ public sealed class DesignRun
                 ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["required"] = NeedJson(x.Need!),
                 ["provided"] = x.Checks.FirstOrDefault(c => c.Key is "concrete.stirrupsProvided" or "concrete.barsProvided") is { } pc ? pc.ToJson() : null,
             }).ToArray()),
-            ["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Group, x.SourceId)).Select(x =>
+            ["surfaces"] = new JsonArray(Surfaces.Where(x => x.Designed && Takes(x.Group, x.SourceId)).Select(x =>
             {
                 var so = new JsonObject { ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind };
                 for (var l = 0; l < 4; l++) so[SurfaceDesign.LayerNames[l]] = Math.Round((x.Layers[l].Length > 0 ? x.Layers[l].Max() : 0) * 1e4, 3);
@@ -2224,7 +2265,7 @@ public sealed class DesignRun
         var l = Array.IndexOf(SurfaceDesign.LayerNames, layer);
         if (l < 0) return null;
         var s = Surfaces.FirstOrDefault(x => x.Group == group);
-        if (s == null) return null;
+        if (s is not { Designed: true }) return null;
         var j = Array.IndexOf(s.Nodes, node);
         return j >= 0 ? s.Layers[l][j] * 1e4 : null;
     }

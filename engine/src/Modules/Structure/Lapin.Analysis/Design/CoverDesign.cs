@@ -82,7 +82,10 @@ public static class CoverDesign
     /// that lies between it and the face (a stirrup is itself a bar the cover must bond), and the profile's extra over its aggregate limit.
     /// </summary>
     public static double Bond(double bar, double link, double aggregate, ConcreteNdp ndp) =>
-        Math.Max(Math.Max(bar - link, link), 0) + (aggregate > ndp.CoverAggregateLimit / 1000 ? ndp.CoverAggregateExtra / 1000 : 0);
+        Math.Max(Math.Max(bar - link, link), 0) + AggregateExtra(aggregate, ndp);
+
+    /// <summary>What cmin,b gains (m) from an aggregate over the profile's limit, 4.4.1.2(3): the profile's extra, else nothing.</summary>
+    public static double AggregateExtra(double aggregate, ConcreteNdp ndp) => aggregate > ndp.CoverAggregateLimit / 1000 ? ndp.CoverAggregateExtra / 1000 : 0;
 
     /// <summary>Δcdev (m) of an execution control, 4.4.1.3: the profile's value for ordinary, in situ controlled or precast controlled work.</summary>
     public static double Deviation(string control, ConcreteNdp ndp) => control switch
@@ -157,7 +160,9 @@ public static class CoverDesign
         var dur = r.StructuralClass is { } s
             ? $"cmin,dur {Mm(r.MinDurability)} (Table 4.4N, {b.Exposure}, structural class S{s} of Table 4.3N: fck {fckMpa:0.#} MPa, {b.WorkingLife:0.#} years)"
             : $"cmin,dur {Mm(r.MinDurability)} (the project's)";
-        return $"Cover (EN 1992-1-1 4.4.1): {dur}; cmin,b {Mm(r.MinBond)} (the greater of the {Mm(b.Bar)} bar less its {Mm(b.Stirrup)} stirrup and the stirrup's own diameter); cmin {Mm(r.Min)}; " +
+        var extra = AggregateExtra(b.Aggregate, b.Ndp);
+        var aggregate = extra > 0 ? $", plus {Mm(extra)} for an aggregate over {Mm(b.Ndp.CoverAggregateLimit / 1000)}" : "";
+        return $"Cover (EN 1992-1-1 4.4.1): {dur}; cmin,b {Mm(r.MinBond)} (the greater of the {Mm(b.Bar)} bar less its {Mm(b.Stirrup)} stirrup and the stirrup's own diameter{aggregate}); cmin {Mm(r.Min)}; " +
             $"Δcdev {Mm(r.Deviation)}; cnom {Mm(r.Nominal)}, taken as {Mm(r.Specified)} to the stirrups (the project's cover setting is not used). Fire resistance is not read.";
     }
 }

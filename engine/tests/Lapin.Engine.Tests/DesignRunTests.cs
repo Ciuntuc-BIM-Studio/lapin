@@ -20,16 +20,16 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
     // A simply supported concrete beam (two pinned ends on columns, a uniform Q-A line load) with strong-axis bending only,
     // so the bending-only SLS checks complete rather than reporting the slab-coupled floor's weak-axis moment and tension.
-    internal static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30)
+    internal static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30, double beamDepth = 0.5, double columnWidth = 0.3, bool rebar = false)
     {
-        var f = LoadCaseTests.F();
+        var f = LoadCaseTests.F(rebar);
         var colType = (string)f.Run("structure.createColumnType", new JsonObject
         {
-            ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+            ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = columnWidth, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
         })!["id"]!;
         var beamType = (string)f.Run("structure.createBeamType", new JsonObject
         {
-            ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = AnalysisRunTests.Concrete,
+            ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = beamDepth }, ["material"] = AnalysisRunTests.Concrete,
         })!["id"]!;
         var col = "";
         foreach (var x in new[] { 0.0, 6.0 })

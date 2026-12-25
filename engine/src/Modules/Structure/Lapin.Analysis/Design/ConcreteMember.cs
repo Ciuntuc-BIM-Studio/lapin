@@ -60,6 +60,27 @@ public static class ConcreteMembers
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
     static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
+    /// <summary>
+    /// A beam's or column's rows when its section is no deeper than its cover and bars (the cover from the design, EN 1992-1-1 4.4.1,
+    /// can take it all), or null when it has a depth to work at. The rows stay, not verified, where bars worked out at a negative
+    /// depth and a shear that passes would read as a member that is fine; a column's depth is its shorter side's.
+    /// </summary>
+    public static List<Check>? NoDepth(ConcreteMember m)
+    {
+        var d = (m.Column ? Math.Min(m.B, m.H) : m.H) - m.C.Edge;
+        if (d > 1e-6) return null;
+        var N = NormOf(m);
+        var c = m.C;
+        var depth = new Shown[] { new("d", d * 1000, "mm") };
+        var shallow = $"The section ({F(m.B * 1000, "0.###")} × {F(m.H * 1000, "0.###")} mm) is too shallow for its cover and bars (cover {F(c.Cover * 1000, "0.###")} mm, stirrup {F(c.Stirrup * 1000, "0.###")} mm, bar {F(c.Bar * 1000, "0.###")} mm): "
+            + $"the effective depth is {F(d * 1000, "0.###")} mm, so there is no depth to ";
+        Check Row(string key, string name, string clause, string what) => new(key, name, clause, 0, depth, shallow + what + ": the row is not verified.", false);
+        return m.Column
+            ? [Row("concrete.column", "Axial force and biaxial bending", $"{N} 5.8.8, 6.1, 5.39, 9.5.2", "design the bars at"), Row("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.5.3", "check the shear at")]
+            : [Row("concrete.bending", "Bending reinforcement", $"{N} 6.1, 9.2.1.1", "design the bars at"), Row("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.2.2", "check the shear at"),
+               Row("concrete.deflection", "Deflection (span/depth)", $"{N} 7.4.2, eq. 7.16", "check the span/depth at")];
+    }
+
     public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null)
     {
         var N = NormOf(m);

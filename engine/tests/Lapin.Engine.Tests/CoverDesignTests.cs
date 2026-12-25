@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis;
 using Lapin.Analysis.Design;
+using Lapin.Model;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
@@ -276,6 +277,148 @@ public class CoverDesignTests
         Assert.True((bool)check["done"]!);
         Assert.Equal(0.033, DesignRunTests.Val(check, "d"), 4);
         Assert.DoesNotContain("no effective depth", (string)check["note"]!);
+    }
+
+    [Fact]
+    public void The_bond_cover_of_a_member_takes_the_diameters_of_its_own_bars_and_stirrups_and_the_projects_where_it_has_none()
+    {
+        // cmin,b read the project's bar and stirrup (16 and 8 mm) for every member, so a beam whose bottom bars are 32 mm had the cover of
+        // one with 16 mm bars: 8 mm for the bond, not 24. The depth keeps the project's diameters (its cover
+        // setting's), as it does without the derived cover. cmin,dur is given at 10 mm so that the bond is what can raise the cover.
+        var (f, beam, _) = DesignRunTests.SimplySupportedBeam(rebar: true);
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["coverDurability"] = 0.01 });
+        // The project's own: cmin,b 8 mm, under the floor of 10 mm, which governs: cnom 20 mm and d = 500 − 20 − 8 − 8 = 464 mm.
+        var own = Assert.Single(CoverNotes(f));
+        Assert.Contains("cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 10 mm; Δcdev 10 mm; cnom 20 mm, taken as 20 mm to the stirrups", own);
+        var plain = LOverD(f, beam);
+
+        // A 32 mm bar modelled along the beam's bottom face: cmin,b 32 − 8 = 24 mm, cnom 34 mm taken as 35 mm, d = 449 mm.
+        var top = Lapin.Structure.Beams.Top(f.Model, f.Model.Get(beam)!);
+        var along = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(6, 0), ["scale"] = 50 })!["id"]!;
+        var bar = (string)f.Run("rebar.add", new JsonObject { ["viewId"] = along, ["shape"] = "straight", ["at"] = new JsonArray(1, top - 0.45), ["params"] = new JsonObject { ["length"] = 4 }, ["diameter"] = 0.032, ["layer"] = "Bottom" })!["id"]!;
+        Assert.Equal(beam, f.Model.Get(bar)!.Str("host"));
+        Assert.Contains(CoverNotes(f), n => n.Contains("cmin,b 24 mm (the greater of the 32 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 24 mm; Δcdev 10 mm; cnom 34 mm, taken as 35 mm to the stirrups"));
+        Assert.Equal(plain * 0.464 / 0.449, LOverD(f, beam), 2);
+
+        // The stirrups of its type, 12 mm: cmin,b 32 − 12 = 20 mm, cnom 30 mm, d = 500 − 30 − 8 − 8 = 454 mm.
+        f.Run("rebar.setTypeStirrups", new JsonObject { ["id"] = f.Model.RelatingOf(beam, IfcClass.RelDefinesByType)!.Id, ["enabled"] = true, ["diameter"] = 0.012, ["step"] = 0.15 });
+        Assert.Contains(CoverNotes(f), n => n.Contains("cmin,b 20 mm (the greater of the 32 mm bar less its 12 mm stirrup and the stirrup's own diameter); cmin 20 mm; Δcdev 10 mm; cnom 30 mm, taken as 30 mm to the stirrups"));
+    }
+
+    [Fact]
+    public void The_bond_cover_of_a_column_and_a_slab_takes_the_diameter_of_the_bars_laid_in_them()
+    {
+        // A column's bars are its type's (the rebar module's column bars), a slab's are the sets laid in it: the largest diameter of either.
+        var (f, _, column) = DesignRunTests.SimplySupportedBeam(rebar: true);
+        var type = f.Model.RelatingOf(column, IfcClass.RelDefinesByType)!.Id;
+        f.Run("rebar.setTypeStirrups", new JsonObject { ["id"] = type, ["enabled"] = true, ["diameter"] = 0.008, ["step"] = 0.2 });
+        f.Run("rebar.setColumnBars", new JsonObject { ["id"] = type, ["enabled"] = true, ["perFace"] = 3, ["diameter"] = 0.025 });
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design" });
+        Assert.Contains(CoverNotes(f), n => n.Contains("cmin,b 17 mm (the greater of the 25 mm bar less its 8 mm stirrup and the stirrup's own diameter)"));
+
+        var (g, slab, _) = DesignRunTests.FlatSlabWithColumn();
+        g.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design" });
+        Assert.Contains(CoverNotes(g), n => n.Contains("cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup"));
+        g.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.025, ["step"] = 0.15 });
+        Assert.Contains(CoverNotes(g), n => n.Contains("cmin,b 17 mm (the greater of the 25 mm bar less its 8 mm stirrup and the stirrup's own diameter)"));
+    }
+
+    [Fact]
+    public void The_run_note_says_what_an_aggregate_over_32_mm_adds_to_cmin_b()
+    {
+        // With a 40 mm aggregate cmin,b is 5 mm more (4.4.1.2(3)); the note once left it out, so its 8 mm read as the greater of the bar less
+        // the stirrup and the stirrup's diameter when the run had taken 13. The interface translates
+        // this note by its words (ui/src/i18n patterns), so its text is pinned whole.
+        var (f, _, _) = DesignRunTests.SimplySupportedBeam();
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["aggregate"] = 0.04 });
+        Assert.Equal("Cover (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Table 4.4N, XC2, structural class S4 of Table 4.3N: fck 25 MPa, 50 years); " +
+            "cmin,b 13 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter, plus 5 mm for an aggregate over 32 mm); cmin 25 mm; Δcdev 10 mm; " +
+            "cnom 35 mm, taken as 35 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.", Assert.Single(CoverNotes(f)));
+        // At 32 mm or under there is nothing to add, and the note reads as before.
+        f.Run("analysis.setDesign", new JsonObject { ["aggregate"] = 0.032 });
+        Assert.DoesNotContain("aggregate", Assert.Single(CoverNotes(f)));
+    }
+
+    static List<JsonObject> MemberRows(Fixture f, string source) =>
+        Q(f, "check", new JsonObject { ["id"] = source })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
+
+    [Fact]
+    public void A_beam_with_no_effective_depth_under_the_design_cover_keeps_its_rows_as_not_verified()
+    {
+        // A 100 mm beam under cmin,dur 100 mm (the project's, the most the setting takes) and Δcdev 10 mm has cnom 110 mm, so its edge
+        // distance is 110 + 8 + 16/2 = 126 mm and d = 100 − 126 = −26 mm; the bending, the shear and the span/depth all ran on that and
+        // came out complete. The project's own 30 mm leaves 54 mm, where the rows are worked out.
+        var (f, beam, _) = DesignRunTests.SimplySupportedBeam(load: 1, beamDepth: 0.1);
+        Assert.True((bool)MemberRows(f, beam).Single(r => (string)r["key"]! == "concrete.bending")["done"]!);
+
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["coverDurability"] = 0.1 });
+        var rows = MemberRows(f, beam);
+        Assert.Equal(["concrete.bending", "concrete.shear", "concrete.deflection"], rows.Select(r => (string)r["key"]!));
+        Assert.All(rows, r => Assert.False((bool)r["done"]!));
+        Assert.Contains("The section (300 × 100 mm) is too shallow for its cover and bars (cover 110 mm, stirrup 8 mm, bar 16 mm): the effective depth is -26 mm, so there is no depth to design the bars at: the row is not verified.", (string)rows[0]["note"]!);
+        Assert.Contains("no depth to check the shear at", (string)rows[1]["note"]!);
+        Assert.Contains("no depth to check the span/depth at", (string)rows[2]["note"]!);
+        Assert.Equal(-26, DesignRunTests.Val(rows[0], "d"), 6);
+        var member = Q(f, "checks")["members"]!.AsArray().Single(m => (string)m!["sourceId"]! == beam)!;
+        Assert.False((bool)member["done"]!);
+        Assert.DoesNotContain(Q(f, "reinforcement")["members"]!.AsArray(), m => (string)m!["sourceId"]! == beam);
+    }
+
+    [Fact]
+    public void A_column_no_wider_than_the_design_cover_and_bars_keeps_its_rows_as_not_verified()
+    {
+        // The same for a column, whose depth is the least of its two sides: 100 × 300 mm under the design cover (cnom 110 mm, edge 126 mm)
+        // has none, and the project's own 30 mm leaves 54 mm.
+        var (f, _, column) = DesignRunTests.SimplySupportedBeam(load: 1, columnWidth: 0.1);
+        Assert.True((bool)MemberRows(f, column).Single(r => (string)r["key"]! == "concrete.column")["done"]!);
+
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["coverDurability"] = 0.1 });
+        var rows = MemberRows(f, column);
+        Assert.Equal(["concrete.column", "concrete.shear"], rows.Select(r => (string)r["key"]!));
+        Assert.All(rows, r => Assert.False((bool)r["done"]!));
+        Assert.Contains("The section (100 × 300 mm) is too shallow for its cover and bars (cover 110 mm, stirrup 8 mm, bar 16 mm): the effective depth is -26 mm, so there is no depth to design the bars at: the row is not verified.", (string)rows[0]["note"]!);
+        Assert.Contains("no depth to check the shear at", (string)rows[1]["note"]!);
+    }
+
+    [Fact]
+    public void A_slab_with_no_effective_depth_is_not_verified_in_the_summary_and_asks_no_steel()
+    {
+        // A 65 mm slab in XS3 has its bars and shear rows not verified (the test above), but its summary once read utilisation 0, ok, with
+        // four layers of 0 cm²/m, which the interface shows as a green slab that needs no steel.
+        var (f, slab, _) = DesignRunTests.FlatSlabWithColumn(slabThickness: 0.065);
+        var setting = Q(f, "checks")["surfaces"]!.AsArray().Single(s => (string)s!["sourceId"]! == slab)!;
+        Assert.True((bool)setting["done"]!);
+        Assert.NotNull(setting["reinforcement"]);
+        Assert.Contains(Q(f, "reinforcement")["surfaces"]!.AsArray(), s => (string)s!["sourceId"]! == slab);
+
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["exposureClass"] = "XS3" });
+        var design = Q(f, "checks")["surfaces"]!.AsArray().Single(s => (string)s!["sourceId"]! == slab)!;
+        Assert.False((bool)design["done"]!);
+        Assert.False((bool)design["ok"]!);
+        Assert.Null(design["reinforcement"]);
+        var detail = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!;
+        Assert.False((bool)detail["done"]!);
+        Assert.DoesNotContain(Q(f, "reinforcement")["surfaces"]!.AsArray(), s => (string)s!["sourceId"]! == slab);
+        var row = Lapin.Analysis.Design.DesignSchedule.Rows(f.Session.Reader).Single(r => r.Key == slab);
+        Assert.Equal("Not verified", row.Cells[^1]);
+        Assert.Equal(-1, row.Utilisation);
+    }
+
+    [Fact]
+    public void A_slab_with_no_depth_at_the_project_cover_finds_the_laid_bars_when_the_first_strip_misses_them()
+    {
+        // The punching depth of a slab with none left at the project's cover started from a strip of the slab's thickness (the column
+        // plus 3 × 60 mm each side), and a top-up set laid round the column over a smaller region did not hold that strip, so no bars were
+        // read and the row was lost. The set's region reaches 120 mm out from the column: it holds a strip of 3d for d up to 40 mm, and the
+        // bars (T1 Ø12, T2 Ø12, cover 15 mm: 21 and 33 mm to their axes) set d = 60 − 27 = 33 mm.
+        var (f, slab, _) = DesignRunTests.FlatSlabWithColumn(slabThickness: 0.06);
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["exposureClass"] = "XS3" });
+        var region = AnalysisRunTests.Rect(2.68, 1.68, 3.32, 2.32);
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.012, ["cover"] = 0.015, ["step"] = 0.15, ["region"] = region.DeepClone() });
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T2", ["angle"] = 90, ["diameter"] = 0.012, ["cover"] = 0.015, ["step"] = 0.15, ["region"] = region.DeepClone() });
+        var (check, _) = DesignRunTests.PunchingOf(f, slab);
+        Assert.True((bool)check["done"]!);
+        Assert.Equal(0.033, DesignRunTests.Val(check, "d"), 4);
     }
 
     static List<JsonObject> SurfaceRows(Fixture f, string slab) =>
