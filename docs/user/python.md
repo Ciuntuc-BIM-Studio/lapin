@@ -68,6 +68,7 @@ A cell run a second time does not add a second copy: in its one undo step it fir
 - If you changed by hand an element the cell made (moved, renamed, edited), the run asks first: **Replace them** (the cell's new result), **Keep mine** (your element stays and is yours from then on), or **Stop the run**.
 - A value the cell changed on one of your elements that someone changed again since is kept as it is, and the terminal says so.
 - On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).
+- An element a cell's last run made says so in its **Properties**, under **Notebook**: *Made by the notebook* and the cell; **Open** shows that notebook with the cell in front (a notebook with unsaved changes is never replaced). Run again, that cell replaces it.
 - What each cell made is kept in the project for its own scripts (saved with the file, never written on the elements or into an IFC export); for a notebook from your folder or a new one, for this session only.
 
 ### Result cells

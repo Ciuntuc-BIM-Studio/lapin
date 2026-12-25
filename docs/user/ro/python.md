@@ -66,6 +66,7 @@ O celulă rulată a doua oară nu adaugă o a doua copie: în singurul ei pas de
 - Dacă ai schimbat de mână un element făcut de celulă (mutat, redenumit, editat), rularea întreabă întâi: **Înlocuiește-le** (rezultatul nou al celulei), **Le păstrez pe ale mele** (elementul tău rămâne și de acum e al tău) sau **Oprește rularea**.
 - O valoare schimbată de celulă unuia dintre elementele tale și schimbată din nou de altcineva între timp rămâne cum e, iar terminalul spune asta.
 - Pe o celulă de cod, **Selectează ce a făcut celula** îi selectează elementele în vederi, iar **Șterge ce a făcut celula** le șterge (un singur pas de anulare).
+- Un element făcut de ultima rulare a unei celule o spune în **Proprietăți**, la **Notebook**: *Făcut de notebook-ul* și celula; **Deschide** arată acel notebook cu celula în față (un notebook cu modificări nesalvate nu e înlocuit niciodată). Rulată din nou, celula îl înlocuiește.
 - Ce a făcut fiecare celulă se păstrează în proiect pentru scripturile proiectului (salvat cu fișierul, niciodată scris pe elemente sau într-un export IFC); pentru un notebook din dosarul tău sau unul nou, doar în sesiunea aceasta.
 
 ### Celule de rezultat
