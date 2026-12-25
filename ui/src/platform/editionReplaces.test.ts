@@ -19,6 +19,9 @@ describe('the lapin edition', () => {
     expect(modules.map((m) => m.id)).toEqual(product.ui);
     expect(modules.filter((m) => m.replaces).map((m) => m.id)).toEqual([]);
     expect(replacements).toEqual([]);
-    expect([...fileActions().values()].map((a) => a.label)).toEqual(baseFileActions().map((a) => a.label));
+    // Every base File action is kept as it is; a module may add its own (Studio's Import STEP…) but replaces none.
+    const base = baseFileActions();
+    const ids = new Set(base.map((a) => a.id));
+    expect([...fileActions().values()].filter((a) => ids.has(a.id)).map((a) => a.label)).toEqual(base.map((a) => a.label));
   }, 120_000);
 });
