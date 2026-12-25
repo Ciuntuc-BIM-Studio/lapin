@@ -1,3 +1,4 @@
+using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
 using Lapin.Geometry;
 
@@ -10,8 +11,8 @@ namespace Lapin.Engine.Tests;
 /// bracing system needs no second-order analysis, EN 1992-1-1 5.8.3.3 (eq. 3.42, the code's 5.18) and 5.8.7.3 (eqs. 3.43-3.45).
 /// The pages use the recommended values (k1 = 0.31, doubled when the walls are uncracked at ULS, λcE = 1.2); Spain's Código
 /// Estructural, Anejo 19, keeps k1 = 0.31 in 5.8.3.3(1) and 0.62 in 5.8.3.3(2) (BOE pp. 98342-98343), so the example holds there.
-/// The engine has the section properties the pages start from, which the first two tests pin. It has neither 5.8.3.3 nor 5.8.7.3:
-/// the last two tests hold the book's numbers for those clauses and are skipped until the engine has them.
+/// The engine has the section properties the pages start from, which the first two tests pin, and the moment magnification of
+/// 5.8.7.3, which the last test pins. It has no 5.8.3.3 yet: that test holds the book's numbers and is skipped until it has.
 /// </summary>
 public class Ec2WorkedExamplesJrcShearWallsTests
 {
@@ -72,22 +73,21 @@ public class Ec2WorkedExamplesJrcShearWallsTests
         Assert.True(BracingLimit(0.31, 6, 19, 33e6, 1.2, 3.15) > BracingLimit(0.62, 6, 19, 33e6, 1.2, 0.83));
     }
 
-    [Fact(Skip = "Gap: the engine has no EN 1992-1-1 5.8.7.3 moment magnification of a bracing system (eq. 5.30, eqs. 3.43-3.45); the JRC's numbers wait for it.")]
+    [Fact]
     public void Clause_5_8_7_3_the_JRC_bracing_system_magnifies_its_moments_by_less_than_1_1()
     {
         // Pages 85-86: f = 1/(1 − NEd/NB) ≤ 1.1 asks NEd/NB ≤ 0.091 (eq. 3.44). With NB = π²EI/(1.12 l)², EI = (33·10⁶/1.2)·0.83,
         // NEd = 27 318 kN and l = 19 m, that is l·√(NEd/EI) = 0.66 against the 0.85 the limit allows (eq. 3.45): the uncracked
         // assumption holds and only the minimum reinforcement As,v,min is needed. The book prints the limit, not the ratio; worked
         // from its inputs, NEd/NB = 27 318 · (1.12 · 19)² / (π² · 22.825·10⁶) = 0.0549 and f = 1/(1 − 0.0549) = 1.058.
-        var (ratio, f) = Magnification(ned: 27318, ecm: 33e6, lambdaCE: 1.2, inertia: 0.83, height: 19);
-        Assert.Equal(0.0549, ratio, 4);
-        Assert.Equal(1.058, f, 3);
+        // The example's EI is Ecd·Ic with no Kc (its k1 is not in the magnification), so kc is 1 here.
+        var magnification = BracingMagnification.Factor(ned: 27318, ecm: 33e6, lambdaCE: 1.2, kc: 1, inertia: 0.83, height: 19);
+        Assert.Equal(0.0549, magnification.Ratio, 4);
+        Assert.Equal(1.058, magnification.F, 3);
+        Assert.True(magnification.F <= BracingMagnification.FactorLimit);
     }
 
-    // What the two skipped tests call once the engine has the clauses: eq. 5.18's limit on FV,Ed (kN), and eq. 5.30's NEd/NB and f.
+    // What the skipped 5.8.3.3 test calls once the engine has the clause: eq. 5.18's limit on FV,Ed (kN).
     static double BracingLimit(double k1, int storeys, double height, double ecm, double lambdaCE, double inertia) =>
         throw new NotImplementedException("EN 1992-1-1 5.8.3.3 is not in the engine.");
-
-    static (double Ratio, double F) Magnification(double ned, double ecm, double lambdaCE, double inertia, double height) =>
-        throw new NotImplementedException("EN 1992-1-1 5.8.7.3 is not in the engine.");
 }
