@@ -1,4 +1,5 @@
 using Lapin.Analysis.Design;
+using Lapin.Analysis.Solver;
 
 namespace Lapin.Engine.Tests;
 
@@ -18,7 +19,9 @@ namespace Lapin.Engine.Tests;
 /// crack checks read under the quasi-permanent combination. Those tests run.
 /// </para>
 /// <para>
-/// The <c>es</c> profile holds Tables 7.1.3.a and 7.1.3.b (<see cref="CrackControlTables"/>), which no check reads yet.
+/// The <c>es</c> profile holds Tables 7.1.3.a and 7.1.3.b (<see cref="CrackControlTables"/>). A beam's crack-control row
+/// (<c>concrete.crackTable</c>, GitHub #120, LAPI-193) reads them for the cracks caused by loads; slabs and the cracks of
+/// restrained deformations do not read them yet.
 /// </para>
 /// <para>
 /// What does not. The engine has no 7.3.2 rule of its own (As,min σs = kc k fct,ef Act, or the steel stress it gives for a provided
@@ -38,7 +41,8 @@ namespace Lapin.Engine.Tests;
 /// Left out: the Código Estructural's (7.6N) and (7.7N), which reduce the table's bar diameter by the section's depth and cover
 /// (the guide prints the tables without them); the Código's kc = 0.4 [1 − σc/(k1 (h/h*) fct,ef)] ≤ 1 with an axial force (the guide
 /// takes 0.4, simple bending) and its rule for the skin bars' spacing and diameter (7.3.3(3)), which the guide does not give; the rule
-/// between two rows of a table, which neither text gives; and Table 7.1.1.a's wmax and §7.1.4's crack width, which Ec2SpainGuideTests has.
+/// between two rows of a table, which the guide does not give (the crack row reads the row at or above σs, Lapin's reading); and Table
+/// 7.1.1.a's wmax and §7.1.4's crack width, which Ec2SpainGuideTests has.
 /// </para>
 /// </summary>
 public class Ec2SpainGuideCrackControlTests
@@ -196,6 +200,67 @@ public class Ec2SpainGuideCrackControlTests
         for (var i = 0; i < stress.Length; i++)
             for (var j = 0; j < wk.Length; j++)
                 Assert.Equal(table[i][j], MaxSpacing(stress[i], wk[j]));
+    }
+
+    [Fact]
+    public void Page_108_the_bars_read_the_row_at_or_above_the_stress_and_either_table_passes_them()
+    {
+        // §7.1.3, printed pages 107-108, with the stress of page 107's 400 × 600 mm beam: σs = 189.0116 N/mm² lies between the rows of
+        // 160 and 200, and the row above is read. Five ϕ20 bars run across 400 − 2 × (30 + 8) = 324 mm, so their centres are
+        // (324 − 20)/4 = 76 mm apart. At wk 0.3 the row of 200 gives 25 mm (Table 7.1.3.a) and 250 mm (Table 7.1.3.b): the spacing
+        // 76/250 = 0.304 governs over the diameter 20/25 = 0.8, since either table passes the bars.
+        var tables = Es.CrackControlTables!;
+        var at189 = tables.ReadBars(189.0116, 20, 5, 324, 0.3);
+        Assert.Equal(200.0, at189.DiameterRow);
+        Assert.Equal(200.0, at189.SpacingRow);
+        Assert.Equal(25.0, at189.PhiMax);
+        Assert.Equal(250.0, at189.SpacingMax);
+        Assert.Equal(76.0, at189.Spacing);
+        Assert.Equal(0.304, at189.Utilisation!.Value, 9);
+        // At σs 250 the row is 280 (12 mm and 150 mm at wk 0.3): the spacing 76/150 governs over 20/12.
+        var at250 = tables.ReadBars(250, 20, 5, 324, 0.3);
+        Assert.Equal(12.0, at250.PhiMax);
+        Assert.Equal(150.0, at250.SpacingMax);
+        Assert.Equal(76.0 / 150.0, at250.Utilisation!.Value, 9);
+        // Above 360 N/mm² Table 7.1.3.b stops, so the diameter alone reads: the row of 400 gives 6 mm at wk 0.3, and 20/6 fails.
+        var at380 = tables.ReadBars(380, 20, 5, 324, 0.3);
+        Assert.Null(at380.SpacingRow);
+        Assert.Null(at380.SpacingMax);
+        Assert.Equal(20.0 / 6.0, at380.Utilisation!.Value, 9);
+        // A dash in Table 7.1.3.b (320 N/mm² at wk 0.2) leaves Table 7.1.3.a: the row of 320 gives 6 mm.
+        var dash = tables.ReadBars(320, 20, 5, 324, 0.2);
+        Assert.Null(dash.SpacingMax);
+        Assert.Equal(20.0 / 6.0, dash.Utilisation!.Value, 9);
+        // One bar has no spacing to limit, and bars that do not fit one layer (15 mm for five ϕ20) give no spacing either: the diameter reads.
+        var single = tables.ReadBars(189.0116, 20, 1, 324, 0.3);
+        Assert.Null(single.Spacing);
+        Assert.Equal(20.0 / 25.0, single.Utilisation!.Value, 9);
+        var tight = tables.ReadBars(189.0116, 20, 5, 15, 0.3);
+        Assert.True(tight.Spacing < 0);
+        Assert.Equal(20.0 / 25.0, tight.Utilisation!.Value, 9);
+        // A stress above the diameters' last row (450 N/mm²) and a width the tables do not print read nothing.
+        Assert.Null(tables.ReadBars(460, 20, 5, 324, 0.3).Utilisation);
+        Assert.False(tables.HasWidth(0.1));
+        Assert.True(tables.HasWidth(0.3));
+    }
+
+    [Fact]
+    public void Page_108_a_beams_crack_control_row_reads_the_tables_under_es_and_is_absent_under_the_recommended_profile()
+    {
+        // §7.1.3, printed page 108: a beam's bars under loads must pass Table 7.1.3.a or b at the steel's stress, so the es profile's
+        // beam has the concrete.crackTable row, reading the tables with its own tension bars, while the recommended profile, which
+        // holds no tables, has none. A 300 × 500 mm C25 beam over 6 m with 150 kN·m at mid-span (ULS) and 100 kN·m quasi-permanent.
+        static ForceSet Parabola(string key, string name, double peak) =>
+            new(key, name, Enumerable.Range(0, 21).Select(i => 6.0 * i / 20).Select(x => new Section(x, 0, 0, 0, 0, 0, peak * 4 * x * (6 - x) / 36)).ToList(), 6);
+        var uls = Parabola("uls/test", "test", 150);
+        var quasi = Parabola("slsq", "SLS quasi-permanent", 100);
+        var (es, _) = ConcreteMembers.Check(new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6), [uls], [quasi], "XC2");
+        var table = Assert.Single(es, c => c.Key == "concrete.crackTable");
+        Assert.True(table.Done);
+        Assert.Contains("Table 7.1.3.a", table.Note);
+        Assert.True(table.Utilisation > 0);
+        var (plain, _) = ConcreteMembers.Check(new ConcreteMember(0.3, 0.5, 6, false, new ConcreteValues(25e6), 6, 6), [uls], [quasi], "XC2");
+        Assert.DoesNotContain(plain, c => c.Key == "concrete.crackTable");
     }
 
     [Fact(Skip = GapSlabExemption)]

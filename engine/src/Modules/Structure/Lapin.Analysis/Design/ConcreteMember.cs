@@ -79,7 +79,12 @@ public static class ConcreteMembers
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
             if (quasiPermanent is { Count: > 0 })
             {
-                checks.Add(CrackControl(m, quasiPermanent, need, exposureClass));
+                var stations = new List<CrackStation>();
+                var crack = CrackControl(m, quasiPermanent, need, exposureClass, stations);
+                checks.Add(crack);
+                if (crack.Done && c.Ndp.CrackControlTables is { } tables
+                    && CrackTables(m, stations, (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant(), tables) is { } table)
+                    checks.Add(table);
                 checks.Add(CalculatedDeflection(m, quasiPermanent, need));
             }
         }
@@ -89,13 +94,20 @@ public static class ConcreteMembers
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
     }
 
+    /// <summary>A station whose quasi-permanent moment gave a crack width: its result, the tension steel it was read with, and where it is.</summary>
+    sealed record CrackStation(ConcreteDesign.CrackWidthResult R, double AsT, bool Bottom, ForceSet Set, double X, double Mqp);
+
+    /// <summary>A cracked station's reading of Tables 7.1.3.a and b: its utilisation, the bars it counts and the tables' reading.</summary>
+    sealed record TableRead(double Utilisation, int Bars, CrackControlTables.BarReading Reading);
+
     /// <summary>
     /// A beam's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): the steel stress on the cracked
     /// section from each station's Mqp, with the tension bars the bending check needs (at least As,min) at that face, against
     /// Table 7.1N's wmax of the exposure class. The worst station and combination govern. Axial tension is not in the bending-only
-    /// section, and invalid geometry is not a pass: either leaves the row not verified.
+    /// section, and invalid geometry is not a pass: either leaves the row not verified. Each station that gives a width is also
+    /// listed in <paramref name="stations"/>, for the crack-control row of Tables 7.1.3.a and b.
     /// </summary>
-    static Check CrackControl(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need, string? exposureClass)
+    static Check CrackControl(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need, string? exposureClass, List<CrackStation> stations)
     {
         var N = NormOf(m);
         var c = m.C;
@@ -139,6 +151,7 @@ public static class ConcreteMembers
                 var asC = bottom ? need[1] : need[0];
                 var mqp = Math.Abs(s.Mz);
                 if (ConcreteDesign.CrackWidth(m.B, m.H, d, c.Edge, asT, asC, mqp, cover, c.Bar, exposureClass, c) is not { } cw) { rejected ??= (q, s.X); continue; }
+                stations.Add(new CrackStation(cw, asT, bottom, q, s.X, mqp));
                 var take = best is not { } b || cw.Utilisation > b.R.Utilisation + 1e-12
                     || (Math.Abs(cw.Utilisation - b.R.Utilisation) <= 1e-12 && mqp > b.Mqp);
                 if (take) best = (cw, mqp, q, s.X, bottom);
@@ -184,6 +197,58 @@ public static class ConcreteMembers
         }
         return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
             { Combination = w.Set.Key, CombinationName = w.Set.Name, X = w.X };
+    }
+
+    /// <summary>
+    /// Crack control without calculation (7.1.3, Tables 7.1.3.a and 7.1.3.b), for cracks caused by loads: a station's design bars pass
+    /// when their diameter is at most Table 7.1.3.a's largest for the steel's stress σs under the quasi-permanent combination, or when
+    /// the spacing between their centres is at most Table 7.1.3.b's. The guide lets either table be used, so the row takes the lower
+    /// of the two utilisations. Both tables are read at wk = wmax of the exposure class, which they must print, and at the row at or
+    /// above σs (<see cref="CrackControlTables.DiameterRow"/>), since the guide gives no rule between two rows. A station with no
+    /// limit from either table is not verified. Null where no station cracks or has a crack width to read.
+    /// </summary>
+    static Check? CrackTables(ConcreteMember m, IReadOnlyList<CrackStation> stations, string exposure, CrackControlTables tables)
+    {
+        if (stations.Count == 0) return null;
+        var N = NormOf(m);
+        var c = m.C;
+        var clause = $"{N} 7.1.3, Tables 7.1.3.a and 7.1.3.b";
+        const string name = "Crack control without calculation";
+        var wmax = c.Ndp.WmaxOf(exposure);
+        if (!tables.HasWidth(wmax))
+            return new Check("concrete.crackTable", name, clause, 0, [new("wmax", wmax, "mm")],
+                $"Exposure class {exposure}: wmax {Checks.F(wmax, "0.###")} mm is not a width Tables 7.1.3.a and b print (0.4, 0.3 or 0.2 mm), so the bar limits are not read; not verified.", false);
+        var phi = c.Bar * 1000;
+        // The bars' centres run across the width inside the links: b less the links' cover on both sides.
+        var width = (m.B - 2 * (c.Cover + c.Stirrup)) * 1000;
+        var readings = new List<(TableRead T, CrackStation S)>();
+        foreach (var st in stations)
+        {
+            if (!st.R.Cracked) continue;
+            var bars = (int)Math.Ceiling(st.AsT / (Math.PI * c.Bar * c.Bar / 4) - 1e-9);
+            var reading = tables.ReadBars(st.R.SigmaS / 1000, phi, bars, width, wmax);
+            if (reading.Utilisation is not { } u)
+                return new Check("concrete.crackTable", name, clause, 0, [new("σs", reading.Sigma, "MPa"), new("wmax", wmax, "mm")],
+                    $"Quasi-permanent combination (slsq); exposure class {exposure}. At σs {Checks.F(reading.Sigma, "0.#")} MPa the tables give neither a bar diameter nor a spacing "
+                    + $"the {bars} bars of Ø{Checks.F(phi, "0.#")} mm meet (or the bars do not fit one layer, or there are fewer than two); not verified.", false);
+            readings.Add((new TableRead(u, bars, reading), st));
+        }
+        if (readings.Count == 0)
+            return new Check("concrete.crackTable", name, clause, 0, [new("wmax", wmax, "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. No station cracks under its quasi-permanent moment (Mqp ≤ Mcr), so the bar limits are not read.");
+        var (g, gs) = readings.MaxBy(r => r.T.Utilisation);
+        static string Printed(double? v) => v is { } x ? Checks.F(x, "0.#") : "—";
+        var t = g.Reading;
+        var values = new List<Shown> { new("σs", t.Sigma, "MPa"), new("wmax", wmax, "mm"), new("φ", phi, "mm"), new("n", g.Bars, "") };
+        if (t.PhiMax is { } pmg) values.Add(new("φmax", pmg, "mm"));
+        if (t.Spacing is { } spg) values.Add(new("s", spg, "mm"));
+        if (t.SpacingMax is { } smg) values.Add(new("smax", smg, "mm"));
+        var note = $"Quasi-permanent combination (slsq); exposure class {exposure}, wmax {Checks.F(wmax, "0.#")} mm. {(gs.Bottom ? "Bottom" : "Top")} tension, "
+            + $"{g.Bars} bars of Ø{Checks.F(phi, "0.#")} mm at σs {Checks.F(t.Sigma, "0.#")} MPa, read at the row of {Printed(t.DiameterRow)} N/mm² in Table 7.1.3.a (largest bar {Printed(t.PhiMax)} mm) "
+            + $"and of {Printed(t.SpacingRow)} N/mm² in Table 7.1.3.b (largest spacing {Printed(t.SpacingMax)} mm; the bars {Printed(t.Spacing)} mm between centres). "
+            + "Either table passes the bars, so the row takes the lower utilisation; the row at or above σs is read, as the tables print no rule between rows.";
+        return new Check("concrete.crackTable", name, clause, g.Utilisation, values, note)
+            { Combination = gs.Set.Key, CombinationName = gs.Set.Name, X = gs.X };
     }
 
     /// <summary>
