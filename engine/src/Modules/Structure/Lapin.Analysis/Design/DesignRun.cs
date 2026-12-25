@@ -1142,6 +1142,9 @@ public sealed class DesignRun
         var slab = info.Kind == "slab";
         var notes = new List<string>();
         var asMin = slab ? ConcreteDesign.MinAs(1, dx, c) : 0.001 * t;
+        // A wall's local x is horizontal. A profile's share of Ac is both faces together, so half goes in each.
+        var wallShare = slab ? null : ConcreteDesign.WallHorizontalMin(t, c);
+        var wallHorizontal = wallShare / 2 ?? Math.Max(0.25 * asMin, 0.0005 * t);
         var fyd = c.Fyd;
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
         var (worstC, worstCAt, worstCSet) = (0.0, -1, -1);
@@ -1199,14 +1202,15 @@ public sealed class DesignRun
                 }
                 for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], a[l]);
             }
-            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab ? asMin : l % 2 == 1 ? asMin : Math.Max(0.25 * asMin, 0.0005 * t));
+            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab || l % 2 == 1 ? asMin : wallHorizontal);
         }
         var checks = new List<Check>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
         checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
             Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
-            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m")],
+            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m"),
+             .. wallShare is null ? Array.Empty<Shown>() : [new("as,min x", wallHorizontal * 1e4, "cm²/m")]],
             slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
                  : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
         if (slab && worstVAt >= 0)
