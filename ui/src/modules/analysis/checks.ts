@@ -194,7 +194,8 @@ export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
   }
   for (const [sourceId, m] of open) {
     const row = by.get(sourceId)!;
-    if (row.utilisation !== null && row.utilisation > 1) continue;
+    // Not the rounded utilisation: a piece just over 1 is sent as 1.
+    if (!row.ok) continue;
     row.utilisation = null;
     row.governing = m.governing ?? null;
     row.lengths = m.lengths ?? row.lengths;

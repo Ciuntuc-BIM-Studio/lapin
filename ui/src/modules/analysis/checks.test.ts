@@ -86,10 +86,13 @@ describe('a column in two pieces, one with no axial check', () => {
   });
   it('tells a piece that fails before the one not verified', () => {
     const failing = piece(1, 99, true, 2.727, 'k1 = 0.10, k2 = ∞', 1.062);
-    for (const members of [[failing, upper], [upper, failing]]) {
-      expect(groupBySource(members)[0]!.utilisation).toBe(99);
-      expect(utilisationBySource(checks(members)).get('column')).toBe(99);
-    }
+    // analysis.checks rounds a utilisation to four decimals and takes ok from the unrounded one: 1.00003 arrives as 1, not ok.
+    const barely: CheckedDto = { ...failing, utilisation: 1, ok: false };
+    for (const [over, u] of [[failing, 99], [barely, 1]] as const)
+      for (const members of [[over, upper], [upper, over]]) {
+        expect(groupBySource(members)[0]!.utilisation).toBe(u);
+        expect(utilisationBySource(checks(members)).get('column')).toBe(u);
+      }
   });
 });
 
