@@ -366,7 +366,7 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
   { key: 'workingLife', label: 'Working life (years)', scale: 1, title: "The design working life (10 to 200 years) that EN 1992-1-1 Table 4.3N's structural class reads when the cover comes from the design: 100 years or more raises the class by two (50 by default)" },
-  { key: 'aggregate', label: 'Aggregate (mm)', scale: 1000, title: "The nominal maximum aggregate size (EN 1992-1-1 4.4.1.2(3)): over 32 mm the bond cover cmin,b is 5 mm more; empty reads none" },
+  { key: 'aggregate', label: 'Aggregate (mm)', scale: 1000, title: "The nominal maximum aggregate size (EN 1992-1-1 4.4.1.2(3)): over the recommended 32 mm the bond cover cmin,b is 5 mm more (the concrete NDP profile can give other values); empty reads none" },
   { key: 'coverDurability', label: 'cmin,dur (mm)', scale: 1000, title: "The durability cover cmin,dur as you give it, in place of Table 4.4N's: needed under a national annex whose own table Lapin does not hold (the Spanish profile), and for exposure classes with no column (XA)" },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },

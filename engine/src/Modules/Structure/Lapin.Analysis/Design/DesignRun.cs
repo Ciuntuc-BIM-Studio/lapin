@@ -1190,7 +1190,10 @@ public sealed class DesignRun
             }
             if (ribNote != null) notes.Add(ribNote);
         }
-        for (var j = 0; j < idx.Length; j++)
+        // A slab no deeper than its cover and bars (the cover from the design, 4.4.1, can take it all) has no effective depth to design
+        // the bars or check the shear at: the rows stay, not verified, where bars of zero area and a shear that passes would say it is fine.
+        var noDepth = slab && (dx <= 1e-6 || dy <= 1e-6);
+        for (var j = 0; j < (noDepth ? 0 : idx.Length); j++)
         {
             for (var si = 0; si < nodal.Count; si++)
             {
@@ -1220,11 +1223,22 @@ public sealed class DesignRun
         var checks = new List<Check>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
-        checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
-            Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
-            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m")],
-            slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
-                 : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
+        if (noDepth)
+        {
+            var depths = new Shown[] { new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm") };
+            var shallow = $"The slab ({Checks.F(t * 1000, "0.###")} mm) is too shallow for its cover and bars (cover {Checks.F(c.Cover * 1000, "0.###")} mm, stirrup {Checks.F(c.Stirrup * 1000, "0.###")} mm, bar {Checks.F(c.Bar * 1000, "0.###")} mm): "
+                + $"the effective depth is {Checks.F(dx * 1000, "0.###")} mm along x and {Checks.F(dy * 1000, "0.###")} mm along y, so there is no depth to ";
+            checks.Add(new Check("concrete.shellBars", "Slab reinforcement (Wood–Armer)", $"{c.Ndp.Norm} 6.1, 9.3.1.1", 0, depths, shallow + "design the bars at: the row is not verified.", false));
+            checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{c.Ndp.Norm} 6.2.2", 0, depths, shallow + "check the shear at: the row is not verified.", false));
+        }
+        else
+        {
+            checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
+                Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
+                [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m")],
+                slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
+                     : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
+        }
         if (slab && worstVAt >= 0)
             checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{c.Ndp.Norm} 6.2.2", worstV, [new("vEd/VRd,c", worstV, "")], "v = √(vx² + vy²) on a metre's strip, off the supports' lines (where the slab hands its shear to them); the columns' punching (6.4) is checked beside.")
             { Combination = sets[Math.Min(worstVSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstVSet, sets.Count - 1)].Name, X = 0 });
@@ -1271,10 +1285,14 @@ public sealed class DesignRun
         foreach (var n in ends.Keys.Order())
         {
             if (beams.TryGetValue(n, out var framed) && TwoWays(framed)) continue;
-            rows.Add(new Check($"concrete.punching:{Run.Problem.Problem.NodeIds[n]}", $"Punching shear (column {shown[n]})", $"{c.Ndp.Norm} 6.4", 0, [], note, false));
+            rows.Add(PunchingRowNotVerified(c, n, shown[n], note));
         }
         return rows;
     }
+
+    /// <summary>One column's punching row (6.4), not verified, under the key and name of the row the solid slab makes for it.</summary>
+    Check PunchingRowNotVerified(ConcreteValues c, int node, string shown, string note) =>
+        new($"concrete.punching:{Run.Problem.Problem.NodeIds[node]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", 0, [], note, false);
 
     /// <summary>
     /// The column pieces that meet a slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a hard point
@@ -1404,14 +1422,6 @@ public sealed class DesignRun
         // which takes the stirrups out as well. The JRC's 210 mm slab of 30 mm cover and Ø16 settles at the 0.164 m it prints.
         var projectDepth = c.Cover + c.Bar;
         if (outline is not { Count: >= 3 }) return;
-        // A slab no deeper than the cover and the bar leaves no effective depth to check at (the cover from the design, 4.4.1, can take
-        // it all): the rows stay, not verified, where a silent return would drop them from the surface's list.
-        if (t - projectDepth <= 1e-6)
-        {
-            checks.AddRange(PunchingRowsNotVerified(c, nodes,
-                $"The slab ({Checks.F(t * 1000, "0.###")} mm) is no deeper than the cover and the bar ({Checks.F(c.Cover * 1000, "0.###")} + {Checks.F(c.Bar * 1000, "0.###")} mm), so there is no effective depth to check the punching shear at this column: the row is not verified."));
-            return;
-        }
         var onSlab = nodes.ToHashSet();
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var ends = ColumnEnds(onSlab);
@@ -1477,21 +1487,24 @@ public sealed class DesignRun
             // counting them moves d. A set whose region edge meets the strip's edge that way makes the two trade places for ever, so
             // each pass is remembered; a depth seen twice means no settled pair exists, and the shallowest of them is taken, because
             // a shallower d raises vEd faster than vRd,c (vEd ∝ 1/d, vRd,c ∝ d^(-1/3) through ρl = As/(b d)) at a fixed load.
-            var d = t - projectDepth;
+            // A slab no deeper than the project's cover and bar (the cover from the design, 4.4.1, can take it all) has no strip to
+            // start from: it starts at the slab's thickness, the most a depth can be, so top bars laid with a smaller cover can still set one.
+            var d = t - projectDepth > 1e-6 ? t - projectDepth : t;
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
             var seen = new List<double> { d };
             var unsettled = false;
             for (var pass = 0; pass < 8; pass++)
             {
                 var settled = t - ((laid.DepthX ?? projectDepth) + (laid.DepthY ?? projectDepth)) / 2;
-                if (settled <= 1e-6 || Math.Abs(settled - d) < 1e-9) break;
+                if (settled <= 1e-6) { d = settled; break; }
+                if (Math.Abs(settled - d) < 1e-9) break;
                 var repeat = seen.Exists(v => Math.Abs(v - settled) < 1e-9);
                 seen.Add(settled);
                 d = settled;
                 laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
                 if (repeat) { unsettled = true; break; }
             }
-            if (unsettled && seen.Min() < d)
+            if (unsettled && d > 1e-6 && seen.Min() < d)
             {
                 d = seen.Min();
                 laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
@@ -1500,7 +1513,7 @@ public sealed class DesignRun
             foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
             // An opening that comes within the control perimeter's far reach cuts it (6.4.2(1), Figure 6.19), which is not worked out
             // here: the column is named rather than checked against a perimeter the opening would shorten.
-            if (holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
+            if (d > 1e-6 && holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
             {
                 openings.Add(shown);
                 continue;
@@ -1511,6 +1524,17 @@ public sealed class DesignRun
             if (framed != null && TwoWays(framed))
             {
                 onBeams.Add(shown);
+                continue;
+            }
+            // The bars at this column reach no deeper than the slab is thick: the row stays, not verified, with the depth it was worked
+            // from (the laid top bars', else the project's cover and bar), where leaving the column out would drop it from the list.
+            if (d <= 1e-6)
+            {
+                var laidHere = laid.DepthX != null || laid.DepthY != null;
+                checks.Add(PunchingRowNotVerified(c, n, shown,
+                    $"The slab ({Checks.F(t * 1000, "0.###")} mm) is no deeper than the depth of the top bars at this column ({Checks.F((t - d) * 1000, "0.###")} mm to their axis, "
+                    + (laidHere ? "from the top bars laid here and the cover and the bar where none reaches" : $"from the cover and the bar, {Checks.F(c.Cover * 1000, "0.###")} + {Checks.F(c.Bar * 1000, "0.###")} mm")
+                    + "), so there is no effective depth to check the punching shear at this column: the row is not verified."));
                 continue;
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();

@@ -14,7 +14,7 @@ public static class CoverDesign
 {
     /// <summary>The project's <c>coverFrom</c> choices: its own <c>cover</c> (the default, as before) or the cover this class works out.</summary>
     public static readonly string[] Sources = ["setting", "design"];
-    /// <summary>The execution control that sets Δcdev (4.4.1.3): ordinary, in situ under a quality system that measures the cover, precast under accurate measurement.</summary>
+    /// <summary>The execution control that sets Δcdev (4.4.1.3): ordinary, in situ under a quality system that measures the cover, precast under accurate measurement that rejects members out of tolerance.</summary>
     public static readonly string[] Controls = ["normal", "inSitu", "precast"];
     /// <summary>Whether the concrete's production has the special quality control that lowers the structural class by one (Table 4.3N).</summary>
     public static readonly string[] Qualities = ["normal", "special"];

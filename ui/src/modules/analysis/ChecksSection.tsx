@@ -318,13 +318,13 @@ function DesignValues() {
             <option value="design">The design (EN 1992-1-1 4.4.1)</option>
           </select>
         </label>
-        <label className="row small" title="The execution control that sets the allowance for deviation Δcdev when the cover comes from the design (4.4.1.3): 10 mm normally, 5 mm in situ under a quality system that measures the cover, 0 for precast with accurate measurement">
+        <label className="row small" title="The execution control that sets the allowance for deviation Δcdev when the cover comes from the design (4.4.1.3): the recommended 10 mm normally, 5 mm in situ under a quality system that measures the cover, 0 for precast with accurate measurement where members out of tolerance are rejected; the concrete NDP profile can give other values">
           <span>Execution control</span>
           <select aria-label="Execution control" data-testid="design-coverControl" value={(own.coverControl as string | undefined) ?? ''} onChange={(e) => set('coverControl', e.target.value === '' ? null : e.target.value)}>
             <option value="">Default (normal control)</option>
             <option value="normal">Normal control</option>
             <option value="inSitu">In situ, cover measured</option>
-            <option value="precast">Precast, accurately measured</option>
+            <option value="precast">Precast, measured, out-of-tolerance rejected</option>
           </select>
         </label>
         <label className="row small" title="The concrete's quality control (EN 1992-1-1 Table 4.3N): special quality control of the production takes the structural class one lower">

@@ -25,6 +25,14 @@ import { PROJECT_FIELDS } from '../modules/analysis/checks';
 // The languages are loaded on demand in the app; the tests compare them all.
 await loadAllLanguages();
 
+// The notes CoverDesign.Describe adds to a run, as the engine words them; engine/tests CoverDesignTests asserts the same text.
+const COVER_NOTES = {
+  derived: "Cover (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Table 4.4N, XC2, structural class S4 of Table 4.3N: fck 25 MPa, 50 years); cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, taken as 35 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
+  given: "Cover (EN 1992-1-1 4.4.1): cmin,dur 20 mm (the project's); cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 20 mm; Δcdev 5 mm; cnom 25 mm, taken as 25 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.",
+  noOwnTable: "Cover (EN 1992-1-1 4.4.1) not derived: Código Estructural, Anejo 19 (Spain) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur (coverDurability). The project's cover 30 mm is taken.",
+  noColumn: "Cover (EN 1992-1-1 4.4.1) not derived: Table 4.4N has no column for XA1: give cmin,dur (coverDurability). The project's cover 30 mm is taken.",
+};
+
 describe('the Romanian interface', () => {
   it('puts known phrases into Romanian, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'ro')).toBe('Perete');
@@ -408,6 +416,11 @@ describe('the languages', () => {
     // A wall scanned from one side only (decision 1695).
     'Scanned from one side only: the exterior face is 100 % covered, the interior face 0 %.',
     'Scanned from one side only: the -y face is 97 % covered, the +y face 3 %.',
+    // The cover design's run notes (EN 1992-1-1 4.4.1, issue #120).
+    COVER_NOTES.derived,
+    COVER_NOTES.given,
+    COVER_NOTES.noOwnTable,
+    COVER_NOTES.noColumn,
   ];
   const first =(patterns: [RegExp, unknown][], s: string) => patterns.findIndex(([re]) => re.test(s));
 
@@ -657,8 +670,8 @@ describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
     "Where the concrete checks take the cover to the stirrups from: the Cover field above, or EN 1992-1-1 4.4.1's cnom = cmin + Δcdev worked out from the exposure class, the strength, the bar and the working life (rounded up to 5 mm; fire resistance is not read). The run's notes give the working",
     'Default (the Cover field)', 'The Cover field', 'The design (EN 1992-1-1 4.4.1)',
     'Execution control',
-    'The execution control that sets the allowance for deviation Δcdev when the cover comes from the design (4.4.1.3): 10 mm normally, 5 mm in situ under a quality system that measures the cover, 0 for precast with accurate measurement',
-    'Default (normal control)', 'Normal control', 'In situ, cover measured', 'Precast, accurately measured',
+    'The execution control that sets the allowance for deviation Δcdev when the cover comes from the design (4.4.1.3): the recommended 10 mm normally, 5 mm in situ under a quality system that measures the cover, 0 for precast with accurate measurement where members out of tolerance are rejected; the concrete NDP profile can give other values',
+    'Default (normal control)', 'Normal control', 'In situ, cover measured', 'Precast, measured, out-of-tolerance rejected',
     'Concrete quality control',
     "The concrete's quality control (EN 1992-1-1 Table 4.3N): special quality control of the production takes the structural class one lower",
     'Special control',
@@ -675,6 +688,33 @@ describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
       const phrases = [...selects, ...fields.flatMap((f) => (f.key === 'coverDurability' ? [f.title] : [f.label, f.title]))];
       for (const phrase of phrases) expect(translate(phrase, id), `${id}: ${phrase}`).not.toBeNull();
     }
+  });
+
+  it('translates the run\'s notes in every language, keeping every number and the exposure and structural class', () => {
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      const derived = translate(COVER_NOTES.derived, id);
+      expect(derived, `${id}: derived`).not.toBeNull();
+      // The symbols stay as they are; the exposure class, structural class, strength and every length and year are the note's own.
+      for (const kept of ['cmin,dur 25', 'XC2', 'S4', 'fck 25', '50', 'cmin,b 8', '16', 'cmin 25', 'Δcdev 10', 'cnom 35', '35'])
+        expect(derived, `${id}: ${kept}`).toContain(kept);
+      const given = translate(COVER_NOTES.given, id);
+      expect(given, `${id}: given`).not.toBeNull();
+      for (const kept of ['cmin,dur 20', 'cmin 20', 'Δcdev 5', 'cnom 25']) expect(given, `${id}: ${kept}`).toContain(kept);
+      const own = translate(COVER_NOTES.noOwnTable, id);
+      expect(own, `${id}: own table`).toContain('Código Estructural, Anejo 19 (Spain)');
+      expect(own, `${id}: own table`).toContain('30');
+      expect(own, `${id}: own table`).toContain('coverDurability');
+      expect(own, `${id}: own table`).not.toBe(COVER_NOTES.noOwnTable);
+      const column = translate(COVER_NOTES.noColumn, id);
+      expect(column, `${id}: column`).toContain('XA1');
+      expect(column, `${id}: column`).toContain('30');
+      expect(column, `${id}: column`).not.toBe(COVER_NOTES.noColumn);
+    }
+  });
+
+  it('says the derived note in Romanian and German as the engineers there name the parts', () => {
+    expect(translate(COVER_NOTES.derived, 'ro')).toBe('Acoperire (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Tabelul 4.4N, XC2, clasa structurală S4 din Tabelul 4.3N: fck 25 MPa, 50 ani); cmin,b 8 mm (cea mai mare dintre bara de 16 mm minus etrierul de 8 mm și diametrul propriu al etrierului); cmin 25 mm; Δcdev 10 mm; cnom 35 mm, luată ca 35 mm până la etrieri (setarea de acoperire a proiectului nu se folosește). Rezistența la foc nu se citește.');
+    expect(translate(COVER_NOTES.noColumn, 'de')).toBe('Betondeckung (EN 1992-1-1 4.4.1) nicht ermittelt: Tabelle 4.4N hat keine Spalte für XA1: cmin,dur angeben (coverDurability). Die Betondeckung des Projekts von 30 mm wird verwendet.');
   });
 
   it('says them in Romanian and Spanish as the engineers there name them', () => {

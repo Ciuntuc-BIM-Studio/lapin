@@ -118,7 +118,7 @@ public static class DesignSettings
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
         new("exposureClass", () => ExposureClasses, $"The exposure class is one of {string.Join(", ", ExposureClasses)}."),
         new(CoverDesign.SourceKey, () => CoverDesign.Sources, "The cover comes from the setting (the project's cover) or the design (EN 1992-1-1 4.4.1)."),
-        new(CoverDesign.ControlKey, () => CoverDesign.Controls, "The execution control is normal, inSitu (a quality system that measures the cover) or precast (accurate measurement)."),
+        new(CoverDesign.ControlKey, () => CoverDesign.Controls, "The execution control is normal, inSitu (a quality system that measures the cover) or precast (accurate measurement, members out of tolerance rejected)."),
         new(CoverDesign.QualityKey, () => CoverDesign.Qualities, "The concrete's quality control is normal or special (Table 4.3N)."),
         new(SteelNdp.Key, () => SteelNdp.Names, $"The steel NDP profile is one of {string.Join(", ", SteelNdp.Names)} (a pack's own are added to these)."),
         new(TimberNdp.Key, () => TimberNdp.Names, $"The timber NDP profile is one of {string.Join(", ", TimberNdp.Names)} (a pack's own are added to these)."),

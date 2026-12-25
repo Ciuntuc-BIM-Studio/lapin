@@ -152,6 +152,10 @@ public class CoverDesignTests
         Assert.Contains("structural class S4", note);
         Assert.Contains("cmin,dur 25 mm", note);
         Assert.Contains("cnom 35 mm, taken as 35 mm to the stirrups", note);
+        // The interface translates this note by its words (ui/src/i18n patterns), so its text is pinned whole.
+        Assert.Equal("Cover (EN 1992-1-1 4.4.1): cmin,dur 25 mm (Table 4.4N, XC2, structural class S4 of Table 4.3N: fck 25 MPa, 50 years); " +
+            "cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 25 mm; Δcdev 10 mm; " +
+            "cnom 35 mm, taken as 35 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.", note);
 
         // A 100-year life is two classes more, S6: XC2 reads 35 mm, cnom 45 mm, d = 439 mm.
         f.Run("analysis.setDesign", new JsonObject { ["workingLife"] = 100 });
@@ -165,7 +169,9 @@ public class CoverDesignTests
         // The project's own cmin,dur over Table 4.4N: 20 mm, a 20 mm cover with the in-situ 5 mm, 25 mm, d = 459 mm.
         f.Run("analysis.setDesign", new JsonObject { ["workingLife"] = null, ["concreteQuality"] = null, ["coverControl"] = "inSitu", ["coverDurability"] = 0.020 });
         Assert.Equal(plain * 0.454 / 0.459, LOverD(f, beam), 2);
-        Assert.Contains("cmin,dur 20 mm (the project's)", Assert.Single(CoverNotes(f)));
+        Assert.Equal("Cover (EN 1992-1-1 4.4.1): cmin,dur 20 mm (the project's); " +
+            "cmin,b 8 mm (the greater of the 16 mm bar less its 8 mm stirrup and the stirrup's own diameter); cmin 20 mm; Δcdev 5 mm; " +
+            "cnom 25 mm, taken as 25 mm to the stirrups (the project's cover setting is not used). Fire resistance is not read.", Assert.Single(CoverNotes(f)));
 
         // Back to the setting: the notes are gone and the depth is the project's again.
         f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "setting" });
@@ -185,13 +191,14 @@ public class CoverDesignTests
         Assert.Contains("not derived", note);
         Assert.Contains("coverDurability", note);
         Assert.Contains("The project's cover 30 mm is taken", note);
+        Assert.Equal("Cover (EN 1992-1-1 4.4.1) not derived: Código Estructural, Anejo 19 (Spain) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur (coverDurability). The project's cover 30 mm is taken.", note);
         // Given one (the guide's Table 4.1.3.a, XC2, CEM I, 25 ≤ fck < 40: 15 mm), cnom = 15 + 10 = 25 mm: d = 459 mm.
         f.Run("analysis.setDesign", new JsonObject { ["coverDurability"] = 0.015 });
         Assert.Equal(plain * 0.454 / 0.459, LOverD(f, beam), 2);
         // A chemical-attack class has no column in Table 4.4N: the recommended profile says so, and the cover stays the project's.
         f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = null, ["coverDurability"] = null, ["exposureClass"] = "XA1" });
         Assert.Equal(plain, LOverD(f, beam), 2);
-        Assert.Contains("Table 4.4N has no column for XA1", Assert.Single(CoverNotes(f)));
+        Assert.Equal("Cover (EN 1992-1-1 4.4.1) not derived: Table 4.4N has no column for XA1: give cmin,dur (coverDurability). The project's cover 30 mm is taken.", Assert.Single(CoverNotes(f)));
     }
 
     [Fact]
@@ -232,6 +239,47 @@ public class CoverDesignTests
         Assert.Contains("50 + 16 mm", (string)middle["note"]!);
         Assert.Contains("not verified", (string)middle["note"]!);
     }
+
+    [Fact]
+    public void A_slab_with_no_effective_depth_under_the_design_cover_keeps_its_bars_and_shear_as_not_verified()
+    {
+        // Review of the contribution: a 65 mm slab in XS3 (C25/30, 16 mm bars, 8 mm stirrups) has cnom 50 mm (S3 for the slab, cmin,dur 40 mm,
+        // Table 4.4N), so its edge distance is 50 + 8 + 16/2 = 66 mm: dx = 65 − 66 = −1 mm and dy = −1 − 16 = −17 mm. The bars it needs came
+        // out as nil and the shear passed on the strength of nothing; both rows stay, not verified, and the columns keep their punching rows.
+        var (f, slab, _) = DesignRunTests.FlatSlabWithColumn(slabThickness: 0.065);
+        var setting = SurfaceRows(f, slab);
+        Assert.True((bool)setting.Single(r => (string)r["key"]! == "concrete.shellBars")["done"]!);
+        Assert.Contains(setting, r => (string)r["key"]! == "concrete.slabShear");
+
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["exposureClass"] = "XS3" });
+        var design = SurfaceRows(f, slab);
+        var bars = design.Single(r => (string)r["key"]! == "concrete.shellBars");
+        var shear = design.Single(r => (string)r["key"]! == "concrete.slabShear");
+        Assert.All(new[] { bars, shear }, r => Assert.False((bool)r["done"]!));
+        Assert.Contains("effective depth is -1 mm along x and -17 mm along y", (string)bars["note"]!);
+        Assert.Contains("no depth to design the bars at", (string)bars["note"]!);
+        Assert.Contains("no depth to check the shear at", (string)shear["note"]!);
+        Assert.Equal(5, design.Count(r => ((string)r["key"]!).StartsWith("concrete.punching")));
+    }
+
+    [Fact]
+    public void The_punching_depth_of_a_slab_is_settled_from_the_laid_top_bars_before_it_is_called_nil()
+    {
+        // Review of the contribution: a 60 mm slab under the design's cnom 50 mm and Ø16 has none left at the project's cover and bar (66 mm),
+        // but top bars laid at their own 15 mm cover sit 21 mm (T1, Ø12) and 15 + 12 + 6 = 33 mm (T2, Ø12, on T1) below the top face,
+        // so d = 60 − (21 + 33)/2 = 33 mm and the check runs; the row was rejected before the bars were read.
+        var (f, slab, _) = DesignRunTests.FlatSlabWithColumn(slabThickness: 0.06);
+        f.Run("analysis.setDesign", new JsonObject { ["coverFrom"] = "design", ["exposureClass"] = "XS3" });
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.012, ["cover"] = 0.015, ["step"] = 0.15 });
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T2", ["angle"] = 90, ["diameter"] = 0.012, ["cover"] = 0.015, ["step"] = 0.15 });
+        var (check, _) = DesignRunTests.PunchingOf(f, slab);
+        Assert.True((bool)check["done"]!);
+        Assert.Equal(0.033, DesignRunTests.Val(check, "d"), 4);
+        Assert.DoesNotContain("no effective depth", (string)check["note"]!);
+    }
+
+    static List<JsonObject> SurfaceRows(Fixture f, string slab) =>
+        Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
 
     static List<JsonObject> PunchingRows(Fixture f, string slab) =>
         Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject())
