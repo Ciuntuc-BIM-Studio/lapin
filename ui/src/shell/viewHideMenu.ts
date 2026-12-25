@@ -6,15 +6,17 @@
  * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571). A grid axis or a
  * level selected: drawn in part in this view, its bubble or marker at one end, both or none, its line or not, for it or for
  * every one of the view (forum topic 552, decision 3871). A section's marker selected: its heads at one end, both or none, its
- * cut line whole, as its ends or none, in this view, for it or for every section of the view (forum topic 565).
+ * cut line whole, as its ends or none, in this view, for it or for every section of the view (forum topic 565). Select orphan
+ * dimensions: the view's dimensions whose references are gone (drafting.orphans), selected to free or delete them.
  */
 
-import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, PanelTop, RotateCcw, ScanEye, SlidersHorizontal } from 'lucide-react';
+import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, PanelTop, RotateCcw, Ruler, ScanEye, SlidersHorizontal } from 'lucide-react';
 import { createElement } from 'react';
-import { useUi } from '../app/store';
-import { execute, useSession } from '../engine/session';
+import { notify, useUi } from '../app/store';
+import { execute, query, useSession } from '../engine/session';
 import { hiddenInView, hideInView, hideTemporarily, isolateTemporarily, resetTemporarily, tempOf, toggleReveal, unhideInView } from '../viewport/viewTemporary';
 import type { MenuItem } from './ContextMenu';
+import { t } from '../i18n';
 
 const icon = (c: typeof Eye) => createElement(c, { size: 13 });
 
@@ -42,6 +44,7 @@ export function viewHideItems(viewId: string | null): MenuItem[] {
   if (t.reveal && selected.some((id) => kept.includes(id))) items.push({ label: 'Unhide in view', icon: icon(Eye), onSelect: () => void unhideInView(viewId) });
   items.push({ label: 'Quick select…', icon: icon(ListFilter), onSelect: () => useUi.setState({ dialog: 'quickSelect' }) });
   items.push({ label: 'Find by GlobalId…', icon: icon(Hash), onSelect: () => useUi.setState({ dialog: 'findById' }) });
+  items.push({ label: 'Select orphan dimensions', icon: icon(Ruler), onSelect: () => void selectOrphans(viewId) });
   return items;
 }
 
@@ -87,6 +90,17 @@ export function sketchPlaneItems(viewId: string): MenuItem[] {
   const view = useSession.getState().nodes.get(viewId);
   if (view?.type !== 'LapinView' || view.props.kind !== 'elevation' || typeof view.props.originX === 'number') return [];
   return [{ label: 'Fix the sketch plane here', icon: icon(PanelTop), onSelect: () => void execute('view.fixPlane', { id: viewId }) }];
+}
+
+/**
+ * The view's dimensions that lost what they measured (an element deleted, an edge gone): selected, so Free it in their Properties
+ * or Delete takes care of them all at once; said when there are none.
+ */
+export async function selectOrphans(viewId: string): Promise<void> {
+  const ids = await query<string[]>('drafting.orphans', { viewId });
+  if (!ids?.length) { notify('No dimension of this view has lost its reference.'); return; }
+  useUi.setState({ selected: ids, selection: ids[ids.length - 1] });
+  notify(ids.length === 1 ? 'One dimension lost its reference: it is selected.' : `${ids.length} ${t('dimensions lost their references: they are selected.')}`);
 }
 
 /** The sections among the selection (their markers picked in a plan, a section or an elevation). */
