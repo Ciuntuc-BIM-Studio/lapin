@@ -20,6 +20,7 @@ import { UK, UK_PATTERNS } from './uk';
 import { RO, RO_PATTERNS } from './ro';
 import { ZH, ZH_PATTERNS } from './zh';
 import { loadAllLanguages } from './index';
+import { PROJECT_FIELDS } from '../modules/analysis/checks';
 
 // The languages are loaded on demand in the app; the tests compare them all.
 await loadAllLanguages();
@@ -645,5 +646,42 @@ describe('the macOS menu bar\'s words (decision 3945)', () => {
       for (const word of ['Cut', 'Copy', 'Paste']) expect(translate(word, l, 'menu'), `${l}: ${word}`).not.toBeNull();
     expect(translate('Cut', 'ro', 'menu')).toBe('Taie');
     expect(translate('Cut', 'ro')).toBe('Tăietură');
+  });
+});
+
+describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
+  // Cover from, Execution control and Concrete quality control are selects in the Design values of the project row (ChecksSection.tsx);
+  // the working life, aggregate and cmin,dur fields come from PROJECT_FIELDS, so a new field is read here as it is added.
+  const selects = [
+    'Cover from',
+    "Where the concrete checks take the cover to the stirrups from: the Cover field above, or EN 1992-1-1 4.4.1's cnom = cmin + Δcdev worked out from the exposure class, the strength, the bar and the working life (rounded up to 5 mm; fire resistance is not read). The run's notes give the working",
+    'Default (the Cover field)', 'The Cover field', 'The design (EN 1992-1-1 4.4.1)',
+    'Execution control',
+    'The execution control that sets the allowance for deviation Δcdev when the cover comes from the design (4.4.1.3): 10 mm normally, 5 mm in situ under a quality system that measures the cover, 0 for precast with accurate measurement',
+    'Default (normal control)', 'Normal control', 'In situ, cover measured', 'Precast, accurately measured',
+    'Concrete quality control',
+    "The concrete's quality control (EN 1992-1-1 Table 4.3N): special quality control of the production takes the structural class one lower",
+    'Special control',
+  ];
+  const fields = PROJECT_FIELDS.filter((f) => ['workingLife', 'aggregate', 'coverDurability'].includes(f.key));
+
+  it('reads its fields from the project\'s own list: the working life, the aggregate and cmin,dur', () => {
+    expect(fields.map((f) => f.key)).toEqual(['workingLife', 'aggregate', 'coverDurability']);
+  });
+
+  it('puts the selects, their options and the three fields into every language', () => {
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      // cmin,dur (mm) is a symbol and a unit, so its label stays as it is; its title is text.
+      const phrases = [...selects, ...fields.flatMap((f) => (f.key === 'coverDurability' ? [f.title] : [f.label, f.title]))];
+      for (const phrase of phrases) expect(translate(phrase, id), `${id}: ${phrase}`).not.toBeNull();
+    }
+  });
+
+  it('says them in Romanian and Spanish as the engineers there name them', () => {
+    expect(translate('Cover from', 'ro')).toBe('Sursa acoperirii');
+    expect(translate('Special control', 'ro')).toBe('Control special');
+    expect(translate('Working life (years)', 'ro')).toBe('Durata de viață (ani)');
+    expect(translate('Cover from', 'es')).toBe('Origen del recubrimiento');
+    expect(translate('Execution control', 'es')).toBe('Control de ejecución');
   });
 });
