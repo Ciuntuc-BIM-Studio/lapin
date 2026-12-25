@@ -120,8 +120,8 @@ function DesignFields({ node }: { node: NodeDto }) {
         <dt className="eyebrow">Design values</dt><dd />
       </dl>
       <div className="row wrap">
-        {num('ky', 'ky', 'The buckling length factor about the strong axis (0.3 to 10): the buckling length is this times the bar\'s length; empty: 1')}
-        {num('kz', 'kz', 'The buckling length factor about the weak axis (0.3 to 10); empty: 1')}
+        {num('ky', 'ky', 'The buckling length factor about the strong axis (0.3 to 10): the buckling length is this times the bar\'s length; empty: 0.7 to 2.0 by how its ends are held, or for an EN 1992-1-1 concrete column from what restrains them')}
+        {num('kz', 'kz', 'The buckling length factor about the weak axis (0.3 to 10); empty: as for ky')}
         {num('lcrY', 'Lcr,y (m)', 'The buckling length about the strong axis, in metres: instead of the factor')}
         {num('lcrZ', 'Lcr,z (m)', 'The buckling length about the weak axis, in metres: instead of the factor')}
         {num('llt', 'LLT (m)', 'The laterally unrestrained length of a beam, in metres (0: restrained); empty: what the slab it carries gives')}
@@ -136,7 +136,7 @@ function DesignFields({ node }: { node: NodeDto }) {
             <option value="alpha">From αcr</option>
           </select>
         </label>
-        <label className="row small" title="An EN 1992-1-1 concrete column with no free end and no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
+        <label className="row small" title="An EN 1992-1-1 concrete column with no free end takes, about each axis with no k or length given, its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
           <span>Bracing</span>
           <select aria-label="Bracing" data-testid="design-own-bracing" value={own.bracing ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
             <option value="">The project&apos;s</option>
