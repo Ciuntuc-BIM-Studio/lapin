@@ -98,7 +98,7 @@ namespace Lapin.Analysis.Design;
 /// </param>
 /// <param name="CrackControlTables">
 /// Spain's Tables 7.1.3.a and 7.1.3.b (the largest bar and spacing by σs and wk); null where the profile has none. Code only: a pack's
-/// data does not give one, and no check reads them yet, since the crack row computes the width by 7.3.4.
+/// data does not give one. The beams' crack-control row (7.1.3) reads them; the crack-width row computes the width by 7.3.4.
 /// </param>
 /// <param name="RibSpacingMax">
 /// The greatest spacing of the ribs of a ribbed or waffle slab, in metres, that 5.3.1(6) lets the slab be taken as a slab and
