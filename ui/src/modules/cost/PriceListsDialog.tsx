@@ -9,7 +9,8 @@
 
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
-import { BookMarked, Download, FileDown, FileUp, Trash2, X } from 'lucide-react';
+import { BookMarked, Download, FileDown, FileUp, Pencil, Trash2, X } from 'lucide-react';
+import { ask, choiceField, textField } from '../../shell/AskBox';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { pickFile, saveFile, toBase64 } from '../../engine/files';
@@ -25,6 +26,20 @@ async function exportList(l: LibraryList) {
 }
 
 interface ListDto { id: string; name: string; currency: string; count: number; resources: number; indicative: boolean; source?: string | null }
+/**
+ * A project's price list renamed, or its currency changed (cost.updatePriceList, one undo step): asked in one box; nothing sent
+ * when cancelled or when nothing changed. Its rows are the file's: a new price list is imported again.
+ */
+export async function editPriceList(l: { id: string; name: string; currency: string }): Promise<void> {
+  const v = await ask('Price list', [textField('name', 'Name', l.name), choiceField('currency', 'Currency', l.currency, [{ value: 'RON', label: 'RON' }, { value: 'EUR', label: 'EUR' }])],
+    { check: (a) => (String(a.name ?? '').trim() ? null : { key: 'name', message: 'A price list needs a name.' }) });
+  if (!v) return;
+  const name = String(v.name).trim();
+  const currency = String(v.currency);
+  if (name === l.name && currency === l.currency) return;
+  await execute('cost.updatePriceList', { id: l.id, ...(name !== l.name ? { name } : {}), ...(currency !== l.currency ? { currency } : {}) });
+}
+
 interface TemplateDto { id: string; name: string; note: string; rows: number; currency?: string; indicative: boolean; checked?: string | null }
 interface ReadDto { header: number; rows: number; headings: string[]; sample: string[][]; map: Record<string, number | null>; fields: string[] }
 
@@ -138,6 +153,7 @@ export function PriceListsDialog() {
                       <span className="muted small" data-no-i18n>{`${l.count} · ${l.currency}`}</span>
                       {l.indicative && <span className="tag">indicative</span>}
                       <span className="grow" />
+                      <button type="button" className="icon mini" data-testid="price-list-edit" title="Rename it, or change its currency" aria-label="Rename it, or change its currency" onClick={() => void editPriceList(l)}><Pencil size={12} /></button>
                       <button type="button" className="icon mini" title="Remove it from the project" aria-label="Remove it from the project" onClick={() => void execute('cost.removePriceList', { id: l.id })}><Trash2 size={12} /></button>
                     </li>
                   ))}

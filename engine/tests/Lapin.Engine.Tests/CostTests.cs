@@ -63,6 +63,46 @@ public class CostTests
     static double N(JsonNode? n) => (double)n!;
 
     [Fact]
+    public void Map_articles_lists_the_article_rules_and_takes_one_away_and_a_price_list_is_renamed_or_given_another_currency()
+    {
+        // cost.rules: what Map articles… lists under "Article rules in the project"; cost.removeRule its ×.
+        var (f, _, _, _) = House();
+        f.Run("cost.setRule", new JsonObject { ["category"] = "Insulation", ["code"] = "ZID01", ["basis"] = "area" });
+        var rules = f.Session.Query("cost.rules", new JsonObject())!.AsArray();
+        Assert.Equal(2, rules.Count);
+        var plaster = rules.Single(r => (string?)r!["material"] == Material(f, "Lime plaster"))!;
+        Assert.Null((string?)plaster["category"]);
+        Assert.Equal("TEN01", (string)plaster["article"]!["code"]!);
+        var insulation = rules.Single(r => (string?)r!["category"] == "Insulation")!;
+        Assert.Null((string?)insulation["material"]);
+        Assert.Equal("area", (string)insulation["article"]!["basis"]!);
+        var before = N(Line(Estimate(f), "TEN01")["qty"]);
+        Assert.Equal(60, before, 6);
+        f.Run("cost.removeRule", new JsonObject { ["id"] = (string)plaster["id"]! });
+        Assert.Single(f.Session.Query("cost.rules", new JsonObject())!.AsArray());
+        Assert.DoesNotContain(Estimate(f)["chapters"]!.AsArray().SelectMany(c => c!["lines"]!.AsArray()), l => (string?)l!["code"] == "TEN01");
+        f.Session.Undo();
+        Assert.Equal(2, f.Session.Query("cost.rules", new JsonObject())!.AsArray().Count);
+
+        // cost.updatePriceList: the Price lists dialog's pencil, its name and its currency, one undo step; its rows stay.
+        var list = f.Session.Query("cost.priceLists", new JsonObject())!.AsArray().Single()!;
+        var id = (string)list["id"]!;
+        var count = (int)list["count"]!;
+        f.Run("cost.updatePriceList", new JsonObject { ["id"] = id, ["name"] = "  Supplier 2027 ", ["currency"] = "eur" });
+        var changed = f.Session.Query("cost.priceLists", new JsonObject())!.AsArray().Single()!;
+        Assert.Equal("Supplier 2027", (string)changed["name"]!);
+        Assert.Equal("EUR", (string)changed["currency"]!);
+        Assert.Equal(count, (int)changed["count"]!);
+        f.Session.Undo();
+        Assert.Equal((string)list["name"]!, f.Model.Get(id)!.Name);
+        f.Run("cost.updatePriceList", new JsonObject { ["id"] = id, ["name"] = "Supplier 2027" });
+        // A name left empty keeps the one it had; a currency it does not know is refused.
+        f.Run("cost.updatePriceList", new JsonObject { ["id"] = id, ["name"] = " " });
+        Assert.Equal("Supplier 2027", f.Model.Get(id)!.Name);
+        Assert.Throws<CommandException>(() => f.Run("cost.updatePriceList", new JsonObject { ["id"] = id, ["currency"] = "USD" }));
+    }
+
+    [Fact]
     public void A_script_lists_the_project_s_estimates_by_id_and_name()
     {
         // cost.estimates: kept for scripts (the interface reads the estimates from the model).

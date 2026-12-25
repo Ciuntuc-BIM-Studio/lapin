@@ -8,7 +8,7 @@
 
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { articleArg, choiceKey, remember, remembered, startingChoice, TIMES, type Choice } from './estimate';
@@ -25,6 +25,17 @@ export const BASES: { id: string; label: string }[] = [
   { id: 'area', label: 'Net area' }, { id: 'grossArea', label: 'Gross area' }, { id: 'length', label: 'Length' }, { id: 'count', label: 'Count' }, { id: 'weight', label: 'Weight' },
 ];
 
+/** An article rule as cost.rules lists it: for a material (its id) or a category of material, and the article it prices with. */
+export interface RuleDto { id: string; material?: string | null; category?: string | null; article: ArticleDto }
+
+/** The project's rules as the dialog lists them: what each is for (a material's name, or "Category: …") and its article, by what it is for. */
+export function ruleRows(rules: readonly RuleDto[], materialName: (id: string) => string | undefined): { id: string; of: string; byCategory: boolean; code: string; basis: string }[] {
+  return rules.map((r) => ({
+    id: r.id, byCategory: !r.material, of: r.material ? materialName(r.material) ?? r.material : r.category ?? '',
+    code: r.article.code, basis: r.article.basis ?? 'auto',
+  })).sort((a, b) => Number(a.byCategory) - Number(b.byCategory) || a.of.localeCompare(b.of));
+}
+
 interface Row { key: string; code: string; part: string | null; basis: string; time: string; from: string; on: boolean }
 
 export function MapArticlesDialog() {
@@ -32,6 +43,9 @@ export function MapArticlesDialog() {
   const [data, setData] = useState<MappingDto | null>(null);
   const [prices, setPrices] = useState<PriceRow[]>([]);
   const [rows, setRows] = useState<Record<string, Row>>({});
+  const [rules, setRules] = useState<RuleDto[]>([]);
+  const nodes = useSession((s) => s.nodes);
+  useEffect(() => { let live = true; void query<RuleDto[]>('cost.rules').then((r) => { if (live) setRules(r ?? []); }); return () => { live = false; }; }, [version]);
   useEffect(() => { let live = true; void query<MappingDto>('cost.mapping').then((d) => { if (live) setData(d ?? null); }); return () => { live = false; }; }, [version]);
   useEffect(() => { let live = true; void query<PriceRow[]>('cost.priceRows', { limit: 5000 }).then((r) => { if (live) setPrices(r ?? []); }); return () => { live = false; }; }, [version]);
   const codes = useMemo(() => new Set(prices.map((p) => p.code.toLowerCase())), [prices]);
@@ -147,6 +161,23 @@ export function MapArticlesDialog() {
               })}
             </tbody>
           </table>
+          {rules.length > 0 && <>
+            <h4 className="eyebrow" title="Every article rule the project holds: a material's, or a category of material's (set by a script or a library); × takes one away">Article rules in the project</h4>
+            <ul className="plain-list" data-testid="map-rules">
+              {ruleRows(rules, (id) => nodes.get(id)?.name).map((r) => (
+                <li key={r.id} className="row" data-rule={r.id}>
+                  {r.byCategory ? <span className="muted small">Category</span> : null}
+                  <span data-no-i18n>{r.of}</span>
+                  <span className="muted small">→</span>
+                  <span data-no-i18n>{r.code}</span>
+                  <span className="muted small">{BASES.find((b) => b.id === r.basis)?.label ?? r.basis}</span>
+                  <span className="grow" />
+                  <button type="button" className="icon mini" data-testid="map-rule-remove" title="Take the rule away: its material's layers are no longer priced by it" aria-label="Take the rule away"
+                    onClick={() => void execute('cost.removeRule', { id: r.id })}><Trash2 size={12} /></button>
+                </li>
+              ))}
+            </ul>
+          </>}
         </div>
         <DialogFooter mode="commit"
           onClose={close}

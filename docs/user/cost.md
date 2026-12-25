@@ -34,6 +34,8 @@ Change any column that was guessed wrong, choose the row the headings are on and
 
 Optional too: the **Source (supplier)**, a **Link** to its page and the date the **Price checked on**, kept with each row.
 
+Under **In the project**, the pencil beside a list renames it or changes its currency (RON or EUR), one step to undo; its rows are the file's, so a list with new prices is imported again.
+
 **Template** saves a CSV with the columns and a few rows of Lapin's own rough values, marked *indicative*: fill it in with your prices and import it. Under **Templates**, **Add to the project** puts a ready list in the project: **Lapin indicative prices** (those rough values, to try the estimate before you have yours) and the lists the edition's modules bring, such as **Bilka – Dedeman (indicative, 24.11.2026)** for [roof panels](roof-panels.md#what-it-costs), each row with its source and date. A template is added only when you ask, and is marked *indicative*: replace its prices before you send an estimate to anyone.
 
 ## Articles on types, rules on materials
@@ -50,6 +52,8 @@ A Studio part is a type too. Its parameters marked **Measure as** in the part's 
 The type's article comes first. A layer its type's articles already measure is not priced again by a rule. An article on the whole element prices all of it, so the rules stand aside. For a layered wall, give the type an article on its **core** (the masonry by volume), and rules for its finishes (the plaster by area). The wall is then priced layer by layer: the masonry under **Walls**, the plaster under **Finishes and insulation**.
 
 **Construction → Map articles…** lists the project's types that elements use, and the materials of their layers. Each row starts with the article it has, or the one you chose for a type or material of the same name in an earlier project, or the one Lapin suggests: a code written in its name, or the article sharing the most words with it (*zidărie*, *BCA*, *tencuială*, *C25/30*). For a layered type it proposes the core. Type or pick a code, choose the part and the measure, tick the rows you want and click **Apply**: one step to undo. Your choices are remembered on this computer for your next projects.
+
+Under the two tables, **Article rules in the project** lists every rule the project holds, the materials' by name and the categories' (a rule for *Insulation* prices every material of that category, set by a script or a library) with their article and measure; × takes one away, in one undo step.
 
 The formwork and scaffolding types of the site works (the **Site** tab) already had an article code (decision 152): it is an article on the type, measured by the price's unit.
 
