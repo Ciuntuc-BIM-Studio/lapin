@@ -340,6 +340,8 @@ public sealed class DesignRun
                     if (mm.Mat.Fc is not { } fc) { notes.Add(NoFck); checks = []; break; }
                     var c = cv with { Fck = fc.Value };
                     var column = src.Kind == "column" || vertical;
+                    var surface = (string?)own?["jointSurface"];
+                    if (column && surface != null) notes.Add("The joint between concretes (EN 1992-1-1 6.2.5) is checked on beams only.");
                     if (concreteStd.Key == DesignStandards.Aci318)
                     {
                         if (column)
@@ -349,6 +351,8 @@ public sealed class DesignRun
                             break;
                         }
                         (checks, need) = AciDesign.Check(AciBeamOf(m, project, own, src.SourceId, shape, l, fc.Value, k, e, cantilever, members, c.Ndp), sets);
+                        if (surface != null) checks.Add(new Check("concrete.joint", "Shear at the joint between concretes", "ACI 318-25 16.4", 0, [],
+                            "The joint is checked under EN 1992-1-1 6.2.5 only: ACI 318-25's horizontal shear (16.4) is not verified.", false));
                         break;
                     }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
@@ -370,7 +374,7 @@ public sealed class DesignRun
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
-                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, Joint = column ? null : JointOf(m, own, shape.Width, fc.Value, f, e, sp.Model) };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -611,12 +615,24 @@ public sealed class DesignRun
     }
 
     /// <summary>
-    /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it; null
-    /// when no slab is there.
+    /// A beam's joint as its design values give it (analysis.setDesign jointSurface and jointWidth, the web's width unless
+    /// given), with the fck of the weaker of its own concrete and the slabs' it carries (6.2.5(1)).
     /// </summary>
-    static List<(List<Vec2[]> Rings, double Hf)>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    BeamJoint? JointOf(IModelView m, JsonObject? own, double bw, double fck, AFrame f, FrameElement e, AnalyticalModel model)
     {
-        var found = new List<(List<Vec2[]>, double)>();
+        if ((string?)own?["jointSurface"] is not { } surface || !JointShear.Surfaces.Contains(surface)) return null;
+        foreach (var slab in LevelSlab(model, (e.Pi.Xy + e.Pj.Xy) * 0.5, f.I.At.Z) ?? [])
+            if (MaterialOf(m, slab.MaterialId) is { } sm && sm.Mat.Kind == "concrete" && sm.Mat.Fc is { } fc) fck = Math.Min(fck, fc.Value);
+        return new BeamJoint(surface, DesignSettings.Num(own, "jointWidth") ?? bw, fck);
+    }
+
+    /// <summary>
+    /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it, each
+    /// with its thickness and material; null when no slab is there.
+    /// </summary>
+    static List<(List<Vec2[]> Rings, double Hf, string? MaterialId)>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    {
+        var found = new List<(List<Vec2[]>, double, string?)>();
         foreach (var s in model.Shells.GroupBy(s => s.Source.SourceId).Select(g => g.First().Source))
         {
             if (s.Kind != "slab" || s.Outline is not { Count: >= 3 } outline || Math.Abs(s.Z + Vec2.Dot(s.Gradient, at) - z) > 0.02) continue;
@@ -626,7 +642,7 @@ public sealed class DesignRun
             if (Polygon2.Inside(slab, at) || Polygon2.Inside(slab, at + new Vec2(0.03, 0)) || Polygon2.Inside(slab, at - new Vec2(0.03, 0))
                 || Polygon2.Inside(slab, at + new Vec2(0, 0.03)) || Polygon2.Inside(slab, at - new Vec2(0, 0.03)))
             {
-                found.Add((slab, s.Thickness));
+                found.Add((slab, s.Thickness, s.MaterialId));
             }
         }
         return found.Count > 0 ? found : null;

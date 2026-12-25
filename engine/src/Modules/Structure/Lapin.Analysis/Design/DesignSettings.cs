@@ -10,8 +10,8 @@ namespace Lapin.Analysis.Design;
 /// service class, the concrete NDP profile, the cover, the bars' and stirrups' diameters, fyk, γc, γs, αcc, the steel's γM0,
 /// γM1, γM2, the masonry's mortar and γM, its seismic γM, the timber's deflection limits), and an element's on it
 /// (<c>analysisDesign</c>: the buckling length factors or lengths about each axis, the laterally unrestrained length, the
-/// service class, the span/depth system, the timber's deflection limits), set by <c>analysis.setDesign</c> (one undo step; null
-/// back to the default).
+/// service class, the span/depth system, the timber's deflection limits, a concrete beam's joint for 6.2.5), set by
+/// <c>analysis.setDesign</c> (one undo step; null back to the default).
 /// </summary>
 public static class DesignSettings
 {
@@ -56,6 +56,7 @@ public static class DesignSettings
         new("ribSpacing2", 0.1, 3, false, true, "the spacing of a waffle slab's second way of ribs, across the first (m; none: the first way's)"),
         new("ribWidth2", 0.02, 1, false, true, "the width of a waffle slab's second way of ribs between their chords (m; none: the first way's)"),
         new("ribSpan2", 0.5, 50, false, true, "the span of a waffle slab's second way of ribs (m; none: the slab's extent along them)"),
+        new("jointWidth", 0.05, 3, false, true, "the width of a beam's joint between concretes cast at different times (m; none: the web's)"),
     ];
     public static readonly string[] Systems = ["simple", "end", "interior", "cantilever", "flat"];
     /// <summary>Whether permanent blocks lie between a ribbed slab's ribs (the flange may then be 40 mm, 5.3.1(6)): no by default.</summary>
@@ -98,6 +99,7 @@ public static class DesignSettings
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
         new(RibBlocksKey, () => RibBlocks, "Permanent blocks between the ribs are yes or no."),
         new(RibWaysKey, () => RibWays, "The ribs run one way or two (a waffle slab)."),
+        new("jointSurface", () => JointShear.Surfaces, "The joint's surface is verySmooth, smooth, rough or indented."),
     ];
 
     /// <summary>A choice a project (or an element) may name: its key, its choices (read when asked, the first the default), and what a wrong one must be.</summary>

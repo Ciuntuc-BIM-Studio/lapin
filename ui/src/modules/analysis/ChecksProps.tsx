@@ -8,7 +8,7 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseRibValue, SYSTEM_LABEL, valuesText,
+  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, JOINT_LABEL, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseJointWidth, parseRibValue, SYSTEM_LABEL, valuesText,
   type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type RibKey, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
@@ -104,6 +104,8 @@ function Reinforcement({ r, kind }: { r: BarReinforcementDto | ReinforcementLaye
   );
 }
 
+const JOINT_TITLE = "A concrete beam's joint with concrete cast at another time (EN 1992-1-1 6.2.5): with a surface chosen, the shear across it is checked and the stirrups it needs are counted";
+
 /** The bar's own design values: empty is the default again. */
 function DesignFields({ node }: { node: NodeDto }) {
   const own = ownDesign(node.props.analysisDesign);
@@ -151,6 +153,21 @@ function DesignFields({ node }: { node: NodeDto }) {
           </select>
         </label>
       </div>
+      {(node.type === 'IfcBeam' || node.type === 'IfcMember') && (
+        <dl className="fields wrap-labels" data-testid="joint-values">
+          <dt title={JOINT_TITLE}>Joint surface</dt>
+          <dd>
+            <select aria-label="Joint surface" title={JOINT_TITLE} data-testid="design-own-jointSurface" value={own.jointSurface ?? ''} onChange={(e) => set('jointSurface', e.target.value === '' ? null : e.target.value)}>
+              <option value="">No joint</option>
+              {Object.entries(JOINT_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </dd>
+          {own.jointSurface && (
+            <Field inGrid label="Joint width (m)" title="The width of that joint, in metres (0.05 to 3); empty: the web's width" test="design-own-jointWidth"
+              value={own.jointWidth === undefined ? '' : String(own.jointWidth)} onApply={(text) => { const v = parseJointWidth(text); if (v === undefined) return false; set('jointWidth', v); return true; }} />
+          )}
+        </dl>
+      )}
       <p className="muted small">An empty field takes the default. Each change is one undo step; run the analysis again to check with it.</p>
       <BucklingLengths node={node} />
     </>
