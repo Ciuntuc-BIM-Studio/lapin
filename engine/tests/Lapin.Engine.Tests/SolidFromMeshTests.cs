@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using Lapin.Geometry;
+using Xunit.Abstractions;
 
 namespace Lapin.Engine.Tests;
 
@@ -46,17 +46,33 @@ public class SolidFromMeshTests
         Assert.Equal(1, Measure.Volume(s), 9);
     }
 
-    [Fact]
-    public void A_big_mesh_is_read_in_time_that_grows_with_it()
+    /// <summary>
+    /// The read's growth rather than its seconds, which a loaded runner stretches, timed apart from the parallel tests
+    /// (<see cref="Scaling.Serial"/>), as the other timing tests are (#81).
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Timing(ITestOutputHelper output)
     {
-        // 180,000 triangles: their edges once crowded a few hash buckets (a long's hash is its halves XOR'd), which took minutes.
-        var (v, t) = Dome(300);
-        var sw = Stopwatch.StartNew();
-        var s = SolidFromMesh.Build(v, t);
-        Assert.InRange(sw.Elapsed.TotalSeconds, 0, 15);
-        Assert.NotNull(s);
-        // Its squares are flat (a separable height), so each square's two triangles are one face.
-        Assert.Equal(90_000, s!.Faces.Length);
+        [Fact]
+        public void A_big_mesh_is_read_in_time_that_grows_with_it()
+        {
+            // An edge key hashed as a plain long (its halves XOR'd) crowds nearby vertices' edges into a few buckets: the read
+            // then grows with the square of the mesh, and 180,000 triangles take minutes. So the growth is taken on 11,250 and
+            // 45,000 triangles, where it fails in under a minute.
+            var (small, large) = (Dome(75), Dome(150));
+            SolidFromMesh.Build(small.V, small.T);
+            var best = Scaling.Best(5, () => SolidFromMesh.Build(small.V, small.T), () => SolidFromMesh.Build(large.V, large.T));
+            var ratio = best[1] / best[0];
+            output.WriteLine($"{small.T.Count} triangles {best[0]:0} ms, {large.T.Count} triangles {best[1]:0} ms, ratio {ratio:0.00}");
+            // Four times the triangles: about four times the time, sixteen with the edges crowded.
+            Assert.True(ratio < 9, $"{large.T.Count} triangles took {best[1]:0} ms, {ratio:0.0}× the {best[0]:0} ms of {small.T.Count}");
+
+            // The big mesh, read whole. Its squares are flat (a separable height), so each square's two triangles are one face.
+            var (v, t) = Dome(300);
+            var s = SolidFromMesh.Build(v, t);
+            Assert.NotNull(s);
+            Assert.Equal(90_000, s!.Faces.Length);
+        }
     }
 
     [Fact]
