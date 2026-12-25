@@ -1334,7 +1334,7 @@
     {"name":"analysis.seismic","module":"analysis","args":[]},
     {"name":"analysis.seismicOptions","module":"analysis","args":[]},
     {"name":"analysis.spectrum","module":"analysis","args":[]},
-    {"name":"analysis.strutAndTie","module":"analysis","args":[{"name":"nodes"},{"name":"struts"},{"name":"ties"},{"name":"thickness","type":"float"},{"name":"fck","type":"float"},{"name":"material","type":"str"}]},
+    {"name":"analysis.strutAndTie","module":"analysis","args":[{"name":"nodes","doc":"[{id, x, y, support?: x | y | xy, fx?, fy?, bearing?, raise?, sigma2?}]; m, kN, sigma2 in MPa."},{"name":"struts","doc":"[{id, from, to, width, cracked?, spread?: {b, steel?}}]; from and to are node ids, m, steel in m²."},{"name":"ties","doc":"[{id, from, to, bars?, diameter?, anchorage?: [{node, nodeLength, barLength}]}]; m."},{"name":"thickness","type":"float"},{"name":"fck","type":"float"},{"name":"material","type":"str"}],"description":"A plane strut-and-tie model you give, checked to EN 1992-1-1 6.5: each member's force by equilibrium, and every strut, tie, node, anchorage and bearing."},
     {"name":"analysis.supportOptions","module":"analysis","args":[{"name":"id","type":"str"}]},
     {"name":"analysis.supports","module":"analysis","args":[{"name":"bars","type":"bool"}]},
     {"name":"analysis.walls","module":"analysis","args":[]},

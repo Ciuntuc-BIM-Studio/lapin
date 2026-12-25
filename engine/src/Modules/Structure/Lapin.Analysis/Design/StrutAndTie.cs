@@ -75,6 +75,9 @@ public static class StrutAndTie
         var t = Args.Number(a, "thickness");
         if (t <= 0) throw new CommandException("The model's thickness (m) is above nought.");
 
+        // catalogue nodes: [{id, x, y, support?: x | y | xy, fx?, fy?, bearing?, raise?, sigma2?}]; m, kN, sigma2 in MPa.
+        // catalogue struts: [{id, from, to, width, cracked?, spread?: {b, steel?}}]; from and to are node ids, m, steel in m².
+        // catalogue ties: [{id, from, to, bars?, diameter?, anchorage?: [{node, nodeLength, barLength}]}]; m.
         var joints = Objects(a["nodes"], "nodes").Select(JointOf).ToList();
         var byId = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var i = 0; i < joints.Count; i++)
