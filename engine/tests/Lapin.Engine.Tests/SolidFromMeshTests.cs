@@ -61,11 +61,16 @@ public class SolidFromMeshTests
             // 45,000 triangles, where it fails in under a minute.
             var (small, large) = (Dome(75), Dome(150));
             SolidFromMesh.Build(small.V, small.T);
-            var best = Scaling.Best(5, () => SolidFromMesh.Build(small.V, small.T), () => SolidFromMesh.Build(large.V, large.T));
+            // The small mesh read four times against the large one once: as many triangles each, so both tries last about as
+            // long and a busy machine stretches them alike. A short try's best slips in between other programs' turns, which a
+            // long try cannot, and the ratio of one read of each then passes its limit.
+            var best = Scaling.Best(10,
+                () => { for (var k = 0; k < 4; k++) SolidFromMesh.Build(small.V, small.T); },
+                () => SolidFromMesh.Build(large.V, large.T));
             var ratio = best[1] / best[0];
-            output.WriteLine($"{small.T.Count} triangles {best[0]:0} ms, {large.T.Count} triangles {best[1]:0} ms, ratio {ratio:0.00}");
-            // Four times the triangles: about four times the time, sixteen with the edges crowded.
-            Assert.True(ratio < 9, $"{large.T.Count} triangles took {best[1]:0} ms, {ratio:0.0}× the {best[0]:0} ms of {small.T.Count}");
+            output.WriteLine($"4 × {small.T.Count} triangles {best[0]:0} ms, {large.T.Count} triangles {best[1]:0} ms, ratio {ratio:0.00}");
+            // About 1 as built, about 4 with the edges crowded.
+            Assert.True(ratio < 2.5, $"{large.T.Count} triangles took {best[1]:0} ms, {ratio:0.00}× the {best[0]:0} ms of four reads of {small.T.Count}");
 
             // The big mesh, read whole. Its squares are flat (a separable height), so each square's two triangles are one face.
             var (v, t) = Dome(300);
