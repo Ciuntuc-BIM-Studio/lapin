@@ -48,7 +48,7 @@ public sealed class DesignSchedule : IScheduleSource
         // A concrete wall is a shell and a row of the walls' table: listed once, as its shell.
         var listed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var s in run.Surfaces.Where(s => listed.Add(s.SourceId)))
-            o.Add(new(s.SourceId, Cells(s.Name, s.StoreyId, s.Kind, s.Material, s.Governing ?? s.Checks.MaxBy(c => c.Utilisation)), s.Governing?.Utilisation ?? -1));
+            o.Add(new(s.SourceId, Cells(s.Name, s.StoreyId, s.Kind, s.Material, s.Done ? s.Governing ?? s.Checks.MaxBy(c => c.Utilisation) : s.Checks.FirstOrDefault(c => !c.Done)), s.Done ? s.Governing?.Utilisation ?? -1 : -1));
         foreach (var w in run.Walls.Where(w => listed.Add(w.SourceId)))
             o.Add(new(w.SourceId, Cells(w.Name, w.StoreyId, "wall", w.Material, w.Governing ?? w.Checks.MaxBy(c => c.Utilisation)), w.Governing?.Utilisation ?? -1));
         return [.. o.OrderByDescending(r => r.Utilisation).ThenBy(r => r.Cells[0], StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Key, StringComparer.Ordinal)];

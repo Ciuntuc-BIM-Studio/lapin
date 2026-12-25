@@ -274,10 +274,6 @@ public class Ec2WorkedExamplesCcipColumnsATests
         Assert.True(bothHeavier.Total > first.Total);
     }
 
-    const string GapCover = "Gap: Lapin has no cover design. The book (5.2.1, p. 139) works cnom = cmin + Δcdev (4.4.1.2) with cmin = max(cmin,b; cmin,dur), "
-        + "cmin,b the bar's diameter less the link's, 32 − 8 = 24 mm, say 25 mm, and cmin,dur = 15 mm for XC1 (BS 8500-1), and Δcdev = 10 mm: "
-        + "cnom = 25 + 10 = 35 mm to the links. ConcreteValues.Cover is an input that the checks take, never one they derive from a bar or an exposure class.";
-
     const string GapFire = "Gap: Lapin has no fire-resistance check of a column. The book (5.2.2, pp. 140-141) tests Method A (EN 1992-1-2 Table 5.2a) and "
         + "Method B (Table 5.2b), whose eccentricity limits 0.15 h = 45 mm and 0.25 b = 75 mm the column's e = M02/NEd = 79 mm exceeds, and "
         + "so reads Annex C Tables C.5 and C.8 at w = 0.56, n = 0.47 and λ = 30. Nothing in the engine rates a member R or reads those tables.";
@@ -286,11 +282,16 @@ public class Ec2WorkedExamplesCcipColumnsATests
         + "from 9.5.3(1), at least 6 mm or a quarter of the largest bar, and their spacing from 9.5.3(3) and (4), 0.6 min(20 φ, b, 400 mm) "
         + "near a slab or beam; the engine neither sizes nor spaces them.";
 
-    [Fact(Skip = GapCover)]
+    [Fact]
     public void Clause_4_4_1_the_CCIP_perimeter_column_nominal_cover_is_cmin_plus_the_deviation()
     {
         // §5.2.1, printed page 139: 32 mm bars with 8 mm links give cmin,b = 32 − 8 = 24 mm to the links, say 25 mm; XC1 gives cmin,dur =
-        // 15 mm; cmin = 25 mm; Δcdev = 10 mm; cnom = 35 mm to the links.
+        // 15 mm (BS 8500-1, given as the project's cmin,dur); cmin = 25 mm; Δcdev = 10 mm; cnom = 35 mm to the links. Lapin takes the
+        // 24 mm as it is, so cmin is 24 mm and cnom 34 mm, which it specifies at the next 5 mm up, the book's 35 mm.
+        var r = CoverDesign.Nominal(bar: 0.032, link: 0.008, durability: 0.015, deviation: 0.010, aggregate: 0, ConcreteNdp.RecommendedProfile);
+        Assert.Equal(0.024, r.MinBond, 9);
+        Assert.Equal(0.024, r.Min, 9);
+        Assert.Equal(0.034, r.Nominal, 9);
         Assert.Equal(0.035, NominalCoverToLinks(bar: 0.032, link: 0.008, durability: 0.015, deviation: 0.010), 9);
     }
 
@@ -317,8 +318,9 @@ public class Ec2WorkedExamplesCcipColumnsATests
         Assert.Equal(0.180, LinkSpacingMost(leastBar: 0.025, smallerSide: 0.3, nearSlabOrBeam: true), 9);
     }
 
-    /// <summary>EN 1992-1-1 4.4.1.2(3) and 4.4.1.3: cnom (m) to the links, from the bar's diameter, the link's, cmin,dur and Δcdev (m).</summary>
-    static double NominalCoverToLinks(double bar, double link, double durability, double deviation) => throw Missing("cnom of 4.4.1");
+    /// <summary>EN 1992-1-1 4.4.1.2(3) and 4.4.1.3: cnom (m) to the links, from the bar's diameter, the link's, cmin,dur and Δcdev (m), at the next 5 mm up.</summary>
+    static double NominalCoverToLinks(double bar, double link, double durability, double deviation) =>
+        CoverDesign.Nominal(bar, link, durability, deviation, 0, ConcreteNdp.RecommendedProfile).Specified;
 
     /// <summary>EN 1992-1-2 5.3.2 and 5.3.3: whether Method A's Table 5.2a holds for a column of side h (m) with this first-order eccentricity (m).</summary>
     static bool FireMethodAValid(double eccentricity, double h) => throw Missing("EN 1992-1-2 Table 5.2a");

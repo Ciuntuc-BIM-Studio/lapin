@@ -31,6 +31,9 @@ public static class DesignSettings
         new("serviceClass", 1, 3, true, true, "the timber's service class (1, 2 or 3)"),
         new("cover", 0.005, 0.1, true, false, "the concrete cover to the stirrups (m)"),
         new("footingCover", 0.02, 0.15, true, false, "the nominal cover of a footing's bottom bars (m)"),
+        new("workingLife", 10, 200, true, false, "the design working life (years) that Table 4.3N's structural class reads: 100 or more raises it two classes"),
+        new("aggregate", 0.004, 0.1, true, false, "the nominal maximum aggregate size (m); over 32 mm cmin,b is 5 mm more (4.4.1.2(3))"),
+        new("coverDurability", 0.005, 0.1, true, false, "cmin,dur (m) as the project gives it, in place of Table 4.4N's (a national annex's own table)"),
         new("bar", 0.006, 0.05, true, false, "the main bars' diameter (m)"),
         new("stirrup", 0.004, 0.02, true, false, "the stirrups' diameter (m)"),
         new("fyk", 200e6, 700e6, true, false, "the reinforcement's characteristic yield strength (Pa)"),
@@ -114,6 +117,9 @@ public static class DesignSettings
         new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
         new("exposureClass", () => ExposureClasses, $"The exposure class is one of {string.Join(", ", ExposureClasses)}."),
+        new(CoverDesign.SourceKey, () => CoverDesign.Sources, "The cover comes from the setting (the project's cover) or the design (EN 1992-1-1 4.4.1)."),
+        new(CoverDesign.ControlKey, () => CoverDesign.Controls, "The execution control is normal, inSitu (a quality system that measures the cover) or precast (accurate measurement, members out of tolerance rejected)."),
+        new(CoverDesign.QualityKey, () => CoverDesign.Qualities, "The concrete's quality control is normal or special (Table 4.3N)."),
         new(SteelNdp.Key, () => SteelNdp.Names, $"The steel NDP profile is one of {string.Join(", ", SteelNdp.Names)} (a pack's own are added to these)."),
         new(TimberNdp.Key, () => TimberNdp.Names, $"The timber NDP profile is one of {string.Join(", ", TimberNdp.Names)} (a pack's own are added to these)."),
     ];
@@ -232,6 +238,7 @@ public static class DesignSettings
             ["defaults"] = new JsonObject
             {
                 ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
+                [CoverDesign.SourceKey] = "setting", [CoverDesign.ControlKey] = "normal", [CoverDesign.QualityKey] = "normal", ["workingLife"] = 50.0,
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
                 ["timberInst"] = timber.InstLimit, ["timberFin"] = timber.FinLimit, [TimberNdp.Key] = timber.Name,
@@ -247,6 +254,9 @@ public static class DesignSettings
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
             ["fykFrom"] = new JsonArray(FykFroms.Select(s => (JsonNode)s).ToArray()),
             ["exposureClass"] = new JsonArray(ExposureClasses.Select(s => (JsonNode)s).ToArray()),
+            [CoverDesign.SourceKey] = new JsonArray(CoverDesign.Sources.Select(s => (JsonNode)s).ToArray()),
+            [CoverDesign.ControlKey] = new JsonArray(CoverDesign.Controls.Select(s => (JsonNode)s).ToArray()),
+            [CoverDesign.QualityKey] = new JsonArray(CoverDesign.Qualities.Select(s => (JsonNode)s).ToArray()),
             // The steel the bars take and the fyk the rules give it (null: none known), for "fyk from the steel".
             ["steel"] = ReinforcingSteels.ProjectSteel(m), ["steelFyk"] = ReinforcingSteels.FykOf(m, ReinforcingSteels.ProjectSteel(m)) is { } sf ? sf * 1e6 : null,
             [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),

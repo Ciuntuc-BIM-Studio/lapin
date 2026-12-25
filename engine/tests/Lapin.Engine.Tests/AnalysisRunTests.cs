@@ -27,7 +27,7 @@ public class AnalysisRunTests
     });
 
     /// <summary>A floor 6 × 4 m on four beams 30×50 over four columns 30×30, 3 m high, on pad footings; the concrete at 2500 kg/m³; the default cases.</summary>
-    internal static Frame Frame6x4(bool footings = true, string beamMaterial = Concrete, bool rebar = false)
+    internal static Frame Frame6x4(bool footings = true, string beamMaterial = Concrete, bool rebar = false, double slabThickness = 0.2)
     {
         var f = LoadCaseTests.F(rebar);
         var ground = f.Storey;
@@ -36,7 +36,7 @@ public class AnalysisRunTests
         var beamType = (string)f.Run("structure.createBeamType", new JsonObject { ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = beamMaterial })!["id"]!;
         var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
         {
-            ["name"] = "Floor 20", ["layers"] = new JsonArray(new JsonObject { ["material"] = Concrete, ["thickness"] = 0.2, ["core"] = true }),
+            ["name"] = slabThickness == 0.2 ? "Floor 20" : $"Floor {slabThickness * 1000:0}", ["layers"] = new JsonArray(new JsonObject { ["material"] = Concrete, ["thickness"] = slabThickness, ["core"] = true }),
         })!["id"]!;
         Density(f, Concrete, 2500);
         (double X, double Y)[] corners = [(0, 0), (6, 0), (6, 4), (0, 4)];

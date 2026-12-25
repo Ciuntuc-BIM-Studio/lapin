@@ -11743,6 +11743,7 @@ export const scenes = [
       await values.evaluate((e) => { e.open = true; e.scrollIntoView({ block: 'start' }); });
       await t.wait(400);
       t.expect(await values.locator('[data-testid=design-concreteStandard]').count() === 1 && await values.locator('[data-testid=design-steelStandard]').count() === 1, 'Design values of the project chooses the standards');
+      t.expect(await values.locator('[data-testid=design-coverFrom]').count() === 1 && await values.locator('[data-testid=design-coverControl]').count() === 1, 'Design values of the project chooses where the cover comes from');
       await tallShot(t, 'analysis-standards-values', '[data-testid=checks-design-values]');
     },
   },

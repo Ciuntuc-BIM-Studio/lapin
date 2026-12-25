@@ -13,13 +13,14 @@ namespace Lapin.Engine.Tests;
 /// Table 1.2.1.a, printed pages 2-5) and §1.3 on the cover of the reinforcement (printed pages 6-7), with the Código Estructural's
 /// Article 27.1 and Article 43.4.1 the guide cites for them. The guide works no element in these pages, so the numbers below are
 /// worked by hand from its rules and Table 43.4.1's values.
-/// What the engine has is the project's one exposure class and the cover the user gives (and the depth it makes); those two are
-/// tested. What it does not have is every rule that would compute a cover or choose a class, so no test names them: cmin as the
-/// greatest of the bond, durability and fire covers (page 6), the bond cover cmin,b ≥ φ and its 5 mm more over a 32 mm aggregate
-/// (page 7), cnom ≥ 0.8 Tmax and 1.25 Tmax for awkward bars (eq. 1.2) and the temporary cover of a staged pour (eq. 1.3), several
-/// classes at once for an element, a class per element or group (page 4), XS1 against XS3 by the distance to the sea, the rainfall
-/// that stands for a humid site, and the MR, SR or SRC cement of XS2 and XS3. Lapin has no aggregate size, no cover to derive and
-/// one class for the whole project, so each of those is a piece of work of its own, not a number a test can read today.
+/// What the engine has is the project's one exposure class, the cover it derives from the guide's rules when asked (cnom = cmin +
+/// Δcdev with the guide's three deviations, cmin,b the bar's diameter and 5 mm more over a 32 mm aggregate, and the cmin,dur the
+/// project gives) and the cover the user gives with the depth it makes; those are tested. What it does not have, so no test names
+/// them: cmin,dur from Tables 4.1.3.a and b by cement type and fck, the fire cover (page 6), cnom ≥ 0.8 Tmax and 1.25 Tmax for
+/// awkward bars (eq. 1.2) and the temporary cover of a staged pour (eq. 1.3), several classes at once for an element, a class per
+/// element or group (page 4), XS1 against XS3 by the distance to the sea, the rainfall that stands for a humid site, and the MR,
+/// SR or SRC cement of XS2 and XS3. Lapin has no cement type, one class for the whole project and no staged pour, so each of
+/// those is a piece of work of its own, not a number a test can read today.
 /// </summary>
 public class Ec2SpainGuideExposureCoverTests
 {
@@ -60,6 +61,8 @@ public class Ec2SpainGuideExposureCoverTests
         Assert.Equal("XA2", (string?)Named());
     }
 
+    static readonly ConcreteNdp Es = ConcreteNdp.Of(ConcreteNdpAnnexes.SpainName);
+
     [Fact]
     public void Equation_1_1_the_nominal_cover_is_the_minimum_plus_the_tolerance_margin_and_the_depth_of_a_beam_follows_it()
     {
@@ -67,28 +70,54 @@ public class Ec2SpainGuideExposureCoverTests
         // with Δcdev 10 mm, 5 mm for a member cast in situ under intense execution control and 0 for a precast member under intense
         // control at the plant. The guide measures cover to the nearest bar, stirrups included (page 6), so Lapin's cover, which
         // is to the stirrups, is cnom, and the main bars' axis lies cnom + φt + φ/2 from the face (φt = 8 mm, φ = 16 mm: 12 mm more).
-        // cmin is fixed at 20 mm for the arithmetic: what sets it is the bond, durability (§4.1.3) and fire (§4.2) covers of
-        // pages 6-7, which Lapin does not compute, so the cover is the user's number. A 300 × 500 mm HA-25 beam over 6 m under a
-        // uniform design moment of 150 kN·m, simply supported:
+        // cmin is 20 mm: the cmin,dur the project gives (the es profile does not hold Tables 4.1.3.a and b), over the bond cover of
+        // 16 − 8 = 8 mm and the 10 mm floor. A 300 × 500 mm HA-25 beam over 6 m under a uniform design moment of 150 kN·m, simply
+        // supported:
         //   cnom 30 mm: d = 500 − 30 − 8 − 8 = 454 mm, K = 150/(0.3 × 0.454² × 25 000) = 0.097033, z = d (0.5 + √(0.25 − K/1.33333))
         //   = 418.13 mm and As = 150/(434 783 × 0.41813) = 825.11 mm², L/d = 6000/454 = 13.2159;
         //   cnom 25 mm: d = 459 mm, K = 0.094930, z = 423.59 mm, As = 814.47 mm², L/d = 13.0719;
         //   cnom 20 mm: d = 464 mm, K = 0.092895, z = 429.04 mm, As = 804.12 mm², L/d = 12.9310.
         // The tolerance margin only moves d: 1.3 % and 2.5 % less bottom steel for the 5 mm and 10 mm saved.
-        const double cmin = 0.020;
-        var cases = new (double Margin, double D, double As)[]
+        var cases = new (string Control, double Nominal, double D, double As)[]
         {
-            (0.010, 0.454, 825.11), // other cases
-            (0.005, 0.459, 814.47), // in situ, intense control
-            (0.0, 0.464, 804.12),   // precast, intense control
+            ("normal", 0.030, 0.454, 825.11), // other cases
+            ("inSitu", 0.025, 0.459, 814.47), // in situ, intense control
+            ("precast", 0.020, 0.464, 804.12), // precast, intense control
         };
-        foreach (var (margin, d, asRequired) in cases)
+        foreach (var (control, nominal, d, asRequired) in cases)
         {
-            var cnom = cmin + margin;
-            var beam = new ConcreteMember(0.3, 0.5, 6.0, false, new ConcreteValues(25e6, Cover: cnom), 6.0, 6.0);
+            var cover = CoverDesign.Nominal(0.016, 0.008, 0.020, CoverDesign.Deviation(control, Es), 0, Es);
+            Assert.Equal(nominal, cover.Nominal, 9);
+            var beam = new ConcreteMember(0.3, 0.5, 6.0, false, new ConcreteValues(25e6, Cover: cover.Nominal), 6.0, 6.0);
             var (checks, need) = ConcreteMembers.Check(beam, [Moments(6.0, 150)]);
             Assert.Equal(6.0 / d, V(Get(checks, "concrete.deflection"), "L/d"), 6);
             Assert.Equal(asRequired, need.Bottom * 1e6, 2);
         }
+    }
+
+    [Fact]
+    public void Section_1_3_2_page_7_the_bond_cover_is_the_bar_and_5_mm_more_over_a_32_mm_aggregate_and_the_es_profile_gives_no_cmin_dur_of_its_own()
+    {
+        // §1.3.2, page 7: cmin,b is not under the bar's diameter, and 5 mm more where the nominal aggregate size is over 32 mm
+        // (not at 32 mm). A 25 mm bar with no stirrup in between: 25 mm; with a 40 mm aggregate, 30 mm.
+        Assert.Equal(0.025, CoverDesign.Bond(0.025, 0, 0.032, Es), 9);
+        Assert.Equal(0.030, CoverDesign.Bond(0.025, 0, 0.040, Es), 9);
+        // The profile's cmin,dur is the project's (Tables 4.1.3.a and b read by cement type and fck, which Lapin does not hold): with
+        // none given there is no cover, and the reason says so; with one given cnom = cmin + Δcdev. XC2 in HA-25 with a CEM I cement
+        // is Table 4.1.3.a's 15 mm (25 ≤ fck < 40), so cnom = 15 + 10 = 25 mm to the stirrups, the 10 mm floor and the bond cover of
+        // 16 − 8 = 8 mm under it.
+        var basis = new CoverBasis("XC2", 50, false, "normal", 0, null, 0.016, 0.008, Es);
+        var none = CoverDesign.Design(basis, 25, slab: false);
+        Assert.Null(none.StructuralClass);
+        Assert.Contains("cmin,dur", none.Why);
+        Assert.True(double.IsNaN(none.Specified));
+        var given = CoverDesign.Design(basis with { Durability = 0.015 }, 25, slab: false);
+        Assert.Null(given.Why);
+        Assert.Equal(0.015, given.Min, 9);
+        Assert.Equal(0.025, given.Nominal, 9);
+        // The recommended profile, asked the same, reads Table 4.4N: XC2 at S4 is 25 mm, not the guide's 15 mm.
+        var recommended = CoverDesign.Design(basis with { Ndp = ConcreteNdp.RecommendedProfile }, 25, slab: false);
+        Assert.Equal(4, recommended.StructuralClass);
+        Assert.Equal(0.035, recommended.Nominal, 9);
     }
 }
