@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
 using Lapin.Drafting;
@@ -16,6 +15,7 @@ namespace Lapin.Engine.Tests;
 /// plain body solid rewritten; a line drawn across a face raised into a ridge and absorbed; successive moves of the same corners one
 /// step; what cannot be moved refused with where to edit it. The box is x 0–2, y 0–1, z 0–1 m (2 m³).
 /// </summary>
+[Collection(Scaling.Serial)]
 public class StudioMoveSubTests
 {
     static Fixture F() => new(new ArchitectureModule(), new DraftingModule(), new StudioModule());
@@ -346,12 +346,9 @@ public class StudioMoveSubTests
         Assert.All(star["faces"]!.AsArray(), x => Assert.False((bool)x!["curved"]!));
     }
 
-    /// <summary>A body solid of 20 000 faces: a block whose top is a 100 × 100 grid of tilted triangles with a peak in its middle (docs/plan-studio-move-edges.md §7).</summary>
-    [Fact]
-    public void A_vertex_of_a_twenty_thousand_face_body_moves_within_the_budget()
+    /// <summary>A body solid: a block whose top is an n × n grid of tilted triangles (2 n² faces) with a peak in its middle (docs/plan-studio-move-edges.md §7).</summary>
+    static string TerrainBlock(Fixture f, int n)
     {
-        var f = F();
-        const int n = 100;
         var rnd = new Random(601);
         var pos = new List<double>();
         var tri = new List<int>();
@@ -380,7 +377,20 @@ public class StudioMoveSubTests
         Side(b0 + 3, b0, k => Top(0, n - k));
         var body = new JsonObject { ["positions"] = new JsonArray([.. pos.Select(v => (JsonNode)v)]), ["indices"] = new JsonArray([.. tri.Select(v => (JsonNode)v)]) };
         var mesh = Id(f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcMember", ["storey"] = f.Storey, ["body"] = body, ["name"] = "Terrain block" }));
-        var solid = (string)f.Run("studio.fromElement", new JsonObject { ["ids"] = new JsonArray(mesh), ["keep"] = true })!["ids"]![0]!;
+        return (string)f.Run("studio.fromElement", new JsonObject { ["ids"] = new JsonArray(mesh), ["keep"] = true })!["ids"]![0]!;
+    }
+
+    /// <summary>
+    /// A vertex of a body solid of 20 000 faces moves in a time that grows with the body, not with its square (docs/plan-studio-move-edges.md §7,
+    /// decision 4434: the vertex finding is one pass over the vertices, never one per face). Timed as a ratio against a body a quarter the size
+    /// (Scaling, issue #81), not against the plan's 50 ms: that is an optimized build on an M1 Max, and CI's Debug build takes 35 to 130 ms
+    /// for the same move, more when other tests share the runner.
+    /// </summary>
+    [Fact]
+    public void A_vertex_of_a_twenty_thousand_face_body_moves_within_the_budget()
+    {
+        var f = F();
+        var solid = TerrainBlock(f, 100);
         var s0 = Body(f, solid);
         Assert.True(s0.Faces.Length >= 20_000, $"{s0.Faces.Length} faces");
         Assert.Equal(0, Measure.OpenEdges(s0));
@@ -401,18 +411,19 @@ public class StudioMoveSubTests
         // Six triangles of 0.005 m² in plan each, raised 8 cm at their apex.
         Assert.Equal(v1 + 6 * 0.005 * 0.08 / 3, Vol(f, solid), 6);
         Sound(Body(f, solid));
-        // The move's own work (its picks found, the kernel's move and every check, as the commit runs them; the dry run of §7) within
-        // the budget, best of three after a warm-up. Rebuilding and sending the element after any edit (a plain studio.place of it
-        // costs as much) is the session's, not the move's.
-        var times = new List<double>();
-        for (var k = 0; k < 4; k++)
-        {
-            var sw = Stopwatch.StartNew();
-            f.Run("studio.moveSub", new JsonObject { ["id"] = solid, ["picks"] = new JsonArray(Vertex(0, 0, -0.05)), ["by"] = J3(0, 0, -0.02), ["dryRun"] = true });
-            times.Add(sw.Elapsed.TotalMilliseconds);
-        }
-        var best = times.Skip(1).Min();
-        Assert.True(best < 50, $"the move took {best:0.0} ms (runs: {string.Join(", ", times.Select(t => t.ToString("0.0")))})");
+        // The move's own work (its picks found, the kernel's move and every check, as the commit runs them; the dry run of §7) on this body
+        // and on one of 5 000 faces, the same corner each: four times the faces, so four times the time when the move is a pass over the
+        // body (measured 3.8 to 4 in Debug, idle or on four shared cores, and up to 6 in Release, where the small body takes 2 ms), sixteen
+        // when it is a pass per face. Rebuilding and sending the element after any edit (a plain studio.place of it costs as much) is the
+        // session's, not the move's.
+        var small = F();
+        var little = TerrainBlock(small, 50);
+        Assert.True(Body(small, little).Faces.Length >= 5_000, "the small body is a quarter of the big one");
+        void Dry(Fixture fx, string id, double z) =>
+            fx.Run("studio.moveSub", new JsonObject { ["id"] = id, ["picks"] = new JsonArray(Vertex(0, 0, z)), ["by"] = J3(0, 0, -0.02), ["dryRun"] = true });
+        Dry(small, little, 0); Dry(f, solid, -0.05);
+        var best = Scaling.Best(6, () => Dry(small, little, 0), () => Dry(f, solid, -0.05));
+        Assert.True(best[1] < best[0] * 9, $"the move took {best[0]:0.0} ms on 5 000 faces and {best[1]:0.0} ms on 20 000");
     }
 
     // S4 (docs/plan-studio-move-edges.md §9): several picks moved together, a hip ridge, a circle raised as a plateau, a curved edge whole.
