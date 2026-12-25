@@ -13,6 +13,10 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
 {
     public IReadOnlyList<StirrupZone>? ProvidedStirrups { get; init; }
     public double? ProvidedBars { get; init; }
+    /// <summary>The diameter (m), the bars on each face and the lap of the starter bars (m) of the column type's bars, null where the type gives none; the lap also where its bars end in hooks, with none to lap.</summary>
+    public double? ProvidedBarDiameter { get; init; }
+    public int? ProvidedBarsPerFace { get; init; }
+    public double? ProvidedLap { get; init; }
     public string LengthsSource { get; init; } = "";
     /// <summary>
     /// The effective flange width of 5.3.2.1 for sagging bending (m): the slab the beam carries as its compression flange and
@@ -86,7 +90,128 @@ public static class ConcreteMembers
         else if (m.ProvidedBars is { } pb)
             checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
+        checks.Add(BarAnchorages(m, need));
+        checks.Add(BarLaps(m, need));
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
+    }
+
+    /// <summary>
+    /// One row of bars the bond checks read: its name, its diameter (m), the stress σsd it carries (kN/m²), its bond condition and the
+    /// cover cd of Figure 8.3 (m); a column's row also names how many bars stand on a face.
+    /// </summary>
+    sealed record BarRow(string Name, double Phi, double SigmaSd, BondCondition Bond, double Cd, int PerFace);
+
+    /// <summary>
+    /// The rows of bars a member's bond checks read. A beam's bottom bars lie in good bond and its top bars where Figure 8.2 puts
+    /// them (poor in a member over 250 mm deep, the bars' axis one <see cref="ConcreteValues.Edge"/> from the top), at the project's φ,
+    /// the bars the bending needs counted whole in one layer across the web; a beam has no provided area, so they carry fyd. A column's
+    /// bars stand upright, in good bond, at the type's φ and bars per face when it gives them (and at the share of fyd its provided
+    /// area leaves), else at the project's φ and as many whole bars as the design needs, all round the section.
+    /// </summary>
+    static List<BarRow> BarRows(ConcreteMember m, double[] need)
+    {
+        var c = m.C;
+        var cover = c.Cover + c.Stirrup;
+        if (m.Column)
+        {
+            var phi = m.ProvidedBarDiameter ?? c.Bar;
+            var bar = Math.PI * phi * phi / 4;
+            var perFace = m.ProvidedBarsPerFace ?? Math.Max(2, (int)Math.Ceiling(need[2] / bar / 4) + 1);
+            var sigma = BarAnchorage.StressOf(c.Fyd, need[2], m.ProvidedBars ?? 0);
+            return [new("column bars", phi, sigma, BondCondition.Good, BarAnchorage.Cd(Math.Min(m.B, m.H), cover, phi, perFace), perFace)];
+        }
+        BarRow Face(string name, double area, BondCondition bond)
+        {
+            var count = Math.Max(2, (int)Math.Ceiling(area / (Math.PI * c.Bar * c.Bar / 4)));
+            return new(name, c.Bar, c.Fyd, bond, BarAnchorage.Cd(m.B, cover, c.Bar, count), count);
+        }
+        return [Face("bottom", need[0], BarAnchorage.Condition(0, m.H, m.H - c.Edge)), Face("top", need[1], BarAnchorage.Condition(0, m.H, c.Edge))];
+    }
+
+    static string BondName(BondCondition b) => b == BondCondition.Good ? "good bond" : "poor bond";
+
+    /// <summary>
+    /// The anchorage the member's bars need, 8.4.4: lb,rqd at the stress they carry and lbd, straight, and for a beam also with a bend
+    /// (α1 = 0.7 where cd is over 3 φ); a column's bars are taken in compression too, where α1, α2, α3 and α5 are 1, the longer of the
+    /// two. It lists the lengths to detail from the face of the support; the support's depth is not read from the model, so the row
+    /// is not verified against it.
+    /// </summary>
+    static Check BarAnchorages(ConcreteMember m, double[] need)
+    {
+        var (c, N) = (m.C, NormOf(m));
+        var rows = BarRows(m, need);
+        var values = new List<Shown> { new("φ", rows[0].Phi * 1000, "mm") };
+        foreach (var r in rows)
+        {
+            var straight = BarAnchorage.Design(r.Phi, r.Cd, r.SigmaSd, c, r.Bond);
+            values.Add(new($"σsd {r.Name}", r.SigmaSd / 1000, "N/mm²"));
+            values.Add(new($"cd {r.Name}", r.Cd * 1000, "mm"));
+            values.Add(new($"lb,rqd {r.Name}", straight.LbRqd * 1000, "mm"));
+            if (m.Column)
+            {
+                var compressed = BarAnchorage.Design(r.Phi, r.Cd, r.SigmaSd, c, r.Bond, compression: true);
+                values.Add(new($"lbd {r.Name}, tension", straight.Lbd * 1000, "mm"));
+                values.Add(new($"lbd {r.Name}, compression", compressed.Lbd * 1000, "mm"));
+            }
+            else
+            {
+                var bend = BarAnchorage.Design(r.Phi, r.Cd, r.SigmaSd, c, r.Bond, BarEnd.Bend);
+                values.Add(new($"lbd {r.Name}, straight", straight.Lbd * 1000, "mm"));
+                values.Add(new($"lbd {r.Name}, bend", bend.Lbd * 1000, "mm"));
+            }
+        }
+        var bonds = string.Join(", ", rows.Select(r => $"{r.Name}: {BondName(r.Bond)}"));
+        return new Check("concrete.anchorage", "Anchorage length of the bars", $"{N} 8.4.2–8.4.4", 0, values,
+            $"lbd = α lb,rqd ≥ lb,min from the face of the support (eq. 8.4, 8.6); {bonds}. "
+            + (m.Column ? (m.ProvidedBars != null ? "σsd is fyd As,req/As,prov of the type's bars. " : "The type gives no bars: σsd = fyd, the project's φ. ")
+                : "σsd = fyd: the beam's bars are not given, so they are taken fully stressed, the project's φ, a single layer. ")
+            + "α3 = α5 = 1, cd the least of the cover and half the bars' pitch. The support's depth is not read from the model: the length is to be detailed, not verified.", false);
+    }
+
+    /// <summary>
+    /// The lap the member's bars need, 8.7.3: l0 = α1 α2 α3 α5 α6 lb,rqd ≥ l0,min (eqs. 8.10 and 8.11). A column's starter bars lap all at one
+    /// floor (ρ1 over 50 %, α6 = 1.5) and are taken in compression, which is the longer of the two because α2 only shortens a tension lap;
+    /// the check is l0 over the lap the type gives them, the transverse reinforcement of 8.7.4 beside it. A beam's laps are not placed by
+    /// the model, so it lists l0 at 50 % and over 50 % lapped, not verified.
+    /// </summary>
+    static Check BarLaps(ConcreteMember m, double[] need)
+    {
+        var (c, N) = (m.C, NormOf(m));
+        var rows = BarRows(m, need);
+        var values = new List<Shown> { new("φ", rows[0].Phi * 1000, "mm") };
+        if (m.Column)
+        {
+            var r = rows[0];
+            var lap = BarAnchorage.Lap(r.Phi, r.Cd, r.SigmaSd, c, 100, r.Bond, compression: true);
+            values.Add(new("σsd", r.SigmaSd / 1000, "N/mm²"));
+            values.Add(new("lb,rqd", lap.LbRqd * 1000, "mm"));
+            values.Add(new("α6", lap.Alpha6, ""));
+            values.Add(new("l0,min", lap.L0Min * 1000, "mm"));
+            values.Add(new("l0", lap.L0 * 1000, "mm"));
+            var pitch = r.PerFace > 1 ? (Math.Min(m.B, m.H) - 2 * (c.Cover + c.Stirrup) - r.Phi) / (r.PerFace - 1) : double.PositiveInfinity;
+            var transverse = BarAnchorage.TransverseAtLap(r.Phi, 100, (pitch - r.Phi) / r.Phi, lap.L0, tension: false);
+            if (transverse.Required) values.Add(new("ΣAst", Cm2(transverse.TotalArea), "cm²"));
+            var note = "l0 = α6 lb,rqd ≥ l0,min with every bar lapped at the floor (ρ1 over 50 %), taken in compression (the longer of the two, α2 only shortens a tension lap), good bond, α3 = α5 = 1. "
+                + (transverse.Required ? $"Transverse reinforcement of 8.7.4.2 at the lap: ΣAst ≥ the area of one bar, half in each outer third and one bar 4 φ outside each end{(transverse.LinksOrUBars ? ", links or U bars" : "")}. " : "");
+            if (m.ProvidedLap is { } provided)
+            {
+                values.Add(new("lap provided", provided * 1000, "mm"));
+                return new Check("concrete.lap", "Lap length of the bars", $"{N} 8.7.3, 8.7.4", lap.L0 / provided, values, note + "Over the lap of the type's starter bars (the rebar module's settings).");
+            }
+            return new Check("concrete.lap", "Lap length of the bars", $"{N} 8.7.3, 8.7.4", 0, values, note + "There is no lap to compare with (the type gives no bars, or its bars end in hooks, or no column stands on this one): the length is to be detailed, not verified.", false);
+        }
+        foreach (var r in rows)
+        {
+            foreach (var share in new[] { 50.0, 100.0 })
+            {
+                var lap = BarAnchorage.Lap(r.Phi, r.Cd, r.SigmaSd, c, share, r.Bond);
+                values.Add(new($"l0 {r.Name}, {(share <= 50 ? "50 %" : "over 50 %")}", lap.L0 * 1000, "mm"));
+            }
+        }
+        var bonds = string.Join(", ", rows.Select(r => $"{r.Name}: {BondName(r.Bond)}"));
+        return new Check("concrete.lap", "Lap length of the bars", $"{N} 8.7.3, 8.7.4", 0, values,
+            $"l0 = α2 α6 lb,rqd ≥ l0,min (eqs. 8.10, 8.11) of straight tension bars at σsd = fyd; {bonds}; α6 = 1.4 at 50 % lapped, 1.5 over it. "
+            + "The model places no beam laps, so the lengths are to be detailed, not verified; bars of 20 mm or more with 25 % or more lapped also need the transverse reinforcement of 8.7.4.", false);
     }
 
     /// <summary>

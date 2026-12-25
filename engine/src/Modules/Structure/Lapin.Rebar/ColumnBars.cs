@@ -22,15 +22,14 @@ public sealed record ColumnBarsSpec(bool Enabled, int PerFace, double Diameter, 
     /// <summary>The type's own label style, partial, over the project's (<see cref="LabelStyle"/>).</summary>
     public JsonObject? Label { get; init; } = Label;
 
-    public static ColumnBarsSpec Default() { var d = ColumnBarLayout.Default(); return new(d.Enabled, d.PerFace, d.Diameter, 1.0, 0); }
+    public static ColumnBarsSpec Default() { var d = ColumnBarLayout.Default(); return new(d.Enabled, d.PerFace, d.Diameter, d.Lap, 0); }
 
     public static ColumnBarsSpec? Of(Entity type) => type.Attrs[Key] is JsonObject o ? From(o) : null;
 
     public static ColumnBarsSpec From(JsonObject o)
     {
-        var (d, l) = (Default(), ColumnBarLayout.From(o));
-        return new ColumnBarsSpec(l.Enabled, l.PerFace, l.Diameter, Json.Number(o["lap"]) ?? d.Lap, (int)(Json.Number(o["mark"]) ?? 0), o[LabelStyle.Key] as JsonObject,
-            (string?)o["top"] is { } top && Tops.Contains(top) ? top : d.Top);
+        var l = ColumnBarLayout.From(o);
+        return new ColumnBarsSpec(l.Enabled, l.PerFace, l.Diameter, l.Lap, (int)(Json.Number(o["mark"]) ?? 0), o[LabelStyle.Key] as JsonObject, l.Top);
     }
 
     public JsonObject ToJson()
