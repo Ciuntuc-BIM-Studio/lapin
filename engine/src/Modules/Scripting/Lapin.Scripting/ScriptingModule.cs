@@ -132,7 +132,7 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
                 : All(ctx.Model).FirstOrDefault(x => string.Equals(x.Name, ((string?)a["name"])?.Trim(), StringComparison.OrdinalIgnoreCase))
                   ?? throw new CommandException($"The project has no script „{(string?)a["name"]}”.");
             var ids = Names(a["ids"], 10_000, "elements");
-            foreach (var x in ids) if (ctx.Model.Get((string)x!) == null) throw new CommandException($"There is no {x} to watch.");
+            foreach (var x in ids) if (ctx.Model.Get((string)x!) == null) throw Refusal.Gone((string?)x, detail: $"There is no {x} to watch.");
             var measures = Names(a["measures"], 100, "measures");
             var attrs = e.CloneAttrs();
             if (ids.Count == 0 && measures.Count == 0) attrs.Remove(WatchKey);

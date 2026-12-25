@@ -710,7 +710,7 @@ public sealed partial class StudioModule
         var made = new JsonArray();
         foreach (var id in Args.Ids(a))
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var op = e.Str("operation");
             // A Studio solid with a history made a plain body (Make plain body, docs/plan-studio-move-edges.md §4.1).
             if (op != null && op != "body") { made.Add((JsonNode)MakePlain(ctx, e, keep)); continue; }

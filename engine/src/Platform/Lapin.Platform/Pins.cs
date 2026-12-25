@@ -25,7 +25,7 @@ public static class Pins
     /// <summary>Refused when one of these is pinned.</summary>
     public static void Refuse(IEnumerable<Entity> entities)
     {
-        if (entities.FirstOrDefault(Is) is { } pinned) throw new CommandException(Message(pinned));
+        if (entities.FirstOrDefault(Is) is { } pinned) throw Refusal.PinnedElement(pinned);
     }
 
     /// <summary>Whether an element is a reference from a file: its body stored as the file gave it, or marked a reference.</summary>
@@ -37,14 +37,14 @@ public static class Pins
     /// </summary>
     public static void RefuseEdit(Entity e, bool reference = false)
     {
-        if (reference || IsReference(e)) throw new CommandException($"„{e.Name}” is a reference from a file: convert it to native first.");
+        if (reference || IsReference(e)) throw Refusal.ReferenceElement(e);
         Refuse([e]);
     }
 
     /// <summary>Refused when the element is pinned and the change moves it (one of <see cref="PlaceKeys"/>).</summary>
     public static void RefuseMove(Entity e, IEnumerable<string> keys)
     {
-        if (Is(e) && keys.Any(k => PlaceKeys.Contains(k))) throw new CommandException(Message(e));
+        if (Is(e) && keys.Any(k => PlaceKeys.Contains(k))) throw Refusal.PinnedElement(e);
     }
 
     /// <summary>A copy's attributes: not pinned, whatever its original is.</summary>

@@ -182,6 +182,8 @@ public interface IViewElementFilter
     (bool Hide, string? Color)? For(IModelView model, Entity view, Entity element);
     /// <summary>The same, asked with the whole query (a filter that needs the services: the schedule's state at a date).</summary>
     (bool Hide, string? Color)? For(IQueryContext q, Entity view, Entity element) => For(q.Model, view, element);
+    /// <summary>What hides an element when this filter does, for "Why is it like this?" in Properties: <c>phase</c>, <c>design-option</c>, <c>link</c>, <c>date</c>, or <c>module</c>.</summary>
+    string Why => "module";
 }
 
 /// <summary>

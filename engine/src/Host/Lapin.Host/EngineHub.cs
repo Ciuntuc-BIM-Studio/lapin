@@ -741,7 +741,7 @@ public sealed class EngineHub
         catch (Exception ex) when (ex is CommandException or ModelException or WebSocketException or InvalidOperationException or HttpRequestException or IOException
                                    or UnauthorizedAccessException or ArgumentException or System.Text.Json.JsonException or FormatException or InvalidDataException)
         {
-            return id == null ? null : BinaryFrame.Encode(new Reply(id, null, ex.Message));
+            return id == null ? null : BinaryFrame.Encode(Reply.Failed(id, ex));
         }
         // Anything else is an engine bug: answered all the same (the window must not lose its connection), and logged.
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -756,7 +756,7 @@ public sealed class EngineHub
     {
         byte[] frame;
         try { frame = BinaryFrame.Encode(new Reply(id, await answer)); }
-        catch (Exception ex) when (ex is CommandException or InvalidOperationException) { frame = BinaryFrame.Encode(new Reply(id, null, ex.Message)); }
+        catch (Exception ex) when (ex is CommandException or InvalidOperationException) { frame = BinaryFrame.Encode(Reply.Failed(id, ex)); }
         client.Post(frame);
     }
 

@@ -66,7 +66,7 @@ public static class StoreyMove
                 return new JsonObject { ["moved"] = new JsonArray() };
             }
             var fromGroup = ids.Except(given).ToHashSet();
-            var picked = ids.Select(id => ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.")).ToList();
+            var picked = ids.Select(id => ctx.Model.Get(id) ?? throw Refusal.Gone(id)).ToList();
             // A pinned element stays on its storey (decision 449).
             Pins.Refuse(picked);
             var moving = new List<Entity>();

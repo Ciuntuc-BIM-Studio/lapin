@@ -94,7 +94,7 @@ public static class ExternalBodies
         Spatial.Contain(ctx, storey.Id, e.Id);
         if ((string?)a["type"] is { Length: > 0 } typeId)
         {
-            var type = ctx.Model.Get(typeId) ?? throw new CommandException($"There is no type {typeId}.");
+            var type = ctx.Model.Get(typeId) ?? throw Refusal.Gone(typeId, detail: $"There is no type {typeId}.");
             if (ctx.Describe(type.Class)?.Kind != "type" && !type.Class.EndsWith("Type", StringComparison.Ordinal)) throw new CommandException($"„{type.Name}” is not a type.");
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
         }
@@ -106,7 +106,7 @@ public static class ExternalBodies
     static JsonNode Set(ICommandContext ctx, JsonObject a)
     {
         var id = (string?)a["id"] ?? throw new CommandException("Which element? (id)");
-        var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+        var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
         if (!IsOwned(e)) throw new CommandException($"„{e.Name}” was not made by a script: its body is not set from outside.");
         var scale = UnitsOf(a["units"]);
         var body = Read(a["body"], scale);

@@ -481,7 +481,7 @@ public sealed class StructureModule : ILapinModule
         {
             foreach (var id in Args.Ids(a))
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class == IfcClass.Beam)
                 {
                     var attrs = e.CloneAttrs();
@@ -508,7 +508,7 @@ public sealed class StructureModule : ILapinModule
             var type = ctx.Model.Get((string?)a["typeId"] ?? "") ?? throw new CommandException("There is no such type.");
             foreach (var id in a["ids"] is JsonArray ids ? ids.Select(n => (string?)n).OfType<string>() : [(string?)a["id"] ?? ""])
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 var fits = (e.Class, type.Class) switch
                 {
                     (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) or (IfcClass.Pile, IfcClass.PileType) => true,

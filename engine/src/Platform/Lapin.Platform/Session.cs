@@ -746,6 +746,13 @@ public sealed partial class Session
         if (missing.Count > 0) BuildMany(missing);
     }
 
+    /// <summary>What its render says went wrong building an element (<see cref="IQueryContext.BuildProblems"/>), built first when it is not yet.</summary>
+    public IReadOnlyList<string> BuildProblems(string id)
+    {
+        Geometry(id);
+        return _built.TryGetValue(id, out var b) && b.Item?.Diagnostics is { Count: > 0 } d ? d : [];
+    }
+
     /// <summary>An element's geometry as it is now (built when first asked for).</summary>
     public ElementGeometry? Geometry(string id)
     {
@@ -2129,6 +2136,7 @@ public sealed partial class Session
         public ElementGeometry? Geometry(string entityId) => s.Geometry(entityId);
         public ElementGeometry? FineGeometry(string entityId) => s.FineGeometry(entityId);
         public ElementGeometry? MaquetteGeometry(string entityId) => s.MaquetteGeometry(entityId);
+        public IReadOnlyList<string> BuildProblems(string entityId) => s.BuildProblems(entityId);
         public string? Title => s.Path is { Length: > 0 } p ? System.IO.Path.GetFileNameWithoutExtension(p.Replace('\\', '/').Split('/')[^1]) : null;
         public string? ProjectPath => s.Path;
         public IReadOnlyList<string> DependentsOf(string id) => s.DependentsOf(id);

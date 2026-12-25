@@ -175,7 +175,7 @@ public static class Circuits
     {
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no element {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id, detail: $"There is no element {id}.");
             if (Runs.IsRun(e))
             {
                 if (Runs.SystemOf(ctx.Model, e) is not { } sys || Systems.Service(sys) != Services.Electrical) throw new CommandException($"„{e.Name}” is not an electrical run: only cables carry circuits.");
@@ -202,7 +202,7 @@ public static class Circuits
     {
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no element {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id, detail: $"There is no element {id}.");
             if (Runs.IsRun(e))
             {
                 var list = Listed(e);

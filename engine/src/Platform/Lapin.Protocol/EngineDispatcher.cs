@@ -540,7 +540,36 @@ public sealed record Caller(string Author, string Role)
 }
 
 /// <summary>A reply to one call: its id, and its result or why it failed; Warnings: what went wrong beside a call that went through (a save that could not carry everything over, the recovery journal not written).</summary>
-public sealed record Reply(JsonNode? Id, object? Result, string? Error = null, IReadOnlyList<string>? Warnings = null);
+public sealed record Reply(JsonNode? Id, object? Result, string? Error = null, IReadOnlyList<string>? Warnings = null)
+{
+    /// <summary>
+    /// The error contract (audit P16b), beside <see cref="Error"/>, which stays the engine's text for every reader that knows only it
+    /// (scripts, the MCP bridge, older windows): the refusal's stable code, what the user reads (no ids, no IFC class names;
+    /// <c>{name}</c> the first focus element's name and <c>{class}</c> <see cref="Class"/>, filled in by the window), the elements it
+    /// is about, and the technical detail. All absent for a refusal Lapin does not know the kind of.
+    /// </summary>
+    public string? Code { get; init; }
+    public string? UserMessage { get; init; }
+    public IReadOnlyList<string>? FocusIds { get; init; }
+    public string? Detail { get; init; }
+    public string? Class { get; init; }
+
+    /// <summary>A failed call's reply: <paramref name="text"/> as its error, with the contract's fields when the refusal carries them.</summary>
+    public static Reply Failed(JsonNode? id, Exception ex, string? text = null)
+    {
+        var error = text ?? ex.Message;
+        return ex is CommandException { Code: { } code } c
+            ? new Reply(id, null, error)
+            {
+                Code = code,
+                UserMessage = c.UserMessage ?? c.Message,
+                FocusIds = c.FocusIds.Count > 0 ? c.FocusIds : null,
+                Detail = c.Message,
+                Class = c.Class,
+            }
+            : new Reply(id, null, error);
+    }
+}
 
 /// <summary>What the engine pushes after anything that changed the document.</summary>
 public sealed record DiffEvent(string Event, Diff Data);
@@ -781,7 +810,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         // null Value throws, an engine bug, logged below.
         catch (Exception ex) when (ex is ModelException or JsonException or IOException or UnauthorizedAccessException or FormatException or InvalidDataException)
         {
-            return (BinaryFrame.Encode(new Reply(id, null, ex.Message), ContractsOnly), null);
+            return (BinaryFrame.Encode(Reply.Failed(id, ex), ContractsOnly), null);
         }
         // A server out of reach (no network, a name that does not resolve, the browser's fetch refused) or a call that timed out.
         catch (Exception ex) when (ex is TaskCanceledException || Unreachable(ex))

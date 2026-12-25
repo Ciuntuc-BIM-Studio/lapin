@@ -335,7 +335,7 @@ public static class Cutters
                     var only = (a["cutOnly"] as JsonArray)?.Select(n => (string?)n).OfType<string>().Where(t => t != e.Id).Distinct().ToList() ?? [];
                     foreach (var t in only)
                     {
-                        var target = ctx.Model.Get(t) ?? throw new CommandException($"There is no {t}.");
+                        var target = ctx.Model.Get(t) ?? throw Refusal.Gone(t);
                         if (!Nameable(target)) throw new CommandException($"„{target.Name}” cannot be cut by a cutter: it cuts Studio solids, placed parts, walls, floors, roofs, columns, beams and foundations.");
                     }
                     if (only.Count > 0) attrs[OnlyKey] = new JsonArray([.. only.Select(t => (JsonNode)t)]); else attrs.Remove(OnlyKey);

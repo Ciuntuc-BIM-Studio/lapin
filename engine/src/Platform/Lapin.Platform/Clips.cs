@@ -72,7 +72,7 @@ public static class Clips
             // A door or window goes with its wall, an opening with what it voids.
             if ((StoreyMove.Host(m, e) ?? (e.Class == IfcClass.OpeningElement ? m.RelatingOf(e.Id, IfcClass.RelVoidsElement) : null)) is { } host)
             {
-                if (!chosen.Contains(host.Id)) throw new CommandException($"„{e.Name}” is copied with „{host.Name}”: select that.");
+                if (!chosen.Contains(host.Id)) throw Refusal.HostedBy(e, host);
                 continue;
             }
             Take(e);

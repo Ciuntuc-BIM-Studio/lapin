@@ -290,7 +290,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             var added = 0;
             foreach (var t in tools)
             {
-                if (ctx.Model.Get(t) is not { } tool) throw new CommandException($"There is no {t}.");
+                if (ctx.Model.Get(t) is not { } tool) throw Refusal.Gone(t);
                 if (ctx.Model.Get(t) is null || Spatial.StoreyOf(ctx.Model, t) == null) throw new CommandException($"„{tool.Name}” is not an element.");
                 if (op != "Subtract" && rels.Any(x => x.Related.Contains(t) && TypeOf(x) != "Subtract")) throw new CommandException($"„{tool.Name}” already takes part in a union or an intersection.");
                 if (rels.Any(x => x.Relating == target.Id && x.Related.Contains(t)))
@@ -664,7 +664,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         var applied = new JsonArray();
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var mine = Rels(ctx.Model).Where(x => x.Relating == e.Id).ToList();
             if (mine.Count == 0) throw new CommandException($"„{e.Name}” has no operation to apply: select the solid that is cut, united or intersected.");
             if (e.Str("operation") == null || !Classes.Contains(e.Class))

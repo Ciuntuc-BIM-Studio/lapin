@@ -1149,8 +1149,13 @@ public static class Spatial
     public static Entity? ParentOf(IModelView m, string id) =>
         StoreyOf(m, id) ?? m.RelatingOf(id, IfcClass.RelAggregates);
 
+    /// <summary>
+    /// The element <paramref name="id"/> names, of <paramref name="ifcClass"/>: refused as <see cref="Refusal.NotFound"/> when the
+    /// model does not hold it, <see cref="Refusal.WrongKind"/> when it is of another class (the detail as it always said).
+    /// </summary>
     public static Entity Require(IModelView m, string? id, string ifcClass) =>
-        id != null && m.Get(id) is { } e && e.Class == ifcClass ? e : throw new CommandException($"There is no {ifcClass} {id}.");
+        id != null && m.Get(id) is { } e ? e.Class == ifcClass ? e : throw Refusal.NotOfKind(e, ifcClass, $"There is no {ifcClass} {id}.")
+            : throw Refusal.Gone(id, ifcClass);
 
     /// <summary>The project, site and building, made when the model has none yet.</summary>
     public static Entity EnsureBuilding(IEdit edit) => EnsureBuilding(edit, null);

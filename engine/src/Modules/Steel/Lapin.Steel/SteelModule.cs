@@ -132,7 +132,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             if (ids.Count == 0) throw new CommandException("Select the members whose ends to set.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class is not (Member or IfcClass.Beam or IfcClass.Column) || !MemberAxes.IsSteel(ctx.Model, e))
                     throw new CommandException($"„{e.Name}” is not a steel member: only members and straight beams and columns of a steel profile take ends.");
                 var (start, end) = SteelEnd.Of(e);
@@ -155,7 +155,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             if (ids.Count == 0) throw new CommandException("Select the members to taper.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class is not (Member or IfcClass.Beam or IfcClass.Column) || !MemberAxes.IsSteel(ctx.Model, e) || MemberAxes.Of(ctx.Model, e) is not { } ax)
                     throw new CommandException($"„{e.Name}” is not a steel member: only members and straight beams and columns of a steel profile taper.");
                 var attrs = e.CloneAttrs();

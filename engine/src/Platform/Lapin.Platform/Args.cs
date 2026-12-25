@@ -15,15 +15,15 @@ public static class Args
     /// <summary>A finite number under <paramref name="key"/>, required.</summary>
     public static double Number(JsonObject a, string key)
     {
-        if (a[key] == null) throw new CommandException($"Missing {key}.");
-        return Json.Number(a[key]) is { } n && double.IsFinite(n) ? n : throw new CommandException($"{key} must be a number.");
+        if (a[key] == null) throw Refusal.Invalid($"Missing {key}.");
+        return Json.Number(a[key]) is { } n && double.IsFinite(n) ? n : throw Refusal.Invalid($"{key} must be a number.");
     }
 
     /// <summary>A plan point given as <c>[x, y]</c> (finite numbers); <paramref name="what"/> names it in the refusal.</summary>
     public static Vec2 Point(JsonNode? n, string what)
     {
         if (n is JsonArray p && p.Count >= 2 && Json.Number(p[0]) is { } x && Json.Number(p[1]) is { } y && double.IsFinite(x) && double.IsFinite(y)) return new Vec2(x, y);
-        throw new CommandException($"The {what} is [x, y].");
+        throw Refusal.Invalid($"The {what} is [x, y].");
     }
 
     /// <summary>
@@ -64,10 +64,10 @@ public static class Args
     {
         if (a["points"] is JsonArray arr)
         {
-            if (arr.Count == 0) throw new CommandException("points is empty.");
+            if (arr.Count == 0) throw Refusal.Invalid("points is empty.");
             return arr.Select((n, i) => Point(n, $"point {i + 1} of points")).ToList();
         }
-        if (a["points"] != null) throw new CommandException("points is a list of [x, y].");
+        if (a["points"] != null) throw Refusal.Invalid("points is a list of [x, y].");
         var (p, q) = (Point(a, "x1", "y1"), Point(a, "x2", "y2"));
         return [p, new Vec2(q.X, p.Y), q, new Vec2(p.X, q.Y)];
     }
@@ -89,7 +89,7 @@ public static class Args
     {
         null => null,
         JsonValue v when v.TryGetValue<string>(out var s) => s,
-        _ => throw new CommandException($"{what} is a text."),
+        _ => throw Refusal.Invalid($"{what} is a text."),
     };
 
     /// <summary>A join style by name: butt or mitre; null when not given.</summary>
@@ -106,6 +106,6 @@ public static class Args
         null => null,
         "butt" => Platform.JoinStyle.Butt,
         "mitre" => Platform.JoinStyle.Mitre,
-        var other => throw new CommandException($"A join style is butt or mitre, not „{other}”."),
+        var other => throw Refusal.Invalid($"A join style is butt or mitre, not „{other}”."),
     };
 }

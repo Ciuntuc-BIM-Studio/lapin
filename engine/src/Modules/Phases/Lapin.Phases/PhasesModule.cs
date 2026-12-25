@@ -13,6 +13,9 @@ namespace Lapin.Phases;
 /// </summary>
 public sealed class PhasesModule : ILapinModule, IViewElementFilter
 {
+    /// <summary>What Properties says hides an element when this filter does (audit P18).</summary>
+    string IViewElementFilter.Why => "phase";
+
     public string Id => "phases";
     public string Name => "Phases";
 
@@ -145,7 +148,7 @@ public sealed class PhasesModule : ILapinModule, IViewElementFilter
             string? Check(string? id) => id == null || s.Phases.Any(p => p.Id == id) ? id : throw new CommandException($"There is no phase „{id}”.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 var attrs = e.CloneAttrs();
                 if (a.ContainsKey("created")) { if (Check((string?)a["created"]) is { } c) attrs["phaseCreated"] = c; else attrs.Remove("phaseCreated"); }
                 if (a.ContainsKey("demolished")) { if (Check((string?)a["demolished"]) is { } d) attrs["phaseDemolished"] = d; else attrs.Remove("phaseDemolished"); }

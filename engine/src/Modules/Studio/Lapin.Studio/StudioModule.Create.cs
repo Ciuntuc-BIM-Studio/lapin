@@ -58,7 +58,7 @@ public sealed partial class StudioModule
                 if (a["cut"] is JsonArray cut)
                 {
                     cuts = cut.Select(x => (string?)x).OfType<string>().Distinct().ToList();
-                    foreach (var id in cuts) if (ctx.Model.Get(id) is null || Spatial.StoreyOf(ctx.Model, id) == null) throw new CommandException($"There is no element {id} to cut.");
+                    foreach (var id in cuts) if (ctx.Model.Get(id) is null || Spatial.StoreyOf(ctx.Model, id) == null) throw Refusal.Gone(id, detail: $"There is no element {id} to cut.");
                     if (cuts.Count > 0) attrs["void"] = true;
                 }
                 break;

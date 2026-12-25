@@ -440,6 +440,11 @@ public interface IQueryContext
     /// neutral faceted trees, decision 818), built when first asked for; the element's own geometry when it has no such body.
     /// </summary>
     ElementGeometry? MaquetteGeometry(string entityId) => Geometry(entityId);
+    /// <summary>
+    /// What went wrong building an element (its builder refused or threw, a solid the tessellator could not read: the messages its
+    /// render carries), as the session built it last; empty when nothing did, or with no session (audit P18).
+    /// </summary>
+    IReadOnlyList<string> BuildProblems(string entityId) => [];
     /// <summary>The project's file name without its extension ("House"), what the interface calls the project; null before it has a file.</summary>
     string? Title => null;
     /// <summary>The project's file (its full path), where linked files are found relative to it; null before it has one, or in a browser.</summary>
@@ -936,8 +941,38 @@ public sealed record SharedInstance(string Body, double[] Xf)
     public bool Element { get; init; }
 }
 
-/// <summary>A command refused for a reason the user should read.</summary>
-public sealed class CommandException(string message) : ModelException(message);
+/// <summary>
+/// A command refused for a reason the user should read. Its <see cref="Exception.Message"/> is the engine's own text, kept as the
+/// technical detail (scripts, the MCP bridge and old windows read it). The structured form (audit P16b, <see cref="Refusal"/>) adds
+/// a stable <see cref="Code"/>, a <see cref="UserMessage"/> without ids or IFC class names (a fixed phrase every language of the
+/// interface translates, <c>{name}</c> standing for the first of <see cref="FocusIds"/> and <c>{class}</c> for <see cref="Class"/>),
+/// and the elements it is about. A refusal made from text alone takes its code from the text when it is one of the common ones
+/// (<see cref="Refusal.Classify"/>), its user message the text itself.
+/// </summary>
+public sealed class CommandException : ModelException
+{
+    public CommandException(string message) : base(message) => (Code, UserMessage) = Refusal.Classify(message);
+
+    public CommandException(string code, string userMessage, string detail, IEnumerable<string>? focusIds = null, string? ifcClass = null) : base(detail)
+    {
+        Code = code;
+        UserMessage = userMessage;
+        FocusIds = focusIds?.Where(id => !string.IsNullOrEmpty(id)).Distinct().ToArray() ?? [];
+        Class = ifcClass;
+    }
+
+    /// <summary>What kind of refusal it is (<see cref="Refusal"/>'s codes); null when the text is not one Lapin knows.</summary>
+    public string? Code { get; }
+
+    /// <summary>What the user reads: no ids and no IFC class names; null when <see cref="Exception.Message"/> is it.</summary>
+    public string? UserMessage { get; }
+
+    /// <summary>The elements the refusal is about (the one pinned, the host to select): the window offers to show them.</summary>
+    public IReadOnlyList<string> FocusIds { get; } = [];
+
+    /// <summary>The IFC class the refusal names (<c>{class}</c> in <see cref="UserMessage"/>), said in words by the window.</summary>
+    public string? Class { get; }
+}
 
 /// <summary>
 /// How geometry is built when a reader wants something other than what the

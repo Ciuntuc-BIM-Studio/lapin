@@ -204,7 +204,7 @@ public static class DesignSettings
         }
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class) throw new CommandException("Design values are a structural element's.");
             ctx.Replace(Written(e, Apply));
         }

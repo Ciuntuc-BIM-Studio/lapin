@@ -2479,6 +2479,7 @@ public static class Views
         PlanRegions.Register(r);
         SectionBoxViews.Register(r);
         ViewHiding.Register(r);
+        ElementWhy.Register(r);
         // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).
         ViewReferences.Register(r);
         // A drafting view (and a reference) deleted takes what was drawn or imported into it: it is drawn nowhere else.

@@ -1540,6 +1540,7 @@
     {"name":"element.hatchOriginPoint","module":"core","args":[{"name":"id","type":"str"},{"name":"view","type":"str"}]},
     {"name":"element.ifcClass","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"element.structural","module":"core","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"element.why","module":"core","args":[{"name":"id","type":"str"},{"name":"viewId","type":"str"},{"name":"ids","type":"list"}]},
     {"name":"elementView.iso","module":"core","args":[{"name":"element","type":"str"}]},
     {"name":"elementView.roles","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"elements.part","module":"core","args":[{"name":"id","type":"str"},{"name":"part","type":"str"}]},

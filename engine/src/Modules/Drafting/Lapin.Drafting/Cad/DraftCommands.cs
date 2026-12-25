@@ -304,7 +304,7 @@ public static class DraftCommands
                 if (copy) made.Add((JsonNode)axis);
                 continue;
             }
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             if (e.Class != IfcClass.Annotation) continue; // model elements move by their own tools
             // A pinned shape stays where it is; its copy is not pinned (decision 449).
             if (!copy) Pins.Refuse([e]);

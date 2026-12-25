@@ -103,6 +103,9 @@ public static class Links
     /// <summary>A hidden link's elements stay out of every view; a halftone link's draw grey.</summary>
     sealed class Filter : IViewElementFilter
     {
+        /// <summary>What Properties says hides an element when this filter does (audit P18).</summary>
+        string IViewElementFilter.Why => "link";
+
         public (bool Hide, string? Color)? For(IModelView model, Entity view, Entity element)
         {
             if (element.Str(Key) is not { } id) return null;

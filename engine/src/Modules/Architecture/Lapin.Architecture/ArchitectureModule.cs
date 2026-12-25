@@ -1807,7 +1807,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var roofIds = a["roofIds"] is JsonArray rs ? rs.Select(x => (string?)x).OfType<string>().ToList() : [];
             foreach (var rid in roofIds)
             {
-                var t = ctx.Model.Get(rid) ?? throw new CommandException($"There is no element {rid}.");
+                var t = ctx.Model.Get(rid) ?? throw Refusal.Gone(rid, detail: $"There is no element {rid}.");
                 if (t.Class == IfcClass.Wall) throw new CommandException("A wall rises to a roof or to a body over it, not to another wall.");
                 if (t.Class != IfcClass.Roof && !StoredBodies.Has(t) && ctx.Services.Get<IGeometryProducers>()?.Geometry(t.Class) == null)
                     throw new CommandException($"„{t.Name}” has no body a wall could rise to.");
