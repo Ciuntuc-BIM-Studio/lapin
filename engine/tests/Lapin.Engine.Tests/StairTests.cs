@@ -30,6 +30,38 @@ public class StairTests
         return (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = x, ["y"] = y, ["x2"] = x + 1, ["y2"] = y, ["turn"] = side })!["id"]!;
     }
 
+    [Theory]
+    [InlineData("stair", "L", "landing", "not „L”")]
+    [InlineData("stair", "quarter", "landing", "not „quarter”")]
+    [InlineData("stair", "", "landing", "not „”")]
+    [InlineData("stair", "l", "winder", "A turn is one of landing, winders")]
+    [InlineData("ramp", "spiral", "landing", "A ramp's shape is one of straight, straight-landing, l, u")]
+    public void An_unknown_shape_or_turn_is_refused_with_the_valid_ones(string kind, string shape, string turn, string said)
+    {
+        var f = TwoStoreys(out _);
+        var good = kind == "ramp" ? StairSpec.Ramp() : StairSpec.Default();
+        var id = (string)f.Run("architecture.createStairType", new JsonObject { ["spec"] = good.ToJson() })!["id"]!;
+        var bad = (good with { Shape = shape, Turn = turn }).ToJson();
+        JsonObject Args() => new() { ["id"] = id, ["spec"] = bad.DeepClone() };
+        Action[] calls =
+        [
+            () => f.Run("architecture.createStairType", Args()),
+            () => f.Run("architecture.updateStairType", Args()),
+            () => f.Session.Query("architecture.stairPreview", Args()),
+            () => f.Session.Query("architecture.stairDrawing", Args()),
+        ];
+        foreach (var call in calls) Assert.Contains(said, Assert.Throws<CommandException>(call).Message);
+    }
+
+    [Fact]
+    public void An_unknown_library_key_lists_the_keys_and_a_stored_spec_still_reads_leniently()
+    {
+        var f = TwoStoreys(out _);
+        var error = Assert.Throws<CommandException>(() => f.Run("architecture.stairTypeFromLibrary", new JsonObject { ["key"] = "quarter" }));
+        Assert.Contains("concrete, entrance, dogleg, winder", error.Message);
+        Assert.Equal("straight", StairSpec.From((StairSpec.Default() with { Shape = "quarter" }).ToJson())!.Shape);
+    }
+
     [Fact]
     public void The_solver_takes_the_height_and_the_rules_to_risers_and_tread()
     {
