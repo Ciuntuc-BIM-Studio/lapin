@@ -470,6 +470,12 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .status .mods { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .status .status-coords { min-width: 26ch; text-align: start; }
 .status .mods { letter-spacing: 0.06em; text-transform: uppercase; font-size: 10.5px; font-weight: 600; }
+.props-why { margin: 4px 8px 8px; padding: 6px 8px; border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--wash); border-radius: 3px; font-size: 11.5px; }
+.props-why-title { display: flex; align-items: center; gap: 4px; font-weight: 600; margin-bottom: 2px; }
+.props-why ul { margin: 0; padding-left: 16px; }
+.props-why li { margin: 2px 0; }
+.props-why .link-button { margin-left: 6px; border: none; background: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit; }
+.error-show { margin-left: 8px; padding: 1px 8px; font-size: 11px; color: var(--err); background: transparent; border: 1px solid var(--accent); border-radius: 3px; cursor: pointer; }
 .error-details { margin-top: 4px; font-size: 11px; color: var(--muted); }
 .error-details summary { cursor: pointer; }
 .error-details span { display: block; margin-top: 2px; word-break: break-word; user-select: text; }

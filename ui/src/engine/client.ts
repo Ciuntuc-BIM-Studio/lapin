@@ -11,9 +11,10 @@
  */
 
 import { decodeFrame } from './frame';
+import { EngineError } from './engineError';
 import type { Diff } from './protocol';
 
-interface Message { id?: number; result?: unknown; error?: string | null; event?: string; data?: unknown }
+interface Message { id?: number; result?: unknown; error?: string | null; event?: string; data?: unknown; code?: string; userMessage?: string; focusIds?: string[]; detail?: string; class?: string }
 
 export interface CallOptions {
   /**
@@ -161,7 +162,8 @@ export class EngineClient {
     this.pending.delete(msg.id);
     clearTimeout(p.timer);
     p.done?.();
-    if (msg.error) p.reject(new Error(this.transport.explain?.(msg.error) ?? msg.error)); else p.resolve(msg.result);
+    // A refusal with the engine's error contract (audit P16b) carries its code, user message and focus ids beside the text.
+    if (msg.error) p.reject(new EngineError(this.transport.explain?.(msg.error) ?? msg.error, msg)); else p.resolve(msg.result);
   }
 
   /**

@@ -579,6 +579,32 @@ Partea de sus a panoului de proprietăți rămâne pe loc cât câmpurile lui de
 
 Un filtru tastat în casetă caută în toate filele: o filă care are un câmp potrivit e marcată cu un punct.
 
+## Când o comandă este refuzată
+
+Când Lapin nu poate face ce i s-a cerut, o casetă deasupra vederii spune de ce, pe înțeles, cu numele elementului și fără identificatori interni: de exemplu, *„Perete 1” este fixat: eliberează-l mai întâi (Modifică → Eliberează, sau debifează Fixat în proprietățile lui).* Sub mesaj:
+
+- **Arată** selectează și încadrează elementele la care se referă refuzul, ca să vezi despre care este vorba. Apare doar când mesajul numește elemente.
+- **Detalii** (se deschide cu un clic) conține textul propriu al motorului, cel de citat într-un raport.
+
+Un clic pe casetă o închide. Nimic nu s-a schimbat: o comandă refuzată lasă modelul așa cum era.
+
+## De ce arată așa?
+
+Selectează un element, iar panoul de proprietăți poate arăta sub numele lui o casetă **De ce arată așa?**. Ea enumeră ce face ca elementul să arate sau să se comporte astfel în vederea din fața ta, fiecare motiv cu un clic care îl schimbă:
+
+![De ce arată așa? în panoul de proprietăți](shots/why-line.webp)
+
+- **Ascuns**: prin **Ascunde în vedere**, o categorie sau o clasă dezactivată în Vizibilitate / Grafică, un filtru, un filtru de fază, o opțiune de proiect, un layer sau un grup. **Arată** (sau legătura de lângă motiv) deschide locul unde este dezactivat.
+- **Pe alt nivel** decât planul din față: **Deschide planul lui**.
+- **Secționat, sub sau deasupra planului de tăiere** al planului, la înălțimea pe care o spune: **Domeniul vederii** deschide domeniul planului.
+- **Un capăt de perete neîmbinat**: nu se îmbină automat (**Îmbinare automată** îl pornește la loc), întâlnește un perete de pe alt nivel sau de altă înălțime, ori îmbinarea nu se poate face.
+- **Fixat**: **Eliberează**.
+- **Dintr-o legătură**: doar pentru citire aici; **Gestionează legăturile**.
+- **O referință dintr-un fișier**: **Convertește la nativ** ca să-l poți modifica.
+- **Un corp care nu a putut fi construit**, cu motivul.
+
+Caseta se calculează din nou la fiecare selecție sau schimbare a vederii și nu arată nimic când nu e nimic de explicat.
+
 ## Ascunderea într-un plan sau o secțiune
 
 Un clic dreapta într-un plan, o secțiune sau o fațadă, cu ceva selectat, oferă să-l pui deoparte:

@@ -45,6 +45,8 @@ import { usePending, UPDATING_AFTER_MS } from './engine/pending';
 import { installWidgetMenu } from './shell/widgetMenu';
 import { fitChips } from './shell/statusFit';
 import { humanizeError } from './engine/humanizeError';
+import { userText } from './engine/engineError';
+import { showElements } from './app/showElements';
 import { watchImageAverages } from './viewport/imageAverage';
 import { useWalk } from './viewport/walk';
 import { toggleQuickWalk } from './app/quickWalk';
@@ -410,15 +412,23 @@ function TabDragOverlay() {
   );
 }
 
-/** The error over a view: the engine's message with names for ids (audit P16a), its own text under Details; a click dismisses it. */
+/**
+ * The error over a view: with the engine's error contract (audit P16b) its user message, a Show that selects and frames the
+ * elements it is about, and the engine's text under Details; without it, the engine's message with names for ids (P16a). A
+ * click dismisses it.
+ */
 function ErrorBox({ error }: { error: string }) {
   const nodes = useSession((s) => s.nodes);
+  const info = useSession((s) => s.errorInfo);
   useLang((s) => s.lang);
-  const shown = humanizeError(tr(error), nodes, tr);
+  const contract = info && info.error === error ? userText(info, nodes, tr) : null;
+  const shown = contract ?? humanizeError(tr(error), nodes, tr);
+  const focus = contract?.focus ?? [];
   return (
     <Docked at="bl" order={10}>
-      <div data-overlay="error" className="error" role="alert" data-no-i18n onClick={() => useSession.setState({ error: null })}>
+      <div data-overlay="error" className="error" role="alert" data-no-i18n data-code={info && info.error === error ? info.code : undefined} onClick={() => useSession.setState({ error: null })}>
         {shown.text}
+        {focus.length > 0 && <button type="button" className="error-show" data-testid="error-show" onClick={(e) => { e.stopPropagation(); showElements(focus); }}>{tr('Show')}</button>}
         {shown.details && <details className="error-details" onClick={(e) => e.stopPropagation()}><summary>{tr('Details')}</summary><span>{shown.details}</span></details>}
       </div>
     </Docked>

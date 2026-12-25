@@ -581,6 +581,32 @@ The top of the properties panel stays put while its fields scroll: the element's
 
 A filter typed in the box looks through every tab: a tab that holds a matching field is marked with a dot.
 
+## When a command is refused
+
+When Lapin cannot do what was asked, a box over the view says why in plain words, with the element's name and no internal ids: for example, *“Wall 1” is pinned: unpin it first (Modify → Unpin, or untick Pinned in its properties).* Under the message:
+
+- **Show** selects and frames the elements the refusal is about, so you can see which one it means. It appears only when the message names elements.
+- **Details** (click to open) holds the engine's own text, the one to quote in a report.
+
+Click the box to close it. Nothing was changed: a refused command leaves the model as it was.
+
+## Why is it like this?
+
+Select an element and the properties panel may open with a **Why is it like this?** box under its name. It lists what makes the element look or behave as it does in the view in front of you, each reason with the one click that changes it:
+
+![Why is it like this? in the properties panel](shots/why-line.webp)
+
+- **Hidden**: by **Hide in view**, a category or class turned off in Visibility / Graphics, a filter, a phase filter, a design option, a layer or a group. **Show** (or the link beside the reason) opens the place where it is turned off.
+- **On another storey** than the plan in front: **Open its plan**.
+- **Cut, below or above the plan's cut plane**, at the height it names: **View range** opens the plan's range.
+- **A wall end that is not joined**: it does not join automatically (**Join automatically** turns it back on), it meets a wall on another storey or at other heights, or the join cannot be made.
+- **Pinned**: **Unpin**.
+- **From a link**: read-only here; **Manage links**.
+- **A reference from a file**: **Convert to native** to edit it.
+- **A body that could not be built**, with the reason.
+
+The box is worked out again each time you select something or change the view, and shows nothing when there is nothing to explain.
+
 ## Hide in a plan or a section
 
 A right click in a plan, a section or an elevation, with something selected, offers to put it away:

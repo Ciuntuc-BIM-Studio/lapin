@@ -18,6 +18,7 @@ import { withPartRefs } from './partRefs';
 import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
+import { problemOf, type EngineProblem } from './engineError';
 import { forgetViews, useUi } from '../app/store';
 import { DEFAULT_VIEW_SCALES, useStandards, type AreaStep, type AreaUnit, type Unit, type VolumeUnit } from './unitsStore';
 import { begin, callLabel, commandLabel, haveCommandLabels, setCommandLabels, SlowCalls, stillRunning } from './running';
@@ -33,12 +34,17 @@ export interface SessionState {
   doc: DocState | null;
   version: number;
   error: string | null;
+  /**
+   * The error contract of the refusal `error` says (audit P16b: its code, user message, focus ids), when the engine gave one;
+   * read only while its `error` is the one shown (the 31 places that set `error` themselves leave it as it was).
+   */
+  errorInfo: EngineProblem | null;
   /** Why the engine is unreachable, once that has lasted (null while it is fine). */
   engineProblem: string | null;
 }
 
 export const useSession = create<SessionState>(() => ({
-  connected: false, info: null, nodes: new Map(), relations: new Map(), render: new Map(), meshes: new Map(), doc: null, version: -1, error: null, engineProblem: null,
+  connected: false, info: null, nodes: new Map(), relations: new Map(), render: new Map(), meshes: new Map(), doc: null, version: -1, error: null, errorInfo: null, engineProblem: null,
 }));
 
 /** The web build runs the engine in a worker (VITE_ENGINE=worker); the desktop app and pnpm dev reach the local engine over its WebSocket. */
@@ -133,12 +139,17 @@ export async function execute(command: string, args: Record<string, unknown> = {
     reportDropped(result);
     return result;
   } catch (e) {
-    useSession.setState({ error: e instanceof Error ? e.message : String(e) });
+    failed(e);
     return null;
   } finally {
     landed();
     end();
   }
+}
+
+/** A refused edit, undo or redo said in the session: its text as `error`, its contract (when it has one) as `errorInfo`. */
+export function failed(e: unknown): void {
+  useSession.setState({ error: e instanceof Error ? e.message : String(e), errorInfo: problemOf(e) });
 }
 
 /**
@@ -216,7 +227,7 @@ async function step(method: 'doc.undo' | 'doc.redo', count = 1): Promise<unknown
     if (method === 'doc.undo') for (const f of [...undoneListeners]) f(before);
     return result;
   } catch (e) {
-    useSession.setState({ error: e instanceof Error ? e.message : String(e) });
+    failed(e);
     return undefined;
   }
 }

@@ -152,7 +152,8 @@ async function connect() {
     const p = pending.get(msg.id);
     if (!p) return;
     pending.delete(msg.id);
-    if (msg.error) p.reject(new Error(msg.error));
+    // The engine's error contract (audit P16b): its stable code beside the text, which stays the message.
+    if (msg.error) p.reject(Object.assign(new Error(msg.error), msg.code ? { code: msg.code, focusIds: msg.focusIds ?? [] } : {}));
     // A reply's warnings (a save that could not carry something over from the file it was read from, the recovery journal
     // not written) to whoever asked for them; the result alone otherwise.
     else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
@@ -335,7 +336,10 @@ async function runCommand(command, args) {
     const { dryRun: _off, ...real } = args ?? {};
     const r = await call('doc.execute', { command, args: withoutEmpty(real) });
     return r;
-  } catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
+  } catch (e) {
+    const code = e?.code ? ` [${e.code}]` : '';
+    throw new Error(await hintFor(command, (e instanceof Error ? e.message : String(e))) + code);
+  }
 }
 
 const TOOLS = [

@@ -1297,6 +1297,30 @@ export const scenes = [
     },
   },
   {
+    // "Why is it like this?" in Properties (audit P18): a pinned wall whose start does not join by itself, selected in its plan; the
+    // line lists what the engine says of it (cut by the plan's cut plane, an end not joined, pinned), each with its way out.
+    id: 'why-line',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0 })).id;
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 6, y1: 0, x2: 6, y2: 5 });
+      await t.cmd('element.setAutoJoin', { ids: [wall], start: false });
+      await t.cmd('element.pin', { ids: [wall], pinned: true });
+      await t.wait(800);
+      await t.fit();
+      await select(t, wall);
+      await t.wait(1200);
+      const line = t.page.locator('[data-testid=why-line]');
+      t.expect(await line.count() === 1, 'the Properties panel has the Why line');
+      for (const kind of ['pinned']) t.expect(await line.locator(`li[data-kind=${kind}]`).count() >= 1, `the Why line gives the reason ${kind}`);
+      t.expect(await line.locator('li').count() >= 2, 'the Why line lists several reasons');
+      await line.scrollIntoViewIfNeeded();
+      await t.shot('why-line', { of: 'aside.props', pad: 0, maxHeight: 440 });
+    },
+  },
+  {
     // The shapes of a wall's free ends (forum topic 396, decision 1280): six ETICS walls, each end shaped differently, in plan; then
     // a shape chosen in Properties (Shape at end: Chamfered), which the engine builds in the wall's layers.
     id: 'wall-end-shapes',
