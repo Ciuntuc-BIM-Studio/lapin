@@ -90,6 +90,11 @@ public sealed class NdpRuleSection : IRuleSection
         new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
         new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
         new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
+        new("nuPrimeFck", 100, 500, "the fck ν' falls from (6.5.2(2))"),
+        new("nodeK1", 0.5, 1.2, "k1 of 6.5.4(4), a node with no tie"),
+        new("nodeK2", 0.4, 1.2, "k2 of 6.5.4(4), ties in one direction"),
+        new("nodeK3", 0.4, 1.2, "k3 of 6.5.4(4), ties in more than one direction"),
+        new("nodeK4", 1.0, 4.0, "k4 of 6.5.4(6), a node in triaxial compression"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -236,6 +241,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
         if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
         if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
+        if (D(values, "nuPrimeFck") is { } npf) p = p with { NuPrimeFck = npf };
+        if (D(values, "nodeK1") is { } nk1) p = p with { NodeK1 = nk1 };
+        if (D(values, "nodeK2") is { } nk2) p = p with { NodeK2 = nk2 };
+        if (D(values, "nodeK3") is { } nk3) p = p with { NodeK3 = nk3 };
+        if (D(values, "nodeK4") is { } nk4) p = p with { NodeK4 = nk4 };
         return p;
     }
 

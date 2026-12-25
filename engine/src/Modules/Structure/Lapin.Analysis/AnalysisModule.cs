@@ -394,6 +394,9 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // {id?}: the reinforcement the concrete bars and surfaces need, with what their types provide.
         r.Query("reinforcement", (q, a) => Design.DesignRun.Of(q).ReinforcementJson((string?)a["id"]));
         r.Query("designOptions", (q, _) => Design.DesignSettings.ToJson(q.Model));
+        // {fck | material, thickness, nodes, struts, ties}: a plane strut-and-tie model the caller gives, checked (6.5).
+        // catalogue description: A plane strut-and-tie model you give, checked to EN 1992-1-1 6.5: each member's force by equilibrium, and every strut, tie, node, anchorage and bearing.
+        r.Query("strutAndTie", (q, a) => Design.StrutAndTie.Check(q.Model, a));
         // {ids?, ky?, kz?, lcrY?, lcrZ?, llt?, serviceClass?, system?} on elements, {serviceClass?, cover?, bar?, stirrup?, fyk?, fvk0?, gammaM?}
         // or {steelInteraction?: A | B, snowDuration?: short | medium} on the project; null back to the default. One undo step.
         r.Command("setDesign", "Design values", (ctx, a) => { Design.DesignSettings.Write(ctx, a); return null; });

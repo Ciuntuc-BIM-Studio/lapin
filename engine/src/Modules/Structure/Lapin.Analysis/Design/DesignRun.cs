@@ -528,7 +528,7 @@ public sealed class DesignRun
     /// The project's concrete values (analysis.setDesign): its NDP profile's values, with fyk, the cover and diameters, γc, γs and
     /// αcc the project's own when given; the profile defaults to EN 1992-1-1's recommended values.
     /// </summary>
-    static ConcreteValues Values(IModelView m, JsonObject? project)
+    internal static ConcreteValues Values(IModelView m, JsonObject? project)
     {
         var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
         var d = new ConcreteValues(25e6) { Ndp = ndp };
