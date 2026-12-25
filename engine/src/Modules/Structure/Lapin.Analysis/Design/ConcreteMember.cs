@@ -14,6 +14,8 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public IReadOnlyList<StirrupZone>? ProvidedStirrups { get; init; }
     public double? ProvidedBars { get; init; }
     public string LengthsSource { get; init; } = "";
+    /// <summary>Whether <see cref="L0Y"/> or <see cref="L0Z"/> is 5.8.3.2's, from the column's end restraints.</summary>
+    public bool FromRestraints { get; init; }
     /// <summary>
     /// The effective flange width of 5.3.2.1 for sagging bending (m): the slab the beam carries as its compression flange and
     /// the beam's own l0, or 0 when it is a plain rectangle. Hogging, shear, VRd,c, As,min and the depth ratio stay on <see cref="B"/>.
@@ -84,8 +86,13 @@ public static class ConcreteMembers
             }
         }
         else if (m.ProvidedBars is { } pb)
-            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
-                "From the type's bars (the rebar module's settings)."));
+        {
+            // With no axial check only As,min is known, which says nothing about whether the bars are enough.
+            var open = checks.Any(x => x is { Key: "concrete.column", Done: false });
+            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", open ? 0 : need[2] / pb,
+                [new(open ? "As,min" : "As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
+                open ? "Not verified: the axial check found no effective length, so only As,min is known." : "From the type's bars (the rebar module's settings).", !open));
+        }
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
     }
 
@@ -561,7 +568,9 @@ public static class ConcreteMembers
         var asMax = 0.04 * m.Ac;
         double? found = null;
         (double U, double MY, double MZ, double MRY, double MRZ, double A, double M2Y, double M2Z, bool SY, bool SZ, double LY, double LZ, double LimY) last = default;
-        for (var k = 0; k <= 400; k++)
+        // An unbraced column free to rotate at both ends has no effective length: its axial check is not verified.
+        var finite = double.IsFinite(m.L0Y) && double.IsFinite(m.L0Z);
+        for (var k = 0; finite && k <= 400; k++)
         {
             var asT = Math.Max(asMin, m.Ac * 0.001 * k);
             if (asT > asMax + 1e-12) break;
@@ -578,9 +587,13 @@ public static class ConcreteMembers
             last = (u, my, mz, mry ?? 0, mrz ?? 0, asT, m2y, m2z, sy, sz, ly, lz, limy);
             if (u <= 1) { found = asT; break; }
         }
-        var need2 = found ?? asMax;
+        var need2 = found ?? (finite ? asMax : asMin);
         need[2] = Math.Max(need[2], need2);
-        yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} 5.8.8, 6.1, 5.39, 9.5.2", found is { } fa ? fa / asMax : Math.Max(1.0001, last.U),
+        var clause = m.FromRestraints ? "5.8.3.2, 5.8.8, 6.1, 5.39, 9.5.2" : "5.8.8, 6.1, 5.39, 9.5.2";
+        if (!finite)
+            yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} {clause}", 0, [],
+                "Not verified: both ends are free to rotate and it is unbraced, a mechanism for which EN 1992-1-1 5.8.3.2 gives no effective length. Give ky / kz or lcrY / lcrZ, or set it braced (analysis.setDesign). " + m.LengthsSource, false);
+        else yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} {clause}", found is { } fa ? fa / asMax : Math.Max(1.0001, last.U),
             [new("NEd", nEd, "kN"), new("My,Ed (strong)", last.MY, "kN·m"), new("Mz,Ed (weak)", last.MZ, "kN·m"), new("MRd,y", last.MRY, "kN·m"), new("MRd,z", last.MRZ, "kN·m"),
              new("M2 (strong)", last.M2Y, "kN·m"), new("M2 (weak)", last.M2Z, "kN·m"), new("λ (strong)", last.LY, ""), new("λ (weak)", last.LZ, ""), new("λlim", double.IsFinite(last.LimY) ? last.LimY : 0, ""),
              new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],

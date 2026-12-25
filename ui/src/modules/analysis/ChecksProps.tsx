@@ -120,8 +120,8 @@ function DesignFields({ node }: { node: NodeDto }) {
         <dt className="eyebrow">Design values</dt><dd />
       </dl>
       <div className="row wrap">
-        {num('ky', 'ky', 'The buckling length factor about the strong axis (0.3 to 10): the buckling length is this times the bar\'s length; empty: 1')}
-        {num('kz', 'kz', 'The buckling length factor about the weak axis (0.3 to 10); empty: 1')}
+        {num('ky', 'ky', 'The buckling length factor about the strong axis (0.3 to 10): the buckling length is this times the bar\'s length; empty: 0.7 to 2.0 by how its ends are held, or for an EN 1992-1-1 concrete column from what restrains them')}
+        {num('kz', 'kz', 'The buckling length factor about the weak axis (0.3 to 10); empty: as for ky')}
         {num('lcrY', 'Lcr,y (m)', 'The buckling length about the strong axis, in metres: instead of the factor')}
         {num('lcrZ', 'Lcr,z (m)', 'The buckling length about the weak axis, in metres: instead of the factor')}
         {num('llt', 'LLT (m)', 'The laterally unrestrained length of a beam, in metres (0: restrained); empty: what the slab it carries gives')}
@@ -134,6 +134,15 @@ function DesignFields({ node }: { node: NodeDto }) {
             <option value="">The project&apos;s</option>
             <option value="k">k from the user</option>
             <option value="alpha">From αcr</option>
+          </select>
+        </label>
+        <label className="row small" title="An EN 1992-1-1 concrete column with no free end takes, about each axis with no k or length given, its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
+          <span>Bracing</span>
+          <select aria-label="Bracing" data-testid="design-own-bracing" value={own.bracing ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
+            <option value="">The project&apos;s</option>
+            <option value="auto">Auto (from walls and braces)</option>
+            <option value="braced">Braced</option>
+            <option value="unbraced">Unbraced</option>
           </select>
         </label>
         <label className="row small" title="The timber's service class (EN 1995-1-1 2.3.1.3): 1 dry, 2 humid, 3 outdoors; empty: the project's">
@@ -229,12 +238,12 @@ function BucklingLengths({ node }: { node: NodeDto }) {
       <span className="eyebrow">Buckling lengths</span>
       <AxisLengths name="Strong axis (y-y)" a={l.y} l={l} />
       <AxisLengths name="Weak axis (z-z)" a={l.z} l={l} />
-      {l.informative && <p className="muted">Shown only (concrete: EN 1992-1-1 5.8.3.2)</p>}
+      {l.informative && <p className="muted">αcr lengths are shown only (concrete: EN 1992-1-1 5.8.3.2)</p>}
     </div>
   );
 }
 
-function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: LengthsDto }) {
+export function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: LengthsDto }) {
   const hasAlpha = a.alpha != null && Number.isFinite(a.alpha);
   return (
     <div data-testid="design-lengths-axis">
@@ -242,7 +251,7 @@ function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: Length
       <dl className="fields">
         <dt>k·L</dt><dd data-no-i18n>{formatLength(a.kL)} m</dd>
         <dt>From αcr</dt><dd data-no-i18n>{hasAlpha ? `${formatLength(a.alpha)} m (αcr = ${a.alphaCr != null ? +a.alphaCr.toFixed(2) : '–'}${a.mode != null ? `, mode ${a.mode}` : ''})` : '–'}</dd>
-        <dt>Used</dt><dd data-no-i18n>{l.informative ? '–' : `${formatLength(a.used)} m (${lengthSource(a)})`}</dd>
+        <dt>Used</dt><dd data-no-i18n>{l.informative && a.source !== 'restraints' ? '–' : `${formatLength(a.used)} m (${lengthSource(a)})`}</dd>
       </dl>
       {a.how && <p className="muted" data-no-i18n>{a.how}</p>}
     </div>
