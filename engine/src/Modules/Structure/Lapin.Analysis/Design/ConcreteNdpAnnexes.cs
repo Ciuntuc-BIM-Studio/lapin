@@ -63,9 +63,10 @@ public static class ConcreteNdpAnnexes
         // 98434) defines fyc,d the same way.
         ColumnFycdMax: 400,
         // 9.5.2 (page 147, eq. 9.20) and the Código Estructural's 9.6.3(1) (BOE page 98435): a wall's least horizontal steel, both faces
-        // together, 0.004 Ac for B400 and 0.0032 Ac for B500, Ac counting at most 500 mm of thickness. The reduction to 0.002 Ac (eq. 9.21)
-        // needs the wall's height and joints, which the shell design does not read.
-        WallHorizontalRatioB400: 0.004, WallHorizontalRatioB500: 0.0032, WallHorizontalThicknessMax: 0.5,
+        // together, 0.004 Ac for B400 and 0.0032 Ac for B500, Ac counting at most 500 mm of thickness. Eq. 9.21 (page 147, Figure 9.5.2.a)
+        // takes 0.002 Ac in the upper part of a wall over 2.5 m high, over max(h/2, 2.5 m) from its base; the same share between vertical
+        // joints closer than 7.5 m is not applied, since no model holds the joints.
+        WallHorizontalRatioB400: 0.004, WallHorizontalRatioB500: 0.0032, WallHorizontalThicknessMax: 0.5, WallHorizontalRatioReduced: 0.002,
         // 7.1.3 (page 108): Tables 7.1.3.a and 7.1.3.b.
         CrackControlTables: CrackControlTables.Spain,
         // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)

@@ -27,7 +27,7 @@ namespace Lapin.Engine.Tests;
 /// supports of a slab (pages 140-141), the effective width of an edge or a corner column (eqs 9.9 and 9.10), the share of a flat
 /// slab's hogging steel over its column (page 141), the links of a one-way slab (eq. 9.11), a column's proportions, bar
 /// diameters and bar counts, its links (eqs 9.16 and 9.17) and the restraint of its bars, a wall's tension-face share, bar
-/// spacing, transverse steel, and the reduction of its horizontal steel (eq. 9.21). Each calls a stub at the end of the
+/// spacing and transverse steel. Each calls a stub at the end of the
 /// class that says what the missing check would take, so removing a skip without writing the check fails the test rather than
 /// passing it. No feature is built here.
 /// </para>
@@ -421,12 +421,39 @@ public class Ec2SpainGuideDetailingTests
         Assert.Equal(16.0, ConcreteDesign.WallHorizontalMin(0.8, C25)!.Value * 1e4, 9);
     }
 
-    [Fact(Skip = GapWallHorizontalReduced)]
-    public void Section_9_5_2_page_147_eq_9_21_the_horizontal_steel_may_be_0_2_percent_in_the_upper_half_of_a_tall_wall()
+    // Page 147 (eq. 9.21, Figure 9.5.2.a): the least horizontal steel is 0.002 Ac in the upper part of a wall over 2.5 m high, above
+    // max(h/2, 2.5 m) from its base; below it the share of eq. 9.20 stays. The 250 mm wall on a metre, both faces: 0.0032 Ac is
+    // 8.0 cm²/m at B500, 0.004 Ac is 10.0 at B400, and 0.002 Ac is 5.0 wherever it is reduced.
+    [Theory]
+    [InlineData(500e6, 6.0, 1.0, 8.0)]
+    [InlineData(500e6, 6.0, 3.0, 8.0)]
+    [InlineData(500e6, 6.0, 3.5, 5.0)]
+    [InlineData(500e6, 4.0, 2.4, 8.0)]
+    [InlineData(500e6, 4.0, 3.0, 5.0)]
+    [InlineData(500e6, 2.5, 2.4, 8.0)]
+    [InlineData(400e6, 6.0, 1.0, 10.0)]
+    [InlineData(400e6, 6.0, 4.0, 5.0)]
+    public void Section_9_5_2_page_147_eq_9_21_the_upper_part_of_a_tall_wall_takes_0_2_percent(double fyk, double h, double z, double cm2PerM)
     {
-        // 0.002 Ac (9.21) in the upper half of a wall over 2.5 m high or where vertical joints are within 7.5 m (Figure 9.5.2.a):
-        // 5.0 cm²/m of the 250 mm wall.
-        Assert.Equal(5.0, WallHorizontalLeast(500, 0.25, reduced: true), 9);
+        var c = new ConcreteValues(25e6, fyk) { Ndp = Es };
+        Assert.Equal(cm2PerM, ConcreteDesign.WallHorizontalMinAt(0.25, c, z, h)!.Value * 1e4, 9);
+    }
+
+    [Fact]
+    public void Section_9_5_2_page_147_eq_9_21_the_reduced_share_counts_the_same_500_mm_of_thickness()
+    {
+        // An 800 mm wall above the reduced line takes 0.002 × 500 mm = 10.0 cm²/m, as eq. 9.20 counts it below.
+        var c = new ConcreteValues(25e6, 500e6) { Ndp = Es };
+        Assert.Equal(10.0, ConcreteDesign.WallHorizontalMinAt(0.8, c, 5.0, 6.0)!.Value * 1e4, 9);
+    }
+
+    [Fact]
+    public void Section_9_5_2_page_147_eq_9_21_a_wall_of_the_shell_notes_the_upper_part_it_may_reduce()
+    {
+        // The 3 m walls of the floor: their upper part, above 2.5 m, may take 0.002 Ac, and the note says so; the joints are not checked.
+        var row = WallBars("es", 500e6);
+        Assert.Contains("0.002 Ac (9.21)", (string)row["note"]!);
+        Assert.Contains("no joints are modelled", (string)row["note"]!);
     }
 
     [Fact(Skip = GapWallTensionFace)]
@@ -461,7 +488,6 @@ public class Ec2SpainGuideDetailingTests
     const string GapColumnBars = "Gap: the engine designs a column's steel as an area, with no bar diameters or counts, so a 12 mm least diameter, a corner bar and a round column's four bars have nothing to read.";
     const string GapColumnLinks = "Gap: the engine designs no column links (eqs 9.16 and 9.17: diameter, spacing, the 0.6 reduction near slabs and at laps).";
     const string GapColumnRestraint = "Gap: the engine does not lay a column's bars and links, so which bars are restrained cannot be read.";
-    const string GapWallHorizontalReduced = "Gap: nothing reduces a wall's horizontal steel by its height or joints (eq. 9.21, Figure 9.5.2.a): the shell design reads neither, so it lays eq. 9.20's share everywhere.";
     const string GapWallTensionFace = "Gap: a wall's least vertical steel is split half and half between its faces; the guide's 60 % on the tension face has no source in the check.";
     const string GapWallSpacingAndLinks = "Gap: the engine designs a wall's steel as areas on each face, with no bar spacing, and adds no links for a wall highly reinforced or in compression (9.5.3).";
 
@@ -494,9 +520,6 @@ public class Ec2SpainGuideDetailingTests
 
     /// <summary>Page 146: whether every corner bar is restrained and no bar is over 150 mm from a restrained one, for a column side (m) and the bar step (m).</summary>
     static bool BarsRestrained(double side, double barStep) => throw Missing("the restraint of a column's bars");
-
-    /// <summary>Eq. 9.21: a wall's least horizontal steel (cm²/m of its length) where it may be reduced, for fyk (MPa) and thickness (m).</summary>
-    static double WallHorizontalLeast(double fyk, double thickness, bool reduced) => throw Missing("eq. 9.21's reduced horizontal steel");
 
     /// <summary>Page 146: a wall's least vertical steel (cm²/m) on the tension face and on the other.</summary>
     static (double Tension, double Other) WallVerticalFaces(double thickness, bool tensionFace) => throw Missing("the 60 % on the tension face of 9.5.1");

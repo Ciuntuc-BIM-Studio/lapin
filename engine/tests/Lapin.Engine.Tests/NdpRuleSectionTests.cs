@@ -307,7 +307,7 @@ public class NdpRuleSectionTests
                     ["values"] = new JsonObject
                     {
                         ["columnFycdMax"] = 420, ["wallHorizontalRatioB400"] = 0.003, ["wallHorizontalRatioB500"] = 0.0025,
-                        ["wallHorizontalThicknessMax"] = 0.2,
+                        ["wallHorizontalThicknessMax"] = 0.2, ["wallHorizontalRatioReduced"] = 0.0015,
                     },
                 },
                 new JsonObject { ["name"] = "plain" }),
@@ -317,6 +317,9 @@ public class NdpRuleSectionTests
         Assert.Equal(420e3, ConcreteDesign.ColumnFycd(office), 6);
         Assert.Equal(0.0025 * 0.2, ConcreteDesign.WallHorizontalMin(0.25, office)!.Value, 9);
         Assert.Equal(0.003 * 0.2, ConcreteDesign.WallHorizontalMin(0.25, office with { Fyk = 400e6 })!.Value, 9);
+        // Above the upper part's line the office's own reduced share, over the same 200 mm the office counts; below it, the full share.
+        Assert.Equal(0.0015 * 0.2, ConcreteDesign.WallHorizontalMinAt(0.25, office, 4.0, 6.0)!.Value, 9);
+        Assert.Equal(0.0025 * 0.2, ConcreteDesign.WallHorizontalMinAt(0.25, office, 2.0, 6.0)!.Value, 9);
         // One that sets none keeps the recommended: fyd whole, and no share of its own for a wall.
         var plain = new ConcreteValues(25e6) { Ndp = ConcreteNdp.Of(f.Session.Reader.Model, "plain") };
         Assert.Equal(plain.Fyd, ConcreteDesign.ColumnFycd(plain), 6);

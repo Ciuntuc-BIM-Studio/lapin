@@ -128,6 +128,17 @@ public static class ConcreteDesign
             : null;
 
     /// <summary>
+    /// <see cref="WallHorizontalMin"/> at a height z (m) above the wall's base, of a wall h (m) high: where the profile states a reduced
+    /// share (9.21), the upper part above max(h/2, 2.5 m) takes it instead. Null where the profile states no share at all.
+    /// </summary>
+    public static double? WallHorizontalMinAt(double t, ConcreteValues c, double z, double h)
+    {
+        var full = WallHorizontalMin(t, c);
+        if (full is null || c.Ndp.WallHorizontalRatioReduced is not { } reduced) return full;
+        return z > Math.Max(h / 2, 2.5) ? reduced * Math.Min(t, c.Ndp.WallHorizontalThicknessMax ?? t) : full;
+    }
+
+    /// <summary>
     /// VRd,c (kN), 6.2.2(1) eq. 6.2a/b: [CRd,c k (100 ρl fck)^(1/3) + k1 σcp] bw d ≥ (vmin + k1 σcp) bw d, with k1 the profile's
     /// 0.15 and σcp (MPa, compression positive, at most 0.2 fcd) the section's axial stress. σcp is nought for a section with no
     /// axial force, and a member in net tension loses resistance with it; the result never drops below zero.

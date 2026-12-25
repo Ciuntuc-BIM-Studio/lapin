@@ -582,9 +582,10 @@ public class Ec2SpainGuideTests
             CotThetaMax = 2.0,
             WmaxXd1 = 0.2, WmaxXd2 = 0.2, WmaxXd3 = 0.2, WmaxXs1 = 0.2, WmaxXs2 = 0.2, WmaxXs3 = 0.1,
             WmaxXa1 = 0.2, WmaxXa2 = 0.1, WmaxXa3 = 0.1,
-            // The column's fyc,d cap (eq. 9.14, page 144), the wall's horizontal share of Ac (eq. 9.20, page 147) and Tables 7.1.3.a
-            // and 7.1.3.b (page 108).
+            // The column's fyc,d cap (eq. 9.14, page 144), the wall's horizontal share of Ac (eq. 9.20, page 147), its reduction in the
+            // upper part of a tall wall (eq. 9.21, page 147) and Tables 7.1.3.a and 7.1.3.b (page 108).
             ColumnFycdMax = 400, WallHorizontalRatioB400 = 0.004, WallHorizontalRatioB500 = 0.0032, WallHorizontalThicknessMax = 0.5,
+            WallHorizontalRatioReduced = 0.002,
             CrackControlTables = CrackControlTables.Spain,
             FootingBarMin = 12,
         };

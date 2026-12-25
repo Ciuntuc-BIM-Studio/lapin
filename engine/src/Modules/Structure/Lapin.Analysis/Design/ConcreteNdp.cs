@@ -96,6 +96,10 @@ namespace Lapin.Analysis.Design;
 /// <param name="WallHorizontalThicknessMax">
 /// The most thickness (m) Ac counts in those two ratios: Spain's 0.5; null counts the whole wall.
 /// </param>
+/// <param name="WallHorizontalRatioReduced">
+/// The share of Ac a wall's least horizontal steel falls to in its upper part, over max(h/2, 2.5 m) of a wall taller than 2.5 m (9.21,
+/// Figure 9.5.2.a): Spain's 0.002; null keeps the share whole at every height.
+/// </param>
 /// <param name="CrackControlTables">
 /// Spain's Tables 7.1.3.a and 7.1.3.b (the largest bar and spacing by σs and wk); null where the profile has none. Code only: a pack's
 /// data does not give one, and no check reads them yet, since the crack row computes the width by 7.3.4.
@@ -131,6 +135,7 @@ public sealed record ConcreteNdp(
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
     double FootingBarMin = 8,
     double? ColumnFycdMax = null, double? WallHorizontalRatioB400 = null, double? WallHorizontalRatioB500 = null, double? WallHorizontalThicknessMax = null,
+    double? WallHorizontalRatioReduced = null,
     CrackControlTables? CrackControlTables = null,
     double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
     double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
