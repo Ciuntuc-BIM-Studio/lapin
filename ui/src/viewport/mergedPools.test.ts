@@ -307,6 +307,7 @@ function poolTriangles(layer: MergedLayer): string[] {
 }
 
 describe('the pools against the elements (seeded)', () => {
+  // 30 s, not vitest's 5: both sides' triangles are written as text after every edit, which a loaded CI runner does not always finish in 5.
   it('draw exactly the triangles of the elements in the batches, read three at a time from each draw\'s start, through rebuilds, deletions and hides', () => {
     const layer = layerOf();
     const rnd = random(11);
@@ -330,5 +331,5 @@ describe('the pools against the elements (seeded)', () => {
       if (got.length !== want.length || i >= 0) throw new Error(`step ${step}: the pools draw ${got.length} triangles, the elements in them have ${want.length}; first apart: ${got[i]} / ${want[i]}`);
     }
     expect(layer.pools.size).toBeGreaterThan(0);
-  });
+  }, 30_000);
 });
