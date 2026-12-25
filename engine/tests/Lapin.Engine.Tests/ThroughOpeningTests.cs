@@ -344,21 +344,24 @@ public sealed class ThroughOpeningTests
         [Fact]
         public void Two_thousand_walls_are_built_in_time_linear_in_their_number()
         {
-            long Build(int n)
+            static Fixture Drawn(int n)
             {
                 var f = F();
                 var core = f.Type("Block 250", ("Concrete block", 0.25, true));
                 var side = (int)Math.Ceiling(Math.Sqrt(n));
                 for (var i = 0; i < n; i++) { double x = i % side * 5, y = i / side * 5; Wall(f, core, x, y, x + 3, y, 2.8); }
-                var sw = System.Diagnostics.Stopwatch.StartNew();
-                f.Session.Snapshot();
-                return sw.ElapsedMilliseconds;
+                return f;
             }
-            Build(200);
-            var (small, large) = (Build(500), Build(2000));
-            output.WriteLine($"snapshot of 500 walls {small} ms, of 2000 walls {large} ms");
+            Drawn(200).Session.Snapshot();
+            // The best of a few tries (Scaling): timed once each, load falling on one of the two breaks their ratio. A project of its
+            // own for each try: a second snapshot of one would find what the first worked out at that revision.
+            const int Tries = 3;
+            var small = new Queue<Fixture>(Enumerable.Range(0, Tries).Select(_ => Drawn(500)));
+            var large = new Queue<Fixture>(Enumerable.Range(0, Tries).Select(_ => Drawn(2000)));
+            var best = Scaling.Best(Tries, () => small.Dequeue().Session.Snapshot(), () => large.Dequeue().Session.Snapshot());
+            output.WriteLine($"snapshot of 500 walls {best[0]:0} ms, of 2000 walls {best[1]:0} ms, each the best of {Tries}");
             // Four times the walls: about four times the time, nowhere near the sixteen times of each wall looking at every other.
-            Assert.True(large < Math.Max(small, 50) * 8, $"500 walls {small} ms, 2000 walls {large} ms");
+            Assert.True(best[1] < Math.Max(best[0], 50) * 8, $"500 walls {best[0]:0} ms, 2000 walls {best[1]:0} ms");
         }
     }
 }
