@@ -11084,6 +11084,21 @@ export const scenes = [
       // The notes folded (Notes (n)), the actions in the dialog's footer, in reach without scrolling (§11.10).
       t.expect(await seismic.locator('[data-testid=seismic-notes]').count() === 1 && !(await seismic.locator('[data-testid=seismic-notes]').evaluate((e) => e.open)), 'the seismic notes are folded');
       t.expect(await t.page.locator('[data-testid=results-actions] [data-testid=results-animate]').count() === 1, 'Animate is in the dialog\'s footer');
+      // In the smallest window the desktop app allows, the seismic parameters wrap: none lies past the dialog's side.
+      const { minWidth, minHeight } = JSON.parse(readFileSync(new URL('../../desktop/src-tauri/tauri.conf.json', import.meta.url), 'utf8')).app.windows[0];
+      const size = t.page.viewportSize();
+      await t.page.setViewportSize({ width: minWidth, height: minHeight });
+      const options = await seismic.evaluate((section) => {
+        const body = section.closest('[data-testid=analysis-results]');
+        const left = body.getBoundingClientRect().left, right = left + body.clientWidth;
+        return [...section.querySelectorAll(':scope > .row > label')].map((l) => {
+          const r = l.getBoundingClientRect();
+          return { name: l.querySelector('input, select')?.getAttribute('aria-label'), inView: r.left >= left && r.right <= right };
+        });
+      });
+      const hidden = options.filter((o) => !o.inView).map((o) => o.name);
+      t.expect(options.length > 0 && hidden.length === 0, `every seismic parameter is in view at ${minWidth} × ${minHeight} (of ${options.length}, cut off: ${hidden.join(', ')})`);
+      await t.page.setViewportSize(size);
       await t.wait(500);
       // The section from its top in the dialog's scrolling body, the footer's actions below it.
       await seismic.evaluate((e) => e.scrollIntoView({ block: 'start' }));

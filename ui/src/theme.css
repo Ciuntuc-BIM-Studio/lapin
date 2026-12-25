@@ -3723,6 +3723,8 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 
 /* The seismic section of the analysis results (docs/plan-fem.md §11.5) */
 .seismic { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rule); padding-top: 8px; }
+/* The parameters are wider than the smallest window: `.wrap` alone wraps only in the dialogs that say so. */
+.seismic > .row.wrap { flex-wrap: wrap; }
 .seismic-scroll { max-height: 240px; overflow: auto; }
 .seismic-ok { color: var(--ok); }
 .seismic-shown { background: var(--accent-wash); }
