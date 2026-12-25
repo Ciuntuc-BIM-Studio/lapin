@@ -1731,6 +1731,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWalls", "Walls", (ctx, a) =>
         {
             var shape = a["shape"] as JsonObject ?? throw new CommandException("Which shape do the walls follow?");
+            // A closed shape's exterior faces out of it, whichever way it was drawn and whichever side the bar names (forum topic
+            // 598): its walls are laid counter-clockwise, their exterior on the right, so Exterior: left (or Space's flip on the
+            // core's centre), which says which side of the line drawn the exterior goes, has nothing to mirror; an open shape keeps it.
+            if (Flipped(a) && WallsAlong.IsClosed(shape)) { a = (JsonObject)a.DeepClone(); a.Remove("flip"); }
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             WallReference.Line? line = a["reference"] is { } reference ? WallReference.Parse(reference) : null;
