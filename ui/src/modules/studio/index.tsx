@@ -8,6 +8,7 @@
  * LOFT are also command-line commands.
  */
 
+import { path3dGrips, path3dGrips3d } from './path3dGrips';
 import { setPartEditor } from '../../platform/partEditorBridge';
 import { editPartOfType } from './parts/partEditing';
 import { pulldownTool, splitTool as splitButton } from '../../shell/pulldown';
@@ -1093,7 +1094,9 @@ const studio: LapinModule = {
     const tool = n.props.operation === 'primitive' && typeof n.props.shape === 'string' ? findTool(`studio.primitive.${n.props.shape}`) : null;
     return tool ? () => activate(tool) : null;
   },
-  grips: Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidGrips])),
+  // A 3D path's points (studio.updatePath3d): in plan across, in 3D up and across; a solid swept along it follows.
+  grips: { ...Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidGrips])), LapinPath3D: path3dGrips },
+  grips3d: { LapinPath3D: path3dGrips3d },
   references: Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidRefs])),
 };
 
