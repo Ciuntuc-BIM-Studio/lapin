@@ -24,6 +24,7 @@ import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unit
 import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
 import { TerrainSection } from './TerrainSection';
+import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
 import { profileOnLine, sectionLine } from './profileTools';
 import { GradingSection, gradeBetweenEdges, gradeRoad, gradedArea, slopeToGround } from './gradingTools';
@@ -598,6 +599,7 @@ const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terr
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
+const breaklineTools = pulldownTool('civil.breaklineTools', 'Breakline', breakline.icon, [breakline, breaklineFromLinework]);
 const pathTools = splitTool('civil.pathTools', [path, roadFromLinework, corridor]);
 const hardscapeTools = splitTool('civil.hardscapeTools', [hardscape, hardscapeSlope]);
 const plantTools = splitTool('civil.plantTools', [plant, plantingZone]);
@@ -629,7 +631,7 @@ const civil: LapinModule = {
   tabs: [{
     id: 'site', label: 'Site', order: 40, include: ['groups'],
     groups: [
-      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineFromLinework] },
+      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineTools] },
       { label: 'Grading', tools: [featureLine, contourAt, dragContour, gradeBetweenEdges, slopeToGround], small: [profileTools, gradedArea, gradeRoad] },
       { label: 'Import', tools: [fromMap], small: [terrainImportTools, mapDataTools] },
       { label: 'Earthworks', tools: [platformTools, ditch, sculptTools], small: [subregion] },
