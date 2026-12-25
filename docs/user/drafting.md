@@ -630,6 +630,8 @@ The tag is live: give the wall another finish, or the material another key, and 
 
 **The keys.** Each material has one key in the whole project. By default it is a number: the first material keyed on a drawing is 1, the next 2, and so on, in the order they are first keyed. A number is given once and kept: a material added later takes the next one, a material deleted leaves its number unused, so a sheet already issued never changes its keys. **Manage → Materials → Data** shows a material's key and its number; type a code of its own in **Key** (`F1`, `RF-02`) to use it instead, or leave it empty for the number. **Number it** gives a material its number before it is keyed. **Manage → Drafting standards → Project → Material key format** writes the numbers: `{n}` for the number alone (the default), `F{n}` for F1, F2, `M-{n:00}` for M-01, M-02. A material's own code goes before the format. Two materials never share a key: a code another material has is refused.
 
+**Renumber keys**, beside the format, numbers every keyed material again from 1 in its order now, closing the gaps deleted materials left. It changes keys sheets already show, so it asks first, and in a shared session only the host runs it; a material's own code stays. One step to undo.
+
 On a sheet, a [legend](sheets.md#drawing-on-the-sheet) set to **what the views show** or **those tagged with a key** lists each key with its material's name and description, in the keys' order.
 
 ![Material key tags on a facade: the render and the plinth, each with its key](shots/material-key-tag.webp)

@@ -40,6 +40,7 @@ import { parseScaleText, scaleText, type Unit } from '../../engine/unitsStore';
 import { openingFormat } from './openingFormat';
 import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
+import { renumberMaterialKeys } from './renumberKeys';
 import { LANGUAGES, t as tr } from '../../i18n';
 import { ProjectFontsPanel, type KeptFontRow, type LibraryFontRow } from './ProjectFontsPanel';
 import { SheetNumberingTab } from './SheetNumberingTab';
@@ -427,7 +428,8 @@ export function StandardsDialog() {
       </select></dd>
       {/* Forum topic 255: how a material's key is written from its number, where the material has no code of its own. */}
       <dt title="How a material key tag and a keyed legend write a material's number, where the material has no code of its own (Manage → Materials → Data): {n} the number, {n:00} with two digits">Material key format</dt>
-      <dd className="pair"><MaterialKeyFormat value={book.materialKeyFormat ?? DEFAULT_KEY_FORMAT} /></dd>
+      <dd className="pair"><MaterialKeyFormat value={book.materialKeyFormat ?? DEFAULT_KEY_FORMAT} />
+        <button type="button" className="btn mini" data-field="renumberMaterialKeys" title="Number every keyed material again from 1, in its order now, closing the gaps a deleted material left (keys already on sheets change with them)" onClick={() => void renumberMaterialKeys()}>Renumber keys</button></dd>
       {/* Forum topic 204: whether a door's clear height ({clearHeight} in tags, schedules, formulas) takes its threshold off; the Czech rule does not. */}
       <dt title="A door's clear height ({clearHeight} in tags, schedules and formulas): ticked, the head's inside less the threshold, as before; unticked, less the frame only, the threshold left in (the Czech rule: a 2050 void, a 50 frame → 2000)">Door clear height less the threshold</dt>
       <dd><input type="checkbox" data-field="clearHeightLessThreshold" checked={clearHeightLessThreshold(book.clearHeightLessThreshold)} onChange={(e) => void execute('standards.options', { clearHeightLessThreshold: clearHeightLessThresholdArg(e.target.checked) })} /></dd>

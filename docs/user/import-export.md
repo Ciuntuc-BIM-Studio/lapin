@@ -274,6 +274,8 @@ Its elements are named by the link and their GlobalId, the same ids an imported 
 
 Held apart, a link is changed in its own file, as any link; **Convert to native** brings its elements in under the same ids. Later versions make it the default and turn the links of older projects into held-apart ones when their files are found.
 
+**Manage → Links** lists the projects held apart under **Held apart**: each file once, however many links place it, with how many links, elements and storeys it has and what it takes in memory; a held link's **Elements** column counts its source's.
+
 ## Point clouds
 
 **File → Import → Link point cloud…** links a laser scan or a photogrammetry cloud, in the open formats only: **LAS** (1.0–1.4, every point format), **LAZ** (compressed LAS), **E57**, **PLY** (ASCII and binary) and points as text, **XYZ**, **PTS** and **CSV**. Proprietary formats (Autodesk ReCap's RCP and RCS, FARO's FLS, Leica's LGS) are not read: export the scan from its program as E57 or LAS first.

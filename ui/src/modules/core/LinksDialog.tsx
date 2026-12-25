@@ -165,6 +165,30 @@ async function readPicked(l: NodeDto): Promise<void> {
 
 const isLink = (n: NodeDto) => n.type === 'LapinLink';
 
+/** A linked model held apart (docs/plan-federation-chunks.md, S2a), as `link.models` reports it: read once, shared by the links to it. */
+export interface HeldModel { hash: string; file: string; links: string[]; elements: number; storeys: number; bytes: number; length?: number }
+
+/** Whether a link is held apart: its elements read-only beside the model, never in it. */
+export const isSeparateLink = (l: NodeDto): boolean => (l.props.options as { separate?: unknown } | undefined)?.separate === true;
+
+/** The held model a link shows; null when it is not held (not separate, or its file not read). */
+export const heldOf = (held: readonly HeldModel[], linkId: string): HeldModel | null => held.find((h) => h.links.includes(linkId)) ?? null;
+
+/** A held model's size in memory, as the list says it: kB under a megabyte, else MB with one decimal. */
+export const heldSize = (bytes: number): string => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} kB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
+
+/** The models held apart, asked of the engine again whenever the project changes. */
+function useHeldModels(nodes: Map<string, NodeDto>, any: boolean): HeldModel[] {
+  const [held, setHeld] = useState<HeldModel[]>([]);
+  useEffect(() => {
+    if (!any) { setHeld([]); return; }
+    let live = true;
+    void query<HeldModel[]>('link.models').then((r) => { if (live) setHeld(Array.isArray(r) ? r : []); });
+    return () => { live = false; };
+  }, [nodes, any]);
+  return held;
+}
+
 /** Coming back to Lapin (from the window a linked project is edited in): says once which linked projects changed. Mounted with the core module. */
 export function LinkedProjectsWatch() {
   useEffect(() => {
@@ -219,6 +243,7 @@ export function LinksDialog() {
     void engine.call<string[]>('project.linksChanged', {}).then((c) => { if (live) setChanged(c); }).catch(() => { if (live) setChanged([]); });
     return () => { live = false; };
   }, [nodes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const held = useHeldModels(nodes, links.some(isSeparateLink));
   const counts = new Map<string, number>();
   for (const n of nodes.values()) if (typeof n.props.linkId === 'string' && n.storeyId) counts.set(n.props.linkId, (counts.get(n.props.linkId) ?? 0) + 1);
   const run = async (id: string, what: () => Promise<unknown>) => {
@@ -275,7 +300,7 @@ export function LinksDialog() {
                           </div>
                         )}
                       </td>
-                      <td className="num" title={cloud ? 'points' : xref ? 'Read from the file, none of them in the project' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : xref ? <XrefCount link={l} /> : counts.get(l.id) ?? 0}</td>
+                      <td className="num" title={cloud ? 'points' : xref ? 'Read from the file, none of them in the project' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : xref ? <XrefCount link={l} /> : isSeparateLink(l) ? <span data-link="held-count" title="Held apart, read-only: its elements are beside the project, not in it">{heldOf(held, l.id)?.elements.toLocaleString() ?? '—'}</span> : counts.get(l.id) ?? 0}</td>
                       <td><input type="checkbox" checked={l.props.visible !== false} onChange={(e) => void execute('link.update', { id: l.id, visible: e.target.checked })} /></td>
                       <td><input type="checkbox" checked={l.props.halftone === true} onChange={(e) => void execute('link.update', { id: l.id, halftone: e.target.checked })} /></td>
                       <td>{(l.props.kind === 'dxf' || cloud || xref) && <input type="checkbox" data-link="in3d" title="Its drawing on its view's plane in the 3D view" checked={l.props.in3d !== false} onChange={(e) => void execute('link.update', { id: l.id, in3d: e.target.checked })} />}</td>
@@ -305,6 +330,25 @@ export function LinksDialog() {
                 })}
               </tbody>
             </table>
+          )}
+          {held.length > 0 && (
+            <>
+              <p className="eyebrow" title="Linked projects read once and kept beside this one, read-only: their elements are drawn and picked, never edited here">Held apart</p>
+              <table className="layer-table" data-testid="held-models">
+                <thead><tr><th>File</th><th>Links</th><th>Elements</th><th>Storeys</th><th title="What it takes in memory">Size</th></tr></thead>
+                <tbody>
+                  {held.map((h) => (
+                    <tr key={h.hash} data-held={h.hash}>
+                      <td data-no-i18n>{h.file}</td>
+                      <td className="num" title={h.links.map((id) => nodes.get(id)?.name ?? id).join(', ')}>{h.links.length}</td>
+                      <td className="num">{h.elements.toLocaleString()}</td>
+                      <td className="num">{h.storeys}</td>
+                      <td className="num" data-no-i18n>{heldSize(h.bytes)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
           {error && <p className="error-text" role="alert">{error}</p>}
           <p className="muted small"><Trash2 size={11} /> What a link brought cannot be edited or deleted on its own: unlink it, convert it, or open it on its own.</p>

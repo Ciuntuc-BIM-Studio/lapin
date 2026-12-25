@@ -81,6 +81,31 @@ public class LinkedModelTests
     }
 
     [Fact]
+    public void Manage_links_lists_the_models_held_apart_with_the_links_to_them()
+    {
+        // link.models, the Links dialog's Held apart table: one row per source held, its file, the links placing it, its elements and storeys.
+        var (path, bytes, _) = Source();
+        var host = new Fixture(new ArchitectureModule());
+        var a = Link(host, bytes, path, 0, 0);
+        var b = Link(host, bytes, path, 30, 0);
+        var hash = (string)a["hash"]!;
+        var rows = host.Session.Query("link.models", new JsonObject())!.AsArray().OfType<JsonObject>().ToList();
+        var row = rows.Single(o => (string)o["hash"]! == hash);
+        Assert.Equal(new[] { LinkOf(host, a).Id, LinkOf(host, b).Id }.Order(StringComparer.Ordinal), row["links"]!.AsArray().Select(x => (string)x!).Order(StringComparer.Ordinal));
+        Assert.Equal((int)a["elements"]!, (int)row["elements"]!);
+        Assert.True((int)row["storeys"]! >= 1);
+        Assert.True(double.Parse(row["bytes"]!.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture) > 0);
+        Assert.EndsWith(".lapin", (string)row["file"]!, StringComparison.OrdinalIgnoreCase);
+        // Unlinked one, the other still names the source; the link of another project never shows here.
+        host.Run("link.unlink", new JsonObject { ["id"] = LinkOf(host, b).Id });
+        row = host.Session.Query("link.models", new JsonObject())!.AsArray().OfType<JsonObject>().Single(o => (string)o["hash"]! == hash);
+        Assert.Equal([LinkOf(host, a).Id], row["links"]!.AsArray().Select(x => (string)x!).ToArray());
+        var other = new Fixture(new ArchitectureModule());
+        Assert.All(other.Session.Query("link.models", new JsonObject())!.AsArray().OfType<JsonObject>(), o => Assert.Empty(o["links"]!.AsArray()));
+        File.Delete(path);
+    }
+
+    [Fact]
     public void Its_elements_are_named_by_the_ids_an_import_gives_them()
     {
         var (path, bytes, source) = Source();

@@ -630,6 +630,8 @@ Eticheta e în direct: dă-i peretelui alt finisaj sau materialului altă cheie,
 
 **Cheile.** Fiecare material are o singură cheie în tot proiectul. Implicit e un număr: primul material cheiat pe un desen e 1, următorul 2 și tot așa, în ordinea în care primesc prima dată o cheie. Un număr se dă o dată și se păstrează: un material adăugat mai târziu îl ia pe următorul, un material șters își lasă numărul nefolosit, așa că o planșă deja emisă nu își schimbă niciodată cheile. **Gestionare → Materiale → Date** arată cheia și numărul unui material; scrie un cod propriu la **Cheia** (`F1`, `RF-02`) ca să fie folosit în locul lui, sau lasă-l gol pentru număr. **Numerotează-l** îi dă unui material numărul înainte să primească o cheie pe un desen. **Gestionare → Standarde de desen → Proiect → Formatul cheilor de material** scrie numerele: `{n}` pentru numărul singur (implicit), `F{n}` pentru F1, F2, `M-{n:00}` pentru M-01, M-02. Codul propriu al unui material are întâietate față de format. Două materiale nu au niciodată aceeași cheie: un cod pe care îl are alt material e refuzat.
 
+**Renumerotează cheile**, lângă format, numerotează din nou de la 1 fiecare material cu cheie, în ordinea lui de acum, închizând golurile lăsate de materialele șterse. Schimbă chei pe care planșele le arată deja, așa că întreabă întâi, iar într-o sesiune comună doar gazda o rulează; codul propriu al unui material rămâne. Un singur pas de anulare.
+
 Pe o planșă, o [legendă](sheets.md#desenul-pe-plansa) setată pe **ce arată vederile** sau **cele etichetate cu o cheie** listează fiecare cheie cu numele și descrierea materialului ei, în ordinea cheilor.
 
 ![Etichete de cheie de material pe o fațadă: tencuiala și soclul, fiecare cu cheia lui](shots/material-key-tag.webp)
