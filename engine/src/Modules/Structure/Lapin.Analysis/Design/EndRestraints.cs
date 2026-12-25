@@ -16,6 +16,8 @@ sealed class EndRestraints
 {
     /// <summary>How far above or below a node a slab's mid-plane, or another column's end, still meets it (m).</summary>
     const double Level = 0.3;
+    /// <summary>How far short of the next column or wall a floor may stop and still span to it (m): half a support's width.</summary>
+    const double Reach = 0.5;
     /// <summary>A beam within 45° of a direction frames in from that side; a support within 45° of it ends a slab's span that way.</summary>
     static readonly double Cos45 = Math.Sqrt(0.5) - 1e-9;
 
@@ -88,27 +90,35 @@ sealed class EndRestraints
         var u = (_sp.Problem.Nodes[far] - _sp.Problem.Nodes[node]).Xy.Normalized();
         // The beam bends about the plan axis across it; only that rotation's share along the column's reaches it (cos² of the angle).
         var axis = u.Perp;
-        var (onZ, onY) = (Vec2.Dot(axis, e.Ez.Xy), Vec2.Dot(axis, e.Ey.Xy));
-        var inertia = e.I33 * onZ * onZ + e.I22 * onY * onY;
-        var release = Math.Abs(onZ) >= Math.Abs(onY) ? 5 : 4;
-        if (e.I == node ? e.ReleaseI[release] : e.ReleaseJ[release]) return (0, u);
-        // A beam cut where others cross it runs on to the column, wall or support that carries it.
-        var (piece, length) = (first, e.L);
-        while (!Carried(far) && Next(piece, far, u) is { } next)
+        (double I, int Release) About(FrameElement piece)
         {
-            (piece, far) = (next, _sp.Members[next].I == far ? _sp.Members[next].J : _sp.Members[next].I);
-            length += _sp.Members[next].L;
+            var (onZ, onY) = (Vec2.Dot(axis, piece.Ez.Xy), Vec2.Dot(axis, piece.Ey.Xy));
+            return (piece.I33 * onZ * onZ + piece.I22 * onY * onY, Math.Abs(onZ) >= Math.Abs(onY) ? 5 : 4);
+        }
+        bool Released(FrameElement piece, int at) => (piece.I == at ? piece.ReleaseI : piece.ReleaseJ)[About(piece).Release];
+        if (Released(e, node)) return (0, u);
+        // A beam cut where others cross it, or drawn in pieces, runs on to the column, wall or support that carries it.
+        var (last, length) = (first, e.L);
+        var pieces = new List<FrameElement> { e };
+        while (!Carried(far) && Next(last, far, u) is { } next)
+        {
+            var piece = _sp.Members[next];
+            // A hinge on the way leaves the node no stiffness to count on.
+            if (Released(pieces[^1], far) || Released(piece, far)) return (0, u);
+            (last, far) = (next, piece.I == far ? piece.J : piece.I);
+            length += piece.L;
+            pieces.Add(piece);
         }
         var carried = Carried(far);
         if (!carried && _at[far].Count == 1) return (0, u);
-        var last = _sp.Members[piece];
-        var fixedFar = carried && !(last.I == far ? last.ReleaseI[release] : last.ReleaseJ[release]);
-        var factor = e.Material == "concrete" ? (fixedFar ? 2.0 : 1.5) : fixedFar ? 4.0 : 3.0;
+        var fixedFar = carried && !Released(pieces[^1], far);
+        // The least stiff piece over the whole span, so a change of section or material along it never overstates the restraint.
+        var ei = pieces.Min(piece => (piece.Material == "concrete" ? (fixedFar ? 2.0 : 1.5) : fixedFar ? 4.0 : 3.0) * piece.E * About(piece).I);
         var cos = Vec2.Dot(u, d);
-        return (factor * e.E * inertia / length * cos * cos, u);
+        return (ei / length * cos * cos, u);
     }
 
-    int? Next(int piece, int node, Vec2 u) => _at[node].Where(j => j != piece && !Vertical(_sp.Members[j]))
+    int? Next(int piece, int node, Vec2 u) => _at[node].Where(j => j != piece && !Vertical(_sp.Members[j]) && !_sp.Axial.Contains(_sp.Members[j].SourceId ?? ""))
         .Where(j => Vec2.Dot((_sp.Problem.Nodes[_sp.Members[j].I == node ? _sp.Members[j].J : _sp.Members[j].I] - _sp.Problem.Nodes[node]).Xy.Normalized(), u) > 0.999)
         .Select(j => (int?)j).FirstOrDefault();
 
@@ -129,12 +139,13 @@ sealed class EndRestraints
     }
 
     /// <summary>
-    /// The slab strip that frames in on <paramref name="side"/>: it spans to the next column or wall that way (none: a cantilever
-    /// edge, nothing) and is as wide as half the way to the next ones across it, or the way to the slab's edge where nearer.
+    /// The slab strip that frames in on <paramref name="side"/>: it spans to the next column or wall that way and is as wide as
+    /// half the way to the next ones across it, or the way to the slab's edge where nearer. With none that way, or the floor
+    /// ending or opening before it, the side is a cantilever edge and gives nothing.
     /// </summary>
     double Strip(Vec2 at, double z, Vec2 side)
     {
-        if (SlabAt(at + side * 0.1, z) is not { } slab || Support(at, z, side) is not { } span) return 0;
+        if (SlabAt(at + side * 0.1, z) is not { } slab || Support(at, z, side) is not { } span || Edge(at, z, side) < span - Reach) return 0;
         var across = side.Perp;
         double Half(Vec2 q) => Math.Min(Edge(at, z, q), Support(at, z, q) / 2 ?? double.PositiveInfinity);
         var b = Half(across) + Half(-across);

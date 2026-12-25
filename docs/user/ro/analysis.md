@@ -192,8 +192,8 @@ O fundație își arată verificările și barele inferioare de care are nevoie,
 
 **Lungimea de flambaj a unui stâlp din beton (EN 1992-1-1 5.8.3.2).** Când un stâlp din beton nu are propriile ky sau kz, nici Lcr,y sau Lcr,z, lungimea lui de flambaj vine din ce îi blochează cele două capete. La fiecare capăt k este EI/l al stâlpului împărțit la rigiditatea la rotire de acolo, cel puțin 0,1:
 
-- o grindă din beton, fisurată, care intră în nod dă 2EI/L, sau 1,5EI/L când capătul îndepărtat e eliberat sau nu e susținut de stâlp, perete ori reazem (o grindă din oțel sau lemn 4EI/L sau 3EI/L, o consolă nimic);
-- pe o latură fără grindă, fâșia unei plăci din beton dă 2EI/L, lată cât jumătatea drumului până la reazemele vecine;
+- o grindă din beton, fisurată, care intră în nod dă 2EI/L, sau 1,5EI/L când capătul îndepărtat e eliberat sau nu e susținut de stâlp, perete ori reazem (o grindă din oțel sau lemn 4EI/L sau 3EI/L, o consolă nimic). O grindă desenată din bucăți merge până la ce o susține, cu rigiditatea celei mai slabe bucăți, și nu dă nimic când are o articulație pe drum;
+- pe o latură fără grindă, fâșia unei plăci din beton dă 2EI/L, lată cât jumătatea drumului până la reazemele vecine, și nimic când placa se oprește sau are un gol cu mai mult de 0,5 m înaintea stâlpului sau peretelui următor din acea direcție;
 - o fundație sau un reazem dă resortul lui de rotire, iar un capăt e încastrat (k = 0,1) unde reazemul ține rotirea sau un perete din beton stă în planul de încovoiere;
 - un capăt eliberat (articulat) nu are rigiditate, iar stâlpii de deasupra și de dedesubt nu adaugă nimic.
 

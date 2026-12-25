@@ -86,8 +86,13 @@ public static class ConcreteMembers
             }
         }
         else if (m.ProvidedBars is { } pb)
-            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
-                "From the type's bars (the rebar module's settings)."));
+        {
+            // With no axial check only As,min is known, which says nothing about whether the bars are enough.
+            var open = checks.Any(x => x is { Key: "concrete.column", Done: false });
+            checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", open ? 0 : need[2] / pb,
+                [new(open ? "As,min" : "As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
+                open ? "Not verified: the axial check found no effective length, so only As,min is known." : "From the type's bars (the rebar module's settings).", !open));
+        }
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
     }
 

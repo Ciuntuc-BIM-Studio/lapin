@@ -87,7 +87,7 @@ public class EffectiveLengthTests(ITestOutputHelper output)
         // 1.82 m along X.
         var t = AnalysisRunTests.Frame6x4();
         Assert.Equal([3.666, 3.771], Used(t.F, t.Columns[0]), Close);
-        Assert.Contains(t.F.Session.Query("analysis.checks", [])!["notes"]!.AsArray(), n => ((string)n!).Contains("Concrete columns take EN 1992-1-1 eq. 5.16's unbraced lengths"));
+        Assert.Contains(t.F.Session.Query("analysis.checks", [])!["notes"]!.AsArray(), n => ((string)n!).Contains("Concrete columns with no free end and no k or length of their own take EN 1992-1-1 eq. 5.16's unbraced lengths"));
 
         var f = t.F;
         var wall = (string)f.Run("architecture.createWallType", new JsonObject
@@ -172,6 +172,72 @@ public class EffectiveLengthTests(ITestOutputHelper output)
         Assert.True((bool)Column(Lengths(t.F, t.Columns[0]).Member)["done"]!);
     }
 
+    // The next three hold what the review of GitHub #273's change found (pull request 351).
+
+    [Fact]
+    public void A_column_with_no_effective_length_is_not_verified_and_states_no_required_steel()
+    {
+        // The mechanism column above, with bars on its type: it must not pass by its shear check, nor give As,min as the steel
+        // it needs, nor its bars as enough.
+        var t = AnalysisRunTests.Frame6x4(rebar: true);
+        var f = t.F;
+        var type = f.Model.RelatingOf(t.Columns[0], IfcClass.RelDefinesByType)!.Id;
+        f.Run("rebar.setColumnBars", new JsonObject { ["id"] = type, ["enabled"] = true, ["perFace"] = 3, ["diameter"] = 0.016 });
+        var pinned = new JsonArray(false, false, false, false, true, true);
+        f.Run("analysis.setReleases", new JsonObject { ["ids"] = new JsonArray(t.Columns[0]), ["i"] = pinned.DeepClone(), ["j"] = pinned.DeepClone() });
+        var (m, _) = Lengths(f, t.Columns[0]);
+        Assert.Equal("concrete.column", (string?)m["governing"]!["key"]);
+        Assert.False((bool)m["done"]!);
+        var row = f.Session.Query("analysis.checks", [])!["members"]!.AsArray().Single(x => (string?)x!["sourceId"] == t.Columns[0])!;
+        Assert.False((bool)row["done"]!);
+        Assert.False(m["reinforcement"]!.AsObject().ContainsKey("total"));
+        Assert.False((bool)One(m, "concrete.barsProvided")["done"]!);
+        var (other, _) = Lengths(f, t.Columns[1]);
+        Assert.True((bool)other["done"]!);
+        Assert.True(other["reinforcement"]!.AsObject().ContainsKey("total"));
+        Assert.True((bool)One(other, "concrete.barsProvided")["done"]!);
+    }
+
+    [Fact]
+    public void A_beam_drawn_in_pieces_restrains_with_its_weakest_piece_and_not_at_all_through_a_hinge()
+    {
+        // The corner column's 6 m beam along X drawn as 3 m of 300 × 500 and 3 m of 200 × 300: with the weaker piece's EI over
+        // the whole span, k2 = (0.3⁴/12 / 2.9) / (2 × 0.2 × 0.3³/12 / 6) = 1.55 and eq. 5.15 gives 2.10 m.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var small = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B20x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.2, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        string Piece(double x1, double x2, string type) =>
+            (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = x1, ["y1"] = 0, ["x2"] = x2, ["y2"] = 0, ["typeId"] = type })!["id"]!;
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Beams[0]) });
+        var near = Piece(0, 3, t.BeamType);
+        Piece(3, 6, small);
+        f.Run("analysis.setDesign", new JsonObject { ["bracing"] = "braced" });
+        Assert.Equal([1.762, 2.100], Used(f, t.Columns[0]), Close);
+        // Hinged where the two meet, the beam gives the column nothing along X: k2 = ∞, 2.23 m.
+        f.Run("analysis.setReleases", new JsonObject
+        {
+            ["ids"] = new JsonArray(near), ["i"] = new JsonArray(false, false, false, false, false, false), ["j"] = new JsonArray(false, false, false, false, true, true),
+        });
+        Assert.Equal([1.762, 2.229], Used(f, t.Columns[0]), Close);
+    }
+
+    [Fact]
+    public void A_floor_that_stops_before_the_next_column_gives_no_slab_strip_toward_it()
+    {
+        // No beams, and only a 1.15 m patch of floor on the corner column, the next columns 6 m and 4 m away. It spans to
+        // neither, so k2 = ∞ both ways: eq. 5.15 gives 2.23 m.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var floor = f.Model.RelatingOf(t.Slab, IfcClass.RelDefinesByType)!.Id;
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Beams.Append(t.Slab).Select(x => (JsonNode)x).ToArray()) });
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(-0.15, -0.15, 1, 1), ["typeId"] = floor });
+        f.Run("analysis.setDesign", new JsonObject { ["bracing"] = "braced" });
+        Assert.Equal([2.229, 2.229], Used(f, t.Columns[0]), Close);
+    }
+
     /// <summary>The JRC's flat slab building: two bays of 7.125 m by two of 6 m, two 4 m storeys, and its interior upper column.</summary>
     static (Fixture F, string Column) JrcFlatSlab()
     {
@@ -227,6 +293,7 @@ public class EffectiveLengthTests(ITestOutputHelper output)
         return (member, lengths);
     }
 
-    static JsonObject Column(JsonObject member) => member["checks"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["key"] == "concrete.column");
+    static JsonObject Column(JsonObject member) => One(member, "concrete.column");
+    static JsonObject One(JsonObject member, string key) => member["checks"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["key"] == key);
     static double Value(JsonObject check, string name) => (double)check["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
 }

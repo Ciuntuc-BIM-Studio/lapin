@@ -17,6 +17,8 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
     public LengthsInfo? Lengths { get; init; }
     /// <summary>The standard it was checked by, as the results name it (docs/plan-aci-aisc.md §2).</summary>
     public string? Standard { get; init; }
+    /// <summary>A column whose axial check could not be made (a mechanism), so its longitudinal steel is unknown.</summary>
+    public bool Unverified => Checks.Any(c => c is { Key: "concrete.column", Done: false });
     public Check? Governing
     {
         get
@@ -25,7 +27,9 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
             // but does not fail the member over it.
             var calcDone = Checks.Any(c => c.Key == "concrete.deflectionCalc" && c.Done);
             var done = Checks.Where(c => c.Done && !(calcDone && c.Key == "concrete.deflection")).ToList();
-            return (done.Count > 0 ? done.MaxBy(c => c.Utilisation) : Checks.MaxBy(c => c.Utilisation));
+            var worst = done.Count > 0 ? done.MaxBy(c => c.Utilisation) : Checks.MaxBy(c => c.Utilisation);
+            // With no axial check the member is not verified, unless another check already fails it.
+            return Unverified && !(worst?.Utilisation > 1 + 1e-9) ? Checks.First(c => c is { Key: "concrete.column", Done: false }) : worst;
         }
     }
     public double Utilisation => Governing?.Utilisation ?? 0;
@@ -521,7 +525,7 @@ public sealed class DesignRun
     {
         var unbraced = Unbraced(sp);
         if (unbraced.Count > 0 && _unbracedColumns)
-            Notes.Add($"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. Concrete columns take EN 1992-1-1 eq. 5.16's unbraced lengths there unless set braced (analysis.setDesign bracing). Other buckling lengths assume a braced frame unless taken from αcr; give them their own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
+            Notes.Add($"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. Concrete columns with no free end and no k or length of their own take EN 1992-1-1 eq. 5.16's unbraced lengths there unless set braced (analysis.setDesign bracing). Other buckling lengths assume a braced frame unless taken from αcr; give them their own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
         else if (unbraced.Count > 0)
             Notes.Add(Members.Any(x => x.Lengths?.FromAlpha == true && !x.Lengths.Informative)
                 ? $"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way; the members with their lengths from αcr take the sway modes (§14.24), the others assume a braced frame (k > 1 theirs to give, analysis.setDesign)."
@@ -2002,7 +2006,7 @@ public sealed class DesignRun
         o["members"] = new JsonArray(Members.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Checks.Any(c => c.Done), ["governing"] = Gov(x.Governing),
+            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Governing is { Done: true }, ["governing"] = Gov(x.Governing),
             ["lengths"] = LengthsJson(x.Lengths), ["standard"] = x.Standard,
         }).ToArray());
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
@@ -2057,9 +2061,9 @@ public sealed class DesignRun
             ["id"] = id, ["indicative"] = true,
             ["members"] = new JsonArray(ms.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Id, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
+                ["id"] = x.Id, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["done"] = x.Governing is { Done: true }, ["governing"] = Gov(x.Governing),
                 ["standard"] = x.Standard, ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
-                ["reinforcement"] = x.Need is { } n ? NeedJson(n) : null, ["lengths"] = LengthsJson(x.Lengths),
+                ["reinforcement"] = x.Need is null ? null : NeedJson(x), ["lengths"] = LengthsJson(x.Lengths),
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
@@ -2098,11 +2102,18 @@ public sealed class DesignRun
         };
     }
 
-    static JsonObject NeedJson(Required n) => new()
+    static JsonObject NeedJson(MemberDesign x)
     {
-        ["bottom"] = Math.Round(n.Bottom * 1e4, 3), ["top"] = Math.Round(n.Top * 1e4, 3), ["total"] = Math.Round(n.Total * 1e4, 3), ["stirrups"] = Math.Round(n.Stirrups * 1e4, 3),
-        ["side"] = Math.Round(n.Side * 1e4, 3), ["unit"] = "cm² (stirrups cm²/m)",
-    };
+        var n = x.Need!;
+        var o = new JsonObject
+        {
+            ["bottom"] = Math.Round(n.Bottom * 1e4, 3), ["top"] = Math.Round(n.Top * 1e4, 3), ["total"] = Math.Round(n.Total * 1e4, 3), ["stirrups"] = Math.Round(n.Stirrups * 1e4, 3),
+            ["side"] = Math.Round(n.Side * 1e4, 3), ["unit"] = "cm² (stirrups cm²/m)",
+        };
+        // A column with no axial check holds only As,min as its total, which would read as the steel it needs.
+        if (x.Unverified) o.Remove("total");
+        return o;
+    }
 
     static JsonObject SectionJson(WallSection s) => new()
     {
@@ -2186,7 +2197,7 @@ public sealed class DesignRun
             ["indicative"] = true, ["unit"] = "cm² (bars), cm²/m (stirrups, surfaces)",
             ["members"] = new JsonArray(Members.Where(x => x.Need != null && Takes(x.Id, x.SourceId)).Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["required"] = NeedJson(x.Need!),
+                ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["required"] = NeedJson(x),
                 ["provided"] = x.Checks.FirstOrDefault(c => c.Key is "concrete.stirrupsProvided" or "concrete.barsProvided") is { } pc ? pc.ToJson() : null,
             }).ToArray()),
             ["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Group, x.SourceId)).Select(x =>

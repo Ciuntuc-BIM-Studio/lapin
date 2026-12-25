@@ -194,8 +194,8 @@ A footing lists its checks and the bottom bars it needs, as whole bars each way 
 
 **A concrete column's effective length (EN 1992-1-1 5.8.3.2).** When a concrete column has no ky or kz and no Lcr,y or Lcr,z of its own, its effective length comes from what restrains its two ends. At each end k is the column's EI/l divided by the rotational stiffness there, and at least 0.1:
 
-- a cracked concrete beam that frames in gives 2EI/L, or 1.5EI/L when its far end is released or is carried by no column, wall or support (a steel or timber beam 4EI/L or 3EI/L, a cantilever nothing);
-- on a side with no beam, the strip of a concrete slab gives 2EI/L, as wide as half the way to the neighbouring supports;
+- a cracked concrete beam that frames in gives 2EI/L, or 1.5EI/L when its far end is released or is carried by no column, wall or support (a steel or timber beam 4EI/L or 3EI/L, a cantilever nothing). A beam drawn in pieces runs on to what carries it, with the stiffness of its weakest piece, and gives nothing when a hinge sits on the way;
+- on a side with no beam, the strip of a concrete slab gives 2EI/L, as wide as half the way to the neighbouring supports, and nothing when the floor stops or opens more than 0.5 m short of the next column or wall that way;
 - a footing or support gives its rotational spring, and an end is fixed (k = 0.1) where the support holds the rotation or a concrete wall stands in the plane of bending;
 - a released (pinned) end has no stiffness, and the columns above and below add nothing.
 
