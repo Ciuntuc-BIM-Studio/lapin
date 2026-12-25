@@ -13,7 +13,7 @@ It works in two places:
 
 ## Drawing the rooms
 
-**Architecture → Space layout** fades the plan and puts the layout's controls in place of Properties; **Done** (or <kbd>Esc</kbd>) leaves it. **New layout** starts from three bays by two (axes A–D, 1–3), a small house's programme and the ground floor as one room to cut. Every gesture is one step that **Undo** takes back.
+**Architecture → Space layout** fades the plan and puts the layout's controls in place of Properties; **Done** (or <kbd>Esc</kbd>) leaves it. **New layout** starts from three bays by two (axes A–D, 1–3), a small house's programme and the ground floor as one room to cut. Every gesture is one step that **Undo** takes back. **Delete layout** takes the layout shown out of the project, after asking: what it built stays, as walls, floors and rooms of their own, and **Undo** brings the layout back.
 
 ![The space layout tool: a two-storey house on its axes, the programme and the requirements beside it](shots/space-layout-tool.webp)
 

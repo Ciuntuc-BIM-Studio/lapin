@@ -104,7 +104,8 @@ export function shownSelection(selected: readonly string[], nodes: ReadonlyMap<s
 /**
  * A kind of group a module owns (a shell's: what it built, decision 3811): a double-click opens the module's own edit mode
  * (`open`) instead of the group's, its properties offer that as `openLabel`, Ungroup asks `ungroupConfirm` first and is called
- * `ungroupLabel`, and it takes no IFC class (`classless`).
+ * `ungroupLabel`, and it takes no IFC class (`classless`). `remove`: what the module offers beside them, in the right-click menu
+ * and the group's properties (a shell deleted, what it built kept: decision 3811).
  */
 export interface GroupKind {
   is: (node: NodeDto) => boolean;
@@ -114,6 +115,7 @@ export interface GroupKind {
   ungroupLabel?: string;
   ungroupConfirm?: string;
   classless?: boolean;
+  remove?: { label: string; title?: string; run: (node: NodeDto) => void | Promise<void> };
 }
 const kinds: GroupKind[] = [];
 export function addGroupKind(k: GroupKind): void { if (!kinds.includes(k)) kinds.push(k); }

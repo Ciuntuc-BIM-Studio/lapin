@@ -21,6 +21,8 @@ import { refreshScopeHidden } from '../../../platform/scopeHidden';
 import { builtIds, useBuiltModel } from './builtModel';
 import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
+import { confirmAction } from '../../../shell/prompts';
+import type { NodeDto } from '../../../engine/protocol';
 import { t } from '../../../i18n';
 import { createPreview, type Preview, type PreviewStatus } from './preview';
 import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
@@ -515,6 +517,18 @@ export const SHELL_TAB: RibbonTabDef = {
   ],
 };
 
+/**
+ * Delete shell, keep what it built (architecture.deleteShell, one undo step; decision 3811): asked first, the shell is taken
+ * away and its group exploded, its elements plain Lapin elements; plain Delete would take the elements away instead.
+ */
+export async function deleteShellOf(group: NodeDto): Promise<void> {
+  const id = shellGroupShell(group);
+  const shell = id ? useSession.getState().nodes.get(id) : undefined;
+  if (!id || !shell) return;
+  if (!(await confirmAction('Delete the shell „{name}”? What it built stays, as plain elements no longer in its group. Undo brings the shell back.', { name: shell.name }))) return;
+  await execute('architecture.deleteShell', { id });
+}
+
 let registered = false;
 /** Tab: on an element a shell built, its edit mode; in edit mode, leave it applying. */
 export function registerShellKeys(): void {
@@ -530,6 +544,7 @@ export function registerShellKeys(): void {
     ungroupLabel: 'Explode',
     ungroupConfirm: 'Explode „{name}”? Its elements become plain Lapin elements, no longer the shell\'s: building the shell again makes new ones, so move or delete these first.',
     classless: true,
+    remove: { label: 'Delete shell, keep what it built', title: 'The shell taken away: what it built stays, plain elements out of its group (Undo brings the shell back)', run: deleteShellOf },
   });
   tabHandlers.add(() => {
     const target = document.activeElement as HTMLElement | null;

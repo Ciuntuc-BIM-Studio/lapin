@@ -8,7 +8,8 @@
  */
 
 import { useEffect } from 'react';
-import { Hammer, LayoutDashboard, Maximize, Plus, WandSparkles } from 'lucide-react';
+import { Hammer, LayoutDashboard, Maximize, Plus, Trash2, WandSparkles } from 'lucide-react';
+import { confirmAction } from '../../../shell/prompts';
 import { create } from 'zustand';
 import { execute, query, useSession } from '../../../engine/session';
 import type { NodeDto } from '../../../engine/protocol';
@@ -116,6 +117,22 @@ export async function newLayout(): Promise<void> {
   if (r?.id) { useSpaceLayout.setState({ layoutId: r.id, readOf: '', read: null, storey: 0, message: null }); await refresh(); }
 }
 
+/**
+ * Delete layout (architecture.deleteLayout, one undo step): the layout taken out of the project, what it built kept as plain
+ * walls, floors and rooms; asked first. The panel goes on with the next layout, if there is one.
+ */
+export async function deleteLayout(): Promise<void> {
+  const { layoutId } = useSpaceLayout.getState();
+  const node = layoutId ? useSession.getState().nodes.get(layoutId) : null;
+  if (!layoutId || !node) return;
+  if (!(await confirmAction('Delete the layout „{name}”? What it built stays as it is: walls, floors and rooms of their own. Undo brings the layout back.', { name: node.name }))) return;
+  await execute('architecture.deleteLayout', { id: layoutId });
+  if (useSession.getState().error) return;
+  const next = projectLayouts().find((l) => l.id !== layoutId)?.id ?? null;
+  useSpaceLayout.setState({ layoutId: next, readOf: '', read: null, storey: 0, message: null, proposal: null, report: null });
+  await refresh();
+}
+
 /** A gesture's result: its text saved (one undo step), or what it said. */
 export async function applyEdit(r: EditResult): Promise<void> {
   const { layoutId } = useSpaceLayout.getState();
@@ -175,6 +192,7 @@ export function SpaceLayoutPanel() {
         )}
         <button type="button" className="btn small" data-testid="sl-fit" title="Frame the plan on the layout" onClick={fitLayout} disabled={!st.read?.ok}><Maximize size={12} />Fit</button>
         <button type="button" className="btn small" data-testid="sl-new" title="A new layout: three bays by two and a small house's programme, to cut" onClick={() => void newLayout()}><Plus size={12} />New layout</button>
+        {node && <button type="button" className="btn small" data-testid="sl-delete" title="Take the layout out of the project; what it built stays (Undo brings it back)" onClick={() => void deleteLayout()}><Trash2 size={12} />Delete layout</button>}
       </div>
       {!node
         ? <p className="muted small">The project has no space layout yet: start one with New layout, or write one in a notebook's layout cell.</p>

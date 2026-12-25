@@ -7,13 +7,15 @@
  * back to the type's. "Edit layers" drags the edges in plans and sections instead.
  */
 
-import { Layers, Plus, RotateCcw, X } from 'lucide-react';
+import { Eraser, Layers, Plus, RotateCcw, X } from 'lucide-react';
+import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { materialName, typeLayers, typeOf } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
 import { LengthField } from '../../shell/cells';
-import { EDGE, FACE_EDGES, OUTLINE, WALL_EDGES, changeSteps, extentRows, extentsOf, isFaceEdge, newExtent, removeArgs, sameKey, setArgs, toEdge, type LayerExtent } from './layerExtents';
+import { EDGE, FACE_EDGES, OUTLINE, WALL_EDGES, changeSteps, clearExtentIds, extentRows, extentsOf, isFaceEdge, newExtent, removeArgs, sameKey, setArgs, toEdge, type LayerExtent } from './layerExtents';
 import { openLayerEdit } from './layerEdit';
+import { t } from '../../i18n';
 
 const OFFSET_TIP = 'How far the layer goes past this edge (positive) or stops short of it (negative)';
 const CUTS_TIP = 'What the layer past the edge does where it meets another element: overlaps it, cuts it, or cuts it only where its element comes first in the cut order';
@@ -30,6 +32,7 @@ const cutsOf = (v: string): LayerExtent['cuts'] => (v === 'order' ? 'order' : v 
 
 export function LayerExtentsSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
+  const selected = useUi((s) => s.selected);
   const relations = useSession((s) => s.relations);
   const model = { nodes, relations };
   const isType = TYPES.has(node.type);
@@ -53,6 +56,7 @@ export function LayerExtentsSection({ node }: { node: NodeDto }) {
     return toEdge(x, v, layers);
   };
   const fresh = newExtent(wall, layers, rows.map((r) => r.x));
+  const clearing = isType ? [] : clearExtentIds(node.id, selected, (id) => nodes.get(id)?.props, (id) => nodes.get(id)?.type);
   return (
     <div className="layer-extents" data-testid="layer-extents">
       {isType && <p className="muted small">{wall ? 'Every wall of this type starts with these; its own extent at the same place wins.' : 'Every floor of this type starts with these; its own extent at the same place wins.'}</p>}
@@ -95,6 +99,12 @@ export function LayerExtentsSection({ node }: { node: NodeDto }) {
         {!isType && node.editable && (
           <button type="button" className="small" data-testid="layer-extent-edit" title="Drag each layer's edges in plans and sections" onClick={() => openLayerEdit()}>
             <Layers size={12} /> Edit layers
+          </button>
+        )}
+        {clearing.length > 0 && node.editable && (
+          <button type="button" className="small" data-testid="layer-extent-clear" title="Take away every layer extent of its own, and of the other walls and floors selected: their layers end at the edges again, or where their type's take them"
+            onClick={() => void execute('architecture.clearLayerExtents', { ids: clearing })}>
+            <Eraser size={12} /> {clearing.length > 1 ? `${t('Clear all')} (${clearing.length})` : t('Clear all')}
           </button>
         )}
       </div>

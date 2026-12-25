@@ -16,6 +16,7 @@ import { enterScope, exitScope, useScope } from '../../platform/scope';
 import { endDirect, startDirect, type DirectOwner } from '../../viewport/sketch/direct';
 import { cancel as cancelCommand } from '../../viewport/cad/session';
 import { toWorld } from '../../viewport/workPlane';
+import { ask, choiceField, textField } from '../../shell/AskBox';
 
 export const PAINTER = 'Finishes';
 export const ZONE = 'LapinFinishZone';
@@ -154,3 +155,47 @@ export const surfaceFinishSchedule: ToolDef = {
 
 /** The palette as the engine lists it. */
 export const paletteQuery = () => query<PaletteEntry[]>('architecture.finishPalette', {});
+
+/** A surface finish's layers as the editor writes them: one a line, from the face outward, its material then its thickness in mm. */
+export const finishLayersText = (layers: readonly { material: string; thickness: number }[]): string =>
+  layers.map((l) => `${l.material} ${Math.round(l.thickness * 10000) / 10}`).join('\n');
+
+/** The editor's lines read back (the last number on a line is its thickness in mm, the rest its material); null when a line is not one. */
+export function parseFinishLayers(text: string): { material: string; thickness: number }[] | null {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  const out: { material: string; thickness: number }[] = [];
+  for (const line of lines) {
+    const m = /^(.*?)[\s;,]+(-?\d+(?:[.,]\d+)?)\s*(?:mm)?$/i.exec(line);
+    const material = m?.[1].trim();
+    const mm = m ? Number(m[2].replace(',', '.')) : NaN;
+    if (!m || !material || !Number.isFinite(mm) || mm < 0) return null;
+    out.push({ material, thickness: mm / 1000 });
+  }
+  return out;
+}
+
+export const FINISH_USES: { value: string; label: string }[] = [
+  { value: 'any', label: 'Any face' }, { value: 'walls', label: 'Walls' }, { value: 'floors', label: 'Floors' }, { value: 'ceilings', label: 'Ceilings' },
+];
+
+/**
+ * A surface finish of the user's own (forum topic 83): its name, what it is for (which only orders the palette) and its layers,
+ * asked in one box; a new one made (architecture.createSurfaceFinishType) or one of the project's changed
+ * (architecture.updateSurfaceFinishType), what it painted following. One undo step; the new one is the brush's finish.
+ */
+export async function editSurfaceFinish(entry?: Pick<PaletteEntry, 'typeId' | 'name' | 'use' | 'layers'>): Promise<void> {
+  const v = await ask(entry ? 'Change surface finish' : 'New surface finish', [
+    textField('name', 'Name', entry?.name ?? ''),
+    choiceField('use', 'For', entry?.use ?? 'any', FINISH_USES),
+    { key: 'layers', label: 'Layers, from the face out (material and mm, one a line)', value: finishLayersText(entry?.layers ?? [{ material: 'Lime plaster', thickness: 0.02 }]), text: true, multiline: true },
+  ], {
+    check: (a) => (!String(a.name ?? '').trim() ? { key: 'name', message: 'A surface finish needs a name.' }
+      : parseFinishLayers(String(a.layers ?? '')) ? null : { key: 'layers', message: 'Each line is a material and its thickness in mm: Lime plaster 20.' }),
+  });
+  if (!v) return;
+  const spec = { name: String(v.name).trim(), use: String(v.use), layers: parseFinishLayers(String(v.layers))! };
+  if (entry?.typeId) { await execute('architecture.updateSurfaceFinishType', { id: entry.typeId, spec }); return; }
+  const r = await execute('architecture.createSurfaceFinishType', { spec }) as { id?: string } | null;
+  if (r?.id) usePainter.setState({ finish: { name: spec.name, typeId: r.id } });
+}

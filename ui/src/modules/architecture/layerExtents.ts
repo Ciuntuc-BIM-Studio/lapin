@@ -95,3 +95,12 @@ export function newExtent(wall: boolean, layers: Layer[], all: LayerExtent[]): L
   }
   return null;
 }
+
+/**
+ * What "Clear all" takes the extents away from (architecture.clearLayerExtents, one undo step): the element shown and the other
+ * walls and floors selected with it, each that has extents of its own; a type's rows stay its type's.
+ */
+export function clearExtentIds(nodeId: string, selected: readonly string[], props: (id: string) => Record<string, unknown> | undefined, type: (id: string) => string | undefined): string[] {
+  const ids = selected.includes(nodeId) ? selected : [nodeId];
+  return ids.filter((id) => (type(id) === 'IfcWall' || type(id) === 'IfcSlab') && extentsOf(props(id) ?? {}).length > 0);
+}

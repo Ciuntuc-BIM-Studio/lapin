@@ -2195,6 +2195,7 @@ export const scenes = [
       const finishAfter = await volume(slab, 'layer:0');
       t.expect(Math.abs(finishAfter - finishBefore - 6 * 0.05 * 0.02) < 1e-6, `the finish goes 5 cm past the floor's top edge (${(finishAfter - finishBefore).toFixed(5)} m³ more)`);
       await t.shot('layer-extents', { of: 'aside.props [data-testid=layer-extents]', pad: 6 });
+      t.expect(await section.locator('[data-testid=layer-extent-clear]').count() === 1, 'Clear all is offered on a floor with an extent of its own');
       // Edit layers: a grip on each edge of each layer; the finish's first edge (y = −2) dragged 30 cm out (away from the snaps on the edge).
       await section.locator('[data-testid=layer-extent-edit]').click();
       await t.wait(1500);
@@ -5991,6 +5992,14 @@ export const scenes = [
       await t.shot('map-articles', { of: '[data-testid=map-articles]', pad: 0 });
       await t.page.locator('[data-testid=map-apply]').click();
       await t.wait(800);
+      // The article rules in the project (cost.rules), the plaster's and one by category, and × on the category's (cost.removeRule).
+      await t.cmd('cost.setRule', { category: 'Insulation', code: 'TEN01' });
+      await t.tool('cost.map');
+      await t.page.locator('[data-testid=map-rules]').waitFor({ timeout: 10_000 });
+      t.expect(await t.page.locator('[data-testid=map-rules] li').count() === 2, 'Map articles lists the two rules');
+      await t.page.locator('[data-testid=map-rules] li').filter({ hasText: 'Insulation' }).locator('[data-testid=map-rule-remove]').click();
+      await t.until(async () => !(await t.nodes()).some((n) => n.type === 'LapinArticleRule' && n.props?.category === 'Insulation'), '× takes the category\'s rule away');
+      await t.ui({ dialog: null });
       // The floor, the door and the windows by their types; a line of one's own for the site fence.
       const nodes = await t.nodes();
       const typeOf = (cls) => nodes.find((n) => n.type === cls)?.id;
@@ -8193,7 +8202,20 @@ export const scenes = [
       await t.wait(1800);
       t.expect(await t.page.locator('.scope-bar').count() === 1, 'the painter is an edit mode');
       await t.shot('finish-painter');
-      await t.page.locator('[data-testid=finish-painter-done]').click();
+      // A surface finish of one's own (architecture.createSurfaceFinishType): its name, use and layers, one a line.
+      await t.page.locator('[data-testid=finish-new]').click();
+      await t.page.locator('.ask-box').waitFor({ timeout: 5000 });
+      await t.page.locator('.ask-box input').first().fill('Clay plaster 30');
+      await t.page.locator('.ask-box select').first().selectOption('walls');
+      await t.page.locator('.ask-box textarea').fill('Clay plaster 25\nClay paint 5');
+      await t.wait(400);
+      await t.shot('surface-finish-new', { of: '.ask-box', pad: 0 });
+      await t.keys('ControlOrMeta+Enter');
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinSurfaceFinishType' && n.name === 'Clay plaster 30'), 'New surface finish… makes the finish');
+      await t.until(async () => await t.page.locator('[data-testid=finish-painter] [data-palette="Clay plaster 30"]').count() === 1, 'it is in the palette');
+      t.expect(await t.page.locator('[data-testid=finish-painter] [data-testid=finish-edit]').count() >= 3, 'each finish of the project has its pencil');
+      // The 3D view's Display chip (its overlay docks, decision 4563) lies over the panel's header: Done clicked as the element.
+      await t.page.locator('[data-testid=finish-painter-done]').evaluate((e) => e.click());
       await t.wait(400);
       t.expect(await t.page.locator('[data-testid=finish-painter]').count() === 0, 'Done leaves the painter');
     },
@@ -8858,6 +8880,7 @@ export const scenes = [
       await t.until(async () => (await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selection)) === shellGroup.id, 'a click on a room selects the shell\'s group');
       await propsAdvanced(t);
       await t.until(async () => await page.locator('aside.props [data-action=group-kind-open]').count() > 0, 'its properties offer Edit shell');
+      t.expect(await page.locator('aside.props [data-action=group-kind-remove]').count() === 1, 'and Delete shell, keep what it built');
       await t.shot('shell-group', { of: 'aside.props', pad: 0, maxHeight: 520 });
       // A double-click opens the shell's edit mode, not the group's.
       await page.mouse.dblclick(rx, ry);
@@ -12253,6 +12276,14 @@ export const scenes = [
       await t.keys('Enter');
       await t.until(async () => ((await terrain())?.props.subregions ?? []).length === 1, 'the subregion tool draws a subregion');
       await t.keys('Escape');
+      // A breakline by its tool (civil.setBreakline): a kerb line drawn in plan, its heights the ground's at each point.
+      await t.tool('civil.breakline');
+      await clicks([[24, 4], [30, 9], [36, 12]]);
+      await t.keys('Enter');
+      await t.page.locator('.ask-box').waitFor({ timeout: 5000 });
+      await t.keys('Enter');
+      await t.until(async () => ((await terrain())?.props.breaklines ?? []).length === 1, 'the breakline tool gives the terrain a breakline');
+      await t.keys('Escape');
       // A raised stroke and the cut/fill grid every 5 m: what the brush graded, against the survey.
       await t.cmd('civil.sculpt', { terrainId: id, kind: 'raise', x: 30, y: 8, radius: 5, amount: 1 });
       await t.cmd('civil.updateTerrain', { id, cutFillGrid: 5 });
@@ -12266,6 +12297,7 @@ export const scenes = [
       await select(t, id);
       await t.wait(800);
       await t.until(async () => (await t.page.locator('aside.props').innerText().catch(() => '')).includes('Control cage'), 'the terrain\'s properties show its boundary, tags, subregions, grid and control cage');
+      t.expect(await t.page.locator('aside.props [data-testid=terrain-breakline-remove]').count() === 1, 'the terrain\'s properties list its breakline, with remove');
       await t.shot('terrain-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.ui({ selection: null, selected: [], keyPlan: true });
       await open3d(t);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeSteps, extentsOf, newExtent, outermostLayer, setArgs, toEdge } from './layerExtents';
+import { changeSteps, clearExtentIds, extentsOf, newExtent, outermostLayer, setArgs, toEdge } from './layerExtents';
 
 const layers = [{ material: 'm1', thickness: 0.015 }, { material: 'm2', thickness: 0 }, { material: 'm3', thickness: 0.25, core: true }];
 
@@ -38,5 +38,22 @@ describe('layer extents (forum topic 89)', () => {
     expect(toEdge({ layer: 2, edge: 'bottom', offset: -0.05, cuts: true }, 'interior', three)).toEqual({ layer: 3, edge: 'interior', offset: 0.02 });
     expect(toEdge({ layer: 2, edge: 'top', offset: 0.04 }, 'exterior', three)).toEqual({ layer: 0, edge: 'exterior', offset: 0.04 });
     expect(toEdge({ layer: 0, edge: 'exterior', offset: 0.04 }, 'top', three)).toEqual({ layer: 0, edge: 'top', offset: 0.04 });
+  });
+});
+
+describe('Clear all (architecture.clearLayerExtents)', () => {
+  const props: Record<string, Record<string, unknown>> = {
+    w1: { layerExtents: [{ layer: 0, edge: 'top', offset: 0.1 }] },
+    w2: {},
+    s1: { layerExtents: [{ layer: 1, edge: 'outline', offset: 0.02 }] },
+    c1: { layerExtents: [{ layer: 0, edge: 'top', offset: 0.1 }] },
+  };
+  const types: Record<string, string> = { w1: 'IfcWall', w2: 'IfcWall', s1: 'IfcSlab', c1: 'IfcColumn' };
+  it('takes the element shown and the walls and floors selected with it that have extents of their own', () => {
+    expect(clearExtentIds('w1', ['w1', 'w2', 's1', 'c1'], (id) => props[id], (id) => types[id])).toEqual(['w1', 's1']);
+  });
+  it('takes the element shown alone when it is not in the selection, and nothing when it has none', () => {
+    expect(clearExtentIds('s1', ['w1'], (id) => props[id], (id) => types[id])).toEqual(['s1']);
+    expect(clearExtentIds('w2', ['w2'], (id) => props[id], (id) => types[id])).toEqual([]);
   });
 });

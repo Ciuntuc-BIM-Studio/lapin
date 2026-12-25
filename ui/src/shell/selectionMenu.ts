@@ -46,6 +46,7 @@ export function groupItems(): MenuItem[] {
     const node = groups.length === 1 ? nodes.get(groups[0]) : undefined;
     if (kind && node) items.push({ label: kind.openLabel, onSelect: () => kind.open(node) });
     items.push({ label: kind?.ungroupLabel ?? 'Ungroup', onSelect: () => void ungroupSelection() });
+    if (kind?.remove && node) { const remove = kind.remove; items.push({ label: remove.label, onSelect: () => void remove.run(node) }); }
     if (groups.length === 1) items.push({ label: 'Edit group', onSelect: editSelectedGroup });
   }
   if (useScope.getState().scope && selected.some((id) => groupOf(id))) items.push({ label: 'Remove from group', onSelect: () => void removeFromGroup() });

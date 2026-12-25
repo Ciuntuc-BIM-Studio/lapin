@@ -6,13 +6,13 @@
 
 import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, CircleCheckBig } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleCheckBig, Pencil, Plus } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
 import { useScope } from '../../platform/scope';
 import { activate } from '../../platform/modules';
-import { filterPalette, leavePainter, paintBrush, paintClear, paintEyedropper, paletteQuery, PAINTER, splitLine, splitRect, usePainter, type PainterUseFilter, type PaletteEntry, type PaintFinish } from './finishPainter';
+import { editSurfaceFinish, filterPalette, leavePainter, paintBrush, paintClear, paintEyedropper, paletteQuery, PAINTER, splitLine, splitRect, usePainter, type PainterUseFilter, type PaletteEntry, type PaintFinish } from './finishPainter';
 
 const mm = (layers: { thickness: number }[]) => `${Math.round(layers.reduce((s, l) => s + l.thickness, 0) * 1000 * 10) / 10} mm`;
 
@@ -75,7 +75,11 @@ export function FinishPainterPanel() {
         <input type="checkbox" checked={whole} onChange={(e) => usePainter.setState({ whole: e.target.checked })} />Whole face
       </label>
       <p className="muted small">{finish ? <>Painting with <b data-no-i18n>{finish.name}</b></> : 'Choose a finish, then click a face'}</p>
-      <input className="input small" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter finishes…" aria-label="Filter finishes" data-testid="finish-painter-search" />
+      <div className="row" style={{ gap: 4 }}>
+        <input className="input small grow" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter finishes…" aria-label="Filter finishes" data-testid="finish-painter-search" />
+        {/* A surface finish of one's own (architecture.createSurfaceFinishType): beside the filter, so the panel grows no taller. */}
+        <button type="button" className="icon" data-testid="finish-new" title="New surface finish…: one of your own, its name, what it is for and its layers from the face out, kept in the project" aria-label="New surface finish…" onClick={() => void editSurfaceFinish()}><Plus size={14} /></button>
+      </div>
       <div className="catalog-kinds" role="tablist" aria-label="Finish use">
         {([['all', 'All'], ['walls', 'Walls'], ['floors', 'Floors'], ['ceilings', 'Ceilings']] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={useFilter === id} className={`kind-chip${useFilter === id ? ' on' : ''}`} onClick={() => setUseFilter(id)}>{label}</button>
@@ -100,6 +104,10 @@ export function FinishPainterPanel() {
                       <span data-no-i18n>{e.name}</span>
                     </button>
                     <span className="muted small" title={e.layers.map((l) => `${l.material} ${Math.round(l.thickness * 10000) / 10} mm`).join(' + ')}>{mm(e.layers)}</span>
+                    {e.kind === 'surface' && !e.library && e.typeId && (
+                      <button type="button" className="icon mini" data-testid="finish-edit" title="Change this finish: its name, what it is for and its layers (what it painted follows)" aria-label="Change this finish"
+                        onClick={() => void editSurfaceFinish(e)}><Pencil size={11} /></button>
+                    )}
                   </li>
                 ))}
               </ul>
