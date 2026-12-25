@@ -75,13 +75,15 @@ public class Ec2WorkedExamplesJrcFlatSlabDeflectionTests
         Assert.Equal(1380.0, need.Bottom * 1e6, 1);
         Assert.Equal(0.53488, V(defl, "ρ"), 5);
         Assert.Equal(0.56, V(defl, "ρ"), 0.03);
-        // Its limit is 7.16 on that ρ with the slab's C25/30: 1.2·(11 + 1.5·5·0.5/0.53488) = 21.6130, with no 310/σs factor.
+        // Its limit is 7.16 on that ρ with the slab's C25/30: 1.2·(11 + 1.5·5·0.5/0.53488) = 21.6130. Given no quasi-permanent forces
+        // and no bars, As,req/As,prov = 1 and 7.17's 500/fyk is 1, so no 310/σs factor raises it (the test below gives the forces).
         Assert.Equal(21.6130, V(defl, "limit"), 4);
+        Assert.Equal(1.0, V(defl, "F3"), 9);
         Assert.Equal(1.8561, defl.Utilisation, 4);
         Assert.Contains("7.4.2", defl.Clause);
     }
 
-    [Fact(Skip = "Gap: the span/depth row applies eq. 7.16 only, 'without the 310/σs and long-span factors (7.17)'; the engine has no steel-stress factor and no As,req/As,prov. JRC §3.3.1.4 p. 95 needs both. The 27.776 below takes σs as the book's approximation fyd·Mqp/MEd; a σs worked from the cracked section would differ, so this expected value holds only for an implementation that uses that approximation.")]
+    [Fact]
     public void Clause_7_4_2_the_flat_slab_limit_is_raised_by_310_over_the_steel_stress()
     {
         // JRC §3.3.1.3-3.3.1.4 (pages 94-95): the quasi-permanent steel stress is taken as σs = fyd·MEk/MEd = 435·20.5/36.95 =
@@ -90,12 +92,14 @@ public class Ec2WorkedExamplesJrcFlatSlabDeflectionTests
         // longitudinal reinforcement needs, ρ = 0.5·1.30 = 0.65 % > 0.56 %. On the slab's own C25/30 and the strip's
         // ρ = 0.5349 % (the test above) the same factor 310/241.2 = 1.2851 on 21.6130 gives 27.7758, utilisation
         // 40.1163/27.7758 = 1.4443. The quasi-permanent moment that gives σs is the JRC's 0.5548 of the ULS moment: 53.261 of
-        // 96 kN·m. σs is the book's fyd·Mqp/MEd, which assumes one lever arm for both moments and As,prov = As,req; an engine
-        // that works σs from the cracked section under the quasi-permanent moment gets another σs and so another limit than 27.7758.
+        // 96 kN·m. σs is the book's fyd·Mqp/MEd, which assumes one lever arm for both moments, and As,prov = As,req (the member
+        // names no bars); a σs worked from the cracked section under the quasi-permanent moment would be another one.
         var strip = new ConcreteMember(StripWidth, H, Ly, false, SlabC, Ly, Ly, KFlat, "flat slab");
         var qp = Parabola("slsq/test", Ly, 96 * 20.5 / 36.95);
         var (checks, _) = ConcreteMembers.Check(strip, [Parabola("uls/test", Ly, 96)], [qp], "XC2");
         var defl = Get(checks, "concrete.deflection");
+        Assert.Equal(241.219, V(defl, "σs"), 3);
+        Assert.Equal(1.28514, V(defl, "F3"), 5);
         Assert.Equal(27.7758, V(defl, "limit"), 3);
         Assert.Equal(1.4443, defl.Utilisation, 3);
     }

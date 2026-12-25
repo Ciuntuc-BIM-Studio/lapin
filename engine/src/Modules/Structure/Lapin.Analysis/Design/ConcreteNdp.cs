@@ -93,8 +93,23 @@ namespace Lapin.Analysis.Design;
 /// <param name="RibFlangeMin">5.3.1(6): the flange is at least this thick, in metres (0.05 recommended, 50 mm).</param>
 /// <param name="RibFlangeMinBlocks">The least flange, in metres, where permanent blocks lie between the ribs (0.04 recommended, 40 mm; Guía de aplicación del Código Estructural, 5.3.1).</param>
 /// <param name="RibTransverseRatio">5.3.1(6): transverse ribs are at a clear spacing of at most this times the slab's overall depth (10 recommended).</param>
-/// <param name="RibWideFlangeRatio">7.4.2(2): the span/depth limit is reduced where the flange breadth over the rib's breadth is above this (3 recommended).</param>
-/// <param name="RibWideFlangeFactor">7.4.2(2): the factor the limit of such a slab is multiplied by (0.8 recommended).</param>
+/// <param name="RibWideFlangeRatio">
+/// 7.4.2(2): the span/depth limit of a ribbed slab or a flanged beam is reduced where the flange breadth over the rib's or web's
+/// breadth is above this (3 recommended). The name is the ribbed slab's, which a pack's data already uses.
+/// </param>
+/// <param name="RibWideFlangeFactor">7.4.2(2): the factor the limit of such a slab or beam is multiplied by (0.8 recommended).</param>
+/// <param name="SteelStressFactorMax">
+/// A ceiling on 7.4.2(2)'s factor 310/σs (eq. 7.17): 1.5 in the UK annex (Table NA.5 note 5); null, EN 1992-1-1's and the
+/// Código Estructural's, applies none.
+/// </param>
+/// <param name="SteelStressExponent">
+/// The exponent 310/σs is raised to: 1 in EN 1992-1-1 and the Código Estructural (7.17), ½ in the guide of Spain, which finds the whole
+/// factor too bold (its §7.2.2, eq. 7.16: (L/d)* = (L/d) √(310/σs)).
+/// </param>
+/// <param name="SpanDepthTable">
+/// The printed table of L/d values that need no deflection calculation (the guide of Spain's Table 7.2.2.a); null where the profile has none.
+/// Code only: a pack's data does not give one.
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -115,7 +130,8 @@ public sealed record ConcreteNdp(
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
     double FootingBarMin = 8,
     double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
-    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
+    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8,
+    double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

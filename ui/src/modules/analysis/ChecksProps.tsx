@@ -150,6 +150,14 @@ function DesignFields({ node }: { node: NodeDto }) {
             {(o?.systems ?? Object.keys(SYSTEM_LABEL)).map((s) => <option key={s} value={s}>{SYSTEM_LABEL[s] ?? s}</option>)}
           </select>
         </label>
+        <label className="row small" title="Whether it carries partitions liable to be damaged by its deflection (EN 1992-1-1 7.4.2(2)): a span over 7 m (8.5 m for a flat slab) then takes a lower span/depth limit; empty: none">
+          <span>Carries partitions</span>
+          <select aria-label="Carries partitions" data-testid="design-own-partitions" value={own.partitions ?? ''} onChange={(e) => set('partitions', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default</option>
+            <option value="yes">Partitions on it</option>
+            <option value="no">No partitions</option>
+          </select>
+        </label>
       </div>
       <p className="muted small">An empty field takes the default. Each change is one undo step; run the analysis again to check with it.</p>
       <BucklingLengths node={node} />

@@ -141,7 +141,8 @@ public class SeismicFrameExampleTests(ITestOutputHelper output)
         Assert.InRange(D(columns[0]["utilisation"]), 0.175 - 0.005, 0.175 + 0.005);
         Assert.Equal("Axial force and biaxial bending", (string?)columns[0]["governing"]!["name"]);
         Assert.Equal("G1 + AEd", (string?)columns[0]["governing"]!["combinationName"]);
-        Assert.InRange(D(beams[0]["utilisation"]), 0.144 - 0.005, 0.144 + 0.005);
+        // The worst beam piece is a span/depth row (7.4.2): L/d 11.0 against a limit of 132, with F1 0.8 for the flange and F3 1.80 from σs 172 MPa (eq. 7.17). Without F3 the worst read 0.144.
+        Assert.InRange(D(beams[0]["utilisation"]), 0.083 - 0.005, 0.083 + 0.005);
         output.WriteLine($"columns max {D(columns[0]["utilisation"]):0.###} {(string?)columns[0]["governing"]!["name"]} ({(string?)columns[0]["governing"]!["combinationName"]}); " +
             $"beams max {D(beams[0]["utilisation"]):0.###} {(string?)beams[0]["governing"]!["name"]} ({(string?)beams[0]["governing"]!["combinationName"]})");
 

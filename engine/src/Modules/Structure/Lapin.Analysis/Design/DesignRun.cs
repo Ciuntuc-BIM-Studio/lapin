@@ -351,7 +351,7 @@ public sealed class DesignRun
                         (checks, need) = AciDesign.Check(AciBeamOf(m, project, own, src.SourceId, shape, l, fc.Value, k, e, cantilever, members, c.Ndp), sets);
                         break;
                     }
-                    var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
+                    var (sys, sk, systemKey) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var flange = column ? default : Flange(f, e, sys, members, sp.Model);
                     var endI = EndOf(e.I, e.ReleaseI[5]);
                     var endJ = EndOf(e.J, e.ReleaseJ[5]);
@@ -368,9 +368,11 @@ public sealed class DesignRun
                         LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
                         SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
+                        SystemKey = systemKey, Partitions = (string?)own?[DesignSettings.PartitionsKey] == "yes", BendingSpan = spanY.Length,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
-                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    var (modelledBottom, modelledTop, _, _) = column ? default : ModelledBars(m, src.SourceId);
+                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null, ProvidedBottom = modelledBottom, ProvidedTop = modelledTop };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
@@ -633,7 +635,7 @@ public sealed class DesignRun
     }
 
     /// <summary>The span/depth system (Table 7.4N): given, or from its ends (a free end a cantilever; an end continuing into another beam in line).</summary>
-    static (string Name, double K) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members, ConcreteNdp ndp)
+    static (string Name, double K, string Key) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members, ConcreteNdp ndp)
     {
         var given = (string?)own?["system"];
         if (given != null) return Sys(given);
@@ -643,10 +645,10 @@ public sealed class DesignRun
             .Any(x => Math.Abs(Vec3.Dot((x.Pj - x.Pi).Normalized(), dir)) > 0.9);
         var n = (Continues(e.I, e.ReleaseI[5]) ? 1 : 0) + (Continues(e.J, e.ReleaseJ[5]) ? 1 : 0);
         return Sys(n == 2 ? "interior" : n == 1 ? "end" : "simple");
-        (string, double) Sys(string s) => s switch
+        (string, double, string) Sys(string s) => s switch
         {
-            "cantilever" => ("cantilever", ndp.KOf(s)), "end" => ("end span of a continuous beam", ndp.KOf(s)), "interior" => ("interior span", ndp.KOf(s)),
-            "flat" => ("flat slab", ndp.KOf(s)), _ => ("simply supported", ndp.KOf(s)),
+            "cantilever" => ("cantilever", ndp.KOf(s), s), "end" => ("end span of a continuous beam", ndp.KOf(s), s), "interior" => ("interior span", ndp.KOf(s), s),
+            "flat" => ("flat slab", ndp.KOf(s), s), _ => ("simply supported", ndp.KOf(s), "simple"),
         };
     }
 
@@ -681,8 +683,7 @@ public sealed class DesignRun
         var bar = DesignSettings.Num(project, "bar") ?? 0.016;
         double D(double? dia) => shape.Depth - (cover + stirrup + (dia ?? bar) / 2);
         var zones = layout?.Along(l).Where(z => z.Step > 0).Select(z => new AciStirrupZone(z.From, z.To, layout.AswS(z.Step), z.Step)).ToList();
-        var (sys, _) = SystemOf(own, k, e, cantilever, members, ndp);
-        var system = sys switch { "cantilever" => "cantilever", "end span of a continuous beam" => "end", "interior span" => "interior", "flat slab" => "flat", _ => "simple" };
+        var (_, _, system) = SystemOf(own, k, e, cantilever, members, ndp);
         return new AciBeam(shape.Width, shape.Depth, l, fc, fy, fy, D(bars.BottomBar), D(bars.TopBar))
         {
             System = system, BottomProvided = bars.Bottom, TopProvided = bars.Top, Stirrups = zones is { Count: > 0 } ? zones : null, Cover = layout?.Cover,
@@ -692,13 +693,25 @@ public sealed class DesignRun
     Dictionary<string, List<Entity>>? _barsByHost;
 
     /// <summary>
+    /// The bars hosted by a beam or slab, by host, cached for this run's model revision, each bar once across any one section. Two kinds of
+    /// entity keep a bar's host, layer, diameter and counts without being steel beside it: a copy made by <c>rebar.duplicateAs</c>, which only
+    /// stands for the bar already in place, and the second piece of a bar <c>rebar.split</c> cut, which continues the first end to end (it is
+    /// the one carrying a lap offset). The first piece stands for the bar, as a section away from the lap sees it.
+    /// </summary>
+    List<Entity>? BarsOf(IModelView m, string sourceId)
+    {
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 } && b.Str("original") == null && !(b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9))
+            .GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        return _barsByHost.GetValueOrDefault(sourceId);
+    }
+
+    /// <summary>
     /// The bars the rebar module models on a beam's faces (<c>LapinRebar</c> hosted by it, layer Top or Bottom): each face's area
     /// (m², the bars × their copies across, as if all cross one section) and its largest diameter; null for a face without bars.
     /// </summary>
     (double? Bottom, double? Top, double? BottomBar, double? TopBar) ModelledBars(IModelView m, string sourceId)
     {
-        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
-        if (!_barsByHost.TryGetValue(sourceId, out var list)) return (null, null, null, null);
+        if (BarsOf(m, sourceId) is not { } list) return (null, null, null, null);
         (double? Area, double? Bar) Face(string layer)
         {
             double area = 0, dia = 0;

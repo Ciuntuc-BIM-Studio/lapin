@@ -572,7 +572,8 @@ public class Ec2SpainGuideTests
     {
         // Every NDP the guide prints is the EN 1992-1-1 recommended value except cot θ's upper bound (2, not 2.5, §6.2.2 page 71)
         // and Table 7.1.1.a's wmax of the aggressive classes (0.2 mm for XS1, XS2, XD1-XD3 and XA1; 0.1 mm for XS3 and XA2;
-        // XA3, which the table does not print, 0.1 mm) and the least bar of a footing (12 mm, not 8, §9.6 page 148). The values the guide is silent on (the creep coefficient, the tie force,
+        // XA3, which the table does not print, 0.1 mm), the least bar of a footing (12 mm, not 8, §9.6 page 148) and the span/depth factors of §7.2.2
+        // (the root of 310/σs and Table 7.2.2.a, whose values Ec2SpainGuideDeflectionOmittedTests owns). The values the guide is silent on (the creep coefficient, the tie force,
         // the flange shear coefficients, the axial stress's k1, αct) stay the recommended ones, so nothing is invented for Spain.
         var expected = ConcreteNdp.RecommendedProfile with
         {
@@ -581,6 +582,7 @@ public class Ec2SpainGuideTests
             WmaxXd1 = 0.2, WmaxXd2 = 0.2, WmaxXd3 = 0.2, WmaxXs1 = 0.2, WmaxXs2 = 0.2, WmaxXs3 = 0.1,
             WmaxXa1 = 0.2, WmaxXa2 = 0.1, WmaxXa3 = 0.1,
             FootingBarMin = 12,
+            SteelStressExponent = 0.5, SpanDepthTable = SpanDepthTable.Spain,
         };
         Assert.Equal(expected, Es);
     }

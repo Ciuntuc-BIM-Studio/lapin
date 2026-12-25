@@ -88,8 +88,10 @@ public sealed class NdpRuleSection : IRuleSection
         new("ribFlangeMin", 0.02, 0.15, "the flange's least thickness (5.3.1(6)), m"),
         new("ribFlangeMinBlocks", 0.02, 0.15, "the flange's least thickness with permanent blocks between the ribs (5.3.1(6)), m"),
         new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
-        new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
-        new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
+        new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's or web's width above which 7.4.2(2)'s factor applies"),
+        new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab or a flanged beam"),
+        new("steelStressFactorMax", 1.0, 5.0, "the ceiling on 7.4.2(2)'s factor 310/σs (1.5 in the UK annex); none where it is not given"),
+        new("steelStressExponent", 0.1, 1.0, "the exponent 7.4.2(2)'s factor 310/σs is raised to (1 in EN 1992-1-1, 0.5 in the guide of Spain)"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -236,6 +238,8 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
         if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
         if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
+        if (values.ContainsKey("steelStressFactorMax")) p = p with { SteelStressFactorMax = D(values, "steelStressFactorMax") };
+        if (D(values, "steelStressExponent") is { } sse) p = p with { SteelStressExponent = sse };
         return p;
     }
 
