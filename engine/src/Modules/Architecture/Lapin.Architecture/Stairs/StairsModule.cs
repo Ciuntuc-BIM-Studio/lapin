@@ -90,7 +90,7 @@ public static class StairsModule
 
         r.Command("createStairType", "New stair type", (ctx, a) =>
         {
-            var spec = StairSpec.From(a["spec"]) ?? throw new CommandException("The stair type's specification cannot be read.");
+            var spec = RequireSpec(a["spec"]);
             // `mark` and `params` (issues #146, #147): the new type's mark and parameters, in the same step.
             var given = NewTypeArgs.Read(a, spec.TypeClass);
             return NewTypeArgs.Made(ctx, CreateType(ctx, spec), given);
@@ -103,7 +103,7 @@ public static class StairsModule
         r.Command("updateStairType", "Change stair type", (ctx, a) =>
         {
             var type = RequireType(ctx.Model, (string?)a["id"]);
-            var spec = StairSpec.From(a["spec"]) ?? throw new CommandException("The stair type's specification cannot be read.");
+            var spec = RequireSpec(a["spec"]);
             if (spec.TypeClass != type.Class) throw new CommandException(spec.IsRamp ? "A stair type cannot become a ramp: make a new ramp type." : "A ramp type cannot become a stair: make a new stair type.");
             EnsureMaterials(ctx, spec);
             var before = StairSpec.From(type.Attrs["spec"]);
@@ -341,7 +341,7 @@ public static class StairsModule
         // The configurator's preview: a spec as it is being edited, the height and width to try it at.
         r.Query("stairPreview", (q, a) =>
         {
-            var spec = StairSpec.From(a["spec"]) ?? throw new CommandException("The stair type's specification cannot be read.");
+            var spec = RequireSpec(a["spec"]);
             var height = spec.Rise ?? Json.Number(a["height"]) ?? WallTop.StoreyHeight(Spatial.Storeys(q.Model).FirstOrDefault());
             var place = new StairPlacement(new Vec2(0, 0), new Vec2(1, 0), (string?)a["turn"] != "right", 0);
             if (spec.IsRamp) return DescribeRamp(RampSolver.Resolve(spec, height, new RampInputs(Json.Number(a["width"])), place.TurnLeft), place);
@@ -372,7 +372,7 @@ public static class StairsModule
         // 2D generator as a plan (its symbol) and a section along the first flight, with the materials' hatches and the pens.
         r.Query("stairDrawing", (q, a) =>
         {
-            var spec = StairSpec.From(a["spec"]) ?? throw new CommandException("The stair type's specification cannot be read.");
+            var spec = RequireSpec(a["spec"]);
             // Entrance steps (a rise of their own) are drawn standing on the ground, with no floor above to open.
             var height = spec.Rise ?? Math.Max(0.3, Json.Number(a["height"]) ?? WallTop.StoreyHeight(Spatial.Storeys(q.Model).FirstOrDefault()));
             var turn = (string?)a["turn"] == "right" ? "right" : "left";
@@ -539,10 +539,30 @@ public static class StairsModule
         return type;
     }
 
+    /// <summary>
+    /// A spec a command was given. A stored one is read leniently (<see cref="StairSpec.From"/>), but a shape or a turn
+    /// that does not exist is refused here rather than turned silently into another stair.
+    /// </summary>
+    static StairSpec RequireSpec(JsonNode? node)
+    {
+        static void OneOf(JsonNode? given, string what, string[] values)
+        {
+            if (given is JsonValue v && v.TryGetValue(out string? s) && !values.Contains(s))
+                throw new CommandException($"{what} is one of {string.Join(", ", values)}, not „{s}”.");
+        }
+        if (node is JsonObject spec)
+        {
+            var ramp = spec["kind"] is JsonValue k && k.TryGetValue(out string? kind) && kind == "ramp";
+            OneOf(spec["shape"], ramp ? "A ramp's shape" : "A stair's shape", ramp ? StairSpec.RampShapes : StairSpec.Shapes);
+            OneOf(spec["turn"], "A turn", StairSpec.Turns);
+        }
+        return StairSpec.From(node) ?? throw new CommandException("The stair type's specification cannot be read.");
+    }
+
     /// <summary>The project's copy of a ready-made type (marked <c>library</c> with its key), made from the library the first time.</summary>
     public static Entity LibraryType(ICommandContext ctx, string? key)
     {
-        if (key == null || !StairSpec.Library.TryGetValue(key, out var make)) throw new CommandException($"No stair type „{key}” in the library.");
+        if (key == null || !StairSpec.Library.TryGetValue(key, out var make)) throw new CommandException($"No stair type „{key}” in the library: it has {string.Join(", ", StairSpec.Library.Keys)}.");
         if (Types(ctx.Model).FirstOrDefault(t => t.Str("library") == key) is { } existing) return existing;
         var type = CreateType(ctx, make());
         var attrs = type.CloneAttrs();
