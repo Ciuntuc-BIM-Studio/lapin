@@ -14464,6 +14464,19 @@ export const PL: Record<string, string> = {
   "Its end does not join automatically.": "Jego koniec nie łączy się automatycznie.",
   "Its body could not be built: {problem}": "Nie udało się zbudować jego korpusu: {problem}",
   "Built with a problem: {problem}": "Zbudowany z problemem: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globalne efekty drugiego rzędu",
+  "Second-order effects": "Efekty drugiego rzędu",
+  "May be ignored": "Można pominąć",
+  "May not be ignored": "Nie można pominąć",
+  "The building's total vertical load: the largest of the ultimate combinations": "Całkowite obciążenie pionowe budynku: największe z kombinacji granicznych",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Obciążenie, do którego globalne efekty drugiego rzędu można pominąć (wzór 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Ta sama granica z k2, dla ścian sprawdzonych jako niezarysowane w stanie granicznym nośności",
+  "The number of storeys above the building's foot": "Liczba kondygnacji powyżej podstawy budynku",
+  "The height from the lowest wall or column foot to the top": "Wysokość od najniższej podstawy ściany lub słupa do wierzchu",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Sztywność ścian, Ecm/γcE razy moment bezwładności przekroju niezarysowanego: najmniejsza z kondygnacji",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Wzór (5.18) wymaga też w miarę symetrycznego rzutu, ścian bez dużych otworów, utwierdzonych u podstawy, i obciążenia pionowego przyrastającego podobnie na każdej kondygnacji: tu nie są sprawdzane (inne przypadki obejmuje załącznik H).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Ściany są podporami liniowymi, więc ich ciężar nie wchodzi w reakcje: zamodeluj je jako powłoki (analysis.setOptions shells).",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15218,4 +15231,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Drzwi' : 'Okno'} ${m[2]} × ${m[3]} ${m[1] === 'door' ? 'nie mieszczą' : 'nie mieści'} się w otworze (${m[4]} × ${m[5]}, zwieńczenie zachowane): wybierz mniejszy typ.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Jeszcze nie odczytywane z DWG: ${m[1]}. Zapisany jako DXF, ten sam rysunek wnosi to, co Lapin z nich odczytuje (kreskowania, wymiary, elipsy, splajny, atrybuty).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Żadna ściana betonowa nie biegnie wzdłuż ${m[1]} od ${m[2]} m do ${m[3]} m: wzór (5.18) obejmuje usztywnienie ścianami, nie ramami (załącznik H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: efektów drugiego rzędu nie można pominąć wzdłuż ${m[2].replace(' and ', " i ")}, bo FV,Ed przekracza granicę ze wzoru (5.18): uwzględnij je w projekcie (5.8.2(6)); sprawdzenia słupów tutaj zakładają układ usztywniony.`],
 ];

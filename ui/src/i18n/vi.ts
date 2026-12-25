@@ -20663,6 +20663,19 @@ export const VI: Record<string, string> = {
   "Its end does not join automatically.": "Điểm cuối của nó không tự động nối.",
   "Its body could not be built: {problem}": "Không thể dựng thân của nó: {problem}",
   "Built with a problem: {problem}": "Được dựng nhưng có vấn đề: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Hiệu ứng bậc hai tổng thể",
+  "Second-order effects": "Hiệu ứng bậc hai",
+  "May be ignored": "Có thể bỏ qua",
+  "May not be ignored": "Không thể bỏ qua",
+  "The building's total vertical load: the largest of the ultimate combinations": "Tổng tải trọng đứng của công trình: giá trị lớn nhất trong các tổ hợp cực hạn",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Tải trọng tối đa để còn được bỏ qua hiệu ứng bậc hai tổng thể (công thức 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Giới hạn tương tự với k2, cho vách đã kiểm tra là không nứt ở trạng thái giới hạn cực hạn",
+  "The number of storeys above the building's foot": "Số tầng phía trên chân công trình",
+  "The height from the lowest wall or column foot to the top": "Chiều cao từ chân vách hoặc chân cột thấp nhất đến đỉnh",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Độ cứng của vách, Ecm/γcE nhân mômen quán tính tiết diện không nứt: giá trị nhỏ nhất trong các tầng",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Công thức (5.18) còn yêu cầu mặt bằng đủ đối xứng, vách không có lỗ mở lớn và ngàm cứng tại chân, tải trọng đứng tăng gần đều theo từng tầng: không kiểm tra ở đây (Phụ lục H xét các trường hợp khác).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Vách là gối tựa đường nên trọng lượng của chúng không có trong phản lực: hãy mô hình chúng bằng phần tử vỏ (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -21413,4 +21426,7 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Cửa đi' : 'Cửa sổ'} ${m[2]} × ${m[3]} không nằm gọn trong lỗ mở (${m[4]} × ${m[5]}, giữ nguyên đỉnh): hãy chọn loại nhỏ hơn.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Chưa đọc được từ DWG: ${m[1]}. Lưu thành DXF, cùng bản vẽ đó sẽ mang vào những gì Lapin đọc được (mẫu tô, kích thước, elip, spline, thuộc tính).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Không có vách bê tông nào theo phương ${m[1]} từ ${m[2]} m đến ${m[3]} m: công thức (5.18) áp dụng cho hệ giằng bằng vách, không phải khung (Phụ lục H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: không thể bỏ qua hiệu ứng bậc hai theo phương ${m[2].replace(' and ', " và ")}, vì FV,Ed vượt giới hạn của công thức (5.18): hãy xét đến trong thiết kế (5.8.2(6)); kiểm tra cột ở đây giả thiết khung được giằng.`],
 ];

@@ -20584,6 +20584,19 @@ export const EL: Record<string, string> = {
   "Its end does not join automatically.": "Το τέλος του δεν ενώνεται αυτόματα.",
   "Its body could not be built: {problem}": "Το σώμα του δεν μπόρεσε να κατασκευαστεί: {problem}",
   "Built with a problem: {problem}": "Κατασκευάστηκε με πρόβλημα: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Καθολικά φαινόμενα δεύτερης τάξης",
+  "Second-order effects": "Φαινόμενα δεύτερης τάξης",
+  "May be ignored": "Μπορούν να αγνοηθούν",
+  "May not be ignored": "Δεν μπορούν να αγνοηθούν",
+  "The building's total vertical load: the largest of the ultimate combinations": "Το συνολικό κατακόρυφο φορτίο του κτιρίου: το μεγαλύτερο των συνδυασμών αστοχίας",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Το φορτίο έως το οποίο τα καθολικά φαινόμενα δεύτερης τάξης μπορούν να αγνοηθούν (σχ. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Το ίδιο όριο με k2, για τοιχώματα που έχει ελεγχθεί ότι είναι αρηγμάτωτα στην οριακή κατάσταση αστοχίας",
+  "The number of storeys above the building's foot": "Ο αριθμός των ορόφων πάνω από τη βάση του κτιρίου",
+  "The height from the lowest wall or column foot to the top": "Το ύψος από τη χαμηλότερη βάση τοιχώματος ή υποστυλώματος έως την κορυφή",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Η δυσκαμψία των τοιχωμάτων, Ecm/γcE επί τη ροπή αδράνειας της αρηγμάτωτης διατομής: η μικρότερη των ορόφων",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Η σχ. (5.18) απαιτεί επίσης εύλογα συμμετρική κάτοψη, τοιχώματα χωρίς μεγάλα ανοίγματα, πακτωμένα στη βάση, και κατακόρυφο φορτίο που αυξάνεται περίπου εξίσου ανά όροφο: δεν ελέγχονται εδώ (το Παράρτημα H καλύπτει άλλες περιπτώσεις).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Τα τοιχώματα είναι γραμμικές στηρίξεις, οπότε το βάρος τους δεν περιλαμβάνεται στις αντιδράσεις: προσομοιώστε τα ως κελύφη (analysis.setOptions shells).",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -21298,4 +21311,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'Μια πόρτα' : 'Ένα παράθυρο'} ${m[2]} × ${m[3]} δεν χωράει μέσα στην οπή του ανοίγματος (${m[4]} × ${m[5]}, με την κεφαλή της): επιλέξτε μικρότερο τύπο.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `Δεν διαβάζονται ακόμη από DWG: ${m[1]}. Αποθηκευμένο ως DXF, το ίδιο σχέδιο φέρνει ό,τι διαβάζει το Lapin από αυτά (διαγραμμίσεις, διαστάσεις, ελλείψεις, splines, χαρακτηριστικά).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Κανένα τοίχωμα σκυροδέματος δεν εκτείνεται κατά ${m[1]} από ${m[2]} m έως ${m[3]} m: η σχ. (5.18) καλύπτει δυσκαμψία από τοιχώματα, όχι από πλαίσια (Παράρτημα H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: τα φαινόμενα δεύτερης τάξης δεν μπορούν να αγνοηθούν κατά ${m[2].replace(' and ', " και ")}, αφού το FV,Ed υπερβαίνει το όριο της σχ. (5.18): λάβετέ τα υπόψη στον σχεδιασμό (5.8.2(6))· οι έλεγχοι υποστυλωμάτων εδώ υποθέτουν αμετάθετο πλαίσιο.`],
 ];

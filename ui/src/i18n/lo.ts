@@ -14518,6 +14518,19 @@ export const LO: Record<string, string> = {
   "Its end does not join automatically.": "ປາຍຂອງມັນບໍ່ເຊື່ອມຕໍ່ອັດຕະໂນມັດ.",
   "Its body could not be built: {problem}": "ບໍ່ສາມາດສ້າງຕົວຮູບຊົງຂອງມັນໄດ້: {problem}",
   "Built with a problem: {problem}": "ສ້າງແລ້ວແຕ່ມີບັນຫາ: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "ຜົນກະທົບລຳດັບສອງທົ່ວທັງໂຄງສ້າງ",
+  "Second-order effects": "ຜົນກະທົບລຳດັບສອງ",
+  "May be ignored": "ສາມາດລະເລີຍໄດ້",
+  "May not be ignored": "ບໍ່ສາມາດລະເລີຍໄດ້",
+  "The building's total vertical load: the largest of the ultimate combinations": "ນ້ຳໜັກແນວຕັ້ງທັງໝົດຂອງອາຄານ: ຄ່າໃຫຍ່ສຸດຂອງການປະສົມຂັ້ນສຸດທ້າຍ",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "ນ້ຳໜັກສູງສຸດທີ່ຍັງລະເລີຍຜົນກະທົບລຳດັບສອງທົ່ວໂຄງສ້າງໄດ້ (ສົມຜົນ 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "ຂີດຈຳກັດດຽວກັນໂດຍໃຊ້ k2, ສຳລັບຝາທີ່ກວດແລ້ວວ່າບໍ່ແຕກຮ້າວໃນສະພາວະຂີດຈຳກັດສູງສຸດ",
+  "The number of storeys above the building's foot": "ຈຳນວນຊັ້ນເໜືອຖານອາຄານ",
+  "The height from the lowest wall or column foot to the top": "ຄວາມສູງຈາກຕີນຝາ ຫຼື ຕີນເສົາທີ່ຕ່ຳສຸດຫາສ່ວນເທິງສຸດ",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "ຄວາມແຂງຂອງຝາ, Ecm/γcE ຄູນໂມເມັນຄວາມເສື່ອຍຂອງໜ້າຕັດທີ່ບໍ່ແຕກຮ້າວ: ຄ່ານ້ອຍສຸດຂອງທຸກຊັ້ນ",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "ສົມຜົນ (5.18) ຍັງຕ້ອງການຜັງທີ່ສົມມາດພໍສົມຄວນ, ຝາທີ່ບໍ່ມີຊ່ອງເປີດໃຫຍ່ ແລະ ຍຶດແໜ້ນຢູ່ຖານ ແລະ ນ້ຳໜັກແນວຕັ້ງທີ່ເພີ່ມຂຶ້ນໃກ້ຄຽງກັນໃນແຕ່ລະຊັ້ນ: ບໍ່ໄດ້ກວດຢູ່ນີ້ (ພາກຜະໜວກ H ຄອບຄຸມກໍລະນີອື່ນ).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "ຝາເປັນບ່ອນຮອງຮັບແບບເສັ້ນ, ນ້ຳໜັກຂອງມັນຈຶ່ງບໍ່ຢູ່ໃນແຮງຕອບໂຕ້: ໃຫ້ຈຳລອງເປັນ shell (analysis.setOptions shells).",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15265,4 +15278,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ປະຕູ' : 'ປ່ອງຢ້ຽມ'} ${m[2]} × ${m[3]} ບໍ່ພໍດີພາຍໃນຮູຂອງຊ່ອງເປີດ (${m[4]} × ${m[5]}, ຮັກສາຫົວໄວ້): ເລືອກຊະນິດທີ່ນ້ອຍກວ່າ.`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `ຍັງອ່ານຈາກ DWG ບໍ່ໄດ້: ${m[1]}. ເມື່ອບັນທຶກເປັນ DXF, ແບບແຕ້ມດຽວກັນຈະນຳສິ່ງທີ່ Lapin ອ່ານໄດ້ເຂົ້າມາ (ລາຍຂີດ, ມິຕິ, ວົງຮີ, ສະໄປລ໌, ຄຸນລັກສະນະ).`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `ບໍ່ມີຝາຄອນກຣີດຕາມທິດ ${m[1]} ແຕ່ ${m[2]} m ຫາ ${m[3]} m: ສົມຜົນ (5.18) ຄອບຄຸມການຄ້ຳຍັນດ້ວຍຝາ, ບໍ່ແມ່ນໂຄງຂໍ້ແຂງ (ພາກຜະໜວກ H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: ບໍ່ສາມາດລະເລີຍຜົນກະທົບລຳດັບສອງຕາມທິດ ${m[2].replace(' and ', " ແລະ ")}, ເພາະ FV,Ed ເກີນຂີດຈຳກັດຂອງສົມຜົນ (5.18): ໃຫ້ນຳເຂົ້າໃນການອອກແບບ (5.8.2(6)); ການກວດເສົາຢູ່ນີ້ສົມມຸດວ່າໂຄງຖືກຄ້ຳຍັນ.`],
 ];

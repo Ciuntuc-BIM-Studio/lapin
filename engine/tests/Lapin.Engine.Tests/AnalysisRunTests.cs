@@ -20,7 +20,7 @@ public class AnalysisRunTests
     internal const string Concrete = "Concrete C25/30";
     const double G = 9.80665;
 
-    static void Density(Fixture f, string material, double rho) => f.Run("material.setData", new JsonObject
+    internal static void Density(Fixture f, string material, double rho) => f.Run("material.setData", new JsonObject
     {
         ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == material).Id,
         ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = rho }),

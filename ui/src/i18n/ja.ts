@@ -20974,6 +20974,19 @@ export const JA: Record<string, string> = {
   "Its end does not join automatically.": "その終点は自動では結合されません。",
   "Its body could not be built: {problem}": "そのボディを作成できませんでした：{problem}",
   "Built with a problem: {problem}": "問題を抱えて作成されました：{problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "全体の2次効果",
+  "Second-order effects": "2次効果",
+  "May be ignored": "無視できる",
+  "May not be ignored": "無視できない",
+  "The building's total vertical load: the largest of the ultimate combinations": "建物の全鉛直荷重：終局荷重組合せのうち最大のもの",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "全体の2次効果を無視できる荷重の上限（式5.18、k1）",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "終局限界状態でひび割れがないと確認した壁に対する、k2による同じ上限",
+  "The number of storeys above the building's foot": "建物の下端より上の階数",
+  "The height from the lowest wall or column foot to the top": "最も低い壁または柱の下端から頂部までの高さ",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "壁の剛性、Ecm/γcE × ひび割れのない断面2次モーメント：各階の最小値",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "式(5.18)は、ほぼ対称な平面、大きな開口がなく基部で固定された壁、階ごとにほぼ均等に増える鉛直荷重も要求します。ここでは確認していません（その他の場合は付属書Hを参照）。",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "壁は線支持のため、自重が反力に含まれていません。シェルとしてモデル化してください（analysis.setOptions shells）。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21718,4 +21731,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^A (door|window) (\d+) × (\d+) does not fit inside the opening's hole \((\d+) × (\d+), its head kept\): choose a smaller type\.$/, (m) => `${m[1] === 'door' ? 'ドア' : '窓'} ${m[2]} × ${m[3]} は開口の穴（${m[4]} × ${m[5]}、頭部はそのまま）の内側に収まりません。より小さいタイプを選んでください。`],
   // A DWG's entities its reader leaves out (audit 24.12.2026 A2).
   [/^Not read from a DWG yet: (.+)\. Saved as DXF, the same drawing brings in what Lapin reads of them \(hatches, dimensions, ellipses, splines, attributes\)\.$/, (m) => `DWG からはまだ読み込まれません：${m[1]}。DXF として保存すると、同じ図面から Lapin が読めるもの（ハッチング、寸法、楕円、スプライン、属性）が取り込まれます。`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `${m[2]} m から ${m[3]} m の間に ${m[1]} 方向のコンクリート壁がありません。式(5.18)は壁による抵抗要素を対象とし、ラーメンは対象外です（付属書H）。`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: FV,Ed が式(5.18)の上限を超えるため、${m[2].replace(' and ', " と ")} 方向の2次効果は無視できません。設計で考慮してください（5.8.2(6)）。ここでの柱の照査は水平移動が拘束された骨組を前提としています。`],
 ];

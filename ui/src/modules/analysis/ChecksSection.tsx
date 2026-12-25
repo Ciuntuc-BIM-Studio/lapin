@@ -7,8 +7,8 @@ import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
   filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
-  practiceText, practiceVerdict, practicesFor, practiceScopeLines, standardsFor, standardsLine, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
-  type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
+  practiceText, practiceVerdict, practicesFor, practiceScopeLines, standardsFor, standardsLine, storeysOf, summary, surfaceRows, swayRows, utilisationColour, wallRows, wallSums,
+  type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow, type SwayDto,
 } from './checks';
 import { useAnalysis } from './hooks';
 
@@ -110,6 +110,7 @@ export function ChecksSection() {
           ) : <p className="muted small">No bar is checked here: steel, concrete and timber bars with a section and a material are.</p>}
           {shownSlabs.length > 0 && <Surfaces rows={shownSlabs} />}
           {shownFootings.length > 0 && <Footings rows={shownFootings} />}
+          {(!material || material === 'concrete') && <GlobalSecondOrder rows={checks.globalSecondOrder ?? []} />}
           <MasonryWalls storey={storey} />
           <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} scope={checks.bestPracticeScope ?? []} />
           {checks.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
@@ -168,6 +169,44 @@ function Footings({ rows }: { rows: ElementRow[] }) {
         </table>
       </div>
     </>
+  );
+}
+
+/** EN 1992-1-1 5.8.3.3: the building's vertical load against eq. (5.18)'s limit along X and Y; a verdict on the whole building, so the storey filter leaves it. */
+export function GlobalSecondOrder({ rows }: { rows: SwayDto[] }) {
+  if (rows.length === 0) return null;
+  const notes = [...new Set(rows.flatMap((r) => (r.note ? [r.note] : [])))];
+  return (
+    <div data-testid="checks-global-second-order">
+      <span className="eyebrow"><span>Global second-order effects</span> · <span data-no-i18n>{rows[0].clause}</span></span>
+      <div className="seismic-scroll">
+        <table className="standards-table">
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th title="The building's total vertical load: the largest of the ultimate combinations"><span data-no-i18n>FV,Ed (kN)</span></th>
+              <th title="The load up to which global second-order effects may be ignored (eq. 5.18, k1)"><span data-no-i18n>FV,lim (kN)</span></th>
+              <th title="The same limit with k2, for walls verified uncracked at the ultimate limit state"><span data-no-i18n>FV,lim k2 (kN)</span></th>
+              <th title="The number of storeys above the building's foot"><span data-no-i18n>ns</span></th>
+              <th title="The height from the lowest wall or column foot to the top"><span data-no-i18n>L (m)</span></th>
+              <th title="The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys"><span data-no-i18n>ΣEcdIc (MN·m²)</span></th>
+              <th>Utilisation</th><th>Second-order effects</th>
+            </tr>
+          </thead>
+          <tbody>
+            {swayRows(rows).map((r) => (
+              <tr key={r.direction} data-testid="checks-sway-row" data-direction={r.direction}>
+                <td data-no-i18n>{r.direction}</td>
+                {[r.load, r.limit, r.limitUncracked, r.storeys, r.height, r.stiffness].map((v, i) => <td key={i} data-no-i18n>{v}</td>)}
+                <td><UtilisationBar u={r.utilisation} /></td>
+                <td className={r.verdict === 'May be ignored' ? undefined : 'warn-text'}>{r.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {notes.map((n) => <p key={n} className="muted small">{n}</p>)}
+    </div>
   );
 }
 
