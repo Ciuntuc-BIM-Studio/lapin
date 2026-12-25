@@ -1142,6 +1142,16 @@ public sealed class DesignRun
         var slab = info.Kind == "slab";
         var notes = new List<string>();
         var asMin = slab ? ConcreteDesign.MinAs(1, dx, c) : 0.001 * t;
+        // A wall's local x is horizontal. A profile's share of Ac is both faces together, so half goes in each. By height, a node's share
+        // is the wall's own (9.21's reduced one in the upper part, where the profile states it): its z above the lowest node of the wall.
+        var zBase = nodes.Length > 0 ? nodes.Min(n => p.Nodes[n].Z) : 0;
+        var wallHeight = nodes.Length > 0 ? nodes.Max(n => p.Nodes[n].Z) - zBase : 0;
+        var wallShares = nodes.Select(n => slab ? null : ConcreteDesign.WallHorizontalMinAt(t, c, p.Nodes[n].Z - zBase, wallHeight)).ToArray();
+        var wallHorizontal = wallShares.Select(s => s / 2 ?? Math.Max(0.25 * asMin, 0.0005 * t)).ToArray();
+        var reducedNote = !slab && c.Ndp.WallHorizontalRatioReduced is { } reducedShare && wallHeight > 2.5 && wallShares.Any(s => s is not null)
+            ? $" Above {Checks.F(Math.Max(wallHeight / 2, 2.5), "0.0")} m, half the wall or 2.5 m whichever is higher, the least share is the reduced {Checks.F(reducedShare, "0.###")} Ac (9.21); "
+              + "the reduction between vertical joints closer than 7.5 m is not checked, since no joints are modelled."
+            : "";
         var fyd = c.Fyd;
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
         var (worstC, worstCAt, worstCSet) = (0.0, -1, -1);
@@ -1199,16 +1209,17 @@ public sealed class DesignRun
                 }
                 for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], a[l]);
             }
-            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab ? asMin : l % 2 == 1 ? asMin : Math.Max(0.25 * asMin, 0.0005 * t));
+            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab || l % 2 == 1 ? asMin : wallHorizontal[j]);
         }
         var checks = new List<Check>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
         checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
             Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
-            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m")],
+            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m"),
+             .. wallShares.Any(s => s is not null) ? [new("as,min x", wallHorizontal.Max() * 1e4, "cm²/m")] : Array.Empty<Shown>()],
             slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
-                 : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
+                 : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3." + reducedNote));
         if (slab && worstVAt >= 0)
             checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{c.Ndp.Norm} 6.2.2", worstV, [new("vEd/VRd,c", worstV, "")], "v = √(vx² + vy²) on a metre's strip, off the supports' lines (where the slab hands its shear to them); the columns' punching (6.4) is checked beside.")
             { Combination = sets[Math.Min(worstVSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstVSet, sets.Count - 1)].Name, X = 0 });

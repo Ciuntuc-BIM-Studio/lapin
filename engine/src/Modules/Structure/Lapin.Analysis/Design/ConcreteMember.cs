@@ -557,7 +557,8 @@ public static class ConcreteMembers
         var (a0, a1) = (f.Sections[0], f.Sections[^1]);
         var spanY = f.Sections.Max(s => Math.Abs(s.Mz));
         var spanZ = f.Sections.Max(s => Math.Abs(s.My));
-        var asMin = Math.Max(0.10 * Math.Max(0, nEd) / c.Fyd, 0.002 * m.Ac);
+        var fycd = ConcreteDesign.ColumnFycd(c);
+        var asMin = Math.Max(0.10 * Math.Max(0, nEd) / fycd, 0.002 * m.Ac);
         var asMax = 0.04 * m.Ac;
         double? found = null;
         (double U, double MY, double MZ, double MRY, double MRZ, double A, double M2Y, double M2Z, bool SY, bool SZ, double LY, double LZ, double LimY) last = default;
@@ -585,7 +586,8 @@ public static class ConcreteMembers
              new("M2 (strong)", last.M2Y, "kN·m"), new("M2 (weak)", last.M2Z, "kN·m"), new("λ (strong)", last.LY, ""), new("λ (weak)", last.LZ, ""), new("λlim", double.IsFinite(last.LimY) ? last.LimY : 0, ""),
              new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
             (found == null ? "Over 4 %: the section is too small. " : "") + (last.SY || last.SZ ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
-            "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " + m.LengthsSource);
+            "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " +
+            (fycd < c.Fyd ? $"As,min takes fyc,d = {Checks.F(fycd / 1000, "0.#")} MPa at most. " : "") + m.LengthsSource);
         // Shear in a column: the larger of the two directions, at the section where it is largest, VRd,c with that section's axial
         // stress deciding whether the shear asks for more than 9.5.3's minimum links; ρl is the bars on the tension side, half the
         // symmetric pair the check designs.

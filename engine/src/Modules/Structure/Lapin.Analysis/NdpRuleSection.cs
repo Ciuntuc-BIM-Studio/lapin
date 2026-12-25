@@ -82,6 +82,11 @@ public sealed class NdpRuleSection : IRuleSection
         new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
         new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
         new("footingBarMin", 4, 40, "the least bar diameter in a footing, mm (9.8.2.1(1))"),
+        new("columnFycdMax", 200, 600, "the most fyd a column's least steel counts, MPa (9.5.2(2))"),
+        new("wallHorizontalRatioB400", 0.0, 0.02, "a wall's least horizontal steel over Ac, both faces, with fyk under 500 MPa"),
+        new("wallHorizontalRatioB500", 0.0, 0.02, "a wall's least horizontal steel over Ac, both faces, with fyk of 500 MPa or more"),
+        new("wallHorizontalThicknessMax", 0.1, 2.0, "the most thickness a wall's horizontal steel share counts, m"),
+        new("wallHorizontalRatioReduced", 0.0, 0.02, "a wall's least horizontal steel over Ac in its upper part, both faces (9.21)"),
         new("ribSpacingMax", 0.3, 3.0, "the ribs' greatest axis-to-axis spacing for a ribbed slab to be taken as a slab (5.3.1(6)), m"),
         new("ribDepthRatio", 1.0, 8.0, "the ribs' greatest depth below the flange over their width (5.3.1(6))"),
         new("ribFlangeFraction", 0.02, 0.3, "the flange's least thickness over the clear distance between ribs (5.3.1(6))"),
@@ -228,6 +233,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
         if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
         if (D(values, "footingBarMin") is { } fbm) p = p with { FootingBarMin = fbm };
+        if (D(values, "columnFycdMax") is { } cfm) p = p with { ColumnFycdMax = cfm };
+        if (D(values, "wallHorizontalRatioB400") is { } wh4) p = p with { WallHorizontalRatioB400 = wh4 };
+        if (D(values, "wallHorizontalRatioB500") is { } wh5) p = p with { WallHorizontalRatioB500 = wh5 };
+        if (D(values, "wallHorizontalThicknessMax") is { } wht) p = p with { WallHorizontalThicknessMax = wht };
+        if (D(values, "wallHorizontalRatioReduced") is { } whr) p = p with { WallHorizontalRatioReduced = whr };
         if (D(values, "ribSpacingMax") is { } rsm) p = p with { RibSpacingMax = rsm };
         if (D(values, "ribDepthRatio") is { } rdr) p = p with { RibDepthRatio = rdr };
         if (D(values, "ribFlangeFraction") is { } rff) p = p with { RibFlangeFraction = rff };

@@ -18,16 +18,16 @@ namespace Lapin.Engine.Tests;
 /// What runs. The engine has, from this block: the layout of punching links (two perimeters at least, at most 0.75 d apart, the
 /// legs 1.5 d apart, the least density of eq. 9.12), the note that a slab under 200 mm takes no shear reinforcement, the count of
 /// bottom bars through an interior column, a column's least and greatest longitudinal steel, and a wall's vertical minimum and
-/// greatest steel. Those tests run. Two of its numbers differ from the guide's (a column's least steel at B500, a wall's
-/// horizontal least steel); the engine's value is recorded in a running test and the guide's in a skipped one, so each way is
-/// stated and neither is lost.
+/// greatest steel. Those tests run. Two of the guide's numbers differ from EN 1992-1-1's recommended ones, and the <c>es</c>
+/// profile carries both: a column's least steel counts at most 400 MPa (eq. 9.14) and a wall's horizontal least steel is a share
+/// of its section (eq. 9.20). A running test records each profile's value.
 /// </para>
 /// <para>
 /// What is skipped, with the gap named in each test's skip reason: the spacing of a slab's bars (eq. 9.8), the steel at the
 /// supports of a slab (pages 140-141), the effective width of an edge or a corner column (eqs 9.9 and 9.10), the share of a flat
 /// slab's hogging steel over its column (page 141), the links of a one-way slab (eq. 9.11), a column's proportions, bar
 /// diameters and bar counts, its links (eqs 9.16 and 9.17) and the restraint of its bars, a wall's tension-face share, bar
-/// spacing, transverse steel, and the horizontal minimum the guide gives (eqs 9.20 and 9.21). Each calls a stub at the end of the
+/// spacing and transverse steel. Each calls a stub at the end of the
 /// class that says what the missing check would take, so removing a skip without writing the check fails the test rather than
 /// passing it. No feature is built here.
 /// </para>
@@ -109,10 +109,14 @@ public class Ec2SpainGuideDetailingTests
             && c["values"]!.AsArray().Any(v => (string?)v!["name"] == "u1") && !c["values"]!.AsArray().Any(v => (string?)v!["name"] == "u1 (interior)"));
     }
 
-    /// <summary>The first wall of a concrete floor on four concrete walls, 250 mm thick: the wall's reinforcement row (its surface's).</summary>
-    static JsonObject WallBars()
+    /// <summary>
+    /// The first wall of a concrete floor on four concrete walls, 250 mm thick: the wall's reinforcement row (its surface's), with the
+    /// project's NDP profile and fyk (Pa) set when they are asked for.
+    /// </summary>
+    static JsonObject WallBars(string? ndp = null, double? fyk = null)
     {
         var (f, _) = ShellAnalysisTests.FloorOnWalls(AnalysisRunTests.Concrete, "both");
+        if (ndp is not null) f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = ndp, ["fyk"] = fyk ?? 500e6 });
         var wall = f.Model.OfClass(IfcClass.Wall).First().Id;
         var surface = Q(f, "check", new JsonObject { ["id"] = wall })["surfaces"]!.AsArray().Single()!.AsObject();
         Assert.Equal("wall", (string?)surface["kind"]);
@@ -291,21 +295,20 @@ public class Ec2SpainGuideDetailingTests
     }
 
     [Fact]
-    public void Section_9_4_1_page_144_eq_9_13_at_B500_Lapin_takes_the_steel_strength_whole_where_the_guide_caps_it_at_400_MPa()
+    public void Section_9_4_1_page_144_eq_9_13_at_B500_the_recommended_profile_takes_the_steel_strength_whole()
     {
-        // The same column in B500 steel: fyd = 500/1.15 = 434.8 MPa. The guide's fyc,d is capped at 400 N/mm² (9.14), so its
-        // As,min at NEd = 3000 kN is 0.1 · 3000/400 = 7.50 cm²; Lapin's is 0.1 · 3000/434.8 = 6.90 cm², 8 % less, because it
-        // takes fyd whole as the Código Estructural's expression for a symmetrically reinforced column in simple compression
-        // (Anejo 19, 9.5.2(2), BOE page 98434) does. Both are Spain's; the cap is the guide's own and the one
-        // the next test holds, skipped, until the engine's profile carries it.
-        Assert.Equal(0.1 * 3000 / (500.0 / 1.15 / 10), V(Column(C25, 0.4, 3000), "As,min"), 9);
-        Assert.Equal(6.9, V(Column(C25, 0.4, 3000), "As,min"), 4);
+        // The same column in B500 steel: fyd = 500/1.15 = 434.8 MPa. EN 1992-1-1 9.5.2(2) counts fyd whole, so under the recommended
+        // profile As,min at NEd = 3000 kN is 0.1 · 3000/434.8 = 6.90 cm². Spain's cap is the next test's.
+        var column = Column(new ConcreteValues(25e6), 0.4, 3000);
+        Assert.Equal(6.9, V(column, "As,min"), 4);
     }
 
-    [Fact(Skip = GapColumnSteelCap)]
+    [Fact]
     public void Section_9_4_1_page_144_eq_9_14_the_steel_strength_a_column_counts_is_capped_at_400_MPa()
     {
-        Assert.Equal(7.5, ColumnLeastSteel(3000, 500.0 / 1.15), 9);
+        // B500 steel under Spain's profile: fyc,d = min(434.8, 400) = 400 MPa, so As,min at NEd = 3000 kN is 0.1 · 3000/400 =
+        // 7.50 cm², 9 % over the recommended 6.90.
+        Assert.Equal(7.5, V(Column(C25, 0.4, 3000), "As,min"), 9);
     }
 
     [Theory]
@@ -381,28 +384,76 @@ public class Ec2SpainGuideDetailingTests
     }
 
     [Fact]
-    public void Section_9_5_2_page_147_eq_9_20_Lapin_lays_a_tenth_of_a_percent_of_horizontal_steel_where_the_guide_asks_for_more()
+    public void Section_9_5_2_page_147_eq_9_20_the_recommended_profile_lays_a_tenth_of_a_percent_of_horizontal_steel()
     {
-        // The same wall's horizontal steel. EN 1992-1-1 9.6.3 asks 25 % of the vertical steel or 0.001 Ac, whichever is more: the
-        // 0.001 Ac = 2.5 cm²/m of the 250 mm wall, 1.25 cm²/m on each face, which is what Lapin lays. The guide's eq. 9.20 asks
-        // 0.0032 Ac for B500 steel (0.004 Ac for B400), 8.0 cm²/m, which the next test holds, skipped. The Código Estructural
-        // (Anejo 19, 9.6.3, BOE page 98435) gives the same two values; they are Spain's and not an option of the profile.
+        // The same wall's horizontal steel under the recommended profile. EN 1992-1-1 9.6.3 asks 25 % of the vertical steel or
+        // 0.001 Ac, whichever is more: the 0.001 Ac = 2.5 cm²/m of the 250 mm wall, 1.25 cm²/m on each face, with no minimum of its
+        // own in the row. Spain's share is the next test's.
         var row = WallBars();
         var (bottomX, topX) = (Val(row, "as,x bottom"), Val(row, "as,x top"));
         Assert.Equal(1.25, bottomX, 9);
         Assert.Equal(1.25, topX, 9);
         Assert.Equal(0.001 * 2500, bottomX + topX, 9);
+        Assert.DoesNotContain(row["values"]!.AsArray(), v => (string?)v!["name"] == "as,min x");
     }
 
-    [Fact(Skip = GapWallHorizontal)]
-    public void Section_9_5_2_page_147_eqs_9_20_and_9_21_a_walls_horizontal_steel_is_0_32_percent_at_B500_and_0_4_at_B400()
+    [Theory]
+    [InlineData(500e6, 4.0)]
+    [InlineData(400e6, 5.0)]
+    public void Section_9_5_2_page_147_eq_9_20_a_walls_horizontal_steel_is_0_32_percent_at_B500_and_0_4_at_B400(double fyk, double aFace)
     {
-        // As,min = 0.004 Ac at fyk = 400 N/mm² and 0.0032 Ac at 500 (9.20), half on each face of a wall seen from both; 0.002 Ac
-        // (9.21) in the upper half of a wall over 2.5 m high or where vertical joints are within 7.5 m (Figure 9.5.2.a). A 250 mm wall
-        // on a metre: 8.0 cm²/m at B500, 10.0 at B400, 5.0 reduced; no more than 400 mm between bars.
-        Assert.Equal(8.0, WallHorizontalLeast(500, 0.25, reduced: false), 9);
-        Assert.Equal(10.0, WallHorizontalLeast(400, 0.25, reduced: false), 9);
-        Assert.Equal(5.0, WallHorizontalLeast(500, 0.25, reduced: true), 9);
+        // As,min = 0.004 Ac at fyk = 400 N/mm² and 0.0032 Ac at 500 (9.20), half on each face of a wall seen from both. The 250 mm
+        // wall on a metre: 8.0 cm²/m at B500, 4.0 on each face; 10.0 at B400, 5.0 on each. The Código Estructural (Anejo 19, 9.6.3,
+        // BOE page 98435) gives the same two values.
+        var row = WallBars("es", fyk);
+        Assert.Equal(aFace, Val(row, "as,x bottom"), 9);
+        Assert.Equal(aFace, Val(row, "as,x top"), 9);
+        Assert.Equal(aFace, Val(row, "as,min x"), 9);
+        // The vertical steel stays 9.18's 0.002 Ac, half a face.
+        Assert.Equal(2.5, Val(row, "as,y bottom"), 9);
+    }
+
+    [Fact]
+    public void Section_9_5_2_page_147_a_wall_over_500_mm_counts_500_mm_of_it()
+    {
+        // The same page: walls over 50 cm thick take an effective area of 50 cm at most. An 800 mm wall at B500: 0.0032 × 500 mm =
+        // 16.0 cm²/m, where the whole thickness would give 25.6.
+        Assert.Equal(16.0, ConcreteDesign.WallHorizontalMin(0.8, C25)!.Value * 1e4, 9);
+    }
+
+    // Page 147 (eq. 9.21, Figure 9.5.2.a): the least horizontal steel is 0.002 Ac in the upper part of a wall over 2.5 m high, above
+    // max(h/2, 2.5 m) from its base; below it the share of eq. 9.20 stays. The 250 mm wall on a metre, both faces: 0.0032 Ac is
+    // 8.0 cm²/m at B500, 0.004 Ac is 10.0 at B400, and 0.002 Ac is 5.0 wherever it is reduced.
+    [Theory]
+    [InlineData(500e6, 6.0, 1.0, 8.0)]
+    [InlineData(500e6, 6.0, 3.0, 8.0)]
+    [InlineData(500e6, 6.0, 3.5, 5.0)]
+    [InlineData(500e6, 4.0, 2.4, 8.0)]
+    [InlineData(500e6, 4.0, 3.0, 5.0)]
+    [InlineData(500e6, 2.5, 2.4, 8.0)]
+    [InlineData(400e6, 6.0, 1.0, 10.0)]
+    [InlineData(400e6, 6.0, 4.0, 5.0)]
+    public void Section_9_5_2_page_147_eq_9_21_the_upper_part_of_a_tall_wall_takes_0_2_percent(double fyk, double h, double z, double cm2PerM)
+    {
+        var c = new ConcreteValues(25e6, fyk) { Ndp = Es };
+        Assert.Equal(cm2PerM, ConcreteDesign.WallHorizontalMinAt(0.25, c, z, h)!.Value * 1e4, 9);
+    }
+
+    [Fact]
+    public void Section_9_5_2_page_147_eq_9_21_the_reduced_share_counts_the_same_500_mm_of_thickness()
+    {
+        // An 800 mm wall above the reduced line takes 0.002 × 500 mm = 10.0 cm²/m, as eq. 9.20 counts it below.
+        var c = new ConcreteValues(25e6, 500e6) { Ndp = Es };
+        Assert.Equal(10.0, ConcreteDesign.WallHorizontalMinAt(0.8, c, 5.0, 6.0)!.Value * 1e4, 9);
+    }
+
+    [Fact]
+    public void Section_9_5_2_page_147_eq_9_21_a_wall_of_the_shell_notes_the_upper_part_it_may_reduce()
+    {
+        // The 3 m walls of the floor: their upper part, above 2.5 m, may take 0.002 Ac, and the note says so; the joints are not checked.
+        var row = WallBars("es", 500e6);
+        Assert.Contains("0.002 Ac (9.21)", (string)row["note"]!);
+        Assert.Contains("no joints are modelled", (string)row["note"]!);
     }
 
     [Fact(Skip = GapWallTensionFace)]
@@ -433,12 +484,10 @@ public class Ec2SpainGuideDetailingTests
     const string GapEffectiveWidth = "Gap: the engine does not work the effective width be of an edge or a corner column (eqs 9.9 and 9.10) nor lay the steel in it.";
     const string GapColumnStrip = "Gap: the engine has no virtual-frame split of a flat slab's hogging steel (half in a quarter of the width); a flat slab is a shell designed node by node.";
     const string GapSlabShearLinks = "Gap: the engine checks a one-way slab's shear only without shear reinforcement (concrete.slabShear) and designs no links for it, so eq. 9.11's st,max has nothing to read.";
-    const string GapColumnSteelCap = "Gap: a column's least steel takes fyd whole (the Código Estructural's expression for simple compression), not fyc,d = min(fyd, 400 N/mm²) of eq. 9.14, and the profile holds no such cap.";
     const string GapColumnProportions = "Gap: the engine does not check a column's proportions (larger side under four times the smaller, 9.4).";
     const string GapColumnBars = "Gap: the engine designs a column's steel as an area, with no bar diameters or counts, so a 12 mm least diameter, a corner bar and a round column's four bars have nothing to read.";
     const string GapColumnLinks = "Gap: the engine designs no column links (eqs 9.16 and 9.17: diameter, spacing, the 0.6 reduction near slabs and at laps).";
     const string GapColumnRestraint = "Gap: the engine does not lay a column's bars and links, so which bars are restrained cannot be read.";
-    const string GapWallHorizontal = "Gap: a wall's horizontal steel is EN 1992-1-1's 25 % of the vertical or 0.001 Ac (the recommended value), not the guide's 0.0032 Ac or 0.004 Ac (eq. 9.20), and nothing reduces it by height or joints (eq. 9.21, Figure 9.5.2.a).";
     const string GapWallTensionFace = "Gap: a wall's least vertical steel is split half and half between its faces; the guide's 60 % on the tension face has no source in the check.";
     const string GapWallSpacingAndLinks = "Gap: the engine designs a wall's steel as areas on each face, with no bar spacing, and adds no links for a wall highly reinforced or in compression (9.5.3).";
 
@@ -457,9 +506,6 @@ public class Ec2SpainGuideDetailingTests
     /// <summary>Eq. 9.11: the greatest spacing (m) of a one-way slab's shear links across it, at an effective depth d (m).</summary>
     static double MaxShearLinkSpacingAcross(double d) => throw Missing("eq. 9.11 for a one-way slab's links");
 
-    /// <summary>Eqs 9.13 and 9.14: a column's least longitudinal steel (cm²) for NEd (kN) and fyd (MPa).</summary>
-    static double ColumnLeastSteel(double nEd, double fyd) => throw Missing("fyc,d = min(fyd, 400 MPa) of eq. 9.14");
-
     /// <summary>§9.4: whether the larger side (m) is under four times the smaller.</summary>
     static bool ColumnProportionsHold(double smaller, double larger) => throw Missing("a column's proportions of 9.4");
 
@@ -474,9 +520,6 @@ public class Ec2SpainGuideDetailingTests
 
     /// <summary>Page 146: whether every corner bar is restrained and no bar is over 150 mm from a restrained one, for a column side (m) and the bar step (m).</summary>
     static bool BarsRestrained(double side, double barStep) => throw Missing("the restraint of a column's bars");
-
-    /// <summary>Eqs 9.20 and 9.21: a wall's least horizontal steel (cm²/m of its length) for fyk (MPa) and thickness (m).</summary>
-    static double WallHorizontalLeast(double fyk, double thickness, bool reduced) => throw Missing("eqs 9.20 and 9.21's horizontal steel");
 
     /// <summary>Page 146: a wall's least vertical steel (cm²/m) on the tension face and on the other.</summary>
     static (double Tension, double Other) WallVerticalFaces(double thickness, bool tensionFace) => throw Missing("the 60 % on the tension face of 9.5.1");
