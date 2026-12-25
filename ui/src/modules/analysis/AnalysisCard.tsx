@@ -2,8 +2,10 @@
 
 import { Play, X } from 'lucide-react';
 import { useUi } from '../../app/store';
+import { t, useLang } from '../../i18n';
 import { hideDiagrams, runAnalysis, setMult, setPick, setQuantity, setReactions, useResults } from './useResults';
-import { formatValue, pickChoices, pickValue, QUANTITIES, type Quantity } from './results';
+import { formatValue, pickGroups, pickValue, QUANTITIES, type Quantity } from './results';
+import { NoCases } from './NoCases';
 import { ShellPicker } from './ShellContours';
 import { setColour, useChecks } from './useChecks';
 import { UtilisationLegend } from './Utilisation3D';
@@ -20,9 +22,8 @@ export function AnalysisCard() {
   const { run, show, stale, pick, quantity, mult, reactions, diagram, running, seismic } = useResults();
   const colour = useChecks((s) => s.colour);
   const supportShow = useSupportsShown();
+  useLang((s) => s.lang);
   if (!run || !show || view === 'sheet' || view === 'schedule') return null;
-  const choices = pickChoices(run, seismic);
-  const groups = ['Load cases', 'Combinations', 'Envelopes'] as const;
   return (
     <div className="sel-card analysis-card" role="region" aria-label="Analysis results" data-testid="analysis-card">
       <div className="row between">
@@ -36,13 +37,15 @@ export function AnalysisCard() {
         </>
       ) : (
         <>
-          <select aria-label="Load case, combination or envelope" data-testid="analysis-pick" value={pick ? pickValue(pick) : ''} onChange={(e) => setPick(e.target.value)}>
-            {groups.map((g) => (
-              <optgroup key={g} label={g}>
-                {choices.filter((c) => c.group === g).map((c) => <option key={pickValue(c.pick)} value={pickValue(c.pick)}>{c.label}</option>)}
-              </optgroup>
-            ))}
-          </select>
+          {run.cases.length === 0 ? <NoCases /> : (
+            <select aria-label="Load case, combination or envelope" data-testid="analysis-pick" value={pick ? pickValue(pick) : ''} onChange={(e) => setPick(e.target.value)}>
+              {pickGroups(run, seismic).map(({ group, choices }) => (
+                <optgroup key={group} label={t(group)}>
+                  {choices.map((c) => <option key={pickValue(c.pick)} value={pickValue(c.pick)}>{c.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          )}
           <div className="row quantities" role="group" aria-label="Quantity">
             {QUANTITIES.map((q) => (
               <button key={q} type="button" className={`btn mini${quantity === q ? ' primary' : ''}`} aria-pressed={quantity === q} title={TITLE[q]} data-testid={`analysis-q-${q}`} onClick={() => setQuantity(q)}>{SHORT[q]}</button>

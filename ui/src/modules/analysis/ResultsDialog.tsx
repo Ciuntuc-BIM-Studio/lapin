@@ -2,7 +2,9 @@
 
 import { Play, X } from 'lucide-react';
 import { useUi } from '../../app/store';
+import { t, useLang } from '../../i18n';
 import { PendingDialog } from '../core/PendingDialog';
+import { NoCases } from './NoCases';
 import { ModeAction, SeismicSection } from './SeismicSection';
 import { NotesList } from './NotesList';
 import { ChecksSection } from './ChecksSection';
@@ -11,7 +13,7 @@ import { ShellMaxima, ShellOptions } from './ShellOptions';
 import { hideDiagrams, runAnalysis, setPick, showDiagrams, useResults } from './useResults';
 import { DialogFooter } from '../../shell/Dialog';
 import {
-  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickChoices, pickValue, deflectionSpan, placeOnElement, spanRatio,
+  balanceText, formatMm, formatValue, formatVec, FORCE_QUANTITIES, pickGroups, pickValue, deflectionSpan, placeOnElement, spanRatio,
   type Extreme, type FrameResultDto, type ResultsDto, type RunDto,
 } from './results';
 
@@ -23,6 +25,7 @@ export function selectMechanism(ids: string[]): void {
 
 export function ResultsDialog() {
   const { run, error, running, pick, results, stale, seismic } = useResults();
+  useLang((s) => s.lang);
   const close = () => useUi.setState({ dialog: null });
   if (!run) return <PendingDialog title="Analysis results" error={error ?? (running ? null : 'Nothing has been analysed yet: choose Run analysis.')} />;
   return (
@@ -45,13 +48,14 @@ export function ResultsDialog() {
               </table>
             </>
           )}
+          {run.cases.length === 0 && !stale && <NoCases />}
           {run.ok && pick && (
             <>
               <div className="row">
                 <span className="eyebrow">Largest values of</span>
                 <select aria-label="Load case, combination or envelope" data-testid="results-pick" value={pickValue(pick)} onChange={(e) => setPick(e.target.value)}>
-                  {(['Load cases', 'Combinations', 'Envelopes'] as const).map((g) => (
-                    <optgroup key={g} label={g}>{pickChoices(run, seismic).filter((c) => c.group === g).map((c) => <option key={pickValue(c.pick)} value={pickValue(c.pick)}>{c.label}</option>)}</optgroup>
+                  {pickGroups(run, seismic).map(({ group, choices }) => (
+                    <optgroup key={group} label={t(group)}>{choices.map((c) => <option key={pickValue(c.pick)} value={pickValue(c.pick)}>{c.label}</option>)}</optgroup>
                   ))}
                 </select>
               </div>

@@ -40,6 +40,8 @@ Alege **Rulează calculul**. Se deschide dialogul **Rezultatele calculului**:
 - Valorile **cele mai mari și cele mai mici** ale eforturilor și momentelor, deplasarea și săgeata maximă (cu raportul față de deschidere, L/300) ale cazului, combinației sau înfășurătorii alese; sub ele, valorile cele mai mari și cele mai mici pe **plăci și pereți**, și unde sunt.
 - **Elemente de placă**: ce plăci și pereți sunt calculate ca plăci (**Plăci și pereți**, **Doar plăcile**, **Doar pereții** sau **Niciunul**: plăcile după regula de 45° și pereții ca reazeme) și dimensiunea **Plasei** în metri. O plasă mai mică este mai exactă și mai lentă; o piesă îngustă primește mereu cel puțin patru elemente pe lățime. O schimbare este un singur pas de anulare; **Rulează din nou** o preia.
 
+Un model fără niciun caz de încărcare n-are ce alege: dialogul o spune și oferă **Adaugă cazurile standard** (cazurile G1, G2, Q-A, S și W din [Încărcări](loads.md)). După ce le adaugi, calculul se rulează din nou, iar cazurile, combinațiile și înfășurătorile apar în alegerea a ceea ce se arată.
+
 **Rulează din nou**, **Arată diagramele** și **Închide fără diagrame** stau la baza dialogului, oricât ai derula. Notele calculului (cum s-a făcut și ce e de verificat) sunt strânse sub **Note (n)**; cele de verificat vin primele, cu roșu.
 
 **Arată diagramele** închide dialogul și arată rezultatele în vederea 3D.
