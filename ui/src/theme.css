@@ -2225,6 +2225,10 @@ dl.fields label.check input { width: auto; margin: 0; }
 .sel-card.analysis-card .contour-swatch { width: 18px; height: 10px; border-radius: 2px; flex: none; }
 .row.between { justify-content: space-between; align-items: center; }
 .row.releases { flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+/* The project's and a bar's design values: `.wrap` alone wraps only in the dialogs that say so. In a narrow panel a field goes under its own label. */
+.row.design-fields { flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.design-fields > label { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.design-fields select { min-width: 0; max-width: 100%; }
 .analysis-overlay .analysis-base { stroke: var(--ink-muted); stroke-width: 1; fill: none; stroke-dasharray: 4 3; }
 .analysis-overlay .analysis-curve { stroke-width: 2.2; fill: none; stroke-linejoin: round; }
 .analysis-overlay .analysis-hatch { stroke-width: 1; opacity: 0.55; }

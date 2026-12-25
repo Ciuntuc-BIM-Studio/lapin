@@ -213,6 +213,17 @@ async function tallShot(t, name, selector, { height = 2600, pad = 6 } = {}) {
 }
 
 /**
+ * The fields and lists of a row that the box around it cuts off at a side, by their labels. The design values are many, and in
+ * the desktop app's default window, 1440 × 900, every one of them is to be visible: their rows wrap.
+ */
+const cutOff = (t, row, box) => t.page.evaluate(([row, box]) => {
+  const clip = document.querySelector(box).getBoundingClientRect();
+  return [...document.querySelector(row).querySelectorAll('input, select')]
+    .filter((c) => { const r = c.getBoundingClientRect(); return r.width === 0 || r.left < clip.left || r.right > clip.right; })
+    .map((c) => c.getAttribute('aria-label'));
+}, [row, box]);
+
+/**
  * A picture of one section of Properties (its group, e.g. `mep`), scrolled to the top of the panel: the rows a page speaks of,
  * which lie below the element's dimensions and would be cut from a picture of the panel's top.
  */
@@ -11647,6 +11658,8 @@ export const scenes = [
       await propsTab(t, 'data');
       await t.until(async () => (await t.page.locator('[data-testid=design-lengths]').count()) > 0, 'a column shows its buckling lengths in its properties');
       t.expect(await t.page.locator('[data-testid=design-own-bucklingLengths]').count() === 1, 'a column can choose its own source');
+      const hidden = await cutOff(t, '[data-testid=design-values] + .row', 'aside.props');
+      t.expect(hidden.length === 0, `the column's design values are all in view in Properties (cut off: ${hidden.join(', ')})`);
       await tallShot(t, 'analysis-lcr-props', '[data-testid=design-lengths]', { height: 2600, pad: 8 });
     },
   },
@@ -11822,6 +11835,8 @@ export const scenes = [
       await values.evaluate((e) => { e.open = true; e.scrollIntoView({ block: 'start' }); });
       await t.wait(400);
       t.expect(await values.locator('[data-testid=design-concreteStandard]').count() === 1 && await values.locator('[data-testid=design-steelStandard]').count() === 1, 'Design values of the project chooses the standards');
+      const hidden = await cutOff(t, '[data-testid=checks-design-values] > .row', '[data-testid=analysis-results]');
+      t.expect(hidden.length === 0, `the project's design values are all in view (cut off: ${hidden.join(', ')})`);
       await tallShot(t, 'analysis-standards-values', '[data-testid=checks-design-values]');
     },
   },
@@ -11877,9 +11892,6 @@ export const scenes = [
       await t.wait(400);
       t.expect(await values.locator('[data-testid=design-steelNdp]').inputValue() === 'office', 'Design values of the project names the steel profile');
       t.expect(await values.locator('[data-testid=design-timberNdp]').count() === 1, 'and offers the timber profiles');
-      // The values laid out narrower, so the row wraps and the picture shows the NDP lists beside the others.
-      await values.evaluate((e) => { e.style.maxWidth = '1000px'; for (const r of e.querySelectorAll('.row.wrap')) { r.style.flexWrap = 'wrap'; r.style.overflow = 'visible'; } e.scrollIntoView({ block: 'start' }); });
-      await t.wait(400);
       await tallShot(t, 'analysis-member-ndps', '[data-testid=checks-design-values]');
       // The design checks schedule: a row per column, the worst first.
       const kinds = await t.call('doc.query', { name: 'schedule.kinds', args: {} });
