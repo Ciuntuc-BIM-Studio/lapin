@@ -179,6 +179,61 @@ public class StrutAndTieModelTests
     }
 
     [Fact]
+    public void A_tie_with_no_anchorage_given_at_one_end_says_so()
+    {
+        // Review of pull request #364: one anchorage, even given twice, silenced the note for the other end.
+        var model = Beam();
+        model["ties"]![0]!["anchorage"] = new JsonArray(
+            new JsonObject { ["node"] = "A", ["nodeLength"] = 0.30, ["barLength"] = 0.35 },
+            new JsonObject { ["node"] = "A", ["nodeLength"] = 0.30, ["barLength"] = 0.35 });
+        var r = Run(model);
+        Assert.Contains("at node B", (string)Assert.Single(r["notes"]!.AsArray())!);
+        Assert.True((bool)r["ok"]!);
+    }
+
+    [Fact]
+    public void A_materials_strength_outside_table_3_1s_classes_is_refused()
+    {
+        // Review of pull request #364: a material's own strength went past the 12 to 90 MPa that a typed fck is held to; at
+        // 300 MPa, ν' = 1 − 300/250 is below nought and the model passed with negative utilisations.
+        var f = LoadCaseTests.F();
+        var model = Beam();
+        model.Remove("fck");
+        model["material"] = "Concrete C25/30";
+        var id = (string)f.Run("material.create", new JsonObject { ["name"] = "Concrete C25/30" })!["id"]!;
+        foreach (var pascals in new[] { 8e6, 300e6 })
+        {
+            f.Run("material.setData", new JsonObject
+            {
+                ["id"] = id,
+                ["params"] = new JsonArray(new JsonObject { ["name"] = "CompressiveStrength", ["pset"] = "Pset_MaterialConcrete", ["value"] = pascals }),
+            });
+            Assert.Contains("12 to 90", Assert.Throws<CommandException>(() => Run(f, model)).Message);
+        }
+    }
+
+    [Fact]
+    public void A_nodes_tie_directions_do_not_turn_on_the_order_the_ties_are_listed_in()
+    {
+        // Review of pull request #364. Two idle ties from A at 0.6° and 1.2° off the chord: each is within a degree of its
+        // neighbour, the outer two are not, so a count that keeps the first listed gave one direction or two.
+        string TypeOfA(params string[] order)
+        {
+            var model = Beam();
+            var ties = new Dictionary<string, JsonObject> { ["AB"] = Tie("AB", "A", "B") };
+            foreach (var (id, degrees) in new[] { ("P", 0.6), ("Q", 1.2) })
+            {
+                model["nodes"]!.AsArray().Add((JsonNode)Node(id, Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180)));
+                ties["A" + id] = Tie("A" + id, "A", id);
+            }
+            model["ties"] = new JsonArray(order.Select(t => (JsonNode)ties[t]).ToArray());
+            return (string)Item(Run(model), "nodes", "A")["type"]!;
+        }
+        Assert.Equal("CTT", TypeOfA("AB", "AP", "AQ"));
+        Assert.Equal("CTT", TypeOfA("AP", "AB", "AQ"));
+    }
+
+    [Fact]
     public void A_strut_in_tension_fails_the_model()
     {
         var model = Model(Beam()["nodes"]!.DeepClone().AsArray(), [Strut("AC", "A", "C"), Strut("BC", "B", "C"), Strut("AB", "A", "B")], []);

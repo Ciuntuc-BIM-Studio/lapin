@@ -228,9 +228,8 @@ public static class StrutAndTie
                     [new("F", Math.Abs(n), "kN"), new("fyd", c.Fyd / 1000, "MPa"), new("As,req", required * 1e6, "mm²"), new("As,prov", (provided ?? 0) * 1e6, "mm²")],
                     note, Done: note == null),
             ];
-            var anchorages = Objects(e.Given["anchorage"], $"{e.Id}: anchorage");
-            if (anchorages.Count == 0) notes.Add($"Tie {e.Id}: no anchorage given, so 6.5.4(7) is not checked at its nodes.");
-            foreach (var at in anchorages)
+            var bare = new List<string> { joints[e.From].Id, joints[e.To].Id };
+            foreach (var at in Objects(e.Given["anchorage"], $"{e.Id}: anchorage"))
             {
                 var node = Args.Str(at["node"], "node");
                 if (node != joints[e.From].Id && node != joints[e.To].Id) throw new CommandException($"{e.Id}: an anchorage is at one of its two nodes.");
@@ -238,7 +237,10 @@ public static class StrutAndTie
                 var barLength = Positive(at["barLength"], $"{e.Id}: barLength (m)");
                 checks.Add(new Check("stm.anchorage", $"Tie anchorage in node {node}", $"{norm} 6.5.4(7)", AnchorageUse(nodeLength, barLength),
                     [new("lnode", nodeLength, "m"), new("lbar", barLength, "m")], "The bond length lbd of 8.4 is not checked here."));
+                bare.Remove(node);
             }
+            if (bare.Count > 0)
+                notes.Add($"Tie {e.Id}: no anchorage given at node {string.Join(" or ", bare)}, so 6.5.4(7) is not checked there.");
             return checks;
         }
 
@@ -248,13 +250,16 @@ public static class StrutAndTie
     /// <summary>The model's fck (Pa): <c>fck</c> in MPa, or else the <c>material</c>'s own.</summary>
     static double Fck(IModelView m, JsonObject a)
     {
-        if (a["fck"] != null)
-            return Args.Number(a, "fck") is >= 12 and <= 90 and var f ? f * 1e6 : throw new CommandException("fck is in MPa, from 12 to 90 (Table 3.1's classes).");
+        if (a["fck"] != null) return InTable(Args.Number(a, "fck") * 1e6, "fck");
         var name = Args.Str(a["material"], "material") ?? throw new CommandException("Say the concrete: fck (MPa) or a material.");
         var material = StructuralMaterials.Of(m, StructuralMaterials.EntityOf(m, name));
         if (material.Kind != "concrete") throw new CommandException($"{name} is not a concrete.");
-        return material.Fc?.Value ?? throw new CommandException(DesignRun.NoFck);
+        return InTable(material.Fc?.Value ?? throw new CommandException(DesignRun.NoFck), $"{name}'s fck");
     }
+
+    /// <summary>Outside Table 3.1's classes the clause's strengths do not hold: above fck 250, ν' is below nought.</summary>
+    static double InTable(double pascals, string what) =>
+        pascals is >= 12e6 and <= 90e6 ? pascals : throw new CommandException($"{what} is in MPa, from 12 to 90 (Table 3.1's classes).");
 
     static Joint JointOf(JsonObject o)
     {
@@ -284,11 +289,19 @@ public static class StrutAndTie
         _ => throw new CommandException($"{what} is true or false."),
     };
 
-    /// <summary>How many lines the bars at a node lie along: two within a degree of each other are one.</summary>
+    /// <summary>
+    /// How many lines the bars at a node lie along: two within a degree of each other are one. They are taken by their angle, not
+    /// as listed: "within a degree" does not chain, so the count would turn on the order.
+    /// </summary>
     static int Directions(IEnumerable<Member> bars)
     {
+        static double Angle(Member bar)
+        {
+            var angle = Math.Atan2(bar.Uy, bar.Ux);
+            return angle < 0 ? angle + Math.PI : angle % Math.PI;
+        }
         var lines = new List<Member>();
-        foreach (var bar in bars)
+        foreach (var bar in bars.OrderBy(Angle))
             if (lines.All(x => Math.Abs(x.Ux * bar.Uy - x.Uy * bar.Ux) > Math.Sin(Math.PI / 180))) lines.Add(bar);
         return lines.Count;
     }
