@@ -136,7 +136,7 @@ function DesignFields({ node }: { node: NodeDto }) {
             <option value="alpha">From αcr</option>
           </select>
         </label>
-        <label className="row small" title="A concrete column with no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
+        <label className="row small" title="An EN 1992-1-1 concrete column with no free end and no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; empty: the project's">
           <span>Bracing</span>
           <select aria-label="Bracing" data-testid="design-own-bracing" value={own.bracing ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
             <option value="">The project&apos;s</option>
@@ -238,12 +238,12 @@ function BucklingLengths({ node }: { node: NodeDto }) {
       <span className="eyebrow">Buckling lengths</span>
       <AxisLengths name="Strong axis (y-y)" a={l.y} l={l} />
       <AxisLengths name="Weak axis (z-z)" a={l.z} l={l} />
-      {l.informative && <p className="muted">Shown only (concrete: EN 1992-1-1 5.8.3.2)</p>}
+      {l.informative && <p className="muted">αcr lengths are shown only (concrete: EN 1992-1-1 5.8.3.2)</p>}
     </div>
   );
 }
 
-function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: LengthsDto }) {
+export function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: LengthsDto }) {
   const hasAlpha = a.alpha != null && Number.isFinite(a.alpha);
   return (
     <div data-testid="design-lengths-axis">
@@ -251,7 +251,7 @@ function AxisLengths({ name, a, l }: { name: string; a: LengthAxisDto; l: Length
       <dl className="fields">
         <dt>k·L</dt><dd data-no-i18n>{formatLength(a.kL)} m</dd>
         <dt>From αcr</dt><dd data-no-i18n>{hasAlpha ? `${formatLength(a.alpha)} m (αcr = ${a.alphaCr != null ? +a.alphaCr.toFixed(2) : '–'}${a.mode != null ? `, mode ${a.mode}` : ''})` : '–'}</dd>
-        <dt>Used</dt><dd data-no-i18n>{l.informative ? '–' : `${formatLength(a.used)} m (${lengthSource(a)})`}</dd>
+        <dt>Used</dt><dd data-no-i18n>{l.informative && a.source !== 'restraints' ? '–' : `${formatLength(a.used)} m (${lengthSource(a)})`}</dd>
       </dl>
       {a.how && <p className="muted" data-no-i18n>{a.how}</p>}
     </div>

@@ -340,7 +340,7 @@ function DesignValues() {
             <option value="alpha">From αcr</option>
           </select>
         </label>
-        <label className="row small" title="A concrete column with no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; an element can have its own">
+        <label className="row small" title="An EN 1992-1-1 concrete column with no free end and no k or length given takes its effective length from what restrains its ends (EN 1992-1-1 5.8.3.2): braced (eq. 5.15) or unbraced (eq. 5.16); auto finds it from the model's walls and braces; an element can have its own">
           <span>Bracing</span>
           <select aria-label="Bracing" data-testid="design-bracing" value={(own.bracing as string | undefined) ?? ''} onChange={(e) => set('bracing', e.target.value === '' ? null : e.target.value)}>
             <option value="">Default (auto)</option>
