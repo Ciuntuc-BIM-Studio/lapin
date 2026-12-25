@@ -552,9 +552,11 @@ public static class StairsModule
         }
         if (node is JsonObject spec)
         {
-            var ramp = spec["kind"] is JsonValue k && k.TryGetValue(out string? kind) && kind == "ramp";
-            OneOf(spec["shape"], ramp ? "A ramp's shape" : "A stair's shape", ramp ? StairSpec.RampShapes : StairSpec.Shapes);
-            OneOf(spec["turn"], "A turn", StairSpec.Turns);
+            // As the reader does: a name in any case, and of two spellings the later one.
+            JsonNode? Given(string name) => spec.LastOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
+            var ramp = Given("kind") is JsonValue k && k.TryGetValue(out string? kind) && kind == "ramp";
+            OneOf(Given("shape"), ramp ? "A ramp's shape" : "A stair's shape", ramp ? StairSpec.RampShapes : StairSpec.Shapes);
+            OneOf(Given("turn"), "A turn", StairSpec.Turns);
         }
         return StairSpec.From(node) ?? throw new CommandException("The stair type's specification cannot be read.");
     }
