@@ -59,6 +59,40 @@ describe('the members by element', () => {
   });
 });
 
+describe('a column in two pieces, one with no axial check', () => {
+  // Intent: a passing piece must not stand for a column whose other piece was not verified (the review of pull request 351).
+  // analysis.checks' readings for the column of EffectiveLengthTests.A_column_split_in_two_…: a stub beam splits it 1.5 m down,
+  // its top is released and it is unbraced; the second set has 3000 kN on its head.
+  const piece = (n: 1 | 2, utilisation: number, done: boolean, used: number | null, how: string, kL: number): CheckedDto => {
+    const axis = { used, source: 'restraints', how: `unbraced, EN 1992-1-1 5.8.3.2(3) eq. 5.16: ${how}`, kL, alpha: null, alphaCr: null, mode: null };
+    return {
+      id: `column#${n}`, sourceId: 'column', name: 'C30x30', material: 'concrete', grade: 'C25/30', kind: 'column', storeyId: 'ground', utilisation, ok: utilisation <= 1, done,
+      governing: { key: 'concrete.column', name: 'Axial force and biaxial bending', clause: 'SR EN 1992-1-1 5.8.3.2, 5.8.8, 6.1, 5.39, 9.5.2', combination: 'uls/permanent', combinationName: '1.35 G1', utilisation },
+      lengths: { fromAlpha: false, informative: false, y: axis, z: axis }, standard: 'SR EN 1992-1-1',
+    };
+  };
+  const lower = piece(1, 0.05, true, 2.727, 'k1 = 0.10, k2 = ∞', 1.062);
+  const upper = piece(2, 0, false, null, 'k1 = ∞, k2 = ∞', 1.65);
+  const checks = (members: CheckedDto[]): ChecksDto => ({ ok: true, indicative: true, members, surfaces: [], walls: [], footings: [], notes: [] });
+
+  it('leaves the element with no utilisation in its row and its colour, showing the piece that was not verified', () => {
+    for (const members of [[lower, upper], [upper, lower]]) {
+      const rows = groupBySource(members);
+      expect(rows.map((r) => [r.sourceId, r.pieces, r.utilisation])).toEqual([['column', 2, null]]);
+      expect(rows[0]!.lengths?.y.used).toBeNull();
+      expect(summary(rows)).toEqual({ checked: 0, over: 0, worst: null });
+      expect(utilisationBySource(checks(members)).get('column')).toBeNull();
+    }
+  });
+  it('tells a piece that fails before the one not verified', () => {
+    const failing = piece(1, 99, true, 2.727, 'k1 = 0.10, k2 = ∞', 1.062);
+    for (const members of [[failing, upper], [upper, failing]]) {
+      expect(groupBySource(members)[0]!.utilisation).toBe(99);
+      expect(utilisationBySource(checks(members)).get('column')).toBe(99);
+    }
+  });
+});
+
 describe('the footings (EN 1992-1-1 9.8.2)', () => {
   const footing = (id: string, u: number, extra: Partial<CheckedDto> = {}): CheckedDto => member(id, id, u, { material: 'concrete', kind: 'pad', ...extra });
   it('gives a footing its utilisation for the colours beside the bars and slabs', () => {

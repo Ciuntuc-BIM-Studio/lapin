@@ -38,10 +38,12 @@ public sealed class DesignSchedule : IScheduleSource
         string[] Cells(string name, string? storey, string kind, string material, Check? g) =>
             [name, Storey(storey), kind, material, g?.Name ?? "", g?.Clause ?? "", g?.CombinationName ?? g?.Combination ?? "", U(g), Result(g)];
 
-        // A bar of several pieces is one row: its worst piece, as its checks report it.
+        // A bar of several pieces is one row: its worst piece, as its checks report it. A piece with no axial check is told before
+        // the pieces that pass, and after one that fails.
         foreach (var g in run.Members.GroupBy(x => x.SourceId))
         {
             var worst = g.MaxBy(x => x.Governing is { Done: true } ? x.Utilisation : -1)!;
+            if (!(worst.Utilisation > 1 + 1e-9) && g.FirstOrDefault(x => x.Unverified) is { } open) worst = open;
             var material = worst.Grade is { Length: > 0 } grade ? $"{worst.Material} {grade}" : worst.Material;
             o.Add(new(g.Key, Cells(worst.Name, worst.StoreyId, worst.Kind, material, worst.Governing), worst.Governing?.Utilisation ?? -1));
         }

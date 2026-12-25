@@ -238,6 +238,33 @@ public class EffectiveLengthTests(ITestOutputHelper output)
         Assert.Equal([2.229, 2.229], Used(f, t.Columns[0]), Close);
     }
 
+    [Fact]
+    public void A_column_split_in_two_is_not_listed_as_passing_while_one_piece_is_not_verified()
+    {
+        // A stub beam 1.5 m down splits the corner column; with the top released and the column unbraced, the upper piece is free to
+        // rotate at both ends and has no axial check, while the lower one passes: the column is one row and it is not verified.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var column = t.Columns[0];
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 0, ["y1"] = 0, ["x2"] = -1, ["y2"] = 0, ["typeId"] = t.BeamType, ["topOffset"] = -1.5 });
+        f.Run("analysis.setReleases", new JsonObject
+        {
+            ["ids"] = new JsonArray(column), ["i"] = new JsonArray(false, false, false, false, false, false), ["j"] = new JsonArray(false, false, false, false, true, true),
+        });
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(column), ["bracing"] = "unbraced" });
+        string Result() => DesignSchedule.Rows(f.Session.Reader).Single(r => r.Key == column).Cells[Array.IndexOf(DesignSchedule.Columns, "Result")];
+        Assert.True((bool)AnalysisRunTests.Run(f)["ok"]!);
+        var pieces = f.Session.Query("analysis.check", new JsonObject { ["id"] = column })!["members"]!.AsArray();
+        output.WriteLine(f.Session.Query("analysis.checks", [])!["members"]!.ToJsonString());
+        Assert.Equal([false, true], pieces.Select(x => (bool)x!["done"]!).Order());
+        Assert.Equal("Not verified", Result());
+        // Another piece that fails is told before that: 3000 kN on the column's head.
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(0, 0), ["value"] = 3000 });
+        Assert.True((bool)AnalysisRunTests.Run(f)["ok"]!);
+        output.WriteLine(f.Session.Query("analysis.checks", [])!["members"]!.ToJsonString());
+        Assert.Equal("Fails", Result());
+    }
+
     /// <summary>The JRC's flat slab building: two bays of 7.125 m by two of 6 m, two 4 m storeys, and its interior upper column.</summary>
     static (Fixture F, string Column) JrcFlatSlab()
     {

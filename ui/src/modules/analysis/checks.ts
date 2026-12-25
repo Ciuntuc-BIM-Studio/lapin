@@ -6,7 +6,7 @@
 
 export interface GoverningDto { key: string; name: string; clause: string; combination: string; combinationName: string; utilisation: number }
 /** One axis' buckling length (docs/plan-fem.md §14.24): the one used (m), where it came from, and both candidates. */
-export interface LengthAxisDto { used: number; source: 'given' | 'k' | 'restraints' | 'alpha' | string; how: string; kL: number; alpha?: number | null; alphaCr?: number | null; mode?: number | null }
+export interface LengthAxisDto { used: number | null; source: 'given' | 'k' | 'restraints' | 'alpha' | string; how: string; kL: number; alpha?: number | null; alphaCr?: number | null; mode?: number | null }
 export interface LengthsDto { fromAlpha: boolean; informative: boolean; combination?: string; combinationName?: string; y: LengthAxisDto; z: LengthAxisDto }
 export interface CheckedDto {
   id: string; sourceId: string; name: string; material: string; grade?: string; kind: string; storeyId?: string | null;
@@ -174,11 +174,14 @@ export interface ElementRow {
   standard?: string;
 }
 
-/** Pieces of the analytical model share their element's id (sourceId): one row an element, its worst piece's utilisation, the worst first, the unchecked last. */
+/** Pieces of the analytical model share their element's id (sourceId): one row an element, its worst piece's utilisation, the worst
+ * first, the unchecked last. A concrete column's piece with no axial check leaves its element unchecked, unless another piece fails. */
 export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
   const by = new Map<string, ElementRow>();
+  const open = new Map<string, CheckedDto>();
   for (const m of members) {
     const u = isChecked(m) ? m.utilisation : null;
+    if (m.done === false && m.governing?.key === 'concrete.column') open.set(m.sourceId, m);
     const row = by.get(m.sourceId);
     if (!row) {
       by.set(m.sourceId, { sourceId: m.sourceId, name: m.name, material: m.material, grade: m.grade ?? '', kind: m.kind, storeyId: m.storeyId ?? null, pieces: 1, utilisation: u, ok: m.ok, governing: m.governing ?? null, lengths: m.lengths ?? null, standard: m.standard ?? undefined });
@@ -188,6 +191,13 @@ export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
     row.ok = row.ok && m.ok;
     if (u !== null && (row.utilisation === null || u > row.utilisation)) { row.utilisation = u; row.governing = m.governing ?? row.governing; row.lengths = m.lengths ?? row.lengths; }
     else if (!row.lengths && m.lengths) row.lengths = m.lengths;
+  }
+  for (const [sourceId, m] of open) {
+    const row = by.get(sourceId)!;
+    if (row.utilisation !== null && row.utilisation > 1) continue;
+    row.utilisation = null;
+    row.governing = m.governing ?? null;
+    row.lengths = m.lengths ?? row.lengths;
   }
   return [...by.values()].sort((a, b) => (b.utilisation ?? -1) - (a.utilisation ?? -1) || a.name.localeCompare(b.name));
 }
@@ -220,13 +230,7 @@ export function summary(rows: readonly { utilisation: number | null }[]): { chec
 
 /** An element's utilisation for colouring (the worst of its pieces), by its id; slabs, walls, footings and bars alike. */
 export function utilisationBySource(c: ChecksDto): Map<string, number | null> {
-  const out = new Map<string, number | null>();
-  for (const m of [...c.members, ...c.surfaces, ...c.walls, ...(c.footings ?? [])]) {
-    const u = isChecked(m) ? m.utilisation : null;
-    const had = out.get(m.sourceId);
-    if (had === undefined || (u !== null && (had === null || u > had))) out.set(m.sourceId, u);
-  }
-  return out;
+  return new Map(groupBySource([...c.members, ...c.surfaces, ...c.walls, ...(c.footings ?? [])]).map((r) => [r.sourceId, r.utilisation]));
 }
 
 // ── The slabs' and walls' reinforcement ──
