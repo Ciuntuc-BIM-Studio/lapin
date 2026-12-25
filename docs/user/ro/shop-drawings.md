@@ -16,6 +16,10 @@ Desenul e mereu **viu**. Vederile sunt vederi ale modelului ca oricare altele, d
 
 Selectează **un singur** element, apoi dă clic dreapta pe el și alege **Fă desenul…**, sau apasă **Desen de execuție** în fila **Adnotări**. Dacă nu e selectat nimic, sau sunt mai multe elemente, Lapin îți cere să alegi unul singur.
 
+Dă clic dreapta pe un element și alege **Vederile elementului…** pentru o vedere doar a lui: vederile pe care le are sunt listate întâi după nume (una aleasă se deschide), apoi cele pe care le poate avea (fața, spatele, sus, jos, stânga sau dreapta, o secțiune transversală, longitudinală sau orizontală, o secțiune transversală la o poziție, izometria lui, și cele ale unui modul: fațada unui cadru sau planul ancorelor unei hale, învelitoarea desfășurată a unui acoperiș); una aleasă se face, un singur pas de anulare, și se deschide, izometria în 3D.
+
+![Vederile elementului…: vederile pe care le are un element, apoi cele pe care le poate avea](shots/element-views-ask.webp)
+
 ![Fereastra Fă desenul: piesa cu o bifă pe fiecare față, secțiunile, alegerile și planșa vie](shots/shop-drawing-dialog.webp)
 
 În stânga e elementul însuși, desenat de motor în izometrie, cu axele lui: **X** roșu, **Y** verde, **Z** albastru. Fiecare dintre cele șase fețe are o bifă: **Față**, **Spate**, **Sus**, **Jos**, **Stânga** și **Dreapta**. Bifează o față ca să pui pe planșă vederea ei. Bifa **Izometric** adaugă vederea izometrică.

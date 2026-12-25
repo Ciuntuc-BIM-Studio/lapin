@@ -8,6 +8,7 @@ import { notify, useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import { copyable } from '../modules/core/CopyToStoreysDialog';
 import { drawableElement } from '../modules/core/shopDrawing';
+import { openElementViews } from '../modules/core/elementViews';
 import { editSelectedGroup, groupSelection, removeFromGroup, ungroupSelection } from '../modules/core/groupTools';
 import { GROUP, groupKindOf, groupOf, membersOf } from '../platform/groups';
 import { allTools, similarFor, typeEditorOf } from '../platform/modules';
@@ -290,7 +291,9 @@ export function selectionItems(): MenuItem[] {
     { label: 'Copy to storeys…', onSelect: () => useUi.setState({ dialog: 'copyToStoreys' }) },
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
-  const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
+  const drawable = drawableElement(selected, useSession.getState().nodes);
+  // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
+  const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
   return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 

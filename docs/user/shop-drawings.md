@@ -18,6 +18,10 @@ The drawing is always **live**. The views are views of the model like any other,
 
 Select **one** element, then right-click it and choose **Make drawing…**, or click **Shop drawing** in the **Annotate** tab. If nothing is selected, or more than one element, Lapin asks you to select a single one.
 
+Right-click an element and choose **Element views…** for one view of it alone: the views it has are listed first by their names (one chosen opens), then the ones it can have (its front, back, top, bottom, left or right, a section across, along or horizontal, a section across at a station, its iso, and a module's own: a hall's frame elevation or anchor plan, a roof's unfolded covering); one chosen is made, one step to undo, and opened, the iso in 3D.
+
+![Element views…: the views an element has, then those it can have](shots/element-views-ask.webp)
+
 ![The Make drawing dialog: the part with a check box on each face, the sections, the choices and the live sheet](shots/shop-drawing-dialog.webp)
 
 On the left is the element itself, drawn by the engine in iso with its axes: **X** red, **Y** green, **Z** blue. Each of its six faces has a check box: **Front**, **Back**, **Top**, **Bottom**, **Left** and **Right**. Tick a face to put the view of that face on the sheet. The **Iso** box adds the iso view.
