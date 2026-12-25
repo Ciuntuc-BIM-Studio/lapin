@@ -672,13 +672,27 @@ const contourRefs = (node: NodeDto): RefLine[] => {
 };
 
 /**
+ * The Attach tools' ghost in 3D (docs/plan-attach-to.md §4.3): the selected elements of these classes with their end on the
+ * element under the cursor, as `element.attachPreview` builds it (nothing written); none when nothing selected would attach.
+ */
+export function attachGhost(classes: string[], end: 'top' | 'bottom', entity: NodeDto): { query: string; args: Record<string, unknown> } | null {
+  const nodes = useSession.getState().nodes;
+  const ids = useUi.getState().selected.filter((id) => id !== entity.id && classes.includes(nodes.get(id)?.type ?? ''));
+  return ids.length ? { query: 'element.attachPreview', args: { ids, end, targets: [entity.id] } } : null;
+}
+
+/**
  * The selected walls rise to the underside of the element clicked, from any
  * storey, cut along it: a roof by its slopes, and any other body (a Studio
  * solid, a slab, a beam, an element imported from IFC) by its underside.
  */
 const attachRoof: ToolDef = {
   id: 'architecture.attachRoof', label: 'Attach to roof', icon: AttachRoofIcon, shortcut: 'AR',
-  gesture: { kind: 'pick', types: ['IfcRoof', 'IfcSlab', 'IfcBeam', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcStair', 'IfcRamp', 'IfcFooting', 'IfcColumn', 'IfcRailing'] },
+  gesture: {
+    kind: 'pick', types: ['IfcRoof', 'IfcSlab', 'IfcBeam', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcStair', 'IfcRamp', 'IfcFooting', 'IfcColumn', 'IfcRailing'],
+    // In 3D, the walls' new tops under the element the cursor is over, as the engine would build them.
+    hover3d: (entity) => attachGhost(['IfcWall', 'IfcCurtainWall'], 'top', entity),
+  },
   complete: async ({ entity }) => {
     const ids = useUi.getState().selected.filter((id) => ['IfcWall', 'IfcCurtainWall'].includes(useSession.getState().nodes.get(id)?.type ?? ''));
     if (!entity) return;
@@ -706,7 +720,8 @@ const detachRoof: ToolDef = {
 const BOTTOM_TARGETS = ['IfcSlab', 'IfcBeam', 'IfcFooting', 'IfcStair', 'IfcRamp', 'IfcRoof', 'IfcWall', 'IfcGeographicElement', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcColumn', 'IfcRailing'];
 const attachBottom: ToolDef = {
   id: 'architecture.attachBottom', label: 'Attach bottom', icon: ArrowDownToLine, shortcut: 'AB',
-  gesture: { kind: 'pick', types: BOTTOM_TARGETS },
+  // In 3D, the walls' new bottoms on the element the cursor is over (as if they stood on it alone), as the engine would build them.
+  gesture: { kind: 'pick', types: BOTTOM_TARGETS, hover3d: (entity) => attachGhost(['IfcWall'], 'bottom', entity) },
   complete: async ({ entity }) => {
     const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall' && id !== entity?.id);
     if (!entity) return;

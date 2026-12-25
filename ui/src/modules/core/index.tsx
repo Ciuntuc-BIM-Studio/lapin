@@ -77,6 +77,8 @@ import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
 import { addToDetailSet, editSelectedGroup, groupSelection, makeComponent, makeUnit, removeFromGroup, ungroupSelection } from './groupTools';
 import { toggleRegion3d } from '../../viewport/select3d';
+import { AttachmentsSection, attachable } from './AttachmentsSection';
+import { PickGhost3D } from '../../viewport/pickGhost';
 import { hideHere, isolateHere, resetHere } from '../../viewport/viewTemporary';
 import { QuickSelectDialog } from './QuickSelectDialog';
 import { FindByIdDialog } from './FindByIdDialog';
@@ -619,7 +621,8 @@ const core: LapinModule = {
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
   // A level move under review (forum topic 404): where the reshaped elements would stand.
-  overlays3d: [ImpactReview3D, Align3DReference],
+  // A pick tool's ghost in 3D (an Attach tool: the ends as the engine would build them on the element under the cursor).
+  overlays3d: [ImpactReview3D, Align3DReference, PickGhost3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
@@ -630,6 +633,8 @@ const core: LapinModule = {
     { id: 'light', label: 'Light', classes: ['*'], shows: isLightish, component: LightSection },
     // U-value and R from the layers (EN ISO 6946; issue #67).
     { id: 'thermal', label: 'Thermal', classes: THERMAL_CLASSES, component: ThermalSection },
+    // What its top and bottom are attached to (docs/plan-attach-to.md §4.4), the classes that attach the engine's.
+    { id: 'attachments', label: 'Attached', classes: ['*'], shows: (n) => attachable(n.type), component: AttachmentsSection },
     { id: 'array', label: 'Array', classes: ['*'], shows: (n) => arrayOf(n, useSession.getState().nodes) !== null, component: ArraySection },
     // Each end joining automatically or not (the forum's topic #50, decision 546).
     // Structural (load-bearing), ticked, cleared or by rule (docs/plan-structural-usage.md, decision 866).

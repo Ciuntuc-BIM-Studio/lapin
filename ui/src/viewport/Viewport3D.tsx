@@ -40,6 +40,7 @@ import { currentViewTheme, useViewTheme } from '../app/viewTheme';
 import { useDisplay } from '../app/display';
 import { usePaneField } from '../app/pane';
 import { findTool, overlays3d, subSelectionTag } from '../platform/modules';
+import { pickGhostGesture, setPickHover } from './pickGhost';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { completeTool } from './tools';
 import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
@@ -2353,10 +2354,13 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         const preOn = useHighlight.getState().preselect && !useUi.getState().tool;
         if (!planesOn && planeHoverRef.current) { planeHoverRef.current = null; setPlaneHover(null); renderer.domElement.style.cursor = ''; }
         if (!preOn) setHoverEl(null);
-        if (!planesOn && !preOn) return;
+        // A pick tool with a ghost in 3D (an Attach tool): the element under the cursor, for the ghost to ask of the engine.
+        const ghostOn = !!pickGhostGesture();
+        if (!ghostOn) setPickHover(null);
+        if (!planesOn && !preOn && !ghostOn) return;
         // The whole model is asked at most a dozen times a second: a heavy model is not walked on every move.
         const now = performance.now();
-        if (preOn && !planesOn && now - lastHover < 80) return;
+        if ((preOn || ghostOn) && !planesOn && now - lastHover < 80) return;
         lastHover = now;
         hoverFrame = requestAnimationFrame(() => {
           hoverFrame = 0;
@@ -2364,7 +2368,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
           // The quads first (few): only when one is under the cursor is the whole model asked whether it stands in front.
           const onQuad = planesOn && ray.intersectObjects(planes!.children.filter((c) => c.userData.refPlane), false).length > 0;
-          const hit = onQuad || preOn ? pickAt() : undefined;
+          const hit = onQuad || preOn || ghostOn ? pickAt() : undefined;
+          if (ghostOn) setPickHover(hit && !hit.object.userData.refPlane && !hit.object.userData.openingVoid ? nodeOfHit(hit) ?? null : null);
           if (planesOn) {
             const id = hit?.object.userData.refPlane ? nodeOfHit(hit) ?? null : null;
             if (id !== planeHoverRef.current) { planeHoverRef.current = id; setPlaneHover(id); }
@@ -2396,7 +2401,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       });
     };
     renderer.domElement.addEventListener('pointermove', onMove);
-    const onLeave = () => { setHoverEl(null); pointer = null; setCycleSource(null, CYCLE_3D); };
+    const onLeave = () => { setHoverEl(null); setPickHover(null); pointer = null; setCycleSource(null, CYCLE_3D); };
     renderer.domElement.addEventListener('pointerleave', onLeave);
     // A double click on a reference plane opens its view; on a group's member, the group for editing (docs/groups.md).
     const onDouble = (e: MouseEvent) => {

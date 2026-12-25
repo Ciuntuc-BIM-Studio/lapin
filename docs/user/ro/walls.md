@@ -646,6 +646,10 @@ Pereții de pe același nivel cu un acoperiș se opresc singuri sub el și urcă
 
 Un perete poate sta pe ce e sub el în locul bazei proprii: o fundație în trepte, un planșeu mai jos sau mai sus decât nivelul lui, o grindă, o scară, un acoperiș, terenul sau vârful altui perete. Selectează pereții, alege **Arhitectură → Atașează baza** (<kbd>AB</kbd>) și dă clic pe ce stau; clic pe alte elemente le adaugă (o fundație din bucăți). Unde elementul e sub baza peretelui, peretele coboară până la fața lui de sus; unde urcă în perete, peretele e tăiat după el; unde nu e nimic sub el, peretele își păstrează baza. Peretele urmează elementul când acesta se mută sau se schimbă, baza, înălțimea, ușile și ferestrele lui rămân cum sunt, iar fiecare atașare e un singur pas de anulare. **Detașează baza** pune pereții înapoi pe baza lor. Un element șters e lăsat, iar **Probleme** o spune când sub perete nu mai rămâne nimic. Pereții curbi își păstrează baza.
 
+În 3D, cât timp **Atașează baza** sau **Atașează la acoperiș** așteaptă clicul, baza sau vârful nou al pereților selectați se desenează cu verde pe elementul de sub cursor, cum s-ar construi peretele pe el; ce ar opri atașarea, sau problema pe care ar lăsa-o, se spune la piciorul vederii. **Proprietățile** unui perete arată la **Atașare** la ce merg partea lui de sus și cea de jos: elementele după nume (un clic selectează unul), un nivel, toate acoperișurile de deasupra, sau înălțimea ori baza lui proprie, cu problemele pe care Lapin le găsește acolo; **Detașează** de lângă un capăt îl lasă liber, un singur pas de anulare.
+
+![Un perete care stă pe un planșeu: Proprietățile lui spun la ce sunt atașate partea de sus și cea de jos](shots/wall-attached-properties.webp)
+
 ![Un perete care stă pe o fundație în trepte și pe un planșeu care urcă în el](shots/wall-bottom.webp)
 
 ## Un perete tăiat de alt element
