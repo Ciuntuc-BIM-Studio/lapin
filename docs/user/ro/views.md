@@ -567,6 +567,7 @@ Tabul **Vedere** setează ce arată vederea din față și cum arată.
 ![Tabul Vedere](shots/ribbon-view.webp)
 
 - **Setările vederii.** Disciplina și stilul vederii, intervalul ei (cota de secționare și adâncimea) și grafica.
+  Un stâlp care urcă prin secțiunea planului de la un etaj de dedesubt (un stâlp de la parter până la acoperiș) este secționat de plan ca unul al etajului lui, oricărui etaj i-ar aparține: nu mai trebuie tăiat la fiecare nivel. Celelalte elemente ale etajelor de dedesubt (un perete de fundație care trece de secțiunea parterului) apar când vederea listează etajul lor.
 - **Stiluri de vedere.** (Fiecare setează și distanța minimă a hașurii, tăietura la scară mică și setul de grafică a materialelor: vezi [Grafica materialelor](material-graphics.md).) Arhitectural, Structural (doar miezurile), Instalații sau al tău. Fiecare stil alege straturile desenate (afișarea lor parțială a structurii, separat pentru planuri, secțiuni și vederi 3D) și cum se unesc materialele.
 - **Vizibilitate** (<kbd>VV</kbd>) și **Grafică** (<kbd>VG</kbd>). Arată sau ascund categorii și le setează penițele, tipurile de linie și umpluturile; subcategoriile unei categorii și filtrele setează și hașura și umplutura tăieturii ([Grafica materialelor](material-graphics.md)).
 - **Împarte** și **Fereastră.** Arată două vederi alăturate sau deschid o vedere într-o fereastră separată.

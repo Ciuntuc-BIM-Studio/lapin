@@ -571,6 +571,7 @@ The **View** tab sets what the view in front shows and how it looks.
 ![The View tab](shots/ribbon-view.webp)
 
 - **View settings.** The view's discipline and style, its range (the cut height and depth), and its graphics.
+  A column that rises through the plan's cut from a storey below (a column from the ground floor up to the roof) is cut by the plan as one of its own storey is, whatever storey it belongs to: no need to split it at each level. Other elements of the storeys below (a foundation wall rising past the ground floor's cut) show when the view lists their storey.
 - **View styles.** (Each also sets the minimum hatch spacing, the small-scale cut and the material graphics set: see [Material graphics](material-graphics.md).) Architectural, Structural (the cores only), MEP or your own. Each style chooses the layers drawn (its partial structure display, for plans, sections and 3D views apart) and how materials join.
 - **IFC 2D symbols.** Elements imported or linked from an IFC file that bring their own plan drawing (a footprint, a door's swing, a fixture's symbol, with the file's colours, fills and texts) draw it in plans instead of their cut. Untick it in View settings (or in a view style) to draw their 3D cut instead.
 - **Visibility** (<kbd>VV</kbd>) and **Graphics** (<kbd>VG</kbd>). They show or hide categories and set their pens, line types and fills; a category's subcategories and the filters also set cut hatch and fill ([Material graphics](material-graphics.md)).

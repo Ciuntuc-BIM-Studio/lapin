@@ -18,7 +18,7 @@ public class Report383And384Tests
 {
     static Fixture F() => new(new ArchitectureModule(), new StructureModule(), new DraftingModule());
 
-    // ─── #383: a plan's cut through the tall elements of the storeys under it ───────────────────────
+    // ─── #383: a plan's cut through the columns of the storeys under it ───────────────────────
 
     [Fact]
     public void A_column_rising_through_a_storey_is_cut_by_that_storeys_plan_whatever_its_own_storey()
@@ -27,14 +27,14 @@ public class Report383And384Tests
         var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "Level 1", ["elevation"] = 2.82, ["height"] = 3.79 })!["id"]!;
         var tall = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2, ["y"] = 3, ["height"] = 6.61 })!["id"]!;
         var low = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 6, ["y"] = 3, ["height"] = 2.5 })!["id"]!;
-        // A wall standing two storeys high too, and one of the ground floor only.
+        // A wall standing two storeys high too, and one of the ground floor only: a plan shows its own storey's walls (StoreyDisplayTests).
         var wall = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 5, ["y2"] = 0, ["height"] = 6.61 })!["id"]!;
         var short_ = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 6, ["x2"] = 5, ["y2"] = 6 })!["id"]!;
         HashSet<string> Cut(string view) => Views.Generate(f.Session.Reader, Views.Find(f.Model, view)!).Drawing!.Cuts.Select(c => c.Element).ToHashSet();
-        // The intermediate storey's plan cut at 1.00 m (+3.82): the tall column and wall cut, the others not there.
+        // The intermediate storey's plan cut at 1.00 m (+3.82): the tall column cut, the others not there (the wall shows when the view lists its storey).
         var plan = Cut("plan:" + upper);
         Assert.Contains(tall, plan);
-        Assert.Contains(wall, plan);
+        Assert.DoesNotContain(wall, plan);
         Assert.DoesNotContain(low, plan);
         Assert.DoesNotContain(short_, plan);
         // Looking up (a structural plan of the soffits, as the report's), the same cut.
