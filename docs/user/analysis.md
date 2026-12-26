@@ -214,6 +214,16 @@ A footing lists its checks and the bottom bars it needs, as whole bars each way 
 
 ![A pad footing's design checks and bars](shots/analysis-footing.webp)
 
+**Flat-slab virtual frames.** A level concrete slab on columns also has **Virtual frames (EN 1992-1-1 Annex I)** under its checks, closed until you open it: the hand method of a flat slab, beside the finite-element checks, which stay the ones that govern. The columns are read as a grid along the slab's longest side. Each line of columns, both ways, is a frame with half of each neighbouring panel (to the slab's edge on an edge line). At every support and span it shows the frame's total moment and, for the **column strip** and the **middle strip**, the moment a metre, the steel required (never under the minimum) and the strip's width: top steel at the supports, bottom steel in the spans.
+
+- The load p is the largest an ultimate combination spreads over the slab (its self weight and the loads over it), taken over its area; loads on nodes and bars are not in it.
+- The total moments are shares of p·a·l²/8 (a the frame's width, l the span) by the Spanish guide to the Código Estructural, Figure 5.5.2.a: 0.30, 0.52 and 0.70 for an end span's outer support, span and inner support, 0.65, 0.35 and 0.65 for an inner span. A single bay takes 0.30 at both supports and the whole p·a·l²/8 in its span.
+- The column strip reaches a quarter of the shorter span either side of the column line, or the slab's edge when nearer. Its share of a moment is the guide's Table 5.5.2.a with Spain's profile for the concrete checks; otherwise the middle of EN 1992-1-1 Table I.1's ranges (70 % at a support, 60 % in a span).
+- At an inner support it also gives the steel over the column: half the support's steel within 0.125 of the panel either side (9.4.1(2)).
+- At an edge or corner column with no beam into it, the support moment is held to what the slab can pass to it (0.17·be·d²·fck), the span taking what is cut; a cantilever whose moment is more than that is warned about.
+
+A slab on fewer than four columns, or with beams between them, has no frames; one whose columns make no rectangular grid says so. The section also says where adjacent spans differ by more than 15 % and where walls carry the slab too, which the frames leave out.
+
 > The checks are indicative. Lapin takes the Eurocodes' recommended values (Spain's profile for the concrete checks apart, when the project names it); the national annexes' values, the loads and the design values are yours to verify before you rely on them.
 
 **A concrete column's effective length (EN 1992-1-1 5.8.3.2).** When a concrete column has no ky or kz and no Lcr,y or Lcr,z of its own, its effective length comes from what restrains its two ends. At each end k is the column's EI/l divided by the rotational stiffness there, and at least 0.1:
