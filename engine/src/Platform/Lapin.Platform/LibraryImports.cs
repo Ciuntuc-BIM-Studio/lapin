@@ -39,6 +39,20 @@ public static class LibraryImports
             ?? throw new CommandException($"This edition of Lapin does not take {spec.What} (.{spec.Extension}) into a project.");
     }
 
+    /// <summary>
+    /// The library file a call names: its <c>text</c>, else the file at <c>path</c> on this computer (report #384, as drafting.importDxf
+    /// takes one; never a guest's), its kind told by <c>ext</c> or the path's extension.
+    /// </summary>
+    static (string Text, string? Ext) FileOf(JsonObject a)
+    {
+        // catalogue path: Instead of text: the absolute path of the library file on this computer (.lapinpart, .lapinrules, …), read by the engine.
+        if ((string?)a["text"] is { } text) return (text, (string?)a["ext"]);
+        if ((string?)a["path"] is not { Length: > 0 } given) throw new CommandException("Which file? Give its text, or its path on this computer.");
+        var path = HostFiles.Check(given);
+        if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
+        return (File.ReadAllText(path), (string?)a["ext"] ?? (Path.GetExtension(path) is { Length: > 1 } e ? e : null));
+    }
+
     public static void Register(IModuleRegistry r)
     {
         // Every kind of library file Lapin reads and writes: {formats: [{format, extension, what, version, owner, envelope, imports}]};
@@ -62,8 +76,8 @@ public static class LibraryImports
         // status: new | same | name | id, differs, choices, choice}], new, same, conflicts}: what an import of the file would do, before it.
         r.Query("library.preview", (q, a) =>
         {
-            var text = (string?)a["text"] ?? throw new CommandException("Which file?");
-            var kind = Find(q.Services, text, (string?)a["ext"]);
+            var (text, ext) = FileOf(a);
+            var kind = Find(q.Services, text, ext);
             var o = LibraryMerge.Preview(kind.Preview(q, text));
             o["format"] = kind.Spec.Format;
             o["extension"] = kind.Spec.Extension;
@@ -76,8 +90,9 @@ public static class LibraryImports
         // the file taken in, one undo step, each conflict as its choice says (else `all`, else the preview's default).
         r.Command("library.import", "Import library", (ctx, a) =>
         {
-            var text = (string?)a["text"] ?? throw new CommandException("Which file?");
-            var kind = Find(ctx.Services, text, (string?)a["ext"]);
+            var (text, ext) = FileOf(a);
+            var kind = Find(ctx.Services, text, ext);
+            // catalogue all: The choice for every conflict no choices entry names: "both" (keep both, the file's renamed), "update" (the project's updated in place) or "skip" (the project's kept).
             var all = (string?)a["all"] is { Length: > 0 } x ? x : null;
             if (all != null && !LibraryMerge.Unified.Contains(LibraryMerge.Word(all, LibraryMerge.Unified))) throw new CommandException($"„{all}” is not a choice (both, update or skip).");
             var o = kind.Import(ctx, text, a["choices"] as JsonObject, all);

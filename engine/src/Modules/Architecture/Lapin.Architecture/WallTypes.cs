@@ -30,9 +30,40 @@ public static class WallTypes
     /// <summary>A lintel rule as a command gives it, checked.</summary>
     public static JsonObject ParseLintels(JsonNode node)
     {
-        var rule = LintelRule.From(node) ?? throw new CommandException("The lintel rule is unreadable.");
+        // Lintels switched off however a caller says it (report #384): false, "none", [] or {"enabled": false}, and {"mode": "none"}
+        // with no height; true is the default rule, a mode alone ("cast", "precast") that mode with the default's numbers.
+        if (Shorthand(node) is { } shorthand) return shorthand.ToJson();
+        var rule = LintelRule.From(node) ?? throw new CommandException(
+            "The lintel rule is unreadable: give false (none), true (the default), a mode (\"none\", \"cast\" or \"precast\"), or an object {mode, bearing, height, …}.");
+        if (rule.Mode == "none" && !(rule.Height > 0)) return NoLintels.ToJson();
         if (Lintels.Problems(rule) is { Count: > 0 } problems) throw new CommandException($"Lintels: {string.Join("; ", problems)}.");
         return rule.ToJson();
+    }
+
+    /// <summary>A wall type's rule for no lintels: mode none, the default's numbers kept for when it is switched back on.</summary>
+    public static readonly LintelRule NoLintels = LintelRule.Default with { Mode = "none" };
+
+    /// <summary>The rule a short form gives (<see cref="ParseLintels"/>); null for an object of a rule's own numbers.</summary>
+    static LintelRule? Shorthand(JsonNode node)
+    {
+        switch (node)
+        {
+            case JsonValue v when v.TryGetValue<bool>(out var on): return on ? LintelRule.Default : NoLintels;
+            case JsonValue v when v.TryGetValue<string>(out var mode):
+                return mode.Trim().ToLowerInvariant() switch
+                {
+                    "none" or "off" or "" => NoLintels,
+                    "precast" => LintelRule.Default,
+                    "cast" => LintelRule.Default with { Mode = "cast" },
+                    _ => throw new CommandException($"Unknown lintel mode \"{mode}\": none, cast or precast."),
+                };
+            case JsonArray { Count: 0 }: return NoLintels;
+            case JsonObject o when o["enabled"] is JsonValue ev && ev.TryGetValue<bool>(out var enabled):
+                if (!enabled) return NoLintels;
+                // {"enabled": true, …}: the rest is the rule (the default's when that is all).
+                return o.Count == 1 ? LintelRule.Default : null;
+            default: return null;
+        }
     }
 
     public static IReadOnlyList<LayerSpec> ParseLayers(JsonNode? node) => LayerSets.Parse(node, "A wall type");

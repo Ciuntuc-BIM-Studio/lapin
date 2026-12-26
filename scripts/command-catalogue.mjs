@@ -117,6 +117,45 @@ function indexNamedLists(files) {
   }
 }
 
+/**
+ * The values a string key takes, where its handler names them (report #384: `keep` was listed as a bare str): read into a
+ * variable, `var keep = (string?)a["keep"] ?? "storey";`, then `keep is not ("storey" or "world")`, `keep is "a" or "b"`,
+ * `keep == "a"` or `keep switch { "a" => …, "b" or "c" => … }` in the lines after it; or read straight into one of those
+ * (`(string?)a["mode"] is "x" or "y"`, `((string?)a["k"] ?? "d") switch { … }`). {values, default?} when it names two or more.
+ */
+export function valuesOf(body, v, key) {
+  const values = new Set();
+  let def;
+  const lit = (text) => [...text.matchAll(/"([\w .:/+-]*)"/g)].map((m) => m[1]);
+  const read = `\\(string\\??\\)\\s*${v}\\??\\["${key}"\\]`;
+  // Straight: (string?)a["k"] is "x" or "y" / is not ("x" or "y") / == "x"; or (… ?? "d") switch.
+  for (const m of body.matchAll(new RegExp(`${read}(?:\\s*\\?\\?\\s*"([\\w .:/+-]*)")?\\s*\\)?\\s*(is not \\(|is \\(?|== |switch\\s*\\{)`, 'g'))) {
+    if (m[1] !== undefined) def = m[1];
+    collect(body.slice(m.index + m[0].length), m[2]);
+  }
+  // Into a variable.
+  for (const m of body.matchAll(new RegExp(`\\bvar (\\w+) = ${read}(?:\\s*\\?\\?\\s*"([\\w .:/+-]*)")?\\s*;`, 'g'))) {
+    if (m[2] !== undefined) def = m[2];
+    const rest = body.slice(m.index + m[0].length, m.index + m[0].length + 1500);
+    for (const u of rest.matchAll(new RegExp(`\\b${m[1]}\\s*(is not \\(|is \\(?|== |switch\\s*\\{)`, 'g'))) collect(rest.slice(u.index + u[0].length), u[1]);
+  }
+  function collect(after, how) {
+    if (how.startsWith('switch')) {
+      // The arms up to the switch's close: each `"a" or "b" =>`.
+      let depth = 1, end = 0;
+      for (; end < after.length && depth > 0; end++) { if (after[end] === '{') depth++; else if (after[end] === '}') depth--; }
+      for (const arm of after.slice(0, end).matchAll(/(?:^|[,{\n])\s*((?:"[\w .:/+-]*"\s*(?:or\s*)?)+)=>/g)) for (const x of lit(arm[1])) values.add(x);
+      return;
+    }
+    if (how === '== ') { const m = /^"([\w .:/+-]*)"/.exec(after); if (m) values.add(m[1]); return; }
+    // is "a" or "b" / is not ("a" or "b") / is ("a" or "b"): the literals of that pattern only.
+    const m = /^\s*((?:"[\w .:/+-]*"\s*(?:or\s*)?)+)/.exec(after);
+    if (m) for (const x of lit(m[1])) values.add(x);
+  }
+  if (def !== undefined) values.add(def);
+  return values.size >= 2 ? { values: [...values], ...(def !== undefined ? { default: def } : {}) } : null;
+}
+
 /** The keys `body` reads from its JsonObject named `v`, each with the types it seems read as. */
 function keysRead(body, v) {
   const keys = new Map();
@@ -246,6 +285,15 @@ function notesWithHelpers(body, v, owner, index) {
   return notes;
 }
 
+/** The values each string key takes, where the handler or a helper it hands its arguments to names them (`valuesOf`). */
+function valuesWithHelpers(body, v, owner, index, keys) {
+  const out = new Map();
+  withHelpers(body, v, owner, index, (b, name) => {
+    for (const k of keys) if (!out.has(k) && valuesOf(b, name, k)) out.set(k, valuesOf(b, name, k));
+  });
+  return out;
+}
+
 /** The `// catalogue description: …` lines among the comment lines just above `at` (a registration), in order; undefined when none. */
 function descriptionAbove(src, at) {
   const lines = [];
@@ -311,6 +359,7 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       const owner = ownerAt(classes, m.index, /^ */.exec(src.slice(src.lastIndexOf('\n', m.index) + 1))[0].length, src) ?? '';
       const keys = keysWithHelpers(body, param, owner, index);
       const notes = notesWithHelpers(body, param, owner, index);
+      const values = valuesWithHelpers(body, param, owner, index, [...keys.keys()]);
       // A method group (`r.Command("x", "X", Run)`): the method's own keys.
       const group = m[1] === 'Command' ? /^"(?:[^"\\]|\\.)*",\s*([\w.]+)\s*\)/.exec(body.slice(m[0].length)) : /^([\w.]+)\s*\)/.exec(body.slice(m[0].length));
       if (group && !keys.size) {
@@ -326,7 +375,7 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       for (const name of names) {
         const entry = {
           name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}),
-          args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
+          args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...((!typeOf(t) || typeOf(t) === 'str') && values.has(k) ? values.get(k) : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
           ...(description ? { description } : {}),
           ...(notes.has('returns') ? { returns: notes.get('returns') } : {}),
         };

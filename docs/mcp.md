@@ -45,6 +45,9 @@ The engine listens only on 127.0.0.1.
 | `lapin_documents` | The project's written documents and the templates a new one starts from, in one call. |
 | `lapin_document_export` | A document written as DOCX, ODT or PDF to an absolute path on this computer (see Documents). |
 | `lapin_export_jg` | The analytical model written as JG Structures' exchange JSON to an absolute path on this computer, with the report of its checks (docs/jg-structures.md). |
+| `lapin_convert_to_native` | Imported references made native elements (`project.convertToNative`, Modify → Convert to native), one undo step: walls with the doors and windows of their openings, slabs, columns recognised from their triangles, the rest Studio solids unless `editable: false`. |
+| `lapin_export_ifc` | The project written as IFC (IFC4 by default, or IFC4X3) to an absolute path on this computer, by the engine (`project.exportIfc` with its `path`), with the export's options (`schema`, `detail`, `geometry`, `phase`, `storeys`); the reply is the export's counts and notes. |
+| `lapin_export_dxf` | A sheet or a view written as DXF (`export.dxf`: the engine's drawing of it, with a DXF profile's layers when `profile` names one) to an absolute path on this computer. |
 | `lapin_undo`, `lapin_redo` | One step back or forward. |
 | `lapin_save` | Save the project; the reply lists what the save could not carry over from the file the project was read from (a damaged version part or issued file left out, with a warning), when anything. |
 

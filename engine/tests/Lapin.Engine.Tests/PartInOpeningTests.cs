@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Lapin.Architecture;
 using Lapin.Drafting;
 using Lapin.Geometry;
+using Lapin.Ifc;
 using Lapin.Platform;
 using Lapin.Studio;
 
@@ -85,5 +86,18 @@ public sealed class PartInOpeningTests
         Assert.Equal("IfcWindow", IfcReclass.WrittenClass(f.Model, f.Model.Get(placed)!));
         var again = f.Session.Query("params.fields", new JsonObject { ["id"] = placed })!.AsArray().Select(x => (string?)x!["field"]).ToList();
         Assert.Contains("Pset_WindowCommon.FireRating", again);
+    }
+
+    [Fact]
+    public void A_part_classed_as_a_window_is_written_with_its_overall_size()
+    {
+        // In-app report #384 (3): a Studio part written as an IfcWindow, with no type or opening to size it, has its body's size.
+        var f = F();
+        var placed = Place(f, 10, 0, 0);
+        using var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "part-window.ifc", new IfcExportOptions());
+        var window = StepFile.Read(ms.ToArray()).OfType("IFCWINDOW").Single();
+        Assert.Equal(1.2, Convert.ToDouble(window[8], System.Globalization.CultureInfo.InvariantCulture), 6);
+        Assert.Equal(1.0, Convert.ToDouble(window[9], System.Globalization.CultureInfo.InvariantCulture), 6);
     }
 }

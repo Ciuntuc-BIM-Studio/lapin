@@ -1600,6 +1600,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // `params` (issue #32): the type's parameters, checked as element.setParam checks one ([{name, kind, value, pset?, options?, instance?}]),
             // set in the same step, so every wall drawn with it has them from the start (its instance defaults as copies of its own).
             var ps = Params.ParseList(a["params"], IfcClass.WallType);
+            // catalogue lintels: How the type's openings get lintels: false or "none" (none: an existing wall, a renovation), true or "precast" (the default:
+            // catalogue lintels: precast, 25 cm bearing, 25 cm high), "cast", or an object {mode: "none" | "cast" | "precast", bearing, height, bearingEnd?,
+            // catalogue lintels: minWidth?, width?, placement?, pieces? (1-6), material?, product? {code, width, height, lengths}, beamType?}, lengths in metres;
+            // catalogue lintels: {"mode": "none"} needs no height. A door or window type's own rule, and an opening's lintel "none", win over it.
             var type = WallTypes.Create(ctx, (string?)a["name"], WallTypes.ParseLayers(a["layers"]), (string?)a["mark"], a["zones"], a["lintels"],
                 a["sweeps"] is null ? null : WallSweepTypes.Parse(ctx, null, a["sweeps"]));
             if (ps.Count > 0)
@@ -1658,6 +1662,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("updateWallType", "Change wall type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.WallType);
+            // catalogue lintels: As createWallType's: false or "none", true or "precast", "cast", or an object {mode, bearing, height, …} ({"mode": "none"} needs no height).
             WallTypes.Update(ctx, type, (string?)a["name"], a["layers"] is null ? null : WallTypes.ParseLayers(a["layers"]), a["zones"], a["lintels"],
                 a["sweeps"] is null ? null : WallSweepTypes.Parse(ctx, type, a["sweeps"]));
             if (a.ContainsKey("finishedFloor"))

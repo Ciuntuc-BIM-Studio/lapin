@@ -174,7 +174,7 @@ export function describeNode(g, name, examples = {}) {
     name: n.name, kind: n.kind, module: n.module, ...(n.label ? { label: n.label } : {}),
     ...(n.use ? { deprecated: `Use ${n.use} instead: this old name is kept for one release.` } : {}),
     ...(n.description ? { description: n.description } : {}),
-    args: n.args.map((a) => `${a.name}${a.type ? `: ${a.type}` : ''}${a.doc ? ` — ${a.doc}` : ''}`),
+    args: n.args.map((a) => `${a.name}${a.type ? `: ${a.type}` : ''}${a.values ? ` (values its handler names: ${a.values.map((v) => JSON.stringify(v)).join(', ')}${a.default !== undefined ? `; ${JSON.stringify(a.default)} when absent` : ''})` : ''}${a.doc ? ` — ${a.doc}` : ''}`),
     ...(n.returns ? { returns: n.returns } : {}),
     ...(examples[name] ? { example: examples[name] } : {}),
     ...(r.needs.length ? { needs: r.needs.map((x) => `${x.arg} ← ${x.command.name}`) } : {}),
