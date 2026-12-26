@@ -85,9 +85,10 @@ describe('icon-only buttons', () => {
     expect(unnamedIconButtons('a.tsx', 'const a = <button>{open ? <Eye /> : <EyeOff />}</button>;')).toHaveLength(1);
   });
 
+  // 30 s, not vitest's 5: it parses every .tsx of the interface, which a loaded CI runner does not always finish in 5.
   it('every icon-only button has an accessible name (aria-label, or visible text)', () => {
     const bad: string[] = [];
     for (const f of files(ROOT)) for (const b of unnamedIconButtons(f, readFileSync(f, 'utf8'))) bad.push(`${f.slice(ROOT.length + 1)}:${b.line} ${b.src}`);
     expect(bad, `icon-only buttons without an aria-label (a title alone is not a name):\n${bad.join('\n')}`).toEqual([]);
-  });
+  }, 30_000);
 });
