@@ -189,6 +189,9 @@ export const RU: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Десятичный разделитель размеров (и высот под размерной линией); у футов и дюймов его нет",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "В метрах: миллиметр пишется как остальные цифры или надстрочно после двух знаков после запятой, как на немецких чертежах (2.135 → 2,13⁵, 2.250 → 2,25); длина округляется один раз до целых миллиметров. Только когда единица — метр; десятичные знаки и конечные нули тогда не учитываются",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "С надстрочными миллиметрами: длина меньше метра в сантиметрах (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Округлять до",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Значения записываются с ближайшим шагом единицы: 5 в миллиметрах пишет 1234 как 1235, а 1232 как 1230; 0.5 в сантиметрах, 0.005 в метрах (с надстрочными миллиметрами: 11⁵, 2,13⁵ как в DIN 1356); дюймы в футах и дюймах. Только запись: модель сохраняет свой размер. Пусто: как измерено",
+  "Exit": "Выход",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Импорт DXF или DWG…",
   "Link DXF or DWG…": "Связать DXF или DWG…",
@@ -12423,6 +12426,7 @@ export const RU: Record<string, string> = {
   "Winders": "Забежные ступени",
   "Winders, corner 1": "Забежные ступени, угол 1",
   "Winders, corner 2": "Забежные ступени, угол 2",
+  "Four flights (square well)": "Четыре марша (квадратный колодец)", "Corners made as": "Углы выполнены как", "Winders at the third corner": "Забежные ступени в третьем углу", "Least side of the well": "Наименьшая сторона колодца", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Четыре марша вокруг колодца, подступёнки распределены поровну. Каждая сторона колодца длиной с марши вдоль неё, но не меньше этого значения; более короткий марш начинается за своим углом. Каждый угол — квадрат шириной с лестницу.", "Winders, corner 3": "Забежные ступени, угол 3", "Four-flight stair (landings)": "Четырёхмаршевая лестница (площадки)", "Four-flight stair (winders)": "Четырёхмаршевая лестница (забежные ступени)",
   "Treads between": "Ступени между ними",
   "U stair with winders": "П-образная лестница с забежными ступенями",
   "Link point cloud…": "Подключить облако точек…",

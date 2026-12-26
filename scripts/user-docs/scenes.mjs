@@ -7562,6 +7562,42 @@ export const scenes = [
     },
   },
   {
+    // Four flights round a square well (a user's question, 24.12.2026: "the library stops at three"): one turning its three
+    // corners on landings, one by winders, side by side; the configurator, the plan and the 3D.
+    id: 'stair-four-flights',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const storey = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const landings = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight', x: 0, y: 0, x2: 1, y2: 0 });
+      const winders = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight-winders', x: 5, y: 0, x2: 6, y2: 0 });
+      const check = async (id) => t.page.evaluate(async (i) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id: i }), id);
+      const a = await check(landings.id);
+      t.expect(a.flights.length === 4 && a.shape === 'square' && a.predefinedType === 'THREE_QUARTER_TURN_STAIR', `four flights and three landings (${a.flights.join(' + ')})`);
+      const b = await check(winders.id);
+      t.expect(b.flights.length === 4 && b.winders === 9, `four flights and three winders at each corner (${b.flights.join(' + ')} + ${b.winders} winders)`);
+      await t.tool('architecture.stairTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('.type-list').getByText('Four-flight stair (winders)', { exact: false }).first().click();
+      await t.wait(1500);
+      t.expect(await dialog.getByText('Winders at the third corner', { exact: false }).count() > 0, 'the configurator sets the winders at each of the three corners');
+      await t.shot('stair-four-flights-type', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      await t.fit();
+      await t.wait(1000);
+      await t.shot('stair-four-flights-plan', { of: '[data-testid=plan]', pad: 0 });
+      await select(t, winders.id);
+      await t.wait(1000);
+      t.expect(await t.page.locator('aside.props [data-field=stair-winders-mid]').count() > 0, 'the stair\'s properties change the winders at its second corner');
+      await t.shot('stair-four-flights-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.55, distance: 13, target: { x: 3.5, y: 1.2, z: 1.2 } }, false));
+      await t.wait(1500);
+      await t.shot('stair-four-flights-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // In-app report #227 (decision 1125): a concrete stair whose waist runs up into the beam that carries it stops at the beam's
     // face; a section draws the two concretes as one area, the stair's soffit not crossing the beam.
     id: 'stair-meets-beam',
@@ -8225,8 +8261,8 @@ export const scenes = [
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinSurfaceFinishType' && n.name === 'Clay plaster 30'), 'New surface finish… makes the finish');
       await t.until(async () => await t.page.locator('[data-testid=finish-painter] [data-palette="Clay plaster 30"]').count() === 1, 'it is in the palette');
       t.expect(await t.page.locator('[data-testid=finish-painter] [data-testid=finish-edit]').count() >= 3, 'each finish of the project has its pencil');
-      // The 3D view's Display chip (its overlay docks, decision 4563) lies over the panel's header: Done clicked as the element.
-      await t.page.locator('[data-testid=finish-painter-done]').evaluate((e) => e.click());
+      // The panel stands in the view's bottom-left dock, clear of the 3D Display chip (decision 4563 and the fix after it): Done takes a real click.
+      await t.page.locator('[data-testid=finish-painter-done]').click({ timeout: 5000 });
       await t.wait(400);
       t.expect(await t.page.locator('[data-testid=finish-painter]').count() === 0, 'Done leaves the painter');
     },
@@ -21580,8 +21616,21 @@ export const scenes = [
         for (const view of full ? views : views.slice(0, 2)) {
           await view.open();
           await t.wait(view.id === '3d' ? 1500 : 800);
-          for (const state of w === 1600 ? ['all'] : full ? ['nothing', 'selection', 'tool', 'error', 'all'] : ['nothing', 'all']) {
+          for (const state of w === 1600 ? ['all', 'painter'] : full ? ['nothing', 'selection', 'tool', 'error', 'all'] : ['nothing', 'all']) {
             if (state === 'nothing') { await t.ui({ selection: null, selected: [] }); }
+            if (state === 'painter' && view.id !== '3d') continue;
+            if (state === 'painter') {
+              // The finish painter's panel stands in the bottom-left dock, clear of the Display chip; its Done button takes a real mouse click (it lay under the chip once).
+              await t.tool('architecture.finishPainter');
+              await t.page.waitForSelector('[data-testid=finish-painter]', { timeout: 10_000 });
+              await t.wait(400);
+              const hit = await t.page.evaluate(() => {
+                const b = document.querySelector('[data-testid=finish-painter-done]').getBoundingClientRect();
+                const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+                return !!top?.closest('[data-testid=finish-painter-done]');
+              });
+              if (!hit) failures.push(`${view.id} ${w}×${h} ${state}: the Done button of the finish painter is covered`);
+            }
             if (state === 'selection' && (view.id === 'plan' || view.id === '3d')) {
               await select(t, walls[0].id);
               // As a user selects: a click on the wall in the plan (the selection toolbar follows that).
@@ -21607,6 +21656,7 @@ export const scenes = [
             for (const n of r.shown) everShown.add(n);
             if (shotDir && !process.env.LAPIN_DOCK_SKIP) await t.page.screenshot({ path: `${shotDir}/${t.lang}-${w}x${h}-${view.id}-${state}.png` }).catch(() => {});
             if (r.out.length) failures.push(`${view.id} ${w}×${h} (${r.view}) ${state} [${r.shown.join(', ')}]: ${r.out.join('; ')}`);
+            if (state === 'painter') { await t.page.locator('[data-testid=finish-painter-done]').click({ timeout: 5000 }); await t.wait(300); }
             if (state === 'tool' || state === 'all') await t.keys('Escape', 'Escape');
             if (state === 'error' || state === 'all') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
             if (state === 'all') await t.page.evaluate(async () => {
@@ -21656,7 +21706,7 @@ export const scenes = [
       }
       t.expect(failures.length === 0, `overlays meet or leave their view:\n  ${failures.join('\n  ')}`);
       // The check is only worth something while it sees the overlays: the mode card, the error, Zoom, the selection toolbar, the hotbar and the missions at least.
-      for (const n of ['hud-card', 'error', 'view-zoom', 'sel-mini-bar', 'hotbar', 'mission-pill', 'replay-bar', 'hud-hint', 'hud-map', 'view-toolbar']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
+      for (const n of ['finish-painter', 'hud-card', 'error', 'view-zoom', 'sel-mini-bar', 'hotbar', 'mission-pill', 'replay-bar', 'hud-hint', 'hud-map', 'view-toolbar']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
     },
   },
   {
@@ -25190,6 +25240,8 @@ export const scenes = [
       await dialog.getByText('Dimensions', { exact: true }).first().click();
       await t.wait(400);
       t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: 'Opening height' }).count() === 1, 'the dimension style has an Opening height field');
+      // Its values' rounding step (forum topic 633): Round to, beside Decimals.
+      t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: 'Round to' }).count() === 1, 'the dimension style has a Round to field');
       t.expect(await dialog.locator('select').filter({ has: t.page.locator('option[value=hp]') }).first().inputValue() === 'number', 'a new project writes the height alone');
       await t.shot('dimension-opening-height-style', { of: '[data-dim-styles]', pad: 6 });
       await t.keys('Escape');

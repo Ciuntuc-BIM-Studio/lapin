@@ -13,7 +13,9 @@ namespace Lapin.Drawing.Export;
 /// WinAnsi's letters through a simple TrueType font (the content streams' text as before, its widths Adobe's AFM, which the
 /// layout measured), and the letters WinAnsi lacks, ă Ă ș Ș ț Ț (a standard font's glyph names for them are read through
 /// Unicode by most viewers: tcommaaccent is ţ) and the Greek letters drawings write (λ μ ρ…), through a Type0 font with
-/// Identity-H codes (the glyph ids), its own ToUnicode for copying, and the widths the layout measured.
+/// Identity-H codes (the glyph ids), its own ToUnicode for copying, and the widths the layout measured. The Type0 font also
+/// prints Latin Extended-A (Polish, Czech, Hungarian, Turkish, Baltic…), the rest of Greek and Cyrillic (forum topic 209: Polish
+/// letters printed as '?'), measured by the face's own advances (<see cref="ExtendedWidth"/>), Liberation's being Arial's and Times'.
 /// </summary>
 internal sealed class PdfEmbeddedFont
 {
@@ -22,8 +24,35 @@ internal sealed class PdfEmbeddedFont
     {
         'ă' or 'Ă' or 'ș' or 'Ș' or 'ț' or 'Ț' => ch,
         'ş' => 'ș', 'Ş' => 'Ș', 'ţ' => 'ț', 'Ţ' => 'Ț',
-        _ => null,
+        _ => Extended.Contains(ch) ? ch : null,
     };
+
+    /// <summary>
+    /// The letters past WinAnsi, the Romanian ones and the Symbol font's Greek that every face carries (scripts/build-pdf-fonts.py
+    /// cuts them all with the same letters): Latin Extended-A, Greek, Cyrillic. Measured by the face's own advance.
+    /// </summary>
+    internal static HashSet<char> Extended => ExtendedSet.Value;
+
+    // Lazy: read after the class's other statics (WinAnsiHigh) are set.
+    static readonly Lazy<HashSet<char>> ExtendedSet = new(ExtendedLetters);
+
+    /// <summary>The Greek letters measured by the Symbol font's widths (<see cref="PdfWriter"/>'s; written out here, as PdfWriter's statics may be starting).</summary>
+    const string SymbolGreek = "αβγδεηθλμνπρστφψωΔΣΦΩ";
+
+    static HashSet<char> ExtendedLetters()
+    {
+        using var s = typeof(PdfEmbeddedFont).Assembly.GetManifestResourceStream("Lapin.Drawing.Export.Fonts.LapinSans.ttf")!;
+        using var ms = new MemoryStream();
+        s.CopyTo(ms);
+        var f = ms.ToArray();
+        // Past Latin-1 and the signs PdfWriter writes by their WinAnsi codes (its Extra); š ž Œ ƒ… were "?" too, and come here.
+        return [.. Cmap(f, Tables(f)["cmap"]).Where(kv => kv.Value > 0 && kv.Key >= 0x100 && "„”“’‘–—…•€−·×".IndexOf(kv.Key) < 0
+            && "ăĂșȘțȚşŞţŢ".IndexOf(kv.Key) < 0 && SymbolGreek.IndexOf(kv.Key) < 0).Select(kv => kv.Key)];
+    }
+
+    /// <summary>An extended letter's advance (1/1000 em) in the face the text prints in; null for any other letter.</summary>
+    internal static int? ExtendedWidth(char ch, bool times, bool bold) =>
+        Extended.Contains(ch) && Get(Face(times, bold))._advance.TryGetValue(ch, out var w) ? w : null;
 
     /// <summary>The four faces, by the text's font: Sans (Helvetica's metrics) or Serif (Times'), upright or bold.</summary>
     public static readonly string[] Names = ["LapinSans", "LapinSans-Bold", "LapinSerif", "LapinSerif-Bold"];
@@ -42,6 +71,7 @@ internal sealed class PdfEmbeddedFont
 
     readonly byte[] _file;
     readonly Dictionary<char, int> _glyph = [];
+    readonly Dictionary<char, int> _advance = [];
     readonly int[] _bbox = new int[4];
     readonly int _ascent, _descent, _capHeight;
 
@@ -71,9 +101,14 @@ internal sealed class PdfEmbeddedFont
         _descent = Em(I16(_file, hhea + 6));
         _capHeight = tables.TryGetValue("OS/2", out var os2) && U16(_file, os2) >= 2 ? Em(I16(_file, os2 + 88)) : _ascent;
         var cmap = Cmap(_file, tables["cmap"]);
-        foreach (var ch in "ăĂșȘțȚ".Concat(PdfWriter.GreekLetters))
+        foreach (var ch in "ăĂșȘțȚ".Concat(PdfWriter.GreekLetters).Concat(Extended))
             if (cmap.TryGetValue(ch, out var gid) && gid > 0) _glyph[ch] = gid;
             else throw new InvalidOperationException($"{Name} has no glyph for {ch}");
+        // The extended letters' advances, from hmtx (a glyph past numberOfHMetrics takes the last one's).
+        var hmtx = tables["hmtx"];
+        var metrics = U16(_file, hhea + 34);
+        foreach (var ch in Extended)
+            _advance[ch] = Em(U16(_file, hmtx + 4 * Math.Min(_glyph[ch], metrics - 1)));
         for (var code = 32; code < 256; code++)
             if (WinAnsi(code) is var ch && ch != '\0' && !(cmap.TryGetValue(ch, out var gid) && gid > 0))
                 throw new InvalidOperationException($"{Name} has no glyph for {ch}");
@@ -89,6 +124,7 @@ internal sealed class PdfEmbeddedFont
 
     /// <summary>A letter's width (1/1000 em) as the layout measured it (Lapin.Drawing.TextMeasure).</summary>
     int Width(char ch) => PdfWriter.GreekWidth(ch) is { } g ? (int)Math.Round(g * 1000)
+        : _advance.TryGetValue(ch, out var a) ? a
         : Times ? Documents.TimesMetrics.Width(ch, Bold) : Documents.HelveticaMetrics.Width(ch, Bold);
 
     /// <summary>

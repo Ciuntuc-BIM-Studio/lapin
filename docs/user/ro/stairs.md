@@ -25,7 +25,7 @@ Scara cere un gol în placa de deasupra ei. Debifează **Gol în placa de deasup
 
 ## Formele scărilor și tipurile gata făcute
 
-În **Arhitectură → Tipuri de scări**, fila **Formă** oferă: **Dreaptă**, **Dreaptă cu podest**, **În L** și **În U** (fiecare cu podest sau cu **trepte balansate**; o scară în U fără gol între rampe e scara „dog-leg”), **În spirală** (în jurul unui stâlp sau fără el), **Curbă** și **Bifurcată**: o rampă principală pe mijloc până la un podest, apoi două rampe care se întorc, câte una de fiecare parte. La o scară în spirală sau curbă, **Se rotește cu (°)** spune cât se întoarce; gol, hotărăsc contratreptele și treapta, iar dat, treapta rezultă din el. Fiecare scară îl poate schimba și în proprietățile ei.
+În **Arhitectură → Tipuri de scări**, fila **Formă** oferă: **Dreaptă**, **Dreaptă cu podest**, **În L** și **În U** (fiecare cu podest sau cu **trepte balansate**; o scară în U fără gol între rampe e scara „dog-leg”), **În spirală** (în jurul unui stâlp sau fără el), **Curbă**, **Bifurcată**: o rampă principală pe mijloc până la un podest, apoi două rampe care se întorc, câte una de fiecare parte, și **Patru rampe (ochi pătrat)**: patru rampe în jurul unui ochi de scară, cu trei colțuri. La o scară în spirală sau curbă, **Se rotește cu (°)** spune cât se întoarce; gol, hotărăsc contratreptele și treapta, iar dat, treapta rezultă din el. Fiecare scară îl poate schimba și în proprietățile ei.
 
 Cu **Vedere → Interfață… → Folosește noul cadru de dialog** bifat, **Tipuri de scări** se deschide în cadrul de dialog (vezi [Interfața](interface.md)): lista tipurilor, cele gata făcute din bibliotecă și cele două intrări **Nou…** sunt în stânga, numele deasupra taburilor, iar taburile sunt **Formă** (forma, **În plan**, **Urcă**), **Reguli**, **Construcție** (structura, finisajul, balustrada) și **Date** (marca și parametrii), fiecare cu grupurile lui care se deschid și se închid și spun într-o linie ce au înăuntru. În dreapta, planul și secțiunea motorului pentru înălțimea de încercat, numerele și verificările.
 
@@ -37,7 +37,17 @@ O **În U** întoarsă cu **trepte balansate** își alege fiecare colț: **Trep
 
 ![Proprietățile unei scări cu trepte balansate: balansatele de la fiecare colț și treptele dintre ele](shots/stair-winder-u-properties.webp)
 
-Biblioteca adaugă în proiect tipuri gata făcute: scară în U fără gol, scară cu trepte balansate, scară în spirală, scară curbă, scară cu trepte în consolă și scară bifurcată.
+**Patru rampe (ochi pătrat)** urcă în jurul unui ochi de scară pe patru laturi, cu un sfert de întoarcere la fiecare din cele trei colțuri, ca o scară dintr-o casă a scării. **Colțurile făcute cu** întoarce toate trei colțurile pe **podest** sau cu **trepte balansate**; cu trepte balansate, **Trepte balansate la primul colț**, **Trepte balansate la al doilea colț** și **Trepte balansate la al treilea colț** îl aleg pe fiecare (fiecare colț e un pătrat cât lățimea scării, treptele balansate pornind în evantai din colțul ochiului). Contratreptele se împart egal între cele patru rampe, primele luând ce nu se împarte; **Podest după treapta** dă primei rampe numărul ei, restul se împart egal. Fiecare latură a ochiului e cât rampele de pe ea, și cel puțin **Latura minimă a ochiului scării**: o rampă mai scurtă decât latura ei pornește cu atât mai departe de colț, podestul dinaintea ei fiind mai lung (după trepte balansate, un podest al lui între ele și rampă). Ultima rampă ajunge lângă piciorul primei. **Întoarcere** (stânga sau dreapta) din proprietățile scării spune în ce parte se învârte, iar o scară cu trepte balansate își schimbă tot acolo colțurile (**Balansate, colțul 1**, **2** și **3**). Planul desenează fiecare contratreaptă, podestele sau treptele balansate și linia de pas prin cele trei colțuri, tăiată și întreruptă unde o traversează planul de secționare; balustrada merge în jurul ochiului și pe exterior. În IFC e o THREE_QUARTER_TURN_STAIR (cu podeste) sau o THREE_QUARTER_WINDING_STAIR (cu trepte balansate): câte un IfcStairFlight pentru fiecare din cele patru rampe, treptele balansate ca o rampă WINDER și fiecare podest o placă LANDING. **Scară în patru rampe (podeste)** și **Scară în patru rampe (trepte balansate)** (trei balansate la fiecare colț) din bibliotecă sunt gata de pus.
+
+![Două scări în patru rampe în plan: una cu trei podeste, una cu trei trepte balansate la fiecare colț](shots/stair-four-flights-plan.webp)
+
+![Scările în patru rampe în 3D](shots/stair-four-flights-3d.webp)
+
+![Tipul scării în patru rampe: colțurile cu trepte balansate, balansatele de la fiecare colț, latura minimă a ochiului](shots/stair-four-flights-type.webp)
+
+![Proprietățile unei scări în patru rampe cu trepte balansate: balansatele de la fiecare din cele trei colțuri](shots/stair-four-flights-properties.webp)
+
+Biblioteca adaugă în proiect tipuri gata făcute: scară în U fără gol, scară cu trepte balansate, scară în U cu trepte balansate, scară în spirală, scară curbă, scară cu trepte în consolă, scară bifurcată și cele două scări în patru rampe.
 
 În fila **Construcție**, **Alcătuire** alege placa sub trepte, treptele pline pe teren, **Trepte libere (în consolă, „plutitoare”)** (fiecare treaptă o placă prinsă în perete) sau **Trepte pe vange**.
 

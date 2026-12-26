@@ -2139,7 +2139,7 @@ button.mode-chip:hover { color: var(--accent); }
 .gantt-row-drop { fill: var(--accent-wash); opacity: 0.9; }
 .gantt-td.c-elements { text-align: right; padding-inline-end: 6px; font-variant-numeric: tabular-nums; }
 .gantt-facts .link { font-size: 12px; }
-.sel-card.task-drag { left: 12px; right: auto; bottom: 120px; width: auto; max-width: 300px; }
+.sel-card.task-drag { width: auto; max-width: 300px; }
 .task-drag-handle { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px dashed var(--accent); border-radius: 3px; cursor: grab; user-select: none; font-size: 12px; }
 .task-drag-handle:active { cursor: grabbing; }
 .task-links dd.rule-wide { grid-column: 1 / -1; display: grid; gap: 4px; padding: 6px 8px; }
@@ -2217,7 +2217,7 @@ dl.fields label.check input { width: auto; margin: 0; }
 .sim-settings { position: absolute; right: 10px; top: 44px; max-height: calc(100% - 52px); overflow-y: auto; z-index: 20; display: grid; gap: 6px; width: 270px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); }
 .sim-colour { display: flex; align-items: center; gap: 8px; }
 .sim-colour input[type='color'] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--rule-strong); background: none; }
-.sel-card.analysis-card { left: 12px; right: auto; bottom: 12px; width: 280px; gap: 6px; }
+.sel-card.analysis-card { width: 280px; gap: 6px; }
 .sel-card.analysis-card .quantities { flex-wrap: wrap; gap: 4px; }
 .sel-card.analysis-card input[type=range] { flex: 1; min-width: 0; }
 .sel-card.analysis-card .contour-bands { display: flex; flex-direction: column; gap: 1px; }
@@ -2235,7 +2235,7 @@ dl.fields label.check input { width: auto; margin: 0; }
 .analysis-overlay .analysis-reaction { stroke: #d9480f; stroke-width: 2.2; fill: none; }
 .analysis-overlay text { font: 600 11px/1 system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .analysis-overlay text.analysis-unit { fill: var(--ink-muted); font-weight: 500; }
-.sel-card.sim-card { left: 12px; right: auto; bottom: 12px; width: auto; max-width: 340px; gap: 4px; }
+.sel-card.sim-card { width: auto; max-width: 340px; gap: 4px; }
 .sel-card.sim-card .sim-legend { flex-direction: column; align-items: flex-start; }
 .gantt-head-time.scrub { cursor: ew-resize; }
 .gantt-sim-day { fill: rgba(232, 163, 61, 0.28); stroke: #e8a33d; stroke-width: 1; pointer-events: none; }
@@ -3495,7 +3495,7 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .graphs-empty .graphs-example-list { left: 50%; transform: translateX(-50%); text-align: start; }
 
 /* The finish painter's panel (forum topic 83): on the left, as the part tree. */
-.sel-card.finish-painter { left: 12px; right: auto; top: 132px; bottom: auto; max-height: calc(100% - 144px); width: 280px; overflow-y: auto; gap: 8px; }
+.sel-card.finish-painter { max-height: min(560px, 45vh); width: 280px; overflow-y: auto; gap: 8px; }
 .finish-painter .finish-painter-tools { gap: 4px; }
 .finish-painter .finish-painter-tools .icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 .finish-painter .finish-painter-tools .icon.on { outline: 1px solid var(--accent, #2a6fdb); background: var(--hover, rgba(0, 0, 0, 0.06)); }
@@ -4331,7 +4331,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .scan-verdict-ok { color: var(--ok); }
 .scan-verdict-check { color: #c47a00; font-weight: 600; }
 .scan-verdict-none { color: var(--ink-muted); }
-.sel-card.scan-card { right: auto; left: 12px; width: 220px; }
+.sel-card.scan-card { width: 220px; }
 .sel-card.scan-card p { margin: 0; }
 .sel-card.scan-card .scan-bands { display: flex; flex-direction: column; gap: 1px; }
 .sel-card.scan-card .scan-band { gap: 6px; line-height: 1.1; }

@@ -8,6 +8,7 @@
  * plays smoothly. A saved 3D view with a State at date shows that day even with the simulation off.
  */
 
+import { Docked } from '../../shell/OverlayDock';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
@@ -225,10 +226,12 @@ export function SimulationCard() {
   if (!on || !timeline || day == null || view === 'sheet' || view === 'schedule') return null;
   const tally = counts(timeline, day);
   return (
-    <div className="sel-card sim-card" role="status" aria-label="4D simulation" data-testid="sim-card">
-      <b data-no-i18n>{showDate(isoOf(day))}</b>
-      <Legend look={timeline.look} tally={tally} baseline={timeline.baseline} />
-    </div>
+    <Docked at="bl" order={4}>
+      <div data-overlay="sim-card" className="sel-card sim-card" role="status" aria-label="4D simulation" data-testid="sim-card">
+        <b data-no-i18n>{showDate(isoOf(day))}</b>
+        <Legend look={timeline.look} tally={tally} baseline={timeline.baseline} />
+      </div>
+    </Docked>
   );
 }
 

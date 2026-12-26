@@ -66,6 +66,7 @@ type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list:
 const OPENING_HEIGHTS = ['off', 'number', 'h', 'hp', 'slash', 'line', 'custom'] as const;
 /** How a dimension style writes millimetres (forum topic 625), one phrase for the translations. */
 const MILLIMETRES_HELP = 'In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside';
+const ROUNDING_HELP = 'The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured';
 const CM_BELOW_ONE_HELP = 'With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)';
 /** The opening text's tokens, one phrase for the translations. */
 const OPENING_TEXT_HELP = 'When Opening height is custom: {h} the height, {p} the sill, | starts a new line, [ ] is written only when there is a sill (a door has none); e.g. H {h}[, S {p}]. Empty: h={h}|p={p}';
@@ -95,7 +96,7 @@ const DIM_LINE_COLS: Col[] = [
   { key: 'textColor', label: 'Text colour', title: "The values' colour; empty: the colour of its text style (Text tab), else the style's", kind: 'color' },
 ];
 /** The dimension style fields left empty to say "as before" (sent as null). */
-const NULLABLE = new Set(['textLeader', 'extFixed', 'extWeight', 'dimLineWeight', 'openingText']);
+const NULLABLE = new Set(['textLeader', 'extFixed', 'extWeight', 'dimLineWeight', 'openingText', 'rounding']);
 /** The colours that may be cleared back to the style's. */
 const CLEARABLE = new Set(['extColor', 'dimLineColor', 'textColor']);
 const TABS: Tab[] = [
@@ -109,6 +110,8 @@ const TABS: Tab[] = [
     { key: 'arrowSize', label: 'Arrow mm', kind: 'mm' }, { key: 'extGap', label: 'Gap mm', kind: 'mm' }, { key: 'extOver', label: 'Over mm', kind: 'mm' },
     { key: 'placement', label: 'Value', kind: 'choice', choices: ['above', 'centered', 'below'] }, { key: 'unit', label: 'Unit', kind: 'choice', choices: ['project', 'mm', 'cm', 'dm', 'm', 'ft-in', 'in'] },
     { key: 'precision', label: 'Decimals', kind: 'decimals' },
+    // The values rounded to a step of the style's unit (forum topic 633, as Revit's rounding increment); empty: as measured.
+    { key: 'rounding', label: 'Round to', title: ROUNDING_HELP, kind: 'number' },
     // Trailing zeros dropped (2.500 → 2.5, 3.000 → 3) or kept, or as the project's standards say (forum #81).
     { key: 'zeros', label: 'Trailing zeros', title: 'Whether a value drops its trailing zeros (2.500 → 2.5, 3.000 → 3) or keeps them; as the project: the Project tab says', kind: 'choice', choices: ['project', 'keep', 'suppress'] },
     // German-style values (forum topic 625): in metres the millimetre raised after two decimals (2,13⁵), under a metre in
@@ -153,7 +156,7 @@ const TABS: Tab[] = [
  * list and the one picked shows its settings in groups, labels aligned. Each key is a column of the dimension tab above.
  */
 const DIM_GROUPS: { label: string; keys: string[] }[] = [
-  { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'zeros', 'millimetres', 'cmBelowOne', 'decimalSeparator'] },
+  { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'rounding', 'zeros', 'millimetres', 'cmBelowOne', 'decimalSeparator'] },
   { label: 'Arrows and extension lines', keys: ['arrow', 'arrowSize', 'extGap', 'extOver', 'extSuppress', 'extFixed', 'extWeight', 'extColor', 'extLineType'] },
   { label: 'Dimension line', keys: ['dimLineWeight', 'dimLineColor', 'dimLineType'] },
   { label: 'Values that do not fit', keys: ['autoText', 'textLeader', 'arrowFit'] },

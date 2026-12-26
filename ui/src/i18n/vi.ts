@@ -206,6 +206,9 @@ export const VI: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Dấu thập phân của các giá trị kích thước (và chiều cao dưới đường kích thước); feet và inch không có",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Theo mét: milimét viết như các chữ số khác, hoặc viết chỉ số trên sau hai chữ số thập phân như bản vẽ Đức (2.135 → 2,13⁵, 2.250 → 2,25), chiều dài được làm tròn một lần đến milimét nguyên. Chỉ khi đơn vị là mét; khi đó Số thập phân và Số không ở cuối không được dùng",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Với milimét chỉ số trên: chiều dài dưới một mét viết bằng xentimét (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Làm tròn đến",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Giá trị được ghi theo bước gần nhất của đơn vị: 5 theo milimét ghi 1234 thành 1235 và 1232 thành 1230; 0.5 theo xentimét, 0.005 theo mét (với milimét nâng: 11⁵, 2,13⁵ như DIN 1356); inch theo feet và inch. Chỉ phần được ghi: mô hình giữ nguyên kích thước. Để trống: như đo được",
+  "Exit": "Thoát",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Nhập DXF hoặc DWG…",
   "Link DXF or DWG…": "Liên kết DXF hoặc DWG…",
@@ -12506,6 +12509,7 @@ export const VI: Record<string, string> = {
   "Winders": "Bậc quạt",
   "Winders, corner 1": "Bậc quạt, góc 1",
   "Winders, corner 2": "Bậc quạt, góc 2",
+  "Four flights (square well)": "Bốn vế thang (giếng thang vuông)", "Corners made as": "Góc làm bằng", "Winders at the third corner": "Bậc quạt ở góc thứ ba", "Least side of the well": "Cạnh nhỏ nhất của giếng thang", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Bốn vế thang quanh giếng thang, các bậc đứng chia đều. Mỗi cạnh của giếng dài bằng các vế thang dọc theo nó, và ít nhất bằng giá trị này; vế ngắn hơn bắt đầu sau góc của nó. Mỗi góc là một hình vuông rộng bằng cầu thang.", "Winders, corner 3": "Bậc quạt, góc 3", "Four-flight stair (landings)": "Cầu thang bốn vế (chiếu nghỉ)", "Four-flight stair (winders)": "Cầu thang bốn vế (bậc quạt)",
   "Treads between": "Bậc ở giữa",
   "U stair with winders": "Cầu thang chữ U có bậc quạt",
   "Link point cloud…": "Liên kết đám mây điểm…",

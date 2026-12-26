@@ -53,7 +53,7 @@ public sealed record DimStyle(string Id, string Name, string TextStyle, string A
     string AutoText = "project", double? TextLeader = null,
     string? ExtSuppress = null, double? ExtFixed = null, double? ExtWeight = null, string? ExtColor = null, string? ExtLineType = null,
     double? DimLineWeight = null, string? DimLineColor = null, string? DimLineType = null, string? TextColor = null, double? TickWeight = null, string? OpeningText = null,
-    string ArrowFit = "inside", string? Millimetres = null, bool? CmBelowOne = null, string? DecimalSeparator = null)
+    string ArrowFit = "inside", string? Millimetres = null, bool? CmBelowOne = null, string? DecimalSeparator = null, double? Rounding = null)
 {
     /// <summary>Whether this (resolved) style writes metres with the millimetre raised (forum topic 625): asked for, and in metres.</summary>
     [JsonIgnore] public bool RaisesMillimetres => Millimetres == "superscript" && Unit == "m";
@@ -488,7 +488,7 @@ public static class Standards
     // The extension lines' and the dimension line's pens of issue #66, and the ticks' (audit 22.11.2026), may be overridden too.
     public static readonly string[] DimOverrides = ["arrow", "arrowSize", "placement", "textGap", "precision", "unit", "color", "openingHeight", "zeros", "autoText", "textLeader", "extSuppress", "extFixed",
         "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText", "arrowFit",
-        "millimetres", "cmBelowOne", "decimalSeparator"];
+        "millimetres", "cmBelowOne", "decimalSeparator", "rounding"];
     public static readonly string[] AxisOverrides = ["bubble", "ends", "size", "lineType"];
 
     static string Str(JsonNode? v, string fallback) => v is JsonValue j && j.TryGetValue<string>(out var s) && s.Length > 0 ? s : fallback;
@@ -518,8 +518,15 @@ public static class Standards
             Within(v["dimLineWeight"], MaxDimPen), Color(v["dimLineColor"]), LineType(v["dimLineType"]), Color(v["textColor"]), Within(v["tickWeight"], MaxDimPen), OpeningTextOf(v["openingText"]),
             OneOf(v["arrowFit"], ArrowFits, d.ArrowFit),
             OneOf(v["millimetres"], MillimetreChoices, "") is "superscript" ? "superscript" : null, True(v["cmBelowOne"]) ? true : null,
-            OneOf(v["decimalSeparator"], DecimalSeparators, "") is "comma" ? "comma" : null);
+            OneOf(v["decimalSeparator"], DecimalSeparators, "") is "comma" ? "comma" : null, RoundingOf(v["rounding"]));
     }
+
+    /// <summary>The most a dimension style's rounding step may be, in its unit (forum topic 633).</summary>
+    public const double MaxRounding = 1000;
+
+    /// <summary>A dimension style's rounding step (its unit; inches in feet and inches), or null (none: as measured).</summary>
+    public static double? RoundingOf(JsonNode? v) =>
+        Lapin.Model.Json.Number(v) is { } d && double.IsFinite(d) && d > 1e-9 && d <= MaxRounding ? Math.Round(d, 6) : null;
 
     /// <summary>How a dimension style writes the millimetres of a length in metres (forum topic 625): as the other digits, or raised.</summary>
     public static readonly string[] MillimetreChoices = ["normal", "superscript"];
@@ -913,6 +920,8 @@ public static class Standards
         if (s.Millimetres is not "superscript") s = s with { Millimetres = null };
         if (s.CmBelowOne is not true) s = s with { CmBelowOne = null };
         if (s.DecimalSeparator is not "comma") s = s with { DecimalSeparator = null };
+        // A dimension's own 0 clears its style's rounding (forum topic 633).
+        if (s.Rounding is not > 0) s = s with { Rounding = null };
         return s;
     }
 
@@ -954,9 +963,24 @@ public static class Standards
     /// </summary>
     public static string FormatDimension(double metres, DimStyle style)
     {
+        metres = Rounded(metres, style);
         if (style.RaisesMillimetres) return FormatRaised(metres, style.CmBelowOne == true, style.DecimalMark);
         var text = FormatDimension(metres, style.Unit, style.Precision, style.SuppressesZeros);
         return style.DecimalSeparator == "comma" && !IsImperial(style.Unit) ? text.Replace('.', ',') : text;
+    }
+
+    /// <summary>
+    /// A length (metres) rounded to its style's step (forum topic 633, as Revit's rounding increment): to the nearest
+    /// <see cref="DimStyle.Rounding"/> of the style's unit (inches in feet and inches; 5 in millimetres: 1234 → 1235, 1232 → 1230),
+    /// a half up; what is written only, the measure itself untouched. No step: as measured.
+    /// </summary>
+    public static double Rounded(double metres, DimStyle style)
+    {
+        if (style.Rounding is not > 0 || style.Unit == "project") return metres;
+        var unit = style.Unit switch { "mm" => 0.001, "cm" => 0.01, "dm" => 0.1, "ft-in" or "in" => 0.0254, _ => 1 };
+        var step = style.Rounding.Value * unit;
+        var n = RoundHalfUp(Math.Abs(metres) / step);
+        return Math.Sign(metres) * n * step;
     }
 
     /// <summary>

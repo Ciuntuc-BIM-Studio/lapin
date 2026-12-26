@@ -187,6 +187,9 @@ export const TH: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "เครื่องหมายทศนิยมของค่ามิติ (และความสูงใต้เส้น) ฟุตและนิ้วไม่มี",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "หน่วยเมตร: เขียนมิลลิเมตรเหมือนตัวเลขอื่น หรือยกสูงหลังทศนิยมสองตำแหน่งแบบแบบก่อสร้างเยอรมัน (2.135 → 2,13⁵, 2.250 → 2,25) โดยปัดความยาวเป็นมิลลิเมตรเต็มเพียงครั้งเดียว ใช้เฉพาะเมื่อหน่วยเป็นเมตร และจะไม่ใช้ทศนิยมกับศูนย์ท้ายทศนิยม",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "เมื่อมิลลิเมตรยกสูง: ความยาวต่ำกว่าหนึ่งเมตรเขียนเป็นเซนติเมตร (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "ปัดเศษเป็น",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "ค่าจะเขียนตามขั้นที่ใกล้ที่สุดของหน่วย: 5 ในมิลลิเมตรเขียน 1234 เป็น 1235 และ 1232 เป็น 1230; 0.5 ในเซนติเมตร, 0.005 ในเมตร (มิลลิเมตรยก: 11⁵, 2,13⁵ ตาม DIN 1356); นิ้วในฟุตและนิ้ว เฉพาะสิ่งที่เขียน: แบบจำลองคงขนาดเดิม ว่าง: ตามที่วัดได้",
+  "Exit": "ออก",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "นำเข้า DXF หรือ DWG…",
   "Link DXF or DWG…": "ลิงก์ DXF หรือ DWG…",
@@ -12434,6 +12437,7 @@ export const TH: Record<string, string> = {
   "Winders": "ขั้นบันไดเวียน",
   "Winders, corner 1": "ขั้นบันไดเวียน มุม 1",
   "Winders, corner 2": "ขั้นบันไดเวียน มุม 2",
+  "Four flights (square well)": "บันไดสี่ช่วง (ช่องบันไดสี่เหลี่ยม)", "Corners made as": "มุมทำเป็น", "Winders at the third corner": "ขั้นบันไดเวียนที่มุมที่สาม", "Least side of the well": "ด้านที่สั้นที่สุดของช่องบันได", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "บันไดสี่ช่วงรอบช่องบันได ลูกตั้งแบ่งเท่ากัน แต่ละด้านของช่องยาวเท่ากับช่วงบันไดที่อยู่ตามด้านนั้น และอย่างน้อยเท่าค่านี้ ช่วงที่สั้นกว่าจะเริ่มถัดจากมุมของมัน แต่ละมุมเป็นสี่เหลี่ยมจัตุรัสกว้างเท่าบันได.", "Winders, corner 3": "ขั้นบันไดเวียน มุม 3", "Four-flight stair (landings)": "บันไดสี่ช่วง (ชานพัก)", "Four-flight stair (winders)": "บันไดสี่ช่วง (ขั้นเวียน)",
   "Treads between": "ลูกนอนระหว่าง",
   "U stair with winders": "บันไดรูปตัว U พร้อมขั้นบันไดเวียน",
   "Link point cloud…": "เชื่อมโยงพอยต์คลาวด์…",

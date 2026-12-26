@@ -61,6 +61,8 @@ public static class HelveticaMetrics
             case '—' or '…': return 1000;
             case '•': return 350;
         }
+        // Latin Extended-A, Greek and Cyrillic (forum topic 209): the embedded face's own advance.
+        if (Export.PdfEmbeddedFont.ExtendedWidth(ch, false, bold) is { } extended) return extended;
         if (!PdfWriter.CanEncode(ch)) ch = '?';
         if (ch >= 32 && ch <= 126) return (bold ? BoldAscii : RegularAscii)[ch - 32];
         if (ch >= 160 && ch <= 255) return (bold ? BoldLatin1 : RegularLatin1)[ch - 160];

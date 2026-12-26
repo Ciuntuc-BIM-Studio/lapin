@@ -435,6 +435,46 @@ public class PointCloudTests
         Assert.Throws<CommandException>(() => f.Run("view.graphics", new JsonObject { ["id"] = plan, ["pointCloud"] = id, ["value"] = new JsonObject { ["slice"] = 101 } }));
     }
 
+    /// <summary>
+    /// Forum topic 628: a plan's slice lost whole parts of the scan at some scales (the octree read depth first, the
+    /// budget of points spent on its first branches), and a cropped plan drew the cloud past its crop region, its pixel set by
+    /// the whole scan's breadth. Read level by level, the slice spans the scan at any budget; cropped, the picture is the region's.
+    /// </summary>
+    [Fact]
+    public void A_slice_spans_the_whole_scan_at_any_budget_and_a_crop_region_cuts_it()
+    {
+        var pts = new List<P>();
+        var rnd = new Random(11);
+        // A 120 x 80 m floor of walls every 4 m, 3 m high: a large building's scan.
+        for (var i = 0; i < 200_000; i++)
+        {
+            var along = rnd.NextDouble();
+            var (x, y) = rnd.Next(2) == 0 ? (Math.Floor(rnd.NextDouble() * 31) * 4, along * 80) : (along * 120, Math.Floor(rnd.NextDouble() * 21) * 4);
+            pts.Add(new P(x, y, rnd.NextDouble() * 3, C: 6));
+        }
+        var (f, id, _) = Linked(Las(pts, format: 1, scale: 0.001), "floor.las");
+        var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["scale"] = 20 })!["id"]!;
+        f.Run("view.graphics", new JsonObject { ["id"] = plan, ["pointCloud"] = id, ["value"] = new JsonObject { ["slice"] = 100 } });
+        var budget = PointCloudSlices.MaxPoints;
+        try
+        {
+            PointCloudSlices.MaxPoints = 20_000;
+            var c = Assert.Single(CloudImages(f, plan))["corners"]!.AsArray().Select(v => (double)v!).ToArray();
+            Assert.InRange(c[2] - c[0], 115, 125);
+            Assert.InRange(c[1] - c[5], 75, 85);
+        }
+        finally { PointCloudSlices.MaxPoints = budget; }
+        // Cropped to a room 10 x 8 m: the picture is the room's, at the paper's pixel (0.2 mm at 1:20 = 4 mm), not 120 m / 4096.
+        f.Run("view.setCrop", new JsonObject { ["id"] = plan, ["on"] = true, ["min"] = new JsonArray(10, 10), ["max"] = new JsonArray(20, 18) });
+        var img = Assert.Single(CloudImages(f, plan));
+        var k = img["corners"]!.AsArray().Select(v => (double)v!).ToArray();
+        Assert.InRange(k[0], 9.9, 10.1);
+        Assert.InRange(k[2], 19.9, 20.1);
+        var png = Convert.FromBase64String((string)img["data"]!);
+        var w = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16));
+        Assert.InRange((k[2] - k[0]) / w, 0.003, 0.005);
+    }
+
     [Fact]
     public void A_sheet_prints_the_slice_as_a_picture_in_its_pdf()
     {
