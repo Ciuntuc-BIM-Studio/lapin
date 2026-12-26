@@ -1040,6 +1040,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("plateExtend", "Wall plate past its gable ends", "length", Min: -1, Max: 5, ShowIf: Framed),
             new("plateToVerge", "Wall plate to the verge", "bool", ShowIf: Framed),
             new("plateTop", "Wall plate top", "choice", Choices: ["horizontal", "bevelled"], ShowIf: FramedAs("rafters", "collar")),
+            // Parts of the framing left out (forum topic 627, decision 4655): the wall plates, the hip and valley rafters.
+            new(Roofs.RoofParts.OmitPlatesKey, "Leave out the wall plates", "bool", ShowIf: Framed),
+            new(Roofs.RoofParts.OmitHipsKey, "Leave out the hip and valley rafters", "bool", ShowIf: Framed),
             // The boards closing the overhangs (forum topic 482), off by default: a fascia along every eave (the rafters stop its
             // thickness short), bargeboards along the verges (as thick and high, of the same material), soffits under the
             // overhangs, level or sloped under the rafters.

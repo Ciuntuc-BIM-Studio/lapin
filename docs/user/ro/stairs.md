@@ -274,6 +274,10 @@ O balustradă se împarte, se taie, se prelungește și se copiază paralel cu u
 
 Laturile unui balcon desenat pot fi și ele arce: **Balcony by outline** are aceleași forme ca bara instrumentului Floor, iar colțurile și laturile balconului selectat primesc **Fillet corner…**, **Chamfer corner…** și **Make arc** din clicul dreapta; placa lui se construiește după arce, iar aria se măsoară pe ele. Balustrada urmează o latură în arc (și un front curb sau rotunjit) cu stâlpii sau balustrii la distanța dintre stâlpi de-a lungul arcului, ca pe o latură dreaptă: la colțuri, la capete și la distanța dată între ele, nu la fiecare bucată dreaptă scurtă în care e desenată curba.
 
+**Ce laturi ale unui balcon desenat au balustradă.** Prima latură e lipită de clădire și nu are niciodată balustradă. Laturile de lângă ea care pleacă de la clădire (mai mult spre afară decât de-a lungul ei) sunt **laturile** balconului; celelalte sunt **frontul**. Așa că **Railing on** (Balustradă pe) merge ca la orice balcon: **front** lasă întoarcerile laterale deschise, **all** le pune și lor balustradă. O latură oblică, precum obrazul la 45° al unui bovindou, ține de front; unde nicio latură nu e limpede frontul (un triunghi), frontul sunt laturile cele mai depărtate de clădire. Ca să alegi singur laturile, selectează balconul într-un plan: lângă fiecare latură în afară de prima stă, puțin înăuntru, un punct mic, marcat **R** unde e balustradă și **–** unde nu e; un clic pe punct pune balustrada pe acea latură sau o scoate (câte un pas de anulare). Laturile alese de mână rămân așa până când **Railing edges as Railing on says** din proprietățile balconului le readuce; la fel face și redesenarea conturului cu alt număr de colțuri.
+
+![Un balcon desenat după contur: Railing on front lasă întoarcerile laterale deschise; s-a dat clic pe punctul de pe latura dreaptă, așa că și ea are balustradă](shots/balcony-rail-edges.webp)
+
 Stilurile predefinite acoperă felurile de balcoane cerute:
 
 - **Juliet balcony**: o balustradă cu baluștri în fața unei uși-fereastră, peste o mică placă de piatră pe două console.

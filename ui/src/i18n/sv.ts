@@ -1,6 +1,20 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Etiketter efter kategori placeras på en plan eller en sektion: öppna en.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "En etikett på varje rum som sektionen skär, mitt i snittet: namn, nummer och area, som rumsetikettypen säger",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Utan hammarband",
+  "Leave out the hip and valley rafters": "Utan grat- och vinkelrännesparrar",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Räcke på denna kant: klicka för att ta bort det",
+  "No railing on this edge: click to put one on": "Inget räcke på denna kant: klicka för att sätta ett",
+  "Railing edges as Railing on says": "Räckets kanter som Räcke på säger",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Räckets kanter valdes en i taget på planen: återställ som Räcke på säger",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Bara en balkong ritad efter sin kontur får sitt räcke valt kant för kant.",
+  "The railing's edges: one flag for each of the outline's edges.": "Räckets kanter: ett värde för varje kant i konturen.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Behåll isoleringen i den här vyn",
   "Rest of the model faded": "Resten av modellen tonad",

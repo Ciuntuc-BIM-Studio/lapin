@@ -160,6 +160,10 @@ export function BalconySection({ node }: { node: NodeDto }) {
       </label>
       <button type="button" className="btn small" disabled={!node.editable} title="Copy it onto every storey above its own (Copy to storeys)"
         onClick={() => void execute('architecture.stackBalcony', { ids: [node.id] })}><Layers size={13} /> Stack on storeys above</button>
+      {Array.isArray(node.props.railEdges) && (
+        <button type="button" className="btn small" data-testid="balcony-rail-edges-reset" disabled={!node.editable} title="The railing's edges were picked one by one on the plan: put them back as Railing on says"
+          onClick={() => void execute('architecture.updateBalcony', { id: node.id, railEdges: null })}>Railing edges as Railing on says</button>
+      )}
     </div>
   );
 }
@@ -167,12 +171,42 @@ export function BalconySection({ node }: { node: NodeDto }) {
 type Frame = { at: [number, number]; u: [number, number]; v: [number, number]; hosted: boolean };
 
 /**
+ * A balcony drawn by its outline (report #386): on each edge but the one against the building, a dot a little inside it that
+ * says whether that edge carries the railing; a click puts the railing on or takes it off that edge (`railEdges`, one step).
+ * "Railing on" in its properties picks them again (the edges' pick cleared).
+ */
+export function railEdgeGrips(node: NodeDto, pts: Vec2[]): Grip[] {
+  const railed = Array.isArray(node.props.railedEdges) ? (node.props.railedEdges as unknown[]).map(Boolean) : null;
+  if (!railed || railed.length !== pts.length || node.props.railStyle === 'none') return [];
+  const n = pts.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; area += a.x * b.y - b.x * a.y; }
+  const inward = area > 0 ? 1 : -1;
+  const grips: Grip[] = [];
+  for (let i = 1; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 1e-6) continue;
+    // A third along the edge (its middle has the outline's own grip), 15 cm inside.
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    const at = { x: a.x + (b.x - a.x) / 3 - uy * inward * 0.15, y: a.y + (b.y - a.y) / 3 + ux * inward * 0.15 };
+    const on = railed[i];
+    grips.push({
+      key: `rail:${i}`, kind: 'control', at, label: on ? 'R' : '–',
+      title: on ? 'Railing on this edge: click to take it off' : 'No railing on this edge: click to put one on',
+      click: () => ({ command: 'architecture.updateBalcony', args: { id: node.id, railEdges: railed.map((x, k) => (k === i ? !on : x) && k > 0) } }),
+    });
+  }
+  return grips;
+}
+
+/**
  * A balcony's grips: its middle on the wall slides it along the wall (or moves it), the front's middle sets its depth
  * (a loggia's: how deep the recess), the sides' middles its width (both sides alike); a drawn one by its outline.
  */
 export function balconyGrips(node: NodeDto): Grip[] {
   const pts = fromPairs(node.props.contour);
-  if (pts.length >= 3) return curvedOutlineGrips(node.id, pts, node.props.arcs, (q, arcs) => ({ command: 'architecture.updateBalcony', args: { id: node.id, contour: toPairs(q), arcs } }));
+  if (pts.length >= 3) return [...curvedOutlineGrips(node.id, pts, node.props.arcs, (q, arcs) => ({ command: 'architecture.updateBalcony', args: { id: node.id, contour: toPairs(q), arcs } })), ...railEdgeGrips(node, pts)];
   const f = node.props.balconyFrame as Frame | undefined;
   if (!f) return [];
   const at = { x: f.at[0], y: f.at[1] };

@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Beschriftungen nach Kategorie kommen auf einen Grundriss oder einen Schnitt: öffnen Sie einen.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Eine Beschriftung an jedem Raum, den der Schnitt schneidet, in der Mitte des Schnitts: Name, Nummer und Fläche, wie der Raumbeschriftungstyp sagt",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Ohne Fußpfetten",
+  "Leave out the hip and valley rafters": "Ohne Grat- und Kehlsparren",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Geländer an dieser Kante: klicken, um es zu entfernen",
+  "No railing on this edge: click to put one on": "Kein Geländer an dieser Kante: klicken, um eines zu setzen",
+  "Railing edges as Railing on says": "Geländerkanten wie unter „Geländer an“",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Die Kanten des Geländers wurden im Grundriss einzeln gewählt: wieder wie unter „Geländer an“ setzen",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Nur bei einem nach Umriss gezeichneten Balkon wird das Geländer Kante für Kante gewählt.",
+  "The railing's edges: one flag for each of the outline's edges.": "Die Kanten des Geländers: ein Wert für jede Kante des Umrisses.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Isolierung in dieser Ansicht beibehalten",
   "Rest of the model faded": "Restliches Modell abgeblendet",

@@ -52,6 +52,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         r.Service<ICategoryTags>(new CategoryTags());
         // Tag by category's Materials (decision 1197), and tags drawn on a saved 3D view's drawing.
         r.Service<ICategoryTags>(new MaterialTags());
+        // Tag by category's Rooms in a section (forum topic 634, decision 4664).
+        r.Service<ICategoryTags>(new RoomSectionTags());
         r.Service<IView3dAnnotations>(this);
         r.Service<ISectionPaths>(new ShapeSectionPaths());
         r.Service<IArrayPaths>(new ShapeArrayPaths());

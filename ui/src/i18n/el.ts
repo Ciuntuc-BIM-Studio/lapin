@@ -1,6 +1,20 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Οι ετικέτες ανά κατηγορία μπαίνουν σε κάτοψη ή τομή: ανοίξτε μία.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Μια ετικέτα σε κάθε χώρο που τέμνει η τομή, στη μέση της τομής του: όνομα, αριθμός και εμβαδόν, όπως ορίζει ο τύπος ετικέτας χώρου",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Χωρίς στρωτήρες τοίχου",
+  "Leave out the hip and valley rafters": "Χωρίς ταβάνια κορφιάδων και λουκιών",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Κιγκλίδωμα σε αυτή την πλευρά: κλικ για αφαίρεση",
+  "No railing on this edge: click to put one on": "Χωρίς κιγκλίδωμα σε αυτή την πλευρά: κλικ για προσθήκη",
+  "Railing edges as Railing on says": "Πλευρές κιγκλιδώματος όπως ορίζει το «Κιγκλίδωμα σε»",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Οι πλευρές του κιγκλιδώματος επιλέχθηκαν μία-μία στην κάτοψη: επαναφορά όπως ορίζει το «Κιγκλίδωμα σε»",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Μόνο σε μπαλκόνι σχεδιασμένο με περίγραμμα επιλέγεται το κιγκλίδωμα ανά πλευρά.",
+  "The railing's edges: one flag for each of the outline's edges.": "Πλευρές κιγκλιδώματος: μία τιμή για κάθε πλευρά του περιγράμματος.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Διατήρηση της απομόνωσης σε αυτή την όψη",
   "Rest of the model faded": "Το υπόλοιπο μοντέλο εξασθενημένο",

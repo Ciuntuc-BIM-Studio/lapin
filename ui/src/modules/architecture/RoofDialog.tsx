@@ -103,6 +103,9 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
     ['plateExtend', (v) => v('structure') !== 'none'],
     ['plateToVerge', (v) => v('structure') !== 'none'],
     ['plateTop', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined)],
+    // Parts of the framing left out (forum topic 627): the wall plates, the hip and valley rafters.
+    ['omitPlates', (v) => v('structure') !== 'none'],
+    ['omitHips', (v) => v('structure') !== 'none'],
     ['webSection', (v) => v('structure') === 'trusses'], ['collarHeight', (v) => v('structure') === 'collar'],
     ['collarSection', (v) => v('structure') === 'collar'],
     ['collarFlat', (v) => v('structure') === 'collar'],
@@ -125,7 +128,7 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
 
 /** What the engine takes for a field the roof does not have yet (a roof made before the field was). */
 const DEFAULTS: Record<string, unknown> = { rafterTail: 'plumb', rafterSeat: 'birdsmouth', collarHeight: 0.66, timberGrade: 'C24', webSection: '45x95 mm', purlinSection: '14x16', ridgeSection: '14x20', plateSection: '14x14',
-  plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
+  plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', omitPlates: false, omitHips: false, ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
   purlinPosition: 'under', purlinSpacing: 1, purlinOffset: 0.1,
   fascia: false, bargeboards: false, fasciaThickness: 0.025, fasciaHeight: 0.2, soffit: 'none', soffitThickness: 0.02,
   valleyBoardWidth: 0.24, valleyBoardThickness: 0.04, valleyFlashing: 'metal', valleyFlashingWidth: 0.5,

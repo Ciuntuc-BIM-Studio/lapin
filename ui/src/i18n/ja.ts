@@ -12,6 +12,20 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "カテゴリ別タグは平面図か断面図に配置します：どちらかを開いてください。",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "断面が切る各部屋の切断面の中央にタグ：部屋タグタイプのとおり名前・番号・面積",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "敷桁を省く",
+  "Leave out the hip and valley rafters": "隅木と谷木を省く",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "この辺に手すりあり：クリックで外す",
+  "No railing on this edge: click to put one on": "この辺に手すりなし：クリックで付ける",
+  "Railing edges as Railing on says": "手すりの辺を「手すりの位置」に戻す",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "手すりの辺が平面図で個別に選ばれています：「手すりの位置」の設定に戻します",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "輪郭で描いたバルコニーだけが辺ごとに手すりを選べます。",
+  "The railing's edges: one flag for each of the outline's edges.": "手すりの辺：輪郭の各辺に1つの値。",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "このビューでアイソレートを保持",
   "Rest of the model faded": "モデルの残りを薄く表示",

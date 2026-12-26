@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Etykiety według kategorii umieszcza się na rzucie lub przekroju: otwórz jeden.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Etykieta na każdym pomieszczeniu przeciętym przekrojem, pośrodku przekroju: nazwa, numer i powierzchnia, jak mówi typ etykiety pomieszczenia",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Bez murłat",
+  "Leave out the hip and valley rafters": "Bez krokwi narożnych i koszowych",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Balustrada na tej krawędzi: kliknij, aby ją usunąć",
+  "No railing on this edge: click to put one on": "Brak balustrady na tej krawędzi: kliknij, aby ją dodać",
+  "Railing edges as Railing on says": "Krawędzie balustrady według „Balustrada na”",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Krawędzie balustrady wybrano pojedynczo na rzucie: przywróć według „Balustrada na”",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Tylko balkon narysowany konturem ma balustradę wybieraną krawędź po krawędzi.",
+  "The railing's edges: one flag for each of the outline's edges.": "Krawędzie balustrady: jedna wartość dla każdej krawędzi konturu.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Zachowaj izolację w tym widoku",
   "Rest of the model faded": "Reszta modelu wyszarzona",

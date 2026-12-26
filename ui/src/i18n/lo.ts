@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "ປ້າຍຕາມໝວດໃສ່ໃນແຜນ ຫຼື ພາກຕັດ: ເປີດອັນໜຶ່ງ.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "ປ້າຍໃສ່ແຕ່ລະຫ້ອງທີ່ພາກຕັດຜ່ານ, ຢູ່ກາງຮອຍຕັດ: ຊື່, ເລກ ແລະ ເນື້ອທີ່, ຕາມປະເພດປ້າຍຫ້ອງ",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "ບໍ່ມີໄມ້ຮອງຝາ",
+  "Leave out the hip and valley rafters": "ບໍ່ມີແປສັນມຸມ ແລະ ແປຮ່ອງ",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "ມີຮາວຢູ່ຂອບນີ້: ຄລິກເພື່ອເອົາອອກ",
+  "No railing on this edge: click to put one on": "ບໍ່ມີຮາວຢູ່ຂອບນີ້: ຄລິກເພື່ອໃສ່",
+  "Railing edges as Railing on says": "ຂອບຮາວຕາມ \"ຮາວຢູ່\"",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "ຂອບຂອງຮາວຖືກເລືອກເທື່ອລະອັນໃນແຜນ: ກັບຄືນຕາມ \"ຮາວຢູ່\"",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "ມີແຕ່ລະບຽງທີ່ແຕ້ມຕາມເສັ້ນຂອບເທົ່ານັ້ນທີ່ເລືອກຮາວເທື່ອລະຂອບໄດ້.",
+  "The railing's edges: one flag for each of the outline's edges.": "ຂອບຂອງຮາວ: ໜຶ່ງຄ່າຕໍ່ແຕ່ລະຂອບຂອງເສັ້ນຂອບ.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "ຮັກສາການແຍກໄວ້ໃນມຸມມອງນີ້",
   "Rest of the model faded": "ສ່ວນທີ່ເຫຼືອຂອງແບບຈຳລອງຈາງລົງ",

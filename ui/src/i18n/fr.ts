@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Les étiquettes par catégorie se placent sur un plan ou une coupe : ouvrez-en un.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Une étiquette sur chaque pièce que la coupe traverse, au milieu de sa coupe : nom, numéro et surface, selon le type d'étiquette de pièce",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Sans sablières",
+  "Leave out the hip and valley rafters": "Sans arêtiers ni noues",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Garde-corps sur ce bord : cliquer pour l'enlever",
+  "No railing on this edge: click to put one on": "Pas de garde-corps sur ce bord : cliquer pour en mettre un",
+  "Railing edges as Railing on says": "Bords du garde-corps selon « Garde-corps sur »",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Les bords du garde-corps ont été choisis un par un sur le plan : les remettre selon « Garde-corps sur »",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Seul un balcon dessiné par son contour a son garde-corps choisi bord par bord.",
+  "The railing's edges: one flag for each of the outline's edges.": "Bords du garde-corps : une valeur pour chaque bord du contour.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Conserver l'isolement dans cette vue",
   "Rest of the model faded": "Reste du modèle atténué",

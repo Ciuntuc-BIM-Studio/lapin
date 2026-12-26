@@ -70,6 +70,9 @@ export const ROOF_TEMPLATE_FIELDS = [
   'plateExtend',
   'plateToVerge',
   'plateTop',
+  // Parts of the framing left out (forum topic 627); a template saved before keeps them all.
+  'omitPlates',
+  'omitHips',
   // A flat roof's falls, with its layers (decision 1153); a template saved before has none.
   'falls',
   'fallsGrade',

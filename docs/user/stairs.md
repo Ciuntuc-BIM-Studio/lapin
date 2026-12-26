@@ -276,6 +276,10 @@ A railing is split, trimmed, extended and offset with the walls' tools: **Modify
 
 A drawn balcony's edges can be arcs too: **Balcony by outline** has the same shapes as the Floor tool's bar, and the selected balcony's corners and edges take **Fillet corner…**, **Chamfer corner…** and **Make arc** from the right-click; its slab is built along the arcs and its area measured on them. Its railing follows an arc edge (and a curved or rounded front) with its posts or balusters at the post spacing along the arc, as along a straight edge: at the corners, the ends and the spacing between, not at every short straight piece the curve is drawn in.
 
+**Which edges of a drawn balcony carry the railing.** The first edge lies against the building and never has a railing. The edges next to it that run away from the building (more out than along) are its **sides**; the others are its **front**. So **Railing on** works as on any balcony: **front** leaves the side returns open, **all** rails them too. A slanted edge, such as a bay's 45° cheek, counts as front; where no edge is plainly the front (a triangle), the edges farthest from the building are. To choose the edges yourself, select the balcony in a plan: a small dot stands a little inside each edge but the first, marked **R** where the railing is and **–** where it is not; click a dot to put the railing on that edge or take it off (one undo step each). Once edges are picked by hand they stay so until **Railing edges as Railing on says** in the balcony's properties puts them back; drawing the outline again with another number of corners does the same.
+
+![A balcony drawn by its outline: Railing on front leaves its side returns open; the dot on the right side was clicked, so that side has its railing too](shots/balcony-rail-edges.webp)
+
 The built-in styles cover the kinds people ask for:
 
 - **Juliet balcony**: a railing of balusters in front of a French door over a small stone ledge on two brackets.

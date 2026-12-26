@@ -197,3 +197,46 @@ export function roofSlopeGrips(node: NodeDto): Grip[] {
   }
   return grips;
 }
+
+/**
+ * A roof's overhang dragged in plan (forum topic 626, decision 4660): on each straight edge, a grip on the overhang's outer line
+ * at its middle; dragged out or in, it sets that edge's own overhang (`edges[i].overhang`, 0–5 m, to the millimetre), the others
+ * staying as the roof's Eave overhang and Gable overhang say. None on a roof brought in by reference, nor where the overhang is
+ * under 2 cm (the outline's own grip is there).
+ */
+export function roofOverhangGrips(node: NodeDto): Grip[] {
+  if (node.props.reference) return [];
+  const shape = typeof node.props.shape === 'string' ? node.props.shape : 'hip';
+  const pts = fromPairs(node.props.contour);
+  if (pts.length < 3) return [];
+  const edges = Array.isArray(node.props.edges) ? (node.props.edges as Edge[]) : [];
+  const ridgeDirection = typeof node.props.ridgeDirection === 'string' ? node.props.ridgeDirection : 'auto';
+  const lowEdge = typeof node.props.lowEdge === 'number' ? node.props.lowEdge : -1;
+  const kinds = resolveRoofEdgeKinds(shape, pts, ridgeDirection, lowEdge, Boolean(node.props.shedFlip));
+  const eave = typeof node.props.overhang === 'number' ? node.props.overhang : 0.5;
+  const rake = typeof node.props.gableOverhang === 'number' ? node.props.gableOverhang : 0.3;
+  const arcs = arcsOf(node.props.arcs, pts.length);
+  const outward = anticlockwise(pts) ? 1 : -1;
+  const grips: Grip[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (arcs?.[i]) continue;
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 1e-6) continue;
+    const kind = edges[i]?.kind ?? kinds[i];
+    const own = typeof edges[i]?.overhang === 'number' ? edges[i]!.overhang! : null;
+    const by = own ?? (kind === 'eave' ? eave : rake);
+    if (by < 0.02) continue;
+    const n = { x: ((b.y - a.y) / len) * outward, y: (-(b.x - a.x) / len) * outward };
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    grips.push({
+      key: `overhang:${i}`, kind: 'edgeMid', at: { x: mid.x + n.x * by, y: mid.y + n.y * by },
+      title: `Edge ${i + 1} · overhang ${Math.round(by * 1000)} mm${own != null ? ' (its own)' : ''} · Drag: this edge's overhang`,
+      step: (to) => {
+        const d = Math.round(Math.min(5, Math.max(0, (to.x - mid.x) * n.x + (to.y - mid.y) * n.y)) * 1000) / 1000;
+        return { command: 'architecture.updateRoof', args: { id: node.id, edges: mergeEdge(edges, pts.length, i, { overhang: d }) } };
+      },
+    });
+  }
+  return grips;
+}
