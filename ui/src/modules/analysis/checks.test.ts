@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, parseFireResistance, parseRibValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
+  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, parseFireResistance, parseRibValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary, parseJointWidth,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -210,6 +210,16 @@ describe('an element\'s checks and design values', () => {
     // Whether a beam carries partitions (EN 1992-1-1 7.4.2(2)'s long-span factor) is read as its word; a number there is dropped.
     expect(ownDesign({ partitions: 'yes' })).toEqual({ partitions: 'yes' });
     expect(ownDesign({ partitions: 1 })).toEqual({});
+  });
+  it('reads a beam\'s joint as analysis.setDesign keeps it, and applies a typed width only within what the engine takes (issue #120, 6.2.5)', () => {
+    expect(ownDesign({ jointSurface: 'rough', jointWidth: 0.25, jointWidth2: 1 })).toEqual({ jointSurface: 'rough', jointWidth: 0.25 });
+    expect(ownDesign({ jointSurface: 2, jointWidth: '0.25' })).toEqual({});
+    expect(parseJointWidth('0,25')).toBe(0.25);
+    expect(parseJointWidth('')).toBeNull();
+    // analysis.setDesign refuses a width under 0.05 m or over 3 m: the field must not keep a text the model does not hold.
+    expect(parseJointWidth('0.04')).toBeUndefined();
+    expect(parseJointWidth('3.5')).toBeUndefined();
+    expect(parseJointWidth('wide')).toBeUndefined();
   });
   it('reads a typed value: empty is the default, a comma is a point, words are refused', () => {
     expect(parseDesignValue('')).toBeNull();
