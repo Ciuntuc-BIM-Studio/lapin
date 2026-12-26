@@ -34,6 +34,7 @@ public static class DesignSettings
         new("workingLife", 10, 200, true, false, "the design working life (years) that Table 4.3N's structural class reads: 100 or more raises it two classes"),
         new("aggregate", 0.004, 0.1, true, false, "the nominal maximum aggregate size (m); over 32 mm cmin,b is 5 mm more (4.4.1.2(3))"),
         new("coverDurability", 0.005, 0.1, true, false, "cmin,dur (m) as the project gives it, in place of Table 4.4N's (a national annex's own table)"),
+        new("fireResistance", 0, 240, true, true, "the fire resistance R a concrete beam, column, slab or wall must hold (minutes; 0: not checked), by the tabulated method"),
         new("bar", 0.006, 0.05, true, false, "the main bars' diameter (m)"),
         new("stirrup", 0.004, 0.02, true, false, "the stirrups' diameter (m)"),
         new("fyk", 200e6, 700e6, true, false, "the reinforcement's characteristic yield strength (Pa)"),
@@ -256,7 +257,7 @@ public static class DesignSettings
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["bracing"] = "auto", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["fireResistance"] = 0, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["bracing"] = "auto", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
                 [CoverDesign.SourceKey] = "setting", [CoverDesign.ControlKey] = "normal", [CoverDesign.QualityKey] = "normal", ["workingLife"] = 50.0,
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
