@@ -90,6 +90,9 @@ public static class StairsModule
 
         r.Command("createStairType", "New stair type", (ctx, a) =>
         {
+            // catalogue spec: The type's specification: {shape: "straight" | "straight-landing" | "l" | "u" | "spiral" | "curved" | "split" | "square" (four flights round a well),
+            // catalogue spec: turn?: "landing" | "winders", width, …} as a stair type's spec holds it; a ramp {kind: "ramp", shape: "straight" | "straight-landing" | "l" | "u", …}.
+            // catalogue spec: An unknown shape or turn is refused with the valid ones (issue #368).
             var spec = RequireSpec(a["spec"]);
             // `mark` and `params` (issues #146, #147): the new type's mark and parameters, in the same step.
             var given = NewTypeArgs.Read(a, spec.TypeClass);
@@ -103,6 +106,7 @@ public static class StairsModule
         r.Command("updateStairType", "Change stair type", (ctx, a) =>
         {
             var type = RequireType(ctx.Model, (string?)a["id"]);
+            // catalogue spec: As createStairType's: a shape of straight, straight-landing, l, u, spiral, curved, split or square (a ramp's: straight, straight-landing, l or u), a turn of landing or winders.
             var spec = RequireSpec(a["spec"]);
             if (spec.TypeClass != type.Class) throw new CommandException(spec.IsRamp ? "A stair type cannot become a ramp: make a new ramp type." : "A ramp type cannot become a stair: make a new stair type.");
             EnsureMaterials(ctx, spec);
