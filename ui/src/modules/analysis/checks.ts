@@ -33,6 +33,8 @@ export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
   /** The pad and strip footings (EN 1992-1-1 9.8.2); none from an older engine. */
   footings?: CheckedDto[];
+  /** EN 1992-1-1 5.8.3.3 in X and in Y, for a building with concrete walls; none from an older engine. */
+  globalSecondOrder?: SwayDto[];
   /** The standards the run took for concrete and steel. */
   standards?: { concrete: DesignStandardDto; steel: DesignStandardDto };
   /** What a module's walls must carry wherever they are shown (the experimental earth module's notice); none from an older engine. */
@@ -46,6 +48,24 @@ export interface CheckLineDto {
   key: string; name: string; clause: string; utilisation: number | null; ok: boolean; done?: boolean;
   combination?: string; combinationName?: string; x?: number; values?: CheckValueDto[]; note?: string;
 }
+/** Whether the building's global second-order effects may be ignored along one plan direction (eq. 5.18). */
+export interface SwayDto extends CheckLineDto { direction: 'X' | 'Y' }
+export type SwayVerdict = 'May be ignored' | 'May not be ignored' | 'Not verified';
+export interface SwayRow { direction: 'X' | 'Y'; load: string; limit: string; limitUncracked: string; storeys: string; height: string; stiffness: string; utilisation: number | null; verdict: SwayVerdict }
+
+/** The rows as the table writes them: kN, m and MN·m², a dash where a row not verified has no value. */
+export function swayRows(rows: readonly SwayDto[]): SwayRow[] {
+  return rows.map((r) => {
+    const value = (name: string, digits: number): string => num(r.values?.find((v) => v.name === name)?.value, digits);
+    const done = r.done !== false;
+    return {
+      direction: r.direction, load: value('FV,Ed', 0), limit: value('FV,lim', 0), limitUncracked: value('FV,lim uncracked', 0),
+      storeys: value('ns', 0), height: value('L', 2), stiffness: value('ΣEcdIc', 0),
+      utilisation: done ? r.utilisation : null, verdict: !done ? 'Not verified' : r.ok ? 'May be ignored' : 'May not be ignored',
+    };
+  });
+}
+
 export interface BarReinforcementDto { bottom?: number; top?: number; total?: number; stirrups?: number; side?: number; unit?: string }
 /** A footing's bottom steel each way (cm², whole bars of the project's diameter): a strip's is across it, per metre of its run. */
 export interface FootingReinforcementDto { asL: number; asB: number; barsL: number; barsB: number; unit?: string }

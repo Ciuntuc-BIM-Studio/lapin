@@ -20665,6 +20665,19 @@ export const SV: Record<string, string> = {
   "Its end does not join automatically.": "Dess slut sammanfogas inte automatiskt.",
   "Its body could not be built: {problem}": "Dess kropp kunde inte byggas: {problem}",
   "Built with a problem: {problem}": "Byggd med ett problem: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globala andra ordningens effekter",
+  "Second-order effects": "Andra ordningens effekter",
+  "May be ignored": "Kan försummas",
+  "May not be ignored": "Kan inte försummas",
+  "The building's total vertical load: the largest of the ultimate combinations": "Byggnadens totala vertikallast: den största av brottkombinationerna",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Den last upp till vilken globala andra ordningens effekter kan försummas (ekv. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Samma gräns med k2, för väggar som visats vara osprickna i brottgränstillståndet",
+  "The number of storeys above the building's foot": "Antalet våningar ovanför byggnadens fot",
+  "The height from the lowest wall or column foot to the top": "Höjden från den lägsta vägg- eller pelarfoten till toppen",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Väggarnas styvhet, Ecm/γcE gånger det ospruckna tröghetsmomentet: den minsta av våningarna",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Ekv. (5.18) kräver också en någorlunda symmetrisk plan, väggar utan stora öppningar fast inspända i basen och en vertikallast som ökar ungefär lika per våning: kontrolleras inte här (bilaga H täcker andra fall).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Väggarna är linjestöd, så deras egentyngd ingår inte i reaktionerna: modellera dem som skal (analysis.setOptions shells).",
 };
 
 /** Phrases with a number or a name in them. */
@@ -21416,4 +21429,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Täckskikt (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (projektets); cmin,b ${m[2]} mm (det största av armeringsstången på ${m[3]} mm minus dess bygel på ${m[4]} mm och byggelns egen diameter${m[5] ? `, plus ${m[5]} mm för ballast över ${m[6]} mm` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, taget som ${m[10]} mm till byglarna (projektets täckskiktsinställning används inte). Brandmotstånd läses inte.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Täckskikt (EN 1992-1-1 4.4.1) inte härlett: ${m[1]} läser cmin,dur från en egen tabell som Lapin inte har: ange cmin,dur (coverDurability). Projektets täckskikt på ${m[2]} mm används.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Täckskikt (EN 1992-1-1 4.4.1) inte härlett: Tabell 4.4N har ingen kolumn för ${m[1]}: ange cmin,dur (coverDurability). Projektets täckskikt på ${m[2]} mm används.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Ingen betongvägg går längs ${m[1]} från ${m[2]} m till ${m[3]} m: ekv. (5.18) gäller stabilisering med väggar, inte med ramar (bilaga H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: andra ordningens effekter kan inte försummas längs ${m[2].replace(' and ', " och ")}, eftersom FV,Ed överskrider gränsen i ekv. (5.18): ta med dem i dimensioneringen (5.8.2(6)); pelarkontrollerna här förutsätter en stagad ram.`],
 ];

@@ -14450,6 +14450,19 @@ export const FR: Record<string, string> = {
   "Its end does not join automatically.": "Sa fin ne se joint pas automatiquement.",
   "Its body could not be built: {problem}": "Son corps n’a pas pu être construit : {problem}",
   "Built with a problem: {problem}": "Construit avec un problème : {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Effets globaux du second ordre",
+  "Second-order effects": "Effets du second ordre",
+  "May be ignored": "Peuvent être négligés",
+  "May not be ignored": "Ne peuvent pas être négligés",
+  "The building's total vertical load: the largest of the ultimate combinations": "La charge verticale totale du bâtiment : la plus grande des combinaisons ultimes",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "La charge jusqu'à laquelle les effets globaux du second ordre peuvent être négligés (éq. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "La même limite avec k2, pour des voiles vérifiés non fissurés à l'état limite ultime",
+  "The number of storeys above the building's foot": "Le nombre d'étages au-dessus de la base du bâtiment",
+  "The height from the lowest wall or column foot to the top": "La hauteur du pied de voile ou de poteau le plus bas jusqu'au sommet",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "La rigidité des voiles, Ecm/γcE fois leur moment d'inertie non fissuré : la plus faible des étages",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "L'éq. (5.18) demande aussi un plan raisonnablement symétrique, des voiles sans grandes ouvertures, encastrés à la base, et une charge verticale qui croît à peu près également par étage : non vérifié ici (l'Annexe H traite les autres cas).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Les voiles sont des appuis linéaires, leur poids n'est donc pas dans les réactions : modélisez-les en coques (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -15204,4 +15217,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Enrobage (EN 1992-1-1 4.4.1) : cmin,dur ${m[1]} mm (celui du projet) ; cmin,b ${m[2]} mm (le plus grand de la barre de ${m[3]} mm moins son cadre de ${m[4]} mm et du diamètre propre du cadre${m[5] ? `, plus ${m[5]} mm pour un granulat de plus de ${m[6]} mm` : ''}) ; cmin ${m[7]} mm ; Δcdev ${m[8]} mm ; cnom ${m[9]} mm, pris à ${m[10]} mm jusqu'aux cadres (le réglage d'enrobage du projet n'est pas utilisé). La résistance au feu n'est pas lue.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Enrobage (EN 1992-1-1 4.4.1) non déduit : ${m[1]} lit cmin,dur dans un tableau propre que Lapin n'a pas : donnez cmin,dur (coverDurability). L'enrobage du projet, ${m[2]} mm, est retenu.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Enrobage (EN 1992-1-1 4.4.1) non déduit : le Tableau 4.4N n'a pas de colonne pour ${m[1]} : donnez cmin,dur (coverDurability). L'enrobage du projet, ${m[2]} mm, est retenu.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Aucun voile en béton n'est orienté selon ${m[1]} de ${m[2]} m à ${m[3]} m : l'éq. (5.18) couvre le contreventement par voiles, pas par portiques (Annexe H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]} : les effets du second ordre ne peuvent pas être négligés selon ${m[2].replace(' and ', " et ")}, FV,Ed dépassant la limite de l'éq. (5.18) : prenez-les en compte dans le calcul (5.8.2(6)) ; les vérifications de poteaux ici supposent une ossature contreventée.`],
 ];

@@ -104,6 +104,9 @@ public sealed class NdpRuleSection : IRuleSection
         new("coverStructuralClasses", 0, 1, "1: cmin,dur by Table 4.3N and 4.4N; 0: the annex's own table, so the project gives cmin,dur"),
         new("steelStressFactorMax", 1.0, 5.0, "the ceiling on 7.4.2(2)'s factor 310/σs (1.5 in the UK annex); none where it is not given"),
         new("steelStressExponent", 0.1, 1.0, "the exponent 7.4.2(2)'s factor 310/σs is raised to (1 in EN 1992-1-1, 0.5 in the guide of Spain)"),
+        new("swayK1", 0.1, 0.62, "k1 of 5.8.3.3(1), eq. (5.18): global second-order effects, the bracing cracked"),
+        new("swayK2", 0.1, 1.2, "k2 of 5.8.3.3(2): the bracing verified uncracked"),
+        new("gammaCE", 1.0, 2.0, "γcE of 5.8.6(3), Ecm's factor for the design stiffness"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -264,6 +267,9 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "coverStructuralClasses") is { } csc) p = p with { CoverStructuralClasses = csc };
         if (values.ContainsKey("steelStressFactorMax")) p = p with { SteelStressFactorMax = D(values, "steelStressFactorMax") };
         if (D(values, "steelStressExponent") is { } sse) p = p with { SteelStressExponent = sse };
+        if (D(values, "swayK1") is { } sw1) p = p with { SwayK1 = sw1 };
+        if (D(values, "swayK2") is { } sw2) p = p with { SwayK2 = sw2 };
+        if (D(values, "gammaCE") is { } gce) p = p with { GammaCE = gce };
         return p;
     }
 

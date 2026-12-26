@@ -14449,6 +14449,19 @@ export const IT: Record<string, string> = {
   "Its end does not join automatically.": "La sua fine non si unisce automaticamente.",
   "Its body could not be built: {problem}": "Non è stato possibile costruire il suo corpo: {problem}",
   "Built with a problem: {problem}": "Costruito con un problema: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Effetti globali del secondo ordine",
+  "Second-order effects": "Effetti del secondo ordine",
+  "May be ignored": "Possono essere trascurati",
+  "May not be ignored": "Non possono essere trascurati",
+  "The building's total vertical load: the largest of the ultimate combinations": "Il carico verticale totale dell'edificio: il maggiore delle combinazioni ultime",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Il carico fino al quale gli effetti globali del secondo ordine possono essere trascurati (eq. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Lo stesso limite con k2, per pareti verificate non fessurate allo stato limite ultimo",
+  "The number of storeys above the building's foot": "Il numero di piani sopra la base dell'edificio",
+  "The height from the lowest wall or column foot to the top": "L'altezza dal piede più basso di parete o pilastro fino alla sommità",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "La rigidezza delle pareti, Ecm/γcE per il loro momento d'inerzia non fessurato: la minore dei piani",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "L'eq. (5.18) richiede anche una pianta ragionevolmente simmetrica, pareti senza grandi aperture, incastrate alla base, e un carico verticale che cresca in modo circa uguale a ogni piano: non verificato qui (l'Appendice H copre gli altri casi).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Le pareti sono appoggi lineari, quindi il loro peso non è nelle reazioni: modellale come gusci (analysis.setOptions shells).",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -15202,4 +15215,7 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Copriferro (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (quello del progetto); cmin,b ${m[2]} mm (il maggiore tra la barra da ${m[3]} mm meno la sua staffa da ${m[4]} mm e il diametro proprio della staffa${m[5] ? `, più ${m[5]} mm per un aggregato oltre ${m[6]} mm` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, preso come ${m[10]} mm fino alle staffe (l'impostazione del copriferro del progetto non viene usata). La resistenza al fuoco non viene letta.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Copriferro (EN 1992-1-1 4.4.1) non derivato: ${m[1]} legge cmin,dur da una tabella propria che Lapin non ha: indica cmin,dur (coverDurability). Si usa il copriferro del progetto, ${m[2]} mm.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Copriferro (EN 1992-1-1 4.4.1) non derivato: la Tabella 4.4N non ha colonna per ${m[1]}: indica cmin,dur (coverDurability). Si usa il copriferro del progetto, ${m[2]} mm.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Nessuna parete in calcestruzzo corre lungo ${m[1]} da ${m[2]} m a ${m[3]} m: l'eq. (5.18) copre il controventamento con pareti, non con telai (Appendice H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: gli effetti del secondo ordine non possono essere trascurati lungo ${m[2].replace(' and ', " e ")}, perché FV,Ed supera il limite dell'eq. (5.18): considerali nel progetto (5.8.2(6)); le verifiche dei pilastri qui presuppongono un telaio controventato.`],
 ];

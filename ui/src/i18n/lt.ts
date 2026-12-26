@@ -20633,6 +20633,19 @@ export const LT: Record<string, string> = {
   "Its end does not join automatically.": "Jo galas automatiškai nesijungia.",
   "Its body could not be built: {problem}": "Jo kūno sukurti nepavyko: {problem}",
   "Built with a problem: {problem}": "Sukurta su problema: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globalieji antrosios eilės efektai",
+  "Second-order effects": "Antrosios eilės efektai",
+  "May be ignored": "Galima nepaisyti",
+  "May not be ignored": "Negalima nepaisyti",
+  "The building's total vertical load: the largest of the ultimate combinations": "Visa vertikalioji pastato apkrova: didžiausia iš saugos ribinio būvio derinių",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Apkrova, iki kurios globaliųjų antrosios eilės efektų galima nepaisyti (5.18 formulė, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Ta pati riba su k2, kai patikrinta, kad sienos saugos ribiniame būvyje nesupleišėja",
+  "The number of storeys above the building's foot": "Aukštų skaičius virš pastato apačios",
+  "The height from the lowest wall or column foot to the top": "Aukštis nuo žemiausios sienos ar kolonos apačios iki viršaus",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Sienų standumas, Ecm/γcE padauginta iš nesupleišėjusio skerspjūvio inercijos momento: mažiausias iš aukštų",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "(5.18) formulė taip pat reikalauja pakankamai simetriško plano, pagrinde įtvirtintų sienų be didelių angų ir kiekviename aukšte maždaug vienodai didėjančios vertikaliosios apkrovos: čia netikrinama (H priedas apima kitus atvejus).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Sienos yra linijinės atramos, todėl jų svoris neįtrauktas į reakcijas: modeliuokite jas kaip kevalus (analysis.setOptions shells).",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -21332,4 +21345,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Apsauginis sluoksnis (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (projekto); cmin,b ${m[2]} mm (didesnė iš ${m[3]} mm strypo atėmus jo ${m[4]} mm apkabą ir pačios apkabos skersmens${m[5] ? `, plius ${m[5]} mm dėl didesnio nei ${m[6]} mm užpildo` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, laikoma ${m[10]} mm iki apkabų (projekto apsauginio sluoksnio nustatymas nenaudojamas). Atsparumas ugniai neskaitomas.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Apsauginis sluoksnis (EN 1992-1-1 4.4.1) neišvestas: ${m[1]} cmin,dur skaito iš savo lentelės, kurios Lapin neturi: nurodykite cmin,dur (coverDurability). Imamas projekto apsauginis sluoksnis, ${m[2]} mm.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Apsauginis sluoksnis (EN 1992-1-1 4.4.1) neišvestas: 4.4N lentelėje nėra stulpelio ${m[1]}: nurodykite cmin,dur (coverDurability). Imamas projekto apsauginis sluoksnis, ${m[2]} mm.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Jokia betoninė siena neina ${m[1]} kryptimi nuo ${m[2]} m iki ${m[3]} m: (5.18) formulė apima standinimą sienomis, ne rėmais (H priedas).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: antrosios eilės efektų ${m[2].replace(' and ', " ir ")} kryptimi negalima nepaisyti, nes FV,Ed viršija (5.18) formulės ribą: įvertinkite juos projektuodami (5.8.2(6)); kolonų patikros čia laiko rėmą suvaržytu.`],
 ];

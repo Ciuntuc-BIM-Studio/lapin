@@ -14446,6 +14446,19 @@ export const DE: Record<string, string> = {
   "Its end does not join automatically.": "Sein Ende wird nicht automatisch verbunden.",
   "Its body could not be built: {problem}": "Sein Körper konnte nicht erstellt werden: {problem}",
   "Built with a problem: {problem}": "Mit einem Problem erstellt: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Globale Effekte nach Theorie 2. Ordnung",
+  "Second-order effects": "Effekte 2. Ordnung",
+  "May be ignored": "Dürfen vernachlässigt werden",
+  "May not be ignored": "Dürfen nicht vernachlässigt werden",
+  "The building's total vertical load: the largest of the ultimate combinations": "Die gesamte Vertikallast des Gebäudes: die größte der Grenzzustandskombinationen",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Die Last, bis zu der globale Effekte 2. Ordnung vernachlässigt werden dürfen (Gl. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Dieselbe Grenze mit k2, für Wände, die im Grenzzustand der Tragfähigkeit als ungerissen nachgewiesen sind",
+  "The number of storeys above the building's foot": "Die Anzahl der Geschosse über dem Gebäudefuß",
+  "The height from the lowest wall or column foot to the top": "Die Höhe vom tiefsten Wand- oder Stützenfuß bis zur Oberkante",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Die Steifigkeit der Wände, Ecm/γcE mal ihr Flächenträgheitsmoment im ungerissenen Zustand: der kleinste Wert der Geschosse",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Gl. (5.18) setzt auch einen annähernd symmetrischen Grundriss, am Fuß starr eingespannte Wände ohne große Öffnungen und eine je Geschoss etwa gleich zunehmende Vertikallast voraus: hier nicht geprüft (Anhang H behandelt andere Fälle).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Die Wände sind Linienlager, ihr Eigengewicht fehlt daher in den Auflagerkräften: als Schalen modellieren (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -15200,4 +15213,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Betondeckung (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (die des Projekts); cmin,b ${m[2]} mm (der größere Wert aus dem Stab von ${m[3]} mm abzüglich seines Bügels von ${m[4]} mm und dem eigenen Durchmesser des Bügels${m[5] ? `, zuzüglich ${m[5]} mm für ein Größtkorn über ${m[6]} mm` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, angesetzt als ${m[10]} mm bis zu den Bügeln (die Einstellung Betondeckung des Projekts wird nicht verwendet). Der Feuerwiderstand wird nicht gelesen.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Betondeckung (EN 1992-1-1 4.4.1) nicht ermittelt: ${m[1]} liest cmin,dur aus einer eigenen Tabelle, die Lapin nicht hat: cmin,dur angeben (coverDurability). Die Betondeckung des Projekts von ${m[2]} mm wird verwendet.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Betondeckung (EN 1992-1-1 4.4.1) nicht ermittelt: Tabelle 4.4N hat keine Spalte für ${m[1]}: cmin,dur angeben (coverDurability). Die Betondeckung des Projekts von ${m[2]} mm wird verwendet.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Keine Betonwand verläuft in Richtung ${m[1]} von ${m[2]} m bis ${m[3]} m: Gl. (5.18) gilt für die Aussteifung durch Wände, nicht durch Rahmen (Anhang H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: Effekte 2. Ordnung dürfen in Richtung ${m[2].replace(' and ', " und ")} nicht vernachlässigt werden, da FV,Ed über der Grenze von Gl. (5.18) liegt: in der Bemessung berücksichtigen (5.8.2(6)); die Stützennachweise hier setzen einen ausgesteiften Rahmen voraus.`],
 ];

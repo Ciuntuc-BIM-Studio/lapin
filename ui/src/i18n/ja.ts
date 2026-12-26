@@ -20998,6 +20998,19 @@ export const JA: Record<string, string> = {
   "Its end does not join automatically.": "その終点は自動では結合されません。",
   "Its body could not be built: {problem}": "そのボディを作成できませんでした：{problem}",
   "Built with a problem: {problem}": "問題を抱えて作成されました：{problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "全体の2次効果",
+  "Second-order effects": "2次効果",
+  "May be ignored": "無視できる",
+  "May not be ignored": "無視できない",
+  "The building's total vertical load: the largest of the ultimate combinations": "建物の全鉛直荷重：終局荷重組合せのうち最大のもの",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "全体の2次効果を無視できる荷重の上限（式5.18、k1）",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "終局限界状態でひび割れがないと確認した壁に対する、k2による同じ上限",
+  "The number of storeys above the building's foot": "建物の下端より上の階数",
+  "The height from the lowest wall or column foot to the top": "最も低い壁または柱の下端から頂部までの高さ",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "壁の剛性、Ecm/γcE × ひび割れのない断面2次モーメント：各階の最小値",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "式(5.18)は、ほぼ対称な平面、大きな開口がなく基部で固定された壁、階ごとにほぼ均等に増える鉛直荷重も要求します。ここでは確認していません（その他の場合は付属書Hを参照）。",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "壁は線支持のため、自重が反力に含まれていません。シェルとしてモデル化してください（analysis.setOptions shells）。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21747,4 +21760,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `かぶり（EN 1992-1-1 4.4.1）：cmin,dur ${m[1]} mm（プロジェクトの値）、cmin,b ${m[2]} mm（${m[3]} mm の鉄筋からそのスターラップ ${m[4]} mm を引いた値とスターラップ自身の径のうち大きい方${m[5] ? `、骨材が ${m[6]} mm を超えるため ${m[5]} mm を加算` : ''}）、cmin ${m[7]} mm、Δcdev ${m[8]} mm、cnom ${m[9]} mm、スターラップまでを ${m[10]} mm として採用（プロジェクトのかぶり設定は使いません）。耐火性は読み込みません。`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `かぶり（EN 1992-1-1 4.4.1）は導出されませんでした：${m[1]} は Lapin が持たない独自の表から cmin,dur を読みます。cmin,dur（coverDurability）を指定してください。プロジェクトのかぶり ${m[2]} mm を使います。`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `かぶり（EN 1992-1-1 4.4.1）は導出されませんでした：表 4.4N に ${m[1]} の列がありません。cmin,dur（coverDurability）を指定してください。プロジェクトのかぶり ${m[2]} mm を使います。`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `${m[2]} m から ${m[3]} m の間に ${m[1]} 方向のコンクリート壁がありません。式(5.18)は壁による抵抗要素を対象とし、ラーメンは対象外です（付属書H）。`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: FV,Ed が式(5.18)の上限を超えるため、${m[2].replace(' and ', " と ")} 方向の2次効果は無視できません。設計で考慮してください（5.8.2(6)）。ここでの柱の照査は水平移動が拘束された骨組を前提としています。`],
 ];

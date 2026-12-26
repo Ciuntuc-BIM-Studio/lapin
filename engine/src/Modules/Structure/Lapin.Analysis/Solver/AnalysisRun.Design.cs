@@ -135,6 +135,24 @@ public sealed partial class AnalysisRun
         return o;
     }
 
+    /// <summary>
+    /// The largest vertical load the supports carry in an ultimate combination (kN, down positive; the seismic bounds left out,
+    /// as their design is EN 1998's) and the combination. Null with no support reaction.
+    /// </summary>
+    public (double Load, string Key, string Name)? UlsVerticalLoad()
+    {
+        var u = Uls();
+        (double Load, string Key, string Name)? most = null;
+        for (var i = 0; i < u.States.Count; i++)
+        {
+            var reactions = u.States[i].Reactions;
+            if (u.Seismic[i] || reactions.Count == 0) continue;
+            var load = reactions.Values.Sum(r => r[2]);
+            if (most == null || load > most.Value.Load) most = (load, u.Sets[i].Key, u.Sets[i].Name);
+        }
+        return most;
+    }
+
     /// <summary>The factor a combination's terms put on its permanent cases (the largest when they differ); null when it holds none.</summary>
     double? PermanentFactorOf(List<(int Case, double Factor)> terms)
     {

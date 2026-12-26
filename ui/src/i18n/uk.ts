@@ -20643,6 +20643,19 @@ export const UK: Record<string, string> = {
   "Its end does not join automatically.": "Його кінець не з’єднується автоматично.",
   "Its body could not be built: {problem}": "Його тіло не вдалося побудувати: {problem}",
   "Built with a problem: {problem}": "Побудовано з проблемою: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Загальні ефекти другого порядку",
+  "Second-order effects": "Ефекти другого порядку",
+  "May be ignored": "Можна не враховувати",
+  "May not be ignored": "Не можна не враховувати",
+  "The building's total vertical load: the largest of the ultimate combinations": "Повне вертикальне навантаження будівлі: найбільше з розрахункових сполучень за несучою здатністю",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "Навантаження, до якого загальні ефекти другого порядку можна не враховувати (формула 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "Та сама межа з k2 для стін, для яких перевірено відсутність тріщин у граничному стані за несучою здатністю",
+  "The number of storeys above the building's foot": "Кількість поверхів над основою будівлі",
+  "The height from the lowest wall or column foot to the top": "Висота від найнижчої основи стіни чи колони до верху",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "Жорсткість стін, Ecm/γcE, помножене на момент інерції перерізу без тріщин: найменша за поверхами",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "Формула (5.18) також вимагає достатньо симетричного плану, стін без великих прорізів, жорстко защемлених в основі, і вертикального навантаження, що зростає приблизно однаково по поверхах: тут це не перевіряється (інші випадки — у додатку H).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Стіни задано як лінійні опори, тому їхня вага не входить у реакції: змоделюйте їх оболонками (analysis.setOptions shells).",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -21401,4 +21414,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Захисний шар (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} мм (із проєкту); cmin,b ${m[2]} мм (більше з-поміж стрижня ${m[3]} мм за вирахуванням його хомута ${m[4]} мм та власного діаметра хомута${m[5] ? `, плюс ${m[5]} мм для заповнювача більше ${m[6]} мм` : ''}); cmin ${m[7]} мм; Δcdev ${m[8]} мм; cnom ${m[9]} мм, прийнято як ${m[10]} мм до хомутів (налаштування захисного шару проєкту не використовується). Вогнестійкість не читається.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Захисний шар (EN 1992-1-1 4.4.1) не виведено: ${m[1]} читає cmin,dur із власної таблиці, якої в Lapin немає: задайте cmin,dur (coverDurability). Береться захисний шар проєкту, ${m[2]} мм.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Захисний шар (EN 1992-1-1 4.4.1) не виведено: у Таблиці 4.4N немає стовпця для ${m[1]}: задайте cmin,dur (coverDurability). Береться захисний шар проєкту, ${m[2]} мм.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Немає бетонної стіни вздовж ${m[1]} від ${m[2]} м до ${m[3]} м: формула (5.18) стосується в'язей зі стін, а не з рам (додаток H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: ефекти другого порядку вздовж ${m[2].replace(' and ', " і ")} не можна не враховувати, бо FV,Ed перевищує межу за формулою (5.18): врахуйте їх під час розрахунку (5.8.2(6)); перевірки колон тут припускають розкріплений каркас.`],
 ];

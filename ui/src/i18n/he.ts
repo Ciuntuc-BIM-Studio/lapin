@@ -20765,6 +20765,19 @@ export const HE: Record<string, string> = {
   "Its end does not join automatically.": "הסוף שלו אינו מתחבר אוטומטית.",
   "Its body could not be built: {problem}": "לא ניתן היה לבנות את הגוף שלו: {problem}",
   "Built with a problem: {problem}": "נבנה עם בעיה: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "השפעות מסדר שני כלליות",
+  "Second-order effects": "השפעות מסדר שני",
+  "May be ignored": "ניתן להזניח",
+  "May not be ignored": "לא ניתן להזניח",
+  "The building's total vertical load: the largest of the ultimate combinations": "העומס האנכי הכולל של המבנה: הגדול מבין צירופי מצב הגבול של הרס",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "העומס שעד אליו ניתן להזניח השפעות מסדר שני כלליות (משוואה 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "אותו גבול עם k2, עבור קירות שאומת כי אינם סדוקים במצב הגבול של הרס",
+  "The number of storeys above the building's foot": "מספר הקומות מעל בסיס המבנה",
+  "The height from the lowest wall or column foot to the top": "הגובה מבסיס הקיר או העמוד הנמוך ביותר עד הראש",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "קשיחות הקירות, Ecm/γcE כפול מומנט ההתמד של החתך הלא סדוק: הקטנה מבין הקומות",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "משוואה (5.18) דורשת גם תוכנית סימטרית באופן סביר, קירות ללא פתחים גדולים הרתומים בבסיס ועומס אנכי הגדל בערך באופן שווה בכל קומה: לא נבדק כאן (נספח H מכסה מקרים אחרים).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "הקירות הם סמכים קוויים, ולכן משקלם אינו נכלל בתגובות: מדלו אותם כקליפות (analysis.setOptions shells).",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -21514,4 +21527,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `כיסוי (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (של הפרויקט); cmin,b ${m[2]} mm (הגדול מבין המוט של ${m[3]} mm פחות החישוק שלו של ${m[4]} mm והקוטר של החישוק עצמו${m[5] ? `, ועוד ${m[5]} mm עבור אגרגט מעל ${m[6]} mm` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, נלקח כ-${m[10]} mm עד החישוקים (הגדרת הכיסוי של הפרויקט אינה בשימוש). עמידות אש אינה נקראת.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `הכיסוי (EN 1992-1-1 4.4.1) לא נגזר: ${m[1]} קורא את cmin,dur מטבלה משלו ש-Lapin אינו מחזיק: ציינו cmin,dur (coverDurability). נלקח כיסוי הפרויקט, ${m[2]} mm.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `הכיסוי (EN 1992-1-1 4.4.1) לא נגזר: בטבלה 4.4N אין עמודה עבור ${m[1]}: ציינו cmin,dur (coverDurability). נלקח כיסוי הפרויקט, ${m[2]} mm.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `אין קיר בטון בכיוון ${m[1]} מ-${m[2]} מ' עד ${m[3]} מ': משוואה (5.18) מכסה הקשחה על ידי קירות, לא על ידי מסגרות (נספח H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: לא ניתן להזניח השפעות מסדר שני בכיוון ${m[2].replace(' and ', " ו-")}, כי FV,Ed עולה על הגבול של משוואה (5.18): יש להתחשב בהן בתכן (5.8.2(6)); בדיקות העמודים כאן מניחות מסגרת מוקשחת.`],
 ];

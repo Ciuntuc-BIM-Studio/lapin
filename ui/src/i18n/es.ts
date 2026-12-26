@@ -14488,6 +14488,19 @@ export const ES: Record<string, string> = {
   "Its end does not join automatically.": "Su final no se une automáticamente.",
   "Its body could not be built: {problem}": "No se pudo construir su cuerpo: {problem}",
   "Built with a problem: {problem}": "Construido con un problema: {problem}",
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  "Global second-order effects": "Efectos globales de segundo orden",
+  "Second-order effects": "Efectos de segundo orden",
+  "May be ignored": "Pueden despreciarse",
+  "May not be ignored": "No pueden despreciarse",
+  "The building's total vertical load: the largest of the ultimate combinations": "La carga vertical total del edificio: la mayor de las combinaciones últimas",
+  "The load up to which global second-order effects may be ignored (eq. 5.18, k1)": "La carga hasta la que pueden despreciarse los efectos globales de segundo orden (ec. 5.18, k1)",
+  "The same limit with k2, for walls verified uncracked at the ultimate limit state": "El mismo límite con k2, para muros comprobados como no fisurados en estado límite último",
+  "The number of storeys above the building's foot": "El número de plantas por encima del arranque del edificio",
+  "The height from the lowest wall or column foot to the top": "La altura desde el arranque más bajo de muro o pilar hasta la coronación",
+  "The walls' stiffness, Ecm/γcE times their uncracked second moment of area: the smallest of the storeys": "La rigidez de los muros, Ecm/γcE por su momento de inercia sin fisurar: la menor de las plantas",
+  "Eq. (5.18) also asks for a reasonably symmetrical plan, walls without large openings rigidly fixed at the base and a vertical load that grows about equally by storey: not checked here (Annex H covers other cases).": "La ec. (5.18) exige además una planta razonablemente simétrica, muros sin grandes aberturas, empotrados en la base, y una carga vertical que crezca de forma parecida por planta: no se comprueba aquí (el Anejo H cubre otros casos).",
+  "The walls are line supports, so their weight is not in the reactions: model them as shells (analysis.setOptions shells).": "Los muros son apoyos lineales, así que su peso no está en las reacciones: modélelos como láminas (analysis.setOptions shells).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -15242,4 +15255,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Cover \(EN 1992-1-1 4\.4\.1\): cmin,dur (\d+(?:\.\d+)?) mm \(the project's\); cmin,b (\d+(?:\.\d+)?) mm \(the greater of the (\d+(?:\.\d+)?) mm bar less its (\d+(?:\.\d+)?) mm stirrup and the stirrup's own diameter(?:, plus (\d+(?:\.\d+)?) mm for an aggregate over (\d+(?:\.\d+)?) mm)?\); cmin (\d+(?:\.\d+)?) mm; Δcdev (\d+(?:\.\d+)?) mm; cnom (\d+(?:\.\d+)?) mm, taken as (\d+(?:\.\d+)?) mm to the stirrups \(the project's cover setting is not used\)\. Fire resistance is not read\.$/, (m) => `Recubrimiento (EN 1992-1-1 4.4.1): cmin,dur ${m[1]} mm (el del proyecto); cmin,b ${m[2]} mm (el mayor entre la barra de ${m[3]} mm menos su estribo de ${m[4]} mm y el diámetro propio del estribo${m[5] ? `, más ${m[5]} mm por un árido de más de ${m[6]} mm` : ''}); cmin ${m[7]} mm; Δcdev ${m[8]} mm; cnom ${m[9]} mm, tomado como ${m[10]} mm hasta los estribos (no se usa el ajuste de recubrimiento del proyecto). No se lee la resistencia al fuego.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: (.+?) reads cmin,dur from a table of its own that Lapin does not hold: give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Recubrimiento (EN 1992-1-1 4.4.1) no derivado: ${m[1]} lee cmin,dur de una tabla propia que Lapin no tiene: indica cmin,dur (coverDurability). Se toma el recubrimiento del proyecto, ${m[2]} mm.`],
   [/^Cover \(EN 1992-1-1 4\.4\.1\) not derived: Table 4\.4N has no column for (\S+): give cmin,dur \(coverDurability\)\. The project's cover (\d+(?:\.\d+)?) mm is taken\.$/, (m) => `Recubrimiento (EN 1992-1-1 4.4.1) no derivado: la Tabla 4.4N no tiene columna para ${m[1]}: indica cmin,dur (coverDurability). Se toma el recubrimiento del proyecto, ${m[2]} mm.`],
+  // Global second-order effects (EN 1992-1-1 5.8.3.3).
+  [/^No concrete wall runs along (X|Y) from (-?[\d.]+) m to (-?[\d.]+) m: eq\. \(5\.18\) covers bracing by walls, not by frames \(Annex H\)\.$/, (m) => `Ningún muro de hormigón discurre según ${m[1]} de ${m[2]} m a ${m[3]} m: la ec. (5.18) cubre el arriostramiento con muros, no con pórticos (Anejo H).`],
+  [/^(.+ 5\.8\.3\.3): second-order effects may not be ignored along (X|Y|X and Y), FV,Ed being over eq\. \(5\.18\)'s limit: take them into the design \(5\.8\.2\(6\)\); the column checks here assume a braced frame\.$/, (m) => `${m[1]}: los efectos de segundo orden no pueden despreciarse según ${m[2].replace(' and ', " y ")}, porque FV,Ed supera el límite de la ec. (5.18): téngalos en cuenta en el proyecto (5.8.2(6)); las comprobaciones de pilares aquí suponen un pórtico arriostrado.`],
 ];

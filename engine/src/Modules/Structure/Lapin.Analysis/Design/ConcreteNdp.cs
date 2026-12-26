@@ -140,6 +140,9 @@ namespace Lapin.Analysis.Design;
 /// The printed table of L/d values that need no deflection calculation (the guide of Spain's Table 7.2.2.a); null where the profile has none.
 /// Code only: a pack's data does not give one.
 /// </param>
+/// <param name="SwayK1">k1 of 5.8.3.3(1), eq. (5.18): bracing that may be cracked at the ultimate limit state (0.31 recommended).</param>
+/// <param name="SwayK2">k2 of 5.8.3.3(2), in k1's place where the bracing is verified uncracked (0.62 recommended).</param>
+/// <param name="GammaCE">γcE of 5.8.6(3), the factor Ecm is divided by for the bracing's design stiffness (1.2 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -166,7 +169,8 @@ public sealed record ConcreteNdp(
     double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8,
     double CoverMin = 10, double CoverDeviation = 10, double CoverDeviationInSitu = 5, double CoverDeviationPrecast = 0,
     double CoverAggregateLimit = 32, double CoverAggregateExtra = 5, double CoverStructuralClasses = 1,
-    double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null)
+    double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null,
+    double SwayK1 = 0.31, double SwayK2 = 0.62, double GammaCE = 1.2)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

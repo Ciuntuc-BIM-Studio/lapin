@@ -82,5 +82,8 @@ public static class ConcreteNdpAnnexes
         // eq. 7.16 takes its root. The Código sets no ceiling on the factor.
         SteelStressExponent: 0.5,
         // Table 7.2.2.a (page 114): the printed L/d of the table, which the member's row shows for pre-sizing.
-        SpanDepthTable: SpanDepthTable.Spain);
+        SpanDepthTable: SpanDepthTable.Spain,
+        // 5.8.3.3(1)-(2) and 5.8.6(3) (the guide's eq. 5.8): k1 = 0.31, k2 = 0.62 where the bracing is verified uncracked, and
+        // γcE = 1.2, as recommended.
+        SwayK1: 0.31, SwayK2: 0.62, GammaCE: 1.2);
 }
