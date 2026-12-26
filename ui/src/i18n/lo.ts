@@ -189,6 +189,9 @@ export const LO: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "ເຄື່ອງໝາຍທົດສະນິຍົມຂອງຄ່າຂະໜາດ (ແລະ ຄວາມສູງລຸ່ມເສັ້ນ); ຟຸດ ແລະ ນິ້ວບໍ່ມີ",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "ເປັນແມັດ: ຂຽນມິນລີແມັດຄືກັບຕົວເລກອື່ນ ຫຼື ຍົກສູງຫຼັງທົດສະນິຍົມສອງຕຳແໜ່ງ ຄືແບບແຕ້ມເຢຍລະມັນ (2.135 → 2,13⁵, 2.250 → 2,25), ປັດຄວາມຍາວເປັນມິນລີແມັດເຕັມພຽງເທື່ອດຽວ. ສະເພາະເມື່ອຫົວໜ່ວຍເປັນແມັດ; ຈຳນວນທົດສະນິຍົມ ແລະ ເລກສູນທ້າຍຈະບໍ່ຖືກນຳໃຊ້",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "ເມື່ອມິນລີແມັດຍົກສູງ: ຄວາມຍາວຕ່ຳກວ່າໜຶ່ງແມັດຂຽນເປັນຊັງຕີແມັດ (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "ປັດເປັນ",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "ຄ່າຖືກຂຽນເປັນຂັ້ນທີ່ໃກ້ທີ່ສຸດຂອງຫົວໜ່ວຍ: 5 ໃນມິນລີແມັດ ຂຽນ 1234 ເປັນ 1235 ແລະ 1232 ເປັນ 1230; 0.5 ໃນຊັງຕີແມັດ, 0.005 ໃນແມັດ (ມີມິນລີແມັດຍົກ: 11⁵, 2,13⁵ ຕາມ DIN 1356); ນິ້ວ ໃນຟຸດ ແລະ ນິ້ວ. ພຽງແຕ່ສິ່ງທີ່ຂຽນ: ແບບຈຳລອງຮັກສາຂະໜາດຂອງມັນ. ຫວ່າງ: ຕາມທີ່ວັດ",
+  "Exit": "ອອກ",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "ນຳເຂົ້າ DXF ຫຼື DWG…",
   "Link DXF or DWG…": "ເຊື່ອມ DXF ຫຼື DWG…",

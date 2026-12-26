@@ -76,10 +76,12 @@ public class OpeningHeightTests
         // A point moved off the jamb, onto the wall's face: the segment no longer spans the opening, and its height goes.
         f.Run("drafting.moveDimensionPoint", new JsonObject { ["id"] = dim, ["index"] = 1, ["point"] = new JsonArray(5.5, -0.1) });
         Assert.DoesNotContain(Texts(f, Plan(f), dim), t => t.Text == "1800");
-        // A segment's own text (typed over its measure) writes no height either.
+        // A segment's own text (typed over its measure) keeps the height under it, read from the model (GitHub #375).
         f.Run("drafting.moveDimensionPoint", new JsonObject { ["id"] = dim, ["index"] = 1, ["point"] = new JsonArray(4.6, -0.1) });
         f.Run("drafting.setDimensionText", new JsonObject { ["id"] = dim, ["text"] = "120" });
-        Assert.Equal(["120"], Texts(f, Plan(f), dim).Select(t => t.Text));
+        Assert.Equal(["120", "1800"], Texts(f, Plan(f), dim).Select(t => t.Text));
+        f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = opening, ["height"] = 2.01 });
+        Assert.Equal(["120", "2010"], Texts(f, Plan(f), dim).Select(t => t.Text));
     }
 
     [Fact]

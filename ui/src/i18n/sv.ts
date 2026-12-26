@@ -187,6 +187,9 @@ export const SV: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Måttens decimaltecken (och höjdernas under linjen); fot och tum har inget",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "I meter: millimetern skriven som de andra siffrorna, eller upphöjd efter två decimaler som på tyska ritningar (2.135 → 2,13⁵, 2.250 → 2,25), längden avrundad en gång till hela millimeter. Bara när enheten är meter; Decimaler och Avslutande nollor gäller då inte",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Med upphöjda millimeter: en längd under en meter i centimeter (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Avrunda till",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Värdena skrivs till närmaste steg i enheten: 5 i millimeter skriver 1234 som 1235 och 1232 som 1230; 0.5 i centimeter, 0.005 i meter (med upphöjda millimeter: 11⁵, 2,13⁵ som DIN 1356); tum i fot och tum. Bara det skrivna: modellen behåller sitt mått. Tomt: som uppmätt",
+  "Exit": "Avsluta",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Importera DXF eller DWG…",
   "Link DXF or DWG…": "Länka DXF eller DWG…",

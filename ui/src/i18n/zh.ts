@@ -189,6 +189,9 @@ export const ZH: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "尺寸值（及尺寸线下高度）的小数点符号；英尺和英寸没有",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "以米为单位时：毫米与其他数字同样书写，或像德国图纸那样在两位小数后上标书写 (2.135 → 2,13⁵，2.250 → 2,25)，长度只舍入一次到整毫米。仅当单位为米时；此时不考虑小数位数和尾随零",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "毫米上标时：不足一米的长度以厘米书写 (0.885 → 88⁵，0.250 → 25)",
+  "Round to": "舍入到",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "数值按单位的最近步长书写：毫米下 5 将 1234 写为 1235、1232 写为 1230；厘米下 0.5，米下 0.005（毫米上标：11⁵、2,13⁵，如 DIN 1356）；英尺英寸下以英寸计。仅影响书写：模型保留其尺寸。留空：按测量值",
+  "Exit": "退出",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "导入 DXF 或 DWG…",
   "Link DXF or DWG…": "链接 DXF 或 DWG…",

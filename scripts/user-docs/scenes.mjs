@@ -25171,6 +25171,8 @@ export const scenes = [
       await dialog.getByText('Dimensions', { exact: true }).first().click();
       await t.wait(400);
       t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: 'Opening height' }).count() === 1, 'the dimension style has an Opening height field');
+      // Its values' rounding step (forum topic 633): Round to, beside Decimals.
+      t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: 'Round to' }).count() === 1, 'the dimension style has a Round to field');
       t.expect(await dialog.locator('select').filter({ has: t.page.locator('option[value=hp]') }).first().inputValue() === 'number', 'a new project writes the height alone');
       await t.shot('dimension-opening-height-style', { of: '[data-dim-styles]', pad: 6 });
       await t.keys('Escape');

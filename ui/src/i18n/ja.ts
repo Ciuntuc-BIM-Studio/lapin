@@ -198,6 +198,9 @@ export const JA: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "寸法値（および寸法線の下の高さ）の小数点記号。フィート・インチにはありません",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "メートル単位で、ミリメートルを他の桁と同じに書くか、ドイツの図面のように小数2桁の後に上付きで書きます (2.135 → 2,13⁵、2.250 → 2,25)。長さは整数ミリメートルに一度だけ丸めます。単位がメートルのときのみ。小数桁数と末尾のゼロはそのとき使われません",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "上付きミリメートルのとき、1 メートル未満の長さをセンチメートルで書きます (0.885 → 88⁵、0.250 → 25)",
+  "Round to": "丸め単位",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "値を単位の最も近いステップで表記します：ミリメートルで5なら1234は1235、1232は1230。センチメートルで0.5、メートルで0.005（上付きミリメートルでは11⁵、2,13⁵、DIN 1356 のとおり）。フィート・インチではインチ単位。表記のみで、モデルの寸法は変わりません。空欄：測定どおり",
+  "Exit": "終了",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "DXF または DWG を読み込み…",
   "Link DXF or DWG…": "DXF または DWG をリンク…",

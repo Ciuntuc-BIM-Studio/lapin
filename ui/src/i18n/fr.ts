@@ -189,6 +189,9 @@ export const FR: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Le séparateur décimal des cotes (et des hauteurs sous la ligne) ; les pieds et pouces n'en ont pas",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "En mètres : le millimètre écrit comme les autres chiffres, ou en exposant après deux décimales comme dans les plans allemands (2.135 → 2,13⁵, 2.250 → 2,25), la longueur arrondie une seule fois au millimètre entier. Seulement quand l'unité est le mètre ; les décimales et les zéros de fin sont alors laissés de côté",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Avec les millimètres en exposant : une longueur de moins d'un mètre en centimètres (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Arrondir à",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Les valeurs écrites au pas le plus proche de l'unité : 5 en millimètres écrit 1234 comme 1235 et 1232 comme 1230 ; 0.5 en centimètres, 0.005 en mètres (avec millimètres en exposant : 11⁵, 2,13⁵ comme la DIN 1356) ; pouces en pieds et pouces. Seulement ce qui est écrit : le modèle garde sa mesure. Vide : tel que mesuré",
+  "Exit": "Quitter",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Importer DXF ou DWG…",
   "Link DXF or DWG…": "Lier un DXF ou DWG…",

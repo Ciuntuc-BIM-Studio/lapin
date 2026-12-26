@@ -203,6 +203,9 @@ export const HE: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "הסימן העשרוני של המידות (ושל הגבהים מתחת לקו); לרגל ולאינץ' אין",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "במטרים: המילימטר נכתב כמו שאר הספרות, או בכתב עילי אחרי שתי ספרות עשרוניות כמו בשרטוטים גרמניים (2.135 → 2,13⁵, 2.250 → 2,25), והאורך מעוגל פעם אחת למילימטרים שלמים. רק כשהיחידה היא מטר; ספרות עשרוניות ואפסים בסוף אינם חלים אז",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "עם מילימטרים בכתב עילי: אורך של פחות ממטר בסנטימטרים (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "עיגול ל",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "הערכים נכתבים לצעד הקרוב ביותר של היחידה: 5 במילימטרים כותב 1234 כ‑1235 ו‑1232 כ‑1230; 0.5 בסנטימטרים, 0.005 במטרים (עם מילימטרים מוגבהים: 11⁵, 2,13⁵ כמו ב‑DIN 1356); אינצ'ים ברגל ואינץ'. רק מה שנכתב: המודל שומר על מידתו. ריק: כפי שנמדד",
+  "Exit": "יציאה",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "ייבוא DXF או DWG…",
   "Link DXF or DWG…": "קשר DXF או DWG…",

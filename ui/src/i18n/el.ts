@@ -187,6 +187,9 @@ export const EL: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Η υποδιαστολή των διαστάσεων (και των υψών κάτω από τη γραμμή)· τα πόδια και οι ίντσες δεν έχουν",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "Σε μέτρα: το χιλιοστό γράφεται όπως τα άλλα ψηφία ή ως εκθέτης μετά από δύο δεκαδικά, όπως στα γερμανικά σχέδια (2.135 → 2,13⁵, 2.250 → 2,25), με το μήκος στρογγυλεμένο μία φορά σε ακέραια χιλιοστά. Μόνο όταν η μονάδα είναι το μέτρο· τα δεκαδικά και τα μηδενικά στο τέλος τότε αγνοούνται",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Με χιλιοστά σε εκθέτη: ένα μήκος κάτω από ένα μέτρο σε εκατοστά (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Στρογγύλευση σε",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Οι τιμές γράφονται στο πλησιέστερο βήμα της μονάδας: 5 σε χιλιοστά γράφει το 1234 ως 1235 και το 1232 ως 1230· 0.5 σε εκατοστά, 0.005 σε μέτρα (με υψωμένα χιλιοστά: 11⁵, 2,13⁵ όπως στο DIN 1356)· ίντσες σε πόδια και ίντσες. Μόνο ό,τι γράφεται: το μοντέλο κρατά το μέτρο του. Κενό: όπως μετρήθηκε",
+  "Exit": "Έξοδος",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Εισαγωγή DXF ή DWG…",
   "Link DXF or DWG…": "Σύνδεση DXF ή DWG…",

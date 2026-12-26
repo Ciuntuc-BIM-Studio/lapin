@@ -189,6 +189,9 @@ export const DA: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Målenes decimaltegn (og højderne under linjen); fod og tommer har intet",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "I meter: millimeteren skrevet som de andre cifre, eller hævet efter to decimaler som på tyske tegninger (2.135 → 2,13⁵, 2.250 → 2,25), længden afrundet én gang til hele millimeter. Kun når enheden er meter; decimaler og afsluttende nuller ses der så bort fra",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Med hævede millimeter: en længde under én meter i centimeter (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Afrund til",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Værdierne skrevet til nærmeste trin i enheden: 5 i millimeter skriver 1234 som 1235 og 1232 som 1230; 0.5 i centimeter, 0.005 i meter (med hævede millimeter: 11⁵, 2,13⁵ som DIN 1356); tommer i fod og tommer. Kun det skrevne: modellen beholder sit mål. Tom: som målt",
+  "Exit": "Afslut",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Importér DXF eller DWG…",
   "Link DXF or DWG…": "Sammenkæd DXF eller DWG…",

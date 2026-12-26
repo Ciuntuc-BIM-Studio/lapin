@@ -187,6 +187,9 @@ export const RO: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "Separatorul zecimal al cotelor (și al înălțimilor de sub linie); picioarele și țolii nu au",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "În metri: milimetrul scris ca celelalte cifre, sau ridicat după două zecimale, cum fac desenele germane (2.135 → 2,13⁵, 2.250 → 2,25), lungimea rotunjită o singură dată la milimetri întregi. Doar când unitatea este metrul; Zecimalele și Zerourile de la final nu se mai aplică",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "Cu milimetri ridicați: o lungime sub un metru în centimetri (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "Rotunjire la",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "Valorile scrise la cel mai apropiat pas al unității: 5 în milimetri scrie 1234 ca 1235 și 1232 ca 1230; 0.5 în centimetri, 0.005 în metri (cu milimetri ridicați: 11⁵, 2,13⁵ ca în DIN 1356); inci în picioare și inci. Doar ce se scrie: modelul își păstrează măsura. Gol: ca măsurat",
+  "Exit": "Ieșire",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "Importă DXF sau DWG…",
   "Link DXF or DWG…": "Leagă DXF sau DWG…",

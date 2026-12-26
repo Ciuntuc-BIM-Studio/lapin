@@ -776,8 +776,9 @@ public static class Dimensions
             };
             List<string>? rows = null;
             double top = 0;
-            // A segment across a door, a window or a bare opening: its height under the line (decision 338).
-            if (style.OpeningHeight != "off" && (texts[i] == null || DimensionSegments.HasValue(texts[i])) && OpeningHeights.Spanned(c, openings ??= OpeningHeights.Of(c), pts[i], pts[i + 1], u) is { } opening)
+            // A segment across a door, a window or a bare opening: its height under the line (decision 338), read from the model
+            // whatever its width says, its own text too (GitHub #375: a width typed over its measure kept no height).
+            if (style.OpeningHeight != "off" && OpeningHeights.Spanned(c, openings ??= OpeningHeights.Of(c), pts[i], pts[i + 1], u) is { } opening)
             {
                 var h = text.Height * mm;
                 top = style.Placement switch { "centered" => h * 0.5 + style.TextGap * mm, "below" => style.TextGap * mm + h * OpeningHeights.Pitch, _ => style.TextGap * mm };

@@ -187,6 +187,9 @@ export const TH: Record<string, string> = {
   "The decimal mark of the values (and of the heights under the line); feet and inches have none": "เครื่องหมายทศนิยมของค่ามิติ (และความสูงใต้เส้น) ฟุตและนิ้วไม่มี",
   "In metres: the millimetre written as the other digits, or raised after two decimals as German drawings do (2.135 → 2,13⁵, 2.250 → 2,25), the length rounded once to whole millimetres. Only when the unit is metres; Decimals and Trailing zeros are then left aside": "หน่วยเมตร: เขียนมิลลิเมตรเหมือนตัวเลขอื่น หรือยกสูงหลังทศนิยมสองตำแหน่งแบบแบบก่อสร้างเยอรมัน (2.135 → 2,13⁵, 2.250 → 2,25) โดยปัดความยาวเป็นมิลลิเมตรเต็มเพียงครั้งเดียว ใช้เฉพาะเมื่อหน่วยเป็นเมตร และจะไม่ใช้ทศนิยมกับศูนย์ท้ายทศนิยม",
   "With raised millimetres: a length under one metre in centimetres (0.885 → 88⁵, 0.250 → 25)": "เมื่อมิลลิเมตรยกสูง: ความยาวต่ำกว่าหนึ่งเมตรเขียนเป็นเซนติเมตร (0.885 → 88⁵, 0.250 → 25)",
+  "Round to": "ปัดเศษเป็น",
+  "The values written to the nearest step of the unit: 5 in millimetres writes 1234 as 1235 and 1232 as 1230; 0.5 in centimetres, 0.005 in metres (with raised millimetres: 11⁵, 2,13⁵ as DIN 1356); inches in feet and inches. Only what is written: the model keeps its measure. Empty: as measured": "ค่าจะเขียนตามขั้นที่ใกล้ที่สุดของหน่วย: 5 ในมิลลิเมตรเขียน 1234 เป็น 1235 และ 1232 เป็น 1230; 0.5 ในเซนติเมตร, 0.005 ในเมตร (มิลลิเมตรยก: 11⁵, 2,13⁵ ตาม DIN 1356); นิ้วในฟุตและนิ้ว เฉพาะสิ่งที่เขียน: แบบจำลองคงขนาดเดิม ว่าง: ตามที่วัดได้",
+  "Exit": "ออก",
   // DWG through Import DXF, STEP into Studio (audit 24.12.2026 A2).
   "Import DXF or DWG…": "นำเข้า DXF หรือ DWG…",
   "Link DXF or DWG…": "ลิงก์ DXF หรือ DWG…",
