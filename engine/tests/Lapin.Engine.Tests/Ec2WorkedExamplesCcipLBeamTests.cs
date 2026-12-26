@@ -23,11 +23,11 @@ namespace Lapin.Engine.Tests;
 /// the load test pins EN 1990 Table A1.1's category E (ψ0 = 1.0), which Lapin takes for storage.
 /// </para>
 /// <para>
-/// Five things the book does are not what Lapin makes: the cover and fire axis distance (4.2.2), the frame analysis with its
-/// 15 % redistribution and alternate-span arrangement (4.2.4), a U-bar's anchorage by the stress it carries (4.2.5), the bars'
-/// clear spacing and layers (4.2.6) and the shear at d from the support's face (6.2.1(8)); the first four have a test, skipped,
-/// that names the gap and holds the book's figures, and the last is recorded in the shear test, where Lapin reads the larger
-/// shear at the support's axis. Two more are differences in what an existing check takes, recorded where they arise: the
+/// Four things the book does are not what Lapin makes: the cover and fire axis distance (4.2.2), the frame analysis with its
+/// 15 % redistribution and alternate-span arrangement (4.2.4), the bars' clear spacing and layers (4.2.6) and the shear at d from
+/// the support's face (6.2.1(8)); the first three have a test, skipped, that names the gap and holds the book's figures, and the
+/// last is recorded in the shear test, where Lapin reads the larger shear at the support's axis. The U-bars' anchorage by the
+/// stress they carry (4.2.5) is <see cref="BarAnchorage"/>'s and runs. Two more are differences in what an existing check takes, recorded where they arise: the
 /// minimum moment at a support (4.2.5) and the flange and long-span factors of the span/depth ratio (4.2.6).
 /// </para>
 /// </summary>
@@ -501,14 +501,32 @@ public class Ec2WorkedExamplesCcipLBeamTests
         throw new Xunit.Sdk.XunitException("Lapin has no redistribution or alternate-span load arrangement to compare with the book's figures above yet.");
     }
 
-    [Fact(Skip = "Gap: Lapin has no check of a bar's anchorage by the stress it carries, and none for a U-bar in a column. The book (4.2.5, pp. 108-109) takes the distance A the bars run into the column from the bend geometry of BS 8666 (Figure 4.9: 1006 mm), σsd = fyd As,req/As,prov = 274 MPa, and finds lb,rqd = 731 mm < 1006 mm. Lapin's only anchorage length is PileBars.Lbd for a pile's bars, at σsd = fyd with no α factors (the anchorage test above records it).")]
+    [Fact]
     public void Section_4_2_5_the_CCIP_L_beam_U_bars_are_anchored_in_the_column()
     {
-        // Distance A = 2 [350 − 2 (35 + 10)] − 32/2 − 32/2 + 750 − 2 (35 + 10) − 2 × 32/2 − (4 − π)(3.5 + 0.5) × 32 = 488 + 628 − 110.
-        var a = 2 * (350 - 2 * (35 + 10)) - 16 - 16 + 750 - 2 * (35 + 10) - 2 * 16 - (4 - Math.PI) * (3.5 + 0.5) * 32;
-        Assert.Equal(1006.0, a, 0);
-        Assert.True(731 < a);
-        throw new Xunit.Sdk.XunitException("Lapin has no beam-bar anchorage check to compare with the book's figures above yet.");
+        // §4.2.5, pages 108-109: the 2 H32 U-bars run A = 2 [350 − 2 (35 + 10)] − 32/2 − 32/2 + 750 − 2 (35 + 10) − 2 × 32/2 −
+        // (4 − π)(3.5 + 0.5) × 32 = 488 + 628 − 110 = 1006 mm into the column, the two straight runs of 488 and 628 mm on the bar's
+        // axis less what its two 90° bends take off, each on the axis radius of the 7 φ mandrel of Table 8.2.2.a, 4 φ = 128 mm.
+        var bend = RebarShapes.BendRadius(0.032);
+        Assert.Equal(0.128, bend, 9);
+        var a = BarAnchorage.AxisLength([2 * (0.350 - 2 * (0.035 + 0.010)) - 0.016 - 0.016, 0.750 - 2 * (0.035 + 0.010) - 2 * 0.016], [(Math.PI / 2, bend), (Math.PI / 2, bend)]);
+        Assert.Equal(1006.0, a * 1000, 0);
+        // The bars carry σsd = fyd As,req/As,prov = 434.8 × 1012/1608 = 273.6 MPa. The book takes α = 1 "conservatively", which is a
+        // cover of one bar's diameter here (α2 = 1). lb,rqd = (32/4)(273.6/fbd) with fbd = 2.25 fctd = 3.041 MPa for C30/37, whose
+        // fctd Lapin takes as 0.7 fctm/γc = 1.352 MPa: 719.8 mm, which is 1.5 % under the book's 731 mm for the table's rounded
+        // fctk,0.05 = 2.0 (fctd 1.33). lb,min is 10 φ = 320 mm (the page prints 250 mm), under it, so lbd = lb,rqd, short of A.
+        var c = C30;
+        var sigma = BarAnchorage.StressOf(c.Fyd, 1012e-6, 1608e-6);
+        Assert.Equal(273.63, sigma / 1000, 2);
+        var lbd = BarAnchorage.Design(0.032, 0.032, sigma, c);
+        Assert.Equal(1.0, lbd.Alpha2, 9);
+        Assert.Equal(719.8, lbd.LbRqd * 1000, 1);
+        Assert.InRange(lbd.LbRqd * 1000, 731 * 0.98, 731);
+        Assert.Equal(320.0, lbd.LbMin * 1000, 9);
+        Assert.Equal(lbd.LbRqd, lbd.Lbd, 9);
+        Assert.True(lbd.Lbd < a);
+        // At full stress (σsd = fyd, a bar the bending needs whole) the same bar needs 1144 mm and does not fit: the engine is what tells the two apart.
+        Assert.True(BarAnchorage.Design(0.032, 0.032, c.Fyd, c).Lbd > a);
     }
 
     [Fact(Skip = "Gap: Lapin does not lay the bars of a beam out, so it cannot test their clear spacing or put a second layer's centroid into d. The book (4.2.6, pp. 110-111) finds 5 H32 in a 350 mm web leave (350 − 2 × (35 + 10) − 32)/4 − 32 = 25 mm between bars, under max(32; 20 + 5) = 32 mm (Cl. 8.2(2) and the UK annex), and takes 4 H32 B1 + 2 H32 B3 in two layers, d = 668 mm. Lapin's check asks for an area and a single layer's d.")]

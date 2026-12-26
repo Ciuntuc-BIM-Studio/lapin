@@ -8,16 +8,12 @@ namespace Lapin.Engine.Tests;
 /// and 4.1.9 (columns, C30/37, cnom 30 mm, tension and compression), each for bars of 8 to 25 mm, good or poor bond, and a share
 /// ρ1 of lapped bars under 25 %, 33 %, 50 % and over 50 %. They are EN 1992-1-1's own values at its recommended parameters
 /// (γc 1.5, γs 1.15, B500, 8.4.2 and 8.7.3), and the page's closing note on 8.7.4's transverse reinforcement.
-/// What the engine has is <see cref="FootingDesign.Anchorage"/> (8.4.2-8.4.4, on the project's <see cref="ConcreteValues"/>), whose
-/// lb,rqd and α2 are the printed first column, ρ1 under 25 % in good bond, of the four tables; the rest of the block (α6 of
-/// 8.7.3, η1 for poor bond, the 8.7.4 rule) has no check to read, so those tests are skipped with the gap named, to be
-/// re-pointed at the check when it exists.
+/// What the engine has is <see cref="BarAnchorage"/> (8.4.2-8.4.4 and 8.7.3-8.7.4, on the project's <see cref="ConcreteValues"/>): its
+/// lb,rqd and α2 are the printed first column, ρ1 under 25 % in good bond, of the four tables, which <see cref="FootingDesign.Anchorage"/>
+/// also reads, and the rest of the block follows from α6 of 8.7.3, η1 for poor bond (8.4.2) and the 8.7.4 rule.
 /// </summary>
 public class Ec2WorkedExamplesJrcLapLengthTests
 {
-    const string Gap = "The engine has no lap-length check: nothing evaluates EN 1992-1-1 8.7.3 (eq. 8.10) with α6 of Table 8.3 and η1 for poor bond (8.4.2), "
-        + "nor 8.7.4's transverse reinforcement; the only anchorage length is FootingDesign.Anchorage (8.4.2-8.4.4), in good bond, which gives the first column (ρ1 under 25 %).";
-
     /// <summary>
     /// The printed lap lengths l0 (mm) by bar diameter ϕ (mm), eight to a row: good bond at ρ1 &lt; 25, = 33, = 50 and &gt; 50 %,
     /// then poor bond at the same four.
@@ -85,8 +81,13 @@ public class Ec2WorkedExamplesJrcLapLengthTests
 
     public static TheoryData<string> AllTables() => new() { "4.1.6", "4.1.7", "4.1.8", "4.1.9" };
 
-    /// <summary>The check the engine lacks: l0 (mm) by 8.7.3 for a straight bar of ϕ mm, in a member of concrete C(fck), under cover cnom.</summary>
-    static double LapLength(double fck, int phi, bool tension, bool goodBond, double rho1, double coverMm) => throw new NotImplementedException(Gap);
+    /// <summary>l0 (mm) by 8.7.3 for a straight bar of ϕ mm at fyd, in a member of concrete C(fck), under cover cnom, the book's σsd.</summary>
+    static double LapLength(double fck, int phi, bool tension, bool goodBond, double rho1, double coverMm)
+    {
+        var c = new ConcreteValues(fck * 1e6);
+        var bond = goodBond ? BondCondition.Good : BondCondition.Poor;
+        return BarAnchorage.Lap(phi / 1000.0, coverMm / 1000, c.Fyd, c, rho1, bond, compression: !tension).L0 * 1000;
+    }
 
     /// <summary>
     /// l0,min of eq. 8.11 at α6 = 1, max(0.3 lb,rqd, 15 ϕ, 200 mm): the lap the first column prints must not be the one this
@@ -126,7 +127,7 @@ public class Ec2WorkedExamplesJrcLapLengthTests
         Assert.True(l0 >= LapMinimum(lbRqd * 1000, phi), $"Table {table} ϕ{phi}: l0,min of 8.7.2(1) would govern, so the printed value would not be α2 lb,rqd");
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [MemberData(nameof(AllTables))]
     public void Clause_8_7_3_the_JRC_lap_lengths_of_beams_slabs_and_columns_by_bond_and_share_of_lapped_bars(string table)
     {
@@ -142,13 +143,17 @@ public class Ec2WorkedExamplesJrcLapLengthTests
                 Assert.Equal(printed[i], LapLength(fck, phi, tension, goodBond: i < 4, Rho1[i], coverMm: 30), 0);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_7_4_the_JRC_transverse_reinforcement_is_required_from_20_mm_bars_with_25_percent_or_more_lapped()
     {
         // §4.1.2, printed page 106, the closing note on 8.7.4: transverse reinforcement at the lap is required when the lapped
         // bars are 20 mm or more and ρ1 is 25 % or more; below either limit, the links the member already has for other reasons
         // are taken as enough for the transverse tension without a separate check (8.7.4.1(2)).
-        // The check to ask is whether a lap of ϕ20 at ρ1 = 25 % asks for it and a lap of ϕ16, or ϕ20 at 20 %, does not.
-        throw new NotImplementedException(Gap);
+        // A lap of ϕ20 at ρ1 = 25 % asks for it, and its total is the area of one bar, π × 10² = 314.2 mm²; a lap of ϕ16, or ϕ20 at 20 %, does not.
+        var asked = BarAnchorage.TransverseAtLap(0.020, 25, aInPhi: 15, lap: 0.8, tension: true);
+        Assert.True(asked.Required);
+        Assert.Equal(314.159, asked.TotalArea * 1e6, 3);
+        Assert.False(BarAnchorage.TransverseAtLap(0.016, 25, aInPhi: 15, lap: 0.8, tension: true).Required);
+        Assert.False(BarAnchorage.TransverseAtLap(0.020, 20, aInPhi: 15, lap: 0.8, tension: true).Required);
     }
 }
