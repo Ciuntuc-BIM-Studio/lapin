@@ -184,7 +184,8 @@ public class DesignRunFireResistanceTests
     }
 
     // The bars of a slab and a wall: cover 30 and half a 16 mm bar, 38 mm, less 5 mm for a wall's or a solid slab's and 10 for a rib's.
-    static readonly ConcreteValues C25 = new(25e6);
+    // CTE DB SI's tables, read under the es profile.
+    static readonly ConcreteValues C25 = Es25;
 
     [Fact]
     public void Table_4_2_1_a_a_wall_is_read_as_exposed_on_both_faces()

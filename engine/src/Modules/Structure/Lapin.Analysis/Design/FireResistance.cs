@@ -318,7 +318,7 @@ public static class FireResistance
         string? notA = null, notB = null;
         var eMax = c.Ndp.FireEccentricityMax;
         if (!MethodAValid(l0, eStrong, m.H * 1000, barsArea, m.Ac, eMax) || !MethodAValid(l0, eWeak, m.B * 1000, barsArea, m.Ac, eMax))
-            notA = l0 > MethodAMaxEffectiveLength + 1e-9 ? "l0,fi is over 3 m" : barsArea >= 0.04 * m.Ac ? "the steel is 4 % of the concrete or more" : $"e is over {Num(eMax)} of the side";
+            notA = l0 > MethodAMaxEffectiveLength + 1e-9 ? "l0,fi is over 3 m" : barsArea >= 0.04 * m.Ac ? "the steel is 4 % of the concrete or more" : $"e is over {eMax.ToString("0.###", CultureInfo.InvariantCulture)} of the side";
         else
         {
             muFi = governing.Max(x => etaFi * x.N / ConcreteMembers.AxialResistance(m, barsArea, x.Strong, x.Weak));
