@@ -133,13 +133,15 @@ public static class ConcreteMembers
         {
             // Span/depth (7.4.2) with the bars the bending needs (ρ) and the compression bars (ρ′), against the actual L/d.
             var d = m.H - c.Edge;
-            var (rho, rho2) = (Math.Max(need[0], need[1]) / (m.B * d), 0.0);
+            // 7.4.2(2): ρ and σs at mid-span, at the support for a cantilever; a member whose span system is not named reads the face
+            // that needs more steel, as the check did before.
+            var bottom = BottomFace(m, sets, need);
+            var (rho, rho2) = ((m.SystemKey == null ? Math.Max(need[0], need[1]) : need[bottom ? 0 : 1]) / (m.B * d), 0.0);
             // ρ stays on the web, as the check always took it, so a flange lowers a T beam's limit twice: through ρ and through F1.
             // PD 6687 takes ρ on the area above the steel instead.
             var f1 = m.Beff > m.B ? ConcreteDesign.WideFlangeFactor(m.Beff / m.B, c.Ndp) : 1.0;
             var span = Math.Max(m.L, m.BendingSpan);
             var f2 = ConcreteDesign.LongSpanFactor(span, m.IsFlatSlab, m.Partitions);
-            var bottom = BottomFace(sets, need);
             var (sigmaS, fromMoments) = ServiceSteel(m, sets, quasiPermanent, need, bottom);
             var f3 = ConcreteDesign.SteelStressFactor(sigmaS, c.Ndp);
             var limit = ConcreteDesign.SpanDepth(rho, rho2, c.FckMpa, m.SystemK) * f1 * f2 * f3;
@@ -363,11 +365,13 @@ public static class ConcreteMembers
     }
 
     /// <summary>
-    /// The face the span/depth ratio reads: the one that needs more steel. Where the two need the same (both only As,min, say), the one
-    /// the larger ultimate moment bends, the bottom if the sagging one is at least the hogging one.
+    /// The face the span/depth ratio reads (7.4.2(2): ρ and σs at mid-span, at the support for a cantilever): the bottom of a span and
+    /// the top of a cantilever. A member whose span system is not named reads the one that needs more steel, and where the two need
+    /// the same (both only As,min, say), the one the larger ultimate moment bends, the bottom if the sagging one is at least the hogging one.
     /// </summary>
-    static bool BottomFace(IReadOnlyList<ForceSet> sets, double[] need)
+    static bool BottomFace(ConcreteMember m, IReadOnlyList<ForceSet> sets, double[] need)
     {
+        if (m.SystemKey is { } system) return system != "cantilever";
         if (Math.Abs(need[0] - need[1]) > 1e-9 * Math.Max(need[0], need[1])) return need[0] > need[1];
         var mz = sets.SelectMany(f => f.Sections).Select(x => x.Mz).DefaultIfEmpty().ToList();
         return mz.Max() >= -mz.Min();
