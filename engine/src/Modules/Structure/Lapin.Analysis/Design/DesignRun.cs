@@ -660,7 +660,7 @@ public sealed class DesignRun
         IReadOnlyList<StirrupZone>? st = null;
         double? bars = null;
         if (type.Attrs[StirrupLayout.Key] is JsonObject s && StirrupLayout.From(s) is { Enabled: true } sl)
-            st = sl.Along(l).Where(z => z.Step > 0).Select(z => new StirrupZone(z.From, z.To, sl.AswS(z.Step))).ToList();
+            st = sl.Along(l).Where(z => z.Step > 0).Select(z => new StirrupZone(z.From, z.To, sl.AswS(z.Step), z.Step)).ToList();
         if (type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bars = bl.Area;
         return (st is { Count: > 0 } ? st : null, bars);
     }

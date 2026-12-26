@@ -173,6 +173,60 @@ public static class ConcreteDesign
     public static double VRdMax(double bw, double d, double cotTheta, ConcreteValues c) => bw * 0.9 * d * Nu1(c) * c.Fcd / (cotTheta + 1 / cotTheta);
 
     /// <summary>
+    /// The thin wall a solid rectangle resists torsion with (6.3.2(1)): tef = A/u, at least twice the distance from a face to the
+    /// longitudinal bars' axis; Ak the area inside the walls' centre lines and uk its perimeter (m, m², m). Null where such a wall
+    /// is as thick as the section.
+    /// </summary>
+    public static (double Tef, double Ak, double Uk)? ThinWall(double b, double h, ConcreteValues c)
+    {
+        var tef = Math.Max(b * h / (2 * (b + h)), 2 * c.Edge);
+        return tef < Math.Min(b, h) ? (tef, (b - tef) * (h - tef), 2 * (b + h - 2 * tef)) : null;
+    }
+
+    /// <summary>The largest spacing of torsion links (m), 9.2.3(3): u/8 of the outer perimeter, 9.2.2(6)'s 0.75 d and the smaller side.</summary>
+    public static double TorsionLinkSpacing(double b, double h, double d) => Math.Min(Math.Min((b + h) / 4, 0.75 * d), Math.Min(b, h));
+
+    /// <summary>A solid rectangle's section in torsion with its shear (6.3.2), both at one strut angle (6.3.2(2)).</summary>
+    /// <param name="Tef">The wall's thickness (m).</param>
+    /// <param name="Ak">The area inside the wall's centre line (m²).</param>
+    /// <param name="Uk">That line's length (m).</param>
+    /// <param name="TRdc">The torsional cracking moment (kN·m), 6.31: τ = fctd in eq. 6.26.</param>
+    /// <param name="TRdMax">The struts' resistance to torsion alone (kN·m) at <paramref name="CotTheta"/>, eq. 6.30.</param>
+    /// <param name="VRdMax">Their resistance to shear alone (kN) at the same angle, eq. 6.9.</param>
+    /// <param name="CotTheta">The largest cot θ in the profile's range that eq. 6.29 allows.</param>
+    /// <param name="AtS">The torsion's steel in one leg of the closed link (m²/m).</param>
+    /// <param name="AslSum">The torsion's longitudinal steel all round (m²), eq. 6.28.</param>
+    /// <param name="AswS">The link's two legs together (m²/m), shear and torsion, at least ρw,min.</param>
+    /// <param name="Utilisation">Eq. 6.29 at the least cot θ: over 1 the section is too small, and no steel is given.</param>
+    /// <param name="MinimumOnly">Eq. 6.31 holds: minimum reinforcement only.</param>
+    public sealed record TorsionReading(double Tef, double Ak, double Uk, double TRdc, double TRdMax, double VRdMax, double CotTheta, double AtS, double AslSum, double AswS, double Utilisation, bool MinimumOnly);
+
+    /// <summary>
+    /// Torsion TEd (kN·m) with the shear VEd (kN) on a solid rectangle b × h, whose shear takes bw, d and VRd,c (6.3.2);
+    /// null where the section has no <see cref="ThinWall"/>.
+    /// </summary>
+    public static TorsionReading? Torsion(double tEd, double vEd, double vRdc, double b, double h, double bw, double d, ConcreteValues c)
+    {
+        if (ThinWall(b, h, c) is not { } wall) return null;
+        var (tef, ak, uk) = wall;
+        var (t, v) = (Math.Abs(tEd), Math.Abs(vEd));
+        var (low, high) = (c.Ndp.CotThetaMin, c.Ndp.CotThetaMax);
+        double TMax(double cot) => 2 * Nu1(c) * c.Fcd * ak * tef / (cot + 1 / cot);
+        var tRdc = 2 * ak * tef * c.Fctd * 1000;
+        var u = t / TMax(low) + v / VRdMax(bw, d, low, c);
+        // Both resistances of 6.29 fall as 1/(cot θ + tan θ), so the struts allow cot θ + tan θ up to (low + 1/low)/u.
+        var sum = (low + 1 / low) / u;
+        var cotT = u > 1 ? low : sum >= high + 1 / high ? high : Math.Clamp((sum + Math.Sqrt(Math.Max(0, sum * sum - 4))) / 2, low, high);
+        var minimum = u <= 1 && vRdc > 0 && t / tRdc + v / vRdc <= 1;
+        var designed = u <= 1 && !minimum;
+        var atS = designed ? t / (2 * ak * c.Fyd * cotT) : 0;
+        var asl = designed ? t * uk * cotT / (2 * ak * c.Fyd) : 0;
+        var least = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * bw;
+        var aswS = designed ? Math.Max(least, v / (0.9 * d * c.Fyd * cotT) + 2 * atS) : minimum ? least : 0;
+        return new TorsionReading(tef, ak, uk, tRdc, TMax(cotT), VRdMax(bw, d, cotT, c), cotT, atS, asl, aswS, u, minimum);
+    }
+
+    /// <summary>
     /// The web–flange shear of a T-beam (6.2.4): the longitudinal shear stress vEd at the junction between one side of the flange
     /// and the web, the transverse reinforcement 6.2.4(4) asks where 6.2.4(6) does not excuse it, and the strut's capacity. The
     /// flange force grows with the bending moment as M/z, its share of one overhang b_i/beff, so over the length — dM/dx being
