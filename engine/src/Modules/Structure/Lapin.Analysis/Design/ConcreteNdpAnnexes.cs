@@ -67,5 +67,10 @@ public static class ConcreteNdpAnnexes
         // aggregate. cmin,dur is Tables 4.1.3.a and b's (the Código Estructural's Article 43.4.1), by cement type and fck, not
         // Table 4.4N's by structural class, so the project gives it.
         CoverMin: 10, CoverDeviation: 10, CoverDeviationInSitu: 5, CoverDeviationPrecast: 0, CoverAggregateLimit: 32, CoverAggregateExtra: 5,
-        CoverStructuralClasses: 0);
+        CoverStructuralClasses: 0,
+        // §7.2.2 (pages 115-116): the Código's 310/σs "arroja valores de esbeltez atrevidos, que los autores desaconsejan", and the guide's
+        // eq. 7.16 takes its root. The Código sets no ceiling on the factor.
+        SteelStressExponent: 0.5,
+        // Table 7.2.2.a (page 114): the printed L/d of the table, which the member's row shows for pre-sizing.
+        SpanDepthTable: SpanDepthTable.Spain);
 }

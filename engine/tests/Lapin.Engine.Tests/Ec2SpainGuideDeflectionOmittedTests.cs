@@ -17,13 +17,14 @@ namespace Lapin.Engine.Tests;
 /// What exists. <see cref="ConcreteDesign.SpanDepth"/> is the Código's (7.16.a/b) with ρ, ρ′, fck and K, the K of each structural system
 /// is the profile's (<see cref="ConcreteNdp.KOf"/>, which Spain's <c>es</c> profile fills from this table), and a beam's
 /// <c>concrete.deflection</c> row reads the steel the bending needs against the actual L/d. A one metre strip of a one-way slab is a
-/// beam of b = 1 m, so the slab column of the table runs through the same row. Those tests run.
+/// beam of b = 1 m, so the slab column of the table runs through the same row.
 /// </para>
 /// <para>
-/// What does not. The engine has no Table 7.2.2.a as a table (it computes the limit from ρ, never from the table's two printed columns),
-/// no row for a two-way slab (the row exists for bars and for ribbed slabs only), no 310/σs of the guide's eq. 7.16 (the row says so in its
-/// note), and none of the Código's factors for T sections and long spans. Those tests are skipped with the gap named, to be re-pointed at
-/// the check when it exists; they call the stubs at the end of this class, which say what each takes.
+/// What the factors add. The profile has Table 7.2.2.a as a table (<see cref="ConcreteNdp.SpanDepthTable"/>: the beam and slab columns
+/// of the one-way rows and the (**) rows of a two-way slab), the guide's eq. 7.16 as the exponent ½ on 310/σs where the Código's (7.17)
+/// takes it whole (<see cref="ConcreteNdp.SteelStressExponent"/>), and the Código's 0.8 for a wide flange and 7/leff or 8.5/leff for a
+/// long span as functions of the span. The member's row applies them to its limit, and shows the table's L/d beside it for the pre-sizing
+/// the guide uses it for. There is no row for a two-way slab: the table's two-way values are a lookup only.
 /// </para>
 /// <para>
 /// Where the guide reads differently from the engine. The table prints whole numbers for the beam column (14, 18, 20, 6) where K × 14 gives
@@ -46,19 +47,6 @@ public class Ec2SpainGuideDeflectionOmittedTests
     static readonly ConcreteNdp Es = ConcreteNdp.Of(ConcreteNdpAnnexes.SpainName);
     static readonly ConcreteValues C25 = new(25e6) { Ndp = Es };
     static readonly ConcreteValues C30 = new(30e6) { Ndp = Es };
-
-    const string GapTable = "Gap: the engine has no Table 7.2.2.a: it computes a limit from the steel's ρ by eq. (7.16.a/b) times the profile's K "
-        + "(ConcreteDesign.SpanDepth), never reads the table's two printed columns, whose beam column differs from K × 14 at three rows.";
-
-    const string GapTwoWay = "Gap: the engine has no span/depth row for a two-way slab: concrete.deflection exists for bars (a one-way slab as a strip of "
-        + "b = 1 m) and for ribbed slabs. Spain's profile has K of a flat slab (1.2 → 24) but not Table 7.2.2.a's exterior panel (21), nor its rows of a slab "
-        + "on beams on all sides (30 and 34, for Lmin/Lmax over 0.7), nor the rule of which span a two-way slab is read by.";
-
-    const string GapSigma = "Gap: the engine has no steel-stress factor on the span/depth limit: the concrete.deflection row says it is \"without the 310/σs "
-        + "and long-span factors (7.17)\", so neither the guide's √(310/σs) of eq. 7.16 nor the Código's 310/σs of (7.17) is applied.";
-
-    const string GapFactors = "Gap: the engine has no T-section or long-span factors on a bar's span/depth limit: the concrete.deflection row takes neither the "
-        + "Código's 0.8 for a flange over three times the web (only ribbed slabs read that factor) nor its 7/leff and 8.5/leff.";
 
     /// <summary>One bar's forces at 21 stations, sagging (the bottom in tension): the parabola of a load all along, M at mid-span.</summary>
     static ForceSet Sagging(double l, double m) =>
@@ -233,7 +221,7 @@ public class Ec2SpainGuideDeflectionOmittedTests
         Assert.Equal(1.0635, withCompression / V(row, "limit"), 3);
     }
 
-    [Fact(Skip = GapTable)]
+    [Fact]
     public void Clause_7_2_2_table_7_2_2_a_prints_the_unidirectional_rows_of_both_columns()
     {
         // §7.2.2, printed page 114, Table 7.2.2.a (the Código's Table A19.7.4, BOE page 98402-98403, for the same rows). Beams, ρ = 1.5 %:
@@ -248,7 +236,7 @@ public class Ec2SpainGuideDeflectionOmittedTests
             Assert.Equal(printed, TableSpanDepth(system, kind));
     }
 
-    [Fact(Skip = GapTwoWay)]
+    [Fact]
     public void Clause_7_2_2_table_7_2_2_a_prints_the_rows_of_a_two_way_slab_by_its_supports_and_its_panel()
     {
         // §7.2.2, printed page 114, Table 7.2.2.a, slab column (the (**) values, which the guide's authors took from EN 1992-1-1:2023 art. 9.3.2):
@@ -263,7 +251,7 @@ public class Ec2SpainGuideDeflectionOmittedTests
         Assert.Null(TwoWaySpanDepth("beams", "interior", 4.0, 6.0));
     }
 
-    [Fact(Skip = GapSigma)]
+    [Fact]
     public void Clause_7_2_2_page_116_eq_7_16_raises_the_limit_by_the_root_of_310_over_the_steels_stress()
     {
         // §7.2.2, printed pages 115-116: the table is made for σs = 310 N/mm² (the Código's note, BOE page 98402: "se corresponde
@@ -277,10 +265,12 @@ public class Ec2SpainGuideDeflectionOmittedTests
         Assert.Equal(20.0, GuideSpanDepth(20, 310), 9);
         Assert.Equal(18.2574, GuideSpanDepth(20, 372), 4);
         Assert.Equal(15.6525, GuideSpanDepth(14, 248), 4);
-        Assert.Equal(25.0, 20 * 310.0 / 248, 9);
+        Assert.Equal(25.0, 20 * ConcreteDesign.SteelStressFactor(248, ConcreteNdp.RecommendedProfile), 9);
+        Assert.Equal(0.5, Es.SteelStressExponent, 12);
+        Assert.Equal(1.0, ConcreteNdp.RecommendedProfile.SteelStressExponent, 12);
     }
 
-    [Fact(Skip = GapFactors)]
+    [Fact]
     public void Clause_7_2_2_page_115_the_codigo_estructural_reduces_the_limit_for_a_wide_flange_and_for_a_long_span()
     {
         // §7.2.2, printed page 115: "El Código Estructural propone también modificaciones de la esbeltez para tener en cuenta secciones en T y
@@ -297,20 +287,44 @@ public class Ec2SpainGuideDeflectionOmittedTests
         Assert.Equal(20.0, FactoredSpanDepth(20, flangeOverWeb: 1, leff: 9, flat: false, partitions: false), 9);
     }
 
+    [Fact]
+    public void Clause_7_2_2_the_members_row_shows_the_tables_L_over_d_for_the_column_its_steel_does_not_exceed()
+    {
+        // The guide uses Table 7.2.2.a to pre-size, so the row of the Spanish profile prints the table's L/d beside its limit: the slab
+        // column (ρ = 0.5 %) for a member whose steel is at most 0.5 %, the beam column (1.5 %) up to 1.5 %, none above, because the
+        // table's values hold for no more steel than they were drawn for. The row's utilisation is the formula's, not the table's.
+        // The 300 × 500 beam at ρ = 1.4999 % (the test above) reads 14, 18, 20 and 6; the strip at 0.49995 % reads 20, 26, 30 and 8.
+        (string System, double Beam, double Slab)[] rows = [("simple", 14, 20), ("end", 18, 26), ("interior", 20, 30), ("cantilever", 6, 8)];
+        foreach (var (system, beam, slab) in rows)
+        {
+            var lb = beam * 0.454;
+            var b = Row(new ConcreteMember(0.3, 0.5, lb, false, C30, lb, lb, Es.KOf(system), system) { SystemKey = system }, system == "cantilever" ? Hogging(lb, 337.5) : Sagging(lb, 337.5));
+            Assert.Equal(beam, V(b, "Table 7.2.2.a"), 9);
+            var ls = slab * 0.3;
+            var s = Row(new ConcreteMember(1.0, 0.346, ls, false, C30, ls, ls, Es.KOf(system), system) { SystemKey = system }, system == "cantilever" ? Hogging(ls, 185) : Sagging(ls, 185));
+            Assert.Equal(slab, V(s, "Table 7.2.2.a"), 9);
+        }
+        // Over 1.5 % the table reads nothing (the doubly reinforced beam of the test above, ρ = 2.0075 %), and the recommended profile has no table.
+        var heavy = Row(new ConcreteMember(0.3, 0.5, 6.0, false, C30, 6.0, 6.0, 1.0, "simple") { SystemKey = "simple" }, Sagging(6.0, 450));
+        Assert.DoesNotContain(heavy.Values, v => v.Name == "Table 7.2.2.a");
+        var plain = ConcreteMembers.Check(new ConcreteMember(0.3, 0.5, 6.356, false, new ConcreteValues(30e6), 6.356, 6.356) { SystemKey = "simple" }, [Sagging(6.356, 337.5)])
+            .Checks.Single(c => c.Key == "concrete.deflection");
+        Assert.DoesNotContain(plain.Values, v => v.Name == "Table 7.2.2.a");
+    }
+
     /// <summary>Table 7.2.2.a's printed L/d of a one-way row ("simple", "end", "interior", "cantilever") for a "beam" (ρ = 1.5 %) or a "slab" (ρ = 0.5 %).</summary>
-    static int TableSpanDepth(string system, string kind) => throw Missing("Table 7.2.2.a");
+    static int TableSpanDepth(string system, string kind) => Es.SpanDepthTable!.OneWay(system, kind);
 
     /// <summary>
     /// Table 7.2.2.a's printed L/d of a two-way slab on "columns" or "beams" at an "exterior" or "interior" panel with spans lmin and lmax
     /// (m); null where the table prints none (a slab on beams whose Lmin/Lmax is 0.7 or less).
     /// </summary>
-    static int? TwoWaySpanDepth(string supports, string panel, double lmin, double lmax) => throw Missing("the two-way rows of Table 7.2.2.a");
+    static int? TwoWaySpanDepth(string supports, string panel, double lmin, double lmax) => Es.SpanDepthTable!.TwoWay(supports, panel, lmin, lmax);
 
     /// <summary>The guide's eq. 7.16: the table's L/d raised by √(310/σs), σs in N/mm².</summary>
-    static double GuideSpanDepth(double tableLd, double sigmaS) => throw Missing("eq. 7.16 of the guide, the 310/σs factor");
+    static double GuideSpanDepth(double tableLd, double sigmaS) => tableLd * ConcreteDesign.SteelStressFactor(sigmaS, Es);
 
     /// <summary>The Código's reductions of a limit: 0.8 for a flange over three webs, 7/leff over 7 m with partitions (8.5/leff for a flat slab over 8.5 m).</summary>
-    static double FactoredSpanDepth(double ld, double flangeOverWeb, double leff, bool flat, bool partitions) => throw Missing("the T-section and long-span factors");
-
-    static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
+    static double FactoredSpanDepth(double ld, double flangeOverWeb, double leff, bool flat, bool partitions) =>
+        ld * ConcreteDesign.WideFlangeFactor(flangeOverWeb, Es) * ConcreteDesign.LongSpanFactor(leff, flat, partitions);
 }

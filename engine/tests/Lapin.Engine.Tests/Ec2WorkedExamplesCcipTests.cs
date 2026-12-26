@@ -47,24 +47,75 @@ public class Ec2WorkedExamplesCcipTests
         Assert.Equal(216.89, ConcreteDesign.MinAs(1.0, d, c) * 1e6, 2);
     }
 
+    /// <summary>The 175 mm slab's quasi-permanent forces under gk = 5.9 and qk = 3.3 kN/m² with ψ2 = 0.3 (§3.1.2-3.1.3): 6.89 kN/m² over its 4.8 m span.</summary>
+    static ForceSet SlabQuasiPermanent() => new("slsq/test", "test", Enumerable.Range(0, 21).Select(i => 4.8 * i / 20)
+        .Select(x => new Section(x, 0, 0, 0, 0, 0, 6.89 * x * (4.8 - x) / 2)).ToList(), 4.8);
+
+    static (List<Check> Checks, Required Need) CheckSlab(ConcreteMember member, params ForceSet[] quasi)
+    {
+        var q = 8 * 35.4 / (4.8 * 4.8);
+        return ConcreteMembers.Check(member, [Set(4.8, x => q * x * (4.8 - x) / 2, x => q * (2.4 - x))], quasi.Length == 0 ? null : quasi.ToList());
+    }
+
+    static ConcreteMember Slab31() =>
+        new(1.0, 0.175, 4.8, false, C30Uk with { Cover = 0.025, Bar = 0.012, Stirrup = 0 }, 4.8, 4.8);
+
     [Fact]
-    public void Clause_7_4_2_the_CCIP_slab_fails_on_the_basic_ratio_where_its_detailed_check_passes()
+    public void Clause_7_4_2_the_CCIP_slab_passes_with_the_310_over_sigma_s_factor_as_the_book_finds()
     {
         // §3.1.6, printed pages 37-38: ρ = 594/(1000 × 144) = 0.41 %, fck 30, a simply supported span (K = 1.0). The book's
         // basic Table 7.4N ratio is 20 — under the 33.3 the slab has — and its detailed allowable is N × K × F1 × F2 × F3 =
-        // 25.6 × 1.0 × 1.0 × 1.0 × 1.40 = 35.8, so the slab passes. Lapin applies eq. 7.16a alone (its check says so): with
-        // ρ = 0.41 % that is 11 + 1.5√30 (ρ0/ρ) + 3.2√30 (ρ0/ρ − 1)^1.5 = 25.2, so the same slab reads 33.3/25.2 = 1.32 and
-        // fails: the 310/σs factor of 7.17 and the As,prov/As,req one are what it lacks.
+        // 25.6 × 1.0 × 1.0 × 1.0 × 1.40 = 35.8, so the slab passes with H12 @ 175 (645 mm²/m). Eq. 7.16a alone is 11 + 1.5√30
+        // (ρ0/ρ) + 3.2√30 (ρ0/ρ − 1)^1.5 = 25.0 at Lapin's ρ = 0.4146 %, and 33.3/25.0 = 1.33 fails: what the book adds is
+        // F3 = 310/σs, σs = σsu (As,req/As,prov)/δ with σsu = fyd Mqp/MEd (the book reads 242 MPa from its Figure C3, gk/qk = 1.79).
+        // Lapin's σsu is worked from the moments themselves: Mqp = 6.89 × 4.8²/8 = 19.84 kN·m/m over MEd = 35.4, so
+        // σsu = 434.78 × 19.84/35.4 = 243.7 MPa, and σs = 243.7 × 597.08/645 = 225.6 (the book's 222), δ = 1 (no redistribution).
+        // F3 = 310/225.6 = 1.374 (the book's 1.40), the allowable l/d 25.04 × 1.374 = 34.41 against 33.33: utilisation 0.969.
         Assert.Equal(25.20, ConcreteDesign.SpanDepth(0.004125, 0, 30, 1.0), 2);
-        Assert.Equal(35.8, 25.6 * 1.0 * 1.40, 1);
-        var c = C30Uk with { Cover = 0.025, Bar = 0.012, Stirrup = 0 };
-        var q = 8 * 35.4 / (4.8 * 4.8);
-        var member = new ConcreteMember(1.0, 0.175, 4.8, false, c, 4.8, 4.8);
-        var (checks, need) = ConcreteMembers.Check(member, [Set(4.8, x => q * x * (4.8 - x) / 2, x => q * (2.4 - x))]);
+        Assert.Equal(35.8, 25.6 * 1.0 * 1.0 * 1.0 * 1.40, 1);
+        var member = Slab31() with { ProvidedBottom = 645e-6 };
+        var (checks, need) = CheckSlab(member, SlabQuasiPermanent());
         var deflection = Get(checks, "concrete.deflection");
         Assert.Equal(597.08, need.Bottom * 1e6, 2);
-        Assert.Equal(25.04, V(deflection, "limit"), 2);
         Assert.Equal(4.8 / 0.144, V(deflection, "L/d"), 4);
+        Assert.Equal(225.6056, V(deflection, "σs"), 3);
+        Assert.Equal(1.0, V(deflection, "F1"), 9);
+        Assert.Equal(1.0, V(deflection, "F2"), 9);
+        Assert.Equal(1.37408, V(deflection, "F3"), 5);
+        Assert.Equal(34.4072, V(deflection, "limit"), 3);
+        Assert.Equal(0.9688, deflection.Utilisation, 4);
+        Assert.True(deflection.Utilisation < 1);
+        // The book's own figures give the same verdict: 4800/144 = 33.3 under its allowable 35.8.
+        Assert.True(4800.0 / 144 < 35.8);
+    }
+
+    [Fact]
+    public void Clause_7_4_2_the_CCIP_slab_without_the_quasi_permanent_moments_reads_eq_7_17_from_the_bars()
+    {
+        // §3.1.6, printed page 37: the book first tries the basic ratio with "As,prov/As,req = 645/599 = 1.08" (Exp. (7.17)): 310/σs =
+        // 500/(fyk As,req/As,prov), the conservative estimate for σs = 310 (As,req/As,prov) a member without quasi-permanent forces has.
+        // With H12 @ 175 against Lapin's 597.08 mm²/m: σs = 310 × 597.08/645 = 286.97 MPa, F3 = 1.0803, limit 25.04 × 1.0803 =
+        // 27.05 and utilisation 33.33/27.05 = 1.2323: it fails, as the book's "max. span = 20 × 1.08 × 144 = 3110 mm" does on its basic 20.
+        var (checks, _) = CheckSlab(Slab31() with { ProvidedBottom = 645e-6 });
+        var deflection = Get(checks, "concrete.deflection");
+        Assert.Equal(286.9663, V(deflection, "σs"), 3);
+        Assert.Equal(1.08027, V(deflection, "F3"), 5);
+        Assert.Equal(27.0500, V(deflection, "limit"), 3);
+        Assert.Equal(1.2323, deflection.Utilisation, 4);
+        // 20 × 1.08 × 144 = 3110 mm in the book, against 4800.
+        Assert.Equal(3110, 20 * 1.08 * 144, 0);
+    }
+
+    [Fact]
+    public void Clause_7_4_2_the_CCIP_slab_with_no_bars_given_and_no_quasi_permanent_moments_takes_no_steel_factor()
+    {
+        // With neither the provided steel nor the quasi-permanent forces, As,req/As,prov = 1 and (7.17)'s 500/fyk is 1 for B500, so the
+        // limit is eq. 7.16a alone: 25.04, the slab's 33.3 over it at 1.3312 (what the row read before F3 was applied).
+        var (checks, _) = CheckSlab(Slab31());
+        var deflection = Get(checks, "concrete.deflection");
+        Assert.Equal(310.0, V(deflection, "σs"), 9);
+        Assert.Equal(1.0, V(deflection, "F3"), 9);
+        Assert.Equal(25.04, V(deflection, "limit"), 2);
         Assert.Equal(1.3312, deflection.Utilisation, 4);
     }
 

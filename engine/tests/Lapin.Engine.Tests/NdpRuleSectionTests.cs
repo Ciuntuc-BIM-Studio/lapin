@@ -119,6 +119,44 @@ public class NdpRuleSectionTests
     }
 
     [Fact]
+    public void A_pack_s_profile_gives_the_ceiling_and_the_exponent_of_7_4_2_s_steel_stress_factor_and_the_rest_stay_recommended()
+    {
+        // Issue #120: F3 = 310/σs has no ceiling in EN 1992-1-1 and the UK annex's is 1.5; Spain's guide takes its root. A profile may state
+        // either, and one that names none has the recommended profile's: no ceiling and the whole factor.
+        var f = LoadCaseTests.F();
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(
+                new JsonObject { ["name"] = "uk", ["values"] = new JsonObject { ["steelStressFactorMax"] = 1.5 } },
+                new JsonObject { ["name"] = "root", ["values"] = new JsonObject { ["steelStressExponent"] = 0.5 } },
+                new JsonObject { ["name"] = "plain", ["values"] = new JsonObject { ["crdc"] = 0.12 } }),
+        });
+        var uk = ConcreteNdp.Of(f.Session.Reader.Model, "uk");
+        Assert.Equal(1.5, uk.SteelStressFactorMax!.Value, 9);
+        Assert.Equal(1.0, uk.SteelStressExponent, 9);
+        Assert.Equal(1.5, ConcreteDesign.SteelStressFactor(150, uk), 9);
+        var root = ConcreteNdp.Of(f.Session.Reader.Model, "root");
+        Assert.Null(root.SteelStressFactorMax);
+        Assert.Equal(0.5, root.SteelStressExponent, 9);
+        var plain = ConcreteNdp.Of(f.Session.Reader.Model, "plain");
+        Assert.Null(plain.SteelStressFactorMax);
+        Assert.Equal(1.0, plain.SteelStressExponent, 9);
+        // Each is bounded: a ceiling under 1 or an exponent over 1 would not be 7.4.2's factor any more.
+        Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(new JsonObject { ["name"] = "uk", ["values"] = new JsonObject { ["steelStressFactorMax"] = 0.9 } }),
+        }));
+        Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(new JsonObject { ["name"] = "root", ["values"] = new JsonObject { ["steelStressExponent"] = 1.5 } }),
+        }));
+    }
+
+    [Fact]
     public void A_profile_of_the_project_s_own_is_a_name_it_may_choose_and_supplies_the_concrete_checks()
     {
         var t = AnalysisRunTests.Frame6x4();
@@ -126,8 +164,8 @@ public class NdpRuleSectionTests
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
         // Not listed yet: a project cannot name it.
         Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "office" }));
-        // The recommended profile's span/depth limit (Table 7.4N's K = 1.0), for the comparison.
-        var limitBefore = DeflectionLimit(f, t.Beams[0]);
+        // The recommended profile's span/depth system factor (Table 7.4N's K = 1.0), for the comparison.
+        Assert.Equal(1.0, DeflectionValue(f, t.Beams[0], "K"), 9);
         // The practice of z ≤ 0.95 d as it reads under the recommended profile: the beams' own arms, above 0.95 d (the baseline
         // the project's profile is then read against, CodeRabbit's nitpick on #186).
         void Practice() => f.Run("rules.update", new JsonObject
@@ -167,9 +205,9 @@ public class NdpRuleSectionTests
         Assert.Equal(2.5, office.Creep, 9);
         var checks = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("Office practice"));
-        // The profile's K = 1.3 is what the span/depth check takes now: its limit is a third higher.
-        // The check's values are rounded to four places, so the third is the honest one.
-        Assert.Equal(1.3, DeflectionLimit(f, t.Beams[0]) / limitBefore, 3);
+        // The profile's K = 1.3 is what the span/depth check takes now. The limit itself also moves with this profile's arm cap, through
+        // the steel stress of 7.4.2(2)'s F3, so K is read where the row shows it.
+        Assert.Equal(1.3, DeflectionValue(f, t.Beams[0], "K"), 9);
         // Loaded (5 kN/m²), the 6 m beams' bending sets their bars: their arm, capped at 0.95 d by the profile, passes, where the
         // recommended values give 0.9944 and Fail.
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
@@ -359,13 +397,13 @@ public class NdpRuleSectionTests
         Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(f.Session.Reader.Model, "office"));
     }
 
-    /// <summary>The span/depth limit (L/d) a beam's deflection check took.</summary>
-    static double DeflectionLimit(Fixture f, string id)
+    /// <summary>A value (by its name: "limit", "K", "F3") of a beam's span/depth row.</summary>
+    static double DeflectionValue(Fixture f, string id, string name)
     {
         var d = f.Session.Query("analysis.check", new JsonObject { ["id"] = id })!.AsObject();
         var check = d["members"]!.AsArray().Select(m => m!.AsObject())
             .SelectMany(m => m["checks"]!.AsArray().Select(c => c!.AsObject()))
             .First(c => (string)c["key"]! == "concrete.deflection");
-        return check["values"]!.AsArray().Select(v => v!.AsObject()).First(v => (string)v["name"]! == "limit")["value"]!.GetValue<double>();
+        return check["values"]!.AsArray().Select(v => v!.AsObject()).First(v => (string)v["name"]! == name)["value"]!.GetValue<double>();
     }
 }

@@ -17,6 +17,19 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public double? ProvidedBarDiameter { get; init; }
     public int? ProvidedBarsPerFace { get; init; }
     public double? ProvidedLap { get; init; }
+    /// <summary>The bars (m²) the rebar module gives the bottom and the top face of a beam, for 7.4.2(2)'s As,prov in F3; null where none are given.</summary>
+    public double? ProvidedBottom { get; init; }
+    public double? ProvidedTop { get; init; }
+    /// <summary>
+    /// The effective span (m) of the bending plane where it is more than the piece: the pieces a support placed on the bar cut it into,
+    /// when that support holds nothing along the bending direction. 0 reads the piece as the span.
+    /// </summary>
+    public double BendingSpan { get; init; }
+    /// <summary>True where the member carries partitions liable to be damaged by its deflection, which 7.4.2(2)'s F2 for a long span asks for.</summary>
+    public bool Partitions { get; init; }
+    /// <summary>The span system's key (<see cref="DesignSettings.Systems"/>): what <see cref="SystemK"/> and Table 7.2.2.a are read by; null where the caller names none.</summary>
+    public string? SystemKey { get; init; }
+    public bool IsFlatSlab => SystemKey == "flat";
     public string LengthsSource { get; init; } = "";
     /// <summary>
     /// The effective flange width of 5.3.2.1 for sagging bending (m): the slab the beam carries as its compression flange and
@@ -103,14 +116,30 @@ public static class ConcreteMembers
         var c = m.C;
         if (!m.Column)
         {
-            // Span/depth (7.4.2) with the bottom bars the bending needs (ρ) and the compression bars (ρ′), against the actual L/d.
+            // Span/depth (7.4.2) with the bars the bending needs (ρ) and the compression bars (ρ′), against the actual L/d.
             var d = m.H - c.Edge;
             var (rho, rho2) = (Math.Max(need[0], need[1]) / (m.B * d), 0.0);
-            var limit = ConcreteDesign.SpanDepth(rho, rho2, c.FckMpa, m.SystemK);
-            var actual = m.L / d;
-            checks.Add(new Check("concrete.deflection", "Deflection (span/depth)", $"{N} 7.4.2, eq. 7.16", actual / limit,
-                [new("L/d", actual, ""), new("limit", limit, ""), new("K", m.SystemK, ""), new("ρ", rho * 100, "%"), new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%")],
-                $"{m.System} (Table 7.4N); without the 310/σs and long-span factors (7.17)."));
+            // ρ stays on the web, as the check always took it, so a flange lowers a T beam's limit twice: through ρ and through F1.
+            // PD 6687 takes ρ on the area above the steel instead.
+            var f1 = m.Beff > m.B ? ConcreteDesign.WideFlangeFactor(m.Beff / m.B, c.Ndp) : 1.0;
+            var span = Math.Max(m.L, m.BendingSpan);
+            var f2 = ConcreteDesign.LongSpanFactor(span, m.IsFlatSlab, m.Partitions);
+            var bottom = BottomFace(sets, need);
+            var (sigmaS, fromMoments) = ServiceSteel(m, sets, quasiPermanent, need, bottom);
+            var f3 = ConcreteDesign.SteelStressFactor(sigmaS, c.Ndp);
+            var limit = ConcreteDesign.SpanDepth(rho, rho2, c.FckMpa, m.SystemK) * f1 * f2 * f3;
+            var actual = span / d;
+            var values = new List<Shown>
+            {
+                new("L/d", actual, ""), new("limit", limit, ""), new("K", m.SystemK, ""), new("ρ", rho * 100, "%"), new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%"),
+                new("F1", f1, ""), new("F2", f2, ""), new("F3", f3, ""), new("σs", sigmaS, "MPa"),
+            };
+            // The guide's pre-sizing reading, beside the limit: the utilisation is the formula's, which reads the concrete's strength.
+            if (c.Ndp.SpanDepthTable?.Reading(m.SystemKey, rho) is { } printed) values.Add(new("Table 7.2.2.a", printed, ""));
+            var steel = fromMoments ? "σs from Mqp/MEd" : "σs by eq. 7.17";
+            var bars = (bottom ? m.ProvidedBottom : m.ProvidedTop) is > 0 ? "" : ", no bars laid";
+            checks.Add(new Check("concrete.deflection", "Deflection (span/depth)", $"{N} 7.4.2, eq. 7.16", actual / limit, values,
+                $"{m.System} (Table 7.4N); F1 flange, F2 long span, F3 steel stress (7.4.2(2)); {steel}{bars}."));
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
             if (quasiPermanent is { Count: > 0 })
             {
@@ -298,6 +327,38 @@ public static class ConcreteMembers
         return new Check("concrete.lap", "Lap length of the bars", $"{N} 8.7.3, 8.7.4", 0, values,
             $"l0 = α2 α6 lb,rqd ≥ l0,min (eqs. 8.10, 8.11) of straight tension bars at σsd = fyd; {bonds}; α6 = 1.4 at 50 % lapped, 1.5 over it. "
             + "The model places no beam laps, so the lengths are to be detailed, not verified; bars of 20 mm or more with 25 % or more lapped also need the transverse reinforcement of 8.7.4.", false);
+    }
+
+    /// <summary>
+    /// The face the span/depth ratio reads: the one that needs more steel. Where the two need the same (both only As,min, say), the one
+    /// the larger ultimate moment bends, the bottom if the sagging one is at least the hogging one.
+    /// </summary>
+    static bool BottomFace(IReadOnlyList<ForceSet> sets, double[] need)
+    {
+        if (Math.Abs(need[0] - need[1]) > 1e-9 * Math.Max(need[0], need[1])) return need[0] > need[1];
+        var mz = sets.SelectMany(f => f.Sections).Select(x => x.Mz).DefaultIfEmpty().ToList();
+        return mz.Max() >= -mz.Min();
+    }
+
+    /// <summary>
+    /// σs (MPa) for 7.4.2(2)'s F3 at the face the span/depth ratio reads (the larger of the two needs): As,req is what the bending of the
+    /// ultimate moment's worst station needs, As,prov the bars the model gives that face, or with none the steel the row asks for, As,min
+    /// and the compression steel of the other face included. Where the quasi-permanent forces are given, σs = fyd Mqp/MEd × As,req/As,prov,
+    /// the worked examples' reading of eq. 7.17 (Mqp at that same station); where they are not, or its sign is the other, eq. 7.17's own
+    /// estimate. A member with no moment on the face has nothing to credit, and takes the estimate of eq. 7.17 for As,req = As,prov.
+    /// The second value is true for the moments' reading.
+    /// </summary>
+    static (double SigmaS, bool FromMoments) ServiceSteel(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasi, double[] need, bool bottom)
+    {
+        var sign = bottom ? 1.0 : -1.0;
+        var worst = sets.SelectMany(f => f.Sections).Select(s => (M: sign * s.Mz, s.X)).DefaultIfEmpty().MaxBy(t => t.M);
+        var provided = (bottom ? m.ProvidedBottom : m.ProvidedTop) is > 0 and { } given ? given : need[bottom ? 0 : 1];
+        // As,min is a floor on the bars, not what the bending needs: a lightly loaded member's bars are chosen for it, and 7.17 credits them.
+        var asReq = worst.M > 0 ? ConcreteDesign.Bending(worst.M, bottom ? m.SaggingB : m.B, m.H - m.C.Edge, m.C.Edge, m.C).As : 0;
+        if (asReq <= 0 || provided <= 0) return (ConcreteDesign.SteelStressEq717(m.C.FykMpa, 1, 1), false);
+        if (quasi is { Count: > 0 } && quasi.Max(f => sign * f.At(worst.X).Mz) is var mqp and > 0)
+            return (ConcreteDesign.ServiceSteelStress(ConcreteDesign.SteelStressSu(m.C.FydMpa, mqp, worst.M), asReq, provided), true);
+        return (ConcreteDesign.SteelStressEq717(m.C.FykMpa, asReq, provided), false);
     }
 
     /// <summary>

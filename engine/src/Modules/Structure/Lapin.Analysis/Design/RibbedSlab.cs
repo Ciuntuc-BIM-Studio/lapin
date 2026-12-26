@@ -145,7 +145,7 @@ public static class RibbedSlab
     }
 
     /// <summary>7.4.2(2)'s factor on the span/depth limit of a ribbed slab: 0.8 where the flange breadth over the rib's is above 3 (the profile's own limits).</summary>
-    public static double SpanDepthFactor(RibSection s, ConcreteNdp ndp) => s.FlangeRatio > ndp.RibWideFlangeRatio + 1e-9 ? ndp.RibWideFlangeFactor : 1.0;
+    public static double SpanDepthFactor(RibSection s, ConcreteNdp ndp) => ConcreteDesign.WideFlangeFactor(s.FlangeRatio, ndp);
 
     /// <summary>
     /// The limiting span/depth of a rib (7.4.2, eq. 7.16a/b with the factor above), with ρ from the bars <paramref name="asRib"/> a rib
