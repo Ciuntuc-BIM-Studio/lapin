@@ -1365,7 +1365,7 @@ public sealed class DesignRun
         var wallShares = nodes.Select(n => slab ? null : ConcreteDesign.WallHorizontalMinAt(t, c, p.Nodes[n].Z - zBase, wallHeight)).ToArray();
         var wallHorizontal = wallShares.Select(s => s / 2 ?? Math.Max(0.25 * asMin, 0.0005 * t)).ToArray();
         var reducedNote = !slab && c.Ndp.WallHorizontalRatioReduced is { } reducedShare && wallHeight > 2.5 && wallShares.Any(s => s is not null)
-            ? $" Above {Checks.F(Math.Max(wallHeight / 2, 2.5), "0.0")} m, half the wall or 2.5 m whichever is higher, the least share is the reduced {Checks.F(reducedShare, "0.###")} Ac (9.21); "
+            ? $" Above {Checks.F(Math.Max(wallHeight / 2, 2.5), "0.0")} m, half the wall or 2.5 m whichever is higher, the least share is the reduced {Checks.F(reducedShare, "0.###")} Ac (the Spanish guide's eq. 9.21, Figure 9.5.2.a); "
               + "the reduction between vertical joints closer than 7.5 m is not checked, since no joints are modelled."
             : "";
         var fyd = c.Fyd;

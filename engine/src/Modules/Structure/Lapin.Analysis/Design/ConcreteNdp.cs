@@ -90,7 +90,7 @@ namespace Lapin.Analysis.Design;
 /// </param>
 /// <param name="WallHorizontalRatioB400">
 /// A wall's least horizontal steel over Ac, both faces together, with fyk under 500 MPa, in place of 9.6.3(1)'s rule: null, the
-/// recommended profile's, keeps that rule; Spain's is 0.004 (eq. 9.20).
+/// recommended profile's, keeps that rule; Spain's is 0.004 (the guide's eq. 9.20).
 /// </param>
 /// <param name="WallHorizontalRatioB500">The same with fyk of 500 MPa or more: Spain's 0.0032.</param>
 /// <param name="WallHorizontalThicknessMax">

@@ -550,7 +550,8 @@ public static class ConcreteMembers
         var note = $"Quasi-permanent combination (slsq); exposure class {exposure}, wmax {Checks.F(wmax, "0.#")} mm. {(gs.Bottom ? "Bottom" : "Top")} tension, "
             + $"{g.Bars} bars of Ø{Checks.F(phi, "0.#")} mm at σs {Checks.F(t.Sigma, "0.#")} MPa, read at the row of {Printed(t.DiameterRow)} N/mm² in Table 7.1.3.a (largest bar {Printed(t.PhiMax)} mm) "
             + $"and of {Printed(t.SpacingRow)} N/mm² in Table 7.1.3.b (largest spacing {Printed(t.SpacingMax)} mm; the bars {Printed(t.Spacing)} mm between centres). "
-            + "Either table passes the bars, so the row takes the lower utilisation; the row at or above σs is read, as the tables print no rule between rows.";
+            + "Either table passes the bars, so the row takes the lower utilisation; the row at or above σs is read, as the tables print no rule between rows. "
+            + "The bar size is the table's as printed, not adjusted for fct,eff and the section's depth as EN 1992-1-1 eq. 7.6N adjusts φ*s, and the minimum steel of 7.3.2 the tables presume is not checked here.";
         return new Check("concrete.crackTable", name, clause, g.Utilisation, values, note)
             { Combination = gs.Set.Key, CombinationName = gs.Set.Name, X = gs.X };
     }

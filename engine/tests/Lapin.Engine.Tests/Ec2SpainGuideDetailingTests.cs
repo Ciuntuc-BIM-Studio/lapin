@@ -452,7 +452,7 @@ public class Ec2SpainGuideDetailingTests
     {
         // The 3 m walls of the floor: their upper part, above 2.5 m, may take 0.002 Ac, and the note says so; the joints are not checked.
         var row = WallBars("es", 500e6);
-        Assert.Contains("0.002 Ac (9.21)", (string)row["note"]!);
+        Assert.Contains("0.002 Ac (the Spanish guide's eq. 9.21, Figure 9.5.2.a)", (string)row["note"]!);
         Assert.Contains("no joints are modelled", (string)row["note"]!);
     }
 
