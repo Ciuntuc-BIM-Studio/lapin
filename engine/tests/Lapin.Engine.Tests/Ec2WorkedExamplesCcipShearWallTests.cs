@@ -344,14 +344,28 @@ public class Ec2WorkedExamplesCcipShearWallTests
         Assert.Fail("Gap: no fire-resistance check.");
     }
 
-    [Fact(Skip = "Gap: the engine derives no cover: cmin = the greatest of the bond, durability and fire covers, and cnom = cmin + Δcdev, are not in it; the cover is an input (the Spanish guide's exposure-and-cover class says the same).")]
+    [Fact]
     public void Section_6_1_11_the_CCIP_wall_cover_above_and_below_ground()
     {
         // Pages 179 and 181: cnom = cmin + Δcdev, Δcdev = 10 mm. Above ground, XC1: cmin,b = the 20 mm vertical or 10 mm lacer bar,
-        // cmin,dur = 15 mm (BS 8500-1 for the UK annex; EN 1992-1-1's Table 4.4N recommends 10 mm at structural class S4), so
-        // cnom = 25 mm to the lacers and 35 mm to the verticals. Below ground, AC1 ground: cmin,dur = 25 mm, cnom = 35 mm to the
-        // lacers and 45 mm to the verticals, 50 mm in the foundation's locally thicker 250 mm wall.
-        Assert.Fail("Gap: no cover derivation.");
+        // cmin,dur = 15 mm (BS 8500-1 for the UK annex, given as the project's cmin,dur), so cnom = 25 mm to the lacers, the outer
+        // bars, and 35 mm to the verticals inside them. Below ground, AC1 ground: cmin,dur = 25 mm, cnom = 35 mm to the lacers
+        // and 45 mm to the verticals (the 50 mm of the foundation's locally thicker 250 mm wall is a choice, not a derivation).
+        var ndp = ConcreteNdp.RecommendedProfile;
+        var above = CoverDesign.Nominal(bar: 0.010, link: 0, durability: 0.015, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.015, above.Min, 9);
+        Assert.Equal(0.025, above.Specified, 9);
+        // The 20 mm verticals lie one lacer inside: 25 + 10 = 35 mm clears their own bond cover of 20 mm.
+        Assert.Equal(0.020, CoverDesign.Bond(0.020, 0, 0, ndp), 9);
+        Assert.True(above.Specified + 0.010 >= CoverDesign.Bond(0.020, 0, 0, ndp));
+        var below = CoverDesign.Nominal(bar: 0.010, link: 0, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.025, below.Min, 9);
+        Assert.Equal(0.035, below.Specified, 9);
+        Assert.Equal(0.045, below.Specified + 0.010, 9);
+        // EN 1992-1-1's own Table 4.4N for the wall's C30/37 in XC1 is 10 mm (S4 less one class for fck ≥ 30, S3), under the UK annex's 15 mm.
+        var s = CoverDesign.StructuralClass("XC1", 30, 50, slabGeometry: false, specialQuality: false)!.Value;
+        Assert.Equal(3, s);
+        Assert.Equal(0.010, CoverDesign.Durability(s, "XC1")!.Value, 9);
     }
 
     [Fact(Skip = "Gap: the engine has no equilibrium (EQU) combination (the CCIP loading class holds it too) and no overturning check of a footing. The Código Técnico's DB SE equilibrium factors are not in the PDFs at hand, so no Spanish value is pinned.")]

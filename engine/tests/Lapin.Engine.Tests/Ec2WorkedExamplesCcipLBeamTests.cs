@@ -477,17 +477,43 @@ public class Ec2WorkedExamplesCcipLBeamTests
 
     // ── What Lapin does not make yet (each skipped, with the book's figures) ──
 
-    [Fact(Skip = "Gap: Lapin has no cover or exposure design. The book (4.2.2, pp. 105-106) works cnom = cmin + Δcdev (4.4.1.2(3)) with cmin = max(cmin,b; cmin,dur) from BS 8500-1 Table A4 (XC3/XC4 and XF1 underside: 25 mm; XC1 top: 15 mm) and checks 2 hours' fire (REI 120, EN 1992-1-2 Table 5.6: axis distance 35 mm). Lapin takes the cover as a setting (ConcreteValues.Cover), with no cmin,dur table, no Δcdev, and no fire resistance check.")]
-    public void Section_4_2_2_the_CCIP_L_beam_cover_and_fire_axis_distance()
+    [Fact]
+    public void Section_4_2_2_a_the_CCIP_L_beam_cover_is_32_plus_10_to_the_bars_and_35_to_the_links()
     {
-        // Underside and sides: cmin,b = 32 mm (the bar), cmin,dur = 25, Δcdev = 10: cnom = 32 + 10 = 42 mm to the main bars or
-        // 25 + 10 = 35 mm to the links; the book uses 35 mm to the link, 45 mm to the bars. Top, XC1: 15 + 10 = 25 mm to the links.
-        Assert.Equal(42, Math.Max(32, 25) + 10);
-        Assert.Equal(35, 25 + 10);
-        Assert.Equal(25, 15 + 10);
+        // §4.2.2 a), printed page 105 (Exp. 4.1, 4.4.1.2(3)): 32 mm main bars and 10 mm links; cmin,dur = 25 mm for XC3/XC4 with XF1
+        // and C30/37 (BS 8500-1 Table A4, given as the project's cmin,dur); Δcdev = 10 mm with no measurement of cover. To the main
+        // bars cnom = 32 + 10 = 42 mm; to the links 25 + 10 = 35 mm, which the book uses, "giving cnom = 45 mm to main bars" with the link.
+        var ndp = ConcreteNdp.RecommendedProfile;
+        var bars = CoverDesign.Nominal(bar: 0.032, link: 0, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.032, bars.Min, 9);
+        Assert.Equal(0.042, bars.Nominal, 9);
+        Assert.Equal(0.045, bars.Specified, 9);
+        var links = CoverDesign.Nominal(bar: 0.032, link: 0.010, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.025, links.Min, 9);
+        Assert.Equal(0.035, links.Nominal, 9);
+        Assert.Equal(0.035, links.Specified, 9);
+        Assert.Equal(0.045, links.Specified + 0.010, 9);
+    }
+
+    [Fact]
+    public void Section_4_2_2_a_the_CCIP_L_beam_top_cover_is_35_to_the_links_where_the_bars_bond_governs()
+    {
+        // The top face, printed page 106: XC1 gives cmin,dur = 15 mm (BS 8500-1), and the book's "15 + 10 = 25 mm to links" is that
+        // durability cover alone. The 32 mm bars' bond asks 32 − 10 = 22 mm to the links, over 15 mm, so cmin is 22 mm and cnom 32
+        // mm, at the next 5 mm 35 mm: the "Use cnom = 35 mm to links (giving cnom = 45 mm to main bars)" the book takes.
+        var top = CoverDesign.Nominal(bar: 0.032, link: 0.010, durability: 0.015, deviation: 0.010, aggregate: 0, ConcreteNdp.RecommendedProfile);
+        Assert.Equal(0.022, top.MinBond, 9);
+        Assert.Equal(0.022, top.Min, 9);
+        Assert.Equal(0.032, top.Nominal, 9);
+        Assert.Equal(0.035, top.Specified, 9);
+    }
+
+    [Fact(Skip = "Gap: Lapin has no fire resistance check. The book (4.2.2 b), p. 105) checks 2 hours' fire (REI 120, EN 1992-1-2 Table 5.6: axis distance 35 mm) of the beam with 35 mm cover to a 10 mm link; the cover design reads the bond and durability minima of EN 1992-1-1 4.4.1.2 and not the fire's.")]
+    public void Section_4_2_2_b_the_CCIP_L_beam_fire_axis_distance()
+    {
         // Fire: 35 mm nominal cover to a 10 mm link puts the bars' axis at 35 + 10 + 16 = 61 mm, over the 35 mm required.
         Assert.True(35 + 10 + 16 > 35);
-        throw new Xunit.Sdk.XunitException("Lapin has no cover or fire check to compare with the book's figures above yet.");
+        throw new Xunit.Sdk.XunitException("Lapin has no fire check to compare with the book's figures above yet.");
     }
 
     [Fact(Skip = "Gap: Lapin cannot reproduce the book's frame analysis (4.2.4, pp. 106-107, Table 4.2 and Figures 4.7-4.8). It applies no moment redistribution (EN 1992-1-1 5.5; the limit on xu/d is one profile number, not a function of δ) and loads no alternate-spans arrangement (Cl. 5.1.3, UK NA Table NA.1 option b), so a two-span edge beam on 350 mm columns with 15 % redistribution at the central support has no result of Lapin's to set against 1148, 684, 1394, 195 and 108 kN·m or 646, 1098, 794 and 499 kN.")]

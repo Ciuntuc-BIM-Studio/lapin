@@ -11852,6 +11852,7 @@ export const scenes = [
       t.expect(await values.locator('[data-testid=design-concreteStandard]').count() === 1 && await values.locator('[data-testid=design-steelStandard]').count() === 1, 'Design values of the project chooses the standards');
       const hidden = await cutOff(t, '[data-testid=checks-design-values] > .row', '[data-testid=analysis-results]');
       t.expect(hidden.length === 0, `the project's design values are all in view (cut off: ${hidden.join(', ')})`);
+      t.expect(await values.locator('[data-testid=design-coverFrom]').count() === 1 && await values.locator('[data-testid=design-coverControl]').count() === 1, 'Design values of the project chooses where the cover comes from');
       await tallShot(t, 'analysis-standards-values', '[data-testid=checks-design-values]');
     },
   },

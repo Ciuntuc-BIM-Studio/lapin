@@ -90,6 +90,13 @@ public sealed class NdpRuleSection : IRuleSection
         new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
         new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
         new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
+        new("coverMin", 0, 50, "the floor of cmin (4.4.1.2(2)), mm"),
+        new("coverDeviation", 0, 30, "the allowance for deviation Δcdev (4.4.1.3(1)P), mm"),
+        new("coverDeviationInSitu", 0, 30, "Δcdev of in situ concrete under a quality system that measures the cover (4.4.1.3(3)), mm"),
+        new("coverDeviationPrecast", 0, 30, "Δcdev of members measured accurately and rejected out of tolerance (4.4.1.3(4)), mm"),
+        new("coverAggregateLimit", 8, 100, "the aggregate size over which cmin,b is increased (4.4.1.2(3)), mm"),
+        new("coverAggregateExtra", 0, 20, "the increase of cmin,b over that aggregate size (4.4.1.2(3)), mm"),
+        new("coverStructuralClasses", 0, 1, "1: cmin,dur by Table 4.3N and 4.4N; 0: the annex's own table, so the project gives cmin,dur"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -236,6 +243,13 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
         if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
         if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
+        if (D(values, "coverMin") is { } cmn) p = p with { CoverMin = cmn };
+        if (D(values, "coverDeviation") is { } cdv) p = p with { CoverDeviation = cdv };
+        if (D(values, "coverDeviationInSitu") is { } cdi) p = p with { CoverDeviationInSitu = cdi };
+        if (D(values, "coverDeviationPrecast") is { } cdp) p = p with { CoverDeviationPrecast = cdp };
+        if (D(values, "coverAggregateLimit") is { } cal) p = p with { CoverAggregateLimit = cal };
+        if (D(values, "coverAggregateExtra") is { } cae) p = p with { CoverAggregateExtra = cae };
+        if (D(values, "coverStructuralClasses") is { } csc) p = p with { CoverStructuralClasses = csc };
         return p;
     }
 

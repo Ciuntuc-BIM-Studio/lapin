@@ -61,5 +61,11 @@ public static class ConcreteNdpAnnexes
         DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0,
         // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)
         // recommends 8 mm.
-        FootingBarMin: 12);
+        FootingBarMin: 12,
+        // §1.3 (pages 6-7): cnom = cmin + Δcdev with Δcdev 10 mm, 5 mm for members cast in situ under intense execution control and
+        // 0 for precast members under intense control at the plant (eq. 1.1); cmin,b is the bar's diameter, 5 mm more over a 32 mm
+        // aggregate. cmin,dur is Tables 4.1.3.a and b's (the Código Estructural's Article 43.4.1), by cement type and fck, not
+        // Table 4.4N's by structural class, so the project gives it.
+        CoverMin: 10, CoverDeviation: 10, CoverDeviationInSitu: 5, CoverDeviationPrecast: 0, CoverAggregateLimit: 32, CoverAggregateExtra: 5,
+        CoverStructuralClasses: 0);
 }

@@ -95,6 +95,16 @@ namespace Lapin.Analysis.Design;
 /// <param name="RibTransverseRatio">5.3.1(6): transverse ribs are at a clear spacing of at most this times the slab's overall depth (10 recommended).</param>
 /// <param name="RibWideFlangeRatio">7.4.2(2): the span/depth limit is reduced where the flange breadth over the rib's breadth is above this (3 recommended).</param>
 /// <param name="RibWideFlangeFactor">7.4.2(2): the factor the limit of such a slab is multiplied by (0.8 recommended).</param>
+/// <param name="CoverMin">4.4.1.2(2): the floor of cmin (mm), 10 recommended.</param>
+/// <param name="CoverDeviation">4.4.1.3(1)P: the allowance for deviation Δcdev (mm), 10 recommended.</param>
+/// <param name="CoverDeviationInSitu">4.4.1.3(3): Δcdev (mm) of concrete cast in situ under a quality system that measures the cover (5 mm, the least the clause allows).</param>
+/// <param name="CoverDeviationPrecast">4.4.1.3(4): Δcdev (mm) where an accurate measuring device is used and members out of tolerance are rejected, as in precast work (0 mm, the least the clause allows).</param>
+/// <param name="CoverAggregateLimit">4.4.1.2(3): the nominal maximum aggregate size (mm) over which cmin,b is increased (32 recommended).</param>
+/// <param name="CoverAggregateExtra">4.4.1.2(3): the increase of cmin,b (mm) over that aggregate size (5 recommended).</param>
+/// <param name="CoverStructuralClasses">
+/// 1 where cmin,dur is Table 4.4N's by the structural class of Table 4.3N (the recommended values), 0 where the annex reads it from a
+/// table of its own that Lapin does not hold (Spain's, by cement type and fck): the project then gives cmin,dur.
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -115,7 +125,9 @@ public sealed record ConcreteNdp(
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
     double FootingBarMin = 8,
     double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
-    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
+    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8,
+    double CoverMin = 10, double CoverDeviation = 10, double CoverDeviationInSitu = 5, double CoverDeviationPrecast = 0,
+    double CoverAggregateLimit = 32, double CoverAggregateExtra = 5, double CoverStructuralClasses = 1)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
