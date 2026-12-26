@@ -370,7 +370,7 @@ public class Ec2SpainGuideRedistributionTests
     /// <summary>Table 5.5.2.a's shares of the column strip and the middle strip, as fractions of the moment ("interior negative", "exterior negative" or "positive").</summary>
     static Shares StripShares(string moment)
     {
-        var (column, middle) = FlatSlab.Shares(spanish: true, moment switch
+        var (column, middle) = FlatSlab.Shares(ConcreteNdp.Of(ConcreteNdpAnnexes.SpainName), moment switch
         {
             "interior negative" => FrameMoment.InteriorSupport,
             "exterior negative" => FrameMoment.ExteriorSupport,

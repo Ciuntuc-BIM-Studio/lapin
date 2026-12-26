@@ -36,7 +36,7 @@ public sealed record FlatSlabResult(double P, IReadOnlyList<FlatSlabFrame> Frame
     /// <summary>The ultimate combination that gives <see cref="P"/>.</summary>
     public string Combination { get; init; } = "";
     public string CombinationName { get; init; } = "";
-    /// <summary>The strips' shares are the Spanish guide's (<see cref="FlatSlab.Shares"/>).</summary>
+    /// <summary>The run's profile is Spain's, whose strip shares and total moments are the guide's (<see cref="FlatSlab.Shares"/>): the source line says so.</summary>
     public bool Spanish { get; init; }
     /// <summary>Walls carry this slab too: the frames read the columns only.</summary>
     public bool Walls { get; init; }
@@ -62,16 +62,16 @@ public static class FlatSlab
     };
 
     /// <summary>
-    /// The strips' shares of a frame's moment. In Spain, the guide's Table 5.5.2.a (at the exterior support they add to 120 %, where
-    /// Table A19.I.1 asks 100 %, on the safe side). Elsewhere the middle of EN 1992-1-1 Table I.1's ranges for the column strip
-    /// (60-80 % of a support moment, 50-70 % of a span's), the middle strip taking the rest.
+    /// The strips' shares of a frame's moment, the concrete profile's (<see cref="ConcreteNdp.StripShares"/>): by default the middle
+    /// of EN 1992-1-1 Table I.1's ranges for the column strip (60-80 % of a support moment, 50-70 % of a span's), the middle strip
+    /// taking the rest; in the <c>es</c> profile the guide's Table 5.5.2.a (at the exterior support they add to 120 %, where Table
+    /// A19.I.1 asks 100 %, on the safe side).
     /// </summary>
-    public static (double Column, double Middle) Shares(bool spanish, FrameMoment at) => (spanish, at) switch
+    public static (double Column, double Middle) Shares(ConcreteNdp ndp, FrameMoment at) => (ndp.StripShares, at) switch
     {
-        (true, FrameMoment.InteriorSupport) => (0.75, 0.25),
-        (true, FrameMoment.ExteriorSupport) => (1.00, 0.20),
-        (_, FrameMoment.Span) => (0.60, 0.40),
-        _ => (0.70, 0.30),
+        (var x, FrameMoment.InteriorSupport) => (x.ColumnInterior, x.MiddleInterior),
+        (var x, FrameMoment.ExteriorSupport) => (x.ColumnExterior, x.MiddleExterior),
+        (var x, _) => (x.ColumnSpan, x.MiddleSpan),
     };
 
     /// <summary>A moment split between a column strip and a middle strip, per metre of each (kN·m/m), with a moment the column strip alone carries (kN·m).</summary>
@@ -207,7 +207,7 @@ public static class FlatSlab
                     var low = ColumnStripSide(halfLow, Math.Min(along, spanLow));
                     var high = ColumnStripSide(halfHigh, Math.Min(along, spanHigh));
                     var (cw, mw) = (low + high, width - low - high);
-                    var (mc, mm) = PerMetre(total, Shares(spanish, kind), cw, mw);
+                    var (mc, mm) = PerMetre(total, Shares(c.Ndp, kind), cw, mw);
                     return new FlatSlabSection(kind, at, total, new FlatSlabStrip(cw, mc, Steel(mc)), new FlatSlabStrip(mw, mm, Steel(mm)));
                 }
             }

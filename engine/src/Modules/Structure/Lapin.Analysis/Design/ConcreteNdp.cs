@@ -155,6 +155,11 @@ namespace Lapin.Analysis.Design;
 /// </param>
 /// <param name="FireLoadFactor">ηfi of EN 1992-1-2 2.4.2(3), the share of the design load a fire's situation takes (0.7 recommended).</param>
 /// <param name="FireEccentricityMax">e_max of EN 1992-1-2 5.3.2(2), Method A's largest first-order eccentricity, a fraction of h (0.15 recommended).</param>
+/// <param name="FlatSlabShares">
+/// The column and middle strips' shares of a flat slab's virtual-frame moments (Annex I, Table I.1), six fractions: column and middle
+/// at an interior support, at an exterior support, in a span. Null takes the middle of Table I.1's ranges, 0.70/0.30, 0.70/0.30 and
+/// 0.60/0.40 (<see cref="FlatSlabStripShares.TableI1"/>). Code only: a pack's data does not give them.
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -184,8 +189,12 @@ public sealed record ConcreteNdp(
     double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null,
     double SwayK1 = 0.31, double SwayK2 = 0.62, double GammaCE = 1.2,
     double NuPrimeFck = 250, double NodeK1 = 1.0, double NodeK2 = 0.85, double NodeK3 = 0.75, double NodeK4 = 3.0,
-    bool FireTablesCte = false, double FireLoadFactor = 0.7, double FireEccentricityMax = 0.15)
+    bool FireTablesCte = false, double FireLoadFactor = 0.7, double FireEccentricityMax = 0.15,
+    FlatSlabStripShares? FlatSlabShares = null)
 {
+    /// <summary>The flat slab's strip shares this profile takes: its own, else the middle of Table I.1's ranges.</summary>
+    public FlatSlabStripShares StripShares => FlatSlabShares ?? FlatSlabStripShares.TableI1;
+
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
     public const string RecommendedName = "recommended";
@@ -248,4 +257,14 @@ public sealed record ConcreteNdp(
         "XA3" => WmaxXa3,
         _ => WmaxOf(DesignSettings.DefaultExposure),
     };
+}
+
+/// <summary>
+/// The column and middle strips' shares of a flat slab's virtual-frame moment (EN 1992-1-1 Annex I, Table I.1), as fractions: at an
+/// interior support, at an exterior support and in a span.
+/// </summary>
+public sealed record FlatSlabStripShares(double ColumnInterior, double MiddleInterior, double ColumnExterior, double MiddleExterior, double ColumnSpan, double MiddleSpan)
+{
+    /// <summary>The middle of Table I.1's ranges for the column strip (60-80 % of a support moment, 50-70 % of a span's), the middle strip the rest.</summary>
+    public static readonly FlatSlabStripShares TableI1 = new(0.70, 0.30, 0.70, 0.30, 0.60, 0.40);
 }

@@ -594,6 +594,8 @@ public class Ec2SpainGuideTests
             SteelStressExponent = 0.5, SpanDepthTable = SpanDepthTable.Spain,
             // The fire rows read CTE DB SI's tables, as the guide's §4.2 copies them.
             FireTablesCte = true,
+            // The flat slab's strip shares of Table 5.5.2.a (page 60).
+            FlatSlabShares = new FlatSlabStripShares(0.75, 0.25, 1.00, 0.20, 0.60, 0.40),
         };
         Assert.Equal(expected, Es);
     }

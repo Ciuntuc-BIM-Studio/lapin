@@ -91,5 +91,9 @@ public static class ConcreteNdpAnnexes
         NuPrimeFck: 250, NodeK1: 1.0, NodeK2: 0.85, NodeK3: 0.75, NodeK4: 3.0,
         // §4.2 (pages 44-46): the fire rows read CTE DB SI's tables as the guide copies them; Anejo 20 5.3.2(2) prints e_max = 0.15 h
         // and 2.4.2(3) ηfi = 0.7, the recommended values.
-        FireTablesCte: true, FireLoadFactor: 0.7, FireEccentricityMax: 0.15);
+        FireTablesCte: true, FireLoadFactor: 0.7, FireEccentricityMax: 0.15,
+        // §5.5.2, Table 5.5.2.a (page 60): the column strip takes 75 % of an interior support's moment (the middle strip 25 %), 100 %
+        // of an exterior support's (and the middle strip 20 % more, 120 % in all, on the safe side of Annex I's 100 %) and 60 % of a
+        // span's (40 %).
+        FlatSlabShares: new FlatSlabStripShares(0.75, 0.25, 1.00, 0.20, 0.60, 0.40));
 }
