@@ -53,7 +53,8 @@ export function ChecksProps({ node }: { node: NodeDto }) {
         <p className="muted small">Indicative: the Eurocodes&apos; recommended values and CR 6-2013; the checks are yours to verify.</p>
       </div>
       {isBar && <DesignFields node={node} />}
-      {(SURFACE_CLASSES as readonly string[]).includes(node.type) && <SurfaceFields node={node} />}
+      {/* The fire resistance is a concrete slab's or wall's: a wall the run checks as masonry has none. */}
+      {(SURFACE_CLASSES as readonly string[]).includes(node.type) && !(data && data.walls.length > 0 && data.surfaces.length === 0) && <SurfaceFields node={node} />}
       {node.type === 'IfcSlab' && <RibFields node={node} />}
     </>
   );

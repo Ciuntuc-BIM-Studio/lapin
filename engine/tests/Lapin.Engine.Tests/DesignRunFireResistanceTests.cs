@@ -15,9 +15,12 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class DesignRunFireResistanceTests
 {
+    // The CTE DB SI tables are Spain's, read under the es concrete profile: these tests are the guide's, so they take it.
+    static readonly ConcreteValues Es25 = new(25e6) { Ndp = ConcreteNdp.Profiles[ConcreteNdpAnnexes.SpainName] };
+
     // 25 MPa with the defaults the design run takes: cover 30 mm, links 8 mm, bars 16 mm, so a bar's axis lies 46 mm from the face.
-    static ConcreteMember Column(double b = 0.3, double h = 0.3) => new(b, h, 3.0, true, new ConcreteValues(25e6), 3.0, 3.0);
-    static ConcreteMember Beam(double b = 0.3, double h = 0.5) => new(b, h, 6.0, false, new ConcreteValues(25e6), 6.0, 6.0);
+    static ConcreteMember Column(double b = 0.3, double h = 0.3) => new(b, h, 3.0, true, Es25, 3.0, 3.0);
+    static ConcreteMember Beam(double b = 0.3, double h = 0.5) => new(b, h, 6.0, false, Es25, 6.0, 6.0);
     static double BarsOf(int n) => n * Math.PI * 0.016 * 0.016 / 4;
     static double Value(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
 
@@ -120,7 +123,7 @@ public class DesignRunFireResistanceTests
     // A column in compression with no moment, its sections at its foot and head.
     static ForceSet Load(double n, double mz = 0, bool seismic = false) =>
         new("uls/1", "ULS 1", [new Section(0, -n, 0, 0, 0, 0, mz), new Section(3, -n, 0, 0, 0, 0, mz)], 3) { Seismic = seismic };
-    static ConcreteMember Square(double side, double l0 = 3.0) => new(side, side, l0, true, new ConcreteValues(25e6), l0, l0);
+    static ConcreteMember Square(double side, double l0 = 3.0) => new(side, side, l0, true, Es25, l0, l0);
 
     [Fact]
     public void Anejo_20_Method_B_governs_where_it_asks_less_than_the_guides_table_and_Method_A()
@@ -238,7 +241,7 @@ public class DesignRunFireResistanceTests
         Assert.Null(Fire(Checked(f, t.Columns[0])));
         Assert.Null(Fire(Checked(f, t.Beams[0])));
 
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 60 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 60 });
         // A 300 mm column at R 60 holds 200/20, so the cast-in-place 250 mm is what it is nearest (250/300); a 300 × 500 beam option 3,
         // 200/20 (200/300).
         var column = Fire(Checked(f, t.Columns[0]))!;
@@ -258,7 +261,7 @@ public class DesignRunFireResistanceTests
     {
         var t = AnalysisRunTests.Frame6x4();
         var f = t.F;
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 60 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 60 });
         f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Columns[0]), ["fireResistance"] = 180 });
         // R 180 asks 350/45 of a column: the side 350/300 = 1.1667 and the axis 45/36 = 1.25 (four corner bars at 46 − 10 mm).
         var own = Fire(Checked(f, t.Columns[0]))!;
@@ -270,11 +273,11 @@ public class DesignRunFireResistanceTests
         // Back to the project's by clearing it, and none at all by 0.
         f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Columns[0]), ["fireResistance"] = null });
         Assert.Equal(60, Num(Fire(Checked(f, t.Columns[0]))!, "R"));
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 0 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 0 });
         Assert.Null(Fire(Checked(f, t.Columns[0])));
 
-        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 300 }));
-        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = -30 }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 300 }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = -30 }));
     }
 
     static JsonObject Surface(Fixture f, string id) => f.Session.Query("analysis.check", new JsonObject { ["id"] = id })!["surfaces"]!.AsArray()[0]!.AsObject();
@@ -296,7 +299,7 @@ public class DesignRunFireResistanceTests
         var wall = Wall(t);
         Assert.Null(Fire(Surface(f, t.Slab)));
 
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 90 });
         // A 200 mm slab at R 90, and a 200 mm wall on both faces, both with a_m 33.
         Assert.Equal(25.0 / 33, (double)Fire(Surface(f, t.Slab))!["utilisation"]!, 4);
         Assert.Equal(0.8, (double)Fire(Surface(f, wall))!["utilisation"]!, 4);
@@ -313,7 +316,7 @@ public class DesignRunFireResistanceTests
         var t = AnalysisRunTests.Frame6x4();
         var f = t.F;
         f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Slab), ["ribSpacing"] = 0.6, ["ribWidth"] = 0.1, ["ribFlange"] = 0.08 });
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 90 });
         var oneWay = Fire(Surface(f, t.Slab))!;
         Assert.Equal(1.5, (double)oneWay["utilisation"]!, 4);
         f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(t.Slab), ["ribWays"] = "two" });
@@ -327,7 +330,7 @@ public class DesignRunFireResistanceTests
     {
         var t = AnalysisRunTests.Frame6x4();
         var f = t.F;
-        f.Run("analysis.setDesign", new JsonObject { ["fireResistance"] = 90 });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es", ["fireResistance"] = 90 });
         // The frame's beams each end on a column with no beam in line beyond it: simply supported, no negative bars to lay.
         Assert.Null(Negative(Checked(f, t.Beams[0])));
 

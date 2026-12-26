@@ -112,6 +112,8 @@ public sealed class NdpRuleSection : IRuleSection
         new("nodeK2", 0.4, 1.2, "k2 of 6.5.4(4), ties in one direction"),
         new("nodeK3", 0.4, 1.2, "k3 of 6.5.4(4), ties in more than one direction"),
         new("nodeK4", 1.0, 4.0, "k4 of 6.5.4(6), a node in triaxial compression"),
+        new("fireLoadFactor", 0.3, 1.0, "ηfi of EN 1992-1-2 2.4.2(3), the fire situation's share of the design load"),
+        new("fireEccentricityMax", 0.15, 0.4, "e_max of EN 1992-1-2 5.3.2(2), Method A's largest eccentricity over h"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -280,6 +282,8 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "nodeK2") is { } nk2) p = p with { NodeK2 = nk2 };
         if (D(values, "nodeK3") is { } nk3) p = p with { NodeK3 = nk3 };
         if (D(values, "nodeK4") is { } nk4) p = p with { NodeK4 = nk4 };
+        if (D(values, "fireLoadFactor") is { } flf) p = p with { FireLoadFactor = flf };
+        if (D(values, "fireEccentricityMax") is { } fem) p = p with { FireEccentricityMax = fem };
         return p;
     }
 

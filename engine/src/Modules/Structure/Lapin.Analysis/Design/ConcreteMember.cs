@@ -182,7 +182,7 @@ public static class ConcreteMembers
             var r = (int)Math.Ceiling(fireResistance);
             checks.Add(FireResistance.Member(m, r, m.Column ? m.ProvidedBars ?? need[2] : need[0], sets));
             // need[1] is the most top steel the piece needs, which is at the support it reaches.
-            if (m.ContinuousSpan is { } span && FireResistance.NegativeBars(r, span, need[1]) is { } negatives)
+            if (m.ContinuousSpan is { } span && FireResistance.NegativeBars(r, span, need[1], c) is { } negatives)
                 checks.Add(negatives);
         }
         checks.Add(BarAnchorages(m, need));

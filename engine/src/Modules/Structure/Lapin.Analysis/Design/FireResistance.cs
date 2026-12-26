@@ -191,8 +191,19 @@ public static class FireResistance
     /// <summary>The least side (mm) of a column cast in place, note 2 of Table 4.2.1.a (EHE). The model has no precast columns.</summary>
     public const double CastInPlaceColumnLeast = 250;
 
-    /// <summary>ηfi, the load a fire's situation takes of the design's (EN 1992-1-2 2.4.2(3), the recommended simplification).</summary>
+    /// <summary>ηfi, the load a fire's situation takes of the design's (EN 1992-1-2 2.4.2(3), the recommended simplification): the recommended profile's.</summary>
     public const double FireLoadFactor = 0.7;
+
+    /// <summary>
+    /// Whether the concrete profile reads the CTE DB SI tables Lapin holds (Spain's <c>es</c>). Other profiles read EN 1992-1-2's own
+    /// tables where Lapin has them (Methods A and B for columns, Table 5.4 for walls) and leave the rest not verified.
+    /// </summary>
+    static bool Cte(ConcreteValues c) => c.Ndp.FireTablesCte;
+
+    /// <summary>The row of a member whose EN 1992-1-2 tables are not in Lapin: not verified, saying which tables and why.</summary>
+    static Check NotHeld(int r, string member, string tables) =>
+        new(CheckKey, RowName(r), $"EN 1992-1-2 {tables}", 0, [new("R", r, "min")],
+            $"{member}: EN 1992-1-2's {tables} are not in Lapin yet, and the tabulated data it holds for this member (CTE DB SI) are read under the es concrete profile only. Not verified.", false);
 
     static string Num(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 
@@ -218,6 +229,7 @@ public static class FireResistance
         var am = c.Edge * 1000 - correction;
         var bars = $"{count} bars, {corners} in the corners ({Num(correction)} mm off the axis distance of {Num(c.Edge * 1000)} mm)";
         if (m.Column) return Column(m, r, barsArea, count, am, bars, sets);
+        if (!Cte(c)) return NotHeld(r, "A beam", "Tables 5.5 and 5.6");
         var b = m.B * 1000;
         const string clause = "CTE DB SI C.2.3, guide Table 4.2.2.a";
         if (BeamUse(r, b, am, b) is not { } beam)
@@ -229,13 +241,18 @@ public static class FireResistance
 
     static Check Column(ConcreteMember m, int r, double barsArea, int count, double am, string bars, IReadOnlyList<ForceSet>? sets)
     {
-        const string table = "CTE DB SI C.2.2, guide Table 4.2.1.a";
+        var cte = Cte(m.C);
+        var table = cte ? "CTE DB SI C.2.2, guide Table 4.2.1.a" : "EN 1992-1-2 5.3";
         if (ColumnLeast(r) is not { } col)
-            return new Check(CheckKey, RowName(r), table, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
+            return new Check(CheckKey, RowName(r), table, 0, [new("R", r, "min")], cte ? "Table 4.2.1.a stops at R 240: not verified." : "The tables stop at R 240: not verified.", false);
         var b = Math.Min(m.B, m.H) * 1000;
         var a = m.C.Edge * 1000;
-        var best = (Utilisation: Math.Max(col.B / b, col.A / am), Clause: table, By: "Table 4.2.1.a");
-        var values = new List<Shown> { new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", col.B, "mm"), new("a_m min", col.A, "mm") };
+        // Under a profile other than es only Methods A and B (EN 1992-1-2 Tables 5.2a and 5.2b) are read: Table 4.2.1.a and the
+        // 250 mm least side of a column cast in place are CTE DB SI's and EHE's.
+        var best = cte ? (Utilisation: Math.Max(col.B / b, col.A / am), Clause: table, By: "Table 4.2.1.a") : (Utilisation: double.PositiveInfinity, Clause: table, By: "");
+        var values = cte
+            ? new List<Shown> { new("R", r, "min"), new("b", b, "mm"), new("a_m", am, "mm"), new("b min", col.B, "mm"), new("a_m min", col.A, "mm") }
+            : new List<Shown> { new("R", r, "min"), new("b", b, "mm") };
         var methods = "";
         if (sets != null)
         {
@@ -249,11 +266,20 @@ public static class FireResistance
             {
                 if (axis is not { } need) return $" {name} not read: {not}.";
                 values.Add(new($"a min ({name})", need, "mm"));
-                if (need / a < best.Utilisation) best = (need / a, $"EN 1992-1-2 5.3, Anejo 20 Table {sheet}", $"{name} (Table {sheet})");
+                var printed = cte ? sheet : sheet.Replace("A20.", "");
+                if (need / a < best.Utilisation) best = (need / a, cte ? $"EN 1992-1-2 5.3, Anejo 20 Table {sheet}" : $"EN 1992-1-2 5.3, Table {printed}", $"{name} (Table {printed})");
                 return $" {name} asks an axis distance of {Num(need)} mm.";
             }
             methods = Say("Method A", "A20.5.2a", read.AxisA, read.NotA) + Say("Method B", "A20.5.2b", read.AxisB, read.NotB)
-                + " In both, N0Ed,fi = 0.7 NEd of the non-seismic combinations and l0,fi is the buckling length at room temperature; μfi is against the axial resistance at the same eccentricity, second order in.";
+                + $" In both, N0Ed,fi = {Num(m.C.Ndp.FireLoadFactor)} NEd of the non-seismic combinations (ηfi) and l0,fi is the buckling length at room temperature; μfi is against the axial resistance at the same eccentricity, second order in.";
+        }
+        if (!cte)
+        {
+            if (!double.IsFinite(best.Utilisation))
+                return new Check(CheckKey, RowName(r), table, 0, values,
+                    $"Neither Method A nor Method B of EN 1992-1-2 5.3 can be read for this column{(sets == null ? "" : ":")}{methods} Annex C and the column tables of CTE DB SI (read under the es profile) are not used here: not verified.", false);
+            return new Check(CheckKey, RowName(r), best.Clause, best.Utilisation, values,
+                $"Read by {best.By}, the reading that asks least; exposed on three or four faces; {bars}.{methods} {DurabilityCover}");
         }
         var side = CastInPlaceColumnLeast / b;
         var narrow = side > best.Utilisation;
@@ -285,15 +311,17 @@ public static class FireResistance
         // The first-order eccentricity carries the imperfection l0/400, as the column's own check does (5.2(7)).
         var eStrong = (governing.Max(x => x.Strong) + m.L0Y / 400) * 1000;
         var eWeak = (governing.Max(x => x.Weak) + m.L0Z / 400) * 1000;
-        var n = LoadLevel(FireLoadFactor * governing.Max(x => x.N), acFcd, asFyd);
+        var etaFi = c.Ndp.FireLoadFactor;
+        var n = LoadLevel(etaFi * governing.Max(x => x.N), acFcd, asFyd);
 
         double? muFi = null, axisA = null, axisB = null;
         string? notA = null, notB = null;
-        if (!MethodAValid(l0, eStrong, m.H * 1000, barsArea, m.Ac) || !MethodAValid(l0, eWeak, m.B * 1000, barsArea, m.Ac))
-            notA = l0 > MethodAMaxEffectiveLength + 1e-9 ? "l0,fi is over 3 m" : barsArea >= 0.04 * m.Ac ? "the steel is 4 % of the concrete or more" : "e is over 0.15 of the side";
+        var eMax = c.Ndp.FireEccentricityMax;
+        if (!MethodAValid(l0, eStrong, m.H * 1000, barsArea, m.Ac, eMax) || !MethodAValid(l0, eWeak, m.B * 1000, barsArea, m.Ac, eMax))
+            notA = l0 > MethodAMaxEffectiveLength + 1e-9 ? "l0,fi is over 3 m" : barsArea >= 0.04 * m.Ac ? "the steel is 4 % of the concrete or more" : $"e is over {Num(eMax)} of the side";
         else
         {
-            muFi = governing.Max(x => FireLoadFactor * x.N / ConcreteMembers.AxialResistance(m, barsArea, x.Strong, x.Weak));
+            muFi = governing.Max(x => etaFi * x.N / ConcreteMembers.AxialResistance(m, barsArea, x.Strong, x.Weak));
             if (MethodA(r, width, muFi.Value) is not { } need)
                 notA = muFi > 0.7 + 1e-9 ? "μfi is over 0.7" : "the table has no entry for this width and load level";
             else if (need.MinEightBars && count < 8)
@@ -320,6 +348,7 @@ public static class FireResistance
     /// </summary>
     public static Check Wall(ConcreteValues c, int r, double thickness)
     {
+        if (!Cte(c)) return EnWall(c, r, thickness);
         const string clause = "CTE DB SI C.2.2, guide Table 4.2.1.a";
         var i = RowOf(r);
         if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "Table 4.2.1.a stops at R 240: not verified.", false);
@@ -331,11 +360,27 @@ public static class FireResistance
     }
 
     /// <summary>
+    /// A load-bearing wall under a profile other than es: EN 1992-1-2 Table 5.4, exposed on both faces, at μfi = 0.7, the table's
+    /// highest load level, since the run has no resistance of a slender wall to take μfi against; a the cover and half a bar.
+    /// </summary>
+    static Check EnWall(ConcreteValues c, int r, double thickness)
+    {
+        const string clause = "EN 1992-1-2 5.4.2, Table 5.4";
+        if (WallAtLevel(r, 0.7, bothFaces: true) is not { } need)
+            return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "The table stops at R 240: not verified.", false);
+        var (t, a) = (thickness * 1000, SurfaceAxis(c, 0));
+        return new Check(CheckKey, RowName(r), clause, Math.Max(need.Thickness / t, need.Axis / a),
+            [new("R", r, "min"), new("t", t, "mm"), new("a", a, "mm"), new("t min", need.Thickness, "mm"), new("a min", need.Axis, "mm"), new("μfi", 0.7, "")],
+            $"Load bearing, exposed on both faces, read at μfi = 0.7 (the table's highest; a lower load level asks less). a is the cover and half a bar, {Num(a)} mm. {DurabilityCover}");
+    }
+
+    /// <summary>
     /// The row of a solid concrete slab (thickness in m) for R: Table 4.2.3.a's one-way column, the strictest, as the model does not
     /// say which edges carry the panel; h_min as a floor that separates.
     /// </summary>
     public static Check SolidSlab(ConcreteValues c, int r, double thickness)
     {
+        if (!Cte(c)) return NotHeld(r, "A solid slab", "Tables 5.8 and 5.9");
         const string clause = "CTE DB SI C.2.3.3, guide Table 4.2.3.a";
         var i = RowOf(r);
         if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "Table 4.2.3.a stops at R 240: not verified.", false);
@@ -359,6 +404,7 @@ public static class FireResistance
     /// </summary>
     public static Check RibbedFloor(ConcreteValues c, int r, double rib, double flange, bool twoWays)
     {
+        if (!Cte(c)) return NotHeld(r, "A ribbed floor", twoWays ? "Tables 5.10 and 5.11" : "Tables 5.5 and 5.6, which a one-way rib is read in,");
         var clause = twoWays ? "CTE DB SI C.2.3.4, guide Table 4.2.4.a" : "CTE DB SI C.2.3.5, guide 4.2.5 and Table 4.2.2.a";
         var i = RowOf(r);
         if (i < 0) return new Check(CheckKey, RowName(r), clause, 0, [new("R", r, "min")], "The tables stop at R 240: not verified.", false);
@@ -387,8 +433,9 @@ public static class FireResistance
     /// the top steel the beam needs (<paramref name="supportSteel"/>, m²); null below R 90 or past the tables. The model holds no bar
     /// lengths, so it is not verified.
     /// </summary>
-    public static Check? NegativeBars(int r, double span, double supportSteel)
+    public static Check? NegativeBars(int r, double span, double supportSteel, ConcreteValues? c = null)
     {
+        if (c is { } values && !Cte(values)) return null;
         if (RowOf(r) < 0 || NegativeSteel(r, span, supportSteel) is not { } rule) return null;
         return new Check(NegativeCheckKey, $"Negative bars in a fire R {r}", "CTE DB SI C.2.3, guide 4.2.2", 0,
             [new("R", r, "min"), new("span", span, "m"), new("length", rule.Length, "m"), new("As support", supportSteel * 1e4, "cm²"), new("As min", rule.MinArea * 1e4, "cm²")],
@@ -497,11 +544,12 @@ public static class FireResistance
     }
 
     /// <summary>
-    /// 5.3.2(2): Method A holds only for an effective length in a fire up to 3 m, a first-order eccentricity up to 0.15 h (the magnitude of e as
-    /// <see cref="Eccentricity"/>) and steel under 4 % of the concrete. Lengths, eccentricity and h in mm, areas in one unit.
+    /// 5.3.2(2): Method A holds only for an effective length in a fire up to 3 m, a first-order eccentricity up to e_max (the magnitude of e as
+    /// <see cref="Eccentricity"/>; <paramref name="eMax"/> a fraction of h, 0.15 recommended, an NDP of the concrete profile) and steel
+    /// under 4 % of the concrete. Lengths, eccentricity and h in mm, areas in one unit.
     /// </summary>
-    public static bool MethodAValid(double l0Fi, double e, double h, double steelArea, double concreteArea) =>
-        l0Fi <= MethodAMaxEffectiveLength + 1e-9 && Math.Abs(e) <= 0.15 * h + 1e-9 && steelArea < 0.04 * concreteArea;
+    public static bool MethodAValid(double l0Fi, double e, double h, double steelArea, double concreteArea, double eMax = 0.15) =>
+        l0Fi <= MethodAMaxEffectiveLength + 1e-9 && Math.Abs(e) <= eMax * h + 1e-9 && steelArea < 0.04 * concreteArea;
 
     // Table A20.5.2b, by R then ω = 0.1, 0.5, 1.0, each with the cells for n = 0.15, 0.3, 0.5, 0.7; "(1)" needs a width over 600 mm.
     static readonly string[][][] MethodBTable =

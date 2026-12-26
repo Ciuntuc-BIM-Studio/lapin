@@ -88,5 +88,8 @@ public static class ConcreteNdpAnnexes
         SwayK1: 0.31, SwayK2: 0.62, GammaCE: 1.2,
         // 6.4 (pages 98-101, eqs 6.57-6.63): ν' = 1 − fck/250 and k1, k2, k3; k4 = 3.0 is Anejo 19's 6.5.4(6), which the
         // guide prints as 3 (1 − fck/250) fcd (eq. 6.64): all the recommended values.
-        NuPrimeFck: 250, NodeK1: 1.0, NodeK2: 0.85, NodeK3: 0.75, NodeK4: 3.0);
+        NuPrimeFck: 250, NodeK1: 1.0, NodeK2: 0.85, NodeK3: 0.75, NodeK4: 3.0,
+        // §4.2 (pages 44-46): the fire rows read CTE DB SI's tables as the guide copies them; Anejo 20 5.3.2(2) prints e_max = 0.15 h
+        // and 2.4.2(3) ηfi = 0.7, the recommended values.
+        FireTablesCte: true, FireLoadFactor: 0.7, FireEccentricityMax: 0.15);
 }

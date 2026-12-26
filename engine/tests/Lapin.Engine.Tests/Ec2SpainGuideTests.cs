@@ -592,6 +592,8 @@ public class Ec2SpainGuideTests
             CrackControlTables = CrackControlTables.Spain,
             FootingBarMin = 12, CoverStructuralClasses = 0,
             SteelStressExponent = 0.5, SpanDepthTable = SpanDepthTable.Spain,
+            // The fire rows read CTE DB SI's tables, as the guide's §4.2 copies them.
+            FireTablesCte = true,
         };
         Assert.Equal(expected, Es);
     }

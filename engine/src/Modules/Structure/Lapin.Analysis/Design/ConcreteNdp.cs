@@ -148,6 +148,13 @@ namespace Lapin.Analysis.Design;
 /// <param name="NodeK2">k2 of 6.5.4(4)(b), a node with ties anchored in one direction (0.85 recommended).</param>
 /// <param name="NodeK3">k3 of 6.5.4(4)(c), a node with ties anchored in more than one direction (0.75 recommended).</param>
 /// <param name="NodeK4">k4 of 6.5.4(6), the most a node in triaxial compression takes: k4 ν' fcd (3.0 recommended).</param>
+/// <param name="FireTablesCte">
+/// Whether the fire rows read the CTE DB SI tables Lapin holds (Spain's, as the guide to the Código Estructural copies them): true
+/// in the <c>es</c> profile. Elsewhere only EN 1992-1-2's tables Lapin has are read (Methods A and B, Table 5.4), and the other
+/// rows are not verified. Code only: a pack's data does not give it.
+/// </param>
+/// <param name="FireLoadFactor">ηfi of EN 1992-1-2 2.4.2(3), the share of the design load a fire's situation takes (0.7 recommended).</param>
+/// <param name="FireEccentricityMax">e_max of EN 1992-1-2 5.3.2(2), Method A's largest first-order eccentricity, a fraction of h (0.15 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -176,7 +183,8 @@ public sealed record ConcreteNdp(
     double CoverAggregateLimit = 32, double CoverAggregateExtra = 5, double CoverStructuralClasses = 1,
     double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null,
     double SwayK1 = 0.31, double SwayK2 = 0.62, double GammaCE = 1.2,
-    double NuPrimeFck = 250, double NodeK1 = 1.0, double NodeK2 = 0.85, double NodeK3 = 0.75, double NodeK4 = 3.0)
+    double NuPrimeFck = 250, double NodeK1 = 1.0, double NodeK2 = 0.85, double NodeK3 = 0.75, double NodeK4 = 3.0,
+    bool FireTablesCte = false, double FireLoadFactor = 0.7, double FireEccentricityMax = 0.15)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
