@@ -102,6 +102,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.preferences', label: 'Preferences…', keys: 'app.preferences', run: dialog('preferences') },
     { id: 'file.startScreen', label: 'Start screen', run: () => useUi.setState({ screen: 'start' }) },
     { id: 'file.leave', label: 'Leave session', run: () => leave() },
+    // The desktop app closed from its menu (GitHub #342: only its window's × closed it), asking about unsaved work as the × does.
+    { id: 'file.exit', label: 'Exit', menu: 'exit', shown: () => isDesktop(), run: () => { void import('@tauri-apps/api/window').then((w) => w.getCurrentWindow().close()); } },
   ];
 }
 
@@ -122,6 +124,7 @@ export const HOST_SECTIONS: FileSection[] = [
   { ids: ['file.optimizeIfc', 'file.extensions', 'file.connectAgent'] },
   // Preferences (Developer extras among them) where the guide and the Script panel's hint send people: File → Preferences….
   { ids: ['file.preferences', 'file.startScreen'] },
+  { ids: ['file.exit'] },
 ];
 
 /** The submenu of HOST_SECTIONS each FileMenuSection names. */
