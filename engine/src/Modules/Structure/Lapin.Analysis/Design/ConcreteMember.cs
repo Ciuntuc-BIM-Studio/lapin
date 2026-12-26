@@ -371,9 +371,16 @@ public static class ConcreteMembers
     /// </summary>
     static bool BottomFace(ConcreteMember m, IReadOnlyList<ForceSet> sets, double[] need)
     {
-        if (m.SystemKey is { } system) return system != "cantilever";
-        if (Math.Abs(need[0] - need[1]) > 1e-9 * Math.Max(need[0], need[1])) return need[0] > need[1];
         var mz = sets.SelectMany(f => f.Sections).Select(x => x.Mz).DefaultIfEmpty().ToList();
+        // 7.4.2(2): a span is read at mid-span, a cantilever at its support; a member whose moments never bend that face is read at the other.
+        if (m.SystemKey is { } system)
+        {
+            var span = system != "cantilever";
+            if (span && mz.Max() <= 0 && mz.Min() < 0) return false;
+            if (!span && mz.Min() >= 0 && mz.Max() > 0) return true;
+            return span;
+        }
+        if (Math.Abs(need[0] - need[1]) > 1e-9 * Math.Max(need[0], need[1])) return need[0] > need[1];
         return mz.Max() >= -mz.Min();
     }
 
