@@ -144,20 +144,23 @@ public static class BarAnchorage
     }
 
     /// <summary>
-    /// The cover cd of Figure 8.3 for straight bars in a beam or a column's face: the least of half the bars' pitch
-    /// (<paramref name="width"/> across, <paramref name="count"/> bars in the row), the side cover and the cover below, both
-    /// <paramref name="cover"/> to the bar's surface. A single bar has no pitch.
+    /// The cover cd of Figure 8.3 for straight bars in a beam or a column's face: cd = min(a/2, c1, c), a the clear distance
+    /// between the bars (<paramref name="width"/> across, <paramref name="count"/> bars in the row: their pitch less a bar), c1 the
+    /// side cover and c the cover below, both <paramref name="cover"/> to the bar's surface. A single bar has no neighbour.
     /// </summary>
     public static double Cd(double width, double cover, double phi, int count)
     {
         var pitch = count > 1 ? (width - 2 * cover - phi) / (count - 1) : double.PositiveInfinity;
-        return Math.Min(cover, pitch / 2);
+        return Math.Min(cover, (pitch - phi) / 2);
     }
 
     /// <summary>
     /// The clear distance ss between two lapped bars of 8.7.2(3) and 8.2(2): under 4 φ and 50 mm (the lesser; over it the lap is
     /// lengthened by the gap) and in tension over the least spacing, the largest of φ of the larger bar, 20 mm and the aggregate's
     /// Tmax + 5 mm and 1.25 Tmax; compressed bars may touch. Returns the least (exclusive) and the greatest clear distance, in m.
+    /// The tension minimum between the lapped bars and the 1.25 Tmax term are the Spanish guide's (its eq. 8.10, after the Código
+    /// Estructural); EN 1992-1-1 8.2(2) asks max(k1 φ, dg + k2, 20 mm) between bars (k1 = 1 and k2 = 5 mm recommended) and lets lapped
+    /// bars touch. Only the tests call it; a check that reads it is to take these values from the concrete profile first.
     /// </summary>
     public static (double MinExclusive, double Max) LappedBarsClearDistance(double phi, double aggregate, bool tension = true) =>
         (tension ? Math.Max(Math.Max(phi, 0.02), Math.Max(1.25 * aggregate, aggregate + 0.005)) : 0, Math.Min(4 * phi, 0.05));
@@ -169,7 +172,7 @@ public static class BarAnchorage
     /// The transverse reinforcement of a lap, 8.7.4. Asked only for bars of 20 mm or more with 25 % or more of the section lapped;
     /// under either the member's links stand for it (8.7.4.1(2)). Its total area is that of one lapped bar (the largest), in two halves in
     /// the outer thirds of the lap (Figure 8.9 a) for bars in tension, and for those in compression one bar more stands 4 φ outside each
-    /// end (8.7.4.2); over 50 % lapped with the laps less than 10 φ apart it is made of links or U bars (8.7.4.1(4)).
+    /// end (8.7.4.2); over 50 % lapped with the laps 10 φ apart or less (a ≤ 10 φ) it is made of links or U bars (8.7.4.1(4)).
     /// <paramref name="aInPhi"/> is the distance between the nearest laps in diameters, <paramref name="lap"/> the lap's length (m).
     /// </summary>
     public static LapTransverse TransverseAtLap(double largestPhi, double percentLapped, double aInPhi, double lap, bool tension)
@@ -178,7 +181,7 @@ public static class BarAnchorage
         if (!required) return new LapTransverse(false, 0, false, [], 0);
         var area = Math.PI * largestPhi * largestPhi / 4;
         IReadOnlyList<(double, double, double)> zones = [(0, lap / 3, area / 2), (2 * lap / 3, lap, area / 2)];
-        return new LapTransverse(true, area, percentLapped > 50 && aInPhi < 10, zones, tension ? 0 : 4 * largestPhi);
+        return new LapTransverse(true, area, percentLapped > 50 && aInPhi <= 10 + 1e-9, zones, tension ? 0 : 4 * largestPhi);
     }
 
     /// <summary>

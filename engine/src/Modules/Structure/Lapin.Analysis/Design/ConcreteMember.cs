@@ -264,8 +264,8 @@ public static class ConcreteMembers
         {
             var phi = m.ProvidedBarDiameter ?? c.Bar;
             var bar = Math.PI * phi * phi / 4;
-            var perFace = m.ProvidedBarsPerFace ?? Math.Max(2, (int)Math.Ceiling(need[2] / bar / 4) + 1);
-            var sigma = BarAnchorage.StressOf(c.Fyd, need[2], m.ProvidedBars ?? 0);
+            var perFace = m.ProvidedBarsPerFace ?? Math.Max(2, (int)Math.Ceiling((need[2] + need[5]) / bar / 4) + 1);
+            var sigma = BarAnchorage.StressOf(c.Fyd, need[2] + need[5], m.ProvidedBars ?? 0);
             return [new("column bars", phi, sigma, BondCondition.Good, BarAnchorage.Cd(Math.Min(m.B, m.H), cover, phi, perFace), perFace)];
         }
         BarRow Face(string name, double area, BondCondition bond)

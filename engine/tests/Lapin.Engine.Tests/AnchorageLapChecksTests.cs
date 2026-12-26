@@ -125,12 +125,12 @@ public class AnchorageLapChecksTests
     }
 
     [Fact]
-    public void Figure_8_3_cd_is_the_cover_or_half_the_bars_pitch_whichever_is_less()
+    public void Figure_8_3_cd_is_the_cover_or_half_the_clear_distance_between_the_bars_whichever_is_less()
     {
-        // 300 mm wide, 38 mm to the bar's surface, φ16: three bars are (300 − 76 − 16)/2 = 104 mm apart, half 52 mm, so the cover's 38 mm;
-        // six bars are 208/5 = 41.6 mm apart, half 20.8 mm.
+        // 300 mm wide, 38 mm to the bar's surface, φ16: three bars are (300 − 76 − 16)/2 = 104 mm apart, 88 mm clear, half 44 mm, so
+        // the cover's 38 mm; six bars are 208/5 = 41.6 mm apart, 25.6 mm clear (a of Figure 8.3), half 12.8 mm.
         Assert.Equal(0.038, BarAnchorage.Cd(0.300, 0.038, 0.016, 3), 9);
-        Assert.Equal(0.0208, BarAnchorage.Cd(0.300, 0.038, 0.016, 6), 9);
+        Assert.Equal(0.0128, BarAnchorage.Cd(0.300, 0.038, 0.016, 6), 9);
         Assert.Equal(0.038, BarAnchorage.Cd(0.300, 0.038, 0.016, 1), 9);
     }
 

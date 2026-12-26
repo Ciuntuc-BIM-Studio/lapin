@@ -19,6 +19,10 @@ public enum BeamTestEnd
 /// edificación — Hormigón Armado</i> (March 2025, revised October 2025), §8.2, and its lengths are shorter than
 /// <see cref="BarAnchorage"/>'s, which is Anejo 19 8.4 (EN 1992-1-1), the route for bars certified by the geometry of their ribs. The
 /// two are never mixed in one length. Lengths in m, as the rest of the engine; the guide's tables are in mm and cm.
+/// <para>
+/// Indicative: the coefficients m, β and α are the guide's printed values, held here for its worked examples; no check reads
+/// this class yet, and one that does is to take them from the <c>es</c> concrete profile, as the other national values are.
+/// </para>
 /// </summary>
 public static class BeamTestAnchorage
 {
