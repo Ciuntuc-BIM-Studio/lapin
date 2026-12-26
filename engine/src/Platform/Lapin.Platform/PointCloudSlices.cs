@@ -13,15 +13,18 @@ namespace Lapin.Platform;
 /// default), a section the slice just behind its plane, an elevation every point it faces, the nearest in front. The
 /// dots are a picture laid under the drawing (a raster at a quarter of a paper millimetre, so sheets and the PDF print it
 /// as the screen shows it; each point a dot of two pixels, its colour darkened so a pale scan reads on paper), with the points as snaps to trace over (decimated to one a few pixels). The octree is read
-/// from the root down, a node's children only while its sample is coarser than a pixel, so a plan of a whole scan reads
-/// little of it.
+/// from the root down, level by level (forum topic 628: read depth first, a scan's last parts went once the budget of points
+/// was spent, so a scale that read deeper lost whole rooms), a node's children only while its sample is coarser than a pixel,
+/// so a plan of a whole scan reads little of it. A cropped view (forum topic 68) draws only what is inside its crop region,
+/// and its picture's pixel is no coarser than the region needs (not the whole scan's breadth).
 /// </summary>
 public static class PointCloudSlices
 {
     /// <summary>A pixel of the picture on paper (mm).</summary>
     public const double PaperPixel = 0.2;
     const int MaxSide = 4096;
-    const int MaxPoints = 6_000_000;
+    /// <summary>The most points a slice reads (settable by the tests, to see the budget spread over the whole slice).</summary>
+    public static int MaxPoints { get; set; } = 6_000_000;
     const int MaxSnaps = 20_000;
 
     sealed record Drawn(string Id, byte[] Png, Vec2[] Corners, Vec2[] Snaps, int Points);
@@ -61,11 +64,12 @@ public static class PointCloudSlices
         var t = PointCloudLinks.TransformOf(c.Model, link);
         var f = spec.Frame;
         var px = PaperPixel * c.Scale / 1000;
-        var key = string.Join('|', link.Str("key"), string.Join(',', t.Select(v => v.ToString("R"))), spec.Kind, f.Origin, f.Right, f.Up, f.Dir, spec.Span, spec.Rise,
+        var crop = ViewCrops.ActiveOf(c.Model, c.View, c.Scale);
+        var key = string.Join('|', crop is { } ck ? $"{ck.Model.Min}{ck.Model.Max}{ck.Turn:R}" : "", link.Str("key"), string.Join(',', t.Select(v => v.ToString("R"))), spec.Kind, f.Origin, f.Right, f.Up, f.Dir, spec.Span, spec.Rise,
             px.ToString("R"), look.ColorMode, look.Halftone, look.Slice, string.Join(',', look.HiddenClasses.Order()), look.Crop?.ToJson().ToJsonString() ?? "");
         lock (Gate)
             if (Cache.TryGetValue(key, out var hit)) { Order.Remove(key); Order.AddFirst(key); return hit; }
-        var d = Render(c, spec, store, t, look, px);
+        var d = Render(c, spec, store, t, look, px, crop);
         if (d == null) return null;
         // Its own id: one sheet may hold two views of the same cloud, each its own picture.
         d = d with { Id = $"pointcloud:{link.Id}:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)))[..12]}" };
@@ -89,7 +93,7 @@ public static class PointCloudSlices
         _ => (0, double.PositiveInfinity),
     };
 
-    static Drawn? Render(ViewContext c, ViewSpec spec, PointStore store, double[] t, PointCloudLinks.Look look, double px)
+    static Drawn? Render(ViewContext c, ViewSpec spec, PointStore store, double[] t, PointCloudLinks.Look look, double px, ViewCrops.Active? region = null)
     {
         var f = spec.Frame;
         var (dmin, dmax) = Range(spec, look.Slice);
@@ -108,17 +112,28 @@ public static class PointCloudSlices
         }
         if (spec.Span is { } sw) (bl, bh) = (Math.Max(bl, sw.Min), Math.Min(bh, sw.Max));
         if (spec.Rise is { } rw) (bu, buh) = (Math.Max(bu, rw.Min), Math.Min(buh, rw.Max));
+        // Cropped: only the region (its box as the drawing's axes see it, a turned plan's region turned back).
+        (double Min, double Max)? cropX = null, cropY = null;
+        if (region != null)
+        {
+            var cs = region.Corners(region.Model);
+            cropX = (cs.Min(q => q.X), cs.Max(q => q.X));
+            cropY = (cs.Min(q => q.Y), cs.Max(q => q.Y));
+            (bl, bh) = (Math.Max(bl, cropX.Value.Min), Math.Min(bh, cropX.Value.Max));
+            (bu, buh) = (Math.Max(bu, cropY.Value.Min), Math.Min(buh, cropY.Value.Max));
+        }
         var reach = Math.Max(px, Math.Max(bh - bl, buh - bu) / (MaxSide - 2));
         var children = new Dictionary<string, List<PointStore.Node>>();
         foreach (var n in store.Nodes) if (n.Name.Length > 1) { var p = n.Name[..^1]; if (!children.TryGetValue(p, out var l)) children[p] = l = []; l.Add(n); }
         var take = new List<PointStore.Node>();
-        var stack = new Stack<PointStore.Node>();
-        if (store.Get("r") is { } root) stack.Push(root);
+        // Breadth first: the budget spent level by level over the whole slice, never on one corner of it.
+        var stack = new Queue<PointStore.Node>();
+        if (store.Get("r") is { } root) stack.Enqueue(root);
         long total = 0;
         bool Inside((double Min, double Max) along, (double Min, double Max)? window) => window is not { } w || along.Max >= w.Min && along.Min <= w.Max;
         while (stack.Count > 0 && total < MaxPoints)
         {
-            var n = stack.Pop();
+            var n = stack.Dequeue();
             var (x, y, z, e) = store.CubeOf(n.Name);
             double dl = double.MaxValue, dh = double.MinValue, rl = double.MaxValue, rh = double.MinValue, ul = double.MaxValue, uh = double.MinValue;
             for (var k = 0; k < 8; k++)
@@ -131,10 +146,10 @@ public static class PointCloudSlices
                 (rl, rh) = (Math.Min(rl, at.X), Math.Max(rh, at.X));
                 (ul, uh) = (Math.Min(ul, at.Y), Math.Max(uh, at.Y));
             }
-            if (dh < dmin || dl > dmax || !Inside((rl, rh), spec.Span) || !Inside((ul, uh), spec.Rise)) continue;
+            if (dh < dmin || dl > dmax || !Inside((rl, rh), spec.Span) || !Inside((ul, uh), spec.Rise) || !Inside((rl, rh), cropX) || !Inside((ul, uh), cropY)) continue;
             take.Add(n);
             total += n.Count;
-            if (e / PointStore.Resolution * scale > reach && children.TryGetValue(n.Name, out var kids)) foreach (var k in kids) stack.Push(k);
+            if (e / PointStore.Resolution * scale > reach && children.TryGetValue(n.Name, out var kids)) foreach (var k in kids) stack.Enqueue(k);
         }
         // The points in the slice, mapped into the view.
         var pts = new List<(Vec2 At, double Depth, byte R, byte G, byte B)>();
@@ -155,6 +170,7 @@ public static class PointCloudSlices
                 var at = f.Map(w);
                 if (spec.Span is { } sp && (at.X < sp.Min || at.X > sp.Max)) continue;
                 if (spec.Rise is { } ri && (at.Y < ri.Min || at.Y > ri.Max)) continue;
+                if (region != null && !region.Inside(at, region.Model)) continue;
                 var (r, g, b) = ColorOf(look.ColorMode, store, p, i, (wz - zLo) / Math.Max(zHi - zLo, 1e-6));
                 if (look.Halftone) (r, g, b) = ((byte)(r + (255 - r) * 0.6), (byte)(g + (255 - g) * 0.6), (byte)(b + (255 - b) * 0.6));
                 pts.Add((at, dep, r, g, b));
