@@ -289,7 +289,7 @@ function DesignValues() {
   return (
     <details className="small" data-testid="checks-design-values">
       <summary>Design values of the project</summary>
-      <div className="row wrap">
+      <div className="row design-fields">
         {PROJECT_FIELDS.map((f) => (
           <Field key={f.key} label={f.label} title={f.title} test={`design-${f.key}`} value={projectText(own[f.key] as number | undefined, f.scale)}
             placeholder={projectText(o.defaults[f.key], f.scale)} onApply={(text) => { const v = projectValue(text, f.scale); if (v !== undefined) set(f.key, v); return v !== undefined; }} />
