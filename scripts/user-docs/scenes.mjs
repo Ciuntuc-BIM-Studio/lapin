@@ -8214,8 +8214,8 @@ export const scenes = [
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinSurfaceFinishType' && n.name === 'Clay plaster 30'), 'New surface finish… makes the finish');
       await t.until(async () => await t.page.locator('[data-testid=finish-painter] [data-palette="Clay plaster 30"]').count() === 1, 'it is in the palette');
       t.expect(await t.page.locator('[data-testid=finish-painter] [data-testid=finish-edit]').count() >= 3, 'each finish of the project has its pencil');
-      // The 3D view's Display chip (its overlay docks, decision 4563) lies over the panel's header: Done clicked as the element.
-      await t.page.locator('[data-testid=finish-painter-done]').evaluate((e) => e.click());
+      // The panel stands in the view's bottom-left dock, clear of the 3D Display chip (decision 4563 and the fix after it): Done takes a real click.
+      await t.page.locator('[data-testid=finish-painter-done]').click({ timeout: 5000 });
       await t.wait(400);
       t.expect(await t.page.locator('[data-testid=finish-painter]').count() === 0, 'Done leaves the painter');
     },
@@ -21511,8 +21511,21 @@ export const scenes = [
         for (const view of full ? views : views.slice(0, 2)) {
           await view.open();
           await t.wait(view.id === '3d' ? 1500 : 800);
-          for (const state of w === 1600 ? ['all'] : full ? ['nothing', 'selection', 'tool', 'error', 'all'] : ['nothing', 'all']) {
+          for (const state of w === 1600 ? ['all', 'painter'] : full ? ['nothing', 'selection', 'tool', 'error', 'all'] : ['nothing', 'all']) {
             if (state === 'nothing') { await t.ui({ selection: null, selected: [] }); }
+            if (state === 'painter' && view.id !== '3d') continue;
+            if (state === 'painter') {
+              // The finish painter's panel stands in the bottom-left dock, clear of the Display chip; its Done button takes a real mouse click (it lay under the chip once).
+              await t.tool('architecture.finishPainter');
+              await t.page.waitForSelector('[data-testid=finish-painter]', { timeout: 10_000 });
+              await t.wait(400);
+              const hit = await t.page.evaluate(() => {
+                const b = document.querySelector('[data-testid=finish-painter-done]').getBoundingClientRect();
+                const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+                return !!top?.closest('[data-testid=finish-painter-done]');
+              });
+              if (!hit) failures.push(`${view.id} ${w}×${h} ${state}: the Done button of the finish painter is covered`);
+            }
             if (state === 'selection' && (view.id === 'plan' || view.id === '3d')) {
               await select(t, walls[0].id);
               // As a user selects: a click on the wall in the plan (the selection toolbar follows that).
@@ -21538,6 +21551,7 @@ export const scenes = [
             for (const n of r.shown) everShown.add(n);
             if (shotDir && !process.env.LAPIN_DOCK_SKIP) await t.page.screenshot({ path: `${shotDir}/${t.lang}-${w}x${h}-${view.id}-${state}.png` }).catch(() => {});
             if (r.out.length) failures.push(`${view.id} ${w}×${h} (${r.view}) ${state} [${r.shown.join(', ')}]: ${r.out.join('; ')}`);
+            if (state === 'painter') { await t.page.locator('[data-testid=finish-painter-done]').click({ timeout: 5000 }); await t.wait(300); }
             if (state === 'tool' || state === 'all') await t.keys('Escape', 'Escape');
             if (state === 'error' || state === 'all') await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
             if (state === 'all') await t.page.evaluate(async () => {
@@ -21587,7 +21601,7 @@ export const scenes = [
       }
       t.expect(failures.length === 0, `overlays meet or leave their view:\n  ${failures.join('\n  ')}`);
       // The check is only worth something while it sees the overlays: the mode card, the error, Zoom, the selection toolbar, the hotbar and the missions at least.
-      for (const n of ['hud-card', 'error', 'view-zoom', 'sel-mini-bar', 'hotbar', 'mission-pill', 'replay-bar', 'hud-hint', 'hud-map', 'view-toolbar']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
+      for (const n of ['finish-painter', 'hud-card', 'error', 'view-zoom', 'sel-mini-bar', 'hotbar', 'mission-pill', 'replay-bar', 'hud-hint', 'hud-map', 'view-toolbar']) t.expect(everShown.has(n), `the overlay ${n} was on the screen and measured (saw: ${[...everShown].join(', ')})`);
     },
   },
   {

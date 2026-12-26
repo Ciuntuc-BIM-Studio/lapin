@@ -26,6 +26,15 @@ describe('the overlay docks (audit P25)', () => {
     expect(pickHost({}, { inPane: true, pane: 0, active: 0 }, 'br')).toBeUndefined();
   });
 
+  it('docks every module card built on .sel-card (it carries no position of its own since the docks: decision 4563)', () => {
+    // The finish painter's panel lay over the 3D Display chip, its Done button out of the mouse's reach; the analysis, mode, task, simulation and scan cards stood in the flow.
+    for (const f of ['architecture/FinishPainterPanel', 'analysis/AnalysisCard', 'analysis/Mode3D', 'planning/SelectionToTask', 'planning/SimulationView', 'scan/ScanMap3D']) {
+      const src = readFileSync(new URL(`../modules/${f}.tsx`, import.meta.url), 'utf8');
+      expect(src, `${f} puts its card in a dock`).toMatch(/<Docked at="(tl|bl)"[^>]*>\s*<div data-overlay="[a-z-]+" className="sel-card/);
+    }
+    expect(css).not.toMatch(/^\.sel-card\.[a-z-]+ \{[^}]*(^|[;\s{])(position|left|right|top|bottom)\s*:/m);
+  });
+
   it('squeezes a stack that passes its share of the view', () => {
     expect(SQUEEZE_AT).toBe(0.4);
     expect(squeezes(200, 527, SQUEEZE_AT)).toBe(false);
