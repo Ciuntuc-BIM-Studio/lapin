@@ -83,7 +83,7 @@ public class Ec2WorkedExamplesJrcShearWallsTests
         // assumption holds and only the minimum reinforcement As,v,min is needed. The book prints the limit, not the ratio; worked
         // from its inputs, NEd/NB = 27 318 · (1.12 · 19)² / (π² · 22.825·10⁶) = 0.0549 and f = 1/(1 − 0.0549) = 1.058.
         // The example's EI is Ecd·Ic with no Kc (its k1 is not in the magnification), so kc is 1 here.
-        var magnification = BracingMagnification.Factor(ned: 27318, ecm: 33e6, lambdaCE: 1.2, kc: 1, inertia: 0.83, height: 19);
+        var magnification = BracingMagnification.Factor(ned: 27318, ecm: 33e6, gammaCE: ConcreteNdp.RecommendedProfile.GammaCE, kc: 1, inertia: 0.83, height: 19);
         Assert.Equal(0.0549, magnification.Ratio, 4);
         Assert.Equal(1.058, magnification.F, 3);
         Assert.True(magnification.F <= BracingMagnification.FactorLimit);
