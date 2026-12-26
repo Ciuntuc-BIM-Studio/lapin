@@ -2,31 +2,31 @@
   "licence": "OFL-1.1",
   "licenceFile": "OFL.txt",
   "source": "Liberation fonts 2.1.x (https://github.com/liberationfonts/liberation-fonts), renamed: Reserved Font Names Liberation, Arimo, Tinos",
-  "letters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸĂăȘșȚțαβγδεηθλμνπρστφψωΔΣΦΩ",
+  "letters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸĂăȘșȚțĀāĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŹźŻżſ΄΅Ά·ΈΉΊΌΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџҐґ",
   "files": {
     "LapinSans": {
       "file": "LapinSans.ttf",
       "from": "LiberationSans-Regular.ttf",
       "version": "Version 2.1.5",
-      "sha256": "1ab0eb17c6b51b7fc3c3fbcd295465f94626560226b59273bae41ce845d3153f"
+      "sha256": "205d336f49d17851fe8dc21793741dceb891013ece91179c61dda0d63c7a12f4"
     },
     "LapinSans-Bold": {
       "file": "LapinSans-Bold.ttf",
       "from": "LiberationSans-Bold.ttf",
       "version": "Version 2.1.5",
-      "sha256": "3c4ec0b8ebe8e5bf3773b51b937fbe61eddeb09226d073c5ebded29aa6688f89"
+      "sha256": "77b8350dd0bd182e7c870cfc10f4a1c05f25ff33cbc2be632e64a7e32179fbb0"
     },
     "LapinSerif": {
       "file": "LapinSerif.ttf",
       "from": "LiberationSerif-Regular.ttf",
       "version": "Version 2.1.5",
-      "sha256": "3397c58926566bd6311be813f952329554441e8bc7a12ae93c24bdf651089dca"
+      "sha256": "dbf7712cea3fdecf7cdb8742d94c5c2d29ce698617479e9bf30349c9f1b79726"
     },
     "LapinSerif-Bold": {
       "file": "LapinSerif-Bold.ttf",
       "from": "LiberationSerif-Bold.ttf",
       "version": "Version 2.1.5",
-      "sha256": "d4b6f28fa41cb7d659b108758fc8cb91b771cc92b57e1ba24bc74c7d00bc2c9e"
+      "sha256": "4fe08c00bac2e19c703a7c15576592476408cf3a8655c0fb5734249ebf88c3e2"
     }
   }
 }

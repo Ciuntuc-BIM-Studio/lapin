@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Lapin.Architecture;
 using Lapin.Drafting;
 using Lapin.Ifc;
+using Lapin.Drawing.Views;
 using Lapin.Model;
 using Lapin.Platform;
 using Lapin.Platform.Cde;
@@ -436,5 +437,32 @@ public sealed class TitleBlockTests : IDisposable
         var blank = (string)f.Run("sheet.create", new JsonObject { ["name"] = "Sketch", ["paper"] = "A3", ["titleBlockId"] = BuiltinTitleBlocks.None })!["id"]!;
         Assert.DoesNotContain(Sheets.Compose(f.Session.Reader, f.Model.Get(blank)!).Pens, p => p.Layer == "FRAME");
         Assert.Throws<CommandException>(() => f.Run("sheet.create", new JsonObject { ["name"] = "X", ["titleBlockId"] = "nothing" }));
+    }
+
+    /// <summary>
+    /// Forum topic 209: a font chosen in the Standard text style (for the letters it has) printed the annotations in it, the title
+    /// block in Lapin Sans. The built-in title block, its revision table, the views' titles and a template's texts with no style of
+    /// their own take the Standard text style's font; a text that names a font or a style keeps it.
+    /// </summary>
+    [Fact]
+    public void Title_blocks_print_in_the_standard_text_styles_font()
+    {
+        var f = F();
+        var a = Sheet(f, name: "Rzut parteru");
+        f.Run("sheet.addViewport", new JsonObject { ["id"] = a, ["viewId"] = "plan:" + f.Storey, ["x"] = 150, ["y"] = 120 });
+        List<PenText> All() => [.. Sheets.Compose(f.Session.Reader, f.Model.Get(a)!).Pens.SelectMany(p => p.Texts)];
+        Assert.All(All(), t => Assert.Equal("sans", t.Font));
+        f.Run("standards.set", new JsonObject { ["kind"] = "text", ["entry"] = new JsonObject { ["id"] = "standard", ["name"] = "Standard", ["height"] = 2.5, ["font"] = "serif" } });
+        var built = All();
+        Assert.Contains(built, t => t.Text == "PROJECT" && t.Font == "serif");
+        Assert.Contains(built, t => t.Text == "Rzut parteru" && t.Font == "serif");
+        Assert.DoesNotContain(built, t => t.Font == "sans");
+
+        var tb = Create(f, Template(120, 40, "bottomRight", Text(2, 30, "{sheet.name}"),
+            new JsonObject { ["type"] = "text", ["at"] = new JsonArray(2, 20), ["text"] = "Mono", ["h"] = 2.5, ["font"] = "mono" }));
+        f.Run("sheet.setTitleBlock", new JsonObject { ["id"] = a, ["titleBlockId"] = tb });
+        var own = All();
+        Assert.Contains(own, t => t.Text == "Rzut parteru" && t.Font == "serif");
+        Assert.Contains(own, t => t.Text == "Mono" && t.Font == "mono");
     }
 }

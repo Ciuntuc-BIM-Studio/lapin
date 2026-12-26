@@ -295,7 +295,7 @@ public static partial class TitleBlocks
             var frame = new Pen("FRAME", "#000000", FramePen, null, null);
             var rules = new Pen("TITLE", "#000000", 0.25, null, null);
             var text = new Pen("TEXT", "#000000", 0, null, null);
-            Sheets.RevisionTable(revisions, frame, rules, text, l.Block.X0, l.Block.Y0, l.Block.X1 - l.Block.X0);
+            Sheets.RevisionTable(revisions, frame, rules, text, l.Block.X0, l.Block.Y0, l.Block.X1 - l.Block.X0, Standards.TextOf(DraftingResources.Book(q.Model), Standards.Standard).Font);
             pens.AddRange([frame, rules, text]);
         }
     }
@@ -440,7 +440,8 @@ public static partial class TitleBlocks
                     var height = Json.Number(item["h"]) ?? style?.Height ?? Standards.TextOf(book, Standards.Standard).Height;
                     var bold = item["bold"] is JsonValue b ? b.TryGetValue<bool>(out var bb) && bb : style?.Bold ?? false;
                     var italic = item["italic"] is JsonValue it ? it.TryGetValue<bool>(out var ii) && ii : style?.Italic ?? false;
-                    var font = (string?)item["font"] ?? style?.Font ?? "sans";
+                    // No style: the Standard text style's font (forum topic 209), as its height.
+                    var font = (string?)item["font"] ?? style?.Font ?? Standards.TextOf(book, Standards.Standard).Font;
                     // Each line of a text one under the other.
                     var rows = value.Split('\n');
                     // Wrapped at its box's width (decision 3450, forum topic 499): broken between words by the rows' printed widths, as a
@@ -512,7 +513,7 @@ public static partial class TitleBlocks
                     foreach (var c in cols.Skip(1)) rules.Segments.Add((P(x + c, y), P(x + c, top)));
                     void Row(double baseY, string[] cells, bool head)
                     {
-                        for (var c = 0; c < cells.Length; c++) text.Texts.Add(new PenText(P(x + cols[c] + 1.2, baseY), cells[c], head ? Math.Min(1.8, size) : size, Anchor: "start", Bold: !head && c == 0));
+                        for (var c = 0; c < cells.Length; c++) text.Texts.Add(new PenText(P(x + cols[c] + 1.2, baseY), cells[c], head ? Math.Min(1.8, size) : size, Anchor: "start", Bold: !head && c == 0, Font: Standards.TextOf(book, Standards.Standard).Font));
                     }
                     Row(top - rowH + rowH * 0.3, [Label("revision", "REV"), Label("date", "DATE"), Label("status", "STATUS"), Label("description", "DESCRIPTION")], true);
                     for (var i = 0; i < shown.Count; i++)

@@ -247,11 +247,13 @@ public static class Sheets
             var (w, h) = vp.Width > 0 && vp.Height > 0 ? (vp.Width, vp.Height) : shown is { } b ? Fit(b, r.Scale) : (120, 80);
             var c = vp.Center ?? (shown is { } bb ? Turning.Turn((bb.Min + bb.Max) * 0.5, -turn) : new Vec2(0, 0));
             // A cropped view (forum topic 68): its box is its crop region as it shows (its annotation crop when that is on; else
-            // the annotations it draws outside the region too), with no margin round it.
+            // the annotations it draws outside the region too, but not the grid axes, levels and other views' marks running
+            // through it, which the box cuts: forum topic 619, a detail's viewport a metre wide for a section line far off),
+            // with no margin round it.
             if (!(vp.Width > 0 && vp.Height > 0) && ViewCrops.ActiveOf(q.Model, view, r.Scale) is { } crop)
             {
                 var (lo, hi) = crop.Annotations ?? crop.Model;
-                if (crop.Annotations == null && Turning.Bounds(r.Pens, turn) is { } drawn)
+                if (crop.Annotations == null && AnnotationBounds(q.Model, r, turn) is { } drawn)
                     (lo, hi) = (new Vec2(Math.Min(lo.X, drawn.Min.X), Math.Min(lo.Y, drawn.Min.Y)), new Vec2(Math.Max(hi.X, drawn.Max.X), Math.Max(hi.Y, drawn.Max.Y)));
                 (w, h) = ((hi.X - lo.X) * k, (hi.Y - lo.Y) * k);
                 c = vp.Center ?? crop.World((lo + hi) * 0.5);
@@ -269,6 +271,34 @@ public static class Sheets
             o.Add(new Placement(vp, view, r, vp.X - w / 2, vp.Y - h / 2, vp.X + w / 2, vp.Y + h / 2, ToPaper) { Middle = c, Boundary = boundary, Turn = turn });
         }
         return o;
+    }
+
+    /// <summary>
+    /// What a cropped view draws outside its region that its viewport's box takes in (turned as the view shows): its annotations
+    /// (dimensions, texts, tags, symbols), not its model's marks (inside the region) nor the datums every view of its level or
+    /// line draws (grid axes, levels, sections', elevations' and callouts' marks), which reach far past a detail.
+    /// </summary>
+    static (Vec2 Min, Vec2 Max)? AnnotationBounds(IModelView m, Views.Rendered r, double turn)
+    {
+        var pts = new List<Vec2>();
+        foreach (var mk in r.Marks)
+        {
+            if (ViewCrops.Active.OfModel(mk) || Datum(m, mk.Owner)) continue;
+            foreach (var l in mk.Lines) pts.AddRange([l.A, l.B]);
+            foreach (var (t, _) in mk.Texts) pts.AddRange([t.At, t.At + new Vec2(0, t.Height * r.Scale / 1000)]);
+        }
+        if (pts.Count == 0) return null;
+        var turned = pts.Select(p => turn == 0 ? p : Turning.Turn(p, turn)).ToList();
+        return (new Vec2(turned.Min(p => p.X), turned.Min(p => p.Y)), new Vec2(turned.Max(p => p.X), turned.Max(p => p.Y)));
+    }
+
+    /// <summary>Whether a mark's owner is a datum drawn by every view of its level or line: a grid's axis, a level, a view's marker, a callout.</summary>
+    static bool Datum(IModelView m, string? owner)
+    {
+        if (owner == null) return false;
+        var hash = owner.IndexOf('#');
+        var e = m.Get(hash > 0 ? owner[..hash] : owner);
+        return e != null && e.Class is Views.Class or Callouts.Class or IfcClass.Grid or IfcClass.BuildingStorey;
     }
 
     // ------------------------------------------------------------ clipping to a viewport's box
@@ -369,6 +399,9 @@ public static class Sheets
 
     static PaperPage Drawn(IQueryContext q, Entity sheet, List<Placement> placements, Issuing? issuing, bool annotations)
     {
+        // The built-in title block, the revision table and the views' titles in the Standard text style's font (forum topic 209:
+        // a font chosen there for its letters printed the annotations in it, the title block still in Lapin Sans).
+        var font = Standards.TextOf(DraftingResources.Book(q.Model), Standards.Standard).Font;
         if (issuing != null)
         {
             var sa = sheet.CloneAttrs();
@@ -425,10 +458,10 @@ public static class Sheets
             var title = new Pen("TEXT", "#000000", 0, null, null) { Viewport = pl.Viewport.Id };
             var rule = new Pen("TITLE", "#000000", RulePen, null, null) { Viewport = pl.Viewport.Id };
             var name = pl.Boundary != null ? $"{pl.View.Name} · {pl.Boundary.Name}" : pl.View.Name;
-            title.Texts.Add(new PenText(new Vec2(x0, y), name, 3.5, Anchor: "start", Bold: true));
-            var nameWidth = TextMeasure.Width(name, 3.5, bold: true);
+            title.Texts.Add(new PenText(new Vec2(x0, y), name, 3.5, Anchor: "start", Font: font, Bold: true));
+            var nameWidth = TextMeasure.Width(name, 3.5, font, bold: true);
             rule.Segments.Add((new(x0, y + 1.5), new(x0 + Math.Max(nameWidth, 30) + 4, y + 1.5)));
-            title.Texts.Add(new PenText(new Vec2(x0 + nameWidth + 4, y), Standards.ScaleText(DraftingResources.Book(q.Model), pl.Drawing.Scale), 2.5, Anchor: "start"));
+            title.Texts.Add(new PenText(new Vec2(x0 + nameWidth + 4, y), Standards.ScaleText(DraftingResources.Book(q.Model), pl.Drawing.Scale), 2.5, Anchor: "start", Font: font));
             ViewportTitle.TurnPens([rule, title], at, tt.Angle);
             pens.AddRange([rule, title]);
         }
@@ -455,21 +488,21 @@ public static class Sheets
         var projectName = Field("project", ProjectName(q));
         // A value shrunk to its cell (3 mm in, 1.5 mm from its right) when it would run over it (decision 3450, forum topic 499);
         // one that fits draws as it always did.
-        static double Fit(string s, double h, bool bold, double width) => TextMeasure.Width(s, h, bold: bold) is var w && w > width ? h * width / w : h;
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 4.5), "PROJECT", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 15), projectName, Fit(projectName, 5, true, bw - 4.5), Anchor: "start", Bold: true));
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 24.5), "SHEET", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 32), sheet.Name, Fit(sheet.Name, 4, true, bw - 54 - 4.5), Anchor: "start", Bold: true));
+        double Fit(string s, double h, bool bold, double width) => TextMeasure.Width(s, h, font, bold: bold) is var w && w > width ? h * width / w : h;
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 4.5), "PROJECT", 1.8, Anchor: "start", Font: font));
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 15), projectName, Fit(projectName, 5, true, bw - 4.5), Anchor: "start", Font: font, Bold: true));
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 24.5), "SHEET", 1.8, Anchor: "start", Font: font));
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 32), sheet.Name, Fit(sheet.Name, 4, true, bw - 54 - 4.5), Anchor: "start", Font: font, Bold: true));
         // The revision and the status (ISO 19650: P01…, S2…) at the right of the sheet's row, as the last issue set them.
         double rx = bx0 + bw - 54, sx = bx0 + bw - 27;
         rules.Segments.Add((new(rx, by0 + 20), new(rx, by0 + 35)));
         rules.Segments.Add((new(sx, by0 + 20), new(sx, by0 + 35)));
-        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 24.5), "REV", 1.8, Anchor: "start"));
+        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 24.5), "REV", 1.8, Anchor: "start", Font: font));
         var revision = Field("revision", "—");
         var status = Field("status", "—");
-        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), revision, Fit(revision, 4, true, 27 - 4.5), Anchor: "start", Bold: true));
-        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 24.5), "STATUS", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 32), status, Fit(status, 4, true, 27 - 4.5), Anchor: "start", Bold: true));
+        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), revision, Fit(revision, 4, true, 27 - 4.5), Anchor: "start", Font: font, Bold: true));
+        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 24.5), "STATUS", 1.8, Anchor: "start", Font: font));
+        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 32), status, Fit(status, 4, true, 27 - 4.5), Anchor: "start", Font: font, Bold: true));
         var scales = placements.Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => Standards.ScaleText(DraftingResources.Book(q.Model), s)).ToList();
         var cells = new[]
         {
@@ -483,10 +516,10 @@ public static class Sheets
         for (var i = 0; i < cellCount; i++)
         {
             var x = bx0 + i * bw / cellCount + 3;
-            text.Texts.Add(new PenText(new Vec2(x, by0 + 39.5), cells[i].Item1, 1.8, Anchor: "start"));
-            text.Texts.Add(new PenText(new Vec2(x, by0 + 46.5), cells[i].Item2, Fit(cells[i].Item2, i == 0 ? 4 : 3, i == 0, bw / cellCount - 4.5), Anchor: "start", Bold: i == 0));
+            text.Texts.Add(new PenText(new Vec2(x, by0 + 39.5), cells[i].Item1, 1.8, Anchor: "start", Font: font));
+            text.Texts.Add(new PenText(new Vec2(x, by0 + 46.5), cells[i].Item2, Fit(cells[i].Item2, i == 0 ? 4 : 3, i == 0, bw / cellCount - 4.5), Anchor: "start", Font: font, Bold: i == 0));
         }
-        RevisionTable(RevisionRows(q.Model, sheet, issuing), frame, rules, text, bx0, by0, bw);
+        RevisionTable(RevisionRows(q.Model, sheet, issuing), frame, rules, text, bx0, by0, bw, font);
         pens.AddRange([frame, rules, text]);
         // What is drawn on the sheet itself (decision 620): over everything, as on the screen; none on a sheet from before.
         if (annotations) pens.AddRange(PaperViews.PrintPens(q, sheet, placements));
@@ -508,7 +541,7 @@ public static class Sheets
     /// in), over the title block, newest last: revision, date, status, the
     /// issue's name. Nothing when the sheet was never issued.
     /// </summary>
-    internal static void RevisionTable(IReadOnlyList<(string Revision, string Date, string Status, string Name)> issues, Pen frame, Pen rules, Pen text, double bx0, double by0, double bw)
+    internal static void RevisionTable(IReadOnlyList<(string Revision, string Date, string Status, string Name)> issues, Pen frame, Pen rules, Pen text, double bx0, double by0, double bw, string font = "sans")
     {
         if (issues.Count == 0) return;
         const double row = 5;
@@ -517,10 +550,10 @@ public static class Sheets
         double[] cols = [bx0 + 3, bx0 + 18, bx0 + 42, bx0 + 60];
         void Row(double y, string rev, string date, string status, string name, bool head)
         {
-            text.Texts.Add(new PenText(new Vec2(cols[0], y), rev, head ? 1.8 : 2.5, Anchor: "start", Bold: !head));
-            text.Texts.Add(new PenText(new Vec2(cols[1], y), date, head ? 1.8 : 2.5, Anchor: "start"));
-            text.Texts.Add(new PenText(new Vec2(cols[2], y), status, head ? 1.8 : 2.5, Anchor: "start"));
-            text.Texts.Add(new PenText(new Vec2(cols[3], y), name, head ? 1.8 : 2.5, Anchor: "start"));
+            text.Texts.Add(new PenText(new Vec2(cols[0], y), rev, head ? 1.8 : 2.5, Anchor: "start", Font: font, Bold: !head));
+            text.Texts.Add(new PenText(new Vec2(cols[1], y), date, head ? 1.8 : 2.5, Anchor: "start", Font: font));
+            text.Texts.Add(new PenText(new Vec2(cols[2], y), status, head ? 1.8 : 2.5, Anchor: "start", Font: font));
+            text.Texts.Add(new PenText(new Vec2(cols[3], y), name, head ? 1.8 : 2.5, Anchor: "start", Font: font));
         }
         Row(top + row - 1.3, "REV", "DATE", "STATUS", "DESCRIPTION", true);
         rules.Segments.Add((new(bx0, top + row), new(bx0 + bw, top + row)));
