@@ -12423,6 +12423,7 @@ export const UK: Record<string, string> = {
   "Winders": "Забіжні сходинки",
   "Winders, corner 1": "Забіжні сходинки, кут 1",
   "Winders, corner 2": "Забіжні сходинки, кут 2",
+  "Four flights (square well)": "Чотири марші (квадратний колодязь)", "Corners made as": "Кути виконано як", "Winders at the third corner": "Забіжні сходинки в третьому куті", "Least side of the well": "Найменша сторона колодязя", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Чотири марші навколо колодязя, підступенки розподілено порівну. Кожна сторона колодязя завдовжки як марші вздовж неї, але не менша за це значення; коротший марш починається за своїм кутом. Кожен кут — квадрат завширшки як сходи.", "Winders, corner 3": "Забіжні сходинки, кут 3", "Four-flight stair (landings)": "Чотиримаршеві сходи (майданчики)", "Four-flight stair (winders)": "Чотиримаршеві сходи (забіжні сходинки)",
   "Treads between": "Сходинки між ними",
   "U stair with winders": "П-подібні сходи із забіжними сходинками",
   "Link point cloud…": "Підключити хмару точок…",

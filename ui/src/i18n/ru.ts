@@ -12423,6 +12423,7 @@ export const RU: Record<string, string> = {
   "Winders": "Забежные ступени",
   "Winders, corner 1": "Забежные ступени, угол 1",
   "Winders, corner 2": "Забежные ступени, угол 2",
+  "Four flights (square well)": "Четыре марша (квадратный колодец)", "Corners made as": "Углы выполнены как", "Winders at the third corner": "Забежные ступени в третьем углу", "Least side of the well": "Наименьшая сторона колодца", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Четыре марша вокруг колодца, подступёнки распределены поровну. Каждая сторона колодца длиной с марши вдоль неё, но не меньше этого значения; более короткий марш начинается за своим углом. Каждый угол — квадрат шириной с лестницу.", "Winders, corner 3": "Забежные ступени, угол 3", "Four-flight stair (landings)": "Четырёхмаршевая лестница (площадки)", "Four-flight stair (winders)": "Четырёхмаршевая лестница (забежные ступени)",
   "Treads between": "Ступени между ними",
   "U stair with winders": "П-образная лестница с забежными ступенями",
   "Link point cloud…": "Подключить облако точек…",

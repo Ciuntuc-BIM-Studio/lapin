@@ -420,6 +420,8 @@ public class StairTests
     [InlineData("l", "winders", "balusters")]
     [InlineData("u", "landing", "glass")]
     [InlineData("curved", "landing", "bar")]
+    [InlineData("square", "landing", "bar")]
+    [InlineData("square", "winders", "balusters")]
     public void A_turned_stair_s_railing_posts_stand_on_its_treads_landings_and_winders(string shape, string turn, string style)
     {
         var f = TwoStoreys(out _);
@@ -586,5 +588,187 @@ public class StairTests
         var maxY = ld.Outline.Max(p => p.Y);
         Assert.Equal(1.6, maxX - minX, 6);
         Assert.Equal(1.3, maxY - minY, 6);
+    }
+
+    // ─── Four flights round a square well (a user's question, 24.12.2026: "the library stops at three") ─────────
+
+    static StairSpec Four(string turn = "landing", int winders = 3, double gap = 0) =>
+        StairSpec.Default("Four flights") with { Shape = "square", Turn = turn, Winders = winders, Gap = gap, Railing = new StairRailing("both", 0.9, 0.04, 0.03, 1.2) };
+
+    /// <summary>The parts' outlines meet edge to edge, never overlapping: the area of their union is the sum of theirs (sampled on a grid).</summary>
+    static void AssertNoOverlap(Resolved r)
+    {
+        var parts = r.Footprint().ToList();
+        var all = parts.SelectMany(x => x).ToList();
+        var (x0, x1, y0, y1) = (all.Min(p => p.X), all.Max(p => p.X), all.Min(p => p.Y), all.Max(p => p.Y));
+        const double step = 0.0137;
+        for (var x = x0 + step * 0.37; x < x1; x += step)
+            for (var y = y0 + step * 0.71; y < y1; y += step)
+                Assert.True(parts.Count(o => Polygon2.Contains(o, new Vec2(x, y))) <= 1, $"two parts over ({x:0.000}, {y:0.000})");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_four_flight_stair_climbs_round_a_well_on_three_landings_either_way(bool left)
+    {
+        var r = StairSolver.Resolve(Four(), 3.0, turnLeft: left);
+        var (h, b, w) = (r.RiserHeight, r.Tread, r.Width);
+        var side = left ? 1.0 : -1.0;
+        Assert.Equal(18, r.Risers);
+        // Four flights, the risers split evenly (the first ones taking what does not divide), each a quarter turn from the last.
+        Assert.Equal([5, 5, 4, 4], r.Flights.Select(f => f.Risers));
+        Assert.Equal(r.Risers, r.Flights.Sum(f => f.Risers));
+        Assert.Equal(new Vec2(1, 0), r.Flights[0].Dir);
+        Assert.Equal(new Vec2(0, side), r.Flights[1].Dir);
+        Assert.Equal(new Vec2(-1, 0), r.Flights[2].Dir);
+        Assert.Equal(new Vec2(0, -side), r.Flights[3].Dir);
+        Assert.Equal(3, r.Landings.Count);
+        Assert.Empty(r.Winders);
+        // Each landing where its flight ends, the next flight leaving from it; the last flight reaches the floor above.
+        for (var i = 0; i < 3; i++)
+        {
+            var top = r.Flights[i].Z0 + r.Flights[i].Risers * h;
+            Assert.Equal(top, r.Landings[i].Z, 9);
+            Assert.Equal(top, r.Flights[i + 1].Z0, 9);
+        }
+        Assert.Equal(3.0, r.Flights[3].Z0 + r.Flights[3].Risers * h, 9);
+        // The well: a rectangle the flights' inner sides close round, as long on each side as the longest flight along it; the
+        // shorter flight's corner landing longer by the difference. The last flight arrives on the line of the first one's inner side.
+        var wellX = 4 * b;
+        var wellY = 4 * b;
+        Assert.Equal(w * w, Math.Abs(Polygon2.SignedArea(r.Landings[0].Outline)), 9);
+        Assert.Equal(w * (w + b), Math.Abs(Polygon2.SignedArea(r.Landings[1].Outline)), 9);
+        Assert.Equal(w * (w + b), Math.Abs(Polygon2.SignedArea(r.Landings[2].Outline)), 9);
+        var last = r.Flights[3];
+        Assert.Equal(side * w / 2, (last.Start + last.Dir * ((last.Risers - 1) * b)).Y, 9);
+        Assert.Equal(-w / 2 + 4 * b - wellX, last.Start.X, 9);
+        Assert.Equal(side * (w / 2 + wellY), r.Flights[2].Start.Y + (left ? -w / 2 : w / 2), 9);
+        // Nothing inside the well, the parts edge to edge.
+        var centre = new Vec2(4 * b - wellX / 2, side * (w / 2 + wellY / 2));
+        Assert.DoesNotContain(r.Footprint(), o => Polygon2.Contains(o, centre));
+        AssertNoOverlap(r);
+        Assert.True(r.Ok, string.Join("; ", r.Checks.Where(c => !c.Ok).Select(c => $"{c.Label} {c.Value}")));
+        Assert.Equal("THREE_QUARTER_TURN_STAIR", r.Spec.PredefinedType);
+        // The step numbers run 1 … n, one each.
+        Assert.Equal(Enumerable.Range(1, r.Risers), StairMarks.StepCentres(r).Select(x => x.Number).OrderBy(x => x));
+    }
+
+    [Fact]
+    public void A_four_flight_stair_turns_its_three_corners_by_winders_and_takes_its_well_and_first_flight_from_the_type()
+    {
+        var r = StairSolver.Resolve(Four("winders", 3) with { Width = 0.9 }, 3.0);
+        var h = r.RiserHeight;
+        // Three winders in each corner: six risers to the corners, the twelve others three to a flight.
+        Assert.Equal([3, 3, 3], r.Corners);
+        Assert.Equal(9, r.Winders.Count);
+        Assert.Equal([3, 3, 3, 3], r.Flights.Select(f => f.Risers));
+        Assert.Equal(r.Risers, r.Flights.Sum(f => f.Risers) + r.Winders.Count - 3);
+        Assert.Empty(r.Landings);
+        // Each step a riser up from the one before: flight, winders, flight … to the floor above.
+        var expected = new List<int>();
+        var riser = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.Equal(riser * h, r.Flights[i].Z0, 9);
+            riser += r.Flights[i].Risers;
+            if (i == 3) break;
+            for (var k = 0; k < 3; k++) expected.Add(riser + k);
+            riser += 2;
+        }
+        Assert.Equal(expected, r.Winders.Select(x => x.Riser));
+        Assert.All(r.Winders, x => Assert.Equal(x.Riser * h, x.Z, 9));
+        Assert.Equal(3.0, r.Flights[3].Z0 + r.Flights[3].Risers * h, 9);
+        // Each corner a square of the width.
+        for (var c = 0; c < 3; c++) Assert.Equal(0.81, r.Winders.Skip(3 * c).Take(3).Sum(x => Math.Abs(Polygon2.SignedArea(x.Outline))), 9);
+        AssertNoOverlap(r);
+        Assert.Equal(Enumerable.Range(1, r.Risers), StairMarks.StepCentres(r).Select(x => x.Number).OrderBy(x => x));
+        Assert.Equal("THREE_QUARTER_WINDING_STAIR", r.Spec.PredefinedType);
+        // The corners one by one, on the type and on the stair.
+        var each = StairSolver.Resolve(Four("winders", 2) with { WindersMid = 3, WindersEnd = 1 }, 3.0);
+        Assert.Equal([2, 3, 1], each.Corners);
+        Assert.Equal(6, each.Winders.Count);
+        Assert.Equal(each.Risers, each.Flights.Sum(f => f.Risers) + each.Winders.Count - 3);
+        var own = StairSolver.Resolve(Four("winders", 2), 3.0, new StairInputs(Winders: 1, WindersMid: 2, WindersEnd: 3));
+        Assert.Equal([1, 2, 3], own.Corners);
+        AssertNoOverlap(own);
+        // A well wider than the flights: each flight starts past its corner, a landing between the winders and it.
+        var wide = StairSolver.Resolve(Four("winders", 3, gap: 1.5), 3.0);
+        Assert.Equal(3, wide.Landings.Count);
+        Assert.All(wide.Landings, l => Assert.Equal(wide.Width * (1.5 - 2 * wide.Tread), Math.Abs(Polygon2.SignedArea(l.Outline)), 9));
+        AssertNoOverlap(wide);
+        // The first flight's risers as the type says, the rest evenly.
+        var first = StairSolver.Resolve(Four() with { LandingRiser = 6 }, 3.0);
+        Assert.Equal([6, 4, 4, 4], first.Flights.Select(f => f.Risers));
+        AssertNoOverlap(first);
+        // Too few risers for four flights: a straight one.
+        Assert.Single(StairSolver.Resolve(Four() with { Rules = StairRules.Entrance }, 0.45).Flights);
+    }
+
+    [Fact]
+    public void A_four_flight_stair_s_plan_draws_every_riser_and_walks_round_its_three_corners()
+    {
+        var r = StairSolver.Resolve(Four(), 3.0);
+        var whole = StairPlan.Of(r, null);
+        // Every riser's line across its flight.
+        var risers = 0;
+        foreach (var fl in r.Flights)
+            for (var k = 1; k <= fl.Risers; k++)
+            {
+                var a = fl.Start + fl.Dir * ((k - 1) * r.Tread);
+                if (whole.Lines.Any(l => l.Points.Length == 2 && (l.Points[0] + l.Points[1]) * 0.5 is var m && (m - a).Length < 1e-6)) risers++;
+            }
+        Assert.Equal(r.Risers, risers);
+        // One walking line from the foot to the top, through each flight's middle line, its arrow at the top.
+        var path = Assert.Single(whole.Paths);
+        Assert.Equal(r.Top.At.X, path[^1].X, 6);
+        Assert.Equal(r.Top.At.Y, path[^1].Y, 6);
+        foreach (var fl in r.Flights) Assert.Contains(path, p => (p - (fl.Start + fl.Dir * ((fl.Risers - 1) * r.Tread))).Length < 1e-6);
+        Assert.Contains(whole.Walk, w => w.Points.Length == 3 && (w.Points[1] - r.Top.At).Length < 1e-6);
+        // Cut at 1.20 m: the break across the second flight, the rest past it dashed.
+        var cut = StairPlan.Of(r, 1.2);
+        Assert.Single(cut.Breaks);
+        Assert.Contains(cut.Lines, l => l.Above);
+        Assert.Contains(cut.Lines, l => !l.Above);
+        Assert.True(r.Flights[1].Z0 < 1.2 && 1.2 < r.Flights[1].Z0 + r.Flights[1].Risers * r.RiserHeight);
+    }
+
+    [Theory]
+    [InlineData("four-flight", "THREE_QUARTER_TURN_STAIR", 3, 0)]
+    [InlineData("four-flight-winders", "THREE_QUARTER_WINDING_STAIR", 0, 1)]
+    public void A_placed_four_flight_stair_builds_its_flights_opens_the_floor_above_and_exports_four_flights(string key, string predefined, int landings, int winderFlights)
+    {
+        var f = TwoStoreys(out var upper);
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(-3, -3), new JsonArray(5, -3), new JsonArray(5, 5), new JsonArray(-3, 5)) })!["id"]!;
+        var type = (string)f.Run("architecture.stairTypeFromLibrary", new JsonObject { ["key"] = key })!["id"]!;
+        var id = (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = 0, ["y"] = 0, ["x2"] = 1, ["y2"] = 0 })!["id"]!;
+        Assert.Equal(predefined, f.Model.Get(id)!.PredefinedType);
+        var g = f.Session.Geometry(id)!;
+        Assert.Null(g.Diagnostics);
+        Assert.Equal(4, g.Parts.Count(p => p.Key!.StartsWith("flight:", StringComparison.Ordinal)));
+        Assert.Equal(winderFlights, g.Parts.Count(p => p.Key == "winders"));
+        Assert.NotNull(StairBuilder.OpeningOf(f.Model, id));
+        Assert.Equal(slab, f.Model.RelatingOf(StairBuilder.OpeningOf(f.Model, id)!.Id, IfcClass.RelVoidsElement)!.Id);
+        // The railing's posts stand on its treads, landings and winders, both sides.
+        foreach (var (at, bottom, _) in Posts(g).Where(p => Math.Abs(p.Bottom - 3.0) >= 1e-6))
+            Assert.True(StairTopUnder(g, at, 0.015) is { } under && Math.Abs(under - bottom) < 1e-3, $"a post at {at} off the stair");
+        // The tread finish: the flights' treads and the corners (landings or winders), each square of the width.
+        var q = f.Session.Quantities(id).Single(s => s.Name == "Lapin_StairQuantities");
+        var r = StairSolver.Resolve(StairSpec.Library[key](), 3.0);
+        var finish = r.Flights.Sum(x => (x.Risers - 1) * r.Tread * r.Width) +
+            r.Landings.Sum(l => Math.Abs(Polygon2.SignedArea(l.Outline))) + r.Winders.Sum(x => Math.Abs(Polygon2.SignedArea(x.Outline)));
+        Assert.Equal(finish, q.Quantities.Single(x => x.Name == "FinishArea").Value, 6);
+        var path = Path.Combine(Path.GetTempPath(), $"lapin-four-flight-{Guid.NewGuid():N}.ifc");
+        try
+        {
+            IfcExport.Write(f.Session, path);
+            var step = StepFile.Read(path);
+            var flights = step.OfType("IFCSTAIRFLIGHT").ToList();
+            Assert.Equal(4, flights.Count(x => Equals(x[12], new StepEnum("STRAIGHT"))));
+            Assert.Equal(winderFlights, flights.Count(x => Equals(x[12], new StepEnum("WINDER"))));
+            Assert.Equal(landings, step.OfType("IFCSLAB").Count(x => Equals(x.Args[^1], new StepEnum("LANDING"))));
+            Assert.Contains(step.OfType("IFCSTAIR"), x => Equals(x.Args[^1], new StepEnum(predefined)));
+        }
+        finally { File.Delete(path); }
     }
 }

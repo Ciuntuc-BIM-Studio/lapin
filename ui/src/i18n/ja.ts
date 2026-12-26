@@ -12606,6 +12606,7 @@ export const JA: Record<string, string> = {
   "Winders": "回り段",
   "Winders, corner 1": "回り段、角1",
   "Winders, corner 2": "回り段、角2",
+  "Four flights (square well)": "4つの階段区間（正方形の吹抜け）", "Corners made as": "角の作り方", "Winders at the third corner": "3番目の角の回り段", "Least side of the well": "吹抜けの最小辺", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "吹抜けの周りに4つの階段区間があり、蹴上げは均等に分けられます。吹抜けの各辺はそれに沿う階段区間と同じ長さで、少なくともこの値です。短い区間は角から離れて始まります。各角は階段の幅の正方形です。", "Winders, corner 3": "回り段、角3", "Four-flight stair (landings)": "4区間の階段（踊り場）", "Four-flight stair (winders)": "4区間の階段（回り段）",
   "Treads between": "間の踏面",
   "U stair with winders": "回り段付きU字階段",
   "Link point cloud…": "点群をリンク…",

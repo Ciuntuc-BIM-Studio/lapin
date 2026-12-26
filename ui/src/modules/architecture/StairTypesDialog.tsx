@@ -38,6 +38,8 @@ interface Spec {
   kind: string; name: string; shape: string; turn: string; winders: number; width: number; gap: number; landingLength: number;
   /** A U turned by winders (report #109): the second corner's winders (null: as the first's) and the straight treads between the corners. */
   windersEnd?: number | null; between?: number;
+  /** A four-flight stair turned by winders (a user's question, 24.12.2026): the second corner's winders (null: as the first's); windersEnd is its third's. */
+  windersMid?: number | null;
   rules: Rules;
   construction: { kind: string; waist: number; landingThickness: number; concrete: string; landingBeamWidth?: number | null; landingBeamDepth?: number | null; footingDepth?: number | null; footingWidth?: number; smoothSoffit?: boolean };
   /** topTread (report #220): one more tread at the top, flush with the upper floor; the risers the same. */
@@ -71,7 +73,7 @@ interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'd
 const SYMBOLS: Symbols = { numbers: false, label: false, up: true, aboveCut: 'dashed', break: 'zigzag', numbersAboveCut: true };
 interface Defaults { spec: Spec; ramp?: Spec; rampShapes?: string[]; rules: Record<string, Rules>; shapes: string[]; turns: string[]; sides: string[]; constructions?: string[]; railingStyles?: string[]; library?: { key: string; spec: Spec }[] }
 
-const SHAPES: Record<string, string> = { straight: 'Straight', 'straight-landing': 'Straight with landing', l: 'L shape', u: 'U shape (dog-leg with no gap)', spiral: 'Spiral', curved: 'Curved', split: 'Split (bifurcated)' };
+const SHAPES: Record<string, string> = { straight: 'Straight', 'straight-landing': 'Straight with landing', l: 'L shape', u: 'U shape (dog-leg with no gap)', spiral: 'Spiral', curved: 'Curved', split: 'Split (bifurcated)', square: 'Four flights (square well)' };
 const RAMP_SHAPES: Record<string, string> = { straight: 'Straight', 'straight-landing': 'Straight, with landings', l: 'L shape', u: 'Switchback (back and forth)' };
 const RAMP_CONSTRUCTIONS: Record<string, string> = { rc: 'A sloping slab of reinforced concrete', solid: 'Solid, cast on the ground' };
 const CONSTRUCTIONS: Record<string, string> = { rc: 'Waist slab under the steps', solid: 'Solid, cast on the ground', treads: 'Open treads (cantilevered, floating)', stringers: 'Treads on stringers' };
@@ -202,8 +204,8 @@ export function StairTypesDialog() {
                 <label className="field-line"><span className="eyebrow">Shape</span>
                   <select value={spec.shape} onChange={(e) => set({ shape: e.target.value })}>{defaults.shapes.map((s) => <option key={s} value={s}>{SHAPES[s] ?? s}</option>)}</select>
                 </label>
-                {(spec.shape === 'l' || spec.shape === 'u') && <>
-                  <label className="field-line"><span className="eyebrow">Turn made as</span>
+                {(spec.shape === 'l' || spec.shape === 'u' || spec.shape === 'square') && <>
+                  <label className="field-line"><span className="eyebrow">{spec.shape === 'square' ? 'Corners made as' : 'Turn made as'}</span>
                     <select value={spec.turn} onChange={(e) => set({ turn: e.target.value })}>{defaults.turns.map((t) => <option key={t} value={t}>{t}</option>)}</select>
                   </label>
                   {spec.turn === 'winders' && spec.shape === 'l' && <Count label="Winders per quarter turn" min={1} max={6} value={spec.winders} onChange={(winders) => set({ winders })} />}
@@ -213,6 +215,15 @@ export function StairTypesDialog() {
                     <Count label="Straight treads between the corners" min={0} max={12} value={spec.between ?? 0} onChange={(between) => set({ between })} />
                     {((spec.between ?? 0) > 0 || (spec.windersEnd ?? spec.winders) !== spec.winders) && <p className="muted small">Each corner turns on its own; the well between the flights is as wide as the straight treads.</p>}
                   </>}
+                  {spec.turn === 'winders' && spec.shape === 'square' && <>
+                    <Count label="Winders at the first corner" min={1} max={6} value={spec.winders} onChange={(winders) => set({ winders })} />
+                    <Count label="Winders at the second corner" min={1} max={6} value={spec.windersMid ?? spec.winders} onChange={(windersMid) => set({ windersMid })} />
+                    <Count label="Winders at the third corner" min={1} max={6} value={spec.windersEnd ?? spec.winders} onChange={(windersEnd) => set({ windersEnd })} />
+                  </>}
+                </>}
+                {spec.shape === 'square' && <>
+                  <Mm label="Least side of the well" value={spec.gap} onChange={(v) => set({ gap: Math.max(0, v) })} />
+                  <p className="muted small">Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.</p>
                 </>}
                 {(spec.shape === 'split' || (spec.shape === 'u' && !(spec.turn === 'winders' && ((spec.between ?? 0) > 0 || (spec.windersEnd ?? spec.winders) !== spec.winders)))) && <Mm label="Gap between flights" value={spec.gap} onChange={(v) => set({ gap: Math.max(0, v) })} />}
                 {!(round && radiusBy === 'both') && <Mm label={spec.shape === 'split' ? 'Width of the main flight' : 'Width'} value={spec.width} onChange={(v) => set({ width: Math.max(0.5, v) })} />}
@@ -244,13 +255,13 @@ export function StairTypesDialog() {
                     <NumberField testId="sweep" placeholder="as the tread makes it" value={spec.sweep ?? null} blank min={1} onCommit={(n) => set({ sweep: n })} /></label>
                   <p className="muted small">Empty: as the risers and the tread make it. Given: the tread follows from it.</p>
                 </>}
-                {spec.shape !== 'straight' && spec.shape !== 'spiral' && spec.shape !== 'curved' && <Mm label="Landing length" value={spec.landingLength} onChange={(v) => set({ landingLength: Math.max(0, v) })} />}
+                {spec.shape !== 'straight' && spec.shape !== 'spiral' && spec.shape !== 'curved' && spec.shape !== 'square' && <Mm label="Landing length" value={spec.landingLength} onChange={(v) => set({ landingLength: Math.max(0, v) })} />}
                 {spec.shape === 'l' && spec.turn !== 'winders' && <Mm label="Landing width" value={spec.landingWidth ?? 0} onChange={(v) => set({ landingWidth: Math.max(0, v) })} />}
                 {spec.shape !== 'straight' && spec.shape !== 'spiral' && spec.shape !== 'curved' && (
                   <label className="field-line"><span className="eyebrow">Landing after step</span>
                     <NumberField testId="landing-riser" placeholder="halfway" value={spec.landingRiser ?? null} blank integer min={1} max={60} onCommit={(n) => set({ landingRiser: n })} /></label>
                 )}
-                {spec.shape !== 'straight' && spec.shape !== 'spiral' && spec.shape !== 'curved' && spec.landingLength === 0 && <p className="muted small">Landing length 0: as the width.</p>}
+                {spec.shape !== 'straight' && spec.shape !== 'spiral' && spec.shape !== 'curved' && spec.shape !== 'square' && spec.landingLength === 0 && <p className="muted small">Landing length 0: as the width.</p>}
 </>) },
     { key: 'plan', tab: 'shape', group: 'plan', when: !ramp, head: (<>
                 <p className="eyebrow">In plan</p>

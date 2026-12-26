@@ -12498,6 +12498,7 @@ export const HE: Record<string, string> = {
   "Winders": "מדרגות מסתובבות",
   "Winders, corner 1": "מדרגות מסתובבות, פינה 1",
   "Winders, corner 2": "מדרגות מסתובבות, פינה 2",
+  "Four flights (square well)": "ארבעה גרמים (חלל מדרגות ריבועי)", "Corners made as": "הפינות עשויות כ", "Winders at the third corner": "מדרגות מסתובבות בפינה השלישית", "Least side of the well": "הצלע הקטנה ביותר של חלל המדרגות", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "ארבעה גרמים סביב חלל המדרגות, הרומים מחולקים שווה בשווה. כל צלע של החלל ארוכה כמו הגרמים שלאורכה, ולפחות כערך זה; גרם קצר יותר מתחיל אחרי הפינה שלו. כל פינה היא ריבוע ברוחב המדרגות.", "Winders, corner 3": "מדרגות מסתובבות, פינה 3", "Four-flight stair (landings)": "מדרגות בארבעה גרמים (פודסטים)", "Four-flight stair (winders)": "מדרגות בארבעה גרמים (מסתובבות)",
   "Treads between": "מדרכים בין הפינות",
   "U stair with winders": "מדרגות U עם מדרגות מסתובבות",
   "Link point cloud…": "קשר ענן נקודות…",

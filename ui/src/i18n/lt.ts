@@ -12436,6 +12436,7 @@ export const LT: Record<string, string> = {
   "Winders": "Pasuktos pakopos",
   "Winders, corner 1": "Pasuktos pakopos, 1 kampas",
   "Winders, corner 2": "Pasuktos pakopos, 2 kampas",
+  "Four flights (square well)": "Keturi maršai (kvadratinė laiptų akis)", "Corners made as": "Kampai daromi kaip", "Winders at the third corner": "Pasuktos pakopos ties trečiuoju kampu", "Least side of the well": "Mažiausia akies kraštinė", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Keturi maršai aplink laiptų akį, pakopų aukščiai padalyti tolygiai. Kiekviena akies kraštinė tokio ilgio kaip maršai palei ją, bet ne mažesnė už šią vertę; trumpesnis maršas prasideda toliau nuo savo kampo. Kiekvienas kampas yra kvadratas, platus kaip laiptai.", "Winders, corner 3": "Pasuktos pakopos, 3 kampas", "Four-flight stair (landings)": "Keturių maršų laiptai (aikštelės)", "Four-flight stair (winders)": "Keturių maršų laiptai (pasuktos pakopos)",
   "Treads between": "Pakopos tarp",
   "U stair with winders": "U formos laiptai su pasuktomis pakopomis",
   "Link point cloud…": "Susieti taškų debesį…",

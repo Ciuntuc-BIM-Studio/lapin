@@ -12434,6 +12434,7 @@ export const SV: Record<string, string> = {
   "Winders": "Kilsteg",
   "Winders, corner 1": "Kilsteg, hörn 1",
   "Winders, corner 2": "Kilsteg, hörn 2",
+  "Four flights (square well)": "Fyra trapplöp (kvadratiskt trappöga)", "Corners made as": "Hörn utförda som", "Winders at the third corner": "Kilsteg vid tredje hörnet", "Least side of the well": "Trappögats minsta sida", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Fyra trapplöp runt trappögat, sättstegen jämnt fördelade. Varje sida av ögat är lika lång som trapplöpen längs den, och minst detta; ett kortare löp börjar efter sitt hörn. Varje hörn är en kvadrat lika bred som trappan.", "Winders, corner 3": "Kilsteg, hörn 3", "Four-flight stair (landings)": "Trappa med fyra löp (vilplan)", "Four-flight stair (winders)": "Trappa med fyra löp (kilsteg)",
   "Treads between": "Steg emellan",
   "U stair with winders": "U-trappa med kilsteg",
   "Link point cloud…": "Länka punktmoln…",

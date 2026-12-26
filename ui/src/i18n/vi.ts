@@ -12506,6 +12506,7 @@ export const VI: Record<string, string> = {
   "Winders": "Bậc quạt",
   "Winders, corner 1": "Bậc quạt, góc 1",
   "Winders, corner 2": "Bậc quạt, góc 2",
+  "Four flights (square well)": "Bốn vế thang (giếng thang vuông)", "Corners made as": "Góc làm bằng", "Winders at the third corner": "Bậc quạt ở góc thứ ba", "Least side of the well": "Cạnh nhỏ nhất của giếng thang", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Bốn vế thang quanh giếng thang, các bậc đứng chia đều. Mỗi cạnh của giếng dài bằng các vế thang dọc theo nó, và ít nhất bằng giá trị này; vế ngắn hơn bắt đầu sau góc của nó. Mỗi góc là một hình vuông rộng bằng cầu thang.", "Winders, corner 3": "Bậc quạt, góc 3", "Four-flight stair (landings)": "Cầu thang bốn vế (chiếu nghỉ)", "Four-flight stair (winders)": "Cầu thang bốn vế (bậc quạt)",
   "Treads between": "Bậc ở giữa",
   "U stair with winders": "Cầu thang chữ U có bậc quạt",
   "Link point cloud…": "Liên kết đám mây điểm…",

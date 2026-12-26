@@ -12434,6 +12434,7 @@ export const TH: Record<string, string> = {
   "Winders": "ขั้นบันไดเวียน",
   "Winders, corner 1": "ขั้นบันไดเวียน มุม 1",
   "Winders, corner 2": "ขั้นบันไดเวียน มุม 2",
+  "Four flights (square well)": "บันไดสี่ช่วง (ช่องบันไดสี่เหลี่ยม)", "Corners made as": "มุมทำเป็น", "Winders at the third corner": "ขั้นบันไดเวียนที่มุมที่สาม", "Least side of the well": "ด้านที่สั้นที่สุดของช่องบันได", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "บันไดสี่ช่วงรอบช่องบันได ลูกตั้งแบ่งเท่ากัน แต่ละด้านของช่องยาวเท่ากับช่วงบันไดที่อยู่ตามด้านนั้น และอย่างน้อยเท่าค่านี้ ช่วงที่สั้นกว่าจะเริ่มถัดจากมุมของมัน แต่ละมุมเป็นสี่เหลี่ยมจัตุรัสกว้างเท่าบันได.", "Winders, corner 3": "ขั้นบันไดเวียน มุม 3", "Four-flight stair (landings)": "บันไดสี่ช่วง (ชานพัก)", "Four-flight stair (winders)": "บันไดสี่ช่วง (ขั้นเวียน)",
   "Treads between": "ลูกนอนระหว่าง",
   "U stair with winders": "บันไดรูปตัว U พร้อมขั้นบันไดเวียน",
   "Link point cloud…": "เชื่อมโยงพอยต์คลาวด์…",

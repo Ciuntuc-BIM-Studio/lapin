@@ -11030,6 +11030,7 @@ export const EL: Record<string, string> = {
   'Winders': 'Ριζάκια',
   'Winders, corner 1': 'Ριζάκια, γωνία 1',
   'Winders, corner 2': 'Ριζάκια, γωνία 2',
+  "Four flights (square well)": "Τέσσερις βραχίονες (τετράγωνο φρεάτιο)", "Corners made as": "Γωνίες ως", "Winders at the third corner": "Ριζάκια στην τρίτη γωνία", "Least side of the well": "Ελάχιστη πλευρά του φρεατίου", "Four flights round the well, the risers split evenly. Each side of the well is as long as the flights along it, and at least this; a shorter flight starts past its corner. Each corner is a square as wide as the stair.": "Τέσσερις βραχίονες γύρω από το φρεάτιο, τα ρίχτια μοιρασμένα εξίσου. Κάθε πλευρά του φρεατίου έχει το μήκος των βραχιόνων κατά μήκος της, και τουλάχιστον αυτό· ένας κοντύτερος βραχίονας ξεκινά μετά τη γωνία του. Κάθε γωνία είναι τετράγωνο με πλάτος όσο η σκάλα.", "Winders, corner 3": "Ριζάκια, γωνία 3", "Four-flight stair (landings)": "Σκάλα τεσσάρων βραχιόνων (πλατύσκαλα)", "Four-flight stair (winders)": "Σκάλα τεσσάρων βραχιόνων (ριζάκια)",
   'Treads between': 'Ενδιάμεσοι πατούμενοι',
   'U stair with winders': 'Σκάλα Π με ριζάκια',
   'Link point cloud…': 'Σύνδεση νέφους σημείων…',

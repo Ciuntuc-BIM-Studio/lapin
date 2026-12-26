@@ -65,7 +65,8 @@ public static class StairBuilder
         static int? Whole(double? v) => v is { } x ? (int)Math.Round(x) : null;
         // A winding turn's corners (report #109): the winders at each and the straight treads between a U's.
         return new(e.NumOrNull("width"), Whole(e.NumOrNull("risers")), e.NumOrNull("riserHeight"), e.NumOrNull("tread"), e.NumOrNull("landing"), e.NumOrNull("sweep"),
-            Whole(e.NumOrNull("winders")), Whole(e.NumOrNull("windersEnd")), Whole(e.NumOrNull("treadsBetween")), e.NumOrNull("landingWidth"), Whole(e.NumOrNull("landingRiser")));
+            Whole(e.NumOrNull("winders")), Whole(e.NumOrNull("windersEnd")), Whole(e.NumOrNull("treadsBetween")), e.NumOrNull("landingWidth"), Whole(e.NumOrNull("landingRiser")),
+            Whole(e.NumOrNull("windersMid")));
     }
 
     /// <summary>The railing's sides for an instance: its own (<c>railingSides</c>), else the type's.</summary>
@@ -805,7 +806,8 @@ public static class StairBuilder
             else if (upright && Math.Abs(path[^1].Surface - surface) > 1e-9) path.Add((p, surface));
         }
         // A U turning at two corners of its own (report #109) turns twice as an L does, the short side's treads between.
-        var quarter = r.Spec.Shape == "l" || (r.Spec.Shape == "u" && r.Flights.Count == 3);
+        // A four-flight stair (a user's question, 24.12.2026) turns three times as an L does.
+        var quarter = r.Spec.Shape is "l" or "square" || (r.Spec.Shape == "u" && r.Flights.Count == 3);
         // Forum topic 104 (a dog-leg stair): the handrail runs parallel to the pitch line, the railing's height over the nosings;
         // it starts half a tread before the first nosing (still on the pitch) and drops there to its post on the floor, and ends
         // half a tread past the last nosing, level at its height over the floor above. At a landing it runs level at its height

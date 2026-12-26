@@ -27,7 +27,7 @@ A stair asks the floor above for an opening over itself. Untick **Opening in the
 
 ## Stair shapes and ready-made types
 
-In **Architecture → Stair types**, the **Shape** tab offers: **Straight**, **Straight with landing**, **L shape** and **U shape** (each turning on a landing or with **winders**; a U with no gap is a dog-leg stair), **Spiral** (round a pole, or without one), **Curved** and **Split (bifurcated)**: a main flight up the middle to a landing, then two return flights on either side. For a spiral or curved stair, **Turns through (°)** sets how far round it goes; left empty, the risers and the tread decide, and given, the tread follows from it. Each stair can change it too in its properties.
+In **Architecture → Stair types**, the **Shape** tab offers: **Straight**, **Straight with landing**, **L shape** and **U shape** (each turning on a landing or with **winders**; a U with no gap is a dog-leg stair), **Spiral** (round a pole, or without one), **Curved**, **Split (bifurcated)**: a main flight up the middle to a landing, then two return flights on either side, and **Four flights (square well)**: four flights round a well, turning at three corners. For a spiral or curved stair, **Turns through (°)** sets how far round it goes; left empty, the risers and the tread decide, and given, the tread follows from it. Each stair can change it too in its properties.
 
 With **View → Interface… → Use the new dialog frame** ticked, **Stair types** opens in the dialog frame (see [Interface](interface.md)): the list of types, the library's ready-made ones and the two **New…** entries are at the left, the name above the tabs, and the tabs are **Shape** (the shape, **In plan**, **Climbs**), **Rules**, **Construction** (the structure, the finish, the railing) and **Data** (the mark and the parameters), each with its groups that open and close and say in one line what is inside. At the right the engine's plan and section for the height to try, the numbers and the checks.
 
@@ -39,7 +39,17 @@ A **U shape** turned by **winders** sets each corner: **Winders at the first cor
 
 ![A winder stair's properties: the winders at each corner and the treads between](shots/stair-winder-u-properties.webp)
 
-The library adds ready-made types to the project: a dog-leg stair, a winder stair, a spiral stair, a curved stair, a cantilever stair and a split stair.
+**Four flights (square well)** climbs round a well on four sides, a quarter turn at each of its three corners, the way a stair in a stairwell tower does. **Corners made as** turns all three on a **landing** or with **winders**; with winders, **Winders at the first corner**, **Winders at the second corner** and **Winders at the third corner** set each one (each corner is a square as wide as the stair, its winders fanning from the corner of the well). The risers are split evenly between the four flights, the first ones taking what does not divide; **Landing after step** gives the first flight its own count, the rest split evenly. Each side of the well is as long as the flights along it, and at least **Least side of the well**: a flight shorter than its side starts that much past its corner, the landing before it longer (after winders, a landing of its own between them and the flight). The last flight arrives beside the foot of the first. **Turn** (left or right) in the stair's properties sets which way it goes round, and a winder stair changes its corners there too (**Winders, corner 1**, **2** and **3**). The plan draws every riser, the landings or winders and the walking line round the three corners, cut and broken where the plan's cut crosses it; the railing runs round the well and along the outside. In IFC it is a THREE_QUARTER_TURN_STAIR (landings) or a THREE_QUARTER_WINDING_STAIR (winders): an IfcStairFlight for each of the four flights, the winders as one WINDER flight and each landing a LANDING slab. The library's **Four-flight stair (landings)** and **Four-flight stair (winders)** (three winders at each corner) are ready to place.
+
+![Two four-flight stairs in plan: one turning on three landings, one with three winders at each corner](shots/stair-four-flights-plan.webp)
+
+![The four-flight stairs in 3D](shots/stair-four-flights-3d.webp)
+
+![The four-flight stair type: the corners made as winders, the winders at each corner, the well's least side](shots/stair-four-flights-type.webp)
+
+![A four-flight winder stair's properties: the winders at each of its three corners](shots/stair-four-flights-properties.webp)
+
+The library adds ready-made types to the project: a dog-leg stair, a winder stair, a U stair with winders, a spiral stair, a curved stair, a cantilever stair, a split stair and the two four-flight stairs.
 
 On the **Construction** tab, **Built as** chooses a waist slab, solid steps on the ground, **Open treads (cantilevered, floating)** (each step a plate fixed into the wall) or **Treads on stringers**.
 

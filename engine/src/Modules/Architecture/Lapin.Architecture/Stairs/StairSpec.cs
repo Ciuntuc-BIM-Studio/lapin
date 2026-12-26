@@ -167,7 +167,12 @@ public sealed record StairSpec(
     /// flight coming up from below, before the break line: "continuous" (as the rest), "dashed" or "halftone". Null: continuous,
     /// as every stair type was drawn before (a type saved by an older build keeps its plans); a new type is dashed (<see cref="Default"/>).
     /// </summary>
-    string? LowerFlight = null)
+    string? LowerFlight = null,
+    /// <summary>
+    /// A four-flight stair turned by winders (a user's question, 24.12.2026): the winders at its second corner; null, as many as at
+    /// the first (<see cref="Winders"/>). Its third corner's are <see cref="WindersEnd"/>, as a U's second's.
+    /// </summary>
+    int? WindersMid = null)
 {
     /// <summary>What may size a round stair (<see cref="RadiusBy"/>).</summary>
     public static readonly string[] RadiusModes = ["inner", "outer", "both"];
@@ -191,7 +196,7 @@ public sealed record StairSpec(
         return (inner, width);
     }
 
-    public static readonly string[] Shapes = ["straight", "straight-landing", "l", "u", "spiral", "curved", "split"];
+    public static readonly string[] Shapes = ["straight", "straight-landing", "l", "u", "spiral", "curved", "split", "square"];
     /// <summary>The shapes a ramp takes: straight, straight with landings, an L, a switchback.</summary>
     public static readonly string[] RampShapes = ["straight", "straight-landing", "l", "u"];
     public static readonly string[] RiseAnchors = ["below", "level"];
@@ -262,6 +267,12 @@ public sealed record StairSpec(
             Railing = new StairRailing("right", 0.9, 0.04, 0.03, 1.2, "glass", "round"),
         },
         ["split"] = () => Default("Split stair") with { Shape = "split", Width = 1.6, Gap = 0.1, Railing = new StairRailing("both", 0.9, 0.05, 0.04, 1.2, "balusters", "round") },
+        // A user's question (24.12.2026): four flights round a square well, turning at three corners on landings or by winders.
+        ["four-flight"] = () => Default("Four-flight stair (landings)") with { Shape = "square", Railing = new StairRailing("both", 0.9, 0.04, 0.03, 1.2) },
+        ["four-flight-winders"] = () => Default("Four-flight stair (winders)") with
+        {
+            Shape = "square", Turn = "winders", Winders = 3, Width = 0.9, Railing = new StairRailing("both", 0.9, 0.04, 0.03, 1.2),
+        },
         ["ramp"] = () => Ramp(),
         ["switchback-ramp"] = () => Ramp("Switchback ramp") with { Shape = "u", MaxRun = 6 },
         // An entrance ramp (report #53): from the ground up to the storey's level, solid, as the entrance steps are.
@@ -291,10 +302,12 @@ public sealed record StairSpec(
         "spiral" => "SPIRAL_STAIR",
         "curved" => "CURVED_RUN_STAIR",
         "split" => "DOUBLE_RETURN_STAIR",
+        // Four flights round a well (IFC4 IfcStairTypeEnum): three quarter-space landings, or the winders of a three-quarter turn.
+        "square" => Turn == "winders" ? "THREE_QUARTER_WINDING_STAIR" : "THREE_QUARTER_TURN_STAIR",
         _ => "NOTDEFINED",
     };
 
-    public bool Turns_ => Shape is "l" or "u";
+    public bool Turns_ => Shape is "l" or "u" or "square";
     /// <summary>A spiral or curved stair: its steps fan round a centre, not along flights.</summary>
     public bool Round => Shape is "spiral" or "curved";
 
@@ -331,6 +344,7 @@ public sealed record StairSpec(
                 Slope = Math.Clamp(s.Slope, 0.005, 0.5),
                 Winders = Math.Clamp(s.Winders, 1, 6),
                 WindersEnd = s.WindersEnd is { } we ? Math.Clamp(we, 1, 6) : null,
+                WindersMid = s.WindersMid is { } wm ? Math.Clamp(wm, 1, 6) : null,
                 Between = Math.Clamp(s.Between, 0, 12),
                 Width = Math.Clamp(s.Width, 0.5, 5),
                 Gap = Math.Clamp(s.Gap, 0, 2),

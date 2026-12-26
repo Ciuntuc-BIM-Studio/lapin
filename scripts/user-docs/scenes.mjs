@@ -7551,6 +7551,42 @@ export const scenes = [
     },
   },
   {
+    // Four flights round a square well (a user's question, 24.12.2026: "the library stops at three"): one turning its three
+    // corners on landings, one by winders, side by side; the configurator, the plan and the 3D.
+    id: 'stair-four-flights',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const storey = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const landings = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight', x: 0, y: 0, x2: 1, y2: 0 });
+      const winders = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight-winders', x: 5, y: 0, x2: 6, y2: 0 });
+      const check = async (id) => t.page.evaluate(async (i) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id: i }), id);
+      const a = await check(landings.id);
+      t.expect(a.flights.length === 4 && a.shape === 'square' && a.predefinedType === 'THREE_QUARTER_TURN_STAIR', `four flights and three landings (${a.flights.join(' + ')})`);
+      const b = await check(winders.id);
+      t.expect(b.flights.length === 4 && b.winders === 9, `four flights and three winders at each corner (${b.flights.join(' + ')} + ${b.winders} winders)`);
+      await t.tool('architecture.stairTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('.type-list').getByText('Four-flight stair (winders)', { exact: false }).first().click();
+      await t.wait(1500);
+      t.expect(await dialog.getByText('Winders at the third corner', { exact: false }).count() > 0, 'the configurator sets the winders at each of the three corners');
+      await t.shot('stair-four-flights-type', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      await t.fit();
+      await t.wait(1000);
+      await t.shot('stair-four-flights-plan', { of: '[data-testid=plan]', pad: 0 });
+      await select(t, winders.id);
+      await t.wait(1000);
+      t.expect(await t.page.locator('aside.props [data-field=stair-winders-mid]').count() > 0, 'the stair\'s properties change the winders at its second corner');
+      await t.shot('stair-four-flights-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.55, distance: 13, target: { x: 3.5, y: 1.2, z: 1.2 } }, false));
+      await t.wait(1500);
+      await t.shot('stair-four-flights-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // In-app report #227 (decision 1125): a concrete stair whose waist runs up into the beam that carries it stops at the beam's
     // face; a section draws the two concretes as one area, the stair's soffit not crossing the beam.
     id: 'stair-meets-beam',

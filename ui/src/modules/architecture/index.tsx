@@ -995,7 +995,7 @@ function stairCommand(library?: string, ramp = false): Step {
       preview: (c) => footprint('left', a, dirOf(a, c)),
       point: (b) => {
         const dir = dirOf(a, b);
-        const turns = (plans.left ?? plans.right)?.shape === 'l' || (plans.left ?? plans.right)?.shape === 'u';
+        const turns = ['l', 'u', 'square'].includes((plans.left ?? plans.right)?.shape ?? '');
         if (!turns) return place(a, dir, 'left');
         const side = (c: Vec2) => ((c.x - a.x) * dir.y - (c.y - a.y) * dir.x) > 0 ? 'right' : 'left';
         return {
