@@ -102,6 +102,7 @@ What a command or query does, where its source says it (`// catalogue descriptio
 
 Some commands and queries have no place in the interface: they are kept for scripts, notebooks, visual graphs and the MCP bridge (the command triage of 24.12.2026). Each is described in the catalogue and tested; by module:
 
+- **analysis**: `analysis.strutAndTie`, a plane strut-and-tie model you give (nodes, struts, ties) checked to EN 1992-1-1 6.5.
 - **architecture**
   - `architecture.buildShell`: a shell's elements built again, changed or not (the interface's Build goes through `applyShell {build}`).
   - `architecture.createCurtainDoorType`, `architecture.createCurtainWindowType`: a door or window type for curtain walls from its leaves or lights, operation and size.

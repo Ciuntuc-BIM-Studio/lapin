@@ -143,6 +143,11 @@ namespace Lapin.Analysis.Design;
 /// <param name="SwayK1">k1 of 5.8.3.3(1), eq. (5.18): bracing that may be cracked at the ultimate limit state (0.31 recommended).</param>
 /// <param name="SwayK2">k2 of 5.8.3.3(2), in k1's place where the bracing is verified uncracked (0.62 recommended).</param>
 /// <param name="GammaCE">γcE of 5.8.6(3), the factor Ecm is divided by for the bracing's design stiffness (1.2 recommended).</param>
+/// <param name="NuPrimeFck">The fck ν' falls from, in MPa, 6.5.2(2) eq. 6.57N: ν' = 1 − fck/NuPrimeFck (250 recommended).</param>
+/// <param name="NodeK1">k1 of 6.5.4(4)(a), a node with no tie anchored in it: σRd,max = k1 ν' fcd (1.0 recommended).</param>
+/// <param name="NodeK2">k2 of 6.5.4(4)(b), a node with ties anchored in one direction (0.85 recommended).</param>
+/// <param name="NodeK3">k3 of 6.5.4(4)(c), a node with ties anchored in more than one direction (0.75 recommended).</param>
+/// <param name="NodeK4">k4 of 6.5.4(6), the most a node in triaxial compression takes: k4 ν' fcd (3.0 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -170,7 +175,8 @@ public sealed record ConcreteNdp(
     double CoverMin = 10, double CoverDeviation = 10, double CoverDeviationInSitu = 5, double CoverDeviationPrecast = 0,
     double CoverAggregateLimit = 32, double CoverAggregateExtra = 5, double CoverStructuralClasses = 1,
     double? SteelStressFactorMax = null, double SteelStressExponent = 1.0, SpanDepthTable? SpanDepthTable = null,
-    double SwayK1 = 0.31, double SwayK2 = 0.62, double GammaCE = 1.2)
+    double SwayK1 = 0.31, double SwayK2 = 0.62, double GammaCE = 1.2,
+    double NuPrimeFck = 250, double NodeK1 = 1.0, double NodeK2 = 0.85, double NodeK3 = 0.75, double NodeK4 = 3.0)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

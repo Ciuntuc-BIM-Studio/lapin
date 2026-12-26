@@ -107,6 +107,11 @@ public sealed class NdpRuleSection : IRuleSection
         new("swayK1", 0.1, 0.62, "k1 of 5.8.3.3(1), eq. (5.18): global second-order effects, the bracing cracked"),
         new("swayK2", 0.1, 1.2, "k2 of 5.8.3.3(2): the bracing verified uncracked"),
         new("gammaCE", 1.0, 2.0, "γcE of 5.8.6(3), Ecm's factor for the design stiffness"),
+        new("nuPrimeFck", 100, 500, "the fck ν' falls from (6.5.2(2))"),
+        new("nodeK1", 0.5, 1.2, "k1 of 6.5.4(4), a node with no tie"),
+        new("nodeK2", 0.4, 1.2, "k2 of 6.5.4(4), ties in one direction"),
+        new("nodeK3", 0.4, 1.2, "k3 of 6.5.4(4), ties in more than one direction"),
+        new("nodeK4", 1.0, 4.0, "k4 of 6.5.4(6), a node in triaxial compression"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -270,6 +275,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "swayK1") is { } sw1) p = p with { SwayK1 = sw1 };
         if (D(values, "swayK2") is { } sw2) p = p with { SwayK2 = sw2 };
         if (D(values, "gammaCE") is { } gce) p = p with { GammaCE = gce };
+        if (D(values, "nuPrimeFck") is { } npf) p = p with { NuPrimeFck = npf };
+        if (D(values, "nodeK1") is { } nk1) p = p with { NodeK1 = nk1 };
+        if (D(values, "nodeK2") is { } nk2) p = p with { NodeK2 = nk2 };
+        if (D(values, "nodeK3") is { } nk3) p = p with { NodeK3 = nk3 };
+        if (D(values, "nodeK4") is { } nk4) p = p with { NodeK4 = nk4 };
         return p;
     }
 

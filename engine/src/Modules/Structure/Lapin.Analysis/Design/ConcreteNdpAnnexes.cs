@@ -85,5 +85,8 @@ public static class ConcreteNdpAnnexes
         SpanDepthTable: SpanDepthTable.Spain,
         // 5.8.3.3(1)-(2) and 5.8.6(3) (the guide's eq. 5.8): k1 = 0.31, k2 = 0.62 where the bracing is verified uncracked, and
         // γcE = 1.2, as recommended.
-        SwayK1: 0.31, SwayK2: 0.62, GammaCE: 1.2);
+        SwayK1: 0.31, SwayK2: 0.62, GammaCE: 1.2,
+        // 6.4 (pages 98-101, eqs 6.57-6.63): ν' = 1 − fck/250 and k1, k2, k3; k4 = 3.0 is Anejo 19's 6.5.4(6), which the
+        // guide prints as 3 (1 − fck/250) fcd (eq. 6.64): all the recommended values.
+        NuPrimeFck: 250, NodeK1: 1.0, NodeK2: 0.85, NodeK3: 0.75, NodeK4: 3.0);
 }
