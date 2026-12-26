@@ -47,7 +47,7 @@ Conturul apartamentului e limita lui: un perete interior poate să se oprească 
 - **La mutare** (`Components.Leaving`): înainte să plece, instanța își scoate îmbinările cu ce rămâne pe loc, ca să nu tragă după ea un perete al clădirii.
 - **Ușile și ferestrele camerei** (`IInstanceMembers`, `RoomOpenings.Settle`): lista camerei se aplică din nou unde stă instanța, fără refuz. O intrare fără perete sau fără loc rămâne pe listă, fără ușă, iar configuratorul o spune (`noWall`). Ușa se regăsește după cheie (`roomOpeningKey`). Intrarea ține și direcțiile `hand` și `face`, duse de mutare și oglindire, deci o instanță oglindită are mâna inversă.
 - **Editările de mână pe o astfel de ușă** (mutată, întoarsă, alt tip, parapet, ștearsă) se scriu pe intrare (`RoomOpenings.Edited`), deci ajung la toate instanțele. Altfel, la următoarea așezare ar fi revenit cum erau. Excepțiile pe o singură instanță vin la pasul C.
-- **Măsurat** (`A_block_of_many_flats_follows_an_edit_in_reasonable_time`, 60 de apartamente, Debug, pe mașina încărcată): o copie în medie 0,5 s, un perete dus la toate 1,3 s, un perete al clădirii editat 0,5 s.
+- **Măsurat** (`A_block_of_many_flats_follows_an_edit_in_reasonable_time`, 60 de apartamente, Debug, pe mașina încărcată): o copie în medie 0,5 s, un perete dus la toate 1,3 s, un perete al clădirii editat 0,5 s. Testul nu mai ține o limită în secunde: compară editarea dusă la 60 de apartamente cu cea dusă la 15 (decizia 4597).
 
 Rămase: pereții curbi nu se opresc și nu primesc uși din cameră; un perete al clădirii care se termină pe un perete interior pierde îmbinarea când instanța se mută sau membrul e refăcut; pereții cu straturi asimetrice, mobilierul și finisajele oglindite rămân de văzut cu ochii (problema 3).
 
