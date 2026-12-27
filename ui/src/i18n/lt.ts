@@ -13,6 +13,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 export const LT: Record<string, string> = {
   "Look at this edge (45°)": "Žiūrėti į šią briauną (45°)",
   "Look at this corner (isometric)": "Žiūrėti į šį kampą (izometrija)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Rodo aukštą",
+  "this plan's level": "šio plano aukštas",
+  "halftone": "pustonis",
+  "its own plan's": "jo paties plano",
+  "the plan's": "plano",
+  "The level's own plan cut: change it in that level's floor plan": "To aukšto paties plano pjūvio aukštis: pakeiskite jį to aukšto plane",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Aukštas, braižomas srities kontūre: jos plano arba kitas (aukštas žemiau ar aukščiau), pjaunamas to aukšto paties plano pjūvio aukštyje",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Pustonis: kitas aukštas pilkas, kaip po planu rodomas aukštas. Jo paties plano: nubraižytas taip, kaip jį braižo to aukšto planas (jo matomumas, grafika ir stilius)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Vaizdo stilius, kuriuo braižoma sritis (vaizdo šablonas): plano arba jos pačios",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Žymės pagal kategoriją dedamos plane, pjūvyje arba fasade: atidarykite vieną.",
   // Rooms tagged in a section (forum topic 634).

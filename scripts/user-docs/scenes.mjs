@@ -14710,6 +14710,39 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 635 (decision 4731): a region on the ground floor's plan showing the first floor inside its outline, picked in
+    // Properties (Shows level), halftone by default; the rest of the plan its own floor.
+    id: 'views-plan-region-storey',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0], [6, 0, 6, 6]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      const storeys = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => (a.props.elevation ?? 0) - (b.props.elevation ?? 0));
+      const ground = storeys.find((n) => n.id === s);
+      const first = storeys.find((n) => (n.props.elevation ?? 0) > (ground.props.elevation ?? 0) + 1e-6)
+        ?? await t.cmd('storey.create', { name: 'First floor', elevation: (ground.props.elevation ?? 0) + 3, height: 3 });
+      // The first floor's own rooms over the right-hand part: other walls than the ground floor's.
+      const upper = [];
+      for (const [x1, y1, x2, y2] of [[6, 0, 10, 0], [10, 0, 10, 6], [10, 6, 6, 6], [6, 6, 6, 0], [6, 3, 10, 3], [8, 0, 8, 3]]) upper.push((await t.cmd('architecture.addWall', { storeyId: first.id, x1, y1, x2, y2 })).id);
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      const region = await t.cmd('view.addPlanRegion', { viewId: `plan:${s}`, outline: [[6, 0], [10, 0], [10, 6], [6, 6]], name: 'First floor over' });
+      await t.ui({ tool: null, selection: region.id, selected: [region.id] });
+      await t.until(async () => (await t.page.locator('[data-testid=plan-region-storey]').count()) > 0, 'Properties offers Shows level');
+      await t.page.locator('[data-testid=plan-region-storey]').selectOption(first.id);
+      await t.until(async () => (await t.nodes()).find((n) => n.id === region.id)?.props.showsStorey === first.id, 'the region shows the first floor');
+      t.expect(await t.page.locator('[data-testid=plan-region-graphics]').inputValue() === 'halftone', 'halftone by default');
+      const info = await t.call('doc.query', { name: 'view.planRegion', args: { id: region.id } });
+      t.expect(Math.abs(info.resolved.cut - ((first.props.elevation ?? 0) + 1.2)) < 1e-6, `cut at the first floor's own plan cut (${info.resolved.cut})`);
+      const d = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${s}` } });
+      t.expect(upper.filter((id) => id !== upper[3]).every((id) => d.marks.some((m) => m.id === id)), 'the first floor\'s walls are drawn in the region');
+      await t.wait(800);
+      await t.shot('plan-region-storey', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Plan regions R3 (decisions 4123–4126): Plan region from room with two rooms taken by Shift-click into one region, its cut
     // at 2 m; a dimension across the mezzanine's wall, cut only in the region, held on its faces.
     id: 'views-plan-region-rooms',

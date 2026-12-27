@@ -14,6 +14,16 @@
 export const JA: Record<string, string> = {
   "Look at this edge (45°)": "この辺を見る（45°）",
   "Look at this corner (isometric)": "この角を見る（アイソメトリック）",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "表示するレベル",
+  "this plan's level": "この平面図のレベル",
+  "halftone": "ハーフトーン",
+  "its own plan's": "その平面図の設定",
+  "the plan's": "平面図の設定",
+  "The level's own plan cut: change it in that level's floor plan": "そのレベル自身の平面図の切断高さ：そのレベルの平面図で変更します",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "領域の輪郭内に描く階：平面図自身の階、または別の階（下または上の階）。その階自身の平面図の切断高さで切断します",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "ハーフトーン：別の階をグレーで、平面図の下に表示する階のように描きます。その平面図の設定：その階の平面図が描くとおりに描きます（表示、グラフィックス、スタイル）",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "領域を描くビュースタイル（ビューテンプレート）：平面図のもの、または領域独自のもの",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "カテゴリ別タグは平面図、断面図、立面図に配置します：いずれかを開いてください。",
   // Rooms tagged in a section (forum topic 634).

@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const LO: Record<string, string> = {
   "Look at this edge (45°)": "ເບິ່ງຂອບນີ້ (45°)",
   "Look at this corner (isometric)": "ເບິ່ງມຸມນີ້ (ໄອໂຊເມຕຣິກ)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "ສະແດງຊັ້ນ",
+  "this plan's level": "ຊັ້ນຂອງແຜນນີ້",
+  "halftone": "ເຄິ່ງສີ",
+  "its own plan's": "ຂອງແຜນຂອງມັນເອງ",
+  "the plan's": "ຂອງແຜນ",
+  "The level's own plan cut: change it in that level's floor plan": "ລະດັບຕັດຂອງແຜນຂອງຊັ້ນນັ້ນເອງ: ປ່ຽນໄດ້ໃນແຜນຊັ້ນຂອງຊັ້ນນັ້ນ",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "ຊັ້ນທີ່ແຕ້ມພາຍໃນຂອບຂອງເຂດ: ຂອງແຜນຂອງມັນ ຫຼື ຊັ້ນອື່ນ (ຊັ້ນລຸ່ມ ຫຼື ເທິງ), ຕັດທີ່ລະດັບຕັດຂອງແຜນຂອງຊັ້ນນັ້ນເອງ",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "ເຄິ່ງສີ: ຊັ້ນອື່ນເປັນສີເທົາ ຄືຊັ້ນທີ່ສະແດງຢູ່ລຸ່ມແຜນ. ຂອງແຜນຂອງມັນເອງ: ແຕ້ມຄືກັບທີ່ແຜນຊັ້ນນັ້ນແຕ້ມ (ການເບິ່ງເຫັນ, ກຣາຟິກ ແລະ ຮູບແບບ)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "ຮູບແບບມຸມມອງທີ່ໃຊ້ແຕ້ມເຂດ (ແມ່ແບບມຸມມອງ): ຂອງແຜນ ຫຼື ຂອງມັນເອງ",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "ປ້າຍຕາມໝວດໃສ່ໃນແຜນ, ພາກຕັດ ຫຼື ດ້ານໜ້າ: ເປີດອັນໜຶ່ງ.",
   // Rooms tagged in a section (forum topic 634).

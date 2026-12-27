@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const DE: Record<string, string> = {
   "Look at this edge (45°)": "Auf diese Kante blicken (45°)",
   "Look at this corner (isometric)": "Auf diese Ecke blicken (isometrisch)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Zeigt Ebene",
+  "this plan's level": "die Ebene dieses Grundrisses",
+  "halftone": "Halbton",
+  "its own plan's": "die ihres eigenen Grundrisses",
+  "the plan's": "die des Grundrisses",
+  "The level's own plan cut: change it in that level's floor plan": "Die Schnitthöhe des eigenen Grundrisses der Ebene: im Grundriss dieser Ebene ändern",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Das Geschoss, das in der Umgrenzung des Bereichs gezeichnet wird: das des Grundrisses oder ein anderes (ein Geschoss darunter oder darüber), geschnitten an der Schnitthöhe des eigenen Grundrisses dieses Geschosses",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Halbton: das andere Geschoss grau, wie ein unter dem Grundriss gezeigtes Geschoss. Die ihres eigenen Grundrisses: so gezeichnet, wie der Grundriss dieses Geschosses es zeichnet (seine Sichtbarkeit, Grafik und sein Stil)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Der Ansichtsstil, in dem der Bereich gezeichnet wird (eine Ansichtsvorlage): der des Grundrisses oder ein eigener",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Beschriftungen nach Kategorie kommen auf einen Grundriss, einen Schnitt oder eine Ansicht: öffnen Sie eine.",
   // Rooms tagged in a section (forum topic 634).

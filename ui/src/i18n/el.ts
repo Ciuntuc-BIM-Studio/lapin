@@ -3,6 +3,16 @@
 export const EL: Record<string, string> = {
   "Look at this edge (45°)": "Κοιτάξτε αυτή την ακμή (45°)",
   "Look at this corner (isometric)": "Κοιτάξτε αυτή τη γωνία (ισομετρική)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Δείχνει στάθμη",
+  "this plan's level": "η στάθμη αυτής της κάτοψης",
+  "halftone": "ημιτόνιο",
+  "its own plan's": "της δικής του κάτοψης",
+  "the plan's": "της κάτοψης",
+  "The level's own plan cut: change it in that level's floor plan": "Η τομή της δικής της κάτοψης της στάθμης: αλλάξτε την στην κάτοψη εκείνης της στάθμης",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Ο όροφος που σχεδιάζεται μέσα στο περίγραμμα της περιοχής: της κάτοψής της ή άλλος (ένας όροφος από κάτω ή από πάνω), τεμνόμενος στην τομή της δικής του κάτοψης",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Ημιτόνιο: ο άλλος όροφος γκρίζος, όπως ένας όροφος που φαίνεται κάτω από την κάτοψη. Της δικής του κάτοψης: σχεδιασμένος όπως τον σχεδιάζει η κάτοψη εκείνου του ορόφου (ορατότητα, γραφικά και στυλ της)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Το στυλ όψης με το οποίο σχεδιάζεται η περιοχή (ένα πρότυπο όψης): της κάτοψης ή ένα δικό της",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Οι ετικέτες ανά κατηγορία μπαίνουν σε κάτοψη, τομή ή όψη: ανοίξτε μία.",
   // Rooms tagged in a section (forum topic 634).

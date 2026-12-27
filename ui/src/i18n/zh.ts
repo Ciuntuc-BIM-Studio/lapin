@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const ZH: Record<string, string> = {
   "Look at this edge (45°)": "看向此棱（45°）",
   "Look at this corner (isometric)": "看向此角（等轴测）",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "显示楼层",
+  "this plan's level": "此平面图的楼层",
+  "halftone": "半色调",
+  "its own plan's": "其自身平面图的",
+  "the plan's": "平面图的",
+  "The level's own plan cut: change it in that level's floor plan": "该楼层自身平面图的剖切高度：在该楼层的平面图中修改",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "在区域轮廓内绘制的楼层：平面图自身的楼层或另一楼层（下方或上方的楼层），按该楼层自身平面图的剖切高度剖切",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "半色调：另一楼层以灰色绘制，如同显示在平面图下方的楼层。其自身平面图的：按该楼层平面图的绘制方式绘制（其可见性、图形和样式）",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "绘制区域所用的视图样式（视图样板）：平面图的或其自身的",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "按类别标记放在平面图、剖面图或立面图上：请打开一个。",
   // Rooms tagged in a section (forum topic 634).

@@ -1095,6 +1095,8 @@ public static class Views
     {
         public List<RegionPiece> Pieces { get; } = [];
         public List<Vec2[][]> OutsideMasks { get; set; } = [];
+        /// <summary>The elements drawn only inside regions showing another storey halftone (decision 4731): greyed when the plan is rendered.</summary>
+        public HashSet<string> Halftone { get; } = [];
     }
 
     /// <summary>
@@ -1110,9 +1112,11 @@ public static class Views
         var pieces = new List<ViewDrawing>(loops.Count + 1) { PlanRegions.Clip(drawing, allLoops, inside: false) };
         // The plan's own furniture masks kept outside the regions: inside one, the region's own range says what masks.
         if (into != null && masks is { Count: > 0 }) into.OutsideMasks = [.. masks.SelectMany(l => PlanRegions.ClipAreas(l, allLoops, inside: false))];
+        var greyed = new List<ViewDrawing>();
+        var kept = new List<ViewDrawing> { pieces[0] };
         foreach (var (region, loop) in loops)
         {
-            var seen = PlanRegions.AsView(view, region);
+            var seen = PlanRegions.AsView(q.Model, view, region);
             var outlines = new List<DLine>();
             var ownMasks = into != null && masks != null ? new List<Vec2[]>() : null;
             var (parts, symbols, fills, texts) = Gather(q, seen, null, outlines, ownMasks);
@@ -1127,11 +1131,22 @@ public static class Views
             texts = [.. texts.Where(t => Near([t.At]))];
             if (fills.Count > 0 || texts.Count > 0) d = d with { Fills = fills, Texts = texts };
             if (outlines.Count > 0) d = d with { Outlines = outlines };
-            pieces.Add(PlanRegions.Clip(d, [loop], inside: true));
+            var inside = PlanRegions.Clip(d, [loop], inside: true);
+            pieces.Add(inside);
+            // Another storey shown halftone (forum topic 635, decision 4731): what it draws inside the outline greyed.
+            if (into != null && PlanRegions.OtherStorey(q.Model, view, region) != null && PlanRegions.HalftoneOf(region)) greyed.Add(inside);
+            else if (into != null) kept.Add(inside);
             into?.Pieces.Add(new RegionPiece(region, loop, seen, spec, parts.Any(p => p.BySilhouette) ? [.. parts.Where(p => !p.BySilhouette)] : parts, d)
             {
                 Masks = ownMasks == null ? [] : [.. ownMasks.Where(l => Near(l)).SelectMany(l => PlanRegions.ClipAreas(l, [loop], inside: true))],
             });
+        }
+        if (into != null && greyed.Count > 0)
+        {
+            // Greyed by element: one also drawn outside those regions (the plan's own, or cut at another region's range) keeps its pens.
+            static IEnumerable<string> Ids(ViewDrawing d) => d.Cuts.Select(c => c.Element).Concat(d.Lines.Select(l => l.Element)).Concat((d.Fills ?? []).Select(f => f.Element)).Concat((d.Texts ?? []).Select(t => t.Element));
+            var elsewhere = kept.SelectMany(Ids).ToHashSet();
+            foreach (var id in greyed.SelectMany(Ids)) if (!elsewhere.Contains(id)) into.Halftone.Add(id);
         }
         return PlanRegions.Join(pieces);
     }
@@ -1458,6 +1473,8 @@ public static class Views
                 else if (halftoneOthers && ShowsByStorey(m, view, el) == true && !(crossingHere ??= PlanCrossing.InView(q, view)).Contains(id)) colors[id] = vg.HalftoneColor;
                 if (vg.LinesOf(el) is { } lines && !(elementLines?.ContainsKey(id) ?? false)) (elementLines ??= [])[id] = lines;
             }
+        // What a plan region shows of another storey halftone (decision 4731): grey, unless a filter or an override gave it a colour.
+        foreach (var id in regionsDrawn.Halftone) colors.TryAdd(id, vg.HalftoneColor);
         var lineTypes = DraftingResources.Book(m).LineTypes;
         // The diagram look (decision 885): its own thin light pens in place of the project's Object styles (the technical drawing's);
         // the view's own Visibility / Graphics lines, line edits and elements' colours still win.

@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const UK: Record<string, string> = {
   "Look at this edge (45°)": "Дивитися на це ребро (45°)",
   "Look at this corner (isometric)": "Дивитися на цей кут (ізометрія)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Показує рівень",
+  "this plan's level": "рівень цього плану",
+  "halftone": "півтон",
+  "its own plan's": "як на його власному плані",
+  "the plan's": "як на плані",
+  "The level's own plan cut: change it in that level's floor plan": "Січна площина власного плану рівня: змініть її на плані цього рівня",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Поверх, що малюється в контурі області: поверх плану або інший (поверх нижче чи вище), розсічений на висоті січної площини власного плану цього поверху",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Півтон: інший поверх сірим, як поверх, показаний під планом. Як на його власному плані: намальований так, як його малює план цього поверху (видимість, графіка й стиль)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Стиль виду, яким малюється область (шаблон виду): плану або власний",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Марки за категоріями ставляться на плані, розрізі або фасаді: відкрийте один із них.",
   // Rooms tagged in a section (forum topic 634).

@@ -3,6 +3,16 @@
 export const RO: Record<string, string> = {
   "Look at this edge (45°)": "Privește spre această muchie (45°)",
   "Look at this corner (isometric)": "Privește spre acest colț (izometric)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Arată nivelul",
+  "this plan's level": "nivelul acestui plan",
+  "halftone": "semiton",
+  "its own plan's": "al planului său",
+  "the plan's": "al planului",
+  "The level's own plan cut: change it in that level's floor plan": "Planul de tăiere al planului acelui nivel: îl schimbi în planul etajului acelui nivel",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Etajul desenat în conturul regiunii: al planului ei sau altul (un etaj dedesubt sau deasupra), tăiat la planul de tăiere al planului acelui etaj",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Semiton: celălalt etaj în gri, ca un etaj arătat sub plan. Al planului său: desenat cum îl desenează planul acelui etaj (vizibilitatea, grafica și stilul lui)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Stilul vederii în care se desenează regiunea (un șablon de vedere): al planului sau unul al ei",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Etichetele pe categorii se pun pe un plan, o secțiune sau o fațadă: deschide una.",
   // Rooms tagged in a section (forum topic 634).

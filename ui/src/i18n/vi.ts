@@ -22,6 +22,16 @@ import type { Language } from './index';
 export const VI: Record<string, string> = {
   "Look at this edge (45°)": "Nhìn vào cạnh này (45°)",
   "Look at this corner (isometric)": "Nhìn vào góc này (đẳng cự)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Hiển thị tầng",
+  "this plan's level": "tầng của mặt bằng này",
+  "halftone": "nửa sắc",
+  "its own plan's": "của mặt bằng riêng của nó",
+  "the plan's": "của mặt bằng",
+  "The level's own plan cut: change it in that level's floor plan": "Cao độ cắt của mặt bằng riêng của tầng: đổi nó trong mặt bằng của tầng đó",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Tầng được vẽ trong đường bao của vùng: tầng của mặt bằng hoặc tầng khác (tầng dưới hoặc trên), cắt tại cao độ cắt của mặt bằng riêng của tầng đó",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Nửa sắc: tầng kia màu xám, như một tầng hiển thị dưới mặt bằng. Của mặt bằng riêng của nó: vẽ như mặt bằng của tầng đó vẽ (hiển thị, đồ họa và kiểu)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Kiểu khung nhìn dùng để vẽ vùng (một mẫu khung nhìn): của mặt bằng hoặc kiểu riêng",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Nhãn theo hạng mục được đặt trên mặt bằng, mặt cắt hoặc mặt đứng: hãy mở một cái.",
   // Rooms tagged in a section (forum topic 634).

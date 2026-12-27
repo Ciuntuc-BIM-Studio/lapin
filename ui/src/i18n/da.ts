@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const DA: Record<string, string> = {
   "Look at this edge (45°)": "Se mod denne kant (45°)",
   "Look at this corner (isometric)": "Se mod dette hjørne (isometrisk)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Viser niveau",
+  "this plan's level": "denne plans niveau",
+  "halftone": "halvtone",
+  "its own plan's": "dens egen plans",
+  "the plan's": "planens",
+  "The level's own plan cut: change it in that level's floor plan": "Niveauets egen plansnit: ændr det i det niveaus etageplan",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Etagen tegnet inden for regionens omrids: planens egen eller en anden (en etage under eller over), skåret ved den etages eget plansnit",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Halvtone: den anden etage gråtonet, som en etage vist under planen. Dens egen plans: tegnet som den etages etageplan tegner den (dens synlighed, grafik og stil)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Visningsstilen regionen tegnes i (en visningsskabelon): planens eller en af dens egne",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Mærkater efter kategori sættes på en plan, et snit eller en opstalt: åbn en.",
   // Rooms tagged in a section (forum topic 634).

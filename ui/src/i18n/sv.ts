@@ -3,6 +3,16 @@
 export const SV: Record<string, string> = {
   "Look at this edge (45°)": "Titta på den här kanten (45°)",
   "Look at this corner (isometric)": "Titta på det här hörnet (isometrisk)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Visar nivå",
+  "this plan's level": "den här planens nivå",
+  "halftone": "halvton",
+  "its own plan's": "sin egen plans",
+  "the plan's": "planens",
+  "The level's own plan cut: change it in that level's floor plan": "Nivåns egen plans snitthöjd: ändra den i den nivåns planritning",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "Våningen som ritas inom regionens kontur: planens egen eller en annan (en våning under eller över), skuren vid den våningens egen plans snitthöjd",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Halvton: den andra våningen grå, som en våning som visas under planen. Sin egen plans: ritad som den våningens planritning ritar den (dess synlighet, grafik och stil)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Vystilen regionen ritas i (en vymall): planens eller en egen",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Etiketter efter kategori placeras på en plan, en sektion eller en fasad: öppna en.",
   // Rooms tagged in a section (forum topic 634).

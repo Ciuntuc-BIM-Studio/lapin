@@ -19,6 +19,16 @@
 export const HE: Record<string, string> = {
   "Look at this edge (45°)": "הבט בקצה זה (45°)",
   "Look at this corner (isometric)": "הבט בפינה זו (איזומטרית)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "מציג מפלס",
+  "this plan's level": "המפלס של תוכנית זו",
+  "halftone": "חצי-גוון",
+  "its own plan's": "של התוכנית שלו",
+  "the plan's": "של התוכנית",
+  "The level's own plan cut: change it in that level's floor plan": "גובה החיתוך של התוכנית של המפלס עצמו: שנה אותו בתוכנית הקומה של אותו מפלס",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "הקומה המשורטטת בתוך קו המתאר של האזור: של התוכנית שלו או אחרת (קומה מתחת או מעל), חתוכה בגובה החיתוך של התוכנית של אותה קומה",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "חצי-גוון: הקומה האחרת באפור, כמו קומה המוצגת מתחת לתוכנית. של התוכנית שלו: משורטטת כפי שתוכנית הקומה שלה משרטטת אותה (הנראות, הגרפיקה והסגנון שלה)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "סגנון התצוגה שבו משורטט האזור (תבנית תצוגה): של התוכנית או סגנון משלו",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "תוויות לפי קטגוריה מוצבות בתוכנית, בחתך או בחזית: פתח אחת.",
   // Rooms tagged in a section (forum topic 634).

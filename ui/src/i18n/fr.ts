@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const FR: Record<string, string> = {
   "Look at this edge (45°)": "Regarder cette arête (45°)",
   "Look at this corner (isometric)": "Regarder ce coin (isométrique)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Montre le niveau",
+  "this plan's level": "le niveau de ce plan",
+  "halftone": "demi-teinte",
+  "its own plan's": "celui de son propre plan",
+  "the plan's": "celui du plan",
+  "The level's own plan cut: change it in that level's floor plan": "La coupe du propre plan du niveau : modifiez-la dans le plan d'étage de ce niveau",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "L'étage dessiné dans le contour de la région : celui de son plan ou un autre (un étage en dessous ou au-dessus), coupé à la hauteur de coupe du propre plan de cet étage",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Demi-teinte : l'autre étage grisé, comme un étage montré sous le plan. Celui de son propre plan : dessiné comme le dessine le plan d'étage de ce niveau (sa visibilité, ses graphismes et son style)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "Le style de vue dans lequel la région est dessinée (un gabarit de vue) : celui du plan ou un style à elle",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "Les étiquettes par catégorie se placent sur un plan, une coupe ou une élévation : ouvrez-en un.",
   // Rooms tagged in a section (forum topic 634).

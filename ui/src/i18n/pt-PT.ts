@@ -5,6 +5,16 @@ import type { Language } from './index';
 export const PT_PT: Record<string, string> = {
   "Look at this edge (45°)": "Olhar para esta aresta (45°)",
   "Look at this corner (isometric)": "Olhar para este canto (isométrica)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "Mostra o piso",
+  "this plan's level": "o piso desta planta",
+  "halftone": "meio-tom",
+  "its own plan's": "o da sua própria planta",
+  "the plan's": "o da planta",
+  "The level's own plan cut: change it in that level's floor plan": "O corte da planta do próprio piso: altere-o na planta desse piso",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "O piso desenhado dentro do contorno da região: o da sua planta ou outro (um piso abaixo ou acima), cortado à altura de corte da planta desse piso",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "Meio-tom: o outro piso a cinzento, como um piso mostrado sob a planta. O da sua própria planta: desenhado como a planta desse piso o desenha (visibilidade, gráficos e estilo)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "O estilo de vista em que a região é desenhada (um modelo de vista): o da planta ou um próprio",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "As etiquetas por categoria põem-se numa planta, num corte ou num alçado: abra um.",
   // Rooms tagged in a section (forum topic 634).

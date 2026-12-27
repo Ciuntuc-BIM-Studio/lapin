@@ -3,6 +3,16 @@
 export const TH: Record<string, string> = {
   "Look at this edge (45°)": "มองที่ขอบนี้ (45°)",
   "Look at this corner (isometric)": "มองที่มุมนี้ (ไอโซเมตริก)",
+  // A plan region showing another storey (forum topic 635, decision 4731).
+  "Shows level": "แสดงระดับ",
+  "this plan's level": "ระดับของแปลนนี้",
+  "halftone": "ฮาล์ฟโทน",
+  "its own plan's": "ของแปลนของมันเอง",
+  "the plan's": "ของแปลน",
+  "The level's own plan cut: change it in that level's floor plan": "ระดับตัดของแปลนของระดับนั้นเอง: เปลี่ยนได้ในแปลนพื้นของระดับนั้น",
+  "The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut": "ชั้นที่วาดภายในเส้นขอบของพื้นที่: ของแปลนเองหรือชั้นอื่น (ชั้นล่างหรือชั้นบน) ตัดที่ระดับตัดของแปลนของชั้นนั้นเอง",
+  "Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)": "ฮาล์ฟโทน: ชั้นอื่นเป็นสีเทา เหมือนชั้นที่แสดงใต้แปลน ของแปลนของมันเอง: วาดตามที่แปลนพื้นของชั้นนั้นวาด (การมองเห็น กราฟิก และสไตล์)",
+  "The view style the region is drawn in (a view template): the plan's, or one of its own": "สไตล์มุมมองที่ใช้วาดพื้นที่ (แม่แบบมุมมอง): ของแปลนหรือของมันเอง",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan, a section or an elevation: open one.": "ป้ายตามหมวดวางบนแปลน รูปตัด หรือรูปด้าน: เปิดอันหนึ่ง.",
   // Rooms tagged in a section (forum topic 634).
