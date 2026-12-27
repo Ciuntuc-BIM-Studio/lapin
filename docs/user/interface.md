@@ -483,6 +483,20 @@ With a tool on that places elements of one class, **Ctrl+A** selects only those 
 
 A click, a selection box or a lasso takes only what the view shows, in plans, sections, elevations, sheets' views and 3D. An element the view's Visibility / Graphics hides (its category, a subcategory, a filter), one put away with Hide / Isolate or by the view's phase, one outside the view range or crop, on a level, link or group not shown, or cut away by a section box, is passed over: the click takes what is drawn under it, and the element under the cursor that lights up is one you can see. With **Drill into assemblies** on, a click inside a whole still steps into its parts. With the modelling lines shown instead of the drawing (the pen button at the top of the plan), everything on the screen can be picked. The project browser, a schedule, a link in the properties panel and the dependencies still select an element by its name, hidden or not; the properties panel then says *Not shown in this view*.
 
+### The Select menu: what can be picked
+
+The **Select** button in the status bar, at the bottom of the window, opens the selection filter: what a click, a selection window or crossing, a lasso, <kbd>Tab</kbd>'s cycle and **Select all** may take, in plans, sections, elevations, drafting views, sheets and 3D. What it leaves out is passed over: a click takes what lies under it.
+
+- **BIM elements**, **CAD drafting** and **Annotations**, each on at first. BIM elements are the model: walls, floors, doors, rooms, furniture, structure, MEP, room separators. CAD drafting is what is drawn on a view: lines, polylines, arcs, circles, splines, hatches, regions, symbols and pictures. Annotations are texts, dimensions, tags, tables, legends, plan regions, the marks of sections, elevations and callouts, and the datums: **grids, levels and reference planes count as annotations**, as Visibility / Graphics lists them. Turn BIM elements off to pick only the dimensions on a busy plan, or annotations off to draw a window over the walls without taking their tags.
+- **Linked elements**, off at first. On, a linked file's elements (an IFC or a DXF link, a link held apart) can be picked to read their properties and tag them; they stay read-only, and the modify tools still refuse them. The Tag tool takes them either way.
+- **Pinned elements**, on at first. Off, a pinned element cannot be selected at all, so a window over a plan leaves the pinned grid and walls where they are.
+- **Groups**: **Whole group** (a click on a member selects its group or array, as before) or **Members**: a click selects the member itself, without opening the group. A member picked this way is an ordinary element: its properties show and change, and it can be tagged, hidden, isolated, moved or deleted, as it can with **Edit group** (a component's instance still follows the rules of its component). Double-click to edit the group as before.
+- **By face…** opens the 3D view's faces and edges filter bar (Studio), and **Quick select…** the Quick select dialog.
+
+When any choice differs from the default, the button is highlighted and says **Filtered** with how many choices differ; its tooltip names them, so a click that seems to take nothing tells why. **Reset** goes back to the defaults. The choices are kept on this computer. Tools are not filtered (a tool takes what it asks for), and **Quick select** and **Select similar** are explicit, by a rule or by what is selected, so they ignore the filter.
+
+![The Select menu in the status bar: annotations off, the button highlighted](shots/select-filter-menu.webp)
+
 ## Right-click on a selection
 
 A right click on a selected element (in a plan, a drawing or the 3D view) offers what applies to it:

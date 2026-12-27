@@ -28,6 +28,7 @@ import { drawOrderItems, isDrafted } from './drawOrder';
 import { num } from '../engine/model';
 import { useWalk, walkInto } from './walk';
 import { notify, select, setTool, useUi } from '../app/store';
+import { takesNode, takesPick, useSelectFilter } from '../app/selectFilter';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
@@ -542,6 +543,13 @@ export function PlanView() {
   const drillOn = useDisplay((st) => st.drillSelect);
   const inside = useMemo(() => (drillOn && !scope ? drillInside(drillPath, selected, nodes, relations) : null), [drillOn, scope, drillPath, selected, nodes, relations]);
   const pickItems = useMemo(() => (scope ? snapItems.filter((r) => pickable(nodes.get(r.nodeId))) : snapItems), [scope, snapItems, nodes]);
+  // The selection filter (the Select menu in the status bar, forum topic 643): what the plain selection's click, hover and Tab may take.
+  const selectFilter = useSelectFilter();
+  const plainItems = useMemo(() => pickItems.filter((r) => { const n = nodes.get(r.nodeId); return !n || takesNode(n, selectFilter); }), [pickItems, nodes, selectFilter]);
+  const plainMarks = useMemo(() => {
+    const keep = (list: typeof linkedMarks) => list?.filter((m) => takesPick(m.id, nodes, selectFilter));
+    return { own: keep(drawing?.marks), linked: selectFilter.linked ? keep(linkedMarks) : keep(drawing?.marks) };
+  }, [drawing, linkedMarks, nodes, selectFilter]);
   // What this plan hides, for Properties' note on an element selected from a list (decision 498).
   const paneKey = useRef(`plan:${Math.random().toString(36).slice(2)}`).current;
   useEffect(() => {
@@ -558,13 +566,17 @@ export function PlanView() {
       const hit = id && inScope(id, nodes) && (withLinks || !isLinkedKey(id, nodes)) ? markOwner(id, nodes) : null;
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
-    // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
-    const hit = pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(withLinks && !types ? linkedMarks : drawing?.marks, nodes), types, ceilingPlan);
+    // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to. The plain
+    // selection (no tool, no command) takes only what the selection filter lets it (forum topic 643): what it leaves out is passed over.
+    const plain = !types && !tool?.gesture && !useCad.getState().step;
+    const hit = plain
+      ? pickAt(p, 6 / view.scale, plainItems, nodes, pickableMarks(withLinks ? plainMarks.linked : plainMarks.own, nodes), undefined, ceilingPlan)
+      : pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(withLinks && !types ? linkedMarks : drawing?.marks, nodes), types, ceilingPlan);
     if (hit || scope || !xrefs.length || (types && !types.includes('*') && !types.includes('LapinLink'))) return hit;
     // Nothing of the model there: a linked DXF's line picks the link, one object (in-app report #274).
     const x = xrefAt(xrefs, p, 4 / view.scale);
-    return x ? nodes.get(x) ?? null : null;
-  }, [pickItems, nodes, view.scale, drawing, linkedMarks, scope, cycleKey, ceilingPlan, xrefs]);
+    return x && !(plain && !takesPick(x, nodes, selectFilter)) ? nodes.get(x) ?? null : null;
+  }, [selectFilter, pickItems, plainItems, plainMarks, nodes, view.scale, drawing, linkedMarks, scope, cycleKey, ceilingPlan, xrefs, tool]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -1115,7 +1127,9 @@ export function PlanView() {
       // The linked elements only for the plain selection and the tag tool (decision 4491).
       const step = useCad.getState().step;
       const marks = scope ? undefined : !tool?.gesture && (!step || step.linked) ? linkedMarks : drawing?.marks;
-      const all = withFirst(pickAt(at, 6 / view.scale, pickItems, nodes, marks, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, pickItems, nodes, marks, ceilingPlan));
+      const plain = !tool?.gesture && !step;
+      const items = plain ? plainItems : pickItems, near = plain && marks ? (marks === linkedMarks ? plainMarks.linked : plainMarks.own) : marks;
+      const all = withFirst(pickAt(at, 6 / view.scale, items, nodes, near, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, items, nodes, near, ceilingPlan));
       return types && !types.includes('*') ? all.filter((id) => { const n = nodes.get(id.includes('#') ? id.slice(0, id.indexOf('#')) : id); return !!n && types.includes(n.type); }) : all;
     },
     tol: () => 3 / view.scale,

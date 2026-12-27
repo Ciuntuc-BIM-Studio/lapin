@@ -4520,6 +4520,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .status-pop .sq-tick { display: inline-block; width: 12px; text-align: center; color: var(--accent); }
 .status-pop .sq-cur { flex: 0 0 auto; font-size: 11px; color: var(--ink-muted); }
 .status-pop .sq-cur.on { color: var(--accent); font-weight: 600; }
+.status-link.status-pill.status-filtered { color: var(--accent-ink, #fff); background: var(--accent); }
 .status-pop-foot { display: flex; gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
 /* Where an open settings dialog keeps its values (shell/ScopeNote.tsx), under it at the foot of the screen. */
 .scope-note { position: fixed; z-index: var(--z-dock); left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 3px 12px; border-radius: 999px; background: var(--hud); border: 1px solid var(--rule); color: var(--ink-muted); font-size: 11.5px; pointer-events: none; }

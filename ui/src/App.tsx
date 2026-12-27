@@ -34,6 +34,7 @@ import { BackToSheetNotice } from './shell/BackToSheetNotice';
 import { MissingPlantsNotice } from './shell/MissingPlantsNotice';
 import { CursorCoords } from './shell/CursorCoords';
 import { NavStyleMenu } from './shell/NavStyleMenu';
+import { SelectFilterMenu } from './shell/SelectFilterMenu';
 import { CdeServerStatus } from './shell/CdeStart';
 import { ReferencesStatus } from './shell/ReferencesStatus';
 import { RenderLinksStatus } from './shell/RenderLinksStatus';
@@ -199,6 +200,7 @@ function StatusBar() {
       {parts.hud === 'status' && <span className="status-hud">{facts.level} <span className="accent">{facts.elevation}</span> · {facts.view}</span>}
       <CursorCoords />
       <NavStyleMenu />
+      <SelectFilterMenu />
       {healthOn && <HealthRadar />}
       {/* Shown only while the sounds are on (Preferences → General → Flow extras): a click mutes them. */}
       {soundsOn && <button type="button" className="status-link sound-toggle" data-testid="sound-toggle"

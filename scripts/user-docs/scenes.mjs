@@ -14361,6 +14361,44 @@ export const scenes = [
     },
   },
   {
+    // The Select menu in the status bar (forum topic 643, docs/user/interface.md): annotations turned off, the button highlighted.
+    id: 'select-filter',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.fit();
+      const { page } = t;
+      await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+      const pill = page.locator('[data-testid=quick-select]');
+      await pill.waitFor({ timeout: 5000 });
+      t.expect(!(await pill.getAttribute('class')).includes('status-filtered'), 'the Select button is plain while the filter is the default one');
+      await pill.click();
+      const pop = page.locator('[data-testid=quick-select-pop]');
+      await pop.waitFor({ timeout: 5000 });
+      t.expect(await pop.locator('[data-select-filter]').count() === 5, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements');
+      t.expect(await pop.locator('[data-select-groups]').count() === 2, 'and the two ways of picking groups');
+      await pop.locator('[data-select-filter=annotation]').click();
+      await t.wait(300);
+      const st = await page.evaluate(async () => {
+        const { useSelectFilter, filterPicks } = await import('/src/app/selectFilter.ts');
+        const { useSession } = await import('/src/engine/session.ts');
+        const nodes = useSession.getState().nodes;
+        const ids = [...nodes.values()].filter((n) => n.type === 'IfcWall' || n.type === 'IfcGrid').map((n) => n.id);
+        const kept = filterPicks(ids, nodes).map((id) => nodes.get(id).type);
+        return { annotation: useSelectFilter.getState().annotation, grids: kept.filter((x) => x === 'IfcGrid').length, walls: kept.filter((x) => x === 'IfcWall').length };
+      });
+      t.expect(!st.annotation && st.walls === 5 && st.grids === 0, `annotations off: the walls are still taken, grids are not (${JSON.stringify(st)})`);
+      t.expect((await pill.getAttribute('class')).includes('status-filtered'), 'the button is highlighted while the filter differs from the default');
+      const m = await pop.boundingBox(), bar = await page.locator('footer.status').boundingBox();
+      const top = Math.min(m.y, bar.y) - 6;
+      const left = Math.max(0, m.x - 160);
+      await t.shot('select-filter-menu', { clip: { x: left, y: top, width: Math.min(bar.width - left, m.width + 520), height: bar.y + bar.height - top + 6 } });
+      await t.keys('Escape');
+      await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+    },
+  },
+  {
     // Mouse navigation styles (decision 516, docs/user/interface.md): the status bar's menu, and the Revit-like style's 3D window and crossing.
     id: 'nav-styles',
     touches: ['core'],

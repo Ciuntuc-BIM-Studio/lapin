@@ -481,6 +481,20 @@ Cu o unealtă pornită care pune elemente dintr-o clasă, **Ctrl+A** le selectea
 
 Un clic, o fereastră de selecție sau un lasou iau doar ce arată vederea, în planuri, secțiuni, fațade, vederile de pe planșe și 3D. Un element pe care Vizibilitate / Grafică al vederii îl ascunde (categoria lui, o subcategorie, un filtru), unul pus deoparte cu Ascunde / Izolează sau de faza vederii, unul în afara domeniului sau a decupării vederii, pe un nivel, o legătură sau un grup care nu se arată, ori tăiat de o cutie de secțiune, e sărit: clicul ia ce e desenat sub el, iar elementul care se luminează sub cursor e unul pe care îl vezi. Cu **Selecție pe niveluri de ansamblu** pornit, un clic într-un întreg intră în continuare în părțile lui. Cu liniile de modelare arătate în locul desenului (butonul cu peniță din capul planului), tot ce e pe ecran se poate lua. Navigatorul proiectului, un tabel, o legătură din panoul de proprietăți și dependențele selectează în continuare un element după nume, ascuns sau nu; panoul de proprietăți spune atunci *Nu se vede în această vedere*.
 
+### Meniul Selectează: ce se poate alege
+
+Butonul **Selectează** din bara de stare, jos în fereastră, deschide filtrul de selecție: ce pot lua un clic, o fereastră de selecție sau de intersecție, un lasou, ciclul cu <kbd>Tab</kbd> și **Selectează tot**, în planuri, secțiuni, fațade, vederi de desen, planșe și 3D. Ce lasă afară e sărit: clicul ia ce e dedesubt.
+
+- **Elemente BIM**, **Desen CAD** și **Adnotări**, fiecare pornit la început. Elementele BIM sunt modelul: pereți, planșee, uși, încăperi, mobilier, structură, instalații, separatoare de încăperi. Desenul CAD e ce se desenează pe o vedere: linii, polilinii, arce, cercuri, spline-uri, hașuri, regiuni, simboluri și imagini. Adnotările sunt textele, cotele, etichetele, tabelele, legendele, regiunile de plan, marcajele secțiunilor, fațadelor și detaliilor, și reperele: **axele, nivelurile și planele de referință se socotesc adnotări**, cum le arată Vizibilitate / Grafică. Oprește elementele BIM ca să alegi doar cotele într-un plan aglomerat, sau adnotările ca să tragi o fereastră peste pereți fără etichetele lor.
+- **Elemente legate**, oprit la început. Pornit, elementele unui fișier legat (o legătură IFC sau DXF, o legătură ținută separat) se pot alege ca să le citești proprietățile și să le etichetezi; rămân doar pentru citire, iar uneltele de modificare tot le refuză. Unealta Etichetă le ia oricum.
+- **Elemente fixate**, pornit la început. Oprit, un element fixat nu poate fi selectat deloc, așa că o fereastră peste plan lasă axele și pereții fixați pe loc.
+- **Grupuri**: **Tot grupul** (un clic pe un membru selectează grupul sau tabloul lui, ca până acum) sau **Membri**: un clic selectează membrul însuși, fără să deschizi grupul. Un membru ales așa e un element obișnuit: proprietățile i se arată și se schimbă, se poate eticheta, ascunde, izola, muta sau șterge, ca și cu **Editează grupul** (o instanță de componentă urmează în continuare regulile componentei ei). Dublu clic editează grupul, ca înainte.
+- **După față…** deschide bara de filtrare a fețelor și muchiilor din vederea 3D (Studio), iar **Selecție rapidă…** dialogul Selecție rapidă.
+
+Când o alegere diferă de cea implicită, butonul e evidențiat și spune **Filtrat** cu câte alegeri diferă; sfatul lui le numește, așa că un clic care pare să nu ia nimic spune de ce. **Resetează** revine la cele implicite. Alegerile se păstrează pe acest calculator. Uneltele nu sunt filtrate (o unealtă ia ce cere), iar **Selecție rapidă** și **Selectează similare** sunt explicite, după o regulă sau după ce e selectat, deci nu țin seama de filtru.
+
+![Meniul Selectează din bara de stare: adnotările oprite, butonul evidențiat](shots/select-filter-menu.webp)
+
 ## Clic dreapta pe o selecție
 
 Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) oferă ce se potrivește:

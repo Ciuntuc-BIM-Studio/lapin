@@ -124,6 +124,7 @@ import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
 import { preselectionColour, selectionColour, useHighlight } from '../app/highlight';
 import { pickByMods, pickRegion } from '../platform/assemblies';
+import { takesPick, useSelectFilter } from '../app/selectFilter';
 import { meshFaceOutline } from './meshFaceOutline';
 import { dragAction, modsOf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods } from '../app/navStyle';
 import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
@@ -2273,16 +2274,27 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         rayAt(at.x, at.y);
         const types = g && 'types' in g ? g.types : undefined;
         const nodes = useSession.getState().nodes;
-        const ids = hitsAt().map((h) => nodeOfHit(h)!);
+        const keep = plainKeep();
+        const ids = hitsAt().filter((h) => !keep || keep(h)).map((h) => nodeOfHit(h)!);
         return types ? ids.filter((id) => { const n = nodes.get(id); return !!n && takesType(types, n.type); }) : ids;
       },
       tol: () => CYCLE_3D_TOL,
       take: () => { if (pointer) clickAt(pointer.x, pointer.y, { shift: false, ctrl: false, alt: false }); },
     };
+    /**
+     * What the plain selection may take (no tool, no command): what the selection filter lets it (the Select menu in the status bar,
+     * forum topic 643), what it leaves out passed over to what lies behind; undefined while a tool or a command picks.
+     */
+    const plainKeep = (): ((h: THREE.Intersection) => boolean) | undefined => {
+      if (useUi.getState().tool || useCad.getState().step) return undefined;
+      const f = useSelectFilter.getState(), nodes = useSession.getState().nodes;
+      return (h) => takesPick(nodeOfHit(h), nodes, f);
+    };
     /** A click at a point of the canvas: what is under it (Tab's lit candidate, if any), handed to the view's click. */
     const clickAt = (x: number, y: number, mods: Mods) => {
       rayAt(x, y);
-      let hit = pickAt(undefined, !findTool(useUi.getState().tool)?.gesture);
+      const keep = plainKeep();
+      let hit = pickAt(keep, !findTool(useUi.getState().tool)?.gesture && (!keep || useSelectFilter.getState().linked));
       const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
       if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
       // A tool that does not take a platform (one for the terrain) gets what lies under the platform's unseen face (issue #306).
@@ -2379,7 +2391,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
           // The quads first (few): only when one is under the cursor is the whole model asked whether it stands in front.
           const onQuad = planesOn && ray.intersectObjects(planes!.children.filter((c) => c.userData.refPlane), false).length > 0;
-          const hit = onQuad || preOn || ghostOn ? pickAt() : undefined;
+          const hit = onQuad || preOn || ghostOn ? pickAt(preOn ? plainKeep() : undefined) : undefined;
           if (ghostOn) setPickHover(hit && !hit.object.userData.refPlane && !hit.object.userData.openingVoid ? nodeOfHit(hit) ?? null : null);
           if (planesOn) {
             const id = hit?.object.userData.refPlane ? nodeOfHit(hit) ?? null : null;
@@ -2848,7 +2860,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         if (id && hit) { const f = faceHit(hit); setMenuPick({ id, point: f.point as [number, number, number], ...(f.normal ? { normal: f.normal as [number, number, number] } : {}) }); }
         const { selected } = useUi.getState();
         const { nodes, relations } = useSession.getState();
-        if (id && pickable(nodes.get(id)) && !shownSelection(selected, nodes, relations).has(id)) pickByMods(id, modsOf(e), currentNavStyle(), clickAddsNow());
+        if (id && pickable(nodes.get(id)) && takesPick(id, nodes) && !shownSelection(selected, nodes, relations).has(id)) pickByMods(id, modsOf(e), currentNavStyle(), clickAddsNow());
       }
       const ui = useUi.getState();
       // Near a point cloud's points (or a splat's centre): its own tools (G2 of docs/plan-gaussian-splats.md).

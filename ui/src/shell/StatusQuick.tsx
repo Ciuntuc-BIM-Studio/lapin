@@ -20,8 +20,8 @@ import { graphicsGroups, graphicsValue, layerItems, layersValue, ownGraphicsCoun
 import { t } from '../i18n';
 
 /** A pill and its popover: opens above the bar, closes on Esc, a click elsewhere or a choice that asks to; arrows move between its rows. */
-function QuickPill({ id, icon, label, value, title, children, onOpen, disabled }: {
-  id: string; icon: React.ReactNode; label: string; value: string; title: string; disabled?: boolean;
+export function QuickPill({ id, icon, label, value, title, children, onOpen, disabled, className }: {
+  id: string; icon: React.ReactNode; label: string; value: string; title: string; disabled?: boolean; className?: string;
   children: (close: (refocus?: boolean) => void) => React.ReactNode; onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -50,7 +50,7 @@ function QuickPill({ id, icon, label, value, title, children, onOpen, disabled }
   };
   return (
     <span className="status-quick-item">
-      <button type="button" ref={btn} className={`status-link status-pill${open ? ' open' : ''}`} data-testid={`quick-${id}`} aria-haspopup="menu" aria-expanded={open} disabled={disabled}
+      <button type="button" ref={btn} className={`status-link status-pill${open ? ' open' : ''}${className ? ` ${className}` : ''}`} data-testid={`quick-${id}`} aria-haspopup="menu" aria-expanded={open} disabled={disabled}
         title={title} onClick={() => { if (!open) onOpen?.(); setOpen(!open); }}>
         {icon}<span className="sq-text"><span className="sq-label">{t(label)}:</span> <span className="sq-value">{value}</span></span>
       </button>

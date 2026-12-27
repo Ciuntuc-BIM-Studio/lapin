@@ -21,6 +21,7 @@ import { clickMode, picksLeaf, plainClickAdds, type Mods, type NavStyle } from '
 import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget } from './groups';
 import { useScope } from './scope';
 import { ARRAY, arrayItemOf, itemsOf } from './arrays';
+import { filterPicks, takesPick } from '../app/selectFilter';
 
 export const AGGREGATES = 'IfcRelAggregates';
 
@@ -138,6 +139,8 @@ export const drilling = (): boolean => useDisplay.getState().drillSelect;
  */
 export function pickClick(id: string | null | undefined, mods: { add?: boolean; leaf?: boolean } = {}): void {
   const add = !!mods.add;
+  // What the selection filter leaves out (the Select menu in the status bar, forum topic 643) is a click on nothing.
+  if (id && !takesPick(id, useSession.getState().nodes)) id = null;
   if (!id && add) return;
   if (!drilling()) { select(pickTarget(id), add); return; }
   if (!id) { if (add) return; useDrill.setState({ path: null }); select(null); return; }
@@ -157,6 +160,7 @@ export const SHIFT_REMOVES = "Shift takes elements out of the selection in this 
  * that adds, removes or toggles leaves the selection as it is (outside Lapin's style).
  */
 export function pickByMods(id: string | null | undefined, mods: Mods, style: NavStyle, clickAdds = false): void {
+  if (id && !takesPick(id, useSession.getState().nodes)) id = null;
   // "Click adds to the selection" (AutoCAD-like): a plain click on nothing still lets go of the selection.
   if (!id && plainClickAdds(style, mods, clickAdds)) { pickClick(null, { add: false, leaf: false }); return; }
   const mode = clickMode(style, mods, clickAdds), leaf = picksLeaf(style, mods);
@@ -176,7 +180,9 @@ export function pickByMods(id: string | null | undefined, mods: Mods, style: Nav
 }
 
 /** Several picks (a box, a lasso): off, each as its group; on, each as the top of its chain. Once each. */
-export function pickRegion(ids: readonly string[]): string[] {
+export function pickRegion(picked: readonly string[]): string[] {
+  // The selection filter's (forum topic 643): what it leaves out is not taken.
+  const ids = filterPicks(picked, useSession.getState().nodes);
   if (!drilling()) return [...new Set(ids.map(pickTarget).filter((x): x is string => !!x))];
   return [...new Set(ids.map((id) => chainFor(id)[0]))];
 }

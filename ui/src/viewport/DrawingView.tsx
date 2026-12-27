@@ -40,6 +40,7 @@ import { dimensionItems } from '../modules/drafting/dimensionMenu';
 import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
 import { pickByMods, pickRegion, wholeOf } from '../platform/assemblies';
+import { takesPick, useSelectFilter } from '../app/selectFilter';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor } from '../app/navStyle';
 import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStore';
 import { clearShown, hiddenInDrawing, publishShown } from './cad/shown';
@@ -240,9 +241,15 @@ export function DrawingView() {
   /** `withLinks`: a linked element too (the plain selection's and the tag tool's: decision 4491, never another tool's). */
   const pickAny = useLeanCallback((p: Vec2, withLinks = false): string | null => {
     const lit = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / v.scale);
+    // The plain selection (no tool, no command) takes only what the selection filter lets it (the Select menu, forum topic 643).
+    const plain = !tool?.gesture && !useCad.getState().step, f = useSelectFilter.getState();
+    const links = withLinks && (!plain || f.linked);
+    const takes = (id: string) => !plain || takesPick(id, nodes, f);
     // In an edit scope (a wall's profile sketched, a group edited) only its own are picked; the rest stays to snap to (forum topic 392).
-    return lit && markOwner(lit, nodes) && inScope(lit, nodes) && (withLinks || !isLinkedKey(lit, nodes)) ? lit : pickDrawing(p, 6 / v.scale, withLinks ? linkedMarks : drawing?.marks, nodes, (n) => inScope(n.id, nodes));
-  }, [drawing, linkedMarks, nodes, v.scale, cycleKey]);
+    if (lit && markOwner(lit, nodes) && inScope(lit, nodes) && (links || !isLinkedKey(lit, nodes)) && takes(lit)) return lit;
+    const marks = links ? linkedMarks : drawing?.marks;
+    return pickDrawing(p, 6 / v.scale, plain ? marks?.filter((m) => takesPick(m.id, nodes, f)) : marks, nodes, (n) => inScope(n.id, nodes));
+  }, [drawing, linkedMarks, nodes, v.scale, cycleKey, tool]);
   /** Whether what the cursor is over now may be a linked element: nothing runs, or the step running takes them (the tag tool's). */
   const linksNow = () => { const step = useCad.getState().step; return !tool?.gesture && (!step || !!step.linked); };
 
@@ -499,7 +506,10 @@ export function DrawingView() {
     at: () => rawHover.current,
     ids: (p) => {
       if (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), [])) return [];
-      const marks = linksNow() ? linkedMarks : drawing?.marks;
+      const plain = !tool?.gesture && !useCad.getState().step, f = useSelectFilter.getState();
+      const all = linksNow() && (!plain || f.linked) ? linkedMarks : drawing?.marks;
+      // The plain selection's candidates are what the selection filter lets it take (forum topic 643).
+      const marks = plain ? all?.filter((m) => takesPick(m.id, nodes, f)) : all;
       return withFirst(pickDrawing(p, 6 / v.scale, marks, nodes, (n) => inScope(n.id, nodes)), pickDrawingAll(p, 6 / v.scale, marks, nodes).filter((x) => inScope(x, nodes)));
     },
     tol: () => 3 / v.scale,

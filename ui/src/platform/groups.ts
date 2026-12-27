@@ -10,6 +10,7 @@ import type { NodeDto, RelationDto } from '../engine/protocol';
 import { useSession } from '../engine/session';
 import { enterScope, useScope } from './scope';
 import { ARRAY, arrayItemOf, arrayMembers } from './arrays';
+import { useSelectFilter } from '../app/selectFilter';
 
 export const GROUP = 'IfcGroup';
 export const ASSIGNS = 'IfcRelAssignsToGroup';
@@ -66,10 +67,13 @@ export function pickTarget(id: string | null | undefined): string | null {
     const it = useSession.getState().nodes.get(scope.id)?.type === ARRAY ? arrayItemOf(id) : undefined;
     return it?.array === scope.id ? it.root : id;
   }
-  const g = groupOf(id);
-  if (g) return arrayItemOf(g)?.array ?? g;
-  const it = arrayItemOf(id);
-  if (it) return it.array;
+  // The Select menu's Groups: Members (forum topic 643): a member of a group or an array is picked itself, without Edit group.
+  if (useSelectFilter.getState().groups !== 'members') {
+    const g = groupOf(id);
+    if (g) return arrayItemOf(g)?.array ?? g;
+    const it = arrayItemOf(id);
+    if (it) return it.array;
+  }
   for (const f of redirects) { const to = f(id); if (to) return to; }
   return id;
 }
