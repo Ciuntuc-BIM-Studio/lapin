@@ -3988,6 +3988,9 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .vc-face text { fill: var(--ink); font: 700 8.5px var(--mono); letter-spacing: 0.04em; pointer-events: none; }
 .vc-face:hover polygon, .vc-face:focus-visible polygon { fill: var(--accent); stroke: var(--accent); opacity: 1; }
 .vc-face:hover text, .vc-face:focus-visible text { fill: var(--accent-ink); }
+/* The facing faces' middles, edge bands and corners (forum topic 638): see-through until the pointer is over one. */
+.vc-hot { fill: transparent; stroke: none; cursor: pointer; }
+.vc-hot:hover { fill: var(--accent); opacity: 0.55; }
 .viewcube-bar { display: flex; gap: 4px; }
 .vc-chip { padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); color: var(--ink-muted); font: 600 9.5px var(--mono); cursor: pointer; }
 .vc-chip:hover, .vc-chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-wash); }

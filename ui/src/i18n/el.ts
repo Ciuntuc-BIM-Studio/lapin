@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "Look at this edge (45°)": "Κοιτάξτε αυτή την ακμή (45°)",
+  "Look at this corner (isometric)": "Κοιτάξτε αυτή τη γωνία (ισομετρική)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Οι ετικέτες ανά κατηγορία μπαίνουν σε κάτοψη ή τομή: ανοίξτε μία.",
   // Rooms tagged in a section (forum topic 634).

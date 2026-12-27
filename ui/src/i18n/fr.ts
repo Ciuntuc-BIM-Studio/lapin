@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  "Look at this edge (45°)": "Regarder cette arête (45°)",
+  "Look at this corner (isometric)": "Regarder ce coin (isométrique)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Les étiquettes par catégorie se placent sur un plan ou une coupe : ouvrez-en un.",
   // Rooms tagged in a section (forum topic 634).

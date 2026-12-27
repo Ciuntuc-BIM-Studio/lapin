@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  "Look at this edge (45°)": "Privește spre această muchie (45°)",
+  "Look at this corner (isometric)": "Privește spre acest colț (izometric)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Etichetele pe categorii se pun pe un plan sau pe o secțiune: deschide unul.",
   // Rooms tagged in a section (forum topic 634).

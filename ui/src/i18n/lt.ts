@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  "Look at this edge (45°)": "Žiūrėti į šią briauną (45°)",
+  "Look at this corner (isometric)": "Žiūrėti į šį kampą (izometrija)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Žymės pagal kategoriją dedamos plane arba pjūvyje: atidarykite vieną.",
   // Rooms tagged in a section (forum topic 634).

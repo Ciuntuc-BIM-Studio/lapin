@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "Look at this edge (45°)": "Смотреть на это ребро (45°)",
+  "Look at this corner (isometric)": "Смотреть на этот угол (изометрия)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Марки по категориям ставятся на плане или разрезе: откройте его.",
   // Rooms tagged in a section (forum topic 634).

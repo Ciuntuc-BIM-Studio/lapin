@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "Look at this edge (45°)": "看向此棱（45°）",
+  "Look at this corner (isometric)": "看向此角（等轴测）",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "按类别标记放在平面图或剖面图上：请打开一个。",
   // Rooms tagged in a section (forum topic 634).

@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  "Look at this edge (45°)": "Patrz na tę krawędź (45°)",
+  "Look at this corner (isometric)": "Patrz na ten narożnik (izometria)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Etykiety według kategorii umieszcza się na rzucie lub przekroju: otwórz jeden.",
   // Rooms tagged in a section (forum topic 634).

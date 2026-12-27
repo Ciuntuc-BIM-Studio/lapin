@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  "Look at this edge (45°)": "Se mod denne kant (45°)",
+  "Look at this corner (isometric)": "Se mod dette hjørne (isometrisk)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Mærkater efter kategori sættes på en plan eller et snit: åbn et.",
   // Rooms tagged in a section (forum topic 634).

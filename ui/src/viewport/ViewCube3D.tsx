@@ -59,6 +59,55 @@ export function cubeFaces(azimuth: number, pitch: number, half = 19, cx = 26, cy
   return faces.sort((a, b) => a.depth - b.depth);
 }
 
+/** A part of a facing face that turns the view to look along `dir`: its middle (the face), a band by an edge (45°) or a corner (iso). */
+export interface CubeHotspot { key: string; face: CubeFace['key']; points: string; dir: V3; kind: 'face' | 'edge' | 'corner' }
+
+const CUBE_DEFS: { face: CubeFace['key']; n: V3; u: V3; v: V3 }[] = [
+  { face: 'top', n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] }, { face: 'bottom', n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] },
+  { face: 'front', n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] }, { face: 'back', n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+  { face: 'right', n: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] }, { face: 'left', n: [-1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] },
+];
+
+/**
+ * The facing faces split three by three, as view cubes are (forum topic 638): the middle looks straight at the face,
+ * a band along an edge looks at that edge (45° between its two faces) and a corner square looks at that corner (an iso
+ * view). A band is offered on both faces it touches and gives the same view from either.
+ */
+export function cubeHotspots(azimuth: number, pitch: number, half = 19, cx = 26, cy = 26, band = 0.6): CubeHotspot[] {
+  const rx = ((90 + (pitch * 180) / Math.PI) * Math.PI) / 180;
+  const rz = azimuth - Math.PI / 2;
+  const rot = ([x, y, z]: V3): V3 => {
+    const x1 = x * Math.cos(rz) - y * Math.sin(rz);
+    const y1 = x * Math.sin(rz) + y * Math.cos(rz);
+    return [x1, y1 * Math.cos(rx) - z * Math.sin(rx), y1 * Math.sin(rx) + z * Math.cos(rx)];
+  };
+  const spans: [number, number, number][] = [[-1, -band, -1], [-band, band, 0], [band, 1, 1]];
+  const out: CubeHotspot[] = [];
+  for (const d of CUBE_DEFS) {
+    if (rot(d.n)[2] <= 0.05) continue;
+    for (const [u0, u1, i] of spans) for (const [v0, v1, j] of spans) {
+      const at = (su: number, sv: number): V3 => rot([0, 1, 2].map((k) => (d.n[k] + su * d.u[k] + sv * d.v[k]) * half) as V3);
+      const pts = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
+      const dir = [0, 1, 2].map((k) => d.n[k] + i * d.u[k] + j * d.v[k]) as V3;
+      const kind = i && j ? 'corner' : i || j ? 'edge' : 'face';
+      out.push({ key: dir.join(','), face: d.face, points: pts.map((p) => `${(cx + p[0]).toFixed(2)},${(cy + p[1]).toFixed(2)}`).join(' '), dir, kind });
+    }
+  }
+  return out;
+}
+
+/**
+ * The pose that looks along a cube direction (from outside the cube toward its middle): a face straight on, an edge at
+ * 45°, a corner as a true isometric view. Straight up or down keeps the plan's own azimuth.
+ */
+export function cubePose(dir: V3): { azimuth: number; pitch: number } {
+  const [x, y, z] = dir;
+  const flat = Math.hypot(x, y);
+  if (flat < 1e-9) return z >= 0 ? { azimuth: Math.PI / 2, pitch: -Math.PI / 2 + POLE } : { azimuth: Math.PI / 2, pitch: Math.PI / 2 - POLE };
+  const pitch = Math.max(-Math.PI / 2 + POLE, Math.min(Math.PI / 2 - POLE, -Math.atan2(z, flat)));
+  return { azimuth: Math.atan2(y, -x), pitch };
+}
+
 export function ViewCube3D() {
   const azimuth = useCamera((c) => c.azimuth);
   const pitch = useCamera((c) => c.pitch);
@@ -72,6 +121,10 @@ export function ViewCube3D() {
   // right turns the model right, drag down looks more from above); a drag is not a click on the face it ends on.
   const dragRef = useRef<{ x: number; y: number; az: number; pitch: number } | null>(null);
   const dragged = useRef(false);
+  // What the press began on (a face, an edge, a corner). The click is read on release here, not from the face's own
+  // click: the cube captures the pointer for its drag, and Chromium (WebView2 on Windows) then sends the click to the
+  // cube itself, so the faces' clicks never came (forum topic 638).
+  const pressed = useRef<{ azimuth: number; pitch: number } | null>(null);
 
   const go = (pose: { azimuth: number; pitch: number }) => {
     playSound('click');
@@ -89,6 +142,10 @@ export function ViewCube3D() {
     if (e.button !== 0) return;
     dragRef.current = { x: e.clientX, y: e.clientY, az: azimuth, pitch };
     dragged.current = false;
+    const hit = (e.target as Element | null)?.closest?.('[data-dir],[data-face]');
+    const dir = hit?.getAttribute('data-dir');
+    const face = hit?.getAttribute('data-face') as keyof typeof POSES | null | undefined;
+    pressed.current = dir ? cubePose(dir.split(',').map(Number) as V3) : face && POSES[face] ? POSES[face] : null;
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const onCubePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -102,9 +159,13 @@ export function ViewCube3D() {
     api?.orbitTo({ azimuth: d.az - dx * 0.012, pitch: nextPitch }, false);
   };
   const onCubePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const wasDrag = dragRef.current != null && dragged.current;
+    const target = dragRef.current ? pressed.current : null;
     dragRef.current = null;
+    pressed.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
-    if (dragged.current) e.stopPropagation();
+    if (wasDrag) { e.stopPropagation(); return; }
+    if (target) go(target);
   };
 
   if (!shown) return null;
@@ -112,15 +173,20 @@ export function ViewCube3D() {
     <Docked at="tr" order={1}>
       <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
         <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52"
-          onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp} onPointerCancel={() => { dragRef.current = null; }}>
+          onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp} onPointerCancel={() => { dragRef.current = null; pressed.current = null; }}>
           {cubeFaces(azimuth, pitch).map((f) => (
             <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
-              data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragged.current) go(POSES[f.key]); }}
+              data-face={f.key} aria-label={TITLES[f.key]}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
               <title>{TITLES[f.key]}</title>
               <polygon points={f.points} />
               {f.facing && <text x={f.cx} y={f.cy} textAnchor="middle" dominantBaseline="central">{f.label}</text>}
             </g>
+          ))}
+          {cubeHotspots(azimuth, pitch).map((h, i) => (
+            <polygon key={`${h.key}-${i}`} className={`vc-hot vc-hot-${h.kind}`} data-dir={h.key} points={h.points}>
+              <title>{h.kind === 'face' ? TITLES[h.face] : h.kind === 'edge' ? 'Look at this edge (45°)' : 'Look at this corner (isometric)'}</title>
+            </polygon>
           ))}
         </svg>
         <div className="viewcube-bar">

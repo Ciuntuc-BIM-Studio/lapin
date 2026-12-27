@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  "Look at this edge (45°)": "この辺を見る（45°）",
+  "Look at this corner (isometric)": "この角を見る（アイソメトリック）",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "カテゴリ別タグは平面図か断面図に配置します：どちらかを開いてください。",
   // Rooms tagged in a section (forum topic 634).

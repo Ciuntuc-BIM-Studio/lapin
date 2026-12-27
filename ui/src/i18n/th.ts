@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "Look at this edge (45°)": "มองที่ขอบนี้ (45°)",
+  "Look at this corner (isometric)": "มองที่มุมนี้ (ไอโซเมตริก)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "ป้ายตามหมวดวางบนแปลนหรือรูปตัด: เปิดอันหนึ่ง.",
   // Rooms tagged in a section (forum topic 634).

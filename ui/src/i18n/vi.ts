@@ -20,6 +20,8 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  "Look at this edge (45°)": "Nhìn vào cạnh này (45°)",
+  "Look at this corner (isometric)": "Nhìn vào góc này (đẳng cự)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "Nhãn theo hạng mục được đặt trên mặt bằng hoặc mặt cắt: hãy mở một cái.",
   // Rooms tagged in a section (forum topic 634).

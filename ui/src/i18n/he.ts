@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  "Look at this edge (45°)": "הבט בקצה זה (45°)",
+  "Look at this corner (isometric)": "הבט בפינה זו (איזומטרית)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "תוויות לפי קטגוריה מוצבות בתוכנית או בחתך: פתח אחד.",
   // Rooms tagged in a section (forum topic 634).

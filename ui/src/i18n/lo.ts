@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "Look at this edge (45°)": "ເບິ່ງຂອບນີ້ (45°)",
+  "Look at this corner (isometric)": "ເບິ່ງມຸມນີ້ (ໄອໂຊເມຕຣິກ)",
   // Tag by category in a section too (forum topic 634).
   "Tags by category are placed on a plan or a section: open one.": "ປ້າຍຕາມໝວດໃສ່ໃນແຜນ ຫຼື ພາກຕັດ: ເປີດອັນໜຶ່ງ.",
   // Rooms tagged in a section (forum topic 634).
