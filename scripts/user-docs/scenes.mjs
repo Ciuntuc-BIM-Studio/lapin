@@ -4308,6 +4308,37 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 634 (Edem, decision 4664): rooms tagged in a section as on plans. A section across two rooms, opened as a drawing;
+    // Annotate → Tag by category… offers Rooms (ticked), and each room the section cuts gets its tag in the middle of its cut.
+    id: 'drafting-room-section-tags',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0], [5, 0, 5, 6]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2, height: 3 });
+      await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      await t.cmd('architecture.addRoom', { storeyId: s, x: 2.5, y: 3, name: 'Living room' });
+      await t.cmd('architecture.addRoom', { storeyId: s, x: 7.5, y: 3, name: 'Bedroom' });
+      const section = await t.cmd('view.create', { kind: 'section', start: [-1, 2], end: [11, 2], name: 'Section A' });
+      await t.ui({ view: 'drawing', drawingViewId: section.id, selection: null, selected: [] });
+      await t.wait(2000);
+      await t.fit();
+      await t.ui({ dialog: 'tagByCategory' });
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-tag-by-category]').count() === 1, 'the Tag by category dialog opens in a section');
+      t.expect(await t.page.locator('[data-tag-category=rooms]').isChecked(), 'Rooms is offered and ticked');
+      await t.page.locator('[data-tag-by-category-go]').click();
+      await t.wait(1500);
+      const d = await query('view.drawing', { id: section.id });
+      const texts = (d?.pens ?? []).flatMap((p) => p.texts ?? []).map((x) => x.text).join(' | ');
+      t.expect(texts.includes('Living room') && texts.includes('Bedroom'), `each room the section cuts is tagged with its name (${texts})`);
+      await t.shot('room-section-tags');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Tag by category (forum topic 367, ravk; decisions 1187-1189): on the roof plan, Annotate → Tag by category… with Slopes and
     // Levels ticked puts a slope tag on each roof plane (the generated arrows off) and a spot level on the ridge, one undo step.
     id: 'drafting-tag-by-category',
@@ -14657,10 +14688,10 @@ export const scenes = [
       await t.keys('Escape');
       await t.ui({ tool: null, selection: region.id, selected: [region.id] });
       await t.until(async () => (await t.page.locator('[data-testid=plan-region-section]').count()) > 0, 'Properties shows the region\'s range');
-      // Its range is the region's view data: under 2D / View.
+      // Its range is the region itself: on the tab Properties opens with (forum topic 635), and no View list moving it to another plan.
       const tab = await t.page.locator('[data-testid=plan-region-section]').first().evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
-      t.expect(tab === 'view', `the region's range is under 2D / View (${tab})`);
-      await t.page.locator('[data-testid=props-tab-view]').click();
+      t.expect(tab === 'model', `the region's range is under Model (${tab})`);
+      t.expect((await t.page.locator('[data-props-tab=model] dt[title="Moves the selection to another plan, where it is"]').count()) === 0, 'no View list moves the region to another plan');
       const cut = t.page.locator('[data-field=plan-region-cut]');
       await cut.fill('2000');
       await cut.press('Enter');
@@ -18614,6 +18645,32 @@ export const scenes = [
       await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.4, pitch: -0.4, distance: 24, target: { x: 6, y: 4, z: 4 } }, false));
       await t.wait(1800);
       await t.shot('balconies-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // In-app report #386 (decision 4650): a balcony drawn by its outline against a wall, Railing on front: its side returns open,
+    // the railing on its front only; then a dot clicked on its right side puts the railing there too.
+    id: 'balcony-rail-edges',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      const id = (await t.cmd('architecture.addBalcony', { storeyId: s, style: 'cantilever', contour: [[3, -0.125], [7, -0.125], [7, -1.625], [6, -2.2], [4, -2.2], [3, -1.625]] })).id;
+      await t.cmd('element.update', { ids: [id], attrs: { railStyle: 'glass', railSides: 'front' } });
+      await t.ui({ view: 'plan', keyPlan: false, selection: id, selected: [id] });
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(800);
+      const railed = async () => (await t.nodes()).find((n) => n.id === id)?.props.railedEdges ?? [];
+      t.expect(JSON.stringify(await railed()) === JSON.stringify([false, false, true, true, true, false]), `the sides open, the front railed (${JSON.stringify(await railed())})`);
+      t.expect((await t.page.locator('[data-grip^="rail:"]').count()) === 5, 'a dot on each edge but the one against the building');
+      const dot = await t.page.locator('[data-grip="rail:1"] circle').first().boundingBox();
+      await t.page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+      await t.until(async () => (await railed())[1] === true, 'the right side takes the railing');
+      t.expect(Array.isArray((await t.nodes()).find((n) => n.id === id)?.props.railEdges), 'its edges are picked by hand');
+      await t.wait(800);
+      await t.shot('balcony-rail-edges', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {

@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Mærkater efter kategori sættes på en plan eller et snit: åbn et.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "En mærkat på hvert rum snittet skærer, midt i snittet: navn, nummer og areal, som rummærkattypen siger",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Udelad remmene",
+  "Leave out the hip and valley rafters": "Udelad grat- og kehlspær",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Rækværk på denne kant: klik for at fjerne det",
+  "No railing on this edge: click to put one on": "Intet rækværk på denne kant: klik for at sætte et på",
+  "Railing edges as Railing on says": "Rækværkets kanter som Rækværk på siger",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Rækværkets kanter blev valgt én ad gangen på planen: sæt dem tilbage som Rækværk på siger",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Kun en altan tegnet efter sin kontur får sit rækværk valgt kant for kant.",
+  "The railing's edges: one flag for each of the outline's edges.": "Rækværkets kanter: én værdi for hver af konturens kanter.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Behold isoleringen i denne visning",
   "Rest of the model faded": "Resten af modellen er toned ned",

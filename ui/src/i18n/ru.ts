@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Марки по категориям ставятся на плане или разрезе: откройте его.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Марка на каждом помещении, которое пересекает разрез, в середине его сечения: имя, номер и площадь по типу марки помещения",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Без мауэрлатов",
+  "Leave out the hip and valley rafters": "Без диагональных и ендовых стропил",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Ограждение на этой стороне: щёлкните, чтобы убрать",
+  "No railing on this edge: click to put one on": "На этой стороне нет ограждения: щёлкните, чтобы поставить",
+  "Railing edges as Railing on says": "Стороны ограждения по «Ограждение на»",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Стороны ограждения выбраны по одной на плане: вернуть по «Ограждение на»",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Только у балкона, нарисованного по контуру, ограждение выбирается по сторонам.",
+  "The railing's edges: one flag for each of the outline's edges.": "Стороны ограждения: по одному значению на каждую сторону контура.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Сохранить изоляцию в этом виде",
   "Rest of the model faded": "Остальная модель приглушена",

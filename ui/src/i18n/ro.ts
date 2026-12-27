@@ -1,6 +1,20 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Etichetele pe categorii se pun pe un plan sau pe o secțiune: deschide unul.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "O etichetă pe fiecare încăpere tăiată de secțiune, în mijlocul tăieturii: numele, numărul și aria ei, cum spune tipul de etichetă de încăpere",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Fără cosoroabe",
+  "Leave out the hip and valley rafters": "Fără căpriori de coamă înclinată și de dolie",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Balustradă pe această latură: clic pentru a o scoate",
+  "No railing on this edge: click to put one on": "Fără balustradă pe această latură: clic pentru a pune una",
+  "Railing edges as Railing on says": "Laturile balustradei după „Balustradă pe”",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Laturile balustradei au fost alese una câte una pe plan: readu-le după „Balustradă pe”",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Doar la un balcon desenat după contur se alege balustrada latură cu latură.",
+  "The railing's edges: one flag for each of the outline's edges.": "Laturile balustradei: câte o valoare pentru fiecare latură a conturului.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Păstrează izolarea în această vedere",
   "Rest of the model faded": "Restul modelului estompat",

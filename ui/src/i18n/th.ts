@@ -1,6 +1,20 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "ป้ายตามหมวดวางบนแปลนหรือรูปตัด: เปิดอันหนึ่ง.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "ป้ายบนแต่ละห้องที่รูปตัดผ่าน ตรงกลางรอยตัด: ชื่อ หมายเลข และพื้นที่ ตามชนิดป้ายห้อง",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "ไม่มีอะเสรับผนัง",
+  "Leave out the hip and valley rafters": "ไม่มีจันทันตะเข้สันและตะเข้ราง",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "มีราวกันตกที่ขอบนี้: คลิกเพื่อเอาออก",
+  "No railing on this edge: click to put one on": "ไม่มีราวกันตกที่ขอบนี้: คลิกเพื่อใส่",
+  "Railing edges as Railing on says": "ขอบราวกันตกตาม \"ราวกันตกที่\"",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "ขอบของราวกันตกถูกเลือกทีละขอบในแปลน: คืนค่าตาม \"ราวกันตกที่\"",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "เฉพาะระเบียงที่วาดตามเส้นขอบเท่านั้นที่เลือกราวกันตกทีละขอบได้.",
+  "The railing's edges: one flag for each of the outline's edges.": "ขอบของราวกันตก: หนึ่งค่าต่อแต่ละขอบของเส้นขอบ.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "คงการแยกไว้ในมุมมองนี้",
   "Rest of the model faded": "ส่วนที่เหลือของแบบจำลองถูกทำให้จาง",

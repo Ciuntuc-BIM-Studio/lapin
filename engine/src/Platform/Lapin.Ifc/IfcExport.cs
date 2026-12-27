@@ -1311,7 +1311,7 @@ public static partial class IfcExport
             // A light fixture's light as IFC's light source (docs/plan-render.md, S2).
             if (LightRep(e, geo, fr) is { } light) reps.Add(light);
             var shape = reps.Count > 0 ? f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(reps)) : Null;
-            var (height, width) = Overall(e, type);
+            var (height, width) = Overall(e, type, parts);
             // Its type in IFC's terms (the mirrored type for an element that is its type's mirror image), which the element repeats.
             var mirrored = at?.Mirrored == true;
             var terms = type != null && joinery != null ? joinery.Type(m, type, mirrored) : null;
@@ -1321,7 +1321,7 @@ public static partial class IfcExport
             // A foreign element: its class and attributes as its file wrote them.
             var src = e.Attrs[IfcSource.Key] as JsonObject;
             // Its Tag: its own mark (IFC's identifier at the occurrence, forum topic 177), else its category's rule's (decision 737), else its id as before.
-            var entity = (src != null ? Carried(src, e, place, shape) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"),
+            var entity = (src != null ? Carried(src, e, place, shape, parts) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"),
                 construction: kind.Class == IfcClass.Pile ? e.Str("construction") ?? type?.Str("construction") : null);
             written[e.Id] = entity;
             if (at == null) placeOf[e.Id] = (place, z0);
@@ -2046,12 +2046,17 @@ public static partial class IfcExport
         /// (a PredefinedType), with its GlobalId and name as the model has them and its placement and body as
         /// written here; null when nothing of it was kept.
         /// </summary>
-        string? Carried(JsonObject src, Entity e, string place, string shape)
+        string? Carried(JsonObject src, Entity e, string place, string shape, IReadOnlyList<GeometryPart> parts)
         {
             if (IfcCarry.Writer.ClassOf(src) is not var (type, count) || count < 8) return null;
             var args = new string[count];
             for (var i = 0; i < count; i++)
                 args[i] = i switch { 0 => Gid(e.Id), 1 => Null, 2 => S(e.Name), 5 => place, 6 => shape, _ => IfcCarry.Writer.ArgOf(src, i) ?? Null };
+            // A door or window imported before its carried IFC was kept in SI (report #384): its overall size in metres, its file's unit
+            // told by its body's height (a door 2751 high in a body 2.751 m high was in millimetres).
+            if (src[IfcCarry.SiKey] == null && type is "IFCDOOR" or "IFCWINDOW" or "IFCDOORSTANDARDCASE" or "IFCWINDOWSTANDARDCASE" && count > 9
+                && IfcCarry.LegacyLengthUnit(IfcCarry.Writer.ArgOf(src, 8), parts.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>()) is { } k && k != 1)
+                for (var i = 8; i <= 9; i++) args[i] = IfcCarry.ScaledReal(args[i], k);
             return f.Add(type, args);
         }
 
@@ -2082,15 +2087,24 @@ public static partial class IfcExport
             };
         }
 
-        (double? Height, double? Width) Overall(Entity e, Entity? type)
+        (double? Height, double? Width) Overall(Entity e, Entity? type, List<GeometryPart>? parts = null)
         {
             // A door or a window, or what is written as one (a gate: its type's clear width and height).
-            if (e.Class is not (IfcClass.Door or IfcClass.Window) && e.Str("exportAs") is not (IfcClass.Door or IfcClass.Window)) return (null, null);
+            if (e.Class is not (IfcClass.Door or IfcClass.Window) && IfcReclass.WrittenClass(m, e) is not (IfcClass.Door or IfcClass.Window)) return (null, null);
             // A door at a size of its own (a curtain wall's, filling its cell).
             if (s.Catalog.Get<IJoineryIfc>()?.Size(m, e) is { } own) return (own.Height, own.Width);
             var spec = type?.Attrs["spec"] as JsonObject;
             var opening = m.RelatingOf(e.Id, IfcClass.RelFillsElement);
-            return (Json.Number(spec?["height"]) ?? opening?.NumOrNull("height"), Json.Number(spec?["width"]) ?? opening?.NumOrNull("width"));
+            var h = Json.Number(spec?["height"]) ?? opening?.NumOrNull("height");
+            var w = Json.Number(spec?["width"]) ?? opening?.NumOrNull("width");
+            if (h != null && w != null || parts == null) return (h, w);
+            // A Studio part or another body written as a door or window, with no type or opening to size it (report #384): its
+            // body's size, the height its rise, the width the longer side of its footprint's box.
+            var boxes = parts.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+            if (boxes.Count == 0) return (h, w);
+            var lo = new Vec3(boxes.Min(b => b.Min.X), boxes.Min(b => b.Min.Y), boxes.Min(b => b.Min.Z));
+            var hi = new Vec3(boxes.Max(b => b.Max.X), boxes.Max(b => b.Max.Y), boxes.Max(b => b.Max.Z));
+            return (h ?? hi.Z - lo.Z, w ?? Math.Max(hi.X - lo.X, hi.Y - lo.Y));
         }
 
         /// <summary>A path element's axis, start to end, as IFC's Axis representation.</summary>

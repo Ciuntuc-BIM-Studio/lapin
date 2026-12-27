@@ -24,12 +24,14 @@ const HINTS: Record<string, string> = {
   windows: 'A marker on each window of the plan\'s level',
   // In-app question #236 (decision 1197): Revit's material tags.
   materials: 'A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box',
+  // Forum topic 634 (decision 4664): rooms tagged in a section as on plans.
+  rooms: 'A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says',
 };
 
 export function TagByCategoryDialog() {
   const [viewId, setViewId] = useState<string | null>(null);
   const [cats, setCats] = useState<Category[] | null>(null);
-  const [ticked, setTicked] = useState<Set<string>>(new Set(['slopes', 'levels']));
+  const [ticked, setTicked] = useState<Set<string>>(new Set(['slopes', 'levels', 'rooms']));
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
     let live = true;

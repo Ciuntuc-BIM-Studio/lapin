@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Марки за категоріями ставляться на плані або розрізі: відкрийте його.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Марка на кожному приміщенні, яке перетинає розріз, посередині його перерізу: назва, номер і площа за типом марки приміщення",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Без мауерлатів",
+  "Leave out the hip and valley rafters": "Без діагональних і ендових крокв",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Огородження на цій стороні: клацніть, щоб прибрати",
+  "No railing on this edge: click to put one on": "На цій стороні немає огородження: клацніть, щоб поставити",
+  "Railing edges as Railing on says": "Сторони огородження за «Огородження на»",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Сторони огородження вибрано по одній на плані: повернути за «Огородження на»",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Лише в балкона, накресленого за контуром, огородження вибирається по сторонах.",
+  "The railing's edges: one flag for each of the outline's edges.": "Сторони огородження: по одному значенню на кожну сторону контуру.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Зберегти ізоляцію в цьому вигляді",
   "Rest of the model faded": "Решта моделі приглушена",

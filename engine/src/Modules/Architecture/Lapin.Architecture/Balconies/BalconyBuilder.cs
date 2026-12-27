@@ -38,6 +38,8 @@ public sealed class BalconyLayout
     /// piece, each straight edge a piece of its own (issue #182, decision 1020).
     /// </summary>
     public List<int> Pieces { get; } = [];
+    /// <summary>A drawn outline's edges picked to carry the railing (report #386), one flag per edge; null: by "Railing on".</summary>
+    public List<bool>? RailPick { get; set; }
     public List<List<Vec2>> Rails { get; } = [];
     /// <summary>For each rail run, for each of its chords, the piece of the outline it lies on: its posts spaced along an arc whole.</summary>
     public List<List<int>> RailPieces { get; } = [];
@@ -165,13 +167,24 @@ public static class BalconyBuilder
                     var laid = rises != null ? ArcOutline.Points(pts, rises, edgeOf) : pts;
                     if (rises == null) edgeOf.AddRange(Enumerable.Range(0, pts.Count));
                     var local = laid.Select(f.Local).ToList();
-                    var roles = edgeOf.Select(k => k == 0 ? "wall" : "front").ToList();
+                    // Each drawn edge's role (report #386): against the building, a side running away from it, or the front.
+                    var drawn = ContourRoles(pts.Select(f.Local).ToList(), rises);
+                    var roles = edgeOf.Select(k => drawn[k]).ToList();
+                    var pick = PickedRails(e, pts.Count);
+                    var picks = pick != null ? edgeOf.Select(k => pick[k]).ToList() : null;
                     if (rises != null) l.ExactArea = Math.Abs(ArcOutline.SignedArea(pts, rises));
                     // Each chord's piece the edge it was drawn as (an arc's chords one piece, issue #182).
-                    if (Polygon2.SignedArea(local) > 0) { for (var i = 0; i < local.Count; i++) ring.Add(local[i].X, local[i].Y, roles[i], edgeOf[i]); break; }
+                    if (Polygon2.SignedArea(local) > 0)
+                    {
+                        for (var i = 0; i < local.Count; i++) ring.Add(local[i].X, local[i].Y, roles[i], edgeOf[i]);
+                        l.RailPick = picks;
+                        break;
+                    }
                     // Reversed: point j is the old n-1-j, and the edge from it the old edge n-2-j run back (the wall edge ends at the first point).
                     var n = local.Count;
-                    for (var j = 0; j < n; j++) { var k = ((n - 2 - j) % n + n) % n; ring.Add(local[n - 1 - j].X, local[n - 1 - j].Y, roles[k], edgeOf[k]); }
+                    var picked = picks != null ? new List<bool>() : null;
+                    for (var j = 0; j < n; j++) { var k = ((n - 2 - j) % n + n) % n; ring.Add(local[n - 1 - j].X, local[n - 1 - j].Y, roles[k], edgeOf[k]); picked?.Add(picks![k]); }
+                    l.RailPick = picked;
                     break;
                 }
                 d = Math.Max(0.05, d);
@@ -210,6 +223,63 @@ public static class BalconyBuilder
             }
         }
         return Clean(ring.P, ring.R, ring.E);
+    }
+
+    /// <summary>
+    /// The role of each edge of a drawn outline (report #386, decision 4650), its corners in the balcony's frame (the first edge
+    /// against the building, away from it +v): the first edge, and any straight one lying on its line, "wall"; a straight edge
+    /// next to one of those running more away from the building than along it, "side"; the rest "front". When that leaves no
+    /// front (a triangle), the edges farthest from the building are the front.
+    /// </summary>
+    public static string[] ContourRoles(IReadOnlyList<Vec2> local, double[]? rises)
+    {
+        var n = local.Count;
+        var roles = new string[n];
+        const double OnLine = 0.01;
+        bool Curved(int k) => rises != null && k < rises.Length && Math.Abs(rises[k]) > 1e-9;
+        for (var k = 0; k < n; k++)
+        {
+            var (a, b) = (local[k], local[(k + 1) % n]);
+            roles[k] = k == 0 || (!Curved(k) && Math.Abs(a.Y) < OnLine && Math.Abs(b.Y) < OnLine) ? "wall" : "front";
+        }
+        for (var k = 0; k < n; k++)
+        {
+            if (roles[k] != "front" || Curved(k)) continue;
+            if (roles[(k + n - 1) % n] != "wall" && roles[(k + 1) % n] != "wall") continue;
+            var d = local[(k + 1) % n] - local[k];
+            if (Math.Abs(d.Y) > Math.Abs(d.X) + 1e-9) roles[k] = "side";
+        }
+        if (!roles.Contains("front"))
+        {
+            double Far(int k) => (local[k].Y + local[(k + 1) % n].Y) / 2;
+            var sides = Enumerable.Range(0, n).Where(k => roles[k] == "side").ToList();
+            if (sides.Count > 0)
+            {
+                var far = sides.Max(Far);
+                foreach (var k in sides) if (Far(k) > far - OnLine) roles[k] = "front";
+            }
+        }
+        return roles;
+    }
+
+    /// <summary>The drawn edges picked to carry the railing (<c>railEdges</c>, one flag per edge), or null when they go by "Railing on".</summary>
+    public static bool[]? PickedRails(Entity e, int edges) =>
+        e.Attrs["railEdges"] is JsonArray a && a.Count == edges ? [.. a.Select(x => x is JsonValue v && v.TryGetValue<bool>(out var b) && b)] : null;
+
+    /// <summary>
+    /// For a balcony drawn by its outline, whether each drawn edge carries the railing (picked, or by "Railing on"): what its grips
+    /// show and toggle (report #386). Null for a balcony not drawn by its outline.
+    /// </summary>
+    public static bool[]? RailedEdges(IModelView m, Entity e)
+    {
+        var fields = BalconySpec.Read(e);
+        var kind = (string?)fields["kind"];
+        if (kind is "loggia" or "mezzanine" or "corner") return null;
+        if (Points(e) is not { Count: >= 3 } pts || Frame(m, e) is not { } f) return null;
+        if (PickedRails(e, pts.Count) is { } pick) { pick[0] = false; return pick; }
+        var roles = ContourRoles(pts.Select(f.Local).ToList(), ArcOutline.RisesOf(e));
+        var all = (string?)fields["railSides"] != "front";
+        return [.. roles.Select(r => r == "front" || r == "side" && all)];
     }
 
     /// <summary>Mirrored across v (a corner on the left): the points reversed so it stays counter-clockwise, each edge keeping its role.</summary>
@@ -335,7 +405,9 @@ public static class BalconyBuilder
         if (railStyle != "none")
         {
             var inset = railStyle == "parapet" ? Math.Max(0.05, l.Num("parapetThickness")) / 2 : Math.Max(0, l.Num("railInset"));
-            foreach (var (run, of) in Runs(pts, roles, pieces, Railed, inset)) { l.Rails.Add(run); l.RailPieces.Add(of); }
+            // A drawn outline's edges picked one by one (report #386), the one against the building never.
+            var keep = l.RailPick is { } pick && pick.Count == roles.Count ? pick.Select((k, i) => k && roles[i] != "wall").ToArray() : [.. roles.Select(Railed)];
+            foreach (var (run, of) in Runs(pts, keep, pieces, inset)) { l.Rails.Add(run); l.RailPieces.Add(of); }
             var height = Math.Max(0.3, l.Num("railHeight"));
             if (railStyle == "parapet")
             {
@@ -501,14 +573,17 @@ public static class BalconyBuilder
     /// The runs, each with the piece of the outline (<paramref name="pieces"/>, one per edge) each of its chords lies on; a ring
     /// railed all round starts where a piece starts, so no arc is split at the seam.
     /// </summary>
-    public static List<(List<Vec2> Run, List<int> PieceOf)> Runs(IReadOnlyList<Vec2> pts, IReadOnlyList<string> roles, IReadOnlyList<int>? pieces, Func<string, bool> take, double inset)
+    public static List<(List<Vec2> Run, List<int> PieceOf)> Runs(IReadOnlyList<Vec2> pts, IReadOnlyList<string> roles, IReadOnlyList<int>? pieces, Func<string, bool> take, double inset) =>
+        Runs(pts, [.. roles.Select(take)], pieces, inset);
+
+    /// <summary>The runs of the edges kept (<paramref name="keep"/>, one flag per edge).</summary>
+    public static List<(List<Vec2> Run, List<int> PieceOf)> Runs(IReadOnlyList<Vec2> pts, bool[] keep, IReadOnlyList<int>? pieces, double inset)
     {
         var n = pts.Count;
         var runs = new List<(List<Vec2>, List<int>)>();
-        if (n < 3) return runs;
+        if (n < 3 || keep.Length != n) return runs;
         int Piece(int i) => pieces != null && i < pieces.Count ? pieces[i] : i;
         var inner = inset > 0 ? Polygon2.Offset(pts, [-inset]) : [.. pts];
-        var keep = roles.Select(take).ToArray();
         if (keep.All(k => k))
         {
             var from = Enumerable.Range(0, n).FirstOrDefault(i => Piece(i) != Piece((i - 1 + n) % n));

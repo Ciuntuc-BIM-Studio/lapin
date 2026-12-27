@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "按类别标记放在平面图或剖面图上：请打开一个。",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "在剖面切到的每个房间的切面中央放置标记：按房间标记类型显示名称、编号和面积",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "不设墙顶梁",
+  "Leave out the hip and valley rafters": "不设斜脊椽和天沟椽",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "此边有栏杆：单击移除",
+  "No railing on this edge: click to put one on": "此边无栏杆：单击添加",
+  "Railing edges as Railing on says": "栏杆边按“栏杆位置”设置",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "栏杆的边已在平面上逐条选择：恢复为“栏杆位置”的设置",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "只有按轮廓绘制的阳台才能逐边选择栏杆。",
+  "The railing's edges: one flag for each of the outline's edges.": "栏杆的边：轮廓的每条边一个值。",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "在此视图中保留隔离",
   "Rest of the model faded": "模型其余部分已淡化",

@@ -20,6 +20,20 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Nhãn theo hạng mục được đặt trên mặt bằng hoặc mặt cắt: hãy mở một cái.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Một nhãn trên mỗi phòng mà mặt cắt đi qua, ở giữa vết cắt: tên, số và diện tích, theo loại nhãn phòng",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Bỏ dầm đỉnh tường",
+  "Leave out the hip and valley rafters": "Bỏ kèo góc và kèo máng",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Có lan can ở cạnh này: nhấp để bỏ",
+  "No railing on this edge: click to put one on": "Không có lan can ở cạnh này: nhấp để thêm",
+  "Railing edges as Railing on says": "Các cạnh lan can theo \"Lan can ở\"",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Các cạnh lan can đã được chọn từng cạnh trên mặt bằng: đặt lại theo \"Lan can ở\"",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Chỉ ban công vẽ theo đường bao mới chọn lan can theo từng cạnh.",
+  "The railing's edges: one flag for each of the outline's edges.": "Các cạnh lan can: một giá trị cho mỗi cạnh của đường bao.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Giữ cô lập trong góc nhìn này",
   "Rest of the model faded": "Phần còn lại của mô hình bị làm mờ",

@@ -59,7 +59,7 @@ import { Shell3D } from './shell/Shell3D';
 import { wallHeightGrip } from './wallHeightGrip';
 import { LayerEditDrawing, LayerEditPlan, LayerEditWatcher } from './LayerEditOverlays';
 import { RoofSection } from './RoofSection';
-import { roofSlopeGrips } from './roofEdges';
+import { roofOverhangGrips, roofSlopeGrips } from './roofEdges';
 import { roofOpeningGrips, roofOpeningRefs } from './roofOpeningGrips';
 import { DownpipeSection, downpipe, downpipeGrips } from './Downpipe';
 import { railing, railingGrips, railingRefs } from './Railing';
@@ -652,7 +652,7 @@ function contourGrips(command: string, withEdges = false) {
  */
 /** A ceiling: its outline, and its grid's origin and turn (report 184, decision 1271). */
 const ceilingGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateCeiling')(node), ...ceilingGridGrips(node, gridSpecOf(typeOf(useSession.getState(), node.id)))];
-const roofGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateRoof', true)(node), ...roofSlopeGrips(node), ...roofOpeningGrips(node)];
+const roofGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateRoof', true)(node), ...roofSlopeGrips(node), ...roofOverhangGrips(node), ...roofOpeningGrips(node)];
 const contourRefs = (node: NodeDto): RefLine[] => {
   const pts = fromPairs(node.props.contour);
   if (pts.length < 3) return [];

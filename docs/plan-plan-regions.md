@@ -35,3 +35,11 @@ Nothing lets one part of a plan use a range of its own: that is the request.
 2. **Should a region from a room follow the room afterwards?** Recommended: yes, as an option in R5, off by default (a region drawn by hand never moves by itself).
 3. **Print the outline?** Recommended: no by default, a view setting to print it.
 4. **Overlapping regions?** Recommended: refused, as in Revit; two levels of detail in one spot are a callout's job.
+
+## 5. Another floor inside a region (forum topic 635; proposed, decision 4663)
+
+What works today: a region's range reaches **down**. Its bottom and view depth go below its own level, `PlanReach.Below` draws the lower storeys seen from above, and `PlanRegionReachTests` checks it. What is asked for: a floor **above**, or another floor drawn at its own cut, inside the outline (split levels, mezzanines, an upper storey's overhang).
+
+Proposal: the region gets an optional *Shows level* (a storey id). If it is set, the region's outline is drawn as that storey's plan, cut at the region's own cut height measured from that storey, with the same `VisibilityGraphics` and the host view's overrides. A *Halftone* toggle greys it, the way an underlay does. A region showing a level above has no view depth below that level, so the host floor does not show through. Built in the engine's plan pass, the way the region's range is today, so sheets, the PDF and the DXF print it as well.
+
+Questions for the user: (1) the other floor cut at its own height, or seen from below (reflected)? (2) its own plan graphics, or the host's with halftone? (3) mostly split levels, or upper-floor outlines on a plan?

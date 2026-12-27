@@ -1137,7 +1137,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     var converted = HotLinks.ConvertSeparate(session, held, bytes, out var convertedDiff);
                     return (new JsonObject { ["converted"] = converted.Elements, ["hash"] = source.Hash }, convertedDiff);
                 }
-                var diff = session.Execute(command, p["args"] as JsonObject ?? [], out var result);
+                var diff = session.Execute(command, CommandCatalogue.Coerce(session, command, p["args"] as JsonObject ?? []), out var result);
                 return (result?.DeepClone(), diff);
             }
             // A command tried before it is made (forum topic 421, decision 1792): what it would change, the model left as it is.
@@ -1145,7 +1145,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.preview":
             {
                 var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");
-                var args = p["args"] as JsonObject ?? [];
+                var args = CommandCatalogue.Coerce(session, command, p["args"] as JsonObject ?? []);
                 return (p["impact"] is JsonValue iv && iv.TryGetValue<bool>(out var impact) && impact ? session.PreviewImpact(command, args) : session.Preview(command, args), null);
             }
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
@@ -1182,7 +1182,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (new JsonObject { ["limit"] = session.History.Limit, ["budgetMb"] = session.History.ByteBudget / (double)(1 << 20) }, null);
             }
             case "doc.query":
-                return (session.Query((string?)p["name"] ?? throw new CommandException("The query is missing."), p["args"] as JsonObject ?? [])?.DeepClone(), null);
+            {
+                var name = (string?)p["name"] ?? throw new CommandException("The query is missing.");
+                return (session.Query(name, CommandCatalogue.Coerce(session, name, p["args"] as JsonObject ?? [], query: true))?.DeepClone(), null);
+            }
             case "view.caps": return (session.Caps(ClipPlanes(p["planes"]), drawing: (string?)p["style"] == "drawing", scale: Json.Number(p["scale"]) is { } sc && sc > 0 ? sc : 50, layers: ViewStyles.LayersOf(p["layers"]), fine: p["fine"] is JsonValue fv && fv.TryGetValue<bool>(out var fb) && fb,
                 maquette: p["maquette"] is JsonValue mv && mv.TryGetValue<bool>(out var mb) && mb), null);
             // What a 3D view at LOD 400 draws finer than the render (decision 415): {id, ids}; no ids, every such element.

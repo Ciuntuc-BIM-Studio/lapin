@@ -17,6 +17,20 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "תוויות לפי קטגוריה מוצבות בתוכנית או בחתך: פתח אחד.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "תווית על כל חדר שהחתך חוצה, באמצע החתך שלו: שם, מספר ושטח, כפי שקובע סוג תווית החדר",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "ללא קורות ראש קיר",
+  "Leave out the hip and valley rafters": "ללא קורות רכס אלכסוני ומרזב",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "מעקה בצלע זו: לחץ כדי להסיר",
+  "No railing on this edge: click to put one on": "אין מעקה בצלע זו: לחץ כדי להוסיף",
+  "Railing edges as Railing on says": "צלעות המעקה לפי \"מעקה על\"",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "צלעות המעקה נבחרו אחת-אחת בתוכנית: החזר לפי \"מעקה על\"",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "רק במרפסת ששורטטה לפי קו המתאר נבחר המעקה צלע אחר צלע.",
+  "The railing's edges: one flag for each of the outline's edges.": "צלעות המעקה: ערך אחד לכל צלע של קו המתאר.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "שמור את הבידוד בתצוגה זו",
   "Rest of the model faded": "שאר המודל מעומעם",

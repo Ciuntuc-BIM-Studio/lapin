@@ -279,6 +279,11 @@ public static partial class RoofParts
         return new Member(role, Axis(k0), Axis(k1), c.W, c.D) { Profile = face, Side = (side * c.W).At(0), Truss = truss };
     }
 
+    /// <summary>A roof whose framing leaves out its wall plates (the roof bearing on something else; forum topic 627, decision 4655).</summary>
+    public const string OmitPlatesKey = "omitPlates";
+    /// <summary>A roof whose framing leaves out its hip and valley rafters (forum topic 627, decision 4655).</summary>
+    public const string OmitHipsKey = "omitHips";
+
     /// <summary>
     /// The timber structure (empty when the roof has none). Rafters on purlins with a ridge beam; or, along the main ridge,
     /// couples with collar ties or trusses at the spacing on the slopes that run with it (the hip ends keep rafters, and so does
@@ -299,7 +304,10 @@ public static partial class RoofParts
         var plate = PlateSpec.Of(r);
         // On a plate bevelled to the pitch the rafters lie flat: no bird's mouth (decision 1099).
         var eavesSpec = EavesSpec.Of(r);
-        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel, r.BaseZ, wpw, plate.Offset) { Trim = eavesSpec.Trim };
+        // The wall plates and the hip and valley rafters may be left out (forum topic 627, decision 4655): without plates, no seat.
+        var omitPlates = r.Roof.Bool(OmitPlatesKey);
+        var omitHips = r.Roof.Bool(OmitHipsKey);
+        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel && !omitPlates, r.BaseZ, wpw, plate.Offset) { Trim = eavesSpec.Trim };
         var frames = Frames(s);
         // With a fascia, each plane's eave lines (their heights) where its rafters stop short (forum topic 482).
         var eaveLines = new Dictionary<RoofPlane, List<double>>(ReferenceEqualityComparer.Instance);
@@ -442,12 +450,35 @@ public static partial class RoofParts
             }
             return l;
         }
+        // A hip rafter ending at an eave's corner: square-ended and as wide as it is, it would stand out past the corner; its end
+        // stops where its body stays inside the two eaves (forum topic 627, decision 4656).
+        RoofLine InCorner(RoofLine l)
+        {
+            foreach (var (end, other, atA) in new[] { (l.A, l.B, true), (l.B, l.A, false) })
+            {
+                // The two eaves meeting at the hip's end (the eave lines, out by the overhang, not the walls' outline).
+                var away = s.Lines.Where(x => x.Kind == LineKind.Eave)
+                    .Select(x => (x.A.Xy - end.Xy).Length < 1e-4 ? x.B.Xy - end.Xy : (x.B.Xy - end.Xy).Length < 1e-4 ? x.A.Xy - end.Xy : (Vec2?)null)
+                    .OfType<Vec2>().Where(v => v.Length > 1e-9).ToList();
+                var run = (other - end).Xy.Length;
+                if (away.Count != 2 || run < 1e-6) continue;
+                var (prev, next) = (away[0], away[1]);
+                var angle = Math.Acos(Math.Clamp(Vec2.Dot(prev.Normalized(), next.Normalized()), -1, 1));
+                if (angle < 1e-3 || angle > Math.PI - 1e-3) continue;
+                var slope = Math.Atan2(Math.Abs(other.Z - end.Z), run);
+                var back = Roof.HipRafter.W / 2 / Math.Tan(angle / 2) + Roof.HipRafter.D / 2 * Math.Sin(slope);
+                var moved = end + (other - end) * Math.Min(0.5, back / run);
+                l = atA ? l with { A = moved } : l with { B = moved };
+            }
+            return l;
+        }
         foreach (var line in s.Lines)
         {
             var l = line.Kind is LineKind.Hip or LineKind.Valley ? Short(line) : line;
+            if (l.Kind == LineKind.Hip && corners.Count == 0) l = InCorner(l);
             if (l.Kind == LineKind.Ridge && r.Scheme == "rafters")
                 o.Add(new Member("ridge", l.A with { Z = l.A.Z - rgd / 2 }, l.B with { Z = l.B.Z - rgd / 2 }, rgw, rgd));
-            else if (l.Kind is LineKind.Hip or LineKind.Valley)
+            else if (l.Kind is LineKind.Hip or LineKind.Valley && !omitHips)
             {
                 var dz = rd / minNz - Roof.HipRafter.D / 2;
                 var (role, ha, hb) = (l.Kind == LineKind.Hip ? "hip" : "valley", l.A with { Z = l.A.Z + dz }, l.B with { Z = l.B.Z + dz });
@@ -464,7 +495,7 @@ public static partial class RoofParts
         // A curved eave's plate is one member along the curve (decision 741).
         var plateZ = r.PlateZ + wpd / 2;
         var lines = new PlateLines(s, plate);
-        for (int i = 0; i < s.Outline.Count; i++)
+        for (int i = 0; i < s.Outline.Count && !omitPlates; i++)
         {
             if (s.Rules[i].Kind != EdgeKind.Eave || chainOf[i] >= 0) continue;
             var (pa, pb) = (lines.Start(i), lines.End(i));
@@ -474,7 +505,7 @@ public static partial class RoofParts
         }
         foreach (var c in chains)
         {
-            if (s.Rules[c[0]].Kind != EdgeKind.Eave) continue;
+            if (s.Rules[c[0]].Kind != EdgeKind.Eave || omitPlates) continue;
             List<Vec2> pts = [lines.Start(c[0]), .. c.Skip(1).Select(j => lines.Corner(j - 1, j)), lines.End(c[^1])];
             o.Add(Level("plate", [.. pts.Select(q => q.At(plateZ))], wpw, wpd));
         }
@@ -511,6 +542,11 @@ public static partial class RoofParts
         var rows = new List<double>();
         for (var j = 0; offset + j * spacing <= last + 1e-9; j++) rows.Add(offset + j * spacing);
         if (last > (rows.Count > 0 ? rows[^1] : offset - pw) + pw) rows.Add(last);
+        // Lifted onto the rafters' tops, a purlin moves out over the eave; the lowest one goes up the slope until its body stays
+        // inside the eave line, over the rafters' tails rather than past them (forum topic 627, decision 4656).
+        var least = pw / 2 + (rd + pd) * f.Tan;
+        if (rows.Count > 0 && rows[0] < least) rows[0] = Math.Min(least, last);
+        if (rows.Count > 1 && rows[1] - rows[0] < pw) rows.RemoveAt(0);
         var lift = f.Normal * (rd + pd / 2);
         foreach (var u in rows)
         {

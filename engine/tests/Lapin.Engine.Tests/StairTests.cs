@@ -30,6 +30,61 @@ public class StairTests
         return (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = x, ["y"] = y, ["x2"] = x + 1, ["y2"] = y, ["turn"] = side })!["id"]!;
     }
 
+    // As a request's arguments are parsed: names case-sensitive in the object, unlike ToJson's.
+    static JsonObject AsSent(StairSpec spec) => JsonNode.Parse(spec.ToJson().ToJsonString())!.AsObject();
+
+    [Theory]
+    [InlineData("stair", "L", "landing", "not „L”")]
+    [InlineData("stair", "L", "landing", "not „L”", "shape")]
+    [InlineData("stair", "l", "winder", "A turn is one of landing, winders", "turn")]
+    [InlineData("ramp", "spiral", "landing", "A ramp's shape is one of straight, straight-landing, l, u", "kind")]
+    [InlineData("stair", "quarter", "landing", "not „quarter”")]
+    [InlineData("stair", "", "landing", "not „”")]
+    [InlineData("stair", "l", "winder", "A turn is one of landing, winders")]
+    [InlineData("ramp", "spiral", "landing", "A ramp's shape is one of straight, straight-landing, l, u")]
+    public void An_unknown_shape_or_turn_is_refused_with_the_valid_ones(string kind, string shape, string turn, string said, string? capitalised = null)
+    {
+        var f = TwoStoreys(out _);
+        var good = kind == "ramp" ? StairSpec.Ramp() : StairSpec.Default();
+        var id = (string)f.Run("architecture.createStairType", new JsonObject { ["spec"] = good.ToJson() })!["id"]!;
+        var bad = AsSent(good with { Shape = shape, Turn = turn });
+        // The reader takes a property's name in any case, so the check must too.
+        if (capitalised != null && bad.Remove(capitalised, out var value)) bad[char.ToUpperInvariant(capitalised[0]) + capitalised[1..]] = value;
+        JsonObject Args() => new() { ["id"] = id, ["spec"] = bad.DeepClone() };
+        Action[] calls =
+        [
+            () => f.Run("architecture.createStairType", Args()),
+            () => f.Run("architecture.updateStairType", Args()),
+            () => f.Session.Query("architecture.stairPreview", Args()),
+            () => f.Session.Query("architecture.stairDrawing", Args()),
+        ];
+        foreach (var call in calls) Assert.Contains(said, Assert.Throws<CommandException>(call).Message);
+    }
+
+    [Fact]
+    public void Of_two_spellings_of_a_property_the_later_one_is_checked_as_it_is_the_one_read()
+    {
+        var f = TwoStoreys(out _);
+        var spec = AsSent(StairSpec.Default() with { Shape = "l" });
+        spec["Shape"] = "L";
+        var error = Assert.Throws<CommandException>(() => f.Run("architecture.createStairType", new JsonObject { ["spec"] = spec.DeepClone() }));
+        Assert.Contains("not „L”", error.Message);
+
+        spec["shape"] = "L";
+        spec["Shape"] = "l";
+        Assert.Equal("l", StairSpec.From(spec)!.Shape);
+        f.Run("architecture.createStairType", new JsonObject { ["spec"] = spec.DeepClone() });
+    }
+
+    [Fact]
+    public void An_unknown_library_key_lists_the_keys_and_a_stored_spec_still_reads_leniently()
+    {
+        var f = TwoStoreys(out _);
+        var error = Assert.Throws<CommandException>(() => f.Run("architecture.stairTypeFromLibrary", new JsonObject { ["key"] = "quarter" }));
+        Assert.Contains("concrete, entrance, dogleg, winder", error.Message);
+        Assert.Equal("straight", StairSpec.From((StairSpec.Default() with { Shape = "quarter" }).ToJson())!.Shape);
+    }
+
     [Fact]
     public void The_solver_takes_the_height_and_the_rules_to_risers_and_tread()
     {

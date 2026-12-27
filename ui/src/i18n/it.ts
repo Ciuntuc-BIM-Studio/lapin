@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Le etichette per categoria si mettono su una pianta o una sezione: aprine una.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Un'etichetta su ogni locale tagliato dalla sezione, al centro del taglio: nome, numero e area, come dice il tipo di etichetta locale",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Senza dormienti",
+  "Leave out the hip and valley rafters": "Senza puntoni di displuvio e di compluvio",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Parapetto su questo lato: clic per toglierlo",
+  "No railing on this edge: click to put one on": "Nessun parapetto su questo lato: clic per metterlo",
+  "Railing edges as Railing on says": "Lati del parapetto come dice «Parapetto su»",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "I lati del parapetto sono stati scelti uno per uno in pianta: riportarli a quanto dice «Parapetto su»",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Solo un balcone disegnato per contorno ha il parapetto scelto lato per lato.",
+  "The railing's edges: one flag for each of the outline's edges.": "Lati del parapetto: un valore per ogni lato del contorno.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Mantieni l'isolamento in questa vista",
   "Rest of the model faded": "Resto del modello attenuato",

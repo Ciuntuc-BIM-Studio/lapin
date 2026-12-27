@@ -34,8 +34,15 @@ public static class IfcCarry
         /// <summary>The records made so far, by the file's entity: a type many elements share is read once.</summary>
         internal readonly System.Collections.Concurrent.ConcurrentDictionary<int, Shared?> Records = [];
 
-        public Index(StepFile f)
+        /// <summary>
+        /// The size in SI of the project's unit of a type (LENGTHUNIT, AREAUNIT, VOLUMEUNIT, PLANEANGLEUNIT), which what is
+        /// carried is brought to (report #384: a file in millimetres re-exported in metres kept its doors 780 m wide); null: as written.
+        /// </summary>
+        public readonly Func<string, double>? Unit;
+
+        public Index(StepFile f, Func<string, double>? unit = null)
         {
+            Unit = unit;
             foreach (var r in f.OfType("IFCRELDEFINESBYPROPERTIES"))
                 if (r[5] is StepRef d) foreach (var p in Refs(r[4])) Add(Defs, p, (Gid(r), d.Id));
             foreach (var r in f.OfType("IFCRELDEFINESBYTYPE"))
@@ -71,13 +78,15 @@ public static class IfcCarry
     public static (JsonObject Own, List<Shared> Shared) Capture(StepFile f, Index ix, StepEntity e, string seed, Func<string?, bool>? keep = null, bool numbers = false)
     {
         var shared = new List<Shared>();
-        var own = new JsonObject { ["e"] = Snapshot(f, e.Id, root: true) };
+        var own = new JsonObject { ["e"] = Snapshot(f, e.Id, root: true, unit: ix.Unit) };
+        // Its lengths, areas, volumes and angles in SI, as the export writes them (report #384); a project imported before has none of this mark.
+        if (ix.Unit != null) own[SiKey] = true;
         var defs = new JsonArray();
         foreach (var (rel, def) in ix.Defs.GetValueOrDefault(e.Id) ?? [])
         {
             if (f.Entities.GetValueOrDefault(def) is not { } set || set.Type == "IFCPROPERTYSET" && IfcExport.IsIntentSet(IfcModel.Str(set[2]))) continue;
             if (keep != null && !keep(IfcModel.Str(set[2]))) continue;
-            if (Snapshot(f, def, root: true, numbers: numbers) is { } snap) defs.Add((JsonNode)new JsonObject { ["rel"] = rel, ["d"] = snap });
+            if (Snapshot(f, def, root: true, numbers: numbers, unit: ix.Unit) is { } snap) defs.Add((JsonNode)new JsonObject { ["rel"] = rel, ["d"] = snap });
         }
         if (defs.Count > 0) own["defs"] = defs;
         if (ix.TypeOf.TryGetValue(e.Id, out var type) && Record(f, ix, type.Type, seed, "type", shared) is { } typeId)
@@ -88,7 +97,7 @@ public static class IfcCarry
         var connects = new JsonArray();
         foreach (var (rel, port) in ix.Ports.GetValueOrDefault(e.Id) ?? [])
         {
-            if (Snapshot(f, port, root: true) is not { } snap) continue;
+            if (Snapshot(f, port, root: true, unit: ix.Unit) is not { } snap) continue;
             ports.Add((JsonNode)new JsonObject { ["rel"] = rel, ["p"] = snap });
             foreach (var (crel, other) in ix.Connects.GetValueOrDefault(port) ?? [])
                 if (GidOf(f, other) is { } og && GidOf(f, port) is { } pg) connects.Add((JsonNode)new JsonObject { ["rel"] = crel, ["a"] = pg, ["b"] = og });
@@ -113,7 +122,7 @@ public static class IfcCarry
     {
         var made = ix.Records.GetOrAdd(id, _ =>
         {
-            if (Snapshot(f, id, root: true) is not { } snap) return null;
+            if (Snapshot(f, id, root: true, unit: ix.Unit) is not { } snap) return null;
             var key = GidOf(f, id) ?? snap.ToJsonString();
             var attrs = new JsonObject { [Snap] = snap };
             if (services != null) attrs[Services] = services;
@@ -171,7 +180,7 @@ public static class IfcCarry
     /// deep, not whole itself) would be written <c>$</c> where IFC requires a value, so the entity is left out and the
     /// export writes what Lapin has of it instead.
     /// </summary>
-    public static JsonObject? Snapshot(StepFile f, int id, bool root = false, int depth = 0, bool numbers = false)
+    public static JsonObject? Snapshot(StepFile f, int id, bool root = false, int depth = 0, bool numbers = false, Func<string, double>? unit = null)
     {
         if (depth > MaxDepth || f.Entities.GetValueOrDefault(id) is not { } e || !root && !Follows(e.Type) || Ifc4Lacks.Contains(e.Type)) return null;
         var strict = Geometric(e.Type);
@@ -180,7 +189,9 @@ public static class IfcCarry
         {
             if (e.Type == "IFCSIUNIT" && i == 0) { a.Add((JsonNode)"*"); continue; }
             if (numbers && i == 2 && e.Type == "IFCPROPERTYSINGLEVALUE" && e.Args[i] is StepTyped { Value: string txt } && IfcValueText.Parse(txt) is { } n) { a.Add((JsonNode)n.Step); continue; }
-            if (Arg(f, e.Args[i], depth, numbers, strict) is not { } arg) return null;
+            // A length, an area, a volume or an angle in the project's unit: in SI (report #384).
+            if (unit != null && !HoldsRefs(e.Args[i]) && SlotUnit(f, e, i) is { } slot) { a.Add((JsonNode)InSi(e.Args[i], slot, unit)); continue; }
+            if (Arg(f, e.Args[i], depth, numbers, strict, unit) is not { } arg) return null;
             a.Add(arg);
         }
         if (f.Schema.StartsWith("IFC2X3", StringComparison.OrdinalIgnoreCase))
@@ -203,10 +214,10 @@ public static class IfcCarry
         !strict && (f.Entities.GetValueOrDefault(r.Id) is not { } target || !Follows(target.Type) || Ifc4Lacks.Contains(target.Type));
 
     /// <summary>An attribute's snapshot: its text, the entity (or entities) it refers to, <c>$</c> for a reference not followed; null when it breaks its entity.</summary>
-    static JsonNode? Arg(StepFile f, object? v, int depth, bool numbers, bool strict)
+    static JsonNode? Arg(StepFile f, object? v, int depth, bool numbers, bool strict, Func<string, double>? unit)
     {
         if (v is StepRef r)
-            return Snapshot(f, r.Id, depth: depth + 1, numbers: numbers) is { } snap ? snap : Unfollowed(f, r, strict) ? "$" : null;
+            return Snapshot(f, r.Id, depth: depth + 1, numbers: numbers, unit: unit) is { } snap ? snap : Unfollowed(f, r, strict) ? "$" : null;
         if (v is List<object?> l && l.Any(x => x is StepRef))
         {
             var items = new List<JsonNode?>();
@@ -215,7 +226,7 @@ public static class IfcCarry
             {
                 // A value beside the references (a trim's parameter beside its point): as it was written.
                 if (x is not StepRef xr) { items.Add(Text(x)); continue; }
-                if (Snapshot(f, xr.Id, depth: depth + 1, numbers: numbers) is { } snap) items.Add(snap);
+                if (Snapshot(f, xr.Id, depth: depth + 1, numbers: numbers, unit: unit) is { } snap) items.Add(snap);
                 else if (Unfollowed(f, xr, strict)) skipped++;
                 else return null;
             }
@@ -224,6 +235,109 @@ public static class IfcCarry
         }
         return Text(v);
     }
+
+    /// <summary>The mark of an element's carried IFC whose lengths, areas, volumes and angles are in SI (<see cref="Index.Unit"/>).</summary>
+    public const string SiKey = "si";
+
+    /// <summary>The measure a typed value is in: the project unit's type, or null for one that is no length, area, volume or angle.</summary>
+    static string? MeasureUnit(string type) => type switch
+    {
+        "IFCLENGTHMEASURE" or "IFCPOSITIVELENGTHMEASURE" or "IFCNONNEGATIVELENGTHMEASURE" => "LENGTHUNIT",
+        "IFCAREAMEASURE" => "AREAUNIT",
+        "IFCVOLUMEMEASURE" => "VOLUMEUNIT",
+        "IFCPLANEANGLEMEASURE" or "IFCPOSITIVEPLANEANGLEMEASURE" => "PLANEANGLEUNIT",
+        _ => null,
+    };
+
+    /// <summary>A typed value that says its measure (<see cref="MeasureUnit"/>) is brought by it, whatever its slot.</summary>
+    const string ByMeasure = "measure";
+
+    /// <summary>
+    /// The project unit attribute <paramref name="i"/> of <paramref name="e"/> is in, where it is a length, area, volume or angle
+    /// IFC gives in the project's unit: a door's and a window's overall size, a stair flight's riser and tread, a bar's diameter,
+    /// area and length, a quantity's value (with no unit of its own), a material layer's thickness, a profile's dimensions and its
+    /// curves' points and radii, a property's value (with no unit of its own: by its measure). Null for anything else.
+    /// </summary>
+    static string? SlotUnit(StepFile f, StepEntity e, int i)
+    {
+        const string L = "LENGTHUNIT", A = "AREAUNIT", V = "VOLUMEUNIT", G = "PLANEANGLEUNIT";
+        switch (e.Type)
+        {
+            case "IFCDOOR" or "IFCWINDOW" or "IFCDOORSTANDARDCASE" or "IFCWINDOWSTANDARDCASE": return i is 8 or 9 ? L : null;
+            case "IFCSTAIRFLIGHT": return i is 10 or 11 ? L : null;
+            case "IFCREINFORCINGBAR": return i is 9 or 11 ? L : i == 10 ? A : null;
+            case "IFCMECHANICALFASTENER": return i is 8 or 9 ? L : null;
+            case "IFCQUANTITYLENGTH": return i == 3 && e[2] is null ? L : null;
+            case "IFCQUANTITYAREA": return i == 3 && e[2] is null ? A : null;
+            case "IFCQUANTITYVOLUME": return i == 3 && e[2] is null ? V : null;
+            case "IFCMATERIALLAYER": return i == 1 ? L : null;
+            case "IFCMATERIALLAYERSETUSAGE": return i == 3 ? L : null;
+            case "IFCMATERIALPROFILESETUSAGE": return i == 2 ? L : null;
+            case "IFCPROPERTYSINGLEVALUE" or "IFCPROPERTYLISTVALUE": return i == 2 && e[3] is null ? ByMeasure : null;
+            case "IFCPROPERTYBOUNDEDVALUE": return i is 2 or 3 or 5 && e[4] is null ? ByMeasure : null;
+            case "IFCCARTESIANPOINT" or "IFCCARTESIANPOINTLIST2D" or "IFCCARTESIANPOINTLIST3D": return i == 0 ? L : null;
+            case "IFCCIRCLE": return i == 1 ? L : null;
+            case "IFCELLIPSE": return i is 1 or 2 ? L : null;
+            case "IFCVECTOR": return i == 1 ? L : null;
+            // A conic is trimmed by angles, any other curve by lengths along it.
+            case "IFCTRIMMEDCURVE": return i is 1 or 2 ? (f.Get(e[0])?.Type is "IFCCIRCLE" or "IFCELLIPSE" ? G : L) : null;
+        }
+        if (!e.Type.EndsWith("PROFILEDEF", StringComparison.Ordinal) || i < 3) return null;
+        // A profile's slopes are angles; its other numbers, lengths.
+        var angle = e.Type switch
+        {
+            "IFCISHAPEPROFILEDEF" or "IFCUSHAPEPROFILEDEF" => i == 9,
+            "IFCLSHAPEPROFILEDEF" => i == 8,
+            "IFCTSHAPEPROFILEDEF" => i is 10 or 11,
+            "IFCASYMMETRICISHAPEPROFILEDEF" => i is 12 or 14,
+            _ => false,
+        };
+        return angle ? G : L;
+    }
+
+    static bool HoldsRefs(object? v) => v is StepRef || v is List<object?> l && l.Any(HoldsRefs);
+
+    /// <summary>A value in its project unit written in SI: a number by <paramref name="slot"/>'s unit, a typed measure by its own, a list item by item.</summary>
+    static string InSi(object? v, string slot, Func<string, double> unit)
+    {
+        switch (v)
+        {
+            case double or long when slot != ByMeasure:
+                return unit(slot) is var k && k != 1 ? Real(Times(Convert.ToDouble(v, CultureInfo.InvariantCulture), k)) : Text(v);
+            case StepTyped { Value: double or long } t when (MeasureUnit(t.Type) ?? (t.Type == "IFCPARAMETERVALUE" && slot != ByMeasure ? slot : null)) is { } u:
+                return unit(u) is var tk && tk != 1 ? $"{t.Type}({Real(Times(Convert.ToDouble(t.Value, CultureInfo.InvariantCulture), tk))})" : Text(v);
+            case List<object?> l: return Step.L(l.Select(x => InSi(x, slot, unit)));
+            default: return Text(v);
+        }
+    }
+
+    /// <summary>A value times a unit's size, a division by its whole inverse where it has one (780 mm is 0.78 m, not 0.7800000000000001).</summary>
+    static double Times(double v, double k)
+    {
+        if (k < 1 && 1 / k is var inv && Math.Abs(inv - Math.Round(inv)) < 1e-9 * inv) return v / Math.Round(inv);
+        return v * k;
+    }
+
+    /// <summary>
+    /// The size in metres of the length unit a door's or window's carried OverallHeight (<paramref name="height"/>, STEP text) was
+    /// written in, for a project imported before its carried IFC was kept in SI: told by its body's height (<paramref name="bounds"/>,
+    /// metres) among metres, millimetres, centimetres, inches and feet, within 10 %; null when no unit fits, or nothing says.
+    /// </summary>
+    public static double? LegacyLengthUnit(string? height, IEnumerable<(Lapin.Geometry.Vec3 Min, Lapin.Geometry.Vec3 Max)> bounds)
+    {
+        if (!double.TryParse(height, NumberStyles.Float, CultureInfo.InvariantCulture, out var h) || !(h > 0)) return null;
+        double lo = double.MaxValue, hi = double.MinValue;
+        foreach (var (min, max) in bounds) { lo = Math.Min(lo, min.Z); hi = Math.Max(hi, max.Z); }
+        var body = hi - lo;
+        if (!(body > 1e-3)) return null;
+        foreach (var k in new[] { 1, 0.001, 0.01, 0.0254, 0.3048 })
+            if (Math.Abs(h * k - body) <= 0.1 * body) return k;
+        return null;
+    }
+
+    /// <summary>A STEP real (as text) times a unit's size; anything else (<c>$</c>) as it is.</summary>
+    public static string ScaledReal(string text, double k) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? Real(Times(v, k)) : text;
 
     /// <summary>A value in STEP form, as it was read.</summary>
     public static string Text(object? v) => v switch

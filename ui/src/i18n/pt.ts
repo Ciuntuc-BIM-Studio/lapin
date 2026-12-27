@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "As etiquetas por categoria são colocadas em uma planta ou um corte: abra um.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Uma etiqueta em cada ambiente que o corte atravessa, no meio do corte: nome, número e área, conforme o tipo de etiqueta de ambiente",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Sem frechais",
+  "Leave out the hip and valley rafters": "Sem espigões nem rincões",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Guarda-corpo nesta aresta: clique para retirar",
+  "No railing on this edge: click to put one on": "Sem guarda-corpo nesta aresta: clique para colocar",
+  "Railing edges as Railing on says": "Arestas do guarda-corpo conforme \"Guarda-corpo em\"",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "As arestas do guarda-corpo foram escolhidas uma a uma na planta: voltar ao que diz \"Guarda-corpo em\"",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Só uma varanda desenhada pelo contorno tem o guarda-corpo escolhido aresta por aresta.",
+  "The railing's edges: one flag for each of the outline's edges.": "Arestas do guarda-corpo: um valor para cada aresta do contorno.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Manter o isolamento nesta vista",
   "Rest of the model faded": "Resto do modelo esmaecido",

@@ -1146,9 +1146,13 @@ const tagTool = cad('tag', 'Tag', Tag, 'TAG');
 const tagParameter: ToolDef = { id: 'drafting.tagParameter', label: 'Tag a parameter', icon: Tag, run: () => { setTagSource('parameter'); void startCommand('TAG'); } };
 const tagAliases: ToolDef[] = [tagParameter];
 const tagOpeningsTool: ToolDef = { id: 'tagOpenings', label: 'Door & window tags', icon: Tags, run: () => void tagOpenings() };
-/** Tag by category (forum topic 367, decision 1189): every element of the ticked categories the plan shows, one tag each. */
+/**
+ * Tag by category (forum topic 367, decision 1189): every element of the ticked categories the view shows, one tag each; in a plan,
+ * or in a section or elevation opened as a drawing (materials, decision 1197; rooms in a section, forum topic 634).
+ */
 const tagByCategoryTool: ToolDef = { id: 'drafting.tagByCategory', label: 'Tag by category…', icon: Tags, run: () => {
-  if (useUi.getState().view !== 'plan') { notify('Tags are placed on a plan: open one.'); return; }
+  const view = useUi.getState().view;
+  if (view !== 'plan' && view !== 'drawing') { notify('Tags by category are placed on a plan or a section: open one.'); return; }
   useUi.setState({ dialog: 'tagByCategory' });
 } };
 
@@ -1281,7 +1285,9 @@ const drafting: LapinModule = {
   dialogs: { convertDrafting: ConvertDialog, convertLayers: ConvertLayersDialog, draftLayers: LayersDialog, importDxf: ImportDxfDialog, importTrace: ImportTraceDialog, grid: GridDialog, renumberAxes: RenumberAxesDialog, tagByCategory: TagByCategoryDialog, dimensionRules: DimensionRulesDialog, tableEditor: TableEditor },
   propertySections: [
     // The drafted kinds show their own fields (a line its ends, a circle its radius), so the class's generic ones stay out.
-    { id: 'draft', label: 'Drafting', classes: ['IfcAnnotation'], component: DraftSection, replacesFields: draftsFields },
+    // Not on a plan region (forum topic 635): its View list moved the region to another plan, where its range was looked for;
+    // a region is its plan's, its own section sets its range.
+    { id: 'draft', label: 'Drafting', classes: ['IfcAnnotation'], shows: (n) => n.props.predefinedType !== 'PLANREGION', component: DraftSection, replacesFields: draftsFields },
     { id: 'dimension', label: 'Dimension', classes: ['IfcAnnotation'], component: DimensionSection },
     { id: 'symbol', label: 'Symbol', classes: ['IfcAnnotation'], component: SymbolSection },
     { id: 'table', label: 'Table', classes: ['IfcAnnotation'], component: TableSection },

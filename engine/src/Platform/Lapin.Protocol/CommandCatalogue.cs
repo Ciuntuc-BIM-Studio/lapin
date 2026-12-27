@@ -103,4 +103,60 @@ public static class CommandCatalogue
         if (Words.Value is { } w) result["words"] = w.DeepClone();
         return result;
     }
+
+    /// <summary>
+    /// A command's (or query's) arguments as its handler reads them (report #384): a value of another JSON kind given where the
+    /// catalogue says the handler reads a string, a number or a yes/no (an MCP client, a script, a batch's step sending
+    /// <c>true</c> for a string-typed key: „'True' cannot be converted to 'System.String'”) is turned into that kind: a yes/no or a
+    /// number into its text where a string is read, „true”/„false” into a yes/no, a number's text into the number. Anything else is
+    /// left as it came, for the command's own check to name. The steps of an <c>edit.batch</c> are brought the same way. The
+    /// arguments themselves when nothing changes, else a copy.
+    /// </summary>
+    public static JsonObject Coerce(Session session, string name, JsonObject args, bool query = false, int depth = 0)
+    {
+        var (commands, queries) = Source.Value;
+        var from = query ? queries : commands;
+        JsonObject? entry = from.GetValueOrDefault(name);
+        if (entry == null)
+        {
+            var (ownCommands, ownQueries) = OfModules(session);
+            entry = (query ? ownQueries : ownCommands).GetValueOrDefault(name);
+        }
+        JsonObject? copy = null;
+        JsonObject Edited() => copy ??= (JsonObject)args.DeepClone();
+        foreach (var arg in (entry?["args"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if ((string?)arg["name"] is not { } key || (string?)arg["type"] is not { } type || args[key] is not JsonValue v) continue;
+            if (Coerced(v, type) is { } changed) Edited()[key] = changed;
+        }
+        if (!query && name == "edit.batch" && depth < 8 && (copy ?? args)["steps"] is JsonArray steps)
+            for (var i = 0; i < steps.Count; i++)
+                if (steps[i] is JsonObject step && (string?)step["command"] is { } stepName && step["args"] is JsonObject stepArgs
+                    && Coerce(session, stepName, stepArgs, depth: depth + 1) is var brought && !ReferenceEquals(brought, stepArgs))
+                    ((JsonObject)((JsonArray)Edited()["steps"]!)[i]!)["args"] = brought;
+        return copy ?? args;
+    }
+
+    /// <summary>A value as the kind <paramref name="type"/> names (str, float, int, bool), or null when it is that kind already or cannot be.</summary>
+    static JsonNode? Coerced(JsonValue v, string type)
+    {
+        var kind = v.GetValueKind();
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        switch (type)
+        {
+            case "str":
+                if (kind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False) return JsonValue.Create(kind == System.Text.Json.JsonValueKind.True ? "true" : "false");
+                if (kind == System.Text.Json.JsonValueKind.Number) return JsonValue.Create(v.ToJsonString());
+                return null;
+            case "bool":
+                if (kind == System.Text.Json.JsonValueKind.String && v.GetValue<string>().Trim().ToLowerInvariant() is var t && t is "true" or "false") return JsonValue.Create(t == "true");
+                if (kind == System.Text.Json.JsonValueKind.Number && double.TryParse(v.ToJsonString(), System.Globalization.NumberStyles.Float, inv, out var n) && n is 0 or 1) return JsonValue.Create(n == 1);
+                return null;
+            case "float" or "int":
+                if (kind == System.Text.Json.JsonValueKind.String && double.TryParse(v.GetValue<string>().Trim(), System.Globalization.NumberStyles.Float, inv, out var d) && double.IsFinite(d))
+                    return type == "int" && d == Math.Floor(d) && Math.Abs(d) < long.MaxValue ? JsonValue.Create((long)d) : JsonValue.Create(d);
+                return null;
+            default: return null;
+        }
+    }
 }

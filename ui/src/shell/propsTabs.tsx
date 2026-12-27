@@ -19,7 +19,7 @@ export const PROPS_TABS: readonly { id: PropsTab; label: string }[] = [
 ];
 
 const VIEW_SECTIONS = new Set([
-  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'planRegion', 'markerSymbol',
+  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'markerSymbol',
   'elementGraphics', 'hatchOrigin', 'sectionLine', 'detail', 'annotation', 'dimension', 'tag',
 ]);
 
@@ -35,9 +35,10 @@ const PLAN_SECTIONS = new Set([
 /**
  * Sections whose id reads like a discipline's but which hold the element itself: a column's, beam's, footing's or pile's
  * Structure section is its type (and so its size), its material and its level (report 241: under Data / Info the type of a
- * column could not be found where its dimensions are).
+ * column could not be found where its dimensions are). A plan region's range is the region itself (forum topic 635: under
+ * 2D / View it was not found, and the Model tab offered only a list that moved the region to another plan).
  */
-const MODEL_SECTIONS = new Set(['structure']);
+const MODEL_SECTIONS = new Set(['structure', 'planRegion']);
 
 const ADVANCED_MODEL_SECTIONS = new Set([
   'autoJoin', 'array', 'group', 'light', 'cleanups', 'overrides',

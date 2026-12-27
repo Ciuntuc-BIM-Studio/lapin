@@ -1474,7 +1474,7 @@ public static partial class IfcImport
             var centre = shared is var (_, at) ? at.Apply(body.Centre) : body.Centre;
             if (body.Hash != null && body.Parts.Count > 0) hashUses.AddOrUpdate(body.Hash, 1, (_, n) => n + 1);
             return new Prepared(shared, body, centre, o.Pseudo && IsPseudo(e), plan2d, sections2d, elevations2d, model.Describe(e.Id), PropertiesJson(e.Id),
-                IfcCarry.Capture(f, carryIndex.Value, e, Seed, o.Keeps, o.Numbers), kept);
+                IfcCarry.Capture(f, CarryIndex, e, Seed, o.Keeps, o.Numbers), kept);
         }
 
         /// <summary>The references whose openings no boolean could cut (none at hand, or a body not closed): drawn whole, their openings kept for the export.</summary>
@@ -1513,8 +1513,17 @@ public static partial class IfcImport
             return list;
         }
 
-        /// <summary>The relationships the carried IFC is read through, indexed once (on the first core that asks).</summary>
-        readonly Lazy<IfcCarry.Index> carryIndex = new(() => new IfcCarry.Index(f), LazyThreadSafetyMode.ExecutionAndPublication);
+        /// <summary>The relationships the carried IFC is read through, indexed once (on the first core that asks); what it carries in SI, by the project's units (report #384).</summary>
+        IfcCarry.Index CarryIndex
+        {
+            get
+            {
+                if (carryIndexMade is { } made) return made;
+                lock (carryLock) return carryIndexMade ??= new IfcCarry.Index(f, model.ProjectUnit);
+            }
+        }
+        volatile IfcCarry.Index? carryIndexMade;
+        readonly object carryLock = new();
 
         /// <summary>What the records' ids derive from: the file's project, so importing again finds them.</summary>
         string Seed => seed ??= Str(f.OfType("IFCPROJECT").FirstOrDefault()?[0]) ?? "ifc";
@@ -1623,7 +1632,7 @@ public static partial class IfcImport
         /// </summary>
         Vec3? LayerAxis(StepEntity e)
         {
-            if (!carryIndex.Value.MaterialOf.TryGetValue(e.Id, out var mat) || f.Entities.GetValueOrDefault(mat.Material) is not { } m) return null;
+            if (!CarryIndex.MaterialOf.TryGetValue(e.Id, out var mat) || f.Entities.GetValueOrDefault(mat.Material) is not { } m) return null;
             string? direction = m.Type switch
             {
                 "IFCMATERIALLAYERSETUSAGE" => Enum(m[1]),

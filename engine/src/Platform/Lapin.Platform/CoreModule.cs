@@ -532,8 +532,14 @@ public sealed class CoreModule : ILapinModule
         // Move, copy, rotate or mirror elements and annotations in plan (one undo step); a copy returns the new ids.
         // Several commands as one edit (one undo step): a grip shared by two walls moves both ends; each step keeps its own rules.
         // `label` names the step ("Facades" for a script's batch; Session.LabelOf), else it is "Edit".
+        // catalogue description: Several commands run in order as one edit, one undo step: if any step fails, none of them is kept.
         r.Command("edit.batch", "Edit", (ctx, a) =>
         {
+            // catalogue steps: The commands in order, each {"command": "<module>.<name>", "args": {…}} (args as that command takes them; none: {}),
+            // catalogue steps: e.g. [{"command": "architecture.addWall", "args": {"x1": 0, "y1": 0, "x2": 5, "y2": 0}}, {"command": "element.rename", "args": {…}}].
+            // catalogue steps: A step sees what the steps before it made; a batch cannot hold another batch.
+            // catalogue label: The undo step's name ("Edit" when absent).
+            // catalogue returns: the steps' results, in the order of the steps (null for a step that returns nothing)
             var catalog = ctx.Services as ModuleCatalog ?? throw new CommandException("No commands to batch here.");
             if (a["steps"] is not JsonArray steps || steps.Count == 0) throw new CommandException("A batch needs its steps.");
             if (a["label"] is { } label && (label is not JsonValue lv || !lv.TryGetValue<string>(out _))) throw new CommandException("A batch's label is a text.");
@@ -720,6 +726,21 @@ public sealed class CoreModule : ILapinModule
             Sheets.RefuseDeletingPlaced(ctx.Model, deleting);
             foreach (var id in deleting)
                 if (ctx.Model.Get(id) is { } x) foreach (var d in ctx.Services.All<IDeletion>()) d.Check(ctx.Model, x, deleting);
+            // The doors and windows in a referenced wall's openings (an imported wall's, ReferenceFills) go with it, as a native
+            // wall's do, and the result says so (report #384: they went silently); with keepHosted they stay, references filling nothing.
+            // catalogue keepHosted: true: the doors and windows in an imported (reference) wall's openings stay when it is deleted, free references filling nothing; by default they go with it and the result lists them (alsoDeleted).
+            var keepHosted = a["keepHosted"] is JsonValue kh && kh.TryGetValue<bool>(out var keep) && keep;
+            var hostedGoing = new List<string>();
+            foreach (var id in deleting)
+            {
+                if (ctx.Model.Get(id) is not { } host || !StoredBodies.Has(host)) continue;
+                var fillers = ReferenceFills.Fillers(host).Distinct().Where(x => !deleting.Contains(x) && ctx.Model.Get(x) is { } door && StoredBodies.Has(door)).ToList();
+                if (fillers.Count == 0) continue;
+                if (!keepHosted) { hostedGoing.AddRange(fillers); continue; }
+                var now = host;
+                foreach (var filler in fillers) if (ReferenceFills.Without(now, filler) is { } attrs) { now = now.With(attrs: attrs); }
+                if (!ReferenceEquals(now, host)) ctx.Replace(now);
+            }
             // What names the elements going (a room's finish, a bar's host) is put right while they are all still there.
             foreach (var f in ctx.Services.All<IDeletionFollowers>()) f.Deleting(ctx, deleting);
             var bodies = new HashSet<string>();
@@ -755,7 +776,14 @@ public sealed class CoreModule : ILapinModule
             }
             foreach (var g in groups) if (ctx.Model.Get(g) is { } x && !Groups.KeptForAbsent(ctx, x)) ctx.Remove(g);
             Groups.DropEmpty(ctx, groupsTouched);
-            return null;
+            // catalogue returns: null, or {alsoDeleted: [ids], warning} when doors or windows in a deleted imported wall's openings went with it (keepHosted: true keeps them)
+            var also = hostedGoing.Distinct().Where(x => ctx.Model.Get(x) == null).ToList();
+            if (also.Count == 0) return null;
+            return new JsonObject
+            {
+                ["alsoDeleted"] = new JsonArray([.. also.Select(x => (JsonNode)x)]),
+                ["warning"] = $"{also.Count} door(s) or window(s) in the deleted wall's openings were deleted with it; delete with keepHosted: true to keep them.",
+            };
         });
     }
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { catalogueFromSource } from './command-catalogue.mjs';
+import { catalogueFromSource, valuesOf } from './command-catalogue.mjs';
 
 const args = (c, name) => c.commands.find((x) => x.name === name)?.args.map((a) => a.name);
 
@@ -179,4 +179,10 @@ test('the scan module\'s commands and queries say their arguments and what they 
   assert.match(doc('scan.detect', 'kinds'), /door/);
   assert.match(doc('scan.accept', 'exteriorThickness'), /seen from one side/);
   assert.match(doc('scan.accept', 'overrides'), /thickness/);
+});
+
+test('the values a handler names for a string argument, and its default (in-app report #384)', () => {
+  assert.deepEqual(valuesOf('var keep = (string?)a["keep"] ?? "storey"; if (keep is not ("storey" or "world")) throw', 'a', 'keep'), { values: ['storey', 'world'], default: 'storey' });
+  assert.deepEqual(valuesOf('var mode = (string?)a["mode"] switch { "cast" => 1, "none" or "off" => 0, _ => 2 };', 'a', 'mode'), { values: ['cast', 'none', 'off'] });
+  assert.equal(valuesOf('var x = (string?)a["name"]; if (x == "only") {}', 'a', 'name'), null);
 });

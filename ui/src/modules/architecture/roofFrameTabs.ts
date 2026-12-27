@@ -24,7 +24,7 @@ export const ROOF_GROUPS: Record<RoofTabId, readonly RoofGroupDef[]> = {
   framing: [
     { id: 'structure', title: 'Structure', keys: ['structure', 'rafterSection', 'rafterSpacing', 'timberGrade', 'rafterTail', 'rafterSeat', 'collarHeight', 'collarSection', 'collarFlat', 'webSection'] },
     { id: 'purlins', title: 'Purlins', keys: ['purlinPosition', 'purlins', 'purlinSpacing', 'purlinOffset', 'purlinSection', 'purlinFlat'] },
-    { id: 'plates', title: 'Ridge and plates', keys: ['ridgeSection', 'ridgeFlat', 'plateSection', 'plateFlat', 'plateOffset', 'plateExtend', 'plateToVerge', 'plateTop'], collapsed: true },
+    { id: 'plates', title: 'Ridge and plates', keys: ['ridgeSection', 'ridgeFlat', 'plateSection', 'plateFlat', 'plateOffset', 'plateExtend', 'plateToVerge', 'plateTop', 'omitPlates', 'omitHips'], collapsed: true },
     // Where it is trimmed to a main roof (decisions 4311, 4312): the valley boards on the main roof's structure, the metal valley.
     { id: 'valleys', title: 'Valleys', keys: ['valleyBoardWidth', 'valleyBoardThickness', 'valleyFlashing', 'valleyFlashingWidth'], collapsed: true },
     { id: 'boards', title: 'Fascias and soffits', keys: ['fascia', 'bargeboards', 'fasciaThickness', 'fasciaHeight', 'fasciaMaterial', 'soffit', 'soffitThickness', 'soffitMaterial'], collapsed: true },

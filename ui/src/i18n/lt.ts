@@ -11,6 +11,20 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Tag by category in a section too (forum topic 634).
+  "Tags by category are placed on a plan or a section: open one.": "Žymės pagal kategoriją dedamos plane arba pjūvyje: atidarykite vieną.",
+  // Rooms tagged in a section (forum topic 634).
+  "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Žymė kiekvienoje patalpoje, kurią kerta pjūvis, jos pjūvio viduryje: pavadinimas, numeris ir plotas, kaip nurodo patalpos žymės tipas",
+  // Parts of a roof's framing left out (forum topic 627).
+  "Leave out the wall plates": "Be murlotų",
+  "Leave out the hip and valley rafters": "Be kraigo ir slėnio gegnių",
+  // A balcony drawn by its outline: its railing's edges picked one by one (report #386).
+  "Railing on this edge: click to take it off": "Turėklas šioje kraštinėje: spustelėkite, kad pašalintumėte",
+  "No railing on this edge: click to put one on": "Šioje kraštinėje turėklo nėra: spustelėkite, kad uždėtumėte",
+  "Railing edges as Railing on says": "Turėklo kraštinės pagal „Turėklas ant“",
+  "The railing's edges were picked one by one on the plan: put them back as Railing on says": "Turėklo kraštinės plane parinktos po vieną: grąžinti pagal „Turėklas ant“",
+  "Only a balcony drawn by its outline has its railing picked edge by edge.": "Tik pagal kontūrą nubraižyto balkono turėklas parenkamas kraštinė po kraštinės.",
+  "The railing's edges: one flag for each of the outline's edges.": "Turėklo kraštinės: po vieną reikšmę kiekvienai kontūro kraštinei.",
   // Commands given an entry point (the command triage of 24.12.2026, WIRE group B).
   "Keep the isolate in this view": "Išlaikyti izoliaciją šiame vaizde",
   "Rest of the model faded": "Likęs modelis pritemdytas",
