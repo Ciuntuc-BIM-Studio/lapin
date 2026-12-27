@@ -14922,6 +14922,31 @@ export const scenes = [
       await t.wait(1500);
       const box = await page.evaluate(async () => (await import('/src/viewport/sectionBox.ts')).useSectionBox.getState().box);
       t.expect(box.max[0] < 11 && box.max[2] < 2, 'the box is cut at the plan and its face dragged in');
+      // A click on a cut face (a cap) selects the element it closes (forum topic 639), as a click on its real faces does.
+      {
+        const nodesNow = await t.nodes();
+        const capItems = await t.call('view.caps', { planes: [{ normal: [0, 0, -1], constant: box.max[2] }] });
+        let target = null;
+        for (const c of capItems) {
+          if (nodesNow.find((n) => n.id === c.nodeId)?.type !== 'IfcWall') continue;
+          for (const p of c.parts) {
+            for (let i = 0; i + 2 < p.indices.length && !target; i += 3) {
+              const v = [0, 1, 2].map((k) => p.indices[i + k] * 3);
+              const at = { x: v.reduce((a, j) => a + p.positions[j], 0) / 3, y: v.reduce((a, j) => a + p.positions[j + 1], 0) / 3, z: v.reduce((a, j) => a + p.positions[j + 2], 0) / 3 };
+              if (at.x > box.min[0] + 0.3 && at.x < box.max[0] - 0.3 && at.y > box.min[1] + 0.3 && at.y < box.max[1] - 0.3) target = { id: c.nodeId, at };
+            }
+          }
+          if (target) break;
+        }
+        t.expect(!!target, 'a wall is capped inside the box');
+        const px = await page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, target.at);
+        await page.mouse.click(px.x, px.y);
+        await t.wait(400);
+        const picked = await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+        t.expect(picked.includes(target.id), 'a click on a wall\'s cut face selects the wall');
+        await page.keyboard.press('Escape');
+        await t.wait(200);
+      }
       await t.shot('section-box', { of: '[data-testid=view3d]', pad: 0 });
       // Its cuts drawn as a sheet draws them; turned the way a wall runs.
       await page.locator('.view3d-modes').getByRole('button', { name: 'Hatches' }).click();

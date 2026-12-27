@@ -482,14 +482,20 @@ function capsOf(item: CapItem): THREE.Group {
   if (hatch.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(hatch), 3));
-    group.add(new THREE.LineSegments(g, HATCH));
+    const lines = new THREE.LineSegments(g, HATCH);
+    lines.raycast = NO_RAYCAST;
+    group.add(lines);
   }
   if (edges.length) {
     const mat = new LineMaterial({ color: 0x1e2a3a, linewidth: CAP_EDGE_PX });
     const lines = new LineSegments2(new LineSegmentsGeometry().setPositions(edges), mat);
     lines.onBeforeRender = (renderer) => { renderer.getSize(mat.resolution); };
+    lines.raycast = NO_RAYCAST;
     group.add(lines);
   }
+  // A cap picks as its element (forum topic 639): a click or the cursor on the cut face takes the element it closes. Marked,
+  // so the face tools (which act on an element's own faces) pass over it; its lines pick nothing.
+  for (const c of group.children) if ((c as THREE.Mesh).isMesh) c.userData.cap = true;
   return group;
 }
 
@@ -2209,6 +2215,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       // The openings' voids pick as their openings (View → Opening voids, decision 289), while no tool is on.
       const voids = s.getObjectByName(VOIDS_GROUP);
       if (voids && !useUi.getState().tool) for (const c of voids.children) if (c.userData.openingVoid) meshes.push(c);
+      // The caps where a section box, a section or the storeys' cut closes an element pick as that element (forum topic 639):
+      // one group per cut element, kept by element, so this is the cut elements' own meshes, never a search of the model.
+      for (const g of caps.current.values()) if (g.visible) meshes.push(g);
       const planes = renderer.clippingPlanes ?? [];
       // Lines are met within a few pixels of the cursor, as far off as the camera looks.
       ray.params.Line = { threshold: lineThreshold(cam, ray) };
@@ -2224,6 +2233,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const meshes: THREE.Object3D[] = [];
       for (const { object } of live.values()) if (object.visible) meshes.push(object);
       meshes.push(...layer.pickables());
+      for (const g of caps.current.values()) if (g.visible) meshes.push(g);
       const planes = renderer.clippingPlanes ?? [];
       const seen = new Set<string>();
       const out: THREE.Intersection[] = [];
@@ -2287,7 +2297,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         nodeId: nodeOfHit(hit) ?? null,
         ground: g ? { x: Math.round(g.x * 20) / 20, y: Math.round(g.y * 20) / 20 } : null,
         mods,
-        face: hit ? withMeshOutline(faceHit(hit), hit) : undefined,
+        // A cap names its element, not a face of it (forum topic 639).
+        face: hit && !hit.object.userData.cap ? withMeshOutline(faceHit(hit), hit) : undefined,
         part: partOfHit(hit),
         ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() },
       });
@@ -2383,7 +2394,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         hoverFrame = 0;
         const r = renderer.domElement.getBoundingClientRect();
         ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
-        const hit = pickAt();
+        // A face tool acts on an element's own faces: a cap (the cut, not a face of the element) is passed over.
+        const hit = pickAt((h) => !h.object.userData.cap);
         const id = nodeOfHit(hit);
         const node = id ? useSession.getState().nodes.get(id) : undefined;
         const ask = ++faceAsk;
@@ -3560,13 +3572,14 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     if (!preselect && hover3dRef.current) { hover3dRef.current = null; setHover3d(null); }
     const pre = cycle3d ?? (preselect ? hover3d : null);
     const ids = pre ? [...shownSelection([pre])].filter((id) => !shownSelection(selected).has(id)) : [];
-    const objects = ids.map((id) => items.current.get(id)?.object).filter((o) => !!o) as THREE.Object3D[];
+    // Its caps lit with it (forum topic 639), so the cut face under the cursor shows which element a click takes.
+    const objects = ids.flatMap((id) => [items.current.get(id)?.object, caps.current.get(id)]).filter((o) => !!o) as THREE.Object3D[];
     if (!objects.length) return;
     for (const o of objects) highlight(o, true, preselectionColour(), 0.3);
     invalidate.current();
     return () => {
       const now = shownSelection(useUi.getState().selected);
-      for (const id of ids) { const o = items.current.get(id)?.object; if (o) highlight(o, now.has(id)); }
+      for (const id of ids) for (const o of [items.current.get(id)?.object, caps.current.get(id)]) if (o) highlight(o, now.has(id));
       invalidate.current();
     };
   }, [hover3d, cycle3d, preselect, preColour, selColour, render, selected, looks, visualStyle]);
