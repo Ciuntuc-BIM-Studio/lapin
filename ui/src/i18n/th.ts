@@ -30,6 +30,24 @@ export const TH: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "ชั้นที่เลือกไว้สำหรับด้านบนถูกลบแล้ว: ใช้ระดับที่อยู่ด้านบนแทน.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "ชั้นที่เลือกไว้สำหรับด้านล่างถูกลบแล้ว: ใช้ระดับนี้แทน.",
   "The storey chosen for View depth was deleted: this level is used instead.": "ชั้นที่เลือกไว้สำหรับความลึกของมุมมองถูกลบแล้ว: ใช้ระดับนี้แทน.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "ภายในขอบเขต",
+  "the whole plan": "ทั้งแปลน",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "จำกัดเครื่องมือไว้ในเส้นขอบของขอบเขตแปลน: ทำงานเฉพาะภายใน กับสิ่งที่ขอบเขตวาด (การตัดของตัวเอง หรือชั้นอื่นที่แสดง)",
+  "Fill the region": "เติมขอบเขต",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "ห้องในทุกพื้นที่ที่ผนังปิดล้อมภายในขอบเขตที่ยังไม่มีห้อง ตามที่ขอบเขตวาด",
+  "Rooms placed in the region.": "วางห้องในขอบเขตแล้ว.",
+  "Every closed space of the region has its room.": "ทุกพื้นที่ปิดของขอบเขตมีห้องแล้ว.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "ไม่มีห้องให้ใส่มิติในขอบเขตแปลน: วางห้องในนั้นก่อน (สถาปัตยกรรม → ห้อง, ภายในขอบเขต).",
+  "No exterior wall inside the plan region.": "ไม่มีผนังภายนอกในขอบเขตแปลน.",
+  "Inside the region": "ภายในขอบเขต",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "แต่ละอย่างทำงานเฉพาะในเส้นขอบของขอบเขต กับสิ่งที่ขอบเขตวาด: การตัดของตัวเอง หรือชั้นอื่นที่แสดง",
+  "A room in every space the walls close inside the region that has none yet": "ห้องในทุกพื้นที่ที่ผนังปิดล้อมภายในขอบเขตที่ยังไม่มีห้อง",
+  "The interior dimensions of the rooms inside the region": "มิติภายในของห้องในขอบเขต",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "มิติภายนอกของรูปด้านที่ขอบเขตวาด ตัดตามเส้นขอบ",
+  "Tag by category, inside the region only": "ป้ายตามหมวดหมู่ เฉพาะภายในขอบเขต",
+  "Rooms dimensioned in the region.": "ใส่มิติห้องในขอบเขตแล้ว.",
+  "Facades dimensioned in the region.": "ใส่มิติรูปด้านในขอบเขตแล้ว.",
   "Look at this edge (45°)": "มองที่ขอบนี้ (45°)",
   "Look at this corner (isometric)": "มองที่มุมนี้ (ไอโซเมตริก)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20829,6 +20847,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `คลิกภายในขอบเขตแปลน „${m[1]}”: ห้องถูกจำกัดไว้ในนั้น.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `ห้องที่พบที่นั่นเลยขอบเขตแปลน „${m[1]}”: ปิดมันภายในขอบเขต หรือวาดมัน.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `เส้นขอบของห้องเลยขอบเขตแปลน „${m[1]}”: วาดมันภายในขอบเขต.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” มีการดำเนินการที่ทำงานกับมันอยู่: ใช้มันก่อน (ใช้การดำเนินการ) หรือลบออก.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” เป็นวัตถุตัน SubD: ย้ายจุด ขอบ และผิวของมันในโครงกรง (Tab: แก้ไขโครงกรง SubD).`],

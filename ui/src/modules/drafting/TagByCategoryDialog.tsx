@@ -5,6 +5,8 @@
  * ramps), spot levels on each roof's top and each floor, door and window markers. The tags are ordinary annotations: they move, hide and delete one by one. A plan's roof slope arrows give way to its slope tags.
  * The categories come from the engine (`view.tagCategories`), so a product without architecture offers what it has. Materials
  * (decision 1197) tags each material a plan, a section, an elevation or a saved 3D view (opened as a drawing) shows once.
+ * On a plan with regions, Within region keeps it to one (forum topic 635, decision 4784; the selected region first): the categories
+ * as the region draws them (its cut, or the other level it shows), tagged only inside its outline.
  */
 
 import { useEffect, useState } from 'react';
@@ -13,6 +15,7 @@ import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
 import { frontView } from '../../viewport/frontView';
 import { DialogFooter } from '../../shell/Dialog';
+import { RegionScopeSelect, chosenRegion, regionArg } from '../core/regionScope';
 
 interface Category { id: string; label: string }
 
@@ -47,7 +50,7 @@ export function TagByCategoryDialog() {
   const go = async () => {
     if (!viewId) return;
     const categories = (cats ?? []).map((c) => c.id).filter((c) => ticked.has(c));
-    const r = await execute('view.tagByCategory', { viewId, categories }) as { tagged?: number } | null;
+    const r = await execute('view.tagByCategory', { viewId, categories, ...regionArg(chosenRegion(viewId)) }) as { tagged?: number } | null;
     if (!r) return;
     notify(r.tagged ? 'Tags placed.' : 'Nothing new to tag here.');
     close();
@@ -71,6 +74,7 @@ export function TagByCategoryDialog() {
               ))}
             </dl>
           )}
+          {viewId && <RegionScopeSelect viewId={viewId} />}
           <p className="muted small">Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.</p>
         </div>
         <DialogFooter mode="commit"

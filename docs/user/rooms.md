@@ -10,6 +10,8 @@ Choose **Architecture → Room** (<kbd>RM</kbd>) and click inside a space closed
 
 The room keeps up with its walls. Move a wall and the room grows or shrinks with it. If a wall is deleted and nothing closes round the room any more, it keeps the outline it had, and its stamp turns red. **Architecture → Update rooms** stores the outlines the rooms find now.
 
+On a plan with [plan regions](views.md#plan-regions), the Room tool's bar shows **Within region**: choose a region (the selected one comes first) and a click places a room only inside its outline, on what the region draws: on the other storey the region shows, or among the walls its own cut meets (a mezzanine's room over the room below). **Fill the region** places a room in every space the walls close inside the region that has none yet, in one undo step. A room that would reach past the outline is refused rather than cut.
+
 For a space without walls all round, such as a terrace or one end of an open-plan area, use **Room by outline** and click its corners. That room keeps the outline you draw.
 
 ![A plan with two rooms coloured by function and a colour legend](shots/rooms-plan.webp)
@@ -199,7 +201,7 @@ In a notebook, a layout cell shows the same drawing and the same tools: each ges
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.
 
-- With rooms selected, only those are dimensioned. With nothing selected, every room of the plan's level is.
+- With rooms selected, only those are dimensioned. With a [plan region](views.md#plan-regions) selected, the rooms inside it are, and the others' strings stay as they are. With nothing selected, every room of the plan's level is.
 - Asked on a site plan, which sees the whole model from above and cuts no wall, the strings go to the level's floor plan instead. A dimension's text height can be set on its own in Properties (**Text height**, mm on the paper; empty: its dimension style's). Text heights are on the paper, so on a 1:500 site plan the same text is five times larger in the model than on a 1:100 plan.
 - The points hold on the walls, like any dimension's. Move a wall and the strings follow it.
 - Run it again on a room to make its strings anew, for example after adding a door. The old strings are replaced, not doubled.

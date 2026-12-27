@@ -437,12 +437,20 @@ public static class DimensionGroups
             var tolerance = Math.Max(0.01, 1.0 * (view.NumOrNull("scale") ?? 100) / 1000);
 
             // Exterior: by the rules each run had, the touched facades (in sides mode, the touched sides) made again.
-            foreach (var run in mine.Where(a => a.Str(GeneratorKey) == "exterior" && groups.Contains(GroupOf(a) ?? a.Id)).GroupBy(a => a.Attrs[RulesKey]?.ToJsonString() ?? ""))
+            // A run kept to a plan region (decision 4783) is made again in it; its region gone, its strings stay as they are.
+            static string RunKey(Entity a) => (a.Attrs[RulesKey]?.ToJsonString() ?? "") + "\u0001" + a.Str(PlanRegions.ScopeKey);
+            foreach (var run in mine.Where(a => a.Str(GeneratorKey) == "exterior" && groups.Contains(GroupOf(a) ?? a.Id)).GroupBy(RunKey))
             {
                 var settings = run.First().Attrs[RulesKey];
+                PlanRegions.Scope? scope = null;
+                if (run.First().Str(PlanRegions.ScopeKey) is { } rid)
+                {
+                    if (m.Get(rid) is not { } reg || !PlanRegions.Is(reg)) continue;
+                    scope = PlanRegions.ScopeOf(m, rid, view);
+                }
                 var rules = DimensionRules.Exterior(m, settings);
                 var dirs = run.Select(a => LieOf(a.Attrs)?.N).OfType<Vec2>().Aggregate(new List<Vec2>(), (l, n) => { if (!l.Any(x => Vec2.Dot(x, n) >= Parallel)) l.Add(n); return l; });
-                var exterior = mine.Where(a => a.Str(GeneratorKey) == "exterior" && (a.Attrs[RulesKey]?.ToJsonString() ?? "") == run.Key)
+                var exterior = mine.Where(a => a.Str(GeneratorKey) == "exterior" && RunKey(a) == run.Key)
                     .Select(a => (Dim: a, N: LieOf(a.Attrs)?.N)).Where(x => x.N is { } n && dirs.Any(d => Vec2.Dot(d, n) >= Parallel)).ToList();
                 var walls = new HashSet<string>();
                 if (rules.AlignSides || rules.Has("building"))
@@ -462,7 +470,7 @@ public static class DimensionGroups
                         }
                     }
                 }
-                made += ExteriorDimensions.Add(ctx, view, walls.ToList(), rules, drawing, tolerance, dirs, keepPlace: true, settings: settings).Strings;
+                made += ExteriorDimensions.Add(ctx, view, walls.ToList(), rules, drawing, tolerance, dirs, keepPlace: true, settings: settings, scope: scope).Strings;
             }
 
             // Rooms: the touched rooms made again (with the rooms of the chains they are in).

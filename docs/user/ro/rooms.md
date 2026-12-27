@@ -10,6 +10,8 @@ Alege **Arhitectură → Încăpere** (<kbd>RM</kbd>) și dă clic într-un spa�
 
 Încăperea se ține după pereți. Muți un perete și încăperea crește sau scade odată cu el. Dacă un perete e șters și încăperea nu mai e închisă de nimic, păstrează conturul pe care îl avea, iar eticheta ei se face roșie. **Arhitectură → Actualizează încăperile** salvează conturul pe care îl găsesc încăperile acum.
 
+Pe un plan cu [regiuni de plan](views.md#regiuni-de-plan), bara uneltei Încăpere arată **În regiune**: alege o regiune (cea selectată vine prima) și un clic pune încăperea doar în interiorul conturului ei, pe ce desenează regiunea: pe celălalt nivel pe care îl arată regiunea sau între pereții pe care îi taie secționarea ei proprie (încăperea unui mezanin peste încăperea de dedesubt). **Umple regiunea** pune o încăpere în fiecare spațiu închis de pereți din regiune care nu are încă una, într-un singur pas de anulare. O încăpere care ar ieși din contur e refuzată, nu tăiată.
+
 Pentru un spațiu care nu e închis de pereți peste tot, cum e o terasă sau un capăt al unui spațiu deschis, folosește **Încăpere după contur** și dă clic în colțurile lui. Încăperea aceasta păstrează conturul pe care îl desenezi.
 
 ![Un plan cu două încăperi colorate după funcțiune și legenda culorilor](shots/rooms-plan.webp)
@@ -199,7 +201,7 @@ Sub program: ariile încăperilor și ale spațiilor exterioare ale etajului, si
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) cotează dintr-o dată interiorul încăperilor de pe un plan. Fiecare latură a unei încăperi primește un lanț de cote aliniat, chiar în interiorul ei. Lanțul are câte un punct la fiecare colț al laturii și la golurile fiecărei uși și ferestre din ea.
 
-- Cu încăperi selectate, se cotează doar acelea. Fără selecție, se cotează toate încăperile nivelului planului.
+- Cu încăperi selectate, se cotează doar acelea. Cu o [regiune de plan](views.md#regiuni-de-plan) selectată, se cotează încăperile din ea, iar cotele celorlalte rămân cum sunt. Fără selecție, se cotează toate încăperile nivelului planului.
 - Cerută pe o planimetrie, care vede tot modelul de sus și nu taie niciun perete, cotarea se face pe planul nivelului. Înălțimea textului unei cote se poate da separat în Proprietăți (**Text height**, mm pe hârtie; gol: cea a stilului de cotare). Înălțimile textelor sunt pe hârtie, deci pe o planimetrie la 1:500 același text e de cinci ori mai mare în model decât pe un plan la 1:100.
 - Punctele se țin de pereți, ca la orice cotă. Muți un perete și lanțurile îl urmează.
 - Rulează din nou comanda pe o încăpere ca să-i refaci lanțurile, de exemplu după ce ai adăugat o ușă. Lanțurile vechi sunt înlocuite, nu dublate.

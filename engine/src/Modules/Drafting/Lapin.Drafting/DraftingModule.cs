@@ -305,11 +305,21 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
 
         // Rooms' interior dimensions (decision 249): {viewId (a plan), ids? (rooms; none: every room of its storey), offset? (m),
         // settings? (the room rules for this run over the project's, forum topic 78)}.
+        // Kept to a plan region ({region}, forum topic 635, decision 4782): the rooms of the storey it shows that lie inside its
+        // outline (of the ids, when given), on its plan; the plan's other rooms' strings stay as they are.
         r.Command("dimensionRooms", "Dimension rooms", (ctx, a) =>
         {
-            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") is { } v && v.Str("kind") is "plan" or null ? v
-                : throw new CommandException("Rooms are dimensioned on a plan of their storey.");
+            var scope = PlanRegions.ScopeOf(ctx.Model, a["region"], (string?)a["viewId"] is { Length: > 0 } vid0 ? Views.Find(ctx.Model, vid0) : null);
+            var view = scope?.Plan ?? (Views.Find(ctx.Model, (string?)a["viewId"] ?? "") is { } v && v.Str("kind") is "plan" or null ? v
+                : throw new CommandException("Rooms are dimensioned on a plan of their storey."));
             var ids = a["ids"] is JsonArray ia && ia.Count > 0 ? ia.Select(x => (string?)x).OfType<string>().ToList() : null;
+            if (scope != null)
+            {
+                var m0 = ctx.Model;
+                ids = [.. (ids ?? m0.OfClass(IfcClass.Space).Where(s => Spatial.StoreyOf(m0, s.Id)?.Id == scope.StoreyId).Select(s => s.Id))
+                    .Where(id => ctx.Query.Geometry(id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is { } o && scope.HoldsArea(o.Points))];
+                if (ids.Count == 0) return new JsonObject { ["rooms"] = 0, ["strings"] = 0 };
+            }
             var offset = Json.Number(a["offset"]) is { } o ? (o > 0 ? o : throw new CommandException("The strings lie inside the room: the offset must be positive.")) : (double?)null;
             // A site plan sees the whole model from above and cuts nothing: its rooms are dimensioned on their storeys'
             // floor plans instead (a tester's report, decision 271), and the strings it was given before go.
@@ -394,10 +404,13 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         // A building's exterior dimensions (forum topic 78): {viewId (a plan), wallIds? (those walls' facades; none: every
         // exterior wall of the plan), settings? (the rules for this run over the project's)}. A site plan sends them to its
         // storey's floor plan, as rooms' are.
+        // Kept to a plan region ({region}, forum topic 635, decision 4783): the facades the region draws, each cut to its outline;
+        // done again, only the strings it made in that region are replaced.
         r.Command("exteriorDimensions", "Exterior dimensions", (ctx, a) =>
         {
-            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") is { } v && v.Str("kind") is "plan" or null ? v
-                : throw new CommandException("Exterior dimensions are made on a plan.");
+            var scope = PlanRegions.ScopeOf(ctx.Model, a["region"], (string?)a["viewId"] is { Length: > 0 } vid0 ? Views.Find(ctx.Model, vid0) : null);
+            var view = scope?.Plan ?? (Views.Find(ctx.Model, (string?)a["viewId"] ?? "") is { } v && v.Str("kind") is "plan" or null ? v
+                : throw new CommandException("Exterior dimensions are made on a plan."));
             var rules = DimensionRules.Exterior(ctx.Model, a["settings"]);
             var walls = a["wallIds"] is JsonArray wa && wa.Count > 0 ? wa.Select(x => (string?)x).OfType<string>().ToList() : null;
             if (walls != null && walls.Any(id => ctx.Model.Get(id)?.Class != IfcClass.Wall)) throw new CommandException("Only walls' facades are dimensioned this way: select walls, or none for every exterior wall of the plan.");
@@ -409,7 +422,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 target = FloorPlan(ctx.Model, st);
             }
             var (drawing, _, _) = Views.Generate(ctx.Query, target);
-            var (facades, strings) = ExteriorDimensions.Add(ctx, target, walls, rules, drawing, Tolerance(target), settings: a["settings"]);
+            var (facades, strings) = ExteriorDimensions.Add(ctx, target, walls, rules, drawing, Tolerance(target), settings: a["settings"], scope: scope);
             var result = new JsonObject { ["facades"] = facades, ["strings"] = strings };
             if (target != view) result["views"] = new JsonArray(JsonValue.Create(target.Name)!);
             return result;

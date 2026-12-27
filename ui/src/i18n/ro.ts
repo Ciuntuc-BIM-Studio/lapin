@@ -30,6 +30,24 @@ export const RO: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Etajul ales pentru Sus a fost șters: se folosește în locul lui nivelul de deasupra.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Etajul ales pentru Jos a fost șters: se folosește în locul lui acest nivel.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Etajul ales pentru Adâncimea vederii a fost șters: se folosește în locul lui acest nivel.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "În regiune",
+  "the whole plan": "tot planul",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Ține unealta în conturul unei regiuni de plan: lucrează doar în interiorul ei, pe ce desenează regiunea (propria tăiere sau celălalt nivel pe care îl arată)",
+  "Fill the region": "Umple regiunea",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "O încăpere în fiecare spațiu închis de pereți în interiorul regiunii care nu are încă una, așa cum o desenează regiunea",
+  "Rooms placed in the region.": "Încăperi puse în regiune.",
+  "Every closed space of the region has its room.": "Fiecare spațiu închis al regiunii are încăperea ei.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Nicio încăpere de cotat în regiunea de plan: pune întâi încăperi în ea (Arhitectură → Încăpere, În regiune).",
+  "No exterior wall inside the plan region.": "Niciun perete exterior în regiunea de plan.",
+  "Inside the region": "În interiorul regiunii",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Fiecare lucrează doar în conturul regiunii, pe ce desenează regiunea: propria tăiere sau celălalt nivel pe care îl arată",
+  "A room in every space the walls close inside the region that has none yet": "O încăpere în fiecare spațiu închis de pereți în interiorul regiunii care nu are încă una",
+  "The interior dimensions of the rooms inside the region": "Cotele interioare ale încăperilor din regiune",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Cotele exterioare ale fațadelor pe care le desenează regiunea, tăiate la conturul ei",
+  "Tag by category, inside the region only": "Etichetare pe categorii, doar în interiorul regiunii",
+  "Rooms dimensioned in the region.": "Încăperi cotate în regiune.",
+  "Facades dimensioned in the region.": "Fațade cotate în regiune.",
   "Look at this edge (45°)": "Privește spre această muchie (45°)",
   "Look at this corner (isometric)": "Privește spre acest colț (izometric)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14606,6 +14624,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Dă clic în interiorul regiunii de plan „${m[1]}”: încăperea e ținută în ea.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Încăperea găsită acolo iese din regiunea de plan „${m[1]}”: închide-o în interiorul regiunii sau desenează-o.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Conturul încăperii iese din regiunea de plan „${m[1]}”: desenează-l în interiorul regiunii.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” are operații care lucrează asupra lui: aplică-le întâi (Aplică operația), sau elimină-le.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” este un solid SubD: mută-i punctele, muchiile și fețele în cușca lui (Tab: Editează cușca SubD).`],

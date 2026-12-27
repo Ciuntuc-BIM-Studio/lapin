@@ -49,6 +49,24 @@ export const VI: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Tầng đã chọn cho Đỉnh đã bị xóa: dùng cao độ phía trên thay thế.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Tầng đã chọn cho Đáy đã bị xóa: dùng cao độ này thay thế.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Tầng đã chọn cho Độ sâu khung nhìn đã bị xóa: dùng cao độ này thay thế.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Trong vùng",
+  "the whole plan": "toàn bộ mặt bằng",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Giới hạn công cụ trong đường bao của vùng mặt bằng: chỉ hoạt động bên trong, trên những gì vùng vẽ (mặt cắt riêng hoặc tầng khác mà vùng hiển thị)",
+  "Fill the region": "Lấp đầy vùng",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Một phòng trong mỗi không gian được tường bao kín bên trong vùng chưa có phòng, như vùng vẽ",
+  "Rooms placed in the region.": "Đã đặt phòng trong vùng.",
+  "Every closed space of the region has its room.": "Mọi không gian kín của vùng đã có phòng.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Không có phòng nào để ghi kích thước trong vùng mặt bằng: hãy đặt phòng trước (Kiến trúc → Phòng, Trong vùng).",
+  "No exterior wall inside the plan region.": "Không có tường ngoài trong vùng mặt bằng.",
+  "Inside the region": "Bên trong vùng",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Mỗi công cụ chỉ hoạt động trong đường bao của vùng, trên những gì vùng vẽ: mặt cắt riêng hoặc tầng khác mà vùng hiển thị",
+  "A room in every space the walls close inside the region that has none yet": "Một phòng trong mỗi không gian được tường bao kín bên trong vùng chưa có phòng",
+  "The interior dimensions of the rooms inside the region": "Kích thước bên trong của các phòng trong vùng",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Kích thước bên ngoài của các mặt đứng mà vùng vẽ, cắt theo đường bao",
+  "Tag by category, inside the region only": "Gắn nhãn theo danh mục, chỉ bên trong vùng",
+  "Rooms dimensioned in the region.": "Đã ghi kích thước các phòng trong vùng.",
+  "Facades dimensioned in the region.": "Đã ghi kích thước các mặt đứng trong vùng.",
   "Look at this edge (45°)": "Nhìn vào cạnh này (45°)",
   "Look at this corner (isometric)": "Nhìn vào góc này (đẳng cự)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20853,6 +20871,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "trên 0.3, không được phép: hãy tăng độ cứng cho kết cấu.",
 };
 export const VI_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Nhấp vào bên trong vùng mặt bằng „${m[1]}”: phòng được giữ trong đó.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Phòng tìm thấy ở đó vượt ra ngoài vùng mặt bằng „${m[1]}”: hãy khép kín nó bên trong vùng, hoặc vẽ nó.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Đường bao của phòng vượt ra ngoài vùng mặt bằng „${m[1]}”: hãy vẽ nó bên trong vùng.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” có các phép toán đang tác động lên nó: hãy áp dụng chúng trước (Áp dụng phép toán), hoặc gỡ chúng đi.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” là khối đặc SubD: hãy di chuyển điểm, cạnh và mặt của nó trong khung lồng của nó (Tab: Sửa khung lồng SubD).`],

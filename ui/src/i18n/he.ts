@@ -46,6 +46,24 @@ export const HE: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "הקומה שנבחרה לעליון נמחקה: נעשה שימוש במפלס שמעל במקומה.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "הקומה שנבחרה לתחתון נמחקה: נעשה שימוש במפלס זה במקומה.",
   "The storey chosen for View depth was deleted: this level is used instead.": "הקומה שנבחרה לעומק התצוגה נמחקה: נעשה שימוש במפלס זה במקומה.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "בתוך האזור",
+  "the whole plan": "כל התוכנית",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "הגבל את הכלי לקו המתאר של אזור תוכנית: הוא פועל רק בתוכו, על מה שהאזור משרטט (החתך שלו, או המפלס האחר שהוא מציג)",
+  "Fill the region": "מלא את האזור",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "חדר בכל חלל שקירות סוגרים בתוך האזור שעדיין אין בו חדר, כפי שהאזור משרטט אותו",
+  "Rooms placed in the region.": "חדרים הוצבו באזור.",
+  "Every closed space of the region has its room.": "לכל חלל סגור באזור יש חדר.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "אין חדר למדידה באזור התוכנית: הצב בו חדרים תחילה (אדריכלות ← חדר, בתוך האזור).",
+  "No exterior wall inside the plan region.": "אין קיר חיצוני באזור התוכנית.",
+  "Inside the region": "בתוך האזור",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "כל אחד פועל רק בקו המתאר של האזור, על מה שהוא משרטט: החתך שלו, או המפלס האחר שהוא מציג",
+  "A room in every space the walls close inside the region that has none yet": "חדר בכל חלל שקירות סוגרים בתוך האזור שעדיין אין בו חדר",
+  "The interior dimensions of the rooms inside the region": "מידות הפנים של החדרים באזור",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "מידות החוץ של החזיתות שהאזור משרטט, חתוכות לקו המתאר שלו",
+  "Tag by category, inside the region only": "תיוג לפי קטגוריה, רק בתוך האזור",
+  "Rooms dimensioned in the region.": "חדרי האזור נמדדו.",
+  "Facades dimensioned in the region.": "חזיתות האזור נמדדו.",
   "Look at this edge (45°)": "הבט בקצה זה (45°)",
   "Look at this corner (isometric)": "הבט בפינה זו (איזומטרית)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20927,6 +20945,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `לחץ בתוך אזור התוכנית „${m[1]}”: החדר נשמר בתוכו.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `החדר שנמצא שם חורג מאזור התוכנית „${m[1]}”: סגור אותו בתוך האזור, או שרטט אותו.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `קו המתאר של החדר חורג מאזור התוכנית „${m[1]}”: שרטט אותו בתוך האזור.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `על „${m[1]}” פועלות פעולות: החל אותן קודם (החל פעולה), או הסר אותן.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” הוא גוף SubD: הזז את הנקודות, הקצוות והפאות שלו בכלוב שלו (Tab: ערוך כלוב SubD).`],

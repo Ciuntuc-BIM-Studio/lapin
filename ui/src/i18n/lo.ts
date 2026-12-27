@@ -32,6 +32,24 @@ export const LO: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານເທິງຖືກລຶບແລ້ວ: ໃຊ້ລະດັບຂ້າງເທິງແທນ.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານລຸ່ມຖືກລຶບແລ້ວ: ໃຊ້ລະດັບນີ້ແທນ.",
   "The storey chosen for View depth was deleted: this level is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບຄວາມເລິກມຸມມອງຖືກລຶບແລ້ວ: ໃຊ້ລະດັບນີ້ແທນ.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "ພາຍໃນຂອບເຂດ",
+  "the whole plan": "ທັງແຜນຜັງ",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "ຈຳກັດເຄື່ອງມືໄວ້ໃນເສັ້ນຂອບຂອງຂອບເຂດແຜນຜັງ: ເຮັດວຽກສະເພາະພາຍໃນ ກັບສິ່ງທີ່ຂອບເຂດແຕ້ມ (ການຕັດຂອງມັນເອງ ຫຼື ຊັ້ນອື່ນທີ່ສະແດງ)",
+  "Fill the region": "ເຕີມຂອບເຂດ",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "ຫ້ອງໃນທຸກພື້ນທີ່ທີ່ຝາປິດລ້ອມພາຍໃນຂອບເຂດທີ່ຍັງບໍ່ມີຫ້ອງ ຕາມທີ່ຂອບເຂດແຕ້ມ",
+  "Rooms placed in the region.": "ວາງຫ້ອງໃນຂອບເຂດແລ້ວ.",
+  "Every closed space of the region has its room.": "ທຸກພື້ນທີ່ປິດຂອງຂອບເຂດມີຫ້ອງແລ້ວ.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "ບໍ່ມີຫ້ອງໃຫ້ໃສ່ຂະໜາດໃນຂອບເຂດແຜນຜັງ: ວາງຫ້ອງໃນນັ້ນກ່ອນ (ສະຖາປັດຕະຍະກຳ → ຫ້ອງ, ພາຍໃນຂອບເຂດ).",
+  "No exterior wall inside the plan region.": "ບໍ່ມີຝາພາຍນອກໃນຂອບເຂດແຜນຜັງ.",
+  "Inside the region": "ພາຍໃນຂອບເຂດ",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "ແຕ່ລະອັນເຮັດວຽກສະເພາະໃນເສັ້ນຂອບຂອງຂອບເຂດ ກັບສິ່ງທີ່ຂອບເຂດແຕ້ມ: ການຕັດຂອງມັນເອງ ຫຼື ຊັ້ນອື່ນທີ່ສະແດງ",
+  "A room in every space the walls close inside the region that has none yet": "ຫ້ອງໃນທຸກພື້ນທີ່ທີ່ຝາປິດລ້ອມພາຍໃນຂອບເຂດທີ່ຍັງບໍ່ມີຫ້ອງ",
+  "The interior dimensions of the rooms inside the region": "ຂະໜາດພາຍໃນຂອງຫ້ອງໃນຂອບເຂດ",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "ຂະໜາດພາຍນອກຂອງດ້ານໜ້າທີ່ຂອບເຂດແຕ້ມ ຕັດຕາມເສັ້ນຂອບ",
+  "Tag by category, inside the region only": "ປ້າຍຕາມໝວດ ສະເພາະພາຍໃນຂອບເຂດ",
+  "Rooms dimensioned in the region.": "ໃສ່ຂະໜາດຫ້ອງໃນຂອບເຂດແລ້ວ.",
+  "Facades dimensioned in the region.": "ໃສ່ຂະໜາດດ້ານໜ້າໃນຂອບເຂດແລ້ວ.",
   "Look at this edge (45°)": "ເບິ່ງຂອບນີ້ (45°)",
   "Look at this corner (isometric)": "ເບິ່ງມຸມນີ້ (ໄອໂຊເມຕຣິກ)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14706,6 +14724,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `ຄລິກພາຍໃນຂອບເຂດແຜນຜັງ „${m[1]}”: ຫ້ອງຖືກຈຳກັດໄວ້ໃນນັ້ນ.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `ຫ້ອງທີ່ພົບຢູ່ນັ້ນເກີນຂອບເຂດແຜນຜັງ „${m[1]}”: ປິດມັນພາຍໃນຂອບເຂດ ຫຼື ແຕ້ມມັນ.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `ເສັ້ນຂອບຂອງຫ້ອງເກີນຂອບເຂດແຜນຜັງ „${m[1]}”: ແຕ້ມມັນພາຍໃນຂອບເຂດ.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” ມີການດຳເນີນການທີ່ເຮັດວຽກກັບມັນ: ນຳໃຊ້ກ່ອນ (ນຳໃຊ້ຄຳສັ່ງດຳເນີນການ), ຫຼືເອົາອອກ.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” ແມ່ນຕົວຕັນ SubD: ຍ້າຍຈຸດ, ຂອບ ແລະໜ້າຂອງມັນໃນກົງຂອງມັນ (Tab: ແກ້ໄຂກົງ SubD).`],

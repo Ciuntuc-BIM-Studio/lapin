@@ -23,8 +23,10 @@ import { outlineGrips } from '../../viewport/gripKit';
 import { arcsOf, fromPairs, toPairs } from '../../viewport/contour';
 import { PLAIN_OUTLINE_METHODS, PlainShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
 import { formatLevel, useStandards } from '../../engine/unitsStore';
-import { RANGE_LEVELS, RANGE_PROBLEMS } from './ViewRangeDialog';
+import { RANGE_PROBLEMS, RangeLevelOptions } from './ViewRangeDialog';
 import { useViewStyles } from './viewStyles';
+import { hasModule } from '../../platform/brand';
+import { useRegionScope } from './regionScope';
 
 export const PLAN_REGION = 'PLANREGION';
 
@@ -170,6 +172,31 @@ interface RegionDto {
   showsStorey?: string | null; showsGraphics?: 'halftone' | 'own'; showsStyle?: string | null;
 }
 
+/**
+ * The tools kept to the region's outline (forum topic 635, decisions 4781–4784): rooms in its closed spaces, its rooms' dimensions,
+ * its facades' dimensions, and Tag by category, each as the region draws it, one undo step each.
+ */
+function InsideRegion({ id }: { id: string }) {
+  const run = (command: string, done: (r: Record<string, number>) => string) => void (execute(command, { region: id }) as Promise<Record<string, number> | null>).then((r) => { if (r) notify(done(r)); });
+  const rooms = hasModule('architecture'), drafting = hasModule('drafting');
+  if (!rooms && !drafting) return null;
+  return (
+    <div className="plan-region-tools" data-testid="plan-region-tools">
+      <div className="muted small" title="Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows">Inside the region</div>
+      <div className="row-buttons">
+        {rooms && <button type="button" className="btn small" data-testid="plan-region-fill-rooms" title="A room in every space the walls close inside the region that has none yet"
+          onClick={() => run('architecture.addRooms', (r) => (r.count ? 'Rooms placed in the region.' : 'Every closed space of the region has its room.'))}>Rooms</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-room-dims" title="The interior dimensions of the rooms inside the region"
+          onClick={() => run('drafting.dimensionRooms', (r) => (r.rooms ? 'Rooms dimensioned in the region.' : 'No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).'))}>Room dimensions</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-exterior-dims" title="The exterior dimensions of the facades the region draws, cut to its outline"
+          onClick={() => run('drafting.exteriorDimensions', (r) => (r.facades ? 'Facades dimensioned in the region.' : 'No exterior wall inside the plan region.'))}>Exterior dimensions</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-tag" title="Tag by category, inside the region only"
+          onClick={() => { useRegionScope.setState({ region: id }); useUi.setState({ dialog: 'tagByCategory' }); }}>Tag by category…</button>}
+      </div>
+    </div>
+  );
+}
+
 /** Properties of a plan region: its name, its cut height and its range (the plan's View range rows), and their problems. */
 export function PlanRegionSection({ node }: { node: NodeDto }) {
   useStandards((s) => s.units);
@@ -195,7 +222,7 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
   const row = (edge: 'top' | 'bottom' | 'depth', label: string, at: number | null) => (
     <tr key={edge}>
       <td>{label}</td>
-      <td><select data-testid={`plan-region-${edge}-level`} value={r.range[edge].level} disabled={!node.editable} onChange={(e) => set(edge, { level: e.target.value })}>{RANGE_LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+      <td><select data-testid={`plan-region-${edge}-level`} value={r.range[edge].level} disabled={!node.editable} onChange={(e) => set(edge, { level: e.target.value })}><RangeLevelOptions level={r.range[edge].level} nodes={nodes} /></select></td>
       <td><LengthField testId={`plan-region-${edge}-offset`} metres={r.range[edge].offset} readOnly={!node.editable || r.range[edge].level === 'unlimited'} onCommit={(m) => { if (m != null) set(edge, { offset: m }); }} /></td>
       <td className="muted small">{fmt(at)}</td>
     </tr>
@@ -242,6 +269,7 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
       </table>}
       {r.problems.length > 0 && <ul className="error-text">{r.problems.map((p) => <li key={p}>{RANGE_PROBLEMS[p] ?? p}</li>)}</ul>}
       {r.custom && !other && node.editable && <button type="button" className="btn small" onClick={() => update({ reset: true })}>Range back to the default</button>}
+      <InsideRegion id={node.id} />
     </div>
   );
 }

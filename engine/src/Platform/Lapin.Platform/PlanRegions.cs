@@ -320,6 +320,64 @@ public static class PlanRegions
     }
 
     // ---------------------------------------------------------------------------------------------------------------------
+    // Tools kept to a region's outline (forum topic 635, decisions 4735, 4780–4783; docs/plan-plan-regions.md §6, E2).
+
+    /// <summary>The argument that keeps Room, Room dimensions, Exterior dimensions and Tag by category to a region: its id.</summary>
+    public const string ScopeArg = "region";
+    /// <summary>On a generated dimension string: the region its run was kept to, so a live run made again keeps to it too.</summary>
+    public const string ScopeKey = "inRegion";
+
+    /// <summary>
+    /// A plan region a bounded tool keeps to: the region, its plan, its outline, the plan as the region sees it
+    /// (<see cref="AsView"/>: its cut and range, or the other storey it shows) and the storey that is.
+    /// </summary>
+    public sealed record Scope(Entity Region, Entity Plan, Vec2[] Loop, Entity Seen)
+    {
+        /// <summary>The storey the region shows: another one (decision 4731), else its plan's own.</summary>
+        public string? StoreyId => Seen.Str("storeyId");
+        /// <summary>Whether the region shows a storey other than its plan's.</summary>
+        public bool OtherStorey => StoreyId != Plan.Str("storeyId");
+        /// <summary>Whether a point lies inside the outline.</summary>
+        public bool Holds(Vec2 p) => Polygon2.Inside([Loop], p);
+
+        /// <summary>
+        /// Whether an area (an outline and its holes) lies inside the outline: what of it is outside no more than a hair (1 % of
+        /// it and 50 cm² at most), so a room drawn to the region's own edge, or a region taken from the room, keeps it.
+        /// </summary>
+        public bool HoldsArea(IReadOnlyList<Vec2> outer)
+        {
+            if (outer.Count < 3) return false;
+            var area = Math.Abs(Polygon2.SignedArea(outer));
+            var outside = ClipAreas([.. outer], [Loop], inside: false).Sum(r => Math.Abs(Polygon2.SignedArea(r[0])) - r.Skip(1).Sum(h => Math.Abs(Polygon2.SignedArea(h))));
+            return outside <= Math.Min(0.01 * area, 0.005) + 1e-9;
+        }
+
+        /// <summary>The parts of a segment inside the outline, as parameters from 0 (at a) to 1 (at b).</summary>
+        public List<(double T0, double T1)> Inside(Vec2 a, Vec2 b)
+        {
+            var spans = new List<(double, double)>();
+            Polygon2.InsideIntervals([Loop], a, b, 0, 1, spans);
+            return spans;
+        }
+    }
+
+    /// <summary>
+    /// The region a command names (<c>region</c>: a plan region's id), refused when it is not one or not on that plan; null when it
+    /// names none. <paramref name="view"/>: the plan the command works on, or null to take the region's own.
+    /// </summary>
+    public static Scope? ScopeOf(IModelView m, JsonNode? arg, Entity? view = null)
+    {
+        if ((string?)arg is not { Length: > 0 } id) return null;
+        var region = m.Get(id) is { } e && Is(e) ? e : throw new CommandException("That is not a plan region: name one of the plan's regions (region: its id).");
+        var plan = Views.Find(m, region.Str("viewId") ?? "") ?? throw new CommandException($"„{region.Name}” has lost its plan.");
+        if (view != null && view.Id != plan.Id && !(Views.Find(m, view.Id) is { } same && same.Id == plan.Id))
+            throw new CommandException($"„{region.Name}” is a region of another plan ({plan.Name}): work in that plan, or name one of this plan's regions.");
+        var loop = Loop(region);
+        if (loop.Length < 3) throw new CommandException($"„{region.Name}” has no outline.");
+        return new Scope(region, plan, loop, AsView(m, plan, region));
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
     // Commands.
 
     static string NextName(IModelView m, string viewId)
@@ -376,13 +434,20 @@ public static class PlanRegions
         }
     }
 
-    /// <summary>A range edge as a command gives it ({level?, offset?}), over the one it had.</summary>
-    static RangeEdge Edge(JsonNode? n, RangeEdge old) => n is JsonObject o
-        ? new RangeEdge((string?)o["level"] is { } l ? (RangeEdge.Levels.Contains(l) ? l : throw new CommandException($"„{l}” is not self, above, below or unlimited.")) : old.Level, Json.Number(o["offset"]) ?? (o.ContainsKey("level") ? 0 : old.Offset))
+    /// <summary>
+    /// A range edge as a command gives it ({level?, offset?}), over the one it had: a relative level, or any storey of the project
+    /// as storey:&lt;id&gt; (forum topic 640, decision 4773; a storey deleted later falls back as the plan's range does).
+    /// </summary>
+    static RangeEdge Edge(IModelView m, JsonNode? n, RangeEdge old) => n is JsonObject o
+        ? new RangeEdge((string?)o["level"] is { } l ? Level(m, l) : old.Level, Json.Number(o["offset"]) ?? (o.ContainsKey("level") ? 0 : old.Offset))
         : old;
 
+    static string Level(IModelView m, string l) =>
+        !RangeEdge.Valid(l) ? throw new CommandException($"„{l}” is not self, above, below, unlimited or storey:<id>.")
+        : new RangeEdge(l, 0).Storey is { } sid && m.Get(sid) is not { Class: IfcClass.BuildingStorey } ? throw new CommandException($"„{sid}” is not a storey of this project.") : l;
+
     /// <summary>The cut height and range a command sets on a region's attributes: {cutHeight?, top?, bottom?, depth?, viewRange?, reset?}.</summary>
-    static void WriteRange(JsonObject attrs, JsonObject a, Entity view)
+    static void WriteRange(IModelView m, JsonObject attrs, JsonObject a, Entity view)
     {
         if (a.ContainsKey("cutHeight"))
             attrs["cutHeight"] = Json.Number(a["cutHeight"]) is { } cut && double.IsFinite(cut) ? Math.Round(cut, 6) : throw new CommandException("A plan region's cut height is a length.");
@@ -394,7 +459,7 @@ public static class PlanRegions
         }
         if (!a.ContainsKey("top") && !a.ContainsKey("bottom") && !a.ContainsKey("depth")) return;
         var current = ViewRange.From(attrs["viewRange"]) ?? ViewRange.From(view.Attrs["viewRange"]) ?? ViewRanges.Default(Json.Number(attrs["cutHeight"]) ?? Views.DefaultCut);
-        attrs["viewRange"] = new ViewRange(Edge(a["top"], current.Top), Edge(a["bottom"], current.Bottom), Edge(a["depth"], current.Depth)).ToJson();
+        attrs["viewRange"] = new ViewRange(Edge(m, a["top"], current.Top), Edge(m, a["bottom"], current.Bottom), Edge(m, a["depth"], current.Depth)).ToJson();
     }
 
     /// <summary>
@@ -436,7 +501,7 @@ public static class PlanRegions
         var attrs = new JsonObject { ["viewId"] = view.Id, ["cutHeight"] = view.NumOrNull("cutHeight") ?? Views.DefaultCut };
         if (view.Attrs["viewRange"] is JsonObject vr) attrs["viewRange"] = vr.DeepClone();
         WriteOutline(attrs, outline.Corners, outline.Rises);
-        WriteRange(attrs, a, view);
+        WriteRange(ctx.Model, attrs, a, view);
         WriteStorey(ctx.Model, attrs, a, view);
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : NextName(ctx.Model, view.Id);
         var e = new Entity(ctx.NewId(), IfcClass.Annotation, name, attrs, Predefined);
@@ -467,7 +532,7 @@ public static class PlanRegions
             if (OutlineArg(a) is { } outline) WriteOutline(attrs, outline.Corners, outline.Rises);
             else if (Args.TryPoint(a["move"]) is { } by)
                 WriteOutline(attrs, [.. ArcOutline.CornersOf(e).Select(p => p + by)], ArcOutline.RisesOf(e));
-            WriteRange(attrs, a, view);
+            WriteRange(ctx.Model, attrs, a, view);
             WriteStorey(ctx.Model, attrs, a, view);
             var name = (string?)a["name"] is { } nm ? (nm.Trim() is { Length: > 0 } t ? t : throw new CommandException("A plan region needs a name.")) : e.Name;
             var next = e.With(name: name, attrs: attrs);

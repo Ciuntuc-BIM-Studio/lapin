@@ -64,6 +64,7 @@ import { annotateSheetTool, keyGrips, leaderNote, legendTool, northArrowTool, re
 import { wipeoutTool } from '../../viewport/cad/wipeout';
 import { surveyPoint, useLocation } from '../../app/location';
 import { TableSection, tableGrips, tablePartTool, tableTool } from './table/tableTool';
+import { regionArg, selectedRegion } from '../core/regionScope';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const ConvertDialog = lazyPart(() => import('./convert/ConvertDialog').then((m) => m.ConvertDialog), { title: 'Convert drafting' });
@@ -373,8 +374,8 @@ registerCommand({ names: ['DIMDEL', 'DRP'], label: 'Remove dimension points', st
 registerCommand({ names: ['TAG', 'TG'], label: 'Tag', start: tagCommand, options: TagOptions });
 /**
  * Rooms' interior dimensions (decision 249): on a plan, an aligned string inside each room along each of its sides, its
- * points at the corners and at the doors' and windows' jambs, held on the walls. The selected rooms, or every room of the
- * plan's storey; a room done again has its strings made anew.
+ * points at the corners and at the doors' and windows' jambs, held on the walls. The selected rooms, the rooms inside a selected
+ * plan region (forum topic 635), or every room of the plan's storey; a room done again has its strings made anew.
  */
 const roomDimensions: ToolDef = {
   id: 'drafting.roomDimensions', label: 'Room dimensions', icon: RulerDimensionLine, shortcut: 'ID',
@@ -384,8 +385,11 @@ const roomDimensions: ToolDef = {
     if (!viewId) return;
     const nodes = useSession.getState().nodes;
     const ids = useUi.getState().selected.filter((id) => nodes.get(id)?.type === 'IfcSpace');
-    const r = await execute('drafting.dimensionRooms', { viewId, ...(ids.length ? { ids } : {}) }) as { rooms?: number; strings?: number; views?: string[] } | null;
+    // A plan region selected (forum topic 635, decision 4782): only the rooms inside it.
+    const region = selectedRegion(viewId);
+    const r = await execute('drafting.dimensionRooms', { viewId, ...(ids.length ? { ids } : {}), ...regionArg(region) }) as { rooms?: number; strings?: number; views?: string[] } | null;
     if (!r) return;
+    if (region && !r.rooms) { notify('No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).'); return; }
     // Asked on a site plan: the strings went to the storey's floor plan.
     if (r.rooms && r.views?.length) notify(`${r.strings} dimension strings in ${r.rooms} rooms, on the floor plan: ${r.views.join(', ')}.`);
     else notify(r.rooms ? `${r.strings} dimension strings in ${r.rooms} rooms.` : 'No room here to dimension: place rooms first (Architecture → Room).');
@@ -393,8 +397,8 @@ const roomDimensions: ToolDef = {
 };
 /**
  * Exterior dimensions (forum #78): on a plan, parallel dimension strings outside the building along each straight exterior
- * facade, in the order of the dimension rules (Annotate → Dimension rules…). The selected walls, or every exterior wall of
- * the plan's storey; done again, the strings it made are replaced.
+ * facade, in the order of the dimension rules (Annotate → Dimension rules…). The selected walls, the facades of a selected plan
+ * region cut to its outline (forum topic 635), or every exterior wall of the plan's storey; done again, the strings it made are replaced.
  */
 const exteriorDimensions: ToolDef = {
   id: 'drafting.exteriorDimensions', label: 'Exterior dimensions', icon: SquareDashed, shortcut: 'ED',
@@ -404,8 +408,11 @@ const exteriorDimensions: ToolDef = {
     if (!viewId) return;
     const nodes = useSession.getState().nodes;
     const wallIds = useUi.getState().selected.filter((id) => { const t = nodes.get(id)?.type; return t === 'IfcWall' || t === 'IfcWallStandardCase'; });
-    const r = await execute('drafting.exteriorDimensions', { viewId, ...(wallIds.length ? { wallIds } : {}) }) as { facades?: number; strings?: number; views?: string[] } | null;
+    // A plan region selected (decision 4783): the facades it draws, each cut to its outline.
+    const region = selectedRegion(viewId);
+    const r = await execute('drafting.exteriorDimensions', { viewId, ...(wallIds.length ? { wallIds } : {}), ...regionArg(region) }) as { facades?: number; strings?: number; views?: string[] } | null;
     if (!r) return;
+    if (region && !r.facades) { notify('No exterior wall inside the plan region.'); return; }
     if (r.facades && r.views?.length) notify(`${r.strings} dimension strings on ${r.facades} facades, on the floor plan: ${r.views.join(', ')}.`);
     else notify(r.facades ? `${r.strings} dimension strings on ${r.facades} facades.` : 'No exterior wall found on this plan.');
   })(),

@@ -30,6 +30,24 @@ export const EL: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Ο όροφος που επιλέχθηκε για την Κορυφή διαγράφηκε: χρησιμοποιείται η στάθμη από πάνω.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Ο όροφος που επιλέχθηκε για τη Βάση διαγράφηκε: χρησιμοποιείται αυτή η στάθμη.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Ο όροφος που επιλέχθηκε για το Βάθος προβολής διαγράφηκε: χρησιμοποιείται αυτή η στάθμη.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Εντός περιοχής",
+  "the whole plan": "όλη η κάτοψη",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Περιορισμός του εργαλείου στο περίγραμμα μιας περιοχής κάτοψης: δρα μόνο μέσα σε αυτή, σε ό,τι σχεδιάζει η περιοχή (τη δική της τομή ή την άλλη στάθμη που δείχνει)",
+  "Fill the region": "Γέμισμα περιοχής",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Ένας χώρος σε κάθε διάστημα που κλείνουν τοίχοι μέσα στην περιοχή και δεν έχει ακόμα, όπως το σχεδιάζει η περιοχή",
+  "Rooms placed in the region.": "Χώροι τοποθετήθηκαν στην περιοχή.",
+  "Every closed space of the region has its room.": "Κάθε κλειστό διάστημα της περιοχής έχει τον χώρο του.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Κανένας χώρος για διαστασιολόγηση στην περιοχή κάτοψης: τοποθετήστε πρώτα χώρους (Αρχιτεκτονική → Χώρος, Εντός περιοχής).",
+  "No exterior wall inside the plan region.": "Κανένας εξωτερικός τοίχος στην περιοχή κάτοψης.",
+  "Inside the region": "Μέσα στην περιοχή",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Το καθένα δρα μόνο στο περίγραμμα της περιοχής, σε ό,τι σχεδιάζει: τη δική της τομή ή την άλλη στάθμη που δείχνει",
+  "A room in every space the walls close inside the region that has none yet": "Ένας χώρος σε κάθε διάστημα που κλείνουν τοίχοι μέσα στην περιοχή και δεν έχει ακόμα",
+  "The interior dimensions of the rooms inside the region": "Οι εσωτερικές διαστάσεις των χώρων της περιοχής",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Οι εξωτερικές διαστάσεις των όψεων που σχεδιάζει η περιοχή, κομμένες στο περίγραμμά της",
+  "Tag by category, inside the region only": "Ετικέτες ανά κατηγορία, μόνο μέσα στην περιοχή",
+  "Rooms dimensioned in the region.": "Οι χώροι της περιοχής διαστασιολογήθηκαν.",
+  "Facades dimensioned in the region.": "Οι όψεις της περιοχής διαστασιολογήθηκαν.",
   "Look at this edge (45°)": "Κοιτάξτε αυτή την ακμή (45°)",
   "Look at this corner (isometric)": "Κοιτάξτε αυτή τη γωνία (ισομετρική)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20770,6 +20788,10 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Κάντε κλικ μέσα στην περιοχή κάτοψης „${m[1]}”: ο χώρος μένει μέσα της.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Ο χώρος που βρέθηκε εκεί βγαίνει έξω από την περιοχή κάτοψης „${m[1]}”: κλείστε τον μέσα στην περιοχή ή σχεδιάστε τον.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Το περίγραμμα του χώρου βγαίνει έξω από την περιοχή κάτοψης „${m[1]}”: σχεδιάστε το μέσα στην περιοχή.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `Το „${m[1]}” έχει πράξεις που δρουν πάνω του: εφαρμόστε τις πρώτα (Εφαρμογή πράξης), ή αφαιρέστε τις.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `Το „${m[1]}” είναι στερεό SubD: μετακινήστε τα σημεία, τις ακμές και τις όψεις του στον κλωβό του (Tab: Επεξεργασία κλωβού SubD).`],

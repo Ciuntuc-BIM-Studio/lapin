@@ -67,9 +67,12 @@ public static class Views
             ctx.Replace(saved.With(attrs: attrs));
             return saved.Id;
         }
-        if (!view.Id.StartsWith(StoreyPlans.Prefix, StringComparison.Ordinal) || view.Str("storeyId") is not { } storeyId) throw new CommandException("That view keeps no settings of its own.");
+        if (!view.Id.StartsWith(StoreyPlans.Prefix, StringComparison.Ordinal) || view.Str("storeyId") == null) throw new CommandException("That view keeps no settings of its own.");
+        // The level's own plan, as it is: the view given may be it as a plan region sees it (another storey, a cut of its own,
+        // decision 4784), whose settings are not the plan's.
+        var storeyId = view.Id[StoreyPlans.Prefix.Length..];
         if (StoreyPlans.Of(ctx.Model, storeyId) is { } plan) return OwnView(ctx, plan, change);
-        var pa = view.CloneAttrs();
+        var pa = (Find(ctx.Model, view.Id) ?? view).CloneAttrs();
         change(pa);
         var made = new Entity(ctx.NewId(), Class, view.Name, pa);
         ctx.Add(made);

@@ -14873,6 +14873,47 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 635 (decisions 4781–4784): the tools kept to a plan region. A region round the right half of a house, selected:
+    // Inside the region → Rooms places the rooms there only, Room dimensions dimensions only them; the Room tool's bar offers
+    // Within region with the selected region chosen. The left half stays without rooms or strings.
+    id: 'views-plan-region-tools',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 12, 0], [12, 0, 12, 7], [12, 7, 0, 7], [0, 7, 0, 0], [6, 0, 6, 7], [6, 3.5, 12, 3.5], [0, 4, 6, 4]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      const region = await t.cmd('view.addPlanRegion', { viewId: `plan:${s}`, outline: [[5.8, -0.4], [12.4, -0.4], [12.4, 7.4], [5.8, 7.4]], name: 'East wing' });
+      await t.ui({ tool: null, selection: region.id, selected: [region.id] });
+      await t.until(async () => (await t.page.locator('[data-testid=plan-region-tools]').count()) > 0, 'Properties offers the tools inside the region');
+      await t.page.locator('[data-testid=plan-region-fill-rooms]').click();
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcSpace').length === 2, 'two rooms placed, both inside the region');
+      const rooms = (await t.nodes()).filter((n) => n.type === 'IfcSpace');
+      await t.page.locator('[data-testid=plan-region-room-dims]').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.props.predefinedType === 'DIMENSION'), 'the rooms in the region are dimensioned');
+      const dims = (await t.nodes()).filter((n) => n.props.predefinedType === 'DIMENSION');
+      t.expect(dims.every((d) => rooms.some((r) => r.id === d.props.room)), 'every string dimensions a room of the region');
+      // The Room tool's bar: Within region, the selected region chosen, and Fill the region.
+      await t.tool('architecture.room');
+      await t.until(async () => (await t.page.locator('[data-testid=region-scope]').count()) > 0, 'the Room tool offers Within region');
+      t.expect(await t.page.locator('[data-testid=region-scope]').inputValue() === region.id, 'the selected region is chosen');
+      t.expect((await t.page.locator('[data-testid=room-fill-region]').count()) > 0, 'Fill the region is offered');
+      // A click in the left half, outside the region, places no room.
+      const [lx, ly] = await t.planPoint(3, 2);
+      await t.page.mouse.click(lx, ly);
+      await t.wait(800);
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcSpace').length === 2, 'no room outside the region');
+      // The engine's refusal names the region; put away before the picture.
+      await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.setState({ error: null }));
+      await t.keys('Escape');
+      await t.ui({ tool: null, selection: region.id, selected: [region.id] });
+      await t.wait(1000);
+      await t.shot('plan-region-tools', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Forum topic 73: Quick select by type in the whole project, the count found shown before selecting.
     id: 'interface-quick-select',
     touches: ['core', 'architecture'],

@@ -32,6 +32,24 @@ export const UK: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Поверх, вибраний для Верху, видалено: натомість використовується рівень вище.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Поверх, вибраний для Низу, видалено: натомість використовується цей рівень.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Поверх, вибраний для Глибини виду, видалено: натомість використовується цей рівень.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "У межах області",
+  "the whole plan": "весь план",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Обмежити інструмент контуром області плану: він працює лише всередині неї, з тим, що малює область (її власний переріз або інший рівень, який вона показує)",
+  "Fill the region": "Заповнити область",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Приміщення в кожному замкненому стінами просторі всередині області, де його ще немає, як його малює область",
+  "Rooms placed in the region.": "Приміщення розміщено в області.",
+  "Every closed space of the region has its room.": "Кожен замкнений простір області має своє приміщення.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "В області плану немає приміщення для образмірювання: спершу розмістіть у ній приміщення (Архітектура → Приміщення, У межах області).",
+  "No exterior wall inside the plan region.": "В області плану немає зовнішньої стіни.",
+  "Inside the region": "Всередині області",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Кожен працює лише в контурі області, з тим, що вона малює: її власний переріз або інший рівень, який вона показує",
+  "A room in every space the walls close inside the region that has none yet": "Приміщення в кожному замкненому стінами просторі всередині області, де його ще немає",
+  "The interior dimensions of the rooms inside the region": "Внутрішні розміри приміщень в області",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Зовнішні розміри фасадів, які малює область, обрізані по її контуру",
+  "Tag by category, inside the region only": "Марки за категоріями, лише всередині області",
+  "Rooms dimensioned in the region.": "Приміщення образмірено в області.",
+  "Facades dimensioned in the region.": "Фасади образмірено в області.",
   "Look at this edge (45°)": "Дивитися на це ребро (45°)",
   "Look at this corner (isometric)": "Дивитися на цей кут (ізометрія)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20816,6 +20834,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Клацніть усередині області плану „${m[1]}”: приміщення залишається в ній.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Знайдене там приміщення виходить за область плану „${m[1]}”: замкніть його всередині області або намалюйте.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Контур приміщення виходить за область плану „${m[1]}”: намалюйте його всередині області.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `На „${m[1]}” діють операції: спершу застосуйте їх (Застосувати операцію) або вилучіть.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” — тіло SubD: переміщуйте його точки, ребра й грані в його каркасі (Tab: Редагувати каркас SubD).`],

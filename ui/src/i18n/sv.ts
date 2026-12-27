@@ -30,6 +30,24 @@ export const SV: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Våningsplanet som valts för Överkant har tagits bort: nivån ovanför används i stället.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Våningsplanet som valts för Underkant har tagits bort: den här nivån används i stället.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Våningsplanet som valts för Vydjup har tagits bort: den här nivån används i stället.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Inom området",
+  "the whole plan": "hela planen",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Håll verktyget inom ett planområdes kontur: det verkar bara inuti det, på det området ritar (sitt eget snitt eller den andra nivå det visar)",
+  "Fill the region": "Fyll området",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Ett rum i varje utrymme som väggar stänger inom området och som ännu saknar ett, så som området ritar det",
+  "Rooms placed in the region.": "Rum placerade i området.",
+  "Every closed space of the region has its room.": "Varje stängt utrymme i området har sitt rum.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Inget rum att måttsätta i planområdet: placera först rum i det (Arkitektur → Rum, Inom området).",
+  "No exterior wall inside the plan region.": "Ingen yttervägg i planområdet.",
+  "Inside the region": "Inuti området",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Varje verkar bara inom områdets kontur, på det området ritar: sitt eget snitt eller den andra nivå det visar",
+  "A room in every space the walls close inside the region that has none yet": "Ett rum i varje utrymme som väggar stänger inom området och som ännu saknar ett",
+  "The interior dimensions of the rooms inside the region": "Invändiga mått för rummen i området",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Utvändiga mått för fasaderna området ritar, kapade vid dess kontur",
+  "Tag by category, inside the region only": "Märk per kategori, bara inuti området",
+  "Rooms dimensioned in the region.": "Rum måttsatta i området.",
+  "Facades dimensioned in the region.": "Fasader måttsatta i området.",
   "Look at this edge (45°)": "Titta på den här kanten (45°)",
   "Look at this corner (isometric)": "Titta på det här hörnet (isometrisk)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20829,6 +20847,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Klicka inom planområdet „${m[1]}”: rummet hålls i det.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Rummet som hittades där når utanför planområdet „${m[1]}”: stäng det inom området, eller rita det.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Rummets kontur når utanför planområdet „${m[1]}”: rita den inom området.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” har operationer som verkar på den: tillämpa dem först (Tillämpa operation), eller ta bort dem.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” är en SubD-solid: flytta dess punkter, kanter och ytor i dess bur (Tab: Redigera SubD-buren).`],

@@ -32,6 +32,24 @@ export const ZH: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "为顶部选择的楼层已删除：改用上一层。",
   "The storey chosen for Bottom was deleted: this level is used instead.": "为底部选择的楼层已删除：改用本层。",
   "The storey chosen for View depth was deleted: this level is used instead.": "为视图深度选择的楼层已删除：改用本层。",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "在区域内",
+  "the whole plan": "整个平面图",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "将工具限制在平面区域的轮廓内：仅在其内部，对区域所绘内容（其自身剖切或其显示的另一楼层）起作用",
+  "Fill the region": "填充区域",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "在区域内由墙围合且尚无房间的每个空间中放置房间，按区域所绘",
+  "Rooms placed in the region.": "已在区域中放置房间。",
+  "Every closed space of the region has its room.": "区域的每个封闭空间都已有房间。",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "平面区域内没有可标注的房间：请先在其中放置房间（建筑 → 房间，在区域内）。",
+  "No exterior wall inside the plan region.": "平面区域内没有外墙。",
+  "Inside the region": "区域内部",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "每项仅在区域轮廓内，对区域所绘内容起作用：其自身剖切或其显示的另一楼层",
+  "A room in every space the walls close inside the region that has none yet": "在区域内由墙围合且尚无房间的每个空间中放置房间",
+  "The interior dimensions of the rooms inside the region": "区域内房间的内部尺寸",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "区域所绘立面的外部尺寸，按其轮廓裁剪",
+  "Tag by category, inside the region only": "按类别标记，仅限区域内部",
+  "Rooms dimensioned in the region.": "已标注区域中的房间。",
+  "Facades dimensioned in the region.": "已标注区域中的立面。",
   "Look at this edge (45°)": "看向此棱（45°）",
   "Look at this corner (isometric)": "看向此角（等轴测）",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14644,6 +14662,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `请在平面区域„${m[1]}”内部单击：房间限制在其中。`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `在那里找到的房间超出了平面区域„${m[1]}”：请在区域内将其封闭，或绘制它。`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `房间轮廓超出了平面区域„${m[1]}”：请在区域内绘制。`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}”有作用于它的运算：请先应用（应用运算），或将其移除。`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}”是 SubD 实体：请在其控制网中移动它的点、边和面（Tab：编辑 SubD 控制网）。`],

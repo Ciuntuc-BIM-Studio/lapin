@@ -41,6 +41,24 @@ export const JA: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "上端に選んだ階は削除されました：代わりに上の階を使います。",
   "The storey chosen for Bottom was deleted: this level is used instead.": "下端に選んだ階は削除されました：代わりにこの階を使います。",
   "The storey chosen for View depth was deleted: this level is used instead.": "ビューの深さに選んだ階は削除されました：代わりにこの階を使います。",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "領域内",
+  "the whole plan": "平面図全体",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "ツールを平面図領域の輪郭内に限定：領域の内側だけで、領域が描くもの（独自の切断、または表示する別の階）に対して動作します",
+  "Fill the region": "領域を埋める",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "領域内で壁に囲まれ、まだ部屋のない各スペースに部屋を、領域が描くとおりに配置",
+  "Rooms placed in the region.": "領域に部屋を配置しました。",
+  "Every closed space of the region has its room.": "領域の閉じた各スペースにはすでに部屋があります。",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "平面図領域に寸法を付ける部屋がありません：先に部屋を配置してください（建築 → 部屋、領域内）。",
+  "No exterior wall inside the plan region.": "平面図領域に外壁がありません。",
+  "Inside the region": "領域の内側",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "いずれも領域の輪郭内だけで、領域が描くもの（独自の切断、または表示する別の階）に対して動作します",
+  "A room in every space the walls close inside the region that has none yet": "領域内で壁に囲まれ、まだ部屋のない各スペースに部屋を配置",
+  "The interior dimensions of the rooms inside the region": "領域内の部屋の内法寸法",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "領域が描く外観面の外部寸法（輪郭で切り取り）",
+  "Tag by category, inside the region only": "カテゴリ別タグ、領域の内側のみ",
+  "Rooms dimensioned in the region.": "領域の部屋に寸法を付けました。",
+  "Facades dimensioned in the region.": "領域の外観面に寸法を付けました。",
   "Look at this edge (45°)": "この辺を見る（45°）",
   "Look at this corner (isometric)": "この角を見る（アイソメトリック）",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -21160,6 +21178,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "0.3を超えると不可：構造の剛性を高めてください。",
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `平面図領域„${m[1]}”の内側をクリックしてください：部屋はその中に限定されます。`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `そこで見つかった部屋は平面図領域„${m[1]}”の外にはみ出します：領域内で閉じるか、描いてください。`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `部屋の輪郭が平面図領域„${m[1]}”の外にはみ出します：領域内に描いてください。`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}”には作用する演算があります：先に適用するか（演算を適用）、削除してください。`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}”はSubDソリッドです：その点、エッジ、面はケージ内で移動してください（Tab：SubDケージを編集）。`],

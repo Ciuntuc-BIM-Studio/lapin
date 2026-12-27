@@ -32,6 +32,24 @@ export const PL: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Kondygnacja wybrana dla Góry została usunięta: zamiast niej używany jest poziom powyżej.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Kondygnacja wybrana dla Dołu została usunięta: zamiast niej używany jest ten poziom.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Kondygnacja wybrana dla Głębokości widoku została usunięta: zamiast niej używany jest ten poziom.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "W obszarze",
+  "the whole plan": "cały rzut",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Ogranicz narzędzie do obrysu obszaru rzutu: działa tylko w jego wnętrzu, na tym, co obszar rysuje (własny przekrój lub inny poziom, który pokazuje)",
+  "Fill the region": "Wypełnij obszar",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Pomieszczenie w każdej przestrzeni zamkniętej ścianami w obszarze, która go jeszcze nie ma, tak jak rysuje ją obszar",
+  "Rooms placed in the region.": "Pomieszczenia umieszczone w obszarze.",
+  "Every closed space of the region has its room.": "Każda zamknięta przestrzeń obszaru ma swoje pomieszczenie.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Brak pomieszczenia do zwymiarowania w obszarze rzutu: najpierw umieść w nim pomieszczenia (Architektura → Pomieszczenie, W obszarze).",
+  "No exterior wall inside the plan region.": "Brak ściany zewnętrznej w obszarze rzutu.",
+  "Inside the region": "Wewnątrz obszaru",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Każde działa tylko w obrysie obszaru, na tym, co obszar rysuje: własny przekrój lub inny poziom, który pokazuje",
+  "A room in every space the walls close inside the region that has none yet": "Pomieszczenie w każdej przestrzeni zamkniętej ścianami w obszarze, która go jeszcze nie ma",
+  "The interior dimensions of the rooms inside the region": "Wymiary wewnętrzne pomieszczeń w obszarze",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Wymiary zewnętrzne elewacji, które rysuje obszar, przycięte do jego obrysu",
+  "Tag by category, inside the region only": "Opisz według kategorii, tylko wewnątrz obszaru",
+  "Rooms dimensioned in the region.": "Pomieszczenia zwymiarowane w obszarze.",
+  "Facades dimensioned in the region.": "Elewacje zwymiarowane w obszarze.",
   "Look at this edge (45°)": "Patrz na tę krawędź (45°)",
   "Look at this corner (isometric)": "Patrz na ten narożnik (izometria)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14659,6 +14677,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Kliknij wewnątrz obszaru rzutu „${m[1]}”: pomieszczenie pozostaje w nim.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Pomieszczenie znalezione tam wychodzi poza obszar rzutu „${m[1]}”: zamknij je wewnątrz obszaru albo je narysuj.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Obrys pomieszczenia wychodzi poza obszar rzutu „${m[1]}”: narysuj go wewnątrz obszaru.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” ma działające na nią operacje: najpierw je zastosuj (Zastosuj operację) lub usuń.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” jest bryłą SubD: przesuwaj jej punkty, krawędzie i powierzchnie w jej klatce (Tab: Edytuj klatkę SubD).`],

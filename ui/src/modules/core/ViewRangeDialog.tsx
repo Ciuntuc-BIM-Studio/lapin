@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
+import type { NodeDto } from '../../engine/protocol';
 import { frontView } from '../../viewport/frontView';
 import { LengthField } from '../../shell/cells';
 import { PendingDialog } from './PendingDialog';
@@ -31,6 +32,25 @@ export const RANGE_PROBLEMS: Record<string, string> = {
 export const STOREY_LEVEL = 'storey:';
 const fmt = (v: number | null) => (v == null ? 'unlimited' : formatLevel(v));
 
+/**
+ * A range edge's level choices: the relative ones (the defaults), then every storey of the project under Storeys, highest first as
+ * the browser lists them (forum topic 640), and a deleted storey the edge still names. A plan's View range and a plan region's rows.
+ */
+export function RangeLevelOptions({ level, nodes }: { level: string; nodes: ReadonlyMap<string, NodeDto> }) {
+  const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey')
+    .sort((a, b) => Number(b.props.elevation ?? 0) - Number(a.props.elevation ?? 0));
+  const gone = level.startsWith(STOREY_LEVEL) && !nodes.has(level.slice(STOREY_LEVEL.length));
+  return (
+    <>
+      {RANGE_LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      <optgroup label="Storeys">
+        {storeys.map((n) => <option key={n.id} value={STOREY_LEVEL + n.id}>{n.name} ({formatLevel(Number(n.props.elevation ?? 0))})</option>)}
+        {gone && <option value={level}>a deleted storey</option>}
+      </optgroup>
+    </>
+  );
+}
+
 export function ViewRangeDialog() {
   useStandards((s) => s.units);
   const nodes = useSession((s) => s.nodes);
@@ -51,22 +71,7 @@ export function ViewRangeDialog() {
     return () => { live = false; };
   }, [id, nodes]);
   if (!id || !r) return <PendingDialog title="View range" />;
-  // Every storey of the project, highest first as the browser lists them, after the relative choices (the default ones).
-  const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey')
-    .sort((a, b) => Number(b.props.elevation ?? 0) - Number(a.props.elevation ?? 0));
-  const levelOptions = (edge: 'top' | 'bottom' | 'depth') => {
-    const level = r.range[edge].level;
-    const gone = level.startsWith(STOREY_LEVEL) && !nodes.has(level.slice(STOREY_LEVEL.length));
-    return (
-      <>
-        {RANGE_LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        <optgroup label="Storeys">
-          {storeys.map((n) => <option key={n.id} value={STOREY_LEVEL + n.id}>{n.name} ({formatLevel(Number(n.props.elevation ?? 0))})</option>)}
-          {gone && <option value={level}>a deleted storey</option>}
-        </optgroup>
-      </>
-    );
-  };
+  const levelOptions = (edge: 'top' | 'bottom' | 'depth') => <RangeLevelOptions level={r.range[edge].level} nodes={nodes} />;
   const set = (edge: 'top' | 'bottom' | 'depth', patch: Partial<Edge>) => void execute('view.setRange', { id, [edge]: { ...r.range[edge], ...patch } });
   const row = (edge: 'top' | 'bottom' | 'depth', label: string, at: number | null) => (
     <tr key={edge}>

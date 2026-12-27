@@ -40,6 +40,24 @@ export const LT: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Viršui pasirinktas aukštas ištrintas: vietoj jo naudojamas aukštesnis lygis.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Apačiai pasirinktas aukštas ištrintas: vietoj jo naudojamas šis lygis.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Vaizdo gyliui pasirinktas aukštas ištrintas: vietoj jo naudojamas šis lygis.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Srityje",
+  "the whole plan": "visas planas",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Laikyti įrankį plano srities kontūre: jis veikia tik jos viduje, su tuo, ką sritis braižo (savo pjūvį arba kitą rodomą lygį)",
+  "Fill the region": "Užpildyti sritį",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Patalpa kiekvienoje sienų uždarytoje erdvėje srities viduje, kuri jos dar neturi, kaip ją braižo sritis",
+  "Rooms placed in the region.": "Patalpos įdėtos srityje.",
+  "Every closed space of the region has its room.": "Kiekviena uždara srities erdvė turi savo patalpą.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Plano srityje nėra patalpos matmenims: pirma įdėkite joje patalpų (Architektūra → Patalpa, Srityje).",
+  "No exterior wall inside the plan region.": "Plano srityje nėra išorinės sienos.",
+  "Inside the region": "Srities viduje",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Kiekvienas veikia tik srities kontūre, su tuo, ką sritis braižo: savo pjūvį arba kitą rodomą lygį",
+  "A room in every space the walls close inside the region that has none yet": "Patalpa kiekvienoje sienų uždarytoje erdvėje srities viduje, kuri jos dar neturi",
+  "The interior dimensions of the rooms inside the region": "Srities patalpų vidiniai matmenys",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Fasadų, kuriuos braižo sritis, išoriniai matmenys, nukirpti ties jos kontūru",
+  "Tag by category, inside the region only": "Žymėti pagal kategoriją, tik srities viduje",
+  "Rooms dimensioned in the region.": "Patalpų matmenys srityje sudėti.",
+  "Facades dimensioned in the region.": "Fasadų matmenys srityje sudėti.",
   "Look at this edge (45°)": "Žiūrėti į šią briauną (45°)",
   "Look at this corner (isometric)": "Žiūrėti į šį kampą (izometrija)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -20789,6 +20807,10 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Spustelėkite plano srities „${m[1]}” viduje: patalpa laikoma joje.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Ten rasta patalpa išeina už plano srities „${m[1]}”: uždarykite ją srities viduje arba nubraižykite.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Patalpos kontūras išeina už plano srities „${m[1]}”: nubraižykite jį srities viduje.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” turi jį veikiančių operacijų: pirmiausia jas pritaikykite (Taikyti operaciją) arba pašalinkite.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” yra SubD kietasis kūnas: perkelkite jo taškus, briaunas ir paviršius jo narvelyje (Tab: Redaguoti SubD narvelį).`],

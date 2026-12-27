@@ -32,6 +32,24 @@ export const DA: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Etagen valgt til Top er slettet: niveauet over bruges i stedet.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Etagen valgt til Bund er slettet: dette niveau bruges i stedet.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Etagen valgt til Visningsdybde er slettet: dette niveau bruges i stedet.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Inden for området",
+  "the whole plan": "hele planen",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Hold værktøjet inden for et planområdes omrids: det virker kun inden i det, på det området tegner (sit eget snit eller det andet niveau det viser)",
+  "Fill the region": "Fyld området",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Et rum i hvert lukket mellemrum mellem vægge i området, der ikke har et endnu, som området tegner det",
+  "Rooms placed in the region.": "Rum placeret i området.",
+  "Every closed space of the region has its room.": "Hvert lukket mellemrum i området har sit rum.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Intet rum at målsætte i planområdet: placer først rum i det (Arkitektur → Rum, Inden for området).",
+  "No exterior wall inside the plan region.": "Ingen ydervæg i planområdet.",
+  "Inside the region": "Inden i området",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Hvert virker kun inden for områdets omrids, på det området tegner: sit eget snit eller det andet niveau det viser",
+  "A room in every space the walls close inside the region that has none yet": "Et rum i hvert lukket mellemrum mellem vægge i området, der ikke har et endnu",
+  "The interior dimensions of the rooms inside the region": "Indvendige mål for rummene i området",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Udvendige mål for de facader området tegner, skåret til dets omrids",
+  "Tag by category, inside the region only": "Mærk efter kategori, kun inden i området",
+  "Rooms dimensioned in the region.": "Rum målsat i området.",
+  "Facades dimensioned in the region.": "Facader målsat i området.",
   "Look at this edge (45°)": "Se mod denne kant (45°)",
   "Look at this corner (isometric)": "Se mod dette hjørne (isometrisk)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14649,6 +14667,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Klik inden for planområdet „${m[1]}”: rummet holdes i det.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Rummet fundet der rækker ud over planområdet „${m[1]}”: luk det inden for området, eller tegn det.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Rummets omrids rækker ud over planområdet „${m[1]}”: tegn det inden for området.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” har operationer, der arbejder på den: anvend dem først (Anvend operation), eller fjern dem.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” er en SubD-solid: flyt dens punkter, kanter og flader i dens bur (Tab: Redigér SubD-buret).`],

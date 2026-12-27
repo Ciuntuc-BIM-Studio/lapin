@@ -32,6 +32,24 @@ export const IT: Record<string, string> = {
   "The storey chosen for Top was deleted: the level above is used instead.": "Il piano scelto per Superiore è stato eliminato: si usa invece il livello superiore.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Il piano scelto per Inferiore è stato eliminato: si usa invece questo livello.",
   "The storey chosen for View depth was deleted: this level is used instead.": "Il piano scelto per Profondità vista è stato eliminato: si usa invece questo livello.",
+  // Tools kept to a plan region (forum topic 635, decisions 4781–4784).
+  "Within region": "Nella regione",
+  "the whole plan": "tutta la pianta",
+  "Keep the tool to a plan region's outline: it works only inside it, on what the region draws (its own cut, or the other level it shows)": "Limita lo strumento al contorno di una regione di pianta: agisce solo al suo interno, su ciò che la regione disegna (il proprio taglio, o l'altro livello che mostra)",
+  "Fill the region": "Riempi la regione",
+  "A room in every space the walls close inside the region that has none yet, as the region draws it": "Un vano in ogni spazio chiuso da muri dentro la regione che non ne ha ancora uno, come la regione lo disegna",
+  "Rooms placed in the region.": "Vani posizionati nella regione.",
+  "Every closed space of the region has its room.": "Ogni spazio chiuso della regione ha il suo vano.",
+  "No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).": "Nessun vano da quotare nella regione di pianta: posiziona prima dei vani (Architettura → Vano, Nella regione).",
+  "No exterior wall inside the plan region.": "Nessun muro esterno nella regione di pianta.",
+  "Inside the region": "Dentro la regione",
+  "Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows": "Ognuno agisce solo nel contorno della regione, su ciò che disegna: il proprio taglio, o l'altro livello che mostra",
+  "A room in every space the walls close inside the region that has none yet": "Un vano in ogni spazio chiuso da muri dentro la regione che non ne ha ancora uno",
+  "The interior dimensions of the rooms inside the region": "Le quote interne dei vani nella regione",
+  "The exterior dimensions of the facades the region draws, cut to its outline": "Le quote esterne delle facciate che la regione disegna, tagliate al suo contorno",
+  "Tag by category, inside the region only": "Etichetta per categoria, solo dentro la regione",
+  "Rooms dimensioned in the region.": "Vani quotati nella regione.",
+  "Facades dimensioned in the region.": "Facciate quotate nella regione.",
   "Look at this edge (45°)": "Guarda questo spigolo (45°)",
   "Look at this corner (isometric)": "Guarda questo angolo (isometrica)",
   // A plan region showing another storey (forum topic 635, decision 4731).
@@ -14614,6 +14632,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "oltre 0.3, non ammesso: irrigidisci la struttura.",
 };
 export const IT_PATTERNS: Language['patterns'] = [
+  // Tools kept to a plan region (forum topic 635, decision 4781).
+  [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Fai clic dentro la regione di pianta „${m[1]}”: il vano resta al suo interno.`],
+  [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Il vano trovato lì esce dalla regione di pianta „${m[1]}”: chiudilo dentro la regione, o disegnalo.`],
+  [/^The room's outline reaches past the plan region „(.+)”: draw it inside the region\.$/, (m) => `Il contorno del vano esce dalla regione di pianta „${m[1]}”: disegnalo dentro la regione.`],
   // Moving edges and vertices (docs/plan-studio-move-edges.md S3).
   [/^„(.+)” has operations working on it: apply them first \(Apply operation\), or remove them\.$/, (m) => `„${m[1]}” ha operazioni che agiscono su di esso: applicatele prima (Applica l’operazione), o rimuovetele.`],
   [/^„(.+)” is a SubD solid: move its points, edges and faces in its cage \(Tab: Edit SubD cage\)\.$/, (m) => `„${m[1]}” è un solido SubD: spostate i suoi punti, spigoli e facce nella sua gabbia (Tab: Modifica la gabbia SubD).`],

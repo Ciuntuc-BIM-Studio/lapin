@@ -932,7 +932,16 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IScriptOutputOwner>(new Shell.ShellGroups.Outputs());
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
+        // Kept to a plan region ({region, x, y}, forum topic 635, decision 4781): the storey it shows, found at its cut, inside its outline.
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
+
+        // A room in every closed space with none yet (decision 4782): {region (a plan region: the spaces inside it) | storeyId,
+        // function?, department?, finishFloor?, height?} → {ids, count}; one undo step.
+        r.Command("addRooms", "Rooms", (ctx, a) =>
+        {
+            var ids = Rooms.AddAll(ctx, a);
+            return new JsonObject { ["ids"] = new JsonArray([.. ids.Select(id => (JsonNode)id)]), ["count"] = ids.Count };
+        });
 
         // A room's outline drawn again (points), found round a new point (x, y), or its stamp moved (stampX, stampY; stamp: null puts it back).
         r.Command("updateRoom", "Change room", (ctx, a) =>
