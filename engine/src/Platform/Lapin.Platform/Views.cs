@@ -733,8 +733,9 @@ public static class Views
         // A plan whose range reaches under its own level (forum topic 367, decision 1186): the other storeys' elements lying in it,
         // drawn seen from above as a section draws what its range holds, whatever storey they stand on.
         var rangeBelow = plan && !site && planStorey != null ? PlanReach.Below(m, view) : null;
-        // The columns and walls of the storeys under it its cut plane passes through (in-app report #383: a column from the ground
-        // floor to +6.61 was missing from the plan of a storey at +2.82): drawn as its own storey's elements, cut where they rise through it.
+        // The tall elements of the other storeys its cut plane passes through (in-app report #383, decisions 4638 and 4730: a column
+        // from the ground floor to +6.61 was missing from the plan of a storey at +2.82; walls, beams and members too): drawn as its
+        // own storey's elements, cut where they rise through it, once, whether or not the plan also shows their storey.
         var crossing = plan && !site && planStorey != null ? PlanCrossing.Crossing(q, planStorey, Range(m, view).Cut) : null;
         bool Cut(GeometryPart p, bool wholeFinish) => structureCut is not { } sc || !(wholeFinish || p.Key is { } pk && pk.StartsWith("layer:", StringComparison.Ordinal))
             || Measure.Bounds(p.Solid) is not { } pb || (pb.Min.Z <= sc + 1e-9 && pb.Max.Z >= sc - 1e-9);
@@ -1429,6 +1430,7 @@ public static class Views
         var colors = new Dictionary<string, string>();
         var filters = q.Services.All<IViewElementFilter>();
         var halftoneOthers = spec.Kind == "plan" && StoreyDisplay.Of(view).Halftone;
+        HashSet<string>? crossingHere = null;
         var vg = VisibilityGraphics.Of(m, view);
         // The view's filters' line styles (decision 394), per element, under the elements' own overrides.
         var elementLines = graphics?["elements"]?.DeepClone() as JsonObject;
@@ -1452,7 +1454,8 @@ public static class Views
                 // A filter's colour or halftone, a category's halftone, a link halftone in this view (decisions 391, 394).
                 else if (vg.ColorOf(el) is { } vc) colors[id] = vc;
                 // Another storey's element in a plan that shows it halftone: grey, as a halftone link.
-                else if (halftoneOthers && ShowsByStorey(m, view, el) == true) colors[id] = vg.HalftoneColor;
+                // One the plan cuts as its own (PlanCrossing, decision 4730) keeps its pens: it is cut here, not seen from its storey.
+                else if (halftoneOthers && ShowsByStorey(m, view, el) == true && !(crossingHere ??= PlanCrossing.InView(q, view)).Contains(id)) colors[id] = vg.HalftoneColor;
                 if (vg.LinesOf(el) is { } lines && !(elementLines?.ContainsKey(id) ?? false)) (elementLines ??= [])[id] = lines;
             }
         var lineTypes = DraftingResources.Book(m).LineTypes;
