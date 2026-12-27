@@ -826,4 +826,121 @@ public class StairTests
         }
         finally { File.Delete(path); }
     }
+
+    /// <summary>A railing's posts on one side: where each stands in plan, its foot and its top.</summary>
+    static List<(Vec2 At, double Bottom, double Top)> PostsOn(ElementGeometry g, string side)
+    {
+        var posts = new List<(Vec2, double, double)>();
+        var s = g.Parts.Single(p => p.Key == $"railing:{side}").Solid;
+        var root = Enumerable.Range(0, s.Vertices.Length).ToArray();
+        int Find(int x) { while (root[x] != x) x = root[x] = root[root[x]]; return x; }
+        foreach (var f in s.Faces) foreach (var v in f.Outer) root[Find(v)] = Find(f.Outer[0]);
+        foreach (var shell in Enumerable.Range(0, s.Vertices.Length).GroupBy(Find))
+        {
+            var pts = shell.Select(v => s.Vertices[v]).ToList();
+            if (pts.Max(p => p.X) - pts.Min(p => p.X) > 0.06 || pts.Max(p => p.Y) - pts.Min(p => p.Y) > 0.06 || pts.Max(p => p.Z) - pts.Min(p => p.Z) < 0.3) continue;
+            posts.Add((new Vec2((pts.Max(p => p.X) + pts.Min(p => p.X)) / 2, (pts.Max(p => p.Y) + pts.Min(p => p.Y)) / 2), pts.Min(p => p.Z), pts.Max(p => p.Z)));
+        }
+        return posts;
+    }
+
+    /// <summary>
+    /// The guide's picture of a four-flight stair (27.12.2026) showed its railings round the well crowded with posts, three a few
+    /// centimetres apart at each corner. Each side's railing is one line round the stair, turning the one way at each corner with no
+    /// step back: the inner one along the well's edges (round a landing's corner, or across the winders by the well's corner), the
+    /// outer one round the outside, the two never crossing; the line passes over itself in plan only where the top flight comes
+    /// round over the foot, a storey up. No two posts on a side closer than half a tread (as at any stair's foot and top), none off the stair.
+    /// </summary>
+    [Theory]
+    [InlineData("four-flight", "left")]
+    [InlineData("four-flight", "right")]
+    [InlineData("four-flight-winders", "left")]
+    [InlineData("four-flight-winders", "right")]
+    public void A_four_flight_stair_s_railings_go_round_its_well_and_its_outside_with_no_crowded_posts(string key, string turn)
+    {
+        var f = TwoStoreys(out _);
+        var type = (string)f.Run("architecture.stairTypeFromLibrary", new JsonObject { ["key"] = key })!["id"]!;
+        var id = (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = 0, ["y"] = 0, ["x2"] = 1, ["y2"] = 0, ["turn"] = turn })!["id"]!;
+        var stair = f.Model.Get(id)!;
+        var r = StairBuilder.Resolve(f.Model, stair)!.Value.Resolved;
+        var (b, w) = (r.Tread, r.Width);
+        const double inset = 0.05;
+        var left = turn == "left";
+        // The well: the rectangle the flights' inner sides close round.
+        var inner = r.Flights.Select(fl => (A: fl.Start + fl.Left * ((left ? 1 : -1) * w / 2), Run: (fl.Risers - 1) * b, fl.Dir)).ToList();
+        var corners = inner.SelectMany(x => new[] { x.A, x.A + x.Dir * x.Run }).ToList();
+        var (x0, x1, y0, y1) = (corners.Min(p => p.X), corners.Max(p => p.X), corners.Min(p => p.Y), corners.Max(p => p.Y));
+        double Ring(Vec2 p) => Math.Max(Math.Max(x0 - p.X, p.X - x1), Math.Max(y0 - p.Y, p.Y - y1));
+        Assert.True(x1 - x0 > 0.3 && y1 - y0 > 0.3, $"the well {x1 - x0} × {y1 - y0}");
+        var lines = new Dictionary<string, List<(Vec2 P, double Z)>>();
+        foreach (var side in new[] { "left", "right" })
+        {
+            var line = Assert.Single(StairBuilder.RailingLines(f.Model, stair, side));
+            lines[side] = line;
+            var well = side == turn;
+            // The pieces in plan (the upright steps left out) each turn the one way from the last, by a quarter turn at most.
+            var pts = line.Select(x => x.P).Where((p, i) => i == 0 || (p - line[i - 1].P).Length > 1e-6).ToList();
+            for (var i = 0; i + 2 < pts.Count; i++)
+            {
+                var (u, v) = ((pts[i + 1] - pts[i]).Normalized(), (pts[i + 2] - pts[i + 1]).Normalized());
+                Assert.True(Vec2.Dot(u, v) > -1e-9, $"{side}: the line steps back at {pts[i + 1]}");
+                Assert.True((left ? 1 : -1) * Vec2.Cross(u, v) > -1e-9, $"{side}: the line turns the wrong way at {pts[i + 1]}");
+            }
+            // The heights never go down.
+            for (var i = 0; i + 1 < line.Count; i++) Assert.True(line[i + 1].Z >= line[i].Z - 1e-9, $"{side}: the line drops at {line[i + 1].P}");
+            // Between the foot's point and the top's, the inner line keeps the inset off the well's edges and the outer one the
+            // width less the inset: the inner along the well round each of its three corners, the outer round the outside.
+            foreach (var p in pts.Skip(1).Take(pts.Count - 2))
+                Assert.True(Math.Abs(Ring(p) - (well ? inset : w - inset)) < 1e-6, $"{side}: {p} is {Ring(p)} off the well");
+            if (well)
+                foreach (var c in new[] { new Vec2(x0, y0), new Vec2(x1, y0), new Vec2(x1, y1), new Vec2(x0, y1) }.Where(c => (c - inner[0].A).Length > 1e-6))
+                    Assert.Contains(pts, p => (p - c).Length < 2 * inset + 1e-6);
+            // The handrail never comes back on itself (pieces more than 0.3 m apart along it): where the line passes over itself in
+            // plan, it is a storey up.
+            for (var i = 0; i + 1 < line.Count; i++)
+            {
+                var between = 0.0;
+                for (var j = i + 2; j + 1 < line.Count; j++)
+                {
+                    between += (line[j].P - line[j - 1].P).Length;
+                    if (between > 0.3 && Polyline2.SegmentsDistance(line[i].P, line[i + 1].P, line[j].P, line[j + 1].P) < 0.1)
+                        Assert.True(Collisions.ClosestBetweenSegments(line[i].P.At(line[i].Z), line[i + 1].P.At(line[i + 1].Z), line[j].P.At(line[j].Z), line[j + 1].P.At(line[j + 1].Z), out _, out _) > 2.0,
+                            $"{side}: the line comes back on itself at {line[j].P}");
+                }
+            }
+        }
+        // The inner and outer railings never cross, nor come near.
+        foreach (var a in lines["left"].Zip(lines["left"].Skip(1)))
+            foreach (var c in lines["right"].Zip(lines["right"].Skip(1)))
+                Assert.True(Polyline2.SegmentsDistance(a.First.P, a.Second.P, c.First.P, c.Second.P) > w / 2, "the railings cross");
+
+        var g = f.Session.Geometry(id)!;
+        foreach (var side in new[] { "left", "right" })
+        {
+            var posts = PostsOn(g, side);
+            Assert.True(posts.Count >= 6, $"{side}: {posts.Count} posts");
+            // No two posts on a level closer than half a tread.
+            for (var i = 0; i < posts.Count; i++)
+                for (var j = i + 1; j < posts.Count; j++)
+                    if (posts[i].Bottom < posts[j].Top && posts[j].Bottom < posts[i].Top)
+                        Assert.True((posts[i].At - posts[j].At).Length >= b / 2 - 1e-3, $"{side}: posts {posts[i].At} and {posts[j].At} {(posts[i].At - posts[j].At).Length:0.000} apart");
+            // Each stands on the stair (its foot on the floor, its top on the floor above), never farther than the spacing from the next.
+            foreach (var (at, bottom, _) in posts.Where(p => p.Bottom > 1e-6 && Math.Abs(p.Bottom - 3.0) >= 1e-6))
+                Assert.True(StairTopUnder(g, at, 0.015) is { } under && Math.Abs(under - bottom) < 1e-3, $"{side}: a post at {at} off the stair");
+            // Where each post stands along the line (the first piece it lies on).
+            var line = lines[side];
+            double Station(Vec2 at)
+            {
+                var along = 0.0;
+                for (var i = 0; i + 1 < line.Count; i++)
+                {
+                    if (Polyline2.SegmentDistance(at, line[i].P, line[i + 1].P) < 1e-3) return along + (at - line[i].P).Length;
+                    along += (line[i + 1].P - line[i].P).Length;
+                }
+                throw new InvalidOperationException($"{side}: a post at {at} off its line");
+            }
+            var stations = posts.Select(p => Station(p.At)).Order().ToList();
+            for (var i = 0; i + 1 < stations.Count; i++) Assert.True(stations[i + 1] - stations[i] <= r.Spec.Railing.PostSpacing + b / 2, $"{side}: {stations[i + 1] - stations[i]:0.000} between posts");
+        }
+    }
 }

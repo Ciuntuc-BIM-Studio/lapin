@@ -1032,7 +1032,10 @@ public static class StairBuilder
             var world = path.Select(p => place.World(p.P, p.Surface)).ToList();
             // A handrail on the wall: the bar on brackets out to the stair's side (left as one climbs, or right).
             if (wallHandrail) { metal.AddRange(Railings.WallHandrail(world, rail, left ? 1 : -1)); continue; }
-            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)));
+            // A four-flight stair's corners come round its small well three times (decision 4772: the guide's picture showed posts crowded on its
+            // far side): a post closer than half a tread to the one before is left out, the closest any stair's are (at its foot and top).
+            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)),
+                minGap: r.Spec.Shape == "square" ? Math.Max(0, r.Tread / 2 - 0.001) : 0);
             metal.AddRange(m);
             glass.AddRange(g);
         }

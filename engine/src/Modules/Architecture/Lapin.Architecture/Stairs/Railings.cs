@@ -31,11 +31,17 @@ public static class Railings
     /// most their spacing apart, as along a straight one), not chord by chord. None: each piece a segment of its own.
     /// </param>
     /// <param name="stations">When given, where each post (or baluster) stands on the line is added to it.</param>
-    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null)
+    /// <param name="minGap">
+    /// A post (or baluster) closer than this in plan to the one before it, or than half its spacing, is left out: the short
+    /// pieces round a corner (a flight's last nosing, the corner a little in, the next flight's first) would stand three posts a few
+    /// centimetres apart. 0, every post where its pieces put it (the line's very last one always stands).
+    /// </param>
+    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null, double minGap = 0)
     {
         var metal = Bars(path, rail);
         var glass = new List<Solid>();
         var height = Math.Max(0.3, rail.Height);
+        Vec2? lastPost = null;
         Vec3 Up(Vec3 p, double up) => new(p.X, p.Y, p.Z + up);
         for (var i = 0; i + 1 < path.Count; i++)
         {
@@ -63,10 +69,13 @@ public static class Railings
                 var lens = run.Zip(run.Skip(1), (p, q) => (q.Xy - p.Xy).Length).ToList();
                 var total = lens.Sum();
                 var count = Math.Max(1, (int)Math.Ceiling(total / Math.Max(spacing, 0.05)));
+                var gap = Math.Min(minGap, spacing / 2);
                 for (var j = 0; j <= count; j++)
                 {
                     if (j == count && !last) continue;
                     var on = At(run, lens, total * j / count, total);
+                    if (gap > 0 && !(j == count && last) && lastPost is { } before && (on.Xy - before).Length < gap) continue;
+                    lastPost = on.Xy;
                     stations?.Add(on);
                     var top = on.Z + height;
                     var foot = Math.Min(ground?.Invoke(on, size / 2) ?? on.Z, top - 0.05);
