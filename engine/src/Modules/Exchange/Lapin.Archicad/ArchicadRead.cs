@@ -83,6 +83,9 @@ public sealed record ArchicadModel(ArchicadSource Source, IReadOnlyList<Archicad
     /// <summary>Each building material's intersection priority (its <c>connPriority</c>, 0–999: where two elements meet, the higher cuts the lower), by guid.</summary>
     public IReadOnlyDictionary<string, int> MaterialPriorities { get; init; } = new Dictionary<string, int>();
 
+    /// <summary>What Archicad draws the building materials' and composites' cuts with: fills, pens of the model pen set, line types (in-app report #385, decision 4720).</summary>
+    public ArchicadCutLook Look { get; init; } = ArchicadCutLook.None;
+
     /// <summary>The curtain walls' frames and panels, with their details (decision 979); which wall each is of, their place says.</summary>
     public IReadOnlyList<ArchicadSubelement> Subelements { get; init; } = [];
 
@@ -241,6 +244,8 @@ public static class ArchicadRead
         var profiles = Attributes(c, "GetProfiles", "profiles", profileIds, ct);
         var materialAttributes = Attributes(c, "GetBuildingMaterials", "buildingMaterials", materialIds, ct);
         var materials = materialAttributes.ToDictionary(kv => kv.Key, kv => (string?)kv.Value["name"] ?? "Building material");
+        // What their cuts are drawn with (report #385): the fills, the model pen set's pens, the separators' line types.
+        var look = ArchicadGraphics.Read(c, materialAttributes, composites.Values, notes, ct);
         var priorities = materialAttributes.Where(kv => Json.Number(kv.Value["connPriority"]) != null).ToDictionary(kv => kv.Key, kv => (int)Json.Number(kv.Value["connPriority"])!.Value);
         var bodies = new List<IReadOnlyList<ArchicadBody>>();
         foreach (var g in geometry) bodies.Add(Bodies(g as JsonObject, surfaceIds));
@@ -304,7 +309,7 @@ public static class ArchicadRead
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {
             ProjectInfoFields = infoFields, GeoLocation = geo, Drawing = drawing, MaterialPriorities = priorities, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
-            Subelements = subelements,
+            Subelements = subelements, Look = look,
         };
     }
 
