@@ -20711,6 +20711,24 @@ export const LT: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Pusiausvyra, EQU (gaubtinė)",
   "Equilibrium (EQU) combinations": "Pusiausvyros (EQU) deriniai",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Sudaryti ir apvirtimo, slydimo bei atkėlimo derinius (EN 1990 A1.2(A) lentelė): kiekvienas nuolatinis atvejis ir zona atskirai gauna γG,sup arba γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "žingsniu pagal apsauginį sluoksnį",
+  "Worked out from the host": "Apskaičiuota pagal pagrindą",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Skaičius seka pagrindą: tiek, kiek telpa tarp jo apsauginių sluoksnių ne didesniu nei šis žingsniu.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Paskirstyti išilgai linijos (Paprastas armavimas → Strypai) šiame vaizde nubrėžia liniją strypo kopijoms, pvz., išilgai įstrižo sienos galo.",
+  "by the covers": "pagal apsauginius sluoksnius",
+  "at a step by the covers": "žingsniu pagal apsauginius sluoksnius",
+  "Spread along a line": "Paskirstyti išilgai linijos",
+  "Select the bar to spread first.": "Pirmiausia pasirinkite paskirstomą strypą.",
+  "Draw the line in the view the bar is drawn in.": "Nubrėžkite liniją vaizde, kuriame nubrėžtas strypas.",
+  "Drag: the spread line's end": "Tempkite: paskirstymo linijos galas",
+  "Drag: slide the text along the string, or put it beside it": "Tempkite: stumkite tekstą išilgai matmenų linijos arba padėkite šalia",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Tempkite: pasukite tekstą šiame vaizde · Ctrl/⌘-spustelėjimas: vėl strypo kryptis",
+  "Under the top": "Po viršumi",
+  "By the wall above": "Pagal sieną aukščiau",
+  "How far past the top; empty: the lap": "Kiek virš viršaus; tuščia: užlaida",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Kur ant šios sienos stovi kita, strypai tęsiasi į ją užlaidos ilgiu virš jos pado (paslinkti, kai sandūros paslinktos); kitur baigiasi po viršumi 90° kabliu.",
+  "Starter bars meeting no bar of the wall above": "Išleidžiami strypai, nesutinkantys jokio aukštesnės sienos strypo",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

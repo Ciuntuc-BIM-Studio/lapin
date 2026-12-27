@@ -20686,6 +20686,24 @@ export const EL: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Ισορροπία, EQU (περιβάλλουσα)",
   "Equilibrium (EQU) combinations": "Συνδυασμοί ισορροπίας (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Δημιουργεί και τους συνδυασμούς για ανατροπή, ολίσθηση και ανύψωση (EN 1990 Πίνακας A1.2(A)): κάθε μόνιμη φορτιστική κατάσταση και ζώνη παίρνει χωριστά γG,sup ή γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "με βήμα κατά την επικάλυψη",
+  "Worked out from the host": "Υπολογισμένο από το φέρον στοιχείο",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Το πλήθος ακολουθεί το στοιχείο: όσες χωρούν ανάμεσα στις επικαλύψεις του με βήμα το πολύ αυτό.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Η Κατανομή κατά μήκος γραμμής (Απλός οπλισμός → Ράβδοι) σχεδιάζει σε αυτή την όψη μια γραμμή για αντίγραφα της ράβδου, π.χ. κατά μήκος του λοξού άκρου ενός τοίχου.",
+  "by the covers": "κατά τις επικαλύψεις",
+  "at a step by the covers": "με βήμα κατά τις επικαλύψεις",
+  "Spread along a line": "Κατανομή κατά μήκος γραμμής",
+  "Select the bar to spread first.": "Επιλέξτε πρώτα τη ράβδο προς κατανομή.",
+  "Draw the line in the view the bar is drawn in.": "Σχεδιάστε τη γραμμή στην όψη όπου είναι σχεδιασμένη η ράβδος.",
+  "Drag: the spread line's end": "Σύρετε: το άκρο της γραμμής κατανομής",
+  "Drag: slide the text along the string, or put it beside it": "Σύρετε: μετακινήστε το κείμενο κατά μήκος της γραμμής διάστασης ή βάλτε το δίπλα",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Σύρετε: περιστρέψτε το κείμενο σε αυτή την όψη · Ctrl/⌘-κλικ: πάλι η διεύθυνση της ράβδου",
+  "Under the top": "Κάτω από την κορυφή",
+  "By the wall above": "Κατά τον τοίχο από πάνω",
+  "How far past the top; empty: the lap": "Πόσο πάνω από την κορυφή· κενό: η υπερκάλυψη",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Όπου ένας τοίχος πατά σε αυτόν, οι ράβδοι συνεχίζουν μέσα του κατά την υπερκάλυψη πέρα από τη βάση του (κλιμακωτά όταν είναι οι ματίσεις)· αλλού τελειώνουν κάτω από την κορυφή με άγκιστρο 90°.",
+  "Starter bars meeting no bar of the wall above": "Αναμονές που δεν συναντούν καμία ράβδο του τοίχου από πάνω",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

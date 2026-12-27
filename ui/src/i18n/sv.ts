@@ -20743,6 +20743,24 @@ export const SV: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Jämvikt, EQU (envelope)",
   "Equilibrium (EQU) combinations": "Jämviktskombinationer (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Skapa även kombinationerna för stjälpning, glidning och lyftning (EN 1990 tabell A1.2(A)): varje permanent lastfall och zon får för sig γG,sup eller γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "med en delning efter täckskiktet",
+  "Worked out from the host": "Beräknat från värdelementet",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Antalet följer värdelementet: så många som får plats mellan dess täckskikt med högst denna delning.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Fördela längs en linje (Enkel armering → Stänger) ritar en linje i denna vy för kopior av stången, t.ex. längs en väggs sneda ände.",
+  "by the covers": "efter täckskikten",
+  "at a step by the covers": "med en delning efter täckskikten",
+  "Spread along a line": "Fördela längs en linje",
+  "Select the bar to spread first.": "Välj först stången som ska fördelas.",
+  "Draw the line in the view the bar is drawn in.": "Rita linjen i vyn där stången är ritad.",
+  "Drag: the spread line's end": "Dra: fördelningslinjens ände",
+  "Drag: slide the text along the string, or put it beside it": "Dra: skjut texten längs måttkedjan, eller lägg den bredvid",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Dra: vrid texten i denna vy · Ctrl/⌘-klick: stångens egen riktning igen",
+  "Under the top": "Under överkanten",
+  "By the wall above": "Efter väggen ovanför",
+  "How far past the top; empty: the lap": "Hur långt förbi överkanten; tomt: skarven",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Där en vägg står på denna fortsätter stängerna in i den med skarvlängden förbi dess fot (förskjutna när skarvarna är det); annars slutar de under överkanten med en 90°-krok.",
+  "Starter bars meeting no bar of the wall above": "Anslutningsstänger som inte möter någon stång i väggen ovanför",
 };
 
 /** Phrases with a number or a name in them. */

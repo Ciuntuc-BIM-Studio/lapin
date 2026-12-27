@@ -20,13 +20,14 @@ sealed class RebarHosts : IDeletionFollowers
         {
             var attrs = bar.CloneAttrs();
             attrs.Remove("host");
-            if (Rebar3D.Across.Of(bar) is { Mode: "cover" } across
+            // By the cover, or at a step by the cover (GitHub #335): the places last laid kept as a count at a step.
+            if (Rebar3D.Across.Of(bar) is { Mode: "cover" or "fill" } across
                 && Rebar3D.FrameOf(m, ctx.Services, Views.Find(m, bar.Str("viewId") ?? "")) is { } frame
                 && Rebar3D.Depths(m, ctx.Query.Geometry, bar, frame, st) is { Count: > 0 } depths)
             {
                 var (lo, hi) = (depths.Min(), depths.Max());
                 var step = depths.Count > 1 ? (hi - lo) / (depths.Count - 1) : across.Step;
-                attrs["across"] = new Rebar3D.Across(across.Count, "step", step, (lo + hi) / 2).ToJson();
+                attrs["across"] = new Rebar3D.Across(depths.Count, "step", step, (lo + hi) / 2).ToJson();
             }
             ctx.Replace(bar.With(attrs: attrs));
         }

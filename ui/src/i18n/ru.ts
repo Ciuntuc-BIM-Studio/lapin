@@ -20721,6 +20721,24 @@ export const RU: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Равновесие, EQU (огибающая)",
   "Equilibrium (EQU) combinations": "Комбинации равновесия (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Также составить комбинации на опрокидывание, скольжение и отрыв (EN 1990 таблица A1.2(A)): каждый постоянный случай и каждая зона отдельно берут γG,sup или γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "с шагом по защитному слою",
+  "Worked out from the host": "Вычислено по основе",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Количество следует за основой: столько, сколько помещается между её защитными слоями с шагом не больше этого.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Распределить вдоль линии (Простое армирование → Стержни) рисует в этом виде линию для копий стержня, например вдоль скошенного торца стены.",
+  "by the covers": "по защитным слоям",
+  "at a step by the covers": "с шагом по защитным слоям",
+  "Spread along a line": "Распределить вдоль линии",
+  "Select the bar to spread first.": "Сначала выберите стержень для распределения.",
+  "Draw the line in the view the bar is drawn in.": "Нарисуйте линию в виде, где нарисован стержень.",
+  "Drag: the spread line's end": "Тяните: конец линии распределения",
+  "Drag: slide the text along the string, or put it beside it": "Тяните: сдвиньте текст вдоль размерной цепочки или поставьте рядом",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Тяните: поверните текст в этом виде · Ctrl/⌘-щелчок: снова направление стержня",
+  "Under the top": "Под верхом",
+  "By the wall above": "По стене выше",
+  "How far past the top; empty: the lap": "Насколько выше верха; пусто: нахлёст",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Где на этой стене стоит другая, стержни продолжаются в неё на длину нахлёста выше её основания (вразбежку, если стыки вразбежку); в остальных местах заканчиваются под верхом крюком 90°.",
+  "Starter bars meeting no bar of the wall above": "Выпуски, не встречающие ни одного стержня стены выше",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

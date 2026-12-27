@@ -20721,6 +20721,24 @@ export const UK: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Рівновага, EQU (обвідна)",
   "Equilibrium (EQU) combinations": "Комбінації рівноваги (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Також скласти комбінації на перекидання, ковзання та відрив (EN 1990 таблиця A1.2(A)): кожен постійний випадок і кожна зона окремо беруть γG,sup або γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "з кроком за захисним шаром",
+  "Worked out from the host": "Обчислено за основою",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Кількість іде за основою: стільки, скільки вміщується між її захисними шарами з кроком не більшим за цей.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Розподілити вздовж лінії (Просте армування → Стрижні) малює в цьому виді лінію для копій стрижня, наприклад уздовж скошеного торця стіни.",
+  "by the covers": "за захисними шарами",
+  "at a step by the covers": "з кроком за захисними шарами",
+  "Spread along a line": "Розподілити вздовж лінії",
+  "Select the bar to spread first.": "Спершу виберіть стрижень для розподілу.",
+  "Draw the line in the view the bar is drawn in.": "Намалюйте лінію у виді, де намальовано стрижень.",
+  "Drag: the spread line's end": "Тягніть: кінець лінії розподілу",
+  "Drag: slide the text along the string, or put it beside it": "Тягніть: посуньте текст уздовж розмірного ланцюжка або поставте поруч",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Тягніть: поверніть текст у цьому виді · Ctrl/⌘-клацання: знову напрям стрижня",
+  "Under the top": "Під верхом",
+  "By the wall above": "За стіною вище",
+  "How far past the top; empty: the lap": "Наскільки вище верху; порожньо: напуск",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Де на цій стіні стоїть інша, стрижні продовжуються в неї на довжину напуску вище її основи (урозбіг, якщо стики урозбіг); в інших місцях закінчуються під верхом гаком 90°.",
+  "Starter bars meeting no bar of the wall above": "Випуски, що не зустрічають жодного стрижня стіни вище",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

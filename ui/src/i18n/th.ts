@@ -20743,6 +20743,24 @@ export const TH: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "สมดุล, EQU (เอนเวโลป)",
   "Equilibrium (EQU) combinations": "การรวมสมดุล (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "สร้างการรวมสำหรับการพลิกคว่ำ การเลื่อนไถล และการยกตัวด้วย (EN 1990 ตาราง A1.2(A)): แต่ละกรณีถาวรและแต่ละโซนใช้ γG,sup หรือ γG,inf แยกกัน",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "ตามระยะห่างโดยระยะหุ้ม",
+  "Worked out from the host": "คำนวณจากชิ้นส่วนหลัก",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "จำนวนเปลี่ยนตามชิ้นส่วนหลัก: เท่าที่ใส่ได้ระหว่างระยะหุ้มด้วยระยะห่างไม่เกินค่านี้.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "กระจายตามเส้น (เหล็กเสริมแบบง่าย → เหล็ก) จะวาดเส้นในมุมมองนี้สำหรับสำเนาของเหล็ก เช่น ตามปลายเฉียงของผนัง.",
+  "by the covers": "ตามระยะหุ้ม",
+  "at a step by the covers": "ตามระยะห่างโดยระยะหุ้ม",
+  "Spread along a line": "กระจายตามเส้น",
+  "Select the bar to spread first.": "เลือกเหล็กที่จะกระจายก่อน.",
+  "Draw the line in the view the bar is drawn in.": "วาดเส้นในมุมมองที่วาดเหล็กไว้.",
+  "Drag: the spread line's end": "ลาก: ปลายเส้นกระจาย",
+  "Drag: slide the text along the string, or put it beside it": "ลาก: เลื่อนข้อความไปตามเส้นมิติ หรือวางไว้ข้างๆ",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "ลาก: หมุนข้อความในมุมมองนี้ · Ctrl/⌘-คลิก: กลับเป็นทิศทางของเหล็ก",
+  "Under the top": "ใต้ผิวบน",
+  "By the wall above": "ตามผนังด้านบน",
+  "How far past the top; empty: the lap": "ยื่นเลยผิวบนเท่าใด; ว่าง: ระยะทาบ",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "ที่ที่มีผนังตั้งอยู่บนผนังนี้ เหล็กจะต่อเข้าไปในผนังนั้นเลยฐานของมันเป็นระยะทาบ (สลับเมื่อรอยต่อสลับ) ที่อื่นจะจบใต้ผิวบนด้วยงอ 90°.",
+  "Starter bars meeting no bar of the wall above": "เหล็กเดือยที่ไม่พบเหล็กของผนังด้านบน",
 };
 
 /** Phrases with a number or a name in them. */

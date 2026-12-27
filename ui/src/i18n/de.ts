@@ -14524,6 +14524,24 @@ export const DE: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Gleichgewicht, EQU (Hüllkurve)",
   "Equilibrium (EQU) combinations": "Gleichgewichtskombinationen (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Auch die Kombinationen für Kippen, Gleiten und Abheben bilden (EN 1990 Tabelle A1.2(A)): jeder ständige Lastfall und jede Zone erhält für sich γG,sup oder γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "im Abstand nach der Betondeckung",
+  "Worked out from the host": "Aus dem Wirtsbauteil ermittelt",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Die Anzahl folgt dem Bauteil: so viele, wie zwischen seine Betondeckungen in höchstens diesem Abstand passen.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Entlang einer Linie verteilen (Einfache Bewehrung → Stäbe) zeichnet in dieser Ansicht eine Linie für Kopien des Stabs, etwa entlang dem schrägen Ende einer Wand.",
+  "by the covers": "nach den Betondeckungen",
+  "at a step by the covers": "im Abstand nach den Betondeckungen",
+  "Spread along a line": "Entlang einer Linie verteilen",
+  "Select the bar to spread first.": "Wählen Sie zuerst den zu verteilenden Stab.",
+  "Draw the line in the view the bar is drawn in.": "Zeichnen Sie die Linie in der Ansicht, in der der Stab gezeichnet ist.",
+  "Drag: the spread line's end": "Ziehen: Ende der Verteilungslinie",
+  "Drag: slide the text along the string, or put it beside it": "Ziehen: Text entlang der Maßkette verschieben oder daneben setzen",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Ziehen: Text in dieser Ansicht drehen · Strg/⌘-Klick: wieder die Richtung des Stabs",
+  "Under the top": "Unter der Oberkante",
+  "By the wall above": "Nach der Wand darüber",
+  "How far past the top; empty: the lap": "Wie weit über die Oberkante; leer: der Übergreifungsstoß",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Wo eine Wand auf dieser steht, laufen die Stäbe um die Übergreifungslänge über ihren Fuß in sie hinein (versetzt, wenn die Stöße es sind); sonst enden sie unter der Oberkante mit einem 90°-Haken.",
+  "Starter bars meeting no bar of the wall above": "Anschlussstäbe ohne Stab der Wand darüber",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

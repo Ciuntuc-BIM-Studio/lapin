@@ -14561,6 +14561,24 @@ export const DA: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Ligevægt, EQU (envelope)",
   "Equilibrium (EQU) combinations": "Ligevægtskombinationer (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Dan også kombinationerne for væltning, glidning og løft (EN 1990 tabel A1.2(A)): hvert permanent lasttilfælde og hver zone får γG,sup eller γG,inf for sig",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "med et trin efter dæklaget",
+  "Worked out from the host": "Beregnet ud fra værtselementet",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Antallet følger værtselementet: så mange, som der er plads til mellem dets dæklag med højst dette trin.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Fordel langs en linje (Enkel armering → Stænger) tegner en linje i denne visning til kopier af stangen, fx langs en vægs skrå ende.",
+  "by the covers": "efter dæklagene",
+  "at a step by the covers": "med et trin efter dæklagene",
+  "Spread along a line": "Fordel langs en linje",
+  "Select the bar to spread first.": "Vælg først den stang, der skal fordeles.",
+  "Draw the line in the view the bar is drawn in.": "Tegn linjen i den visning, stangen er tegnet i.",
+  "Drag: the spread line's end": "Træk: fordelingslinjens ende",
+  "Drag: slide the text along the string, or put it beside it": "Træk: skub teksten langs målekæden, eller sæt den ved siden af",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Træk: drej teksten i denne visning · Ctrl/⌘-klik: stangens egen retning igen",
+  "Under the top": "Under toppen",
+  "By the wall above": "Efter væggen ovenover",
+  "How far past the top; empty: the lap": "Hvor langt over toppen; tom: overlappet",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Hvor en væg står på denne, fortsætter stængerne op i den med overlappet forbi dens fod (forskudt, når stødene er det); ellers ender de under toppen med en 90°-krog.",
+  "Starter bars meeting no bar of the wall above": "Ankerstænger, der ikke møder nogen stang i væggen ovenover",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

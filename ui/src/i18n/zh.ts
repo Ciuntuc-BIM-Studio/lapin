@@ -14559,6 +14559,24 @@ export const ZH: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "平衡，EQU（包络）",
   "Equilibrium (EQU) combinations": "平衡（EQU）组合",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "同时生成用于倾覆、滑移和上拔的组合（EN 1990 表A1.2(A)）：每个永久工况和分区分别取γG,sup或γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "按保护层以间距",
+  "Worked out from the host": "由宿主计算",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "根数随宿主而定：在其保护层之间以不大于此间距能放下多少根就放多少根。",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "沿线分布（简易配筋 → 钢筋）在此视图中为钢筋的副本画一条线，例如沿墙的斜端。",
+  "by the covers": "按保护层",
+  "at a step by the covers": "按保护层以间距",
+  "Spread along a line": "沿线分布",
+  "Select the bar to spread first.": "请先选择要分布的钢筋。",
+  "Draw the line in the view the bar is drawn in.": "请在绘制该钢筋的视图中画线。",
+  "Drag: the spread line's end": "拖动：分布线的端点",
+  "Drag: slide the text along the string, or put it beside it": "拖动：沿尺寸线滑动文字，或放在其旁边",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "拖动：在此视图中旋转文字 · Ctrl/⌘ 单击：恢复钢筋方向",
+  "Under the top": "顶面以下",
+  "By the wall above": "按上方墙",
+  "How far past the top; empty: the lap": "伸出顶面多少；留空：搭接长度",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "上方有墙立于此墙之处，钢筋伸入该墙，超过其底部一个搭接长度（接头错开时错开）；其他位置在顶面以下以 90° 弯钩结束。",
+  "Starter bars meeting no bar of the wall above": "未遇到上方墙钢筋的插筋",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

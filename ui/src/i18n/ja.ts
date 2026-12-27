@@ -21076,6 +21076,24 @@ export const JA: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "つり合い、EQU（包絡）",
   "Equilibrium (EQU) combinations": "つり合い（EQU）の組み合わせ",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "転倒・滑り・浮き上がりを検討する組み合わせも作ります（EN 1990 表A1.2(A)）：固定荷重ケースと各ゾーンはそれぞれγG,supまたはγG,infを取ります",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "かぶり間をピッチで",
+  "Worked out from the host": "ホストから算出",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "本数はホストに従います：かぶりの間にこのピッチ以下で入るだけ配置します。",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "線に沿って配置（簡易配筋 → 鉄筋）は、このビューに鉄筋の複製用の線を描きます。例えば壁の斜めの端部に沿って。",
+  "by the covers": "かぶり間で",
+  "at a step by the covers": "かぶり間をピッチで",
+  "Spread along a line": "線に沿って配置",
+  "Select the bar to spread first.": "先に配置する鉄筋を選択してください。",
+  "Draw the line in the view the bar is drawn in.": "鉄筋が描かれているビューで線を描いてください。",
+  "Drag: the spread line's end": "ドラッグ：配置線の端",
+  "Drag: slide the text along the string, or put it beside it": "ドラッグ：文字を寸法線に沿ってずらす、または横に置く",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "ドラッグ：このビューで文字を回転 · Ctrl/⌘クリック：鉄筋の向きに戻す",
+  "Under the top": "天端の下",
+  "By the wall above": "上の壁に従う",
+  "How far past the top; empty: the lap": "天端からの突出長；空欄：重ね継手長",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "この壁の上に壁が立つ箇所では、鉄筋はその脚部から重ね継手長だけ上の壁に延びます（継手をずらす場合はずらして）。それ以外では天端の下で90°フックで終わります。",
+  "Starter bars meeting no bar of the wall above": "上の壁の鉄筋と合わない差し筋",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

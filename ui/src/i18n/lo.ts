@@ -14620,6 +14620,24 @@ export const LO: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "ສົມດຸນ, EQU (ເສັ້ນຫຸ້ມ)",
   "Equilibrium (EQU) combinations": "ການປະສົມສົມດຸນ (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "ສ້າງການປະສົມສຳລັບການພິກຂວ້ຳ, ການເລື່ອນ ແລະ ການຍົກຂຶ້ນນຳ (EN 1990 ຕາຕະລາງ A1.2(A)): ແຕ່ລະກໍລະນີຖາວອນ ແລະ ແຕ່ລະເຂດໃຊ້ γG,sup ຫຼື γG,inf ແຍກກັນ",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "ຕາມໄລຍະໂດຍຊັ້ນຫຸ້ມ",
+  "Worked out from the host": "ຄິດໄລ່ຈາກອົງປະກອບຫຼັກ",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "ຈຳນວນຕາມອົງປະກອບຫຼັກ: ເທົ່າທີ່ໃສ່ໄດ້ລະຫວ່າງຊັ້ນຫຸ້ມຂອງມັນດ້ວຍໄລຍະບໍ່ເກີນຄ່ານີ້.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "ກະຈາຍຕາມເສັ້ນ (ເຫຼັກເສີມແບບງ່າຍ → ເຫຼັກ) ແຕ້ມເສັ້ນໃນມຸມມອງນີ້ສຳລັບສຳເນົາຂອງເຫຼັກ, ເຊັ່ນ ຕາມປາຍອຽງຂອງຝາ.",
+  "by the covers": "ຕາມຊັ້ນຫຸ້ມ",
+  "at a step by the covers": "ຕາມໄລຍະໂດຍຊັ້ນຫຸ້ມ",
+  "Spread along a line": "ກະຈາຍຕາມເສັ້ນ",
+  "Select the bar to spread first.": "ເລືອກເຫຼັກທີ່ຈະກະຈາຍກ່ອນ.",
+  "Draw the line in the view the bar is drawn in.": "ແຕ້ມເສັ້ນໃນມຸມມອງທີ່ແຕ້ມເຫຼັກໄວ້.",
+  "Drag: the spread line's end": "ລາກ: ປາຍເສັ້ນກະຈາຍ",
+  "Drag: slide the text along the string, or put it beside it": "ລາກ: ເລື່ອນຂໍ້ຄວາມຕາມເສັ້ນມິຕິ ຫຼື ວາງໄວ້ຂ້າງ",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "ລາກ: ໝຸນຂໍ້ຄວາມໃນມຸມມອງນີ້ · Ctrl/⌘-ຄລິກ: ກັບເປັນທິດທາງຂອງເຫຼັກ",
+  "Under the top": "ໃຕ້ໜ້າເທິງ",
+  "By the wall above": "ຕາມຝາດ້ານເທິງ",
+  "How far past the top; empty: the lap": "ຍື່ນເລີຍໜ້າເທິງເທົ່າໃດ; ຫວ່າງ: ໄລຍະທາບ",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "ບ່ອນທີ່ມີຝາຕັ້ງຢູ່ເທິງຝານີ້, ເຫຼັກຕໍ່ເຂົ້າໄປໃນຝານັ້ນເລີຍຖານຂອງມັນເປັນໄລຍະທາບ (ສະລັບເມື່ອຮອຍຕໍ່ສະລັບ); ບ່ອນອື່ນຈົບໃຕ້ໜ້າເທິງດ້ວຍງໍ 90°.",
+  "Starter bars meeting no bar of the wall above": "ເຫຼັກລໍຖ້າທີ່ບໍ່ພົບເຫຼັກຂອງຝາດ້ານເທິງ",
 };
 
 /** Phrases with a number or a name in them. */

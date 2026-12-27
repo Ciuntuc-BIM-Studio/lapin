@@ -14520,6 +14520,24 @@ export const RO: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Echilibru, EQU (înfășurătoare)",
   "Equilibrium (EQU) combinations": "Combinații de echilibru (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Face și combinațiile pentru răsturnare, lunecare și desprindere (SR EN 1990 Tabelul A1.2(A)): fiecare caz permanent și fiecare zonă ia separat γG,sup sau γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "la un pas după acoperire",
+  "Worked out from the host": "Calculat din gazdă",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Numărul urmează gazda: câte încap între acoperirile ei la cel mult acest pas.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Distribuie pe o linie (Armare simplă → Bare) desenează în această vedere o linie pentru copiile barei, de exemplu de-a lungul capătului oblic al unui perete.",
+  "by the covers": "după acoperiri",
+  "at a step by the covers": "la un pas după acoperiri",
+  "Spread along a line": "Distribuie pe o linie",
+  "Select the bar to spread first.": "Selectează întâi bara de distribuit.",
+  "Draw the line in the view the bar is drawn in.": "Desenează linia în vederea în care e desenată bara.",
+  "Drag: the spread line's end": "Trage: capătul liniei de distribuție",
+  "Drag: slide the text along the string, or put it beside it": "Trage: alunecă textul de-a lungul șirului sau pune-l lângă el",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Trage: rotește textul în această vedere · Ctrl/⌘-clic: din nou direcția barei",
+  "Under the top": "Sub fața de sus",
+  "By the wall above": "După peretele de deasupra",
+  "How far past the top; empty: the lap": "Cât trece peste fața de sus; gol: suprapunerea",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Unde un perete stă pe acesta, barele continuă în el cu suprapunerea dincolo de baza lui (decalate când înnădirile sunt); în rest se termină sub fața de sus cu un cioc de 90°.",
+  "Starter bars meeting no bar of the wall above": "Mustăți care nu întâlnesc nicio bară a peretelui de deasupra",
 };
 
 /** Phrases with a number or a name in them. */

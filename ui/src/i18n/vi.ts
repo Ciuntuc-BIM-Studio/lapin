@@ -20765,6 +20765,24 @@ export const VI: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Cân bằng, EQU (đường bao)",
   "Equilibrium (EQU) combinations": "Tổ hợp cân bằng (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Lập thêm các tổ hợp kiểm tra lật, trượt và nhổ (EN 1990 Bảng A1.2(A)): mỗi trường hợp thường xuyên và mỗi vùng lấy riêng γG,sup hoặc γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "theo bước trong lớp bảo vệ",
+  "Worked out from the host": "Tính từ cấu kiện chủ",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Số lượng theo cấu kiện chủ: đặt bao nhiêu thanh vừa giữa các lớp bảo vệ với bước không quá giá trị này.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Rải dọc một đường (Cốt thép đơn giản → Thanh) vẽ trong khung nhìn này một đường cho các bản sao của thanh, ví dụ dọc đầu xiên của một bức tường.",
+  "by the covers": "theo các lớp bảo vệ",
+  "at a step by the covers": "theo bước trong các lớp bảo vệ",
+  "Spread along a line": "Rải dọc một đường",
+  "Select the bar to spread first.": "Hãy chọn thanh cần rải trước.",
+  "Draw the line in the view the bar is drawn in.": "Vẽ đường trong khung nhìn có vẽ thanh.",
+  "Drag: the spread line's end": "Kéo: đầu đường rải",
+  "Drag: slide the text along the string, or put it beside it": "Kéo: trượt chữ dọc đường kích thước, hoặc đặt bên cạnh",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Kéo: xoay chữ trong khung nhìn này · Ctrl/⌘-nhấp: lại theo hướng của thanh",
+  "Under the top": "Dưới mặt trên",
+  "By the wall above": "Theo tường phía trên",
+  "How far past the top; empty: the lap": "Vượt quá mặt trên bao nhiêu; để trống: chiều dài nối chồng",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Nơi có tường đứng trên tường này, các thanh tiếp tục vào tường đó một đoạn nối chồng qua chân của nó (so le khi mối nối so le); ở chỗ khác chúng kết thúc dưới mặt trên bằng móc 90°.",
+  "Starter bars meeting no bar of the wall above": "Thép chờ không gặp thanh nào của tường phía trên",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

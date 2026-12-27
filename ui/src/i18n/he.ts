@@ -20843,6 +20843,24 @@ export const HE: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "שיווי משקל, EQU (מעטפת)",
   "Equilibrium (EQU) combinations": "צירופי שיווי משקל (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "יצירת הצירופים גם להתהפכות, להחלקה ולהתרוממות (EN 1990 טבלה A1.2(A)): כל מקרה קבוע וכל אזור מקבל בנפרד γG,sup או γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "בפסיעה לפי הכיסוי",
+  "Worked out from the host": "מחושב מהאלמנט המארח",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "המספר עוקב אחר המארח: כמה שנכנסים בין הכיסויים שלו בפסיעה שאינה עולה על זו.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "פיזור לאורך קו (זיון פשוט → מוטות) משרטט במבט זה קו לעותקים של המוט, למשל לאורך הקצה המשופע של קיר.",
+  "by the covers": "לפי הכיסויים",
+  "at a step by the covers": "בפסיעה לפי הכיסויים",
+  "Spread along a line": "פיזור לאורך קו",
+  "Select the bar to spread first.": "בחר תחילה את המוט לפיזור.",
+  "Draw the line in the view the bar is drawn in.": "שרטט את הקו במבט שבו המוט משורטט.",
+  "Drag: the spread line's end": "גרירה: קצה קו הפיזור",
+  "Drag: slide the text along the string, or put it beside it": "גרירה: החלקת הטקסט לאורך שרשרת המידות, או הנחתו לידה",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "גרירה: סיבוב הטקסט במבט זה · Ctrl/⌘-לחיצה: שוב כיוון המוט",
+  "Under the top": "מתחת לראש",
+  "By the wall above": "לפי הקיר שמעל",
+  "How far past the top; empty: the lap": "כמה מעבר לראש; ריק: החפיפה",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "היכן שקיר עומד על קיר זה, המוטות ממשיכים לתוכו באורך החפיפה מעבר לבסיסו (מדורגים כשהחיבורים מדורגים); במקומות אחרים הם מסתיימים מתחת לראש בוו של 90°.",
+  "Starter bars meeting no bar of the wall above": "קוצים שאינם פוגשים אף מוט של הקיר שמעל",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

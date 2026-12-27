@@ -22809,6 +22809,94 @@ export const scenes = [
     },
   },
   {
+    // A label's place is the view's (GitHub #334, #337; decisions 4750, 4751): a wall's four sets in its structural plan, one
+    // tag slid along its string, one put beside it on a shoulder, one turned; the wall's bars as dots and lines.
+    id: 'rebar-label-places',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 3, y2: 0, height: 3 })).id;
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: s, discipline: 'Structure', name: 'Wall W1', scale: 20 })).id;
+      const e1 = (await t.cmd('rebar.addSet', { host: wall, layer: 'E1', direction: 'vertical', diameter: 0.01, step: 0.15 })).id;
+      const i1 = (await t.cmd('rebar.addSet', { host: wall, layer: 'I1', direction: 'vertical', diameter: 0.01, step: 0.15 })).id;
+      const e2 = (await t.cmd('rebar.addSet', { host: wall, layer: 'E2', direction: 'horizontal', diameter: 0.01, step: 0.2 })).id;
+      await t.cmd('rebar.addSet', { host: wall, layer: 'I2', direction: 'horizontal', diameter: 0.01, step: 0.2 });
+      // E1's text slid along its string, I1's put beside it in the free paper, E2's turned.
+      await t.cmd('rebar.placeLabel', { viewId: plan, owner: e1, key: 'set', slide: -40 });
+      await t.cmd('rebar.placeLabel', { viewId: plan, owner: i1, key: 'set', text: [2.2, 0.75] });
+      await t.cmd('rebar.placeLabel', { viewId: plan, owner: e2, key: 'set', direction: 'angle:30' });
+      const v = (await t.nodes()).find((n) => n.id === plan);
+      t.expect(!!v?.props.rebarLabels, 'the places are kept on the view');
+      await t.ui({ view: 'drawing', drawingViewId: plan, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('rebar-label-places', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // A bar laid at a step by the cover (GitHub #335, decision 4752) and spread along a line (GitHub #341, decision 4753): a U bar at a
+    // wall's end in its plan, 150 mm by the cover up the wall's height, spread along the end's line; its properties.
+    id: 'rebar-spread',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 3, y2: 0, height: 3 })).id;
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: s, discipline: 'Structure', name: 'Wall end', scale: 20 })).id;
+      const bar = (await t.cmd('rebar.add', { viewId: plan, shape: 'U', at: [2.95, 0.09], rotation: 270, mirrorY: true, params: { a: 0.18, b: 0.5 }, diameter: 0.01 })).id;
+      t.expect((await t.nodes()).find((n) => n.id === bar)?.props.host === wall, 'the bar is the wall\'s');
+      await t.cmd('rebar.update', { id: bar, across: { mode: 'fill', step: 0.15 } });
+      await t.cmd('rebar.update', { id: bar, spread: { start: [2.95, 0], end: [2.55, 0], mode: 'step', count: 2, step: 0.1 } });
+      const d = await t.call('doc.query', { name: 'rebar.describe', args: { id: bar } });
+      t.expect(d && d.across?.count > 10 && d.spread?.count === 2, 'the count across is worked out and the line holds two');
+      await t.ui({ view: 'drawing', drawingViewId: plan, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('rebar-spread', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ selection: bar, selected: [bar] });
+      await t.wait(1000);
+      await propsTab(t, 'data');
+      t.expect(await page.locator('aside.props [data-field=rebar-spread]').count() === 1, 'the bar has its line');
+      await t.shot('rebar-spread-properties', { of: 'aside.props [data-field=rebar-across]', pad: 12 });
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
+    // A wall's vertical bars by the wall above (GitHub #338, decision 4754): two storeys of a shaft wall, the lower one's set run on into
+    // the upper one by the lap, the upper one's hooked under its top; a section across them and the set's At the top.
+    id: 'rebar-wall-starters',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const s = await t.storey();
+      const above = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const lower = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 2, y2: 0, height: 3 })).id;
+      const upper = (await t.cmd('architecture.addWall', { storeyId: above, x1: 0, y1: 0, x2: 2, y2: 0, height: 3 })).id;
+      const low = (await t.cmd('rebar.addSet', { host: lower, layer: 'E1', direction: 'vertical', diameter: 0.012, step: 0.2, top: 'auto', stagger: true })).id;
+      await t.cmd('rebar.addSet', { host: upper, layer: 'E1', direction: 'vertical', diameter: 0.012, step: 0.2, top: 'auto' });
+      const across = (await t.cmd('view.create', { kind: 'section', start: [1, -1], end: [1, 1], scale: 50, depth: 0.15, name: 'Shaft wall' })).id;
+      const d = await t.call('doc.query', { name: 'rebar.describeSet', args: { id: low } });
+      t.expect(d && d.lengths?.length > 0 && (d.unmatched?.length ?? 0) === 0, 'the starter bars meet the upper set');
+      await t.ui({ view: 'drawing', drawingViewId: across, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('rebar-wall-starters', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ selection: low, selected: [low] });
+      await t.wait(1000);
+      await propsTab(t, 'data');
+      t.expect(await page.locator('aside.props [data-field=rebar-set-top]').count() === 1, 'a vertical wall set has At the top');
+      await t.shot('rebar-wall-starters-properties', { of: 'aside.props [data-field=rebar-set-top-block]', pad: 12 });
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
     // Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3480-3484): a mat's bars as one set of twelve
     // free bars, its three middle bars shown in the structural plan at LOD 300, its string ended by closed arrowheads, tagged
     // 12Ø12/200 with its balloon; then its properties' Shown block.

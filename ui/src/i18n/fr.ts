@@ -14528,6 +14528,24 @@ export const FR: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Équilibre, EQU (enveloppe)",
   "Equilibrium (EQU) combinations": "Combinaisons d’équilibre (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Créer aussi les combinaisons pour le renversement, le glissement et le soulèvement (EN 1990 Tableau A1.2(A)) : chaque cas permanent et chaque zone prend séparément γG,sup ou γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "au pas selon l’enrobage",
+  "Worked out from the host": "Calculé depuis l’hôte",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Le nombre suit l’hôte : autant qu’il en tient entre ses enrobages à ce pas au plus.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Répartir le long d’une ligne (Armature simple → Barres) trace dans cette vue une ligne pour les copies de la barre, par exemple le long de l’extrémité biaise d’un mur.",
+  "by the covers": "selon les enrobages",
+  "at a step by the covers": "au pas selon les enrobages",
+  "Spread along a line": "Répartir le long d’une ligne",
+  "Select the bar to spread first.": "Sélectionnez d’abord la barre à répartir.",
+  "Draw the line in the view the bar is drawn in.": "Tracez la ligne dans la vue où la barre est dessinée.",
+  "Drag: the spread line's end": "Glisser : l’extrémité de la ligne de répartition",
+  "Drag: slide the text along the string, or put it beside it": "Glisser : faire glisser le texte le long de la ligne de cote, ou le poser à côté",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Glisser : tourner le texte dans cette vue · Ctrl/⌘-clic : de nouveau la direction de la barre",
+  "Under the top": "Sous le dessus",
+  "By the wall above": "Selon le mur au-dessus",
+  "How far past the top; empty: the lap": "Dépassement au-dessus du dessus ; vide : le recouvrement",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Là où un mur repose sur celui-ci, les barres s’y prolongent du recouvrement au-delà de son pied (décalées si les recouvrements le sont) ; ailleurs elles s’arrêtent sous le dessus avec un crochet à 90°.",
+  "Starter bars meeting no bar of the wall above": "Attentes ne rencontrant aucune barre du mur au-dessus",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

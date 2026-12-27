@@ -14566,6 +14566,24 @@ export const PL: Record<string, string> = {
   "Equilibrium, EQU (envelope)": "Równowaga, EQU (obwiednia)",
   "Equilibrium (EQU) combinations": "Kombinacje równowagi (EQU)",
   "Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own": "Twórz także kombinacje dla obrotu, przesunięcia i uniesienia (EN 1990 tablica A1.2(A)): każdy stały przypadek i każda strefa osobno bierze γG,sup lub γG,inf",
+  // Rebar labels per view, spreads by a step and along a line, wall starter bars (GitHub #334, #335, #337, #338, #341).
+  "at a step by the cover": "w rozstawie według otuliny",
+  "Worked out from the host": "Wyznaczone z elementu nośnego",
+  "The count follows the host: as many as fit between its covers at no more than this step.": "Liczba wynika z elementu: tyle prętów, ile mieści się między jego otulinami w rozstawie nie większym niż ten.",
+  "Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.": "Rozłóż wzdłuż linii (Proste zbrojenie → Pręty) rysuje w tym widoku linię dla kopii pręta, np. wzdłuż ukośnego końca ściany.",
+  "by the covers": "według otulin",
+  "at a step by the covers": "w rozstawie według otulin",
+  "Spread along a line": "Rozłóż wzdłuż linii",
+  "Select the bar to spread first.": "Najpierw zaznacz pręt do rozłożenia.",
+  "Draw the line in the view the bar is drawn in.": "Narysuj linię w widoku, w którym narysowano pręt.",
+  "Drag: the spread line's end": "Przeciągnij: koniec linii rozkładu",
+  "Drag: slide the text along the string, or put it beside it": "Przeciągnij: przesuń tekst wzdłuż linii wymiarowej albo postaw go obok",
+  "Drag: turn the text in this view · Ctrl/⌘-click: the bar's own direction again": "Przeciągnij: obróć tekst w tym widoku · Ctrl/⌘-klik: znów kierunek pręta",
+  "Under the top": "Pod wierzchem",
+  "By the wall above": "Według ściany powyżej",
+  "How far past the top; empty: the lap": "Ile ponad wierzch; puste: zakład",
+  "Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.": "Tam, gdzie na tej ścianie stoi inna, pręty przechodzą w nią na długość zakładu ponad jej podstawę (przesunięte, gdy styki są przesunięte); w innych miejscach kończą się pod wierzchem hakiem 90°.",
+  "Starter bars meeting no bar of the wall above": "Pręty startowe bez pręta ściany powyżej",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
