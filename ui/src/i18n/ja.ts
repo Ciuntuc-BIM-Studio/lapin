@@ -12,6 +12,10 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  "a deleted storey": "削除された階",
+  "The storey chosen for Top was deleted: the level above is used instead.": "上端に選んだ階は削除されました：代わりに上の階を使います。",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "下端に選んだ階は削除されました：代わりにこの階を使います。",
+  "The storey chosen for View depth was deleted: this level is used instead.": "ビューの深さに選んだ階は削除されました：代わりにこの階を使います。",
   "Look at this edge (45°)": "この辺を見る（45°）",
   "Look at this corner (isometric)": "この角を見る（アイソメトリック）",
   // A plan region showing another storey (forum topic 635, decision 4731).

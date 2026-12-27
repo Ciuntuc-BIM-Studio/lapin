@@ -1,6 +1,10 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "a deleted storey": "ชั้นที่ถูกลบ",
+  "The storey chosen for Top was deleted: the level above is used instead.": "ชั้นที่เลือกไว้สำหรับด้านบนถูกลบแล้ว: ใช้ระดับที่อยู่ด้านบนแทน.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "ชั้นที่เลือกไว้สำหรับด้านล่างถูกลบแล้ว: ใช้ระดับนี้แทน.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "ชั้นที่เลือกไว้สำหรับความลึกของมุมมองถูกลบแล้ว: ใช้ระดับนี้แทน.",
   "Look at this edge (45°)": "มองที่ขอบนี้ (45°)",
   "Look at this corner (isometric)": "มองที่มุมนี้ (ไอโซเมตริก)",
   // A plan region showing another storey (forum topic 635, decision 4731).

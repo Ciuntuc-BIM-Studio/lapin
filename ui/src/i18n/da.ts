@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  "a deleted storey": "en slettet etage",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Etagen valgt til Top er slettet: niveauet over bruges i stedet.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Etagen valgt til Bund er slettet: dette niveau bruges i stedet.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Etagen valgt til Visningsdybde er slettet: dette niveau bruges i stedet.",
   "Look at this edge (45°)": "Se mod denne kant (45°)",
   "Look at this corner (isometric)": "Se mod dette hjørne (isometrisk)",
   // A plan region showing another storey (forum topic 635, decision 4731).

@@ -14878,6 +14878,39 @@ export const scenes = [
     },
   },
   {
+    // A plan's view range on any storey of the project (forum topic 640): Top on the roof storey, picked from the list of
+    // storeys under the relative choices; the storey deleted, the range falls back to the level above and says so.
+    id: 'view-range-storeys',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      for (const [name, elevation] of [['Second floor', 6], ['Third floor', 9]]) await t.cmd('storey.create', { name, elevation, height: 3 });
+      const roof = (await t.cmd('storey.create', { name: 'Roof terrace', elevation: 12, height: 3 })).id;
+      await t.ui({ view: 'plan', storeyId: storey, planViewId: null });
+      await t.wait(1200);
+      await page.locator('button[aria-label="View range"]').first().click();
+      const top = page.locator('[data-testid=view-range-top-level]');
+      await t.until(async () => (await top.count()) === 1, 'the View range dialog opens');
+      const storeyCount = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').length;
+      t.expect(storeyCount >= 5 && await top.locator('optgroup option').count() === storeyCount, 'every storey of the project is offered for Top');
+      t.expect(await top.inputValue() === 'above', 'Top starts on the level above, as before');
+      await top.selectOption(`storey:${roof}`);
+      await t.wait(800);
+      const topAt = () => page.locator('.dialog tbody tr').first().locator('td').last().innerText();
+      t.expect((await topAt()).includes('12.00'), 'Top reaches the roof terrace (+12.00)');
+      t.expect(await top.inputValue() === `storey:${roof}`, 'the list shows the storey chosen');
+      await t.shot('view-range-storeys', { of: '.dialog', pad: 0 });
+      // The roof terrace deleted: Top falls back to the level above, and the dialog says so.
+      await t.cmd('element.delete', { ids: [roof] });
+      await t.wait(800);
+      t.expect((await topAt()).includes('3.00'), 'a deleted storey falls back to the level above (+3.00)');
+      t.expect(await page.locator('.dialog .error-text li').count() === 1, 'the dialog says the storey was deleted');
+      await t.shot('view-range-storey-deleted', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
     // A section seen in 3D (the browser's right-click), and a walk into a room (the plan's right-click).
     id: 'views-3d',
     async run(t) {

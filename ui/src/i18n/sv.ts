@@ -1,6 +1,10 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "a deleted storey": "ett borttaget våningsplan",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Våningsplanet som valts för Överkant har tagits bort: nivån ovanför används i stället.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Våningsplanet som valts för Underkant har tagits bort: den här nivån används i stället.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Våningsplanet som valts för Vydjup har tagits bort: den här nivån används i stället.",
   "Look at this edge (45°)": "Titta på den här kanten (45°)",
   "Look at this corner (isometric)": "Titta på det här hörnet (isometrisk)",
   // A plan region showing another storey (forum topic 635, decision 4731).

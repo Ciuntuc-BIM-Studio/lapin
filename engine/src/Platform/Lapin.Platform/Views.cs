@@ -83,7 +83,8 @@ public static class Views
     public static ResolvedRange Range(IModelView m, Entity view)
     {
         var storey = m.Get(view.Str("storeyId") ?? "");
-        return ViewRanges.Resolve(storey?.Num("elevation") ?? 0, view.NumOrNull("cutHeight") ?? DefaultCut, ViewRange.From(view.Attrs["viewRange"]), Levels(m));
+        return ViewRanges.Resolve(storey?.Num("elevation") ?? 0, view.NumOrNull("cutHeight") ?? DefaultCut, ViewRange.From(view.Attrs["viewRange"]), Levels(m),
+            id => m.Get(id) is { Class: IfcClass.BuildingStorey } s ? s.Num("elevation") : null);
     }
 
     static (Vec3 Min, Vec3 Max)? Bounds(IEnumerable<DrawPart> parts) => Measure.Bounds(parts.Select(p => p.Solid));
@@ -2796,8 +2797,12 @@ public static class Views
             else
             {
                 var current = ViewRange.From(attrs["viewRange"]) ?? new ViewRange(new("above", 0), new("self", 0), new("self", 0));
+                // A level: self, above, below, unlimited, or any storey of the project as storey:<id> (forum topic 640).
+                string Level(string l) => !RangeEdge.Valid(l) ? throw new CommandException($"„{l}” is not self, above, below, unlimited or storey:<id>.")
+                    : l.StartsWith(RangeEdge.StoreyPrefix, StringComparison.Ordinal) && ctx.Model.Get(l[RangeEdge.StoreyPrefix.Length..]) is not { Class: IfcClass.BuildingStorey }
+                        ? throw new CommandException($"„{l[RangeEdge.StoreyPrefix.Length..]}” is not a storey of this project.") : l;
                 RangeEdge Edge(JsonNode? n, RangeEdge old) => n is JsonObject o
-                    ? new RangeEdge((string?)o["level"] is { } l ? (RangeEdge.Levels.Contains(l) ? l : throw new CommandException($"„{l}” is not self, above, below or unlimited.")) : old.Level, Json.Number(o["offset"]) ?? 0)
+                    ? new RangeEdge((string?)o["level"] is { } l ? Level(l) : old.Level, Json.Number(o["offset"]) ?? 0)
                     : old;
                 attrs["viewRange"] = new ViewRange(Edge(a["top"], current.Top), Edge(a["bottom"], current.Bottom), Edge(a["depth"], current.Depth)).ToJson();
             }

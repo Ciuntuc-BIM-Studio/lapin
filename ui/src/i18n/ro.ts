@@ -1,6 +1,10 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  "a deleted storey": "un etaj șters",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Etajul ales pentru Sus a fost șters: se folosește în locul lui nivelul de deasupra.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Etajul ales pentru Jos a fost șters: se folosește în locul lui acest nivel.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Etajul ales pentru Adâncimea vederii a fost șters: se folosește în locul lui acest nivel.",
   "Look at this edge (45°)": "Privește spre această muchie (45°)",
   "Look at this corner (isometric)": "Privește spre acest colț (izometric)",
   // A plan region showing another storey (forum topic 635, decision 4731).

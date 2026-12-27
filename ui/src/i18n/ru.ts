@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "a deleted storey": "удалённый этаж",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Этаж, выбранный для Верха, удалён: вместо него используется уровень выше.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Этаж, выбранный для Низа, удалён: вместо него используется этот уровень.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Этаж, выбранный для Глубины вида, удалён: вместо него используется этот уровень.",
   "Look at this edge (45°)": "Смотреть на это ребро (45°)",
   "Look at this corner (isometric)": "Смотреть на этот угол (изометрия)",
   // A plan region showing another storey (forum topic 635, decision 4731).

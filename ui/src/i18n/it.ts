@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  "a deleted storey": "un piano eliminato",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Il piano scelto per Superiore è stato eliminato: si usa invece il livello superiore.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Il piano scelto per Inferiore è stato eliminato: si usa invece questo livello.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Il piano scelto per Profondità vista è stato eliminato: si usa invece questo livello.",
   "Look at this edge (45°)": "Guarda questo spigolo (45°)",
   "Look at this corner (isometric)": "Guarda questo angolo (isometrica)",
   // A plan region showing another storey (forum topic 635, decision 4731).

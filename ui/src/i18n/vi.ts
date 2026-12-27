@@ -20,6 +20,10 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  "a deleted storey": "một tầng đã xóa",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Tầng đã chọn cho Đỉnh đã bị xóa: dùng cao độ phía trên thay thế.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Tầng đã chọn cho Đáy đã bị xóa: dùng cao độ này thay thế.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Tầng đã chọn cho Độ sâu khung nhìn đã bị xóa: dùng cao độ này thay thế.",
   "Look at this edge (45°)": "Nhìn vào cạnh này (45°)",
   "Look at this corner (isometric)": "Nhìn vào góc này (đẳng cự)",
   // A plan region showing another storey (forum topic 635, decision 4731).

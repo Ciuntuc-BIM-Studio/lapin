@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "a deleted storey": "ຊັ້ນທີ່ຖືກລຶບ",
+  "The storey chosen for Top was deleted: the level above is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານເທິງຖືກລຶບແລ້ວ: ໃຊ້ລະດັບຂ້າງເທິງແທນ.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານລຸ່ມຖືກລຶບແລ້ວ: ໃຊ້ລະດັບນີ້ແທນ.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບຄວາມເລິກມຸມມອງຖືກລຶບແລ້ວ: ໃຊ້ລະດັບນີ້ແທນ.",
   "Look at this edge (45°)": "ເບິ່ງຂອບນີ້ (45°)",
   "Look at this corner (isometric)": "ເບິ່ງມຸມນີ້ (ໄອໂຊເມຕຣິກ)",
   // A plan region showing another storey (forum topic 635, decision 4731).

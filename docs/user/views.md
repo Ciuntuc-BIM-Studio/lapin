@@ -496,6 +496,14 @@ Each change is one undo step. A level's default plan becomes its plan view when 
 
 ![Crop view in View settings](shots/view-crop-settings.webp)
 
+## View range
+
+A plan's **View range** (the layers button in the plan's bar, **View → View range**, or **View settings → View range…**) sets what the plan draws: the **Cut plane**, above the level; above it, up to **Top**, what is overhead is drawn dashed; from the cut down to **Bottom**, what is seen; below Bottom, down to the **View depth**, faint (beyond). Each of Top, Bottom and View depth is a level and an offset above it. The level is **this level**, **the level above**, **the level below** or **unlimited** (the first choices, and the default: Top on the level above, Bottom and View depth on this level), or any storey of the project, listed under **Storeys** with its elevation, the highest first, so a tall building's plan can reach up to its roof or down to its basement whatever lies between. The **At** column shows where each edge lands. A range out of order (Top under the cut, say) is drawn as set and said under the table. If the storey an edge is set on is deleted, the plan does not break: Top falls back to the level above and Bottom and View depth to this level, each with its offset, and the dialog says so; undoing the deletion brings the storey back and the range reaches it again. Each change is one undo step; **Back to the default** puts the default range back.
+
+![The View range dialog, Top set on the roof terrace from the list of storeys](shots/view-range-storeys.webp)
+
+![The roof terrace deleted: the dialog says Top falls back to the level above](shots/view-range-storey-deleted.webp)
+
 ## Plan regions
 
 A mezzanine 1.5 m up, a split level, a part of the storey sunk into a sloping site: one cut height does not fit the whole plan. A **plan region** is a part of a plan drawn with a view range of its own, as Revit's Plan Region, on floor plans and reflected ceiling plans.

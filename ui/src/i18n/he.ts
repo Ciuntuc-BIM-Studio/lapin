@@ -17,6 +17,10 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  "a deleted storey": "קומה שנמחקה",
+  "The storey chosen for Top was deleted: the level above is used instead.": "הקומה שנבחרה לעליון נמחקה: נעשה שימוש במפלס שמעל במקומה.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "הקומה שנבחרה לתחתון נמחקה: נעשה שימוש במפלס זה במקומה.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "הקומה שנבחרה לעומק התצוגה נמחקה: נעשה שימוש במפלס זה במקומה.",
   "Look at this edge (45°)": "הבט בקצה זה (45°)",
   "Look at this corner (isometric)": "הבט בפינה זו (איזומטרית)",
   // A plan region showing another storey (forum topic 635, decision 4731).

@@ -91,7 +91,7 @@ export function LevelsDialog() {
                   <td className="num muted small">{level(row.top)}</td>
                   {RANGE_COLS.map(([f]) => (
                     <td key={f}><LengthField metres={rangeValue(r, f)} readOnly={readOnly || (f !== 'cut' && r[f].level === 'unlimited')} testId={`level-${f}`}
-                      title={f === 'cut' ? undefined : EDGE_NAMES[r[f].level]} onCommit={(m) => void range(row, f, m)} /></td>
+                      title={f === 'cut' ? undefined : EDGE_NAMES[r[f].level] ?? (r[f].level.startsWith('storey:') ? nodes.get(r[f].level.slice(7))?.name ?? 'a deleted storey' : undefined)} onCommit={(m) => void range(row, f, m)} /></td>
                   ))}
                 </tr>
               );

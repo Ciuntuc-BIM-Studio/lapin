@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  "a deleted storey": "ein gelöschtes Geschoss",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Das für Oben gewählte Geschoss wurde gelöscht: stattdessen gilt die Ebene darüber.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Das für Unten gewählte Geschoss wurde gelöscht: stattdessen gilt diese Ebene.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Das für die Ansichtstiefe gewählte Geschoss wurde gelöscht: stattdessen gilt diese Ebene.",
   "Look at this edge (45°)": "Auf diese Kante blicken (45°)",
   "Look at this corner (isometric)": "Auf diese Ecke blicken (isometrisch)",
   // A plan region showing another storey (forum topic 635, decision 4731).

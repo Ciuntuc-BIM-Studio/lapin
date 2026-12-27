@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  "a deleted storey": "видалений поверх",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Поверх, вибраний для Верху, видалено: натомість використовується рівень вище.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Поверх, вибраний для Низу, видалено: натомість використовується цей рівень.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Поверх, вибраний для Глибини виду, видалено: натомість використовується цей рівень.",
   "Look at this edge (45°)": "Дивитися на це ребро (45°)",
   "Look at this corner (isometric)": "Дивитися на цей кут (ізометрія)",
   // A plan region showing another storey (forum topic 635, decision 4731).

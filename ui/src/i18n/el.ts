@@ -1,6 +1,10 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "a deleted storey": "ένας διαγραμμένος όροφος",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Ο όροφος που επιλέχθηκε για την Κορυφή διαγράφηκε: χρησιμοποιείται η στάθμη από πάνω.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Ο όροφος που επιλέχθηκε για τη Βάση διαγράφηκε: χρησιμοποιείται αυτή η στάθμη.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Ο όροφος που επιλέχθηκε για το Βάθος προβολής διαγράφηκε: χρησιμοποιείται αυτή η στάθμη.",
   "Look at this edge (45°)": "Κοιτάξτε αυτή την ακμή (45°)",
   "Look at this corner (isometric)": "Κοιτάξτε αυτή τη γωνία (ισομετρική)",
   // A plan region showing another storey (forum topic 635, decision 4731).

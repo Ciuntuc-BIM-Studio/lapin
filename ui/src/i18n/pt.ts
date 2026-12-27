@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  "a deleted storey": "um pavimento excluído",
+  "The storey chosen for Top was deleted: the level above is used instead.": "O pavimento escolhido para Topo foi excluído: o nível acima é usado no lugar.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "O pavimento escolhido para Base foi excluído: este nível é usado no lugar.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "O pavimento escolhido para Profundidade da vista foi excluído: este nível é usado no lugar.",
   "Look at this edge (45°)": "Olhar para esta aresta (45°)",
   "Look at this corner (isometric)": "Olhar para este canto (isométrica)",
   // A plan region showing another storey (forum topic 635, decision 4731).

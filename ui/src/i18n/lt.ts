@@ -11,6 +11,10 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  "a deleted storey": "ištrintas aukštas",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Viršui pasirinktas aukštas ištrintas: vietoj jo naudojamas aukštesnis lygis.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Apačiai pasirinktas aukštas ištrintas: vietoj jo naudojamas šis lygis.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Vaizdo gyliui pasirinktas aukštas ištrintas: vietoj jo naudojamas šis lygis.",
   "Look at this edge (45°)": "Žiūrėti į šią briauną (45°)",
   "Look at this corner (isometric)": "Žiūrėti į šį kampą (izometrija)",
   // A plan region showing another storey (forum topic 635, decision 4731).

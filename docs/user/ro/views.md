@@ -494,6 +494,14 @@ Fiecare schimbare e un singur pas de anulare. Planul implicit al unui nivel devi
 
 ![Decupează vederea în Setările vederii](shots/view-crop-settings.webp)
 
+## Domeniul vederii
+
+**Domeniul vederii** al unui plan (butonul cu straturi din bara planului, **Vedere → Domeniul vederii** sau **Setările vederii → Intervalul vederii…**) stabilește ce desenează planul: **Planul de tăiere**, deasupra nivelului; deasupra lui, până la **Sus**, ce e deasupra se desenează întrerupt; de la tăietură în jos până la **Jos**, ce se vede; sub Jos, până la **Adâncimea vederii**, estompat (dincolo). Fiecare dintre Sus, Jos și Adâncimea vederii e un nivel și un decalaj deasupra lui. Nivelul e **acest nivel**, **nivelul de deasupra**, **nivelul de dedesubt** sau **nelimitat** (primele alegeri, și cele implicite: Sus pe nivelul de deasupra, Jos și Adâncimea vederii pe acest nivel), sau orice etaj al proiectului, listat sub **Etaje** cu cota lui, de la cel mai înalt, așa că planul unei clădiri înalte poate ajunge până la acoperiș sau până la subsol, oricâte etaje ar fi între ele. Coloana **La** arată unde ajunge fiecare margine. Un domeniu în ordine greșită (Sus sub tăietură, de exemplu) se desenează cum e setat și se spune sub tabel. Dacă etajul pe care e pusă o margine e șters, planul nu se strică: Sus revine la nivelul de deasupra, iar Jos și Adâncimea vederii la acest nivel, fiecare cu decalajul lui, iar dialogul spune asta; anularea ștergerii readuce etajul, iar domeniul ajunge din nou la el. Fiecare schimbare e un pas de anulare; **Înapoi la implicit** pune la loc domeniul implicit.
+
+![Dialogul Domeniul vederii, cu Sus pus pe terasa acoperișului din lista etajelor](shots/view-range-storeys.webp)
+
+![Terasa acoperișului ștearsă: dialogul spune că Sus revine la nivelul de deasupra](shots/view-range-storey-deleted.webp)
+
 ## Regiuni de plan
 
 Un mezanin la 1,5 m, un nivel decalat, o parte a etajului îngropată într-un teren în pantă: o singură înălțime de secționare nu se potrivește întregului plan. O **regiune de plan** este o parte a unui plan desenată cu un interval de vizualizare propriu, ca Plan Region din Revit, pe planuri de nivel și pe planuri de tavan reflectat.

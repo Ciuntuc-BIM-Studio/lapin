@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  "a deleted storey": "usunięta kondygnacja",
+  "The storey chosen for Top was deleted: the level above is used instead.": "Kondygnacja wybrana dla Góry została usunięta: zamiast niej używany jest poziom powyżej.",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "Kondygnacja wybrana dla Dołu została usunięta: zamiast niej używany jest ten poziom.",
+  "The storey chosen for View depth was deleted: this level is used instead.": "Kondygnacja wybrana dla Głębokości widoku została usunięta: zamiast niej używany jest ten poziom.",
   "Look at this edge (45°)": "Patrz na tę krawędź (45°)",
   "Look at this corner (isometric)": "Patrz na ten narożnik (izometria)",
   // A plan region showing another storey (forum topic 635, decision 4731).

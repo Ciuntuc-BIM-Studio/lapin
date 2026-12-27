@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "a deleted storey": "已删除的楼层",
+  "The storey chosen for Top was deleted: the level above is used instead.": "为顶部选择的楼层已删除：改用上一层。",
+  "The storey chosen for Bottom was deleted: this level is used instead.": "为底部选择的楼层已删除：改用本层。",
+  "The storey chosen for View depth was deleted: this level is used instead.": "为视图深度选择的楼层已删除：改用本层。",
   "Look at this edge (45°)": "看向此棱（45°）",
   "Look at this corner (isometric)": "看向此角（等轴测）",
   // A plan region showing another storey (forum topic 635, decision 4731).
