@@ -1032,15 +1032,22 @@ public static class StairBuilder
             var world = path.Select(p => place.World(p.P, p.Surface)).ToList();
             // A handrail on the wall: the bar on brackets out to the stair's side (left as one climbs, or right).
             if (wallHandrail) { metal.AddRange(Railings.WallHandrail(world, rail, left ? 1 : -1)); continue; }
-            // A four-flight stair's corners come round its small well three times (decision 4772: the guide's picture showed posts crowded on its
-            // far side): a post closer than half a tread to the one before is left out, the closest any stair's are (at its foot and top).
-            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)),
-                minGap: r.Spec.Shape == "square" ? Math.Max(0, r.Tread / 2 - 0.001) : 0);
+            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)), minGap: PostGap(r));
             metal.AddRange(m);
             glass.AddRange(g);
         }
         return (metal, glass);
     }
+
+    /// <summary>
+    /// How close a railing's posts may stand on a stair that turns: a post closer in plan than half a tread to the one before is left
+    /// out (balusters, than half their spacing), the closest any stair's are (at its foot and top). Round a corner the short pieces of
+    /// the line (a flight's last nosing, the corner a little in, the next flight's first) would stand three posts a few centimetres apart:
+    /// a four-flight stair's three corners (decision 4772), an L's and a U's landings and winders, an arc's inner side, a sketch's turns
+    /// (decision 4774). A straight stair's stand where they always have (0, none left out).
+    /// </summary>
+    static double PostGap(Resolved r) =>
+        r.Sketch == null && r.Spec.Shape is ("straight" or "straight-landing") ? 0 : Math.Max(0, r.Tread / 2 - 0.001);
 
     /// <summary>A railing's line on one side in plan (world) with the height of the surface under it (the nosing line, world), one list per run; empty when the stair has none there.</summary>
     public static List<List<(Vec2 P, double Z)>> RailingLines(IModelView m, Entity stair, string side)

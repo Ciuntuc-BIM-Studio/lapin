@@ -7606,10 +7606,34 @@ export const scenes = [
       const landings = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight', x: 0, y: 0, x2: 1, y2: 0 });
       const winders = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'four-flight-winders', x: 5, y: 0, x2: 6, y2: 0 });
       const check = async (id) => t.page.evaluate(async (i) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id: i }), id);
-      const a = await check(landings.id);
+      let a = await check(landings.id);
       t.expect(a.flights.length === 4 && a.shape === 'square' && a.predefinedType === 'THREE_QUARTER_TURN_STAIR', `four flights and three landings (${a.flights.join(' + ')})`);
-      const b = await check(winders.id);
+      let b = await check(winders.id);
       t.expect(b.flights.length === 4 && b.winders === 9, `four flights and three winders at each corner (${b.flights.join(' + ')} + ${b.winders} winders)`);
+      // The floor above (decision 4774), as a real stair has it, so the top flights' last posts stand on it: round both stairs, each
+      // one's well cut in it, its outline but the corner over its foot where its top flight arrives. (Added after the stairs, it gets
+      // no opening of their own: theirs is a rectangle over their high parts, and over a four-flight stair it would take that corner too.)
+      const above = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey' && (n.props.elevation ?? 0) > (storey.props.elevation ?? 0) + 1e-6)
+        .sort((p, q) => (p.props.elevation ?? 0) - (q.props.elevation ?? 0))[0];
+      t.expect(above, 'a storey above the ground floor');
+      // An outline's points come flat (x, y, x, y…).
+      const pairs = (flat) => flat.flatMap((v, i) => (i % 2 ? [] : [[v, flat[i + 1]]]));
+      const box = (c) => { const pts = c.outlines.flatMap((o) => pairs(o.points)); const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+      const [ba, bb] = [box(a), box(b)];
+      const pad = 1.2;
+      const floor = await t.cmd('architecture.addSlab', { storeyId: above.id, points: [[Math.min(ba[0], bb[0]) - pad, Math.min(ba[1], bb[1]) - pad], [Math.max(ba[2], bb[2]) + pad, Math.min(ba[1], bb[1]) - pad], [Math.max(ba[2], bb[2]) + pad, Math.max(ba[3], bb[3]) + pad], [Math.min(ba[0], bb[0]) - pad, Math.max(ba[3], bb[3]) + pad]] });
+      for (const [c, [x0, y0, x1, y1]] of [[a, ba], [b, bb]]) {
+        // The corner of its box the top arrives by; the first flight's corner nearest the top closes the floor's corner there.
+        const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+        const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+        const k = corners.reduce((best, p, i) => (d(p, c.top) < d(corners[best], c.top) ? i : best), 0);
+        const inner = pairs(c.outlines.find((o) => o.kind === 'flight').points).reduce((best, p) => (d(p, c.top) < d(best, c.top) ? p : best));
+        const [prev, at] = [corners[(k + 3) % 4], corners[k]];
+        const fromSide = Math.abs(prev[0] - at[0]) < 1e-9 ? [[at[0], inner[1]], inner, [inner[0], at[1]]] : [[inner[0], at[1]], inner, [at[0], inner[1]]];
+        await t.cmd('architecture.addSlabOpening', { slabId: floor.id, points: [...corners.slice(0, k), ...fromSide, ...corners.slice(k + 1)] });
+      }
+      [a, b] = [await check(landings.id), await check(winders.id)];
+      t.expect(a.topStorey === above.id && b.topStorey === above.id, 'each stair climbs to the floor above');
       await t.tool('architecture.stairTypes');
       const dialog = t.page.locator('.dialog');
       await dialog.locator('.type-list').getByText('Four-flight stair (winders)', { exact: false }).first().click();
@@ -7626,7 +7650,7 @@ export const scenes = [
       await t.shot('stair-four-flights-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.ui({ selection: null, selected: [] });
       await open3d(t);
-      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.55, distance: 13, target: { x: 3.5, y: 1.2, z: 1.2 } }, false));
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -1.0, distance: 11, target: { x: 2.7, y: 1.0, z: 2.0 } }, false));
       await t.wait(1500);
       await t.shot('stair-four-flights-3d', { of: 'canvas', pad: 0 });
     },

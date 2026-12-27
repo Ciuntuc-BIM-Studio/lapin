@@ -438,10 +438,10 @@ public class StairTests
         return best;
     }
 
-    static string StairOf(Fixture f, StairSpec spec)
+    static string StairOf(Fixture f, StairSpec spec, string turn = "left")
     {
         var type = (string)f.Run("architecture.createStairType", new JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
-        return (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = 0, ["y"] = 0, ["x2"] = 1, ["y2"] = 0, ["turn"] = "left" })!["id"]!;
+        return (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = 0, ["y"] = 0, ["x2"] = 1, ["y2"] = 0, ["turn"] = turn })!["id"]!;
     }
 
     [Fact]
@@ -941,6 +941,101 @@ public class StairTests
             }
             var stations = posts.Select(p => Station(p.At)).Order().ToList();
             for (var i = 0; i + 1 < stations.Count; i++) Assert.True(stations[i + 1] - stations[i] <= r.Spec.Railing.PostSpacing + b / 2, $"{side}: {stations[i + 1] - stations[i]:0.000} between posts");
+        }
+    }
+    /// <summary>The railing's line on a side as the builder lays it, and where its pieces put each post when none is left out.</summary>
+    static (List<(Vec2 P, double Z)> Line, List<Vec2> Stations) LineAndStations(Fixture f, Entity stair, string side, StairRailing rail)
+    {
+        var line = Assert.Single(StairBuilder.RailingLines(f.Model, stair, side));
+        var stations = new List<Vec3>();
+        Railings.Solids(line.Select(x => x.P.At(x.Z)).ToList(), rail, stations: stations);
+        return (line, stations.Select(x => x.Xy).ToList());
+    }
+
+    /// <summary>
+    /// Decision 4774 (27.12.2026, after the four-flight stair's, decision 4772): round the corners of an L and a U, on landings and by
+    /// winders, the railing's short pieces stood posts a few centimetres apart (a flight's last nosing, the corner a little in, the next
+    /// flight's first; a U's two flights' nosings facing each other across its narrow well). No two posts on a level stand closer than
+    /// half a tread now, turning either way, on either side; each is one of those the pieces put (only some left out, none moved),
+    /// stands on the stair, and is never farther than its spacing and a tread from the next along the line.
+    /// </summary>
+    [Theory]
+    [InlineData("l", "landing", "left")]
+    [InlineData("l", "landing", "right")]
+    [InlineData("l", "winders", "left")]
+    [InlineData("l", "winders", "right")]
+    [InlineData("u", "landing", "left")]
+    [InlineData("u", "landing", "right")]
+    [InlineData("u", "winders", "left")]
+    [InlineData("u", "winders", "right")]
+    [InlineData("dogleg", "", "left")]
+    [InlineData("dogleg", "", "right")]
+    [InlineData("winder-u", "", "left")]
+    [InlineData("winder-u", "", "right")]
+    public void An_L_or_U_stair_s_railings_stand_no_posts_crowded_at_its_corners(string shape, string turn, string side)
+    {
+        var f = TwoStoreys(out _);
+        var rail = new StairRailing("both", 0.9, 0.04, 0.03, 1.2);
+        var spec = (StairSpec.Library.TryGetValue(shape, out var lib) ? lib() : StairSpec.Default() with { Shape = shape, Turn = turn, Name = $"{shape} {turn}" }) with { Railing = rail };
+        var id = StairOf(f, spec, side);
+        var stair = f.Model.Get(id)!;
+        var r = StairBuilder.Resolve(f.Model, stair)!.Value.Resolved;
+        var b = r.Tread;
+        var g = f.Session.Geometry(id)!;
+        var crowded = 0;
+        foreach (var s in new[] { "left", "right" })
+        {
+            var posts = PostsOn(g, s);
+            var (line, stations) = LineAndStations(f, stair, s, rail);
+            Assert.True(posts.Count >= 6, $"{s}: {posts.Count} posts");
+            // Where the pieces alone put them, the inner side's corners crowd (the reason for the rule).
+            for (var i = 0; i < stations.Count; i++)
+                for (var j = i + 1; j < stations.Count; j++)
+                    if ((stations[i] - stations[j]).Length < b / 2 - 1e-3 && Math.Abs(i - j) <= 3) crowded++;
+            for (var i = 0; i < posts.Count; i++)
+                for (var j = i + 1; j < posts.Count; j++)
+                    if (posts[i].Bottom < posts[j].Top && posts[j].Bottom < posts[i].Top)
+                        Assert.True((posts[i].At - posts[j].At).Length >= b / 2 - 1e-3, $"{s}: posts {posts[i].At} and {posts[j].At} {(posts[i].At - posts[j].At).Length:0.000} apart");
+            foreach (var (at, bottom, _) in posts)
+            {
+                Assert.Contains(stations, x => (x - at).Length < 1e-3);
+                if (bottom > 1e-6 && Math.Abs(bottom - 3.0) >= 1e-6)
+                    Assert.True(StairTopUnder(g, at, 0.015) is { } under && Math.Abs(under - bottom) < 1e-3, $"{s}: a post at {at} off the stair");
+            }
+            double Station(Vec2 at)
+            {
+                var along = 0.0;
+                for (var i = 0; i + 1 < line.Count; i++)
+                {
+                    if (Polyline2.SegmentDistance(at, line[i].P, line[i + 1].P) < 1e-3) return along + (at - line[i].P).Length;
+                    along += (line[i + 1].P - line[i].P).Length;
+                }
+                throw new InvalidOperationException($"{s}: a post at {at} off its line");
+            }
+            var along = posts.Select(p => Station(p.At)).Order().ToList();
+            for (var i = 0; i + 1 < along.Count; i++) Assert.True(along[i + 1] - along[i] <= rail.PostSpacing + b, $"{s}: {along[i + 1] - along[i]:0.000} between posts");
+        }
+        // (A U turning by winders, with no tread between its corners, stood none closer than half a tread on a level already.)
+        if (!(shape == "u" && turn == "winders")) Assert.True(crowded > 0, "the corners would crowd with every post the pieces put");
+    }
+
+    /// <summary>Decision 4774: a straight stair's posts (with or without a landing) stand where its pieces put them, every one, as before.</summary>
+    [Theory]
+    [InlineData("straight")]
+    [InlineData("straight-landing")]
+    public void A_straight_stair_s_railing_posts_are_all_where_its_pieces_put_them(string shape)
+    {
+        var f = TwoStoreys(out _);
+        var rail = new StairRailing("both", 0.9, 0.04, 0.03, 1.2, Extension: 0.1);
+        var id = StairOf(f, StairSpec.Default() with { Shape = shape, Railing = rail });
+        var stair = f.Model.Get(id)!;
+        var g = f.Session.Geometry(id)!;
+        foreach (var s in new[] { "left", "right" })
+        {
+            var posts = PostsOn(g, s).Select(p => p.At).ToList();
+            var (_, stations) = LineAndStations(f, stair, s, rail);
+            Assert.Equal(stations.Count, posts.Count);
+            foreach (var x in stations) Assert.Contains(posts, p => (p - x).Length < 1e-3);
         }
     }
 }

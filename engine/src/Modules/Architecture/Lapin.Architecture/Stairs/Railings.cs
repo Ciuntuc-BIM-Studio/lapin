@@ -32,16 +32,17 @@ public static class Railings
     /// </param>
     /// <param name="stations">When given, where each post (or baluster) stands on the line is added to it.</param>
     /// <param name="minGap">
-    /// A post (or baluster) closer than this in plan to the one before it, or than half its spacing, is left out: the short
-    /// pieces round a corner (a flight's last nosing, the corner a little in, the next flight's first) would stand three posts a few
-    /// centimetres apart. 0, every post where its pieces put it (the line's very last one always stands).
+    /// A post (or baluster) closer than this in plan, or than half its spacing, to one already standing on the line at its level (the
+    /// two overlapping in height) is left out: the short pieces round a corner (a flight's last nosing, the corner a little in, the
+    /// next flight's first) would stand three posts a few centimetres apart, and a U's two flights' nosings face each other across a
+    /// narrow well. 0, every post where its pieces put it (the line's very last one always stands).
     /// </param>
     public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null, double minGap = 0)
     {
         var metal = Bars(path, rail);
         var glass = new List<Solid>();
         var height = Math.Max(0.3, rail.Height);
-        Vec2? lastPost = null;
+        var standing = new List<(Vec2 At, double Foot, double Top)>();
         Vec3 Up(Vec3 p, double up) => new(p.X, p.Y, p.Z + up);
         for (var i = 0; i + 1 < path.Count; i++)
         {
@@ -74,11 +75,11 @@ public static class Railings
                 {
                     if (j == count && !last) continue;
                     var on = At(run, lens, total * j / count, total);
-                    if (gap > 0 && !(j == count && last) && lastPost is { } before && (on.Xy - before).Length < gap) continue;
-                    lastPost = on.Xy;
-                    stations?.Add(on);
                     var top = on.Z + height;
                     var foot = Math.Min(ground?.Invoke(on, size / 2) ?? on.Z, top - 0.05);
+                    if (gap > 0 && !(j == count && last) && standing.Any(p => p.Foot < top && foot < p.Top && (on.Xy - p.At).Length < gap)) continue;
+                    if (gap > 0) standing.Add((on.Xy, foot, top));
+                    stations?.Add(on);
                     if (Prism.Box(new Vec3(on.X, on.Y, (foot + top) / 2), size, size, top - foot, tag) is { } post) metal.Add(post);
                 }
             }
