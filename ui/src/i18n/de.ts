@@ -6,7 +6,7 @@ export const DE: Record<string, string> = {
   "Look at this edge (45°)": "Auf diese Kante blicken (45°)",
   "Look at this corner (isometric)": "Auf diese Ecke blicken (isometrisch)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Beschriftungen nach Kategorie kommen auf einen Grundriss oder einen Schnitt: öffnen Sie einen.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Beschriftungen nach Kategorie kommen auf einen Grundriss, einen Schnitt oder eine Ansicht: öffnen Sie eine.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Eine Beschriftung an jedem Raum, den der Schnitt schneidet, in der Mitte des Schnitts: Name, Nummer und Fläche, wie der Raumbeschriftungstyp sagt",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12693,10 +12693,10 @@ export const DE: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Nach Kategorie beschriften…",
   "Tag by category": "Nach Kategorie beschriften",
-  "Tags are placed on a plan: open one.": "Beschriftungen werden in einem Grundriss gesetzt: öffne einen.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Diese Ansicht hat nichts nach Kategorie zu beschriften: Beschriftungen nach Kategorie kommen auf Grundrisse, Schnitte, Ansichten und gespeicherte 3D-Ansichten.",
   "Tags placed.": "Beschriftungen gesetzt.",
   "Nothing new to tag here.": "Hier gibt es nichts Neues zu beschriften.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Jedes Element der angehakten Kategorien, das dieser Grundriss zeigt, erhält eine Beschriftung, sofern es hier noch keine hat. Jede Beschriftung lässt sich einzeln verschieben, ausblenden und löschen.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Jedes Element der angehakten Kategorien, das diese Ansicht zeigt, erhält eine Beschriftung, sofern es hier noch keine hat. Jede Beschriftung wird einzeln verschoben, ausgeblendet und gelöscht.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Eine Neigungsbeschriftung auf jeder Dachfläche, jedem geneigten Boden und jeder Rampe, die der Grundriss von oben sieht; die erzeugten Pfeile der Dächer werden in diesem Grundriss ausgeschaltet",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Eine Höhenkote auf dem höchsten Punkt jedes Dachs (seinem First) und auf jedem Boden, den der Grundriss sieht",
   "A marker on each door of the plan's level": "Eine Markierung an jeder Tür der Ebene des Grundrisses",

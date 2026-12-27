@@ -4,7 +4,7 @@ export const SV: Record<string, string> = {
   "Look at this edge (45°)": "Titta på den här kanten (45°)",
   "Look at this corner (isometric)": "Titta på det här hörnet (isometrisk)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Etiketter efter kategori placeras på en plan eller en sektion: öppna en.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Etiketter efter kategori placeras på en plan, en sektion eller en fasad: öppna en.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "En etikett på varje rum som sektionen skär, mitt i snittet: namn, nummer och area, som rumsetikettypen säger",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18912,10 +18912,10 @@ export const SV: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Märk efter kategori…",
   "Tag by category": "Märk efter kategori",
-  "Tags are placed on a plan: open one.": "Märkningar placeras på en plan: öppna en.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Den här vyn har inget att märka efter kategori: etiketter efter kategori placeras på planer, sektioner, fasader och sparade 3D-vyer.",
   "Tags placed.": "Märkningar placerade.",
   "Nothing new to tag here.": "Inget nytt att märka här.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Varje element i de markerade kategorierna som denna plan visar får en märkning, om det inte redan har en här. Varje märkning flyttas, döljs och raderas för sig.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Varje element i de markerade kategorierna som den här vyn visar får en etikett, om det inte redan har en här. Varje etikett flyttas, döljs och tas bort för sig.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "En lutningsmärkning på varje takfall, lutande golv och ramp som planen ser uppifrån; takens genererade pilar stängs av i denna plan",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "En nivåangivelse överst på varje tak (dess nock) och på varje golv som planen ser",
   "A marker on each door of the plan's level": "En markering på varje dörr på planens våning",

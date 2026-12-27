@@ -1152,7 +1152,7 @@ const tagOpeningsTool: ToolDef = { id: 'tagOpenings', label: 'Door & window tags
  */
 const tagByCategoryTool: ToolDef = { id: 'drafting.tagByCategory', label: 'Tag by category…', icon: Tags, run: () => {
   const view = useUi.getState().view;
-  if (view !== 'plan' && view !== 'drawing') { notify('Tags by category are placed on a plan or a section: open one.'); return; }
+  if (view !== 'plan' && view !== 'drawing') { notify('Tags by category are placed on a plan, a section or an elevation: open one.'); return; }
   useUi.setState({ dialog: 'tagByCategory' });
 } };
 

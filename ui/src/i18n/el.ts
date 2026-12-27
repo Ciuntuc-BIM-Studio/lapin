@@ -4,7 +4,7 @@ export const EL: Record<string, string> = {
   "Look at this edge (45°)": "Κοιτάξτε αυτή την ακμή (45°)",
   "Look at this corner (isometric)": "Κοιτάξτε αυτή τη γωνία (ισομετρική)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Οι ετικέτες ανά κατηγορία μπαίνουν σε κάτοψη ή τομή: ανοίξτε μία.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Οι ετικέτες ανά κατηγορία μπαίνουν σε κάτοψη, τομή ή όψη: ανοίξτε μία.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Μια ετικέτα σε κάθε χώρο που τέμνει η τομή, στη μέση της τομής του: όνομα, αριθμός και εμβαδόν, όπως ορίζει ο τύπος ετικέτας χώρου",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18855,10 +18855,10 @@ export const EL: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Ετικέτες ανά κατηγορία…",
   "Tag by category": "Ετικέτες ανά κατηγορία",
-  "Tags are placed on a plan: open one.": "Οι ετικέτες μπαίνουν σε κάτοψη: άνοιξε μία.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Αυτή η όψη δεν έχει τίποτα για ετικέτες ανά κατηγορία: οι ετικέτες ανά κατηγορία μπαίνουν σε κατόψεις, τομές, όψεις και αποθηκευμένες τρισδιάστατες όψεις.",
   "Tags placed.": "Οι ετικέτες τοποθετήθηκαν.",
   "Nothing new to tag here.": "Τίποτα νέο για ετικέτα εδώ.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Κάθε στοιχείο των επιλεγμένων κατηγοριών που δείχνει αυτή η κάτοψη παίρνει μία ετικέτα, εκτός αν έχει ήδη μία εδώ. Κάθε ετικέτα μετακινείται, κρύβεται και διαγράφεται μόνη της.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Κάθε στοιχείο των επιλεγμένων κατηγοριών που δείχνει αυτή η όψη παίρνει μία ετικέτα, εκτός αν έχει ήδη μία εδώ. Κάθε ετικέτα μετακινείται, κρύβεται και διαγράφεται μόνη της.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Μια ετικέτα κλίσης σε κάθε επιφάνεια στέγης, κεκλιμένο δάπεδο και ράμπα που βλέπει η κάτοψη από πάνω· τα παραγόμενα βέλη των στεγών σβήνουν σε αυτή την κάτοψη",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Μια στάθμη στο υψηλότερο σημείο κάθε στέγης (τον κορφιά της) και σε κάθε δάπεδο που βλέπει η κάτοψη",
   "A marker on each door of the plan's level": "Ένα σημάδι σε κάθε πόρτα της στάθμης της κάτοψης",

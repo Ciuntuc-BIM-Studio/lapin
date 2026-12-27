@@ -6,7 +6,7 @@ export const ZH: Record<string, string> = {
   "Look at this edge (45°)": "看向此棱（45°）",
   "Look at this corner (isometric)": "看向此角（等轴测）",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "按类别标记放在平面图或剖面图上：请打开一个。",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "按类别标记放在平面图、剖面图或立面图上：请打开一个。",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "在剖面切到的每个房间的切面中央放置标记：按房间标记类型显示名称、编号和面积",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12728,10 +12728,10 @@ export const ZH: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "按类别标记…",
   "Tag by category": "按类别标记",
-  "Tags are placed on a plan: open one.": "标记放在平面图上：请打开一个。",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "此视图没有可按类别标记的内容：按类别标记放在平面图、剖面图、立面图和已保存的三维视图上。",
   "Tags placed.": "已放置标记。",
   "Nothing new to tag here.": "这里没有新的可标记内容。",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "此平面图显示的、所勾选类别中的每个元素都会得到一个标记，除非它在这里已经有一个。每个标记可单独移动、隐藏和删除。",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "此视图显示的、所勾选类别中的每个元素都会得到一个标记，除非这里已有。每个标记可单独移动、隐藏和删除。",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "在平面图从上方看到的每个屋面、倾斜楼板和坡道上放一个坡度标记；屋顶自动生成的箭头在此平面图中关闭",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "在平面图看到的每个屋顶的最高处（屋脊）和每块楼板上放一个标高",
   "A marker on each door of the plan's level": "在平面图所在楼层的每扇门上放一个标记",

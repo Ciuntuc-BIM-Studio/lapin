@@ -6,7 +6,7 @@ export const PL: Record<string, string> = {
   "Look at this edge (45°)": "Patrz na tę krawędź (45°)",
   "Look at this corner (isometric)": "Patrz na ten narożnik (izometria)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Etykiety według kategorii umieszcza się na rzucie lub przekroju: otwórz jeden.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Etykiety według kategorii umieszcza się na rzucie, przekroju lub elewacji: otwórz jeden.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Etykieta na każdym pomieszczeniu przeciętym przekrojem, pośrodku przekroju: nazwa, numer i powierzchnia, jak mówi typ etykiety pomieszczenia",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12735,10 +12735,10 @@ export const PL: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Opisz według kategorii…",
   "Tag by category": "Opisz według kategorii",
-  "Tags are placed on a plan: open one.": "Opisy umieszcza się na rzucie: otwórz jakiś.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Ten widok nie ma nic do opisania według kategorii: etykiety według kategorii umieszcza się na rzutach, przekrojach, elewacjach i zapisanych widokach 3D.",
   "Tags placed.": "Opisy umieszczone.",
   "Nothing new to tag here.": "Nie ma tu nic nowego do opisania.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Każdy element zaznaczonych kategorii, który pokazuje ten rzut, dostaje jeden opis, chyba że ma już tu taki. Każdy opis przesuwa się, ukrywa i usuwa osobno.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Każdy element zaznaczonych kategorii, który pokazuje ten widok, dostaje jedną etykietę, chyba że ma już jedną tutaj. Każdą etykietę przesuwa się, ukrywa i usuwa osobno.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Opis spadku na każdej połaci dachu, pochylonej podłodze i rampie, które rzut widzi z góry; wygenerowane strzałki dachów wyłączają się na tym rzucie",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Rzędna na szczycie każdego dachu (jego kalenicy) i na każdej podłodze, którą widzi rzut",
   "A marker on each door of the plan's level": "Znacznik na każdych drzwiach kondygnacji rzutu",

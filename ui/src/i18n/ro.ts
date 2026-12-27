@@ -4,7 +4,7 @@ export const RO: Record<string, string> = {
   "Look at this edge (45°)": "Privește spre această muchie (45°)",
   "Look at this corner (isometric)": "Privește spre acest colț (izometric)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Etichetele pe categorii se pun pe un plan sau pe o secțiune: deschide unul.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Etichetele pe categorii se pun pe un plan, o secțiune sau o fațadă: deschide una.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "O etichetă pe fiecare încăpere tăiată de secțiune, în mijlocul tăieturii: numele, numărul și aria ei, cum spune tipul de etichetă de încăpere",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12689,10 +12689,10 @@ export const RO: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Etichetare pe categorii…",
   "Tag by category": "Etichetare pe categorii",
-  "Tags are placed on a plan: open one.": "Etichetele se pun pe un plan: deschide unul.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Vederea aceasta nu are nimic de etichetat pe categorii: etichetele pe categorii se pun pe planuri, secțiuni, fațade și vederi 3D salvate.",
   "Tags placed.": "Etichete puse.",
   "Nothing new to tag here.": "Nimic nou de etichetat aici.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Fiecare element din categoriile bifate pe care planul îl arată primește o etichetă, dacă nu are deja una aici. Fiecare etichetă se mută, se ascunde și se șterge singură.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Fiecare element din categoriile bifate pe care vederea îl arată primește o etichetă, dacă nu are deja una aici. Fiecare etichetă se mută, se ascunde și se șterge singură.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "O etichetă de pantă pe fiecare apă de acoperiș, pardoseală înclinată și rampă pe care planul o vede de sus; săgețile generate ale acoperișurilor se opresc în acest plan",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "O cotă de nivel pe vârful fiecărui acoperiș (coama lui) și pe fiecare pardoseală pe care planul o vede",
   "A marker on each door of the plan's level": "Un marcaj pe fiecare ușă a nivelului planului",

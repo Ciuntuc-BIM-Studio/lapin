@@ -4,7 +4,7 @@ export const TH: Record<string, string> = {
   "Look at this edge (45°)": "มองที่ขอบนี้ (45°)",
   "Look at this corner (isometric)": "มองที่มุมนี้ (ไอโซเมตริก)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "ป้ายตามหมวดวางบนแปลนหรือรูปตัด: เปิดอันหนึ่ง.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "ป้ายตามหมวดวางบนแปลน รูปตัด หรือรูปด้าน: เปิดอันหนึ่ง.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "ป้ายบนแต่ละห้องที่รูปตัดผ่าน ตรงกลางรอยตัด: ชื่อ หมายเลข และพื้นที่ ตามชนิดป้ายห้อง",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18912,10 +18912,10 @@ export const TH: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "ติดป้ายตามหมวดหมู่…",
   "Tag by category": "ติดป้ายตามหมวดหมู่",
-  "Tags are placed on a plan: open one.": "ป้ายวางบนแปลน: เปิดแปลนหนึ่งแผ่น.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "มุมมองนี้ไม่มีอะไรให้ติดป้ายตามหมวด: ป้ายตามหมวดวางบนแปลน รูปตัด รูปด้าน และมุมมอง 3D ที่บันทึกไว้.",
   "Tags placed.": "วางป้ายแล้ว.",
   "Nothing new to tag here.": "ไม่มีอะไรใหม่ให้ติดป้ายที่นี่.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ทุกชิ้นส่วนในหมวดหมู่ที่เลือกซึ่งแปลนนี้แสดง จะได้รับป้ายหนึ่งป้าย เว้นแต่มีอยู่ที่นี่แล้ว แต่ละป้ายย้าย ซ่อน และลบได้เอง.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ทุกองค์ประกอบในหมวดที่ติ๊กไว้ซึ่งมุมมองนี้แสดง จะได้ป้ายหนึ่งอัน เว้นแต่มีอยู่แล้วที่นี่ ป้ายแต่ละอันย้าย ซ่อน และลบได้ด้วยตัวเอง.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "ป้ายความลาดบนแต่ละผืนหลังคา พื้นลาด และทางลาดที่แปลนมองเห็นจากด้านบน ลูกศรที่สร้างอัตโนมัติของหลังคาจะปิดในแปลนนี้",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "ระดับจุดบนยอดของแต่ละหลังคา (สันหลังคา) และบนแต่ละพื้นที่แปลนมองเห็น",
   "A marker on each door of the plan's level": "เครื่องหมายบนประตูแต่ละบานของชั้นของแปลน",

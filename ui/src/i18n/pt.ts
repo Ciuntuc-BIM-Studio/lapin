@@ -6,7 +6,7 @@ export const PT: Record<string, string> = {
   "Look at this edge (45°)": "Olhar para esta aresta (45°)",
   "Look at this corner (isometric)": "Olhar para este canto (isométrica)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "As etiquetas por categoria são colocadas em uma planta ou um corte: abra um.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "As etiquetas por categoria são colocadas em uma planta, um corte ou uma elevação: abra um.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Uma etiqueta em cada ambiente que o corte atravessa, no meio do corte: nome, número e área, conforme o tipo de etiqueta de ambiente",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12733,10 +12733,10 @@ export const PT: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Etiquetar por categoria…",
   "Tag by category": "Etiquetar por categoria",
-  "Tags are placed on a plan: open one.": "As etiquetas são colocadas numa planta: abra uma.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Esta vista não tem nada para etiquetar por categoria: as etiquetas por categoria são colocadas em plantas, cortes, elevações e vistas 3D salvas.",
   "Tags placed.": "Etiquetas colocadas.",
   "Nothing new to tag here.": "Nada de novo para etiquetar aqui.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Cada elemento das categorias marcadas que esta planta mostra recebe uma etiqueta, a menos que já tenha uma aqui. Cada etiqueta se move, se oculta e se apaga sozinha.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Cada elemento das categorias marcadas que esta vista mostra recebe uma etiqueta, a menos que já tenha uma aqui. Cada etiqueta é movida, ocultada e apagada sozinha.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Uma etiqueta de inclinação em cada água do telhado, piso inclinado e rampa que a planta vê de cima; as setas geradas dos telhados se desligam nesta planta",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Uma cota de nível no topo de cada telhado (sua cumeeira) e de cada piso que a planta vê",
   "A marker on each door of the plan's level": "Uma marca em cada porta do nível da planta",

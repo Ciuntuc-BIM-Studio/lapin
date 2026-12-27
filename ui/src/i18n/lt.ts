@@ -14,7 +14,7 @@ export const LT: Record<string, string> = {
   "Look at this edge (45°)": "Žiūrėti į šią briauną (45°)",
   "Look at this corner (isometric)": "Žiūrėti į šį kampą (izometrija)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Žymės pagal kategoriją dedamos plane arba pjūvyje: atidarykite vieną.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Žymės pagal kategoriją dedamos plane, pjūvyje arba fasade: atidarykite vieną.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Žymė kiekvienoje patalpoje, kurią kerta pjūvis, jos pjūvio viduryje: pavadinimas, numeris ir plotas, kaip nurodo patalpos žymės tipas",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18880,10 +18880,10 @@ export const LT: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Žymėti pagal kategoriją…",
   "Tag by category": "Žymėti pagal kategoriją",
-  "Tags are placed on a plan: open one.": "Žymės dedamos plane: atidarykite planą.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Šiame vaizde nėra ką žymėti pagal kategoriją: žymės pagal kategoriją dedamos planuose, pjūviuose, fasaduose ir išsaugotuose 3D vaizduose.",
   "Tags placed.": "Žymės padėtos.",
   "Nothing new to tag here.": "Čia nėra nieko naujo žymėti.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Kiekvienas pažymėtų kategorijų elementas, kurį rodo šis planas, gauna vieną žymę, nebent čia jau ją turi. Kiekviena žymė perkeliama, slepiama ir trinama atskirai.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Kiekvienas pažymėtų kategorijų elementas, kurį rodo šis vaizdas, gauna vieną žymę, nebent jau turi ją čia. Kiekviena žymė perkeliama, slepiama ir trinama atskirai.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Nuolydžio žymė ant kiekvienos stogo plokštumos, nuolaidžių grindų ir pandušo, kuriuos planas mato iš viršaus; sugeneruotos stogų rodyklės šiame plane išjungiamos",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Altitudės žymė ant kiekvieno stogo viršaus (jo kraigo) ir ant kiekvienų grindų, kurias mato planas",
   "A marker on each door of the plan's level": "Žymeklis ant kiekvienų plano aukšto durų",

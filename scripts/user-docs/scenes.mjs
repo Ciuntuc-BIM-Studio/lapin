@@ -4329,6 +4329,9 @@ export const scenes = [
       await t.wait(800);
       t.expect(await t.page.locator('[data-tag-by-category]').count() === 1, 'the Tag by category dialog opens in a section');
       t.expect(await t.page.locator('[data-tag-category=rooms]').isChecked(), 'Rooms is offered and ticked');
+      // Its texts speak of the view, not of a plan (decision 4733), in either language.
+      const said = await t.page.locator('[data-tag-by-category]').innerText();
+      t.expect(!/this plan|planul îl arată|on a plan: open/.test(said), `the dialog's texts fit a section (${said})`);
       await t.page.locator('[data-tag-by-category-go]').click();
       await t.wait(1500);
       const d = await query('view.drawing', { id: section.id });

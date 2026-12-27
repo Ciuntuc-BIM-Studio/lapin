@@ -15,7 +15,7 @@ export const JA: Record<string, string> = {
   "Look at this edge (45°)": "この辺を見る（45°）",
   "Look at this corner (isometric)": "この角を見る（アイソメトリック）",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "カテゴリ別タグは平面図か断面図に配置します：どちらかを開いてください。",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "カテゴリ別タグは平面図、断面図、立面図に配置します：いずれかを開いてください。",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "断面が切る各部屋の切断面の中央にタグ：部屋タグタイプのとおり名前・番号・面積",
   // Parts of a roof's framing left out (forum topic 627).
@@ -19089,10 +19089,10 @@ export const JA: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "カテゴリでタグ付け…",
   "Tag by category": "カテゴリでタグ付け",
-  "Tags are placed on a plan: open one.": "タグは平面に配置します：平面を開いてください。",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "このビューにはカテゴリ別にタグ付けするものがありません：カテゴリ別タグは平面図、断面図、立面図、保存した3Dビューに配置します。",
   "Tags placed.": "タグを配置しました。",
   "Nothing new to tag here.": "ここにはタグを付ける対象がありません。",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "チェックしたカテゴリのうち、この平面に表示されるすべての要素に、まだここにタグがなければ1つずつタグを付ける。各タグは個別に移動、非表示、削除できる。",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "チェックしたカテゴリのうち、このビューに表示される各要素にタグが1つ付きます（ここに既にあるものを除く）。各タグは個別に移動、非表示、削除できます。",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "平面が上から見る屋根面、傾斜した床、スロープそれぞれに勾配タグを付ける。屋根の自動生成矢印はこの平面では消える",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "屋根の頂部（棟）と、平面に見える各床の上端にスポットレベルを付ける",
   "A marker on each door of the plan's level": "平面のレベルにある各ドアにマーカーを付ける",

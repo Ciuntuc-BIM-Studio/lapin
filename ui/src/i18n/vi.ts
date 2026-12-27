@@ -23,7 +23,7 @@ export const VI: Record<string, string> = {
   "Look at this edge (45°)": "Nhìn vào cạnh này (45°)",
   "Look at this corner (isometric)": "Nhìn vào góc này (đẳng cự)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Nhãn theo hạng mục được đặt trên mặt bằng hoặc mặt cắt: hãy mở một cái.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Nhãn theo hạng mục được đặt trên mặt bằng, mặt cắt hoặc mặt đứng: hãy mở một cái.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Một nhãn trên mỗi phòng mà mặt cắt đi qua, ở giữa vết cắt: tên, số và diện tích, theo loại nhãn phòng",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18881,10 +18881,10 @@ export const VI: Record<string, string> = {
   "Select the shapes to merge.": "Chọn các hình cần gộp.",
   "Tag by category…": "Ghi nhãn theo hạng mục…",
   "Tag by category": "Ghi nhãn theo hạng mục",
-  "Tags are placed on a plan: open one.": "Nhãn được đặt trên một mặt bằng: hãy mở một mặt bằng.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Khung nhìn này không có gì để gắn nhãn theo hạng mục: nhãn theo hạng mục được đặt trên mặt bằng, mặt cắt, mặt đứng và khung nhìn 3D đã lưu.",
   "Tags placed.": "Đã đặt nhãn.",
   "Nothing new to tag here.": "Không có gì mới để ghi nhãn ở đây.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Mỗi cấu kiện của các hạng mục được chọn mà mặt bằng này hiển thị đều nhận một nhãn, trừ khi nó đã có nhãn ở đây. Mỗi nhãn được di chuyển, ẩn và xóa riêng.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Mỗi phần tử thuộc các hạng mục đã chọn mà khung nhìn này hiển thị sẽ có một nhãn, trừ khi đã có ở đây. Mỗi nhãn được di chuyển, ẩn và xóa riêng.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Một nhãn độ dốc trên mỗi mặt mái, sàn dốc và đường dốc mà mặt bằng nhìn thấy từ trên xuống; các mũi tên do mái tự sinh bị tắt trong mặt bằng này",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Một cao độ điểm ở đỉnh mỗi mái (nóc mái) và trên mỗi sàn mà mặt bằng nhìn thấy",
   "A marker on each door of the plan's level": "Một ký hiệu trên mỗi cửa đi của cao độ mặt bằng",

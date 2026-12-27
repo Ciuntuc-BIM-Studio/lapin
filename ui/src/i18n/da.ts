@@ -6,7 +6,7 @@ export const DA: Record<string, string> = {
   "Look at this edge (45°)": "Se mod denne kant (45°)",
   "Look at this corner (isometric)": "Se mod dette hjørne (isometrisk)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Mærkater efter kategori sættes på en plan eller et snit: åbn et.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Mærkater efter kategori sættes på en plan, et snit eller en opstalt: åbn en.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "En mærkat på hvert rum snittet skærer, midt i snittet: navn, nummer og areal, som rummærkattypen siger",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12730,10 +12730,10 @@ export const DA: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Mærk efter kategori…",
   "Tag by category": "Mærk efter kategori",
-  "Tags are placed on a plan: open one.": "Mærker sættes på en plan: åbn en.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "Denne visning har intet at mærke efter kategori: mærkater efter kategori sættes på planer, snit, opstalter og gemte 3D-visninger.",
   "Tags placed.": "Mærker sat.",
   "Nothing new to tag here.": "Intet nyt at mærke her.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Hvert element i de afkrydsede kategorier, som denne plan viser, får ét mærke, medmindre det allerede har et her. Hvert mærke flyttes, skjules og slettes for sig.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Hvert element i de afkrydsede kategorier, som denne visning viser, får ét mærke, medmindre det allerede har et her. Hvert mærke flyttes, skjules og slettes for sig.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Et hældningsmærke på hver tagflade, skrå gulv og rampe, som planen ser oppefra; tagenes genererede pile slås fra i denne plan",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "En kote på toppen af hvert tag (dets kip) og på hvert gulv, som planen ser",
   "A marker on each door of the plan's level": "En markør på hver dør på planens etage",

@@ -6,7 +6,7 @@ export const UK: Record<string, string> = {
   "Look at this edge (45°)": "Дивитися на це ребро (45°)",
   "Look at this corner (isometric)": "Дивитися на цей кут (ізометрія)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "Марки за категоріями ставляться на плані або розрізі: відкрийте його.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "Марки за категоріями ставляться на плані, розрізі або фасаді: відкрийте один із них.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "Марка на кожному приміщенні, яке перетинає розріз, посередині його перерізу: назва, номер і площа за типом марки приміщення",
   // Parts of a roof's framing left out (forum topic 627).
@@ -18890,10 +18890,10 @@ export const UK: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "Марки за категорією…",
   "Tag by category": "Марки за категорією",
-  "Tags are placed on a plan: open one.": "Марки ставляться на плані: відкрийте план.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "У цьому виді нічого маркувати за категоріями: марки за категоріями ставляться на планах, розрізах, фасадах і збережених 3D-видах.",
   "Tags placed.": "Марки поставлено.",
   "Nothing new to tag here.": "Тут нічого нового маркувати.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Кожен елемент позначених категорій, який показує цей план, отримує одну марку, якщо він ще не має такої тут. Кожна марка переміщується, ховається й видаляється окремо.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Кожен елемент позначених категорій, який показує цей вид, отримує одну марку, якщо ще не має її тут. Кожна марка переміщується, ховається й видаляється окремо.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Марка ухилу на кожному схилі покрівлі, похилій підлозі й пандусі, які план бачить згори; згенеровані стрілки покрівель у цьому плані вимикаються",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Позначка рівня на верху кожної покрівлі (її гребені) і на кожній підлозі, яку бачить план",
   "A marker on each door of the plan's level": "Марка на кожних дверях рівня плану",

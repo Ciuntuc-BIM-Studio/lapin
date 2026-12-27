@@ -6,7 +6,7 @@ export const LO: Record<string, string> = {
   "Look at this edge (45°)": "ເບິ່ງຂອບນີ້ (45°)",
   "Look at this corner (isometric)": "ເບິ່ງມຸມນີ້ (ໄອໂຊເມຕຣິກ)",
   // Tag by category in a section too (forum topic 634).
-  "Tags by category are placed on a plan or a section: open one.": "ປ້າຍຕາມໝວດໃສ່ໃນແຜນ ຫຼື ພາກຕັດ: ເປີດອັນໜຶ່ງ.",
+  "Tags by category are placed on a plan, a section or an elevation: open one.": "ປ້າຍຕາມໝວດໃສ່ໃນແຜນ, ພາກຕັດ ຫຼື ດ້ານໜ້າ: ເປີດອັນໜຶ່ງ.",
   // Rooms tagged in a section (forum topic 634).
   "A tag on each room the section cuts, in the middle of its cut: its name, number and area, as the room tag type says": "ປ້າຍໃສ່ແຕ່ລະຫ້ອງທີ່ພາກຕັດຜ່ານ, ຢູ່ກາງຮອຍຕັດ: ຊື່, ເລກ ແລະ ເນື້ອທີ່, ຕາມປະເພດປ້າຍຫ້ອງ",
   // Parts of a roof's framing left out (forum topic 627).
@@ -12789,10 +12789,10 @@ export const LO: Record<string, string> = {
   // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
   "Tag by category…": "ໃສ່ປ້າຍຕາມໝວດ…",
   "Tag by category": "ໃສ່ປ້າຍຕາມໝວດ",
-  "Tags are placed on a plan: open one.": "ປ້າຍຖືກວາງໃສ່ແຜນຜັງ: ເປີດອັນໜຶ່ງ.",
+  "This view has nothing to tag by category: tags by category go on plans, sections, elevations and saved 3D views.": "ມຸມມອງນີ້ບໍ່ມີຫຍັງໃຫ້ໃສ່ປ້າຍຕາມໝວດ: ປ້າຍຕາມໝວດໃສ່ໃນແຜນ, ພາກຕັດ, ດ້ານໜ້າ ແລະ ມຸມມອງ 3D ທີ່ບັນທຶກໄວ້.",
   "Tags placed.": "ວາງປ້າຍແລ້ວ.",
   "Nothing new to tag here.": "ບໍ່ມີຫຍັງໃໝ່ທີ່ຈະໃສ່ປ້າຍຢູ່ນີ້.",
-  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ທຸກອົງປະກອບຂອງໝວດທີ່ໝາຍໄວ້ ທີ່ແຜນຜັງນີ້ສະແດງ ໄດ້ຮັບປ້າຍໜຶ່ງອັນ ເວັ້ນເສຍແຕ່ມັນມີຢູ່ນີ້ແລ້ວ. ແຕ່ລະປ້າຍຍ້າຍ, ເຊື່ອງ ແລະ ລຶບໄດ້ເອງ.",
+  "Every element of the ticked categories that this view shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ແຕ່ລະອົງປະກອບຂອງໝວດທີ່ໝາຍໄວ້ທີ່ມຸມມອງນີ້ສະແດງ ຈະໄດ້ປ້າຍໜຶ່ງ, ເວັ້ນເສຍແຕ່ມີແລ້ວຢູ່ນີ້. ແຕ່ລະປ້າຍຍ້າຍ, ເຊື່ອງ ແລະ ລຶບໄດ້ດ້ວຍຕົວມັນເອງ.",
   "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "ປ້າຍຄວາມຊັນໃສ່ແຕ່ລະໜ້າຫຼັງຄາ, ພື້ນຄ້ອຍ ແລະ ທາງລາດ ທີ່ແຜນຜັງເຫັນຈາກເທິງ; ລູກສອນທີ່ສ້າງອັດຕະໂນມັດຂອງຫຼັງຄາຖືກປິດໃນແຜນຜັງນີ້",
   "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "ລະດັບຈຸດຢູ່ເທິງສຸດຂອງແຕ່ລະຫຼັງຄາ (ສັນຫຼັງຄາ) ແລະ ຂອງແຕ່ລະພື້ນທີ່ແຜນຜັງເຫັນ",
   "A marker on each door of the plan's level": "ເຄື່ອງໝາຍໃສ່ແຕ່ລະປະຕູຂອງຊັ້ນຂອງແຜນຜັງ",
