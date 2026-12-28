@@ -23,6 +23,7 @@ import { GridStepChip, openSnapMenu, UcsChip, useSnapSummary } from '../../shell
 import { setPrefs, usePrefs } from '../../app/prefs';
 import { toggleThinLines, useDisplay } from '../../app/display';
 import { t } from '../../i18n';
+import { localPrompt } from './prompts';
 import { CommandSuggest } from './CommandSuggest';
 import './suggestSources';
 import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
@@ -64,7 +65,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   return (
     <div ref={root} className={`cad-prompt${inline ? ' inline' : ''}${takeAll ? ' takeall' : ''}`} data-takeall={takeAll ? 'on' : undefined}>
       <CommandSuggest anchor={root} />
-      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${step.prompt}` : hint ?? 'Command'}</span>
+      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${localPrompt(step.prompt)}` : hint ?? 'Command'}</span>
       <span className="cad-buffer" onClick={take}>{buffer}<span className="caret" /></span>
       {takeAll && <span className="cad-takeall" data-no-i18n>{t('All typing goes to the command line')} · {(bindingText('app.commandLine').split(', ')[0] || '`')} {t('or Esc to leave')}</span>}
       {promptHere && !takeAll && <LiveBar inline />}

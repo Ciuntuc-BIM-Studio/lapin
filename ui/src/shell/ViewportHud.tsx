@@ -133,7 +133,7 @@ export function useHudFacts() {
   return {
     mode: active ? active.label.toUpperCase() : 'SELECT',
     level: (storey?.name ?? '—').toUpperCase(), elevation: level(num(storey ?? undefined, 'elevation')),
-    view: view === 'plan' ? 'PLAN' : view === 'drawing' ? 'DRAWING' : view === 'sheet' ? 'SHEET' : view === 'schedule' ? 'SCHEDULE' : view === 'gantt' ? 'GANTT' : view === 'estimate' ? 'ESTIMATE' : view === 'costTime' ? 'S-CURVE' : `3D · ${style === 'edges' ? 'EDGES' : style === 'xray' ? 'X-RAY' : style === 'wireframe' ? 'WIREFRAME' : 'SHADED'}`,
+    view: view === 'plan' ? 'PLAN' : view === 'drawing' ? 'DRAWING' : view === 'sheet' ? 'SHEET' : view === 'schedule' ? 'SCHEDULE' : view === 'gantt' ? 'GANTT' : view === 'estimate' ? 'ESTIMATE' : view === 'costTime' ? 'S-CURVE' : `3D · ${style === 'edges' ? 'EDGES' : style === 'xray' ? 'X-RAY' : style === 'wireframe' ? 'WIREFRAME' : style === 'hidden' ? 'HIDDEN LINE' : 'SHADED'}`,
     snap: snapStep > 0 ? `POINTS · GRID ${lengthText(snapStep)}` : 'POINTS',
   };
 }

@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { nextVisualStyle } from './visualStyle';
 
 describe('visual style', () => {
-  it('cycles shaded, edges, X-ray, wireframe and round', () => {
+  it('cycles shaded, edges, X-ray, wireframe, hidden line and round', () => {
     expect(nextVisualStyle('shaded')).toBe('edges');
     expect(nextVisualStyle('edges')).toBe('xray');
     expect(nextVisualStyle('xray')).toBe('wireframe');
-    expect(nextVisualStyle('wireframe')).toBe('shaded');
+    expect(nextVisualStyle('wireframe')).toBe('hidden');
+    expect(nextVisualStyle('hidden')).toBe('shaded');
   });
 });
 
@@ -25,5 +26,6 @@ describe('X-ray over a style (forum topic 551)', () => {
   });
   it('names the styles', () => {
     expect(styleName('edges')).toBe('shaded with edges');
+    expect(styleName('hidden')).toBe('hidden line');
   });
 });

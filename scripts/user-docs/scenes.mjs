@@ -5946,6 +5946,44 @@ export const scenes = [
     },
   },
   {
+    id: 'field-schedule-footers',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // Forum topic 121 (benlungu): the rooms of each storey with the storey's total right under them (Totals under each group),
+      // the grand total last; the schedule's editor shows the tick.
+      await t.fresh();
+      const k1 = await t.storey();
+      await t.cmd('element.rename', { id: k1, name: 'K1' });
+      const k2 = await t.storey('First floor');
+      await t.cmd('element.rename', { id: k2, name: 'K2' });
+      for (const [storey, rooms] of [[k1, [['Alpha', 5], ['Beta', 10], ['Gamma', 12]]], [k2, [['Alpha', 7], ['Beta', 12]]]]) {
+        let x = 0;
+        for (const [name, area] of rooms) {
+          const w = area / 3;
+          await t.cmd('architecture.addRoom', { storeyId: storey, points: [[x, 0], [x + w, 0], [x + w, 3], [x, 3]], name });
+          x += w + 0.5;
+        }
+      }
+      const made = await t.cmd('architecture.createSchedule', { kind: 'fields', name: 'Rooms by storey', fields: {
+        filter: { classes: ['IfcSpace'] },
+        columns: [
+          { field: 'storey.name', heading: 'Storey' },
+          { field: 'name', heading: 'Room name' },
+          { field: 'NetFloorArea', heading: 'Area', unit: 'm²', decimals: 1 },
+        ],
+        sort: ['storey.name', 'name'], subtotals: ['storey.name'], subtotalsUnder: true,
+      } });
+      await t.ui({ view: 'schedule', scheduleId: made.id, keyPlan: false });
+      await t.wait(1500);
+      const flat = await t.page.evaluate(() => [...document.querySelectorAll('[data-testid=schedule-grid] tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.querySelector('input,textarea')?.value ?? td.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim()));
+      t.expect(/^K1 Total 27/.test(flat[3] ?? ''), `K1's total stands under its three rooms (${flat[3]})`);
+      t.expect(/^K2 Total 19/.test(flat[6] ?? ''), `K2's total stands under its two rooms (${flat[6]})`);
+      t.expect(/^Total .*46/.test(flat[7] ?? ''), `the grand total is last (${flat[7]})`);
+      await t.shot('field-schedule-footers', { of: '.schedule-pane', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     id: 'mark-rules',
     touches: ['architecture', 'drafting'],
     async run(t) {
@@ -14226,7 +14264,7 @@ export const scenes = [
     },
   },
   {
-    // The X-ray visual style (report #142, decision 462): View → Visual style cycles shaded, edges, X-ray, wireframe; View → X-ray
+    // The X-ray visual style (report #142, decision 462): View → Visual style cycles shaded, edges, X-ray, wireframe, hidden line; View → X-ray
     // switches it directly. Every surface is see-through with its edges; the selected wall stays solid.
     id: 'views-xray',
     touches: ['core'],
@@ -14251,7 +14289,16 @@ export const scenes = [
       await t.wait(1500);
       await t.shot('view-xray', { of: '[data-testid=view3d]', pad: 0 });
       await t.tool('view.xray');
-      t.expect(await style() === 'edges', 'and off again, back to shaded with edges');
+      t.expect(await style() === 'wireframe', 'and off again, back to the style it was over (wireframe)');
+      // Hidden line (forum topic 551): the menu's own style, white faces and black edges with no shade; the cycle reaches it after wireframe.
+      await t.ui({ visualStyle: 'wireframe' });
+      await t.tool('view.style');
+      t.expect(await style() === 'hidden', 'View → Visual style goes from wireframe to hidden line');
+      await select(t, wall.id);
+      await t.ui({ notice: null });
+      await t.wait(1500);
+      await t.shot('view-hidden-line', { of: '[data-testid=view3d]', pad: 0 });
+      await t.ui({ visualStyle: 'edges' });
       // A dialog moves by its title bar (report #140, shell/dialogDrag.ts): dragged with the mouse it moves, never out of the window; a double click recentres it.
       await t.ui({ dialog: 'displayQuality' });
       await t.wait(800);

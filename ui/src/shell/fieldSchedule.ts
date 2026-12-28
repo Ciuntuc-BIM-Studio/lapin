@@ -41,11 +41,12 @@ export type FieldSort = string | { field: string; desc?: boolean };
  * A field schedule's options. Besides the filter, grouping, columns and totals (audit S1): `source`, the parts it lists instead
  * of elements (`schedule.partSources`); `groupColumns: false`, the grouping fields not shown first; `sort`, the fields the rows
  * are put in order by; `subtotals`, a totals line per value of these fields; `totals: 'always'`, the totals under one row too;
+ * `subtotalsUnder`, each of those lines under the rows of its value (a footer for each group, forum topic 121);
  * `mergeGroups`, the grouping fields' columns merge their repeated values (forum topic 121).
  */
 export interface FieldOptions {
   filter?: FieldFilter; groupBy?: string[]; columns?: FieldColumn[]; totals?: boolean | 'always'; count?: boolean;
-  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[]; mergeGroups?: boolean;
+  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[]; subtotalsUnder?: boolean; mergeGroups?: boolean;
   /** The elements of links held apart listed too, read-only, their link in the `link` field (docs/plan-federation-chunks.md, S2b). */
   links?: boolean;
 }
@@ -113,6 +114,7 @@ export function cleanOptions(o: FieldOptions): FieldOptions {
   if (sort.length) out.sort = sort;
   const subtotals = (o.subtotals ?? []).filter((g) => g.trim());
   if (subtotals.length) out.subtotals = subtotals;
+  if (subtotals.length && o.subtotalsUnder === true) out.subtotalsUnder = true;
   if (o.links === true && !o.source) out.links = true;
   return out;
 }

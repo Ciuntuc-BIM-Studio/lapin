@@ -188,9 +188,15 @@ Rotița mouse-ului face zoom spre punctul modelului de sub cursor, care rămâne
 
 ### Raze X, sau o vedere transparentă
 
-View → **Visual style** trece pe rând prin umbrit, umbrit cu muchii, **X-ray** și wireframe; View → **X-ray** pornește și oprește direct raze X. În X-ray toate suprafețele modelului sunt desenate transparent, cu muchiile păstrate, deci vezi prin pereți și planșee ce e în spatele lor. Ce e selectat rămâne opac și evidențiat, iar un clic alege tot elementul de sub cursor. Stilul e al vederii 3D, doar pentru privit: nu schimbă nimic în model, în desene sau în exporturi. Ca să faci transparente doar anumite categorii (acoperișul, planșeele, pereții), setează transparența pe categorii în **Visibility / Graphics** (<kbd>VV</kbd>); aceea ajunge și în planșe și în exporturi.
+View → **Visual style** trece pe rând prin umbrit, umbrit cu muchii, **X-ray**, wireframe și **linii ascunse**; View → **X-ray** pornește și oprește direct raze X. În X-ray toate suprafețele modelului sunt desenate transparent, cu muchiile păstrate, deci vezi prin pereți și planșee ce e în spatele lor. Ce e selectat rămâne opac și evidențiat, iar un clic alege tot elementul de sub cursor. Stilul e al vederii 3D, doar pentru privit: nu schimbă nimic în model, în desene sau în exporturi. Ca să faci transparente doar anumite categorii (acoperișul, planșeele, pereții), setează transparența pe categorii în **Visibility / Graphics** (<kbd>VV</kbd>); aceea ajunge și în planșe și în exporturi.
 
 ![O casă în X-ray, un perete selectat](shots/view-xray.webp)
+
+### Linii ascunse (Hidden line)
+
+**Hidden line** este stilul vederii 3D care seamănă cu un desen, ca Hidden Line din Revit: toate fețele albe, toate muchiile vizibile negre, muchiile din spatele unei fețe ascunse, fără umbrire, fără umbre și fără cer. Îl alegi din meniul **Display** din stânga sus a vederii 3D (**Visual style → Hidden line**) sau cu View → **Visual style** (vine după wireframe). Ca celelalte, e doar pentru ecran: modelul, desenele și exporturile nu se schimbă, iar **Display quality** ales revine când alegi alt stil. O culoare setată în **Visibility / Graphics** nu se vede în el (toate fețele sunt albe); un element ascuns rămâne ascuns.
+
+![O casă în stilul Hidden line](shots/view-hidden-line.webp)
 
 ### O secțiune în 3D
 

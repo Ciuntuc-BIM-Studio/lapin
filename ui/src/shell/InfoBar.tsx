@@ -18,6 +18,7 @@ import { FieldRow } from './PropertiesPanel';
 import { ToolTypePicker } from './ToolPropertiesPanel';
 import { mainFields } from './mainFields';
 import { toolHint } from './ViewportHud';
+import { localPrompt } from '../viewport/cad/prompts';
 
 /** How many of the selection's main fields the bar shows (the card shows the first three of the same list). */
 export const INFO_BAR_FIELDS = 5;
@@ -35,7 +36,7 @@ export function infoSubject(s: { tool: string | null; command: string | null; se
 
 /** The command line's prompt as it shows it now (a command's step, else the tool's hint), or null. */
 export function promptOf(s: { command: string | null; step: { prompt: string } | null; hint: string | null }): string | null {
-  if (s.step && s.command) return `${s.command}: ${s.step.prompt}`;
+  if (s.step && s.command) return `${s.command}: ${localPrompt(s.step.prompt)}`;
   return s.hint;
 }
 

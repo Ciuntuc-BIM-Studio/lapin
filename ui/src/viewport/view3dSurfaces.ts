@@ -20,5 +20,5 @@ export function surfacesOf(props: Record<string, unknown> | undefined): Surfaces
 
 /** What a 3D view saved from the 3D takes, as it is shown: shaded (with or without edges) in colour, X-ray and wireframe as lines. */
 export function surfacesForStyle(style: VisualStyle): Surfaces3d {
-  return style === 'shaded' || style === 'edges' ? 'shaded' : 'lines';
+  return style === 'shaded' || style === 'edges' || style === 'hidden' ? 'shaded' : 'lines';
 }

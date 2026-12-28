@@ -142,7 +142,7 @@ export interface UiState extends Pane {
   noticeStays: boolean;
   theme: Theme;
   /** How the 3D draws: shaded, shaded with edges, X-ray (every surface see-through, the selection solid), or wireframe. */
-  visualStyle: 'shaded' | 'edges' | 'xray' | 'wireframe';
+  visualStyle: 'shaded' | 'edges' | 'xray' | 'wireframe' | 'hidden';
   /** The 3D view fades with distance. */
   fog: boolean;
   /** The reference planes drawn in the 3D view (View → Reference planes). */

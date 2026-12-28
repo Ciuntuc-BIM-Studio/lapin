@@ -24,7 +24,7 @@ import { lengthText, parseLength } from '../../engine/unitsStore';
 import { splinePoints } from './smoothCurve';
 import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeThrough, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
 import { mapShape } from '../insetMap';
-import { tp } from './prompts';
+import { keywordIn, localPrompt, tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { COMPOUND_CODES, type Compound } from './snapCompoundTypes';
 import { liveBegin, liveEnd } from '../liveInput';
@@ -254,7 +254,7 @@ export const HISTORY_LINES = 2000;
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-HISTORY_LINES) }));
 /** A step's answer as the history keeps it, after its prompt as AutoCAD writes it ("LINE: Next point: @3,0"; a click: the prompt alone). */
 const answered = (s: { command: string | null; step: Step | null }, input = ''): string =>
-  s.step ? `${s.command ? `${s.command}: ` : ''}${s.step.prompt}${input ? ` ${input}` : ''}` : input;
+  s.step ? `${s.command ? `${s.command}: ` : ''}${localPrompt(s.step.prompt)}${input ? ` ${input}` : ''}` : input;
 const fmt = (v: number) => String(Math.round(v * 1000) / 1000);
 /** A length as the prompt shows it, in the project's unit with its label ("500 mm"). */
 const len = (m: number) => lengthText(m);
@@ -1939,6 +1939,9 @@ export const submit = serial(async (raw: string): Promise<void> => {
   if (step.want === 'text' && step.text) { await advance(step.text(raw)); return; }
   const kw = text.toUpperCase();
   if (step.keywords?.[kw]) { await advance(step.keywords[kw]()); return; }
+  // An option word in the language chosen (Spanish: DESHACER for UNDO); the English words and letters above keep working.
+  const local = step.keywords ? keywordIn(text, Object.keys(step.keywords)) : null;
+  if (local) { await advance(step.keywords![local]()); return; }
   // AutoCAD's snap codes while a point is asked (MID, END, CEN…): the next point takes only that snap. A step's own keyword of the same name went first.
   if (step.want === 'point' && SNAP_CODES[kw]) { useCad.setState({ snapOverride: SNAP_CODES[kw], snapCompound: null }); return; }
   if (step.want === 'point' && COMPOUND_CODES[kw]) { useCad.setState({ snapCompound: { kind: COMPOUND_CODES[kw], pts: [] }, snapOverride: null }); return; }
@@ -1973,5 +1976,5 @@ export const submit = serial(async (raw: string): Promise<void> => {
     if (l != null && step.value) { await advance(step.value(l)); return; }
   }
   if (/^[a-z][a-z0-9_.-]*$/i.test(text) && step.text) { await advance(step.text(text)); return; }
-  log(`„${text}”? ${step.prompt}`);
+  log(`„${text}”? ${localPrompt(step.prompt)}`);
 });

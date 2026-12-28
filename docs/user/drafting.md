@@ -8,6 +8,8 @@ summary: Type commands as in CAD, snap to points, move and copy, draw lines, and
 
 Type a tool's letters anywhere in the window, then press <kbd>Enter</kbd>. For example, type <kbd>WA</kbd> for a wall, <kbd>CO</kbd> to copy, <kbd>M</kbd> to move, or <kbd>L</kbd> for a line. The command line at the bottom shows what the tool needs next. You can click a point or type a length, an angle or coordinates.
 
+**In your language.** The prompts and the options in brackets are shown in the interface's language (in Spanish: *Siguiente punto [Cerrar/Deshacer]*). Command names and the keys you type do not change: the English words and letters (**C**, **U**, **UNDO**) work in every language, and the option word you see (**CERRAR**, **DESHACER**) is accepted too.
+
 **Prompt history (F2).** <kbd>F2</kbd> opens a window with the command line's whole history, as AutoCAD's and BricsCAD's: each command started, each prompt with what you typed or that you clicked, and what the command answered. Select lines with the mouse and copy them, or copy it all with the button at its top; <kbd>F2</kbd> again, <kbd>Esc</kbd> or its × closes it. The key can be changed in the shortcuts (**Command line: Prompt history**). The line under the view still shows the last two lines.
 
 **One vocabulary.** Every drawing command also answers Rhino's name (`Polyline`, `InterpCrv`, `Sweep1`, `BooleanUnion`…), beside AutoCAD's, and the Studio tab's drawing buttons start the same commands as this tab's. **HELP** (or `?line`) lists them with their prompts: see [Commands and the command line's words](commands.md).

@@ -183,6 +183,11 @@ export function FieldScheduleDialog() {
             ))}
             <button type="button" className="btn small" data-testid="fs-add-subtotal" onClick={() => setO({ ...o, subtotals: [...subtotals, ''] })}><Plus size={12} />Field</button>
           </div>
+          {subtotals.some((g) => g.trim()) && (
+            <div className="dframe-group-body">
+              <FrameRow label="Totals under each group" title="Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together"><input type="checkbox" checked={o.subtotalsUnder === true} onChange={(e) => setO({ ...o, subtotalsUnder: e.target.checked || undefined })} data-testid="fs-subtotals-under" /></FrameRow>
+            </div>
+          )}
 
           <div className="dframe-group-body">
             <FrameRow label="Total row"><input type="checkbox" checked={o.totals !== false} onChange={(e) => setO({ ...o, totals: e.target.checked })} data-testid="fs-totals" /></FrameRow>

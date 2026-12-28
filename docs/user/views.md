@@ -190,9 +190,15 @@ In Chrome and Edge, Lapin reads a 3D mouse itself, through the browser (WebHID),
 
 ### X-ray, or a see-through view
 
-View → **Visual style** goes round shaded, shaded with edges, **X-ray** and wireframe; View → **X-ray** switches X-ray on and off directly. In X-ray every surface of the model is drawn see-through, its edges kept, so you can see through walls and floors to what is behind them. What is selected stays solid and highlighted, and a click still picks the element under the cursor. The style is the 3D view's, for looking only: it changes nothing in the model, the drawings or the exports. To make only some categories see-through (the roof, the slabs, the walls), set their transparency per category in **Visibility / Graphics** (<kbd>VV</kbd>); that one also reaches sheets and exports.
+View → **Visual style** goes round shaded, shaded with edges, **X-ray**, wireframe and **hidden line**; View → **X-ray** switches X-ray on and off directly. In X-ray every surface of the model is drawn see-through, its edges kept, so you can see through walls and floors to what is behind them. What is selected stays solid and highlighted, and a click still picks the element under the cursor. The style is the 3D view's, for looking only: it changes nothing in the model, the drawings or the exports. To make only some categories see-through (the roof, the slabs, the walls), set their transparency per category in **Visibility / Graphics** (<kbd>VV</kbd>); that one also reaches sheets and exports.
 
 ![A house in X-ray, one wall selected](shots/view-xray.webp)
+
+### Hidden line
+
+**Hidden line** is the 3D view's drawing-like style, as in Revit's Hidden Line: every face white, every visible edge black, the edges behind a face hidden, and no shading, no shadows and no sky. Choose it in the **Display** menu at the top left of the 3D view (**Visual style → Hidden line**), or step to it with View → **Visual style** (it follows wireframe). It is a look for the screen only, like the others: the model, the drawings and the exports are unchanged, and the **Display quality** you chose comes back when you pick another style. A colour set in **Visibility / Graphics** does not show in it (every face is white); a hidden element stays hidden.
+
+![A house in the Hidden line style](shots/view-hidden-line.webp)
 
 ### A section in 3D
 

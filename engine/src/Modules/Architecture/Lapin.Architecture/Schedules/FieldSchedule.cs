@@ -52,12 +52,12 @@ public sealed record FieldSort(string Field, bool Desc = false)
 /// <paramref name="GroupColumns"/>, whether the grouping fields are shown first (false: only the columns, a group's value in a
 /// column with <c>first</c>); <paramref name="Sort"/>, the fields the rows are put in order by (none: by their cells, left to
 /// right), equal ones in the model's order; <paramref name="Subtotals"/>, a totals line per value of these fields after the
-/// rows; <paramref name="TotalsAlways"/>, the totals line under a single row too (<c>"totals": "always"</c>);
+/// rows (or, with <paramref name="SubtotalsUnder"/>, each one under the rows of its value: a footer for each group, forum topic 121); <paramref name="TotalsAlways"/>, the totals line under a single row too (<c>"totals": "always"</c>);
 /// <paramref name="MergeGroups"/>, the grouping fields' columns merge their repeated values (forum topic 121).
 /// </summary>
 public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<string> GroupBy, IReadOnlyList<FieldColumn> Columns, bool Totals = true, bool Count = true,
     string? Source = null, bool GroupColumns = true, IReadOnlyList<FieldSort>? Sort = null, IReadOnlyList<string>? Subtotals = null, bool TotalsAlways = false, bool MergeGroups = false,
-    bool Links = false)
+    bool Links = false, bool SubtotalsUnder = false)
 {
     /// <summary>The field a linked element's row names its link by (its name); empty on the project's own rows.</summary>
     public const string LinkField = "link";
@@ -113,7 +113,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         var subtotals = Fields(o["subtotals"]);
         var always = Text(o["totals"]) is { } t && t.Equals("always", StringComparison.OrdinalIgnoreCase);
         return new(ElementFilter.Read(o["filter"]), groups, columns.Count > 0 ? columns : DefaultColumns, always || Flag(o["totals"], true), Flag(o["count"], true),
-            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always, Flag(o["mergeGroups"], false), Flag(o["links"], false));
+            Text(o["source"]), Flag(o["groupColumns"], true), sort.Count > 0 ? sort : null, subtotals.Count > 0 ? subtotals : null, always, Flag(o["mergeGroups"], false), Flag(o["links"], false), Flag(o["subtotalsUnder"], false));
     }
 
     /// <summary>The options as a command gives them, checked: each column a field or a formula that reads, an aggregate Lapin knows.</summary>
@@ -167,6 +167,7 @@ public sealed record FieldScheduleOptions(ElementFilter? Filter, IReadOnlyList<s
         if (SubtotalsBy.Count > 0) o["subtotals"] = new JsonArray([.. SubtotalsBy.Select(x => (JsonNode)x)]);
         if (TotalsAlways) o["totals"] = "always";
         else if (!Totals) o["totals"] = false;
+        if (SubtotalsUnder && SubtotalsBy.Count > 0) o["subtotalsUnder"] = true;
         if (!Count) o["count"] = false;
         if (MergeGroups && GroupBy.Count > 0) o["mergeGroups"] = true;
         return o;
@@ -295,6 +296,7 @@ public sealed class FieldSchedule : IScheduleSource
         var grouped = o.GroupBy.Count > 0;
         var buckets = new Dictionary<string, Bucket>(StringComparer.Ordinal);
         var subtotals = new Dictionary<string, Bucket>(StringComparer.Ordinal);
+        var subOfRow = new Dictionary<string, string>(StringComparer.Ordinal);
         var all = Enumerable.Range(0, columns.Count).Select(_ => new List<FieldValue>()).ToArray();
         Bucket NewBucket(string[] cells) => new() { Cells = cells, Values = [.. Enumerable.Range(0, columns.Count).Select(_ => new List<FieldValue>())] };
         foreach (var (id, f) in items)
@@ -313,6 +315,7 @@ public sealed class FieldSchedule : IScheduleSource
                 var subKey = string.Join("\u001f", subCells);
                 if (!subtotals.TryGetValue(subKey, out sub)) subtotals[subKey] = sub = NewBucket(subCells);
                 sub.Ids.Add(id);
+                subOfRow.TryAdd(grouped ? string.Join("|", groupCells) : id, subKey);
             }
             b.Ids.Add(id);
             for (var i = 0; i < columns.Count; i++)
@@ -425,20 +428,40 @@ public sealed class FieldSchedule : IScheduleSource
         // A totals line per value of the subtotal fields (a section and grade of timber), after the rows: those fields' values in
         // their columns, the rest added up as the totals line adds them, „Total” in the first column that is none of them.
         bool IsSubtotal(string? field) => field != null && o.SubtotalsBy.Contains(field, StringComparer.OrdinalIgnoreCase);
-        if (rows.Count > 0)
-            foreach (var sub in subtotals.Values.OrderBy(x => x.Cells, Comparer<string[]>.Create((x, y) =>
-                     {
-                         for (var i = 0; i < x.Length; i++) { var c = ValueOrder.Compare(FieldValue.OfText(x[i]), FieldValue.OfText(y[i])); if (c != 0) return c; }
-                         return 0;
-                     })))
+        static int ByCells(Bucket x, Bucket y)
+        {
+            for (var i = 0; i < x.Cells.Length; i++) { var c = ValueOrder.Compare(FieldValue.OfText(x.Cells[i]), FieldValue.OfText(y.Cells[i])); if (c != 0) return c; }
+            return 0;
+        }
+        string[] SubLine(Bucket sub)
+        {
+            string SubValue(string field) => sub.Cells[o.SubtotalsBy.ToList().FindIndex(x => string.Equals(x, field, StringComparison.OrdinalIgnoreCase))];
+            var line = new List<(string Text, bool Value)>(o.GroupColumns ? o.GroupBy.Select(g => IsSubtotal(g) ? (SubValue(g), true) : ("", false)) : []);
+            if (count) line.Add((sub.Ids.Count.ToString(CultureInfo.InvariantCulture), false));
+            for (var i = 0; i < columns.Count; i++) line.Add(IsSubtotal(columns[i].Field) ? (SubValue(columns[i].Field!), true) : (Cell(i, sub.Values[i], true), false));
+            var label = line.FindIndex(x => !x.Value);
+            if (label >= 0) line[label] = ("Total", false);
+            return [.. line.Select(x => x.Text)];
+        }
+        if (rows.Count > 0 && o.SubtotalsUnder && o.SubtotalsBy.Count > 0)
+        {
+            // A footer under each group: the rows of a value of the subtotal fields together (in the order the rows are in), its totals line right after them.
+            var ordered = subtotals.OrderBy(x => x.Value, Comparer<Bucket>.Create(ByCells)).ToList();
+            var byKey = ordered.ToDictionary(x => x.Key, x => new List<int>(), StringComparer.Ordinal);
+            for (var r = 0; r < rows.Count; r++) if (subOfRow.TryGetValue(rows[r].Key, out var sk)) byKey[sk].Add(r);
+            var under = new List<IReadOnlyList<string>>();
+            var underKeys = new List<string?>();
+            foreach (var (sk, sub) in ordered)
             {
-                string SubValue(string field) => sub.Cells[o.SubtotalsBy.ToList().FindIndex(x => string.Equals(x, field, StringComparison.OrdinalIgnoreCase))];
-                var line = new List<(string Text, bool Value)>(o.GroupColumns ? o.GroupBy.Select(g => IsSubtotal(g) ? (SubValue(g), true) : ("", false)) : []);
-                if (count) line.Add((sub.Ids.Count.ToString(CultureInfo.InvariantCulture), false));
-                for (var i = 0; i < columns.Count; i++) line.Add(IsSubtotal(columns[i].Field) ? (SubValue(columns[i].Field!), true) : (Cell(i, sub.Values[i], true), false));
-                var label = line.FindIndex(x => !x.Value);
-                if (label >= 0) line[label] = ("Total", false);
-                grid.Add([.. line.Select(x => x.Text)]);
+                foreach (var r in byKey[sk]) { under.Add(grid[r]); underKeys.Add(keys[r]); }
+                under.Add(SubLine(sub)); underKeys.Add(null);
+            }
+            grid = under; keys = underKeys;
+        }
+        else if (rows.Count > 0)
+            foreach (var sub in subtotals.Values.OrderBy(x => x, Comparer<Bucket>.Create(ByCells)))
+            {
+                grid.Add(SubLine(sub));
                 keys.Add(null);
             }
 

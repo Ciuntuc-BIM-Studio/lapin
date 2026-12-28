@@ -8,6 +8,8 @@ summary: Scrii comenzi ca în CAD, te prinzi de puncte, muți și copiezi, desen
 
 Scrie oriunde în fereastră literele unei unelte, apoi apasă <kbd>Enter</kbd>. De exemplu <kbd>WA</kbd> pentru perete, <kbd>CO</kbd> pentru copiere, <kbd>M</kbd> pentru mutare sau <kbd>L</kbd> pentru linie. Linia de comandă de jos arată ce îi trebuie uneltei mai departe. Poți da clic pe un punct sau poți scrie o lungime, un unghi sau coordonate.
 
+**În limba ta.** Prompturile și opțiunile din paranteze drepte apar în limba interfeței (în spaniolă: *Siguiente punto [Cerrar/Deshacer]*). Numele comenzilor și tastele pe care le scrii nu se schimbă: cuvintele și literele englezești (**C**, **U**, **UNDO**) merg în orice limbă, iar cuvântul de opțiune pe care îl vezi se acceptă și el.
+
 **Istoricul comenzilor (F2).** <kbd>F2</kbd> deschide o fereastră cu tot istoricul liniei de comandă, ca în AutoCAD și BricsCAD: fiecare comandă pornită, fiecare cerere cu ce ai tastat sau faptul că ai dat clic, și ce a răspuns comanda. Selectează rânduri cu mouse-ul și copiază-le, sau copiază tot cu butonul de sus; <kbd>F2</kbd> din nou, <kbd>Esc</kbd> sau × o închide. Tasta se poate schimba în scurtături (**Command line: Prompt history**). Linia de sub vedere arată în continuare ultimele două rânduri.
 
 **Un singur vocabular.** Fiecare comandă de desenare răspunde și numelui din Rhino (`Polyline`, `InterpCrv`, `Sweep1`, `BooleanUnion`…), alături de cel din AutoCAD, iar butoanele de desenare din fila Studio pornesc aceleași comenzi ca ale acestei file. **HELP** (sau `?line`) le arată cu cererile lor: vezi [Comenzi și cuvintele liniei de comandă](commands.md).
