@@ -6,7 +6,8 @@
  *    technology (`useDialogLayer`, mounted once in the App, applies this to every `.dialog-backdrop`, old markup included);
  *  - Escape closes it, also from a field (app/keys.ts), unless the field took the key first;
  *  - Enter in a one-line field accepts it, like the footer's primary button (audit P2, `enterAccepts`): for every dialog, old
- *    markup included, unless the field or the dialog handled the key itself (`data-enter="own"`, a prevented key, a blurred field).
+ *    markup included, unless the field or the dialog handled the key itself (`data-enter="own"`, a prevented key, a blurred field);
+ *    the field is left first, as a click on the button leaves it, so what it commits on blur is kept (`acceptAsClick`).
  * `Dialog` is the markup with the existing class names (`dialog-backdrop`, `dialog`, `dialog-head`, `dialog-body`,
  * `dialog-foot`) so tests and guide scenes keep finding what they drive.
  * `resizable` lets the user drag the dialog's corner to a size of their own, its body scrolling and its content reflowing
@@ -124,6 +125,17 @@ export function keyAccepts(
     || ctrlEnterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, ctrlOrMeta: e.ctrlKey || e.metaKey, tag: field.tag, own: field.own });
 }
 
+/**
+ * The dialog accepted from a field, as a click on its primary button would: the field loses the focus first, so one that commits
+ * when it is left commits (a field taken off the page while focused is never told it lost the focus: Enter in a pen width, then
+ * the dialog closed by its Close, dropped the width typed). What that commit turned off or took away is not clicked.
+ */
+export function acceptAsClick(field: { blur(): void }, primary: { click(): void; disabled?: boolean; isConnected?: boolean }): void {
+  field.blur();
+  if (primary.disabled || primary.isConnected === false) return;
+  primary.click();
+}
+
 /** The backdrops now on the screen, newest last. */
 const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdrop:not(.clash-backdrop):not(.palette-backdrop):not(.dialog-pinned .dialog-backdrop)')];
 
@@ -176,7 +188,7 @@ export function useDialogLayer(): void {
       const primary = top.querySelector<HTMLButtonElement>('.dialog-foot .btn.primary:not(:disabled)');
       if (!primary) return;
       e.preventDefault();
-      primary.click();
+      acceptAsClick(t, primary);
     };
     document.addEventListener('keydown', onKey);
     const mo = new MutationObserver(() => sync());

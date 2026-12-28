@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ctrlEnterAccepts, enterAccepts, keyAccepts } from './Dialog';
+import { acceptAsClick, ctrlEnterAccepts, enterAccepts, keyAccepts } from './Dialog';
 
 const base = { key: 'Enter', defaultPrevented: false, mod: false, composing: false, tag: 'INPUT', inputType: 'text', own: false, stillFocused: true };
 
@@ -39,5 +39,20 @@ describe('Enter in a dialog (audit P2)', () => {
     const field = { tag: 'INPUT', inputType: 'text', own: false, stillFocused: true };
     expect(keyAccepts({ ...key, repeat: true }, field)).toBe(false);
     expect(keyAccepts({ ...key, ctrlKey: true, repeat: true }, { ...field, tag: 'TEXTAREA' })).toBe(false);
+  });
+  it('commits the field before it accepts, as a click on the button would (audit 28.12.2026)', () => {
+    // A field that commits when it loses the focus (a pen width in Object styles), in a dialog whose Close takes it off the page:
+    // a field taken off the page while it has the focus is never told it lost it (React, in Chrome and WebKit alike).
+    const commits: string[] = [];
+    let mounted = true;
+    const field = { typed: '0.25', blur() { if (mounted) commits.push(this.typed); } };
+    acceptAsClick(field, { click() { mounted = false; } });
+    expect(commits).toEqual(['0.25']);
+    expect(mounted).toBe(false);
+    // What the field's commit turned off (a value that does not read) is not clicked.
+    let clicked = 0;
+    const primary = { disabled: false, click() { clicked++; } };
+    acceptAsClick({ blur() { primary.disabled = true; } }, primary);
+    expect(clicked).toBe(0);
   });
 });
