@@ -12,7 +12,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { LengthField, NumberField } from '../../shell/cells';
 import { confirmAction } from '../../shell/prompts';
 import { refreshXrefs } from '../../viewport/xrefs';
-import { chooseXrefFile, XrefPanel } from './LinksDialog';
+import { askXrefGeo, chooseXrefFile, XrefPanel } from './LinksDialog';
 import { linkMode, linkPatch, MODE_LABEL, GROUP_MODES } from './groupRows';
 
 const UNITS = [{ value: 'auto', label: 'as the file says' }, { value: 'mm', label: 'millimetres' }, { value: 'cm', label: 'centimetres' }, { value: 'm', label: 'metres' }, { value: 'in', label: 'inches' }, { value: 'ft', label: 'feet' }];
@@ -26,6 +26,11 @@ export function XrefSection({ node }: { node: NodeDto }) {
   const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0));
   const update = (args: Record<string, unknown>) => void execute('drafting.updateXref', { id: node.id, ...args });
   const ro = !node.editable;
+  // By the map: the drawing's coordinate system confirmed first (decision 4912), as a new link's.
+  const placedBy = async (map: boolean) => {
+    const geo = map && !o.map ? await askXrefGeo(node.id) : {};
+    if (geo) update({ ...geo, map });
+  };
   const storeyId = typeof node.props.storeyId === 'string' ? node.props.storeyId : null;
   const path = typeof node.props.path === 'string' ? node.props.path : null;
   return (
@@ -40,7 +45,7 @@ export function XrefSection({ node }: { node: NodeDto }) {
         </dd>
         <dt>Placed</dt>
         <dd>
-          <select data-field="xref-place" value={o.map ? 'map' : 'origin'} disabled={ro} onChange={(e) => update({ map: e.target.value === 'map' })}>
+          <select data-field="xref-place" value={o.map ? 'map' : 'origin'} disabled={ro} onChange={(e) => void placedBy(e.target.value === 'map')}>
             <option value="origin">by its origin</option>
             <option value="map">by the map&apos;s coordinates</option>
           </select>

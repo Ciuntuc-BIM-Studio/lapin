@@ -122,6 +122,10 @@ export function ImportDxfDialog() {
     if (!viewId || busy || !file) return;
     setBusy(true);
     try {
+      // By the map's coordinates, the drawing's system said or chosen first, as the import asks (decision 4912); a project not
+      // tied to the map is asked nothing here (the engine says to tie it first), nor a link placed by its origin.
+      const geo = byMap && info?.map?.georeferenced ? await askGeo(info.map.geo) : {};
+      if (!geo) { setBusy(false); return; }
       const { mode: _mode, ...source } = file;
       const r = await execute('drafting.linkDxf', {
         ...source, viewId,
@@ -129,7 +133,7 @@ export function ImportDxfDialog() {
         at: [Number(at.x.replace(',', '.')) / 1000 || 0, Number(at.y.replace(',', '.')) / 1000 || 0],
         rotation: Number(rotation.replace(',', '.')) || 0,
         scale: Number(scale.replace(',', '.')) || 1,
-        layersOff: [...off], ...(byMap ? { map: true } : {}),
+        layersOff: [...off], ...(byMap ? { map: true, ...geo } : {}),
       }) as { file: string; entities: number; segments: number; units: string } | null;
       if (r) notify(tp('Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.', r.file, r.units, String(r.entities)));
       close();

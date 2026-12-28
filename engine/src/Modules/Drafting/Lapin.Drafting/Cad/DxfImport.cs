@@ -400,7 +400,7 @@ public static class DxfImport
     }
 
     /// <summary>A drawing's coordinates as the map check reads them (<see cref="GeoChecks.Assess"/>): its extents' corners and middle, in metres.</summary>
-    static List<(double X, double Y)> MapSample((Vec2 Min, Vec2 Max)? ext, double factor) => ext is not { } e ? [] :
+    public static List<(double X, double Y)> MapSample((Vec2 Min, Vec2 Max)? ext, double factor) => ext is not { } e ? [] :
     [
         (e.Min.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Max.Y * factor),
         (e.Min.X * factor, e.Max.Y * factor), ((e.Min.X + e.Max.X) / 2 * factor, (e.Min.Y + e.Max.Y) / 2 * factor),

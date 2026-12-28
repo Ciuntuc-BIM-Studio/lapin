@@ -21,6 +21,7 @@ import { Cell, LabeledLength, LabeledNumber, NumberField } from '../../shell/cel
 import { fitCrop, startCalibrate, useCloudTools } from './cloudCalibrate';
 import { CLOUD_MODES, CLOUD_UNITS, CLOUD_UPS } from '../../engine/files';
 import { query } from '../../engine/session';
+import { askGeo, type GeoCheck } from '../../shell/geoConfirm';
 import { refreshXrefs, useXrefs, countText, type XrefIndex } from '../../viewport/xrefs';
 import { cloudFormat, isCloudLink, isSplatLink, setCloudStatus, statusText, usePointClouds } from '../../viewport/pointClouds';
 
@@ -82,6 +83,16 @@ function CropPanel({ link }: { link: NodeDto }) {
 /** A linked DXF (File → Link DXF…, decision 2400): a link of kind xref, holding nothing in the model. */
 export const isXrefLink = (n: NodeDto) => n.type === 'LapinLink' && n.props.kind === 'xref';
 
+/**
+ * A linked DXF turned to the map's coordinates: its drawing's system said or chosen first, as Link DXF and the import ask
+ * (forum topic 645, decision 4912); the arguments to add, or null when the user cancelled. A project not tied to the map is
+ * asked nothing here: the engine says to tie it first.
+ */
+export async function askXrefGeo(id: string, units?: string): Promise<Record<string, unknown> | null> {
+  const c = await query('drafting.xrefGeo', { id, ...(units ? { units } : {}) }).catch(() => null) as GeoCheck | null;
+  return c && c.tied ? askGeo(c) : {};
+}
+
 /** Where a linked DXF lands: its unit, origin (m), turn and factor, asked then sent as one step. */
 async function placeXref(l: NodeDto): Promise<void> {
   const o = (l.props.options ?? {}) as { units?: string; at?: number[]; rotation?: number; scale?: number; map?: boolean };
@@ -93,7 +104,9 @@ async function placeXref(l: NodeDto): Promise<void> {
     numberField('rotation', 'Rotation (°)', o.rotation ?? 0), numberField('scale', 'Scale factor', o.scale ?? 1),
   ]);
   if (!r) return;
-  await execute('drafting.updateXref', { id: l.id, map: r.place === 'map', units: r.units, at: [Number(r.x), Number(r.y)], rotation: Number(r.rotation), scale: Number(r.scale) > 0 ? Number(r.scale) : 1 });
+  const geo = r.place === 'map' && !o.map ? await askXrefGeo(l.id, String(r.units)) : {};
+  if (!geo) return;
+  await execute('drafting.updateXref', { id: l.id, ...geo, map: r.place === 'map', units: r.units, at: [Number(r.x), Number(r.y)], rotation: Number(r.rotation), scale: Number(r.scale) > 0 ? Number(r.scale) : 1 });
 }
 
 /** A linked DXF's layers shown or not, and whether sheets print it: kept on the link, each change one undo step. */
