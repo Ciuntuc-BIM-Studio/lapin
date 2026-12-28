@@ -10,7 +10,7 @@ namespace Lapin.Architecture;
 /// thickness gives the wall a type with the same build-up whose core makes up the difference (its finishes kept): the
 /// project's type that has exactly that build-up, or one made from the wall's type (its attributes, sweeps and lintel
 /// rules copied) and named after it with the new thickness ("Partition wall 130mm" → "Partition wall 150mm"). A wall
-/// whose type has no layers keeps a thickness of its own.
+/// whose type has no layers keeps a thickness of its own; a wall of no type (<see cref="NoType"/>) has its own layers resized.
 /// </summary>
 public static partial class WallThickness
 {
@@ -26,6 +26,12 @@ public static partial class WallThickness
             var wall = Spatial.Require(edit.Model, id, IfcClass.Wall);
             var type = Walls.TypeOf(edit.Model, wall.Id);
             var layers = type == null ? [] : LayerSets.LayersOf(edit.Model, type.Id);
+            // A wall of no type with layers of its own (NoType): its own core resized, on it alone.
+            if (type == null && LayerSets.UsedLayersOf(edit.Model, wall.Id).Count > 0)
+            {
+                NoType.SetOwn(edit, [wall.Id], thickness, null);
+                continue;
+            }
             if (type == null || layers.Count == 0)
             {
                 // A wall that keeps a reference line grows round it (decision 685).

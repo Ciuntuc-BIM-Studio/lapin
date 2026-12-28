@@ -620,7 +620,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addSlab", "Floor", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.SlabType) : null;
+            // noType: a floor of no type, one layer of its own {material?, thickness?} (NoType; forum chat, Akani 18.12.2026).
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: false) : null;
+            var type = own == null && (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.SlabType) : null;
             // Inside the walls round a point (forum topic 97): the region they close there, as a room finds it.
             IReadOnlyList<Vec2> pts;
             double[]? arcs = null;
@@ -631,7 +633,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 (pts, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline."));
             }
             else (pts, arcs) = Slabs.OutlineArg(a["arcs"], Points(a));
-            var slab = Slabs.Add(ctx, storeyId, pts, Json.Number(a["offset"]) ?? 0, type, arcs);
+            var slab = Slabs.Add(ctx, storeyId, pts, Json.Number(a["offset"]) ?? 0, type, arcs, own);
             // Drawn as structural (the Structure tab's Floor, docs/plan-structural-usage.md): its Structural tick, in the same step.
             if (a[StructuralUsage.Key] is JsonValue lbs && lbs.TryGetValue<bool>(out var bearsS)) { var la = slab.CloneAttrs(); la[StructuralUsage.Key] = bearsS; ctx.Replace(slab = slab.With(attrs: la)); }
             // Its elliptical edges (audit S4, {ellipses: [{c, m, ratio, ccw} | null…]}) and its holes ({holes: [[[x, y]…]…], holeArcs?}).
@@ -848,12 +850,35 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setSlabType", "Change type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["typeId"], IfcClass.SlabType);
+            // Floors of no type given one: their own layer sets go once nothing points at them (NoType).
+            var own = NoType.OwnSets(ctx.Model, Ids(a));
             foreach (var id in Ids(a))
             {
                 Slabs.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Slab), type);
                 Slabs.FollowTypeKind(ctx, id);
             }
+            NoType.DropUnused(ctx, own);
             return null;
+        });
+
+        // No type (forum chat, Akani 18.12.2026, reminded 26.12; NoType): walls and floors with no type, each with layers of its own
+        // that are edited on it alone. setNoType {ids, thickness?, material?}: made of no type, keeping their build-up (the core
+        // resized or of the material given); setOwnLayers {ids, thickness?, material?}: an untyped one's core resized or of another
+        // material; makeTypeFrom {id, name?}: a type made of its build-up, the element given it.
+        r.Command("setNoType", "No type", (ctx, a) =>
+        {
+            NoType.Apply(ctx, Ids(a), Json.Number(a["thickness"]), (string?)a["material"]);
+            return null;
+        });
+        r.Command("setOwnLayers", "Change thickness or material", (ctx, a) =>
+        {
+            NoType.SetOwn(ctx, Ids(a), Json.Number(a["thickness"]), (string?)a["material"]);
+            return null;
+        });
+        r.Command("makeTypeFrom", "Make a type", (ctx, a) =>
+        {
+            var type = NoType.MakeType(ctx, (string?)a["id"] ?? throw new CommandException("Which wall or floor?"), (string?)a["name"]);
+            return new JsonObject { ["id"] = type.Id };
         });
 
         // Floor slopes and falls (docs/plan-floor-slopes.md, forum topic 157): points, lines, drains, edge slopes, regions, a room's.
@@ -1734,10 +1759,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             // No type said: the project's for new walls ("★ Use for new", audit P13), else the first, as before.
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
+            // noType: a wall of no type, one layer of its own {material?, thickness?} (NoType; forum chat, Akani 18.12.2026).
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: true) : null;
+            var type = own != null ? null : (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             var (p1, p2) = (P(a, "x1", "y1"), P(a, "x2", "y2"));
             var unjoined = a["join"] is JsonValue j && j.TryGetValue<bool>(out var join) && !join;
-            var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true);
+            var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true, own);
             if (!unjoined) Joins.Auto(ctx, Paths(ctx), wall.Id, Style(a["joinStyle"]) ?? JoinStyle.Mitre);
             return new JsonObject { ["id"] = wall.Id };
         });
@@ -1755,14 +1782,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // core's centre), which says which side of the line drawn the exterior goes, has nothing to mirror; an open shape keeps it.
             if (Flipped(a) && WallsAlong.IsClosed(shape)) { a = (JsonObject)a.DeepClone(); a.Remove("flip"); }
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: true) : null;
+            var type = own != null ? null : (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             WallReference.Line? line = a["reference"] is { } reference ? WallReference.Parse(reference) : null;
             // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off, flipped first when the
             // walls come with their exterior on the left (as DrawnWall flips them before setting them off).
             var left = 0.0;
             if (line is { IsCoreCentre: false } l)
             {
-                var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, type ?? WallTypes.EnsureDefault(ctx));
+                var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, own != null ? null : type ?? WallTypes.EnsureDefault(ctx), own);
                 if (Flipped(a)) Walls.Flip(ctx, ctx.Model.Get(probe.Id)!);
                 left = -WallReference.LeftOf(Walls.Section(ctx.Model, ctx.Model.Get(probe.Id)!), l);
                 ctx.Remove(probe.Id);
@@ -1772,7 +1800,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             foreach (var (p1, p2, rise) in WallsAlong.Pieces(shape, left))
             {
                 if ((p2 - p1).Length < 1e-3) continue;
-                var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, PathCurve.CheckRise(rise, (p2 - p1).Length), onReference: false);
+                var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, PathCurve.CheckRise(rise, (p2 - p1).Length), onReference: false, own);
                 ids.Add((JsonNode)wall.Id);
             }
             if (ids.Count == 0) throw new CommandException("The shape is too short for a wall.");
@@ -2012,12 +2040,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setWallType", "Change type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["typeId"], IfcClass.WallType);
+            // Walls of no type given one: their own layer sets go once nothing points at them (NoType).
+            var own = NoType.OwnSets(ctx.Model, Ids(a));
             foreach (var id in Ids(a))
             {
                 Walls.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Wall), type);
                 // Another type, another finished floor (forum topic 192): its openings measured from it must still fit.
                 OpeningSills.CheckWall(ctx.Model, ctx.Model.Get(id)!);
             }
+            NoType.DropUnused(ctx, own);
             return null;
         });
 
@@ -2427,11 +2458,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     /// <summary>Whether the walls asked for come mirrored across their axis, their exterior on the left as drawn (<c>flip: true</c>).</summary>
     static bool Flipped(JsonObject a) => a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip;
 
-    static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference)
+    static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference, IReadOnlyList<MaterialLayer>? own = null)
     {
         // Its top (the forum's topic #45): the one asked, else unconnected at a height given, else its type's, else the storey above.
-        var (top, topOffset, height, asked) = WallTop.ForNew(a, type ?? WallTypes.EnsureDefault(ctx));
-        var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type);
+        // A wall of no type (own layers): the one asked, else the storey above.
+        var (top, topOffset, height, asked) = WallTop.ForNew(a, own != null ? null : type ?? WallTypes.EnsureDefault(ctx));
+        var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type, own);
         if (top != null)
         {
             var ta = wall.CloneAttrs();

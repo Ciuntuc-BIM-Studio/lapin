@@ -219,12 +219,62 @@ public static class LayerSets
     public static void LayOut(IEdit edit, Entity occurrence, Entity type, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset, bool? negativeWhenNew = null)
     {
         var set = Of(edit.Model, type.Id);
-        var usage = UsageOf(edit.Model, occurrence.Id);
         if (set == null)
         {
-            if (usage != null) edit.Remove(usage.Id);
+            if (UsageOf(edit.Model, occurrence.Id) is { } usage) edit.Remove(usage.Id);
             return;
         }
+        Point(edit, occurrence, set, direction, offset, negativeWhenNew);
+    }
+
+    /// <summary>The layer set the occurrence's usage points at, whoever's it is (its type's, or its own), if it has one.</summary>
+    public static Entity? UsedSetOf(IModelView m, string occurrenceId) =>
+        UsageOf(m, occurrenceId) is { } u && Layers.ReadUsage(u) is { } lu && m.Get(lu.ForLayerSet) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
+
+    /// <summary>The layers of the set the occurrence's usage points at (its type's, or its own); none when it has no usage.</summary>
+    public static IReadOnlyList<MaterialLayer> UsedLayersOf(IModelView m, string occurrenceId) =>
+        UsedSetOf(m, occurrenceId) is { } set ? Layers.Read(set) : [];
+
+    /// <summary>How many usages point at each layer set: what tells a set an element has to itself from one it shares with a copy of it.</summary>
+    public static Dictionary<string, int> Users(IModelView m)
+    {
+        var o = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var u in m.OfClass(IfcClass.MaterialLayerSetUsage))
+            if (Layers.ReadUsage(u) is { } lu) o[lu.ForLayerSet] = o.GetValueOrDefault(lu.ForLayerSet) + 1;
+        return o;
+    }
+
+    /// <summary>Whether the layer set is a type's (associated with one), not an element's own.</summary>
+    public static bool IsTypes(IModelView m, string setId) =>
+        m.RelationsOf(setId, IfcClass.RelAssociatesMaterial).Any(r => r.Relating == setId);
+
+    /// <summary>
+    /// An element of no type (forum chat, Akani 18.12.2026: "No type"): its usage points at a layer set of its own, holding
+    /// <paramref name="layers"/>; the set it already uses rewritten when it is its alone (no type's, no other usage pointing
+    /// at it: <paramref name="users"/>, <see cref="Users"/>, asked once per command), else a new one made for it, so a copy
+    /// that shares its set is never changed with it. Its offset as <see cref="LayOut"/> gives it.
+    /// </summary>
+    public static Entity LayOutOwn(IEdit edit, Entity occurrence, IReadOnlyList<MaterialLayer> layers, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset,
+        bool? negativeWhenNew = null, IReadOnlyDictionary<string, int>? users = null)
+    {
+        if (layers.Count == 0 || !layers.Any(l => l.Thickness > 0)) throw new CommandException("An element of no type needs a layer with a thickness.");
+        var current = UsedSetOf(edit.Model, occurrence.Id);
+        Entity set;
+        if (current != null && !IsTypes(edit.Model, current.Id) && (users ?? Users(edit.Model)).GetValueOrDefault(current.Id) <= 1)
+            edit.Replace(set = current.With(attrs: Layers.Write(layers, current.CloneAttrs())));
+        else
+        {
+            set = new Entity(edit.NewId(), IfcClass.MaterialLayerSet, occurrence.Name, Layers.Write(layers));
+            edit.Add(set);
+        }
+        Point(edit, occurrence, set, direction, offset, negativeWhenNew);
+        return set;
+    }
+
+    /// <summary>The occurrence's usage (made when it has none) pointed at <paramref name="set"/>, its offset given by <paramref name="offset"/>.</summary>
+    static void Point(IEdit edit, Entity occurrence, Entity set, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset, bool? negativeWhenNew)
+    {
+        var usage = UsageOf(edit.Model, occurrence.Id);
         var layers = Layers.Read(set);
         var negative = usage != null ? Layers.ReadUsage(usage) is { Negative: true } : negativeWhenNew ?? false;
         var attrs = Layers.WriteUsage(new LayerUsage(set.Id, negative, offset(layers, negative)));

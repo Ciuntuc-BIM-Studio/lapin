@@ -49,10 +49,19 @@ public static partial class Walls
         return edit.Model.Get(wall.Id)!;
     }
 
-    public static Entity AddUnjoined(IEdit edit, string storeyId, Vec2 start, Vec2 end, double height, double baseOffset, Entity? type)
+    /// <remarks><paramref name="own"/>: a wall of no type (<see cref="NoType"/>), of these layers of its own; <paramref name="type"/> is not read then.</remarks>
+    public static Entity AddUnjoined(IEdit edit, string storeyId, Vec2 start, Vec2 end, double height, double baseOffset, Entity? type, IReadOnlyList<MaterialLayer>? own = null)
     {
         if ((end - start).Length < MinLength) throw new CommandException("A wall needs two different points.");
         if (!(height > 0)) throw new CommandException("A wall's height must be positive.");
+        if (own != null)
+        {
+            var untyped = new Entity(edit.NewId(), IfcClass.Wall, NoType.WallName, Attrs(start, end, height, baseOffset), "STANDARD");
+            edit.Add(untyped);
+            Spatial.Contain(edit, storeyId, untyped.Id);
+            NoType.LayOutNew(edit, untyped, own);
+            return edit.Model.Get(untyped.Id)!;
+        }
         type ??= WallTypes.EnsureDefault(edit);
         var wall = new Entity(edit.NewId(), IfcClass.Wall, type.Name, Attrs(start, end, height, baseOffset), "STANDARD");
         edit.Add(wall);
@@ -65,7 +74,9 @@ public static partial class Walls
     public static void SetType(IEdit edit, Entity wall, Entity type)
     {
         // A wall still named after its old type (Add names it so) takes the new type's name; a name given to it stays (issue #16).
-        if (TypeOf(edit.Model, wall.Id) is { } old && old.Id != type.Id && edit.Model.Get(wall.Id) is { } current && current.Name == old.Name)
+        // So too one of no type still named as one is named (NoType.WallName).
+        var old = TypeOf(edit.Model, wall.Id);
+        if (edit.Model.Get(wall.Id) is { } current && (old != null ? old.Id != type.Id && current.Name == old.Name : current.Name == NoType.WallName))
             edit.Replace(wall = current.With(name: type.Name));
         edit.Relate(IfcClass.RelDefinesByType, type.Id, wall.Id);
         LayOut(edit, wall, type);

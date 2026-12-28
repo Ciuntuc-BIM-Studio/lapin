@@ -247,13 +247,27 @@ public static class Slabs
 
     public static void SetType(IEdit edit, Entity slab, Entity type)
     {
+        // A floor of no type still named as one is named (NoType.FloorName) takes the type's name, as a wall does.
+        if (edit.Model.RelatingOf(slab.Id, IfcClass.RelDefinesByType) == null && edit.Model.Get(slab.Id) is { } current && current.Name == NoType.FloorName)
+            edit.Replace(slab = current.With(name: type.Name));
         edit.Relate(IfcClass.RelDefinesByType, type.Id, slab.Id);
         LayOut(edit, slab, type);
     }
 
-    public static Entity Add(IEdit edit, string storeyId, IReadOnlyList<Vec2> contour, double offset, Entity? type, IReadOnlyList<double>? rises = null)
+    /// <remarks><paramref name="own"/>: a floor of no type (<see cref="NoType"/>), of these layers of its own; <paramref name="type"/> is not read then.</remarks>
+    public static Entity Add(IEdit edit, string storeyId, IReadOnlyList<Vec2> contour, double offset, Entity? type, IReadOnlyList<double>? rises = null, IReadOnlyList<MaterialLayer>? own = null)
     {
         var (pts, arcs) = rises != null ? ArcOutline.Check(contour, rises) : ([.. CheckContour(contour)], null);
+        if (own != null)
+        {
+            var oa = new JsonObject { ["offset"] = offset };
+            SetOutline(oa, pts, arcs);
+            var untyped = new Entity(edit.NewId(), IfcClass.Slab, NoType.FloorName, oa, "FLOOR");
+            edit.Add(untyped);
+            Spatial.Contain(edit, storeyId, untyped.Id);
+            NoType.LayOutNew(edit, untyped, own);
+            return edit.Model.Get(untyped.Id)!;
+        }
         type ??= EnsureDefaultType(edit);
         var attrs = new JsonObject { ["offset"] = offset };
         SetOutline(attrs, pts, arcs);
