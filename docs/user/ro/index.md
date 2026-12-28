@@ -25,7 +25,7 @@ Pe plăci NVIDIA, Lapin pornește WebKitGTK cu comutatoarele care țin fereastra
 
 ## De unde începi
 
-Ești nou în Lapin? Citește [Primii pași](getting-started.md), apoi [Pereți](walls.md). Celelalte pagini se pot citi în orice ordine. Preferi să vezi? Pagina [Video](videos.md) are câte un tutorial scurt pentru fiecare parte din Lapin.
+Nu ești sigur că Lapin face ce îți trebuie? [Ce face Lapin și ce nu face](features.md) îți spune sincer, pe domenii. Ești nou în Lapin? Citește [Primii pași](getting-started.md), apoi [Pereți](walls.md). Celelalte pagini se pot citi în orice ordine. Preferi să vezi? Pagina [Video](videos.md) are câte un tutorial scurt pentru fiecare parte din Lapin.
 
 <!-- pages -->
 
