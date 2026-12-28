@@ -62,12 +62,14 @@ public static partial class WallThickness
 
     /// <summary>
     /// A build-up as a text two equal ones share: each layer's material, thickness to a hundredth of a mm, core, height band, pieces,
-    /// priority, declared thermal resistance and declared sd (PR #247: two build-ups differing only in a layer's R or sd are two types).
+    /// priority, declared thermal resistance and declared sd (PR #247: two build-ups differing only in a layer's R or sd are two types),
+    /// and whether it is marked to wrap or runs to the floor below or above (audit 28.12.2026: nor is a build-up whose render turns the
+    /// ends, or runs down over the slab's edge, one whose render does not).
     /// </summary>
     public static string Key(IReadOnlyList<MaterialLayer> layers) => string.Join(";", layers.Select(l => string.Join("|",
         l.Material, Math.Round(l.Thickness * 1e5).ToString(CultureInfo.InvariantCulture), l.Core, l.From?.ToString("R", CultureInfo.InvariantCulture), l.To?.ToString("R", CultureInfo.InvariantCulture),
         l.Parts == null ? "" : string.Join(",", l.Parts.Select(p => $"{p.Material}:{p.Height.ToString("R", CultureInfo.InvariantCulture)}")), l.Priority,
-        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture), l.DeclaredSd?.ToString("R", CultureInfo.InvariantCulture))));
+        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture), l.DeclaredSd?.ToString("R", CultureInfo.InvariantCulture), l.Wraps == true ? "wraps" : "", l.ExtendDown == true ? "down" : "", l.ExtendUp == true ? "up" : "")));
 
     static bool Same(IReadOnlyList<MaterialLayer> a, IReadOnlyList<MaterialLayer> b) => Key(a) == Key(b);
 

@@ -158,4 +158,50 @@ public sealed class WallLayerWrapTests : IDisposable
         Assert.Equal(All(f, wall), b.Session.Geometry(back.Id)!.Parts.Sum(p => Measure.Volume(p.Solid)), 4);
         Assert.Equal(WallEndShapes.Both, WallEndShapes.Of(b.Model, back, 0).Face);
     }
+
+    /// <summary>
+    /// Audit 28.12.2026: a wall's thickness typed on the wall takes the project's type of exactly that build-up. Two build-ups
+    /// that differ only in which layers are marked to wrap are two types (as two that differ in a layer's declared R are, PR #247):
+    /// the plain wall made 400 mm thick took the type made for the marked one, so its render turned its ends, unasked.
+    /// </summary>
+    [Fact]
+    public void A_thickness_typed_on_a_wall_does_not_take_a_type_that_differs_in_its_layers_marks()
+    {
+        var f = new Fixture();
+        var plain = Type(f, Etics(), Shape("return", "first"));
+        var marked = (string)f.Run("architecture.createWallType", new JsonObject { ["name"] = "Marked", ["layers"] = Etics(renderMark: true), ["endShape"] = Shape("return", "first") })!["id"]!;
+        var a = f.Wall(0, 0, Length, 0, marked, height: Height);
+        var b = f.Wall(0, 5, Length, 5, plain, height: Height);
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(a), ["thickness"] = 0.4 });
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(b), ["thickness"] = 0.4 });
+        var (ofA, ofB) = (Walls.TypeOf(f.Model, a)!, Walls.TypeOf(f.Model, b)!);
+        Assert.True(LayerSets.LayersOf(f.Model, ofA.Id)[0].Wraps);
+        Assert.NotEqual(ofA.Id, ofB.Id);
+        Assert.All(LayerSets.LayersOf(f.Model, ofB.Id), l => Assert.Null(l.Wraps));
+        // The plain wall's return still turns every layer up to its core: the EPS too.
+        Assert.Equal(Render, Vertices(f, b, "layer:1").Min(p => p.X), 6);
+        Assert.Equal(Render + Eps, Vertices(f, b, "layer:2").Min(p => p.X), 6);
+    }
+
+    /// <summary>The same for a layer that runs down to the floor below (extendDown): the wall whose render stops at its base keeps a type whose render does.</summary>
+    [Fact]
+    public void A_thickness_typed_on_a_wall_does_not_take_a_type_that_differs_in_a_layer_running_down()
+    {
+        var f = new Fixture();
+        JsonArray Layers(bool down)
+        {
+            var render = L("Render", Render);
+            if (down) render["extendDown"] = true;
+            return [render, L("Brick", Brick, true), L("Plaster", Plaster)];
+        }
+        var runs = (string)f.Run("architecture.createWallType", new JsonObject { ["name"] = "Runs down", ["layers"] = Layers(true) })!["id"]!;
+        var stops = (string)f.Run("architecture.createWallType", new JsonObject { ["name"] = "Stops", ["layers"] = Layers(false) })!["id"]!;
+        var a = f.Wall(0, 0, Length, 0, runs, height: Height);
+        var b = f.Wall(0, 5, Length, 5, stops, height: Height);
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(a), ["thickness"] = 0.4 });
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(b), ["thickness"] = 0.4 });
+        Assert.True(LayerSets.LayersOf(f.Model, Walls.TypeOf(f.Model, a)!.Id)[0].ExtendDown);
+        Assert.NotEqual(Walls.TypeOf(f.Model, a)!.Id, Walls.TypeOf(f.Model, b)!.Id);
+        Assert.All(LayerSets.LayersOf(f.Model, Walls.TypeOf(f.Model, b)!.Id), l => Assert.Null(l.ExtendDown));
+    }
 }
