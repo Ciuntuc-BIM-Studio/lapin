@@ -14807,6 +14807,20 @@ export const ES: Record<string, string> = {
   "Wall type: total thickness (mm)": "Tipo de muro: espesor total (mm)",
   "Wall type: R (m²K/W)": "Tipo de muro: R (m²K/W)",
   "Wall type: U (W/m²K)": "Tipo de muro: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Encabezados de grupo",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Una fila de encabezado sobre las filas de cada valor de los campos de subtotal, en cada nivel; con varios campos, también una línea de totales en cada nivel",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "En una fórmula, @total(campo) es la suma del campo en toda la tabla y @group(campo) su suma en el grupo de la fila (sus valores de subtotal, si no su agrupación): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Oculta en los planos",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Oculta en los planos: la columna sigue en la tabla, el CSV y el libro, pero los planos y sus PDF y DXF la omiten",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Este plano",
+  "Add a sheet": "Añadir un plano",
+  "Any sheet or none": "Cualquier plano o ninguno",
+  "This sheet (each the schedule is placed on)": "Este plano (cada uno en que está colocada la tabla)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Solo los elementos que muestran las vistas de estos planos, como los muestran sus dibujos (su Visibilidad / Gráficos y los elementos ocultos en ellas)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

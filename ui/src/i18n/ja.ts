@@ -21317,6 +21317,20 @@ export const JA: Record<string, string> = {
   "Wall type: total thickness (mm)": "壁タイプ: 総厚 (mm)",
   "Wall type: R (m²K/W)": "壁タイプ: R (m²K/W)",
   "Wall type: U (W/m²K)": "壁タイプ: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "グループ見出し",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "小計フィールドの値ごとの行の上に見出し行を各レベルで表示。複数のフィールドでは各レベルに合計行も表示",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "数式では、@total(フィールド) は集計表全体でのフィールドの合計、@group(フィールド) は行のグループ（小計の値、なければグループ化）での合計です: = Area / @total(Area)。",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "シートで非表示",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "シートで非表示: 列は集計表、CSV、ブックに残りますが、シートとその PDF・DXF には出ません",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "このシート",
+  "Add a sheet": "シートを追加",
+  "Any sheet or none": "任意のシートまたはなし",
+  "This sheet (each the schedule is placed on)": "このシート（集計表が配置された各シート）",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "これらのシート上のビューが表示する要素のみ。図面での表示どおり（表示/グラフィックスと、ビューで非表示にした要素を反映）",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

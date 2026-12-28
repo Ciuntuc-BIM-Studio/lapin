@@ -14807,6 +14807,20 @@ export const PL: Record<string, string> = {
   "Wall type: total thickness (mm)": "Typ ściany: grubość całkowita (mm)",
   "Wall type: R (m²K/W)": "Typ ściany: R (m²K/W)",
   "Wall type: U (W/m²K)": "Typ ściany: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Nagłówki grup",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Wiersz nagłówka nad wierszami każdej wartości pól sum częściowych, na każdym poziomie; przy kilku polach także wiersz sum na każdym poziomie",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "W formule @total(pole) to suma pola w całym zestawieniu, a @group(pole) jego suma w grupie wiersza (jej wartości sum częściowych, w przeciwnym razie jej grupowanie): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Ukryta na arkuszach",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Ukryta na arkuszach: kolumna zostaje w zestawieniu, CSV i skoroszycie, ale arkusze i ich PDF i DXF ją pomijają",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Ten arkusz",
+  "Add a sheet": "Dodaj arkusz",
+  "Any sheet or none": "Dowolny arkusz lub żaden",
+  "This sheet (each the schedule is placed on)": "Ten arkusz (każdy, na którym umieszczono zestawienie)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Tylko elementy, które pokazują widoki na tych arkuszach, tak jak pokazują je ich rysunki (ich Widoczność / Grafika i elementy w nich ukryte)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

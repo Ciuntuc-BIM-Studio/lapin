@@ -14800,6 +14800,20 @@ export const ZH: Record<string, string> = {
   "Wall type: total thickness (mm)": "墙类型：总厚度 (mm)",
   "Wall type: R (m²K/W)": "墙类型：R (m²K/W)",
   "Wall type: U (W/m²K)": "墙类型：U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "分组标题",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "在每个小计字段值的行上方显示标题行，逐级显示；有多个字段时，每一级也有合计行",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "在公式中，@total(字段) 是该字段在整个明细表中的总和，@group(字段) 是其在该行所在组（小计值，否则为分组）中的总和：= Area / @total(Area)。",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "在图纸上隐藏",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "在图纸上隐藏：该列保留在明细表、CSV 和工作簿中，但图纸及其 PDF 和 DXF 不显示它",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "本图纸",
+  "Add a sheet": "添加图纸",
+  "Any sheet or none": "任意图纸或无",
+  "This sheet (each the schedule is placed on)": "本图纸（放置该明细表的每张图纸）",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "仅限这些图纸上的视图所显示的元素，按其图面显示（考虑其可见性/图形以及在其中隐藏的元素）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

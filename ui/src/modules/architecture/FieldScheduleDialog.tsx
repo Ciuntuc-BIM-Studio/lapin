@@ -10,19 +10,20 @@ import { DialogFrame, FrameRow } from '../../shell/DialogFrame';
 import { useDialogFrames } from '../../shell/dialogFrameState';
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Plus, TableCellsMerge, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowDownWideNarrow, ArrowUp, EyeOff, Plus, TableCellsMerge, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { ConditionGroupEditor } from '../../shell/ConditionGroupEditor';
 import { fromNativeGroup, toNativeGroup, type UGroup } from '../../shell/conditionGroup';
 import { FieldPicker } from '../../shell/FieldPicker';
 import {
-  AGGREGATES, AGGREGATE_LABELS, DIMENSIONS, UNITS, cleanOptions, fieldValuesAt, moved, partSources, shortToken, sortOf,
+  AGGREGATES, AGGREGATE_LABELS, DIMENSIONS, THIS_SHEET, UNITS, cleanOptions, fieldValuesAt, moved, partSources, shortToken, sortOf,
   type Condition, type FieldColumn, type FieldGroupDef, type FieldOptions, type PartSource,
 } from '../../shell/fieldSchedule';
 import { VIEW_LEVEL_MODES } from '../../shell/levelDatum';
 
 const LEVEL_TIP = 'Its values are levels, written as the drawings write them: as the project\'s, relative to ±0.00, as altitudes or both';
+const SHEET_HIDDEN_TIP = 'Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out';
 const MERGE_TIP = 'Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)';
 
 /** Chips and a box that adds what is typed (or picked from the project's values). */
@@ -60,6 +61,10 @@ export function FieldScheduleDialog() {
   const frameOn = useDialogFrames((st) => st.newFrame);
   // The values a filter's boxes suggest are read when a box is first used, not at every opening: each is a pass over every element.
   const version = useSession((s) => s.version);
+  // The project's sheets, for the filter by sheet (decision 4885).
+  const nodes = useSession((s) => s.nodes);
+  const sheetList = useMemo(() => [...nodes.values()].filter((n) => n.type === 'LapinSheet')
+    .map((n) => ({ id: n.id, name: `${String(n.props.number ?? '')} · ${n.name}`.replace(/^ · /, '') })), [nodes]);
   const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     let live = true;
@@ -105,6 +110,16 @@ export function FieldScheduleDialog() {
           {DIMENSIONS.map((d) => (
             <Chips key={d.key} list={filter[d.key] ?? []} onChange={(l) => setFilter({ [d.key]: l })} suggest={values[d.key] ?? []} label={d.label} testId={`fs-${d.key}`} onAsk={() => setAsked((a) => (a.has(d.key) ? a : new Set(a).add(d.key)))} />
           ))}
+          {/* Filter by sheet (decision 4885): what the views on these sheets show, as they show it. */}
+          <div className="fs-chips" data-testid="fs-sheets" title="Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)">
+            <span className="fs-chips-label">On sheets</span>
+            {(o.sheets ?? []).map((sid) => <span key={sid} className="chip on">{sid === THIS_SHEET ? <span>This sheet</span> : <span data-no-i18n>{sheetList.find((x) => x.id === sid)?.name ?? sid}</span>}<button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, sheets: (o.sheets ?? []).filter((x) => x !== sid) })}><X size={10} /></button></span>)}
+            <select value="" aria-label="On sheets" data-testid="fs-sheets-add" onChange={(e) => { const v = e.target.value; if (v && !(o.sheets ?? []).includes(v)) setO({ ...o, sheets: [...(o.sheets ?? []), v] }); }}>
+              <option value="">{(o.sheets ?? []).length ? 'Add a sheet' : 'Any sheet or none'}</option>
+              {!(o.sheets ?? []).includes(THIS_SHEET) && <option value={THIS_SHEET}>This sheet (each the schedule is placed on)</option>}
+              {sheetList.filter((x) => !(o.sheets ?? []).includes(x.id)).map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
+            </select>
+          </div>
           <ConditionGroupEditor testPrefix="fs" allowGroups group={group} newCondition={() => ({ field: '', op: '=', value: '' })}
             onChange={(g) => { setGroup(g); const n = toNativeGroup(g); setFilter({ match: n.match, conditions: n.conditions as Condition[], nested: n.nested }); }} />
 
@@ -126,6 +141,7 @@ export function FieldScheduleDialog() {
 
           <h4 className="eyebrow">Columns</h4>
           <p className="muted small">A field or a formula (= NetSideArea * 1.1). When rows are grouped, the aggregate says how a column's values are added up.</p>
+          <p className="muted small">In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).</p>
           <div className="fs-rows" data-testid="fs-columns">
             {columns.map((c, i) => {
               const formula = c.formula !== undefined;
@@ -148,6 +164,7 @@ export function FieldScheduleDialog() {
                     {VIEW_LEVEL_MODES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                   </select>
                   <button type="button" className={`chip${c.merge ? ' on' : ''}`} data-testid={`fs-col-merge-${i}`} title={MERGE_TIP} aria-label="Merge repeated values" aria-pressed={c.merge === true} onClick={() => setColumn(i, { merge: c.merge ? undefined : true })}><TableCellsMerge size={12} /></button>
+                  <button type="button" className={`chip${c.sheetHidden ? ' on' : ''}`} data-testid={`fs-col-sheet-hidden-${i}`} title={SHEET_HIDDEN_TIP} aria-label="Hidden on sheets" aria-pressed={c.sheetHidden === true} onClick={() => setColumn(i, { sheetHidden: c.sheetHidden ? undefined : true })}><EyeOff size={12} /></button>
                   <Order i={i} n={columns.length} on={(by) => setO({ ...o, columns: moved(columns, i, by) })} />
                   <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setO({ ...o, columns: columns.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
                 </div>
@@ -186,6 +203,7 @@ export function FieldScheduleDialog() {
           {subtotals.some((g) => g.trim()) && (
             <div className="dframe-group-body">
               <FrameRow label="Totals under each group" title="Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together"><input type="checkbox" checked={o.subtotalsUnder === true} onChange={(e) => setO({ ...o, subtotalsUnder: e.target.checked || undefined })} data-testid="fs-subtotals-under" /></FrameRow>
+              <FrameRow label="Group headings" title="A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too"><input type="checkbox" checked={o.groupHeadings === true} onChange={(e) => setO({ ...o, groupHeadings: e.target.checked || undefined })} data-testid="fs-group-headings" /></FrameRow>
             </div>
           )}
 

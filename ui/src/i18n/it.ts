@@ -14768,6 +14768,20 @@ export const IT: Record<string, string> = {
   "Wall type: total thickness (mm)": "Tipo di muro: spessore totale (mm)",
   "Wall type: R (m²K/W)": "Tipo di muro: R (m²K/W)",
   "Wall type: U (W/m²K)": "Tipo di muro: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Intestazioni di gruppo",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Una riga d'intestazione sopra le righe di ogni valore dei campi di subtotale, a ogni livello; con più campi, anche una riga di totali a ogni livello",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "In una formula, @total(campo) è la somma del campo su tutto l'abaco e @group(campo) la sua somma sul gruppo della riga (i suoi valori di subtotale, altrimenti il suo raggruppamento): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Nascosta nelle tavole",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Nascosta nelle tavole: la colonna resta nell'abaco, nel CSV e nella cartella di lavoro, ma le tavole e i loro PDF e DXF la omettono",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Questa tavola",
+  "Add a sheet": "Aggiungi una tavola",
+  "Any sheet or none": "Qualsiasi tavola o nessuna",
+  "This sheet (each the schedule is placed on)": "Questa tavola (ognuna su cui è posto l'abaco)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Solo gli elementi che le viste di queste tavole mostrano, come li mostrano i loro disegni (la loro Visibilità / Grafica e gli elementi nascosti in esse)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -20927,6 +20927,20 @@ export const EL: Record<string, string> = {
   "Wall type: total thickness (mm)": "Τύπος τοίχου: συνολικό πάχος (mm)",
   "Wall type: R (m²K/W)": "Τύπος τοίχου: R (m²K/W)",
   "Wall type: U (W/m²K)": "Τύπος τοίχου: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Επικεφαλίδες ομάδων",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Μια γραμμή επικεφαλίδας πάνω από τις γραμμές κάθε τιμής των πεδίων μερικών συνόλων, σε κάθε επίπεδο· με πολλά πεδία, και μια γραμμή συνόλων σε κάθε επίπεδο",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "Σε έναν τύπο, το @total(πεδίο) είναι το άθροισμα του πεδίου σε όλο τον πίνακα και το @group(πεδίο) το άθροισμά του στην ομάδα της γραμμής (οι τιμές μερικών συνόλων της, αλλιώς η ομαδοποίησή της): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Κρυφό στα φύλλα",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Κρυφό στα φύλλα: η στήλη μένει στον πίνακα, στο CSV και στο βιβλίο εργασίας, αλλά τα φύλλα και τα PDF και DXF τους την παραλείπουν",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Αυτό το φύλλο",
+  "Add a sheet": "Προσθήκη φύλλου",
+  "Any sheet or none": "Οποιοδήποτε φύλλο ή κανένα",
+  "This sheet (each the schedule is placed on)": "Αυτό το φύλλο (κάθε φύλλο όπου είναι τοποθετημένος ο πίνακας)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Μόνο τα στοιχεία που δείχνουν οι όψεις σε αυτά τα φύλλα, όπως τα δείχνουν τα σχέδιά τους (η Ορατότητα / Γραφικά τους και τα στοιχεία που είναι κρυμμένα σε αυτές)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

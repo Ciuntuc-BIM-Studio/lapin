@@ -30,7 +30,8 @@ import { scaleText } from '../engine/unitsStore';
 import { mergeLayout, spannedKeys, type CellMerge } from './scheduleMerges';
 
 interface GridDto {
-  columns: { key: string; label: string; custom: boolean }[];
+  /** sheetHidden: kept here, left out of sheets (decision 4883): shown greyed. */
+  columns: { key: string; label: string; custom: boolean; sheetHidden?: boolean }[];
   rows: { key: string; manual: boolean; cells: string[]; typed: string[] }[];
   /** Cells merged over the rows under them (forum topic 121), as the drawing merges them. */
   merges?: CellMerge[];
@@ -278,7 +279,7 @@ export function ScheduleView() {
           <div className="schedule-grid" data-testid="schedule-grid">
             <table>
               <thead><tr><th />{d.grid.columns.map((c) => (
-                <th key={c.key}>
+                <th key={c.key} className={c.sheetHidden ? 'sheet-hidden' : undefined} title={c.sheetHidden ? 'Hidden on sheets' : undefined}>
                   {c.custom
                     ? <><CellInput value={c.label} title="The column's name" onCommit={(t) => { if (t.trim()) void execute('architecture.renameScheduleColumn', { id: node.id, column: c.key, label: t }); }} />
                       <button type="button" className="icon mini" title="Remove the column" aria-label="Remove the column" onClick={() => void execute('architecture.removeScheduleColumn', { id: node.id, column: c.key })}>×</button></>
@@ -299,7 +300,7 @@ export function ScheduleView() {
                       const entries = spannedKeys(d.grid!.rows, ri, span);
                       const over = r.typed.includes(c.key);
                       return (
-                        <td key={c.key} rowSpan={span > 1 ? span : undefined} className={`${over ? 'overridden' : ''}${span > 1 ? ' merged' : ''}`} title={over ? 'Typed over the model\'s value' : undefined}>
+                        <td key={c.key} rowSpan={span > 1 ? span : undefined} className={`${over ? 'overridden' : ''}${span > 1 ? ' merged' : ''}${c.sheetHidden ? ' sheet-hidden' : ''}`} title={over ? 'Typed over the model\'s value' : undefined}>
                           {over && <button type="button" className="icon mini" title="Back to the model's value" aria-label="Back to the model's value" onClick={() => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: null })}>↺</button>}
                           <CellInput value={r.cells[i] ?? ''} onCommit={(t) => void execute('architecture.scheduleCell', { id: node.id, entries, row: c.key, text: t })} />
                         </td>

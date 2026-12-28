@@ -20962,6 +20962,20 @@ export const UK: Record<string, string> = {
   "Wall type: total thickness (mm)": "Тип стіни: загальна товщина (mm)",
   "Wall type: R (m²K/W)": "Тип стіни: R (m²K/W)",
   "Wall type: U (W/m²K)": "Тип стіни: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Заголовки груп",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Рядок заголовка над рядками кожного значення полів проміжних підсумків, на кожному рівні; за кількох полів — і рядок підсумків на кожному рівні",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "У формулі @total(поле) — сума поля по всій специфікації, а @group(поле) — його сума по групі рядка (її значення проміжних підсумків, інакше її групування): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Прихований на аркушах",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Прихований на аркушах: стовпець лишається у специфікації, CSV і книзі, але аркуші та їхні PDF і DXF його не показують",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Цей аркуш",
+  "Add a sheet": "Додати аркуш",
+  "Any sheet or none": "Будь-який аркуш або жоден",
+  "This sheet (each the schedule is placed on)": "Цей аркуш (кожен, на якому розміщено специфікацію)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Лише елементи, які показують види на цих аркушах, так, як їх показують їхні креслення (їхня Видимість / Графіка та приховані в них елементи)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

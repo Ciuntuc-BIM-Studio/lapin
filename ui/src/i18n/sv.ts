@@ -20984,6 +20984,20 @@ export const SV: Record<string, string> = {
   "Wall type: total thickness (mm)": "Väggtyp: total tjocklek (mm)",
   "Wall type: R (m²K/W)": "Väggtyp: R (m²K/W)",
   "Wall type: U (W/m²K)": "Väggtyp: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Grupprubriker",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "En rubrikrad över raderna för varje värde i delsummefälten, på varje nivå; med flera fält även en summarad på varje nivå",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "I en formel är @total(fält) fältets summa över hela förteckningen och @group(fält) dess summa över radens grupp (dess delsummevärden, annars dess gruppering): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Dold på ritningsblad",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Dold på ritningsblad: kolumnen finns kvar i förteckningen, CSV och arbetsboken, men ritningsbladen och deras PDF och DXF utelämnar den",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Detta ritningsblad",
+  "Add a sheet": "Lägg till ett ritningsblad",
+  "Any sheet or none": "Valfritt ritningsblad eller inget",
+  "This sheet (each the schedule is placed on)": "Detta ritningsblad (varje blad förteckningen är placerad på)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Bara de element som vyerna på dessa ritningsblad visar, så som deras ritningar visar dem (deras synlighet/grafik och elementen som är dolda i dem)",
 };
 
 /** Phrases with a number or a name in them. */

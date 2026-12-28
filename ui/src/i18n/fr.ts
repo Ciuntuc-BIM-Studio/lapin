@@ -14769,6 +14769,20 @@ export const FR: Record<string, string> = {
   "Wall type: total thickness (mm)": "Type de mur : épaisseur totale (mm)",
   "Wall type: R (m²K/W)": "Type de mur : R (m²K/W)",
   "Wall type: U (W/m²K)": "Type de mur : U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "En-têtes de groupe",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Une ligne d'en-tête au-dessus des lignes de chaque valeur des champs de sous-total, à chaque niveau ; avec plusieurs champs, une ligne de totaux à chaque niveau aussi",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "Dans une formule, @total(champ) est la somme du champ sur toute la nomenclature et @group(champ) sa somme sur le groupe de la ligne (ses valeurs de sous-total, sinon son regroupement) : = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Masquée sur les feuilles",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Masquée sur les feuilles : la colonne reste dans la nomenclature, le CSV et le classeur, mais les feuilles et leurs PDF et DXF l'omettent",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Cette feuille",
+  "Add a sheet": "Ajouter une feuille",
+  "Any sheet or none": "N'importe quelle feuille ou aucune",
+  "This sheet (each the schedule is placed on)": "Cette feuille (chacune où la nomenclature est placée)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Seulement les éléments que montrent les vues de ces feuilles, comme leurs dessins les montrent (leur Visibilité / Graphismes et les éléments qui y sont masqués)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

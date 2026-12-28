@@ -21084,6 +21084,20 @@ export const HE: Record<string, string> = {
   "Wall type: total thickness (mm)": "סוג קיר: עובי כולל (mm)",
   "Wall type: R (m²K/W)": "סוג קיר: R (m²K/W)",
   "Wall type: U (W/m²K)": "סוג קיר: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "כותרות קבוצה",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "שורת כותרת מעל השורות של כל ערך בשדות סכומי הביניים, בכל רמה; עם כמה שדות, גם שורת סיכום בכל רמה",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "בנוסחה, ‎@total(שדה) הוא סכום השדה בכל הטבלה ו־‎@group(שדה) סכומו בקבוצת השורה (ערכי סכומי הביניים שלה, אחרת הקיבוץ שלה): ‎= Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "מוסתר בגיליונות",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "מוסתר בגיליונות: העמודה נשארת בטבלה, ב־CSV ובחוברת העבודה, אך הגיליונות וקובצי ה־PDF וה־DXF שלהם משמיטים אותה",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "גיליון זה",
+  "Add a sheet": "הוסף גיליון",
+  "Any sheet or none": "כל גיליון או ללא",
+  "This sheet (each the schedule is placed on)": "גיליון זה (כל גיליון שהטבלה מוצבת בו)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "רק האלמנטים שהתצוגות בגיליונות אלה מציגות, כפי שהשרטוטים שלהן מציגים אותם (הנראות / גרפיקה שלהן והאלמנטים המוסתרים בהן)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

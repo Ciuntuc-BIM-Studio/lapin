@@ -61,6 +61,19 @@ public sealed record EditableGrid(string Title, List<GridColumn> Columns, List<G
     /// <summary>The keys of the columns whose repeated values merge (<see cref="ScheduleGrid.Merge"/>).</summary>
     public IReadOnlyList<string> Merged { get; init; } = [];
 
+    /// <summary>The keys of the columns not drawn on sheets (<see cref="ScheduleGrid.SheetHidden"/>).</summary>
+    public IReadOnlyList<string> SheetHidden { get; init; } = [];
+
+    /// <summary>The table as a sheet draws it: without the columns hidden on sheets (decision 4883); itself when there are none.</summary>
+    public EditableGrid ForSheet()
+    {
+        if (SheetHidden.Count == 0) return this;
+        var keep = Columns.Select((c, i) => (c, i)).Where(x => !SheetHidden.Contains(x.c.Key)).Select(x => x.i).ToList();
+        return new EditableGrid(Title, [.. keep.Select(i => Columns[i])],
+            [.. Rows.Select(r => r with { Cells = [.. keep.Select(i => i < r.Cells.Count ? r.Cells[i] : "")] })])
+        { Merged = [.. Merged.Where(k => !SheetHidden.Contains(k))] };
+    }
+
     public ScheduleGrid ToGrid() => new(Title, Columns.Select(c => c.Label).ToList(), Rows.Select(r => (IReadOnlyList<string>)r.Cells).ToList());
 
     /// <summary>The rows that are a group's heading (<see cref="ScheduleGrid.HeadingKey"/>), by their place.</summary>
@@ -127,25 +140,37 @@ public static class ScheduleGrids
                     : Lapin.Model.NaturalOrder.Ordinal.Compare(a, c);
                 return desc ? -r : r;
             }
-            // Grouped under headings (decision 3320): each group's rows sorted under its heading, the headings where they are.
+            // Grouped under headings (decision 3320): each group's rows sorted under its heading, the headings where they are; a
+            // subtotals line amid the rows (a footer under its group, decisions 4862, 4881) stays where it is too, its rows above it.
             var sorted = new List<GridRow>();
             var run = new List<GridRow>();
             void Flush() { sorted.AddRange(run.Order(Comparer<GridRow>.Create(Compare))); run.Clear(); }
+            bool Fixed(GridRow r) => IsHeading(r.Key) || r.Total;
             foreach (var r in rows.Where(r => !r.Manual))
             {
-                if (IsHeading(r.Key)) { Flush(); sorted.Add(r); } else run.Add(r);
+                if (Fixed(r)) { Flush(); sorted.Add(r); } else run.Add(r);
             }
             Flush();
             var manual = rows.Where(r => r.Manual).ToList();
-            rows = sorted.Any(r => IsHeading(r.Key)) ? [.. sorted, .. manual.Order(Comparer<GridRow>.Create(Compare))] : [.. rows.Order(Comparer<GridRow>.Create(Compare))];
+            rows = sorted.Any(Fixed) ? [.. sorted, .. manual.Order(Comparer<GridRow>.Create(Compare))] : [.. rows.Order(Comparer<GridRow>.Create(Compare))];
         }
         if (total != null) rows.Add(total with { Total = true });
-        return new EditableGrid(grid.Title, columns, rows) { Merged = [.. (grid.Merge ?? []).Where(i => i >= 0 && i < grid.Columns.Count).Select(i => columns[i].Key)] };
+        return new EditableGrid(grid.Title, columns, rows)
+        {
+            Merged = [.. (grid.Merge ?? []).Where(i => i >= 0 && i < grid.Columns.Count).Select(i => columns[i].Key)],
+            SheetHidden = [.. (grid.SheetHidden ?? []).Where(i => i >= 0 && i < grid.Columns.Count).Select(i => columns[i].Key)],
+        };
     }
 
     public static JsonObject ToJson(EditableGrid g) => new()
     {
-        ["columns"] = new JsonArray(g.Columns.Select(c => (JsonNode)new JsonObject { ["key"] = c.Key, ["label"] = c.Label, ["custom"] = c.Custom }).ToArray()),
+        ["columns"] = new JsonArray(g.Columns.Select(c =>
+        {
+            var o = new JsonObject { ["key"] = c.Key, ["label"] = c.Label, ["custom"] = c.Custom };
+            // Hidden on sheets (decision 4883): the editor greys it.
+            if (g.SheetHidden.Contains(c.Key)) o["sheetHidden"] = true;
+            return (JsonNode)o;
+        }).ToArray()),
         ["rows"] = new JsonArray(g.Rows.Select(r => (JsonNode)new JsonObject
         {
             ["key"] = r.Key, ["manual"] = r.Manual,

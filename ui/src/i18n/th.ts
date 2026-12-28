@@ -20984,6 +20984,20 @@ export const TH: Record<string, string> = {
   "Wall type: total thickness (mm)": "ประเภทผนัง: ความหนารวม (mm)",
   "Wall type: R (m²K/W)": "ประเภทผนัง: R (m²K/W)",
   "Wall type: U (W/m²K)": "ประเภทผนัง: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "หัวข้อกลุ่ม",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "แถวหัวข้อเหนือแถวของแต่ละค่าของฟิลด์ผลรวมย่อย ในแต่ละระดับ เมื่อมีหลายฟิลด์ จะมีแถวผลรวมในแต่ละระดับด้วย",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "ในสูตร @total(ฟิลด์) คือผลรวมของฟิลด์ทั้งตาราง และ @group(ฟิลด์) คือผลรวมในกลุ่มของแถว (ค่าผลรวมย่อย หรือการจัดกลุ่ม): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "ซ่อนบนแผ่นงาน",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "ซ่อนบนแผ่นงาน: คอลัมน์ยังอยู่ในตาราง CSV และเวิร์กบุ๊ก แต่แผ่นงานและ PDF และ DXF ของแผ่นงานจะไม่แสดง",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "แผ่นงานนี้",
+  "Add a sheet": "เพิ่มแผ่นงาน",
+  "Any sheet or none": "แผ่นงานใดก็ได้หรือไม่มี",
+  "This sheet (each the schedule is placed on)": "แผ่นงานนี้ (ทุกแผ่นที่วางตารางไว้)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "เฉพาะองค์ประกอบที่มุมมองบนแผ่นงานเหล่านี้แสดง ตามที่แบบวาดแสดง (การมองเห็น / กราฟิก และองค์ประกอบที่ซ่อนไว้)",
 };
 
 /** Phrases with a number or a name in them. */

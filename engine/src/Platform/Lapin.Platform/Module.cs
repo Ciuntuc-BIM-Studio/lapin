@@ -1034,6 +1034,12 @@ public sealed record ScheduleGrid(string Title, IReadOnlyList<string> Columns, I
     /// once, in one cell spanning them, nested within the merged columns to its left. Null: none (every table made before).
     /// </summary>
     public IReadOnlyList<int>? Merge { get; init; }
+
+    /// <summary>
+    /// The columns (by their place) kept in the table but not drawn on sheets, nor so in their PDF and DXF (docs/plan-schedules-2.md
+    /// S4, decision 4883): the editor shows them greyed, CSV and workbooks keep them. Null: none.
+    /// </summary>
+    public IReadOnlyList<int>? SheetHidden { get; init; }
 }
 
 /// <summary>A schedule another module fills (a planting schedule): the kind a schedule entity names, its label, and the table as the model is now.</summary>

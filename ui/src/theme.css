@@ -959,6 +959,8 @@ html.no-preselect .sheet-viewport:not(.active):hover rect:first-child { stroke: 
 .schedule-grid th, .schedule-grid td { border: 1px solid var(--rule); padding: 2px 4px; text-align: start; white-space: nowrap; }
 .schedule-grid input { width: 9em; border: none; background: transparent; }
 .schedule-grid td.merged { vertical-align: middle; }
+/* A column hidden on sheets only (decision 4883): kept in the table, greyed. */
+.schedule-grid th.sheet-hidden, .schedule-grid td.sheet-hidden { opacity: 0.45; font-style: italic; }
 .mini-select { margin-inline-start: auto; font-size: 11px; padding: 0 2px; }
 .chip.warn { color: #c2410c; border-color: #c2410c; }
 .help-menu { position: relative; }

@@ -14761,6 +14761,20 @@ export const RO: Record<string, string> = {
   "Wall type: total thickness (mm)": "Tip de perete: grosime totală (mm)",
   "Wall type: R (m²K/W)": "Tip de perete: R (m²K/W)",
   "Wall type: U (W/m²K)": "Tip de perete: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Titluri de grup",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Un rând de titlu deasupra rândurilor fiecărei valori a câmpurilor de subtotal, la fiecare nivel; cu mai multe câmpuri, și un rând de totaluri la fiecare nivel",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "Într-o formulă, @total(câmp) este suma câmpului pe tot extrasul, iar @group(câmp) suma lui pe grupul rândului (valorile lui de subtotal, altfel gruparea lui): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Ascunsă pe planșe",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Ascunsă pe planșe: coloana rămâne în extras, în CSV și în registru, dar planșele și PDF-ul și DXF-ul lor o lasă deoparte",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Această planșă",
+  "Add a sheet": "Adaugă o planșă",
+  "Any sheet or none": "Orice planșă sau niciuna",
+  "This sheet (each the schedule is placed on)": "Această planșă (fiecare pe care e pus extrasul)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Doar elementele pe care le arată vederile de pe aceste planșe, așa cum le arată desenele lor (Vizibilitate / Grafică și elementele ascunse în ele)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -14765,6 +14765,20 @@ export const DE: Record<string, string> = {
   "Wall type: total thickness (mm)": "Wandtyp: Gesamtdicke (mm)",
   "Wall type: R (m²K/W)": "Wandtyp: R (m²K/W)",
   "Wall type: U (W/m²K)": "Wandtyp: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Gruppenüberschriften",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Eine Überschriftszeile über den Zeilen jedes Werts der Zwischensummenfelder, auf jeder Ebene; bei mehreren Feldern auch eine Summenzeile auf jeder Ebene",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "In einer Formel ist @total(Feld) die Summe des Felds über die ganze Liste und @group(Feld) seine Summe über die Gruppe der Zeile (ihre Zwischensummenwerte, sonst ihre Gruppierung): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Auf Plänen ausgeblendet",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Auf Plänen ausgeblendet: die Spalte bleibt in der Liste, der CSV und der Arbeitsmappe, aber Pläne und ihre PDF und DXF lassen sie weg",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Dieser Plan",
+  "Add a sheet": "Plan hinzufügen",
+  "Any sheet or none": "Beliebiger Plan oder keiner",
+  "This sheet (each the schedule is placed on)": "Dieser Plan (jeder, auf dem die Liste platziert ist)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Nur die Elemente, die die Ansichten auf diesen Plänen zeigen, so wie ihre Zeichnungen sie zeigen (ihre Sichtbarkeit/Grafik und die in ihnen ausgeblendeten Elemente)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

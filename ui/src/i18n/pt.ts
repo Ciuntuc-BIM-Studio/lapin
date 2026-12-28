@@ -14805,6 +14805,20 @@ export const PT: Record<string, string> = {
   "Wall type: total thickness (mm)": "Tipo de parede: espessura total (mm)",
   "Wall type: R (m²K/W)": "Tipo de parede: R (m²K/W)",
   "Wall type: U (W/m²K)": "Tipo de parede: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Cabeçalhos de grupo",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Uma linha de cabeçalho acima das linhas de cada valor dos campos de subtotal, em cada nível; com vários campos, também uma linha de totais em cada nível",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "Em uma fórmula, @total(campo) é a soma do campo em toda a tabela e @group(campo) a soma no grupo da linha (seus valores de subtotal, senão seu agrupamento): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Oculta nas folhas",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Oculta nas folhas: a coluna fica na tabela, no CSV e na pasta de trabalho, mas as folhas e seus PDF e DXF a omitem",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Esta folha",
+  "Add a sheet": "Adicionar uma folha",
+  "Any sheet or none": "Qualquer folha ou nenhuma",
+  "This sheet (each the schedule is placed on)": "Esta folha (cada uma em que a tabela está colocada)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Apenas os elementos que as vistas destas folhas mostram, como seus desenhos os mostram (sua Visibilidade / Gráficos e os elementos ocultos nelas)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

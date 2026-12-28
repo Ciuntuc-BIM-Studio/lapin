@@ -20952,6 +20952,20 @@ export const LT: Record<string, string> = {
   "Wall type: total thickness (mm)": "Sienos tipas: bendras storis (mm)",
   "Wall type: R (m²K/W)": "Sienos tipas: R (m²K/W)",
   "Wall type: U (W/m²K)": "Sienos tipas: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Grupių antraštės",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Antraštės eilutė virš kiekvienos tarpinių sumų laukų reikšmės eilučių, kiekviename lygyje; su keliais laukais – ir sumų eilutė kiekviename lygyje",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "Formulėje @total(laukas) yra lauko suma visame žiniaraštyje, o @group(laukas) – jo suma eilutės grupėje (jos tarpinių sumų reikšmės, kitaip jos grupavimas): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Paslėpta lapuose",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Paslėpta lapuose: stulpelis lieka žiniaraštyje, CSV ir darbaknygėje, bet lapai ir jų PDF bei DXF jį praleidžia",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Šis lapas",
+  "Add a sheet": "Pridėti lapą",
+  "Any sheet or none": "Bet kuris lapas arba joks",
+  "This sheet (each the schedule is placed on)": "Šis lapas (kiekvienas, kuriame padėtas žiniaraštis)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Tik elementai, kuriuos rodo šių lapų vaizdai, taip, kaip juos rodo jų brėžiniai (jų matomumas / grafika ir juose paslėpti elementai)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

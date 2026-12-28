@@ -14861,6 +14861,20 @@ export const LO: Record<string, string> = {
   "Wall type: total thickness (mm)": "ປະເພດຝາ: ຄວາມໜາທັງໝົດ (mm)",
   "Wall type: R (m²K/W)": "ປະເພດຝາ: R (m²K/W)",
   "Wall type: U (W/m²K)": "ປະເພດຝາ: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "ຫົວຂໍ້ກຸ່ມ",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "ແຖວຫົວຂໍ້ເທິງແຖວຂອງແຕ່ລະຄ່າຂອງຊ່ອງຜົນລວມຍ່ອຍ, ໃນແຕ່ລະລະດັບ; ເມື່ອມີຫຼາຍຊ່ອງ, ມີແຖວຜົນລວມໃນແຕ່ລະລະດັບນຳ",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "ໃນສູດ, @total(ຊ່ອງ) ແມ່ນຜົນລວມຂອງຊ່ອງທົ່ວຕາຕະລາງ ແລະ @group(ຊ່ອງ) ແມ່ນຜົນລວມໃນກຸ່ມຂອງແຖວ (ຄ່າຜົນລວມຍ່ອຍ, ຖ້າບໍ່ມີແມ່ນການຈັດກຸ່ມ): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "ເຊື່ອງໃນແຜ່ນ",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "ເຊື່ອງໃນແຜ່ນ: ຖັນຍັງຢູ່ໃນຕາຕະລາງ, CSV ແລະ workbook, ແຕ່ແຜ່ນ ແລະ PDF ແລະ DXF ຂອງມັນບໍ່ສະແດງ",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "ແຜ່ນນີ້",
+  "Add a sheet": "ເພີ່ມແຜ່ນ",
+  "Any sheet or none": "ແຜ່ນໃດກໍໄດ້ ຫຼື ບໍ່ມີ",
+  "This sheet (each the schedule is placed on)": "ແຜ່ນນີ້ (ແຕ່ລະແຜ່ນທີ່ຕາຕະລາງຖືກວາງ)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "ສະເພາະອົງປະກອບທີ່ມຸມມອງໃນແຜ່ນເຫຼົ່ານີ້ສະແດງ, ຕາມທີ່ແບບແຕ້ມສະແດງ (ການສະແດງ / ກຣາຟິກ ແລະ ອົງປະກອບທີ່ເຊື່ອງໄວ້)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -20962,6 +20962,20 @@ export const RU: Record<string, string> = {
   "Wall type: total thickness (mm)": "Тип стены: общая толщина (mm)",
   "Wall type: R (m²K/W)": "Тип стены: R (m²K/W)",
   "Wall type: U (W/m²K)": "Тип стены: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Заголовки групп",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "Строка заголовка над строками каждого значения полей промежуточных итогов, на каждом уровне; при нескольких полях — и строка итогов на каждом уровне",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "В формуле @total(поле) — сумма поля по всей спецификации, а @group(поле) — его сумма по группе строки (её значения промежуточных итогов, иначе её группировка): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Скрыт на листах",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Скрыт на листах: столбец остаётся в спецификации, CSV и книге, но листы и их PDF и DXF его не показывают",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Этот лист",
+  "Add a sheet": "Добавить лист",
+  "Any sheet or none": "Любой лист или никакой",
+  "This sheet (each the schedule is placed on)": "Этот лист (каждый, на котором размещена спецификация)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Только элементы, которые показывают виды на этих листах, так, как их показывают их чертежи (их Видимость / Графика и скрытые в них элементы)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

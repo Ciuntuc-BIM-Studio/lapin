@@ -14802,6 +14802,20 @@ export const DA: Record<string, string> = {
   "Wall type: total thickness (mm)": "Vægtype: samlet tykkelse (mm)",
   "Wall type: R (m²K/W)": "Vægtype: R (m²K/W)",
   "Wall type: U (W/m²K)": "Vægtype: U (W/m²K)",
+  // Schedules, second round S2: group headings (forum topic 121, decision 4881).
+  "Group headings": "Gruppeoverskrifter",
+  "A heading row over the rows of each value of the subtotal fields, at each level; with several fields, a totals line at each level too": "En overskriftsrække over rækkerne for hver værdi af subtotalfelterne, på hvert niveau; med flere felter også en totallinje på hvert niveau",
+  // Schedules, second round S3: forum topic 121, decision 4882.
+  "In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).": "I en formel er @total(felt) feltets sum over hele skemaet og @group(felt) dets sum over rækkens gruppe (dens subtotalværdier, ellers dens gruppering): = Area / @total(Area).",
+  // Schedules, second round S4: forum topic 121, decision 4883.
+  "Hidden on sheets": "Skjult på ark",
+  "Hidden on sheets: the column stays in the schedule, the CSV and the workbook, but sheets and their PDF and DXF leave it out": "Skjult på ark: kolonnen bliver i skemaet, CSV og projektmappen, men ark og deres PDF og DXF udelader den",
+  // Schedules, second round S6: forum topic 121, decision 4885.
+  "This sheet": "Dette ark",
+  "Add a sheet": "Tilføj et ark",
+  "Any sheet or none": "Ethvert ark eller intet",
+  "This sheet (each the schedule is placed on)": "Dette ark (hvert ark skemaet er placeret på)",
+  "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Kun de elementer, som visningerne på disse ark viser, som deres tegninger viser dem (deres synlighed/grafik og de elementer, der er skjult i dem)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
