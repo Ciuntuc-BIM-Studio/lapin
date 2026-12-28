@@ -1210,4 +1210,28 @@ public class StairTests
         Assert.True(Polygon2.Contains(o, place.World(main.Start + main.Dir * (r.RunOf(main) - 0.1))), "the main flight covered");
         Assert.Equal(8, o.Count);
     }
+
+    /// <summary>
+    /// Audit 28.12.2026: a stair type's own rules are typed freely in the type's dialog, a least tread and a most. With the least
+    /// above the most (350 mm typed over a most of 300 mm, before the most is raised) the preview, placing a stair of the type and
+    /// every stair of it already placed failed with an ArgumentException from Math.Clamp. The type reads with its most tread
+    /// raised to its least, as its other values are brought into range.
+    /// </summary>
+    [Fact]
+    public void A_stair_type_whose_least_tread_is_above_its_most_still_builds()
+    {
+        var f = TwoStoreys(out _);
+        var d = StairSpec.Default();
+        var spec = d with { Rules = d.Rules with { TreadMin = 0.35, TreadMax = 0.30 } };
+        var preview = (JsonObject)f.Session.Query("architecture.stairPreview", new JsonObject { ["spec"] = spec.ToJson(), ["height"] = 3.0 })!;
+        Assert.NotNull(preview);
+        // A stair already placed, its type then given such rules.
+        var id = Stair(f, "straight");
+        var type = f.Model.RelatingOf(id, IfcClass.RelDefinesByType)!.Id;
+        f.Run("architecture.updateStairType", new JsonObject { ["id"] = type, ["spec"] = spec.ToJson() });
+        var (r, _, _) = StairBuilder.Resolve(f.Model, f.Model.Get(id)!)!.Value;
+        Assert.Equal(0.35, r.Tread, 6);
+        Assert.NotEmpty(f.Session.Geometry(id)!.Parts);
+        Assert.NotNull(StairOf(f, spec));
+    }
 }

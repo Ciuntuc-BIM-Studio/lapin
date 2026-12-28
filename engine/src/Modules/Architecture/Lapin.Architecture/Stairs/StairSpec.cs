@@ -355,7 +355,8 @@ public sealed record StairSpec(
                 InnerRadius = Math.Clamp(s.InnerRadius, 0.03, 20),
                 RadiusBy = RadiusModes.Contains(s.RadiusBy) ? s.RadiusBy : "inner",
                 OuterRadius = Math.Clamp(s.OuterRadius, 0, 40),
-                Rules = s.Rules with { InnerTreadMin = Math.Clamp(s.Rules.InnerTreadMin, 0, 1), InnerTreadAt = Math.Clamp(s.Rules.InnerTreadAt, 0, 5) },
+                // A least tread typed above the most (the type's dialog takes each freely): the most follows it, so the solver's bounds are in order (audit 28.12.2026).
+                Rules = s.Rules with { TreadMax = Math.Max(s.Rules.TreadMin, s.Rules.TreadMax), InnerTreadMin = Math.Clamp(s.Rules.InnerTreadMin, 0, 1), InnerTreadAt = Math.Clamp(s.Rules.InnerTreadAt, 0, 5) },
                 Sweep = s.Sweep is { } sw && sw > 0 ? Math.Clamp(sw, 10, 1440) : null,
                 SideWidth = s.SideWidth is { } sd && sd > 0 ? Math.Clamp(sd, 0.5, 5) : null,
                 LowerFlight = s.LowerFlight is { } lf && LowerFlights.Contains(lf) ? lf : null,
