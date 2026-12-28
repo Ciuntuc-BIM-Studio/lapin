@@ -965,6 +965,7 @@ public static class Sunshades
         ], "#8f9aa5"));
         r.Class(new(TypeClass, "Sunshade type", [], "#8f9aa5", Kind: "type"));
         r.Geometry(Class, (e, m, _) => Geometry(e, m));
+        r.Service<IDeletionFollowers>(new HostsGoing());
         r.Quantities(Class, (e, g, m) => Quantities(e, g, m));
         r.Catalog("sunshadeKinds", Catalog());
         r.Catalog("sunshadeStyles", StylesCatalog());
@@ -1165,6 +1166,28 @@ public static class Sunshades
             if (g != null) foreach (var (k, v) in g) if (kind.Params.Any(p => p.Key == k)) spec[k] = v?.DeepClone();
             return Preview(new ShadeSpec(spec), Json.Number(a["length"]), Json.Number(a["height"]));
         });
+    }
+
+    /// <summary>
+    /// A sunshade on a door or window, or along a wall, goes with it in the delete's undo step (audit 28.12.2026): it stands
+    /// nowhere of its own, so left behind it built nothing and stayed in the model, the schedules and the IFC file naming an
+    /// element that is gone. Its host goes when it is deleted itself, or with its opening or its wall.
+    /// </summary>
+    sealed class HostsGoing : IDeletionFollowers
+    {
+        public void Deleting(ICommandContext ctx, IReadOnlySet<string> deleting)
+        {
+            var m = ctx.Model;
+            bool Going(Entity shade)
+            {
+                // As FrameOf reads where it stands: its door or window first, then its wall.
+                if (shade.Str("host") is not { } hostId) return shade.Str("wall") is { } wallId && deleting.Contains(wallId);
+                if (deleting.Contains(hostId)) return true;
+                if (Openings.OpeningOf(m, hostId) is not { } opening) return false;
+                return deleting.Contains(opening.Id) || Openings.WallOf(m, opening.Id) is { } wall && deleting.Contains(wall.Id);
+            }
+            foreach (var shade in m.OfClass(Class).Where(x => !deleting.Contains(x.Id) && Going(x)).ToList()) ctx.Remove(shade.Id);
+        }
     }
 
     /// <summary>
