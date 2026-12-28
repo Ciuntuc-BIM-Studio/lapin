@@ -14,6 +14,16 @@ import { useSession } from '../engine/session';
 /** The panel's own state: folded (kept across steps, as Blender keeps it), and the step whose panel was closed by a stale selection. */
 export const useAdjustPanel = create<{ folded: boolean; dismissed: number | null; focus: number }>(() => ({ folded: false, dismissed: null, focus: 0 }));
 
+// A step's panel stays closed for that step alone: when the engine offers another step, or none, the closing is forgotten. The
+// steps are numbered by each project from one, so a number kept past its step would close the panel of the step numbered so in
+// the next project.
+useSession.subscribe((s, was) => {
+  const seq = s.doc?.adjust?.seq ?? null;
+  if (seq === (was.doc?.adjust?.seq ?? null)) return;
+  const dismissed = useAdjustPanel.getState().dismissed;
+  if (dismissed != null && dismissed !== seq) useAdjustPanel.setState({ dismissed: null });
+});
+
 /** The words a value is shown by (English; translated as the interface is). */
 const LABELS: Record<string, string> = {
   distance: 'Distance', by: 'Displacement', angle: 'Angle', factor: 'Factor', count: 'Count', step: 'Step', fit: 'Overall length',

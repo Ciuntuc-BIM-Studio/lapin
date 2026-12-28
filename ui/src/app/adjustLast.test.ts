@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjustRunner, amendQueue, argOf, openAdjustLast, panelShown, paramLabel, staleBy, takeFocus } from './adjustLast';
+import { adjustRunner, amendQueue, argOf, openAdjustLast, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from './adjustLast';
 import { useSession } from '../engine/session';
 import type { AdjustState, AdjustValue } from '../engine/protocol';
 
@@ -96,6 +96,19 @@ describe('Adjust last operation', () => {
     expect(takeFocus()).toBe(false);
     expect(openAdjustLast()).toBe(true);
     expect(takeFocus()).toBe(true);
+    useSession.setState({ doc: null });
+  });
+
+  it('shows for a step of another project numbered as one closed before (audit 28.12.2026)', () => {
+    const doc = (adjust: AdjustState | null) => ({ doc: { adjust } as never });
+    // Step 5 of a project is a move; another element selected (or the ×) closes its panel for that step.
+    useSession.setState(doc(state({ seq: 5 })));
+    useAdjustPanel.setState({ dismissed: 5 });
+    expect(panelShown(useSession.getState().doc?.adjust, useAdjustPanel.getState().dismissed)).toBe(false);
+    // A new project: its steps are numbered from one again, and its fifth is an offset.
+    useSession.setState(doc(null));
+    useSession.setState(doc(state({ seq: 5 })));
+    expect(panelShown(useSession.getState().doc?.adjust, useAdjustPanel.getState().dismissed)).toBe(true);
     useSession.setState({ doc: null });
   });
 });
