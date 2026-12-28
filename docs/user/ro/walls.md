@@ -56,14 +56,14 @@ Unde se întâlnesc doi pereți, Lapin îi îmbină singur. Straturile lor intr�
 - o arată ca linie continuă lângă axa lui punctată când e selectat, iar mânerele capetelor stau pe ea, așa că tragi peretele de linia pe care l-ai desenat;
 - o dă snap-ului **Axa peretelui** (capetele ei și linia însăși), așa că **Mută**, **Copiază**, cotele și pereții următori o pot prinde;
 - crește în jurul ei când i se schimbă **Grosimea** sau tipul: linia rămâne pe loc și peretele se îngroașă dinspre ea (un perete desenat pe fața exterioară își păstrează fața acolo unde era);
-- se întoarce în jurul ei când îl **Întorci**;
+- se întoarce în jurul ei când îl **Întorci**: fețele lui trec de cealaltă parte a liniei, care rămâne pe loc, iar pereții îmbinați cu el își păstrează propriile linii, capetele lor doar alunecând pe ele până îl întâlnesc; un perete curb își păstrează centrul și arcul de referință;
 - își măsoară **Lungimea** pe acea linie în proprietăți, cu lungimea axei dedesubt, ca **Lungimea axei**, și **Săgeata arcului** față de acea linie.
 
 Axa peretelui rămâne pe miez, așa că îmbinările, schimbul IFC și celelalte unelte merg ca înainte.
 
 **Lungime și Lungimea axei.** Un perete care își păstrează linia de referință are o singură **Lungime** în proprietăți: lungimea acelei linii, între capetele lui așa cum le lasă îmbinările: la un colț în unghi (mitră) până unde fața lui o întâlnește pe a peretelui următor (un perete desenat de 5,000 pe fața exterioară arată 5,000), la un colț cap la cap sau în T până unde se oprește corpul peretelui, la un capăt liber tăiat oblic până la tăietură. Un perete curb se măsoară pe arcul lui de referință, mai lung în afara axei și mai scurt înăuntru. Scrie o lungime și capătul peretelui se mută în lungul lui până când linia are lungimea aceea; pereții îmbinați la capătul acela urmează. La un perete curb câmpul doar arată valoarea (o schimbă mânerele lui și **Săgeata arcului**). Dedesubt, **Lungimea axei** spune cât de lungă e axa peretelui, mijlocul miezului: ce numără extrasele și cantitățile, ca înainte (cu 225 mm de la fața exterioară la axă, 4,775 pentru peretele de mai sus). Un perete fără linie de referință are axa drept linie și o singură **Lungime**. Fiecare schimbare e un singur pas de anulare.
 
-**Săgeata arcului.** **Săgeata arcului** din proprietățile unui perete spune cât se ridică arcul lui față de coardă (0: drept; o săgeată negativă îl curbează în partea cealaltă). La un perete care își păstrează linia de referință se măsoară pe acea linie, între capetele ei așa cum le lasă îmbinările (**Lungimea** de mai sus), care rămân pe loc: o săgeată de 3 pe o linie de referință de 6 m face un semicerc cu raza exact 3, cu centrul la mijlocul liniei, iar axa urmează, concentrică. Scrisă cu mai mulți pereți selectați, o ia fiecare. Proiectele salvate înainte se deschid neschimbate: peretele păstrează arcul axei, iar Proprietăți îl arată ca săgeata liniei de referință.
+**Săgeata arcului.** **Săgeata arcului** din proprietățile unui perete spune cât se ridică arcul lui față de coardă (0: drept; o săgeată negativă îl curbează în partea cealaltă). La un perete care își păstrează linia de referință se măsoară pe acea linie, între capetele ei așa cum le lasă îmbinările (**Lungimea** de mai sus), care rămân pe loc: o săgeată de 3 pe o linie de referință de 6 m face un semicerc cu raza exact 3, cu centrul la mijlocul liniei, iar axa urmează, concentrică. Pusă înapoi la 0, peretele, colțurile lui și pereții îmbinați cu el sunt exact cum erau înainte să se curbeze. Scrisă cu mai mulți pereți selectați, o ia fiecare. Proiectele salvate înainte se deschid neschimbate: peretele păstrează arcul axei, iar Proprietăți îl arată ca săgeata liniei de referință.
 
 ![Linia uneltei Wall: o distanță față de axul miezului și Ține minte linia de referință](shots/wall-reference-tool.webp)
 
@@ -72,6 +72,8 @@ Linia de referință se poate schimba oricând pe un perete: **Linia de referin�
 ![Linia de referință a unui perete în proprietățile lui](shots/wall-reference-properties.webp)
 
 ![Un perete desenat pe fața exterioară și îngroșat: fața rămâne unde era](shots/wall-reference-plan.webp)
+
+![Un perete întors în jurul liniei lui de referință (fața exterioară a miezului): linia rămâne, iar peretele înclinat îmbinat cu el își păstrează linia](shots/wall-reference-flip.webp)
 
 ### Un perete stratificat din solide
 

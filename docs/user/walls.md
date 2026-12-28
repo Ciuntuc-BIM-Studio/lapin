@@ -56,14 +56,14 @@ Where two walls meet, Lapin joins them by itself. Their layers run into each oth
 - shows it as a solid line beside its dashed axis when selected, and its end grips sit on it, so you drag the wall by the line you drew;
 - lends it to the **Wall axis** snap (its ends and the line itself), so **Move**, **Copy**, dimensions and the next walls can pick it up;
 - grows round it when its **Thickness** or its type changes: the line stays where it is and the wall thickens away from it (a wall drawn on its exterior face keeps that face where it was);
-- turns round it when you **Flip** it;
+- turns round it when you **Flip** it: its faces swap sides of the line, which stays where it is, and the walls joined to it keep their own lines, their ends only sliding along them to meet it; a curved wall keeps its centre and its reference arc;
 - measures its **Length** along that line in its properties, its axis's length shown under it as **Axis length**, and its **Arc rise** off that line.
 
 The wall's axis stays on its core, so joins, IFC exchange and the other tools work as before.
 
 **Length and Axis length.** A wall that keeps a reference line has one **Length** in its properties: the length of that line, between its ends as its joins leave them: at a mitred corner up to where its face meets the next wall's (a wall drawn 5.000 long on its exterior face reads 5.000), at a butt or a T corner up to where the wall's own body stops, at a free end cut at an angle up to the cut. A curved wall measures along its reference arc, which is longer outside its axis and shorter inside. Type a length and the wall's end moves along it until the line is that long; walls joined at that end follow. On a curved wall it is read only (its grips and its **Arc rise** change it). Under it, **Axis length** says how long the wall's axis is, the middle of its core: what schedules and quantities count, as before (with 225 mm from the exterior face to the axis, 4.775 for the wall above). A wall that keeps no reference line has its axis for its line, and one **Length**. Each change is one step to undo.
 
-**Arc rise.** The **Arc rise** in a wall's properties is how far its arc rises off its chord (0: straight; a negative rise bends it the other way). On a wall that keeps a reference line it is measured on that line, between its ends as its joins leave them (the **Length** above), which stay where they are: a rise of 3 on a reference line 6 m long makes a half circle of radius exactly 3 whose centre is the middle of the line, and the axis follows, concentric. Typed with several walls selected, each one takes it. Projects saved before open unchanged: the wall still stores its axis's arc, and Properties shows it as the reference line's rise.
+**Arc rise.** The **Arc rise** in a wall's properties is how far its arc rises off its chord (0: straight; a negative rise bends it the other way). On a wall that keeps a reference line it is measured on that line, between its ends as its joins leave them (the **Length** above), which stay where they are: a rise of 3 on a reference line 6 m long makes a half circle of radius exactly 3 whose centre is the middle of the line, and the axis follows, concentric. Set it back to 0 and the wall, its corners and the walls joined to it are exactly as they were before it curved. Typed with several walls selected, each one takes it. Projects saved before open unchanged: the wall still stores its axis's arc, and Properties shows it as the reference line's rise.
 
 ![The Wall tool's line: an offset from the core centre, and Remember reference line](shots/wall-reference-tool.webp)
 
@@ -72,6 +72,8 @@ The reference line can be changed afterwards on any wall: **Reference line** in 
 ![A wall's reference line in its properties](shots/wall-reference-properties.webp)
 
 ![A wall drawn on its exterior face and made thicker: the face stays where it was](shots/wall-reference-plan.webp)
+
+![A wall flipped about its reference line (the core's exterior face): the line stays, and the leaning wall joined to it keeps its own line](shots/wall-reference-flip.webp)
 
 ### A layered wall from solids
 

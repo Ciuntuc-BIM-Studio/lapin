@@ -166,8 +166,64 @@ public static class WallReference
             edit.Replace(wall.With(attrs: attrs));
             return;
         }
+        // The joined neighbours keep their own lines (GitHub #378): each end goes where the moved axis meets the neighbour's, so
+        // the neighbour's end only slides along it; a curved wall keeps its centre, its arc running on to there.
+        var (ns, ne) = (Meet(edit.Model, paths, wall, 0, moved), Meet(edit.Model, paths, wall, 1, moved));
+        if (moved.IsArc && ((ns - moved.Start).Length > 1e-12 || (ne - moved.End).Length > 1e-12)) attrs[PathCurve.Key] = Math.Round(Concentric(moved, ns, ne), 9);
         edit.Replace(wall.With(attrs: attrs));
-        Joins.MoveEnds(edit, paths, edit.Model.Get(wallId)!, Round(moved.Start), Round(moved.End));
+        Joins.MoveEnds(edit, paths, edit.Model.Get(wallId)!, Round(ns), Round(ne));
+    }
+
+    /// <summary>
+    /// Where a wall's end goes once its axis is <paramref name="moved"/> (set off, concentric): where the moved axis meets the axis of
+    /// the one straight wall joined end to end there, the nearest such point to the end set off square (or radially); that end
+    /// itself when there is no such wall or the two hardly cross.
+    /// </summary>
+    static Vec2 Meet(IModelView m, IPathElements paths, Entity wall, int end, PathCurve moved)
+    {
+        var at = end == 0 ? moved.Start : moved.End;
+        var mine = end == 0 ? "ATSTART" : "ATEND";
+        var others = Joins.Of(m, wall.Id).Where(r => (string?)r.Attrs?[r.Relating == wall.Id ? "relatingConnection" : "relatedConnection"] == mine
+            && (string?)r.Attrs?[r.Relating == wall.Id ? "relatedConnection" : "relatingConnection"] is "ATSTART" or "ATEND").ToList();
+        if (others.Count != 1 || m.Get(Joins.Other(others[0], wall.Id)) is not { } other || !paths.IsPath(other.Class) || PathCurve.Of(other).IsArc) return at;
+        var (oa, ob) = (Joins.Start(other), Joins.End(other));
+        if ((ob - oa).Length < 1e-9) return at;
+        var od = (ob - oa).Normalized();
+        Vec2? best = null;
+        if (!moved.IsArc)
+        {
+            var d = (moved.End - moved.Start).Normalized();
+            var cross = Vec2.Cross(d, od);
+            if (Math.Abs(cross) < 0.05) return at;
+            best = moved.Start + d * (Vec2.Cross(oa - moved.Start, od) / cross);
+        }
+        else
+        {
+            // The neighbour's line crossing the moved axis's circle: the crossing nearest the end set off radially.
+            var (c, r) = (moved.Centre, moved.Radius);
+            var f = oa - c;
+            var b = Vec2.Dot(f, od);
+            var disc = b * b - (Vec2.Dot(f, f) - r * r);
+            if (disc < 0) return at;
+            var q = Math.Sqrt(disc);
+            var (p1, p2) = (oa + od * (-b - q), oa + od * (-b + q));
+            best = (p1 - at).Length <= (p2 - at).Length ? p1 : p2;
+        }
+        var shift = (at - (end == 0 ? Joins.Start(wall) : Joins.End(wall))).Length;
+        return (best.Value - at).Length <= 4 * shift + 0.05 ? best.Value : at;
+    }
+
+    /// <summary>The rise of the arc on <paramref name="c"/>'s circle from <paramref name="s"/> to <paramref name="e"/>, turning the way <paramref name="c"/> does.</summary>
+    static double Concentric(PathCurve c, Vec2 s, Vec2 e)
+    {
+        var centre = c.Centre;
+        var sigma = c.Rise > 0 ? -1.0 : 1.0;
+        var (ts, te) = (Math.Atan2(s.Y - centre.Y, s.X - centre.X), Math.Atan2(e.Y - centre.Y, e.X - centre.X));
+        var delta = (te - ts) * sigma;
+        delta = ((delta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        var mid = ts + sigma * delta / 2;
+        var r = ((s - centre).Length + (e - centre).Length) / 2;
+        return PathCurve.RiseThrough(s, e, centre + new Vec2(Math.Cos(mid), Math.Sin(mid)) * r);
     }
 
     static Vec2 Round(Vec2 p) => new(Math.Round(p.X, 9), Math.Round(p.Y, 9));
@@ -366,6 +422,12 @@ public static class WallReference
             var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
             var axis = PathCurve.Of(wall);
             PathCurve next;
+            // Straight again (GitHub #377): the wall goes back exactly where it was before it rose; a straight wall stays as it is.
+            if (Stored(wall) is { } kept && Math.Abs(rise) < 1e-6)
+            {
+                if (axis.IsArc) Straighten(ctx, paths, wall, kept);
+                continue;
+            }
             if (Stored(wall) is { } r)
             {
                 var bands = Walls.Section(ctx.Model, wall);
@@ -389,6 +451,45 @@ public static class WallReference
             foreach (var o in Openings.PlacedOn(ctx.Model, id)) Openings.CheckFits(ctx.Model, now, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
             Openings.KeepPlaces(ctx, places);
         }
+    }
+
+    /// <summary>
+    /// A curved wall that keeps a reference line made straight again (GitHub #377): the line runs straight between its reference
+    /// arc's ends, which a rise typed in Properties never moves, and the axis is put on the line's parallel so that, as its joins
+    /// leave it, the line still runs between those very ends (the inverse of <see cref="SetRise"/>, which bends the line between
+    /// its joined ends). Its joined neighbours' ends go with it, so a rise set and set back to 0 leaves every wall and every join as
+    /// it was. The joins' cuts depend on where the ends are: found by a few steps along the axis, in the one command.
+    /// </summary>
+    static void Straighten(ICommandContext ctx, IPathElements paths, Entity wall, Line r)
+    {
+        var id = wall.Id;
+        var y = SafeLeft(Walls.Section(ctx.Model, wall), r);
+        var refArc = Offset(PathCurve.Of(wall), y);
+        var (js, je) = (refArc.Start, refArc.End);
+        if ((je - js).Length < 1e-3) throw new CommandException("The wall would have no length.");
+        var d = (je - js).Normalized();
+        var origin = js - d.Perp * y;
+        // From the curved axis's ends brought square onto the straight one: where its neighbours' ends are, so the steps find the
+        // place nearest them (a corner's joins could also be met with the neighbours turned).
+        var (t0, t1) = (Vec2.Dot(Walls.Start(wall) - origin, d), Vec2.Dot(Walls.End(wall) - origin, d));
+        var places = Openings.PlacesOnRecognised(ctx.Model, Joins.Of(ctx.Model, id).Select(j => Joins.Other(j, id)).Prepend(id));
+        var attrs = wall.CloneAttrs();
+        attrs.Remove(PathCurve.Key);
+        ctx.Replace(wall.With(attrs: attrs));
+        for (var i = 0; i < 40; i++)
+        {
+            var (s, e) = (Round(origin + d * t0), Round(origin + d * t1));
+            var now = ctx.Model.Get(id)!;
+            if ((s - Walls.Start(now)).Length > 1e-12 || (e - Walls.End(now)).Length > 1e-12) Joins.MoveEnds(ctx, paths, now, s, e);
+            now = ctx.Model.Get(id)!;
+            var (ls, le) = JoinedEnds(ctx.Model, paths, now, Walls.Section(ctx.Model, now), y);
+            var (c0, c1) = (Vec2.Dot(js - ls, d), Vec2.Dot(je - le, d));
+            if (Math.Abs(c0) < 1e-10 && Math.Abs(c1) < 1e-10) break;
+            (t0, t1) = (t0 + c0, t1 + c1);
+        }
+        var after = ctx.Model.Get(id)!;
+        foreach (var o in Openings.PlacedOn(ctx.Model, id)) Openings.CheckFits(ctx.Model, after, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
+        Openings.KeepPlaces(ctx, places);
     }
 
     /// <summary>

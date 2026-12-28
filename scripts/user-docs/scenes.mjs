@@ -1524,6 +1524,46 @@ export const scenes = [
     },
   },
   {
+    // A reference line stays put (GitHub #377, #378, decisions 4840-4841): a U of walls drawn on the core's exterior face; the
+    // middle one flipped keeps its line and its neighbours keep theirs, and an arc rise of 2 set back to 0 leaves every wall as it was.
+    id: 'wall-reference-flip',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Brick wall 285', layers: [
+        { material: 'Plasterboard', thickness: 0.015 }, { material: 'Brick', thickness: 0.25 }, { material: 'Air', thickness: 0.05 },
+        { material: 'Brick', thickness: 0.11, core: true }, { material: 'Render', thickness: 0.02 }] })).id;
+      const storeyId = await t.storey();
+      const draw = async (x1, y1, x2, y2) => (await t.cmd('architecture.addWall', { storeyId, typeId: type, x1, y1, x2, y2, reference: 'coreExterior', rememberReference: true })).id;
+      const ids = [await draw(0, 4, 4, 4), await draw(4, 4, 4, 0), await draw(4, 0, 0, -1)];
+      const ends = async () => Object.fromEntries((await t.nodes()).filter((n) => ids.includes(n.id)).map((n) => [n.id, [n.props.start, n.props.end, n.props.arc ?? 0]]));
+      const before = await ends();
+      const line = (await t.nodes()).find((n) => n.id === ids[1]).props.referenceAxis;
+      await t.cmd('architecture.flipWall', { ids: [ids[1]] });
+      await t.wait(400);
+      const flipped = await ends();
+      const lineAfter = (await t.nodes()).find((n) => n.id === ids[1]).props.referenceAxis;
+      t.expect(Math.abs(lineAfter.start[0] - line.start[0]) < 1e-6 && Math.abs(lineAfter.end[0] - line.end[0]) < 1e-6, `the flipped wall keeps its reference line (${JSON.stringify([line, lineAfter])})`);
+      t.expect(JSON.stringify(flipped[ids[0]][0]) === JSON.stringify(before[ids[0]][0]) && JSON.stringify(flipped[ids[2]][1]) === JSON.stringify(before[ids[2]][1]), 'its neighbours keep their far ends');
+      // The leaning neighbour's end slides along its own line.
+      const [[ax, ay], [bx, by]] = [before[ids[2]][0], before[ids[2]][1]];
+      const [cx, cy] = flipped[ids[2]][0];
+      t.expect(Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) < 1e-6, 'the leaning neighbour keeps its line');
+      await select(t, ids[1]);
+      await t.fit();
+      await t.wait(500);
+      await t.shot('wall-reference-flip', { clip: { x: 250, y: 120, width: 1190, height: 700 } });
+      await t.cmd('architecture.flipWall', { ids: [ids[1]] });
+      await t.cmd('architecture.setWallArcRise', { ids: [ids[1]], rise: 2 });
+      await t.cmd('architecture.setWallArcRise', { ids: [ids[1]], rise: 0 });
+      await t.wait(300);
+      const back = await ends();
+      const near = (a, b) => a.every((p, i) => Array.isArray(p) ? Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) < 1e-6 : Math.abs(p - b[i]) < 1e-6);
+      t.expect(ids.every((id) => near(back[id], before[id])), `flipped back and a rise of 2 set back to 0, every wall is as it was (${JSON.stringify([before, back])})`);
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // Reverse direction (forum topic 366, decision 1075): a wall drawn the wrong way round, its insulation inside, reversed from
     // Properties: its ends change places and its outline stays. The Wall tool offers the faces between the type's layers (report
     // #210, decision 1078), and a new project joins an end only where it touches a wall or comes within 20 mm (decision 1076).
