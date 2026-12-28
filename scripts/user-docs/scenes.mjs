@@ -6060,6 +6060,99 @@ export const scenes = [
     },
   },
   {
+    id: 'field-schedule-nested',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // Schedules, second round (forum topic 121, decisions 4881, 4882): subtotals by storey and by function, a footer at each
+      // level, a heading over each group, and a column of each room's share of its group's area (@group).
+      await t.fresh();
+      const k1 = await t.storey();
+      await t.cmd('element.rename', { id: k1, name: 'K1' });
+      const k2 = await t.storey('First floor');
+      await t.cmd('element.rename', { id: k2, name: 'K2' });
+      for (const [storey, rooms] of [[k1, [['Office 1', 'Office', 12], ['Office 2', 'Office', 18], ['WC', 'Toilet', 4]]], [k2, [['Office 3', 'Office', 20], ['WC', 'Toilet', 5]]]]) {
+        let x = 0;
+        for (const [name, fn, area] of rooms) {
+          const w = area / 3;
+          await t.cmd('architecture.addRoom', { storeyId: storey, points: [[x, 0], [x + w, 0], [x + w, 3], [x, 3]], name, function: fn });
+          x += w + 0.5;
+        }
+      }
+      const made = await t.cmd('architecture.createSchedule', { kind: 'fields', name: 'Rooms by storey and function', fields: {
+        filter: { classes: ['IfcSpace'] },
+        columns: [
+          { field: 'storey.name', heading: 'Storey' },
+          { field: 'function', heading: 'Function' },
+          { field: 'name', heading: 'Room name' },
+          { field: 'NetFloorArea', heading: 'Area', unit: 'm²', decimals: 1 },
+          { formula: 'NetFloorArea * 100 / @group(NetFloorArea)', heading: 'Share (%)', decimals: 0, aggregate: 'sum' },
+        ],
+        sort: ['storey.name', 'function', 'name'], subtotals: ['storey.name', 'function'], subtotalsUnder: true, groupHeadings: true,
+      } });
+      await t.ui({ view: 'schedule', scheduleId: made.id, keyPlan: false });
+      await t.wait(1500);
+      const flat = await t.page.evaluate(() => [...document.querySelectorAll('[data-testid=schedule-grid] tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.querySelector('input,textarea')?.value ?? td.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim()));
+      t.expect(/^K1\b/.test(flat[0] ?? '') && /^Office\b/.test(flat[1] ?? ''), `headings for K1 and its offices first (${flat[0]} / ${flat[1]})`);
+      t.expect(flat.some((r) => /^K1 Office Total 30\.0 100$/.test(r)), `the offices' footer under them, their shares adding to 100 (${flat.join(' | ')})`);
+      t.expect(flat.some((r) => /^K1 Total .*34\.0/.test(r)), 'K1\'s footer under its functions');
+      await t.shot('field-schedule-nested', { of: '.schedule-pane', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    id: 'field-schedule-on-sheet',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // Schedules, second round (forum topic 121, decisions 4883, 4885): a room list on the ground floor's sheet that lists only
+      // what the sheet's plan shows (On sheets → This sheet), its internal code column hidden on the sheet only.
+      await t.fresh();
+      const k1 = await t.storey();
+      await t.cmd('element.rename', { id: k1, name: 'Ground floor' });
+      const k2 = await t.storey('First floor');
+      let code = 1;
+      for (const [storey, rooms] of [[k1, [['Living', 24], ['Kitchen', 12], ['Hall', 6]]], [k2, [['Bedroom 1', 15], ['Bedroom 2', 12]]]]) {
+        let x = 0;
+        for (const [name, area] of rooms) {
+          const w = area / 4;
+          const r = await t.cmd('architecture.addRoom', { storeyId: storey, points: [[x, 0], [x + w, 0], [x + w, 4], [x, 4]], name });
+          await t.cmd('element.setParam', { id: r.id, name: 'Code', kind: 'text', value: `INT-${code++}` });
+          await t.cmd('architecture.addWall', { storeyId: storey, x1: x + w, y1: 0, x2: x + w, y2: 4 });
+          x += w;
+        }
+        for (const [x1, y1, x2, y2] of [[0, 0, x, 0], [0, 4, x, 4], [0, 0, 0, 4]]) await t.cmd('architecture.addWall', { storeyId: storey, x1, y1, x2, y2 });
+      }
+      const made = await t.cmd('architecture.createSchedule', { kind: 'fields', name: 'Rooms on this sheet', fields: {
+        filter: { classes: ['IfcSpace'] }, sheets: ['this'],
+        columns: [
+          { field: 'name', heading: 'Room' },
+          { field: 'Code', heading: 'Internal code', sheetHidden: true },
+          { field: 'NetFloorArea', heading: 'Area', unit: 'm²', decimals: 1 },
+        ],
+        sort: ['name'],
+      } });
+      const sheet = await t.cmd('sheet.create', { name: 'Ground floor', number: 'A-101', paper: 'A3' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: `plan:${k1}`, x: 150, y: 140 });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: made.id, x: 330, y: 80 });
+      await t.ui({ view: 'schedule', scheduleId: made.id, keyPlan: false });
+      await t.wait(1500);
+      const flat = await t.page.evaluate(() => [...document.querySelectorAll('[data-testid=schedule-grid] tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.querySelector('input,textarea')?.value ?? td.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim()));
+      t.expect(flat.length === 4 && !flat.some((r) => /Bedroom/.test(r)), `only the ground floor's rooms and the total (${flat.join(' | ')})`);
+      t.expect(await t.page.locator('[data-testid=schedule-grid] th.sheet-hidden').count() === 1, 'the hidden column is greyed in the table editor');
+      await t.ui({ view: 'sheet', sheetId: sheet.id, selected: [], selection: null });
+      await t.wait(2500);
+      await t.shot('field-schedule-on-sheet', { of: '[data-testid=sheet]', pad: 0 });
+      await t.ui({ view: 'schedule', scheduleId: made.id });
+      await t.wait(800);
+      await t.page.locator('[data-testid=schedule-configure]').click();
+      await t.wait(600);
+      await t.page.locator('[data-testid=fs-col-sheet-hidden-1]').scrollIntoViewIfNeeded();
+      t.expect(await t.page.locator('[data-testid=fs-col-sheet-hidden-1][aria-pressed=true]').count() === 1, 'the internal code column is marked hidden on sheets');
+      await t.wait(300);
+      await t.shot('field-schedule-sheet-editor', { of: '[data-testid=field-schedule-dialog]', pad: 8 });
+      await t.ui({ dialog: null, keyPlan: true });
+    },
+  },
+  {
     id: 'mark-rules',
     touches: ['architecture', 'drafting'],
     async run(t) {
