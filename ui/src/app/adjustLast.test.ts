@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { amendQueue, argOf, panelShown, paramLabel, staleBy } from './adjustLast';
+import { adjustRunner, amendQueue, argOf, openAdjustLast, panelShown, paramLabel, staleBy, takeFocus } from './adjustLast';
+import { useSession } from '../engine/session';
 import type { AdjustState, AdjustValue } from '../engine/protocol';
 
 const state = (over: Partial<AdjustState> = {}): AdjustState => ({
@@ -61,5 +62,40 @@ describe('Adjust last operation', () => {
     await first;
     expect(q.busy).toBe(false);
     expect(sent.length).toBe(2);
+  });
+
+  it('forgets a refused value: the next change of another component does not send it again (audit 28.12.2026)', async () => {
+    const sent: Record<string, unknown>[] = [];
+    // The engine refuses a move of 99 along X (amendLast answers undefined), and takes anything else.
+    const r = adjustRunner(async (args) => { sent.push(args); return (args.by as number[] | undefined)?.[0] === 99 ? undefined : {}; });
+    const by: AdjustValue = { name: 'by', kind: 'vector', value: [1, 2, 0] };
+    r.set(by, 99, 0);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    // The model still has [1, 2, 0], and the field shows it again; Y changed to 5 is [1, 5, 0].
+    r.set(by, 5, 1);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    expect(sent).toEqual([{ by: [99, 2, 0] }, { by: [1, 5, 0] }]);
+  });
+
+  it('sends a refused value again when it is typed again (audit 28.12.2026)', async () => {
+    const sent: Record<string, unknown>[] = [];
+    const r = adjustRunner(async (args) => { sent.push(args); return undefined; });
+    const len: AdjustValue = { name: 'distance', kind: 'length', value: [0.5] };
+    r.set(len, 9, 0);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    r.set(len, 9, 0);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    expect(sent).toEqual([{ distance: 9 }, { distance: 9 }]);
+  });
+
+  it('puts the cursor in the panel once per Shift+F9, not again when the panel is mounted anew (audit 28.12.2026)', () => {
+    useSession.setState({ doc: { adjust: state() } as never });
+    expect(openAdjustLast()).toBe(true);
+    expect(takeFocus()).toBe(true);
+    // The other pane clicked, or a table view left: the panel mounts again over the same step, and the keys stay the model's.
+    expect(takeFocus()).toBe(false);
+    expect(openAdjustLast()).toBe(true);
+    expect(takeFocus()).toBe(true);
+    useSession.setState({ doc: null });
   });
 });

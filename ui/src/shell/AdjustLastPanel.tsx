@@ -11,7 +11,7 @@ import { Docked } from './OverlayDock';
 import { LengthField, NumberField } from './cells';
 import { useUi } from '../app/store';
 import { amendLast, useSession } from '../engine/session';
-import { amendQueue, argOf, panelShown, paramLabel, staleBy, useAdjustPanel } from '../app/adjustLast';
+import { adjustRunner, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from '../app/adjustLast';
 import type { AdjustValue } from '../engine/protocol';
 
 const AXES = ['X', 'Y', 'Z'];
@@ -21,28 +21,20 @@ export function AdjustLastPanel() {
   const selected = useUi((s) => s.selected);
   const { folded, dismissed, focus } = useAdjustPanel();
   const root = useRef<HTMLDivElement>(null);
-  const queue = useMemo(() => amendQueue(amendLast), []);
-  // The values asked for and not yet back: a vector's other components are read from them while a call runs.
-  const asked = useRef<Record<string, number[]>>({});
-  useEffect(() => { if (!queue.busy) asked.current = {}; }, [adjust, queue]);
+  // The values asked for and not yet back are the runner's: a vector's other components are read from them while a call runs.
+  const runner = useMemo(() => adjustRunner(amendLast), []);
+  useEffect(() => runner.fresh(), [adjust, runner]);
   // Another element selected: this step's panel closes (it would adjust what is no longer the work in hand).
   useEffect(() => {
     if (adjust && staleBy(adjust, selected)) useAdjustPanel.setState({ dismissed: adjust.seq });
   }, [adjust, selected]);
-  // Shift+F9: the first field focused.
+  // Shift+F9: the first field focused, once for each press (not again when the panel mounts in the other pane).
   useEffect(() => {
-    if (!focus) return;
+    if (!takeFocus()) return;
     requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>('input')?.focus());
   }, [focus]);
   if (!panelShown(adjust, dismissed)) return null;
-  const set = (p: AdjustValue, next: number | null, axis = 0) => {
-    if (next == null) return;
-    const now = { ...p, value: asked.current[p.name] ?? p.value };
-    const arg = argOf(now, next, axis);
-    if (arg == null) return;
-    asked.current[p.name] = Array.isArray(arg) ? arg : [arg];
-    void queue.ask({ [p.name]: arg });
-  };
+  const set = (p: AdjustValue, next: number | null, axis = 0) => runner.set(p, next, axis);
   return (
     <Docked at="bl" order={2}>
       <div ref={root} data-overlay="adjust-last" className={`sel-card adjust-last${folded ? ' folded' : ''}`} role="region" aria-label="Adjust last operation" data-testid="adjust-last">

@@ -77,10 +77,49 @@ export function amendQueue(send: (args: Record<string, unknown>) => Promise<unkn
   };
 }
 
+/**
+ * The panel's values on their way to the engine: `set` sends one changed value (a vector's other components read from what was
+ * asked and is not back yet, so two components changed in a row both arrive), `fresh` forgets what was asked when the engine's
+ * state came anew and nothing runs. `send` is `amendLast`: whatever it answers, its values are then no longer on their way.
+ */
+export function adjustRunner(send: (args: Record<string, unknown>) => Promise<unknown>) {
+  let asked: Record<string, number[]> = {};
+  // A call answered: what it asked is no longer on its way (taken, the engine's state has it; refused, the model kept its own
+  // values, and a refused one must neither ride along with the next change nor pass for the current value). A newer ask stays.
+  const same = (x: number[] | undefined, arg: unknown) => !!x && x.length === (Array.isArray(arg) ? arg.length : 1) && x.every((v, i) => v === (Array.isArray(arg) ? arg[i] : arg));
+  const queue = amendQueue(async (args) => {
+    try { await send(args); } finally { for (const k of Object.keys(args)) if (same(asked[k], args[k])) delete asked[k]; }
+  });
+  return {
+    set(p: AdjustValue, next: number | null, axis = 0): void {
+      if (next == null) return;
+      const arg = argOf({ ...p, value: asked[p.name] ?? p.value }, next, axis);
+      if (arg == null) return;
+      asked[p.name] = Array.isArray(arg) ? arg : [arg];
+      void queue.ask({ [p.name]: arg });
+    },
+    fresh(): void { if (!queue.busy) asked = {}; },
+  };
+}
+
 /** Shift+F9: the panel of the last step opened, unfolded, its first field focused (a step closed by a selection comes back); false when nothing is offered. */
 export function openAdjustLast(): boolean {
   const adjust = useSession.getState().doc?.adjust;
   if (!adjust?.params.length) return false;
   useAdjustPanel.setState((s) => ({ folded: false, dismissed: null, focus: s.focus + 1 }));
+  return true;
+}
+
+/** The Shift+F9 the panel last put its cursor for. */
+let focusServed = 0;
+
+/**
+ * Whether the panel takes the keyboard now: once for each Shift+F9. A panel mounted anew over the same step (the other pane
+ * made active, a table view left) asks too, and is told no: the keys stay the model's.
+ */
+export function takeFocus(): boolean {
+  const asked = useAdjustPanel.getState().focus;
+  if (asked === focusServed) return false;
+  focusServed = asked;
   return true;
 }
