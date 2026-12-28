@@ -36,7 +36,7 @@ export type CallListener = (method: string, params: Record<string, unknown>) => 
 /** The default wait for an answer; a stall beyond it is reported, not sat out. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 /** The calls that change the model: never given up on while the engine is connected (it finishes them whatever we do). */
-export const EDIT_METHODS: ReadonlySet<string> = new Set(['doc.execute', 'doc.undo', 'doc.redo']);
+export const EDIT_METHODS: ReadonlySet<string> = new Set(['doc.execute', 'doc.amendLast', 'doc.undo', 'doc.redo']);
 /** Opening, saving, importing and exporting may legitimately take long. */
 export const LONG_TIMEOUT_MS = 10 * 60_000;
 

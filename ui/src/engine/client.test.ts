@@ -112,6 +112,22 @@ describe('EngineClient', () => {
     client.stop();
   });
 
+  it('waits for an adjusted step as for any edit: the engine finishes it, so the clock never fails it (audit 28.12.2026)', async () => {
+    const { client, socket } = await connected();
+    const slow: [string, boolean][] = [];
+    client.onSlow((method, still) => slow.push([method, still]));
+    const amend = client.call<string>('doc.amendLast', { args: { count: 4000 } });
+    let failed: unknown = null;
+    amend.catch((e) => { failed = e; });
+    vi.advanceTimersByTime(31_000);
+    await Promise.resolve();
+    expect(failed).toBeNull();
+    expect(slow).toEqual([['doc.amendLast', true]]);
+    socket.reply({ id: socket.sent[0].id, result: 'done' });
+    await expect(amend).resolves.toBe('done');
+    client.stop();
+  });
+
   it('refuses calls while disconnected, fails the pending ones when the socket closes, and reconnects', async () => {
     const { client, socket, status } = await connected();
     const pending = client.call('doc.query');
