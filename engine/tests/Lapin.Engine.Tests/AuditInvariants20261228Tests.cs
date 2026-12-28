@@ -27,4 +27,25 @@ public class AuditInvariants20261228Tests
         Assert.Equal(window, f.Model.Get(shade)!.Str("host"));
         Assert.NotEmpty(f.Session.Geometry(shade)!.Parts);
     }
+
+    [Fact]
+    public void A_curtain_walls_door_comes_back_from_ifc_in_its_cell()
+    {
+        var f = new Fixture();
+        var type = (string)f.Run("architecture.createCurtainWallType", new JsonObject { ["name"] = "CW", ["spec"] = CurtainSpec.Default.ToJson() })!["id"]!;
+        var wall = (string)f.Run("architecture.addCurtainWall", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["height"] = 3 })!["id"]!;
+        f.Run("architecture.addCurtainDoor", new JsonObject { ["id"] = wall, ["keys"] = Ids("panel:1:0") });
+        var door = f.Model.OfClass(IfcClass.Door).Single().Id;
+        var parts = f.Session.Geometry(wall)!.Parts.Select(p => p.Key).ToList();
+        Assert.DoesNotContain("panel:1:0", parts);
+
+        var g = new Fixture();
+        Lapin.Ifc.IfcImport.Run(g.Session, Lapin.Ifc.IfcExport.Bytes(f.Session, "curtain.ifc").Bytes, "curtain.ifc", null, out _);
+        // Before: the door came back with its cell's name but not as a part of its wall, which glazed the cell as well.
+        Assert.Equal(wall, g.Model.RelatingOf(door, IfcClass.RelAggregates)?.Id);
+        Assert.Equal(parts, g.Session.Geometry(wall)!.Parts.Select(p => p.Key).ToList());
+        Assert.Equal(Fixture_Volume(f, door), Fixture_Volume(g, door), 6);
+    }
+
+    static double Fixture_Volume(Fixture f, string id) => f.Session.Geometry(id)!.Parts.Sum(p => Lapin.Geometry.Measure.Volume(p.Solid));
 }

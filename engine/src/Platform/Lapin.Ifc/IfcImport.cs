@@ -1336,6 +1336,10 @@ public static partial class IfcImport
             var storey = StoreyFor(e.Id);
             relations.Add(x => Contain(x, gid, storey));
             if (intent.Host is { } host) relations.Add(x => Relate(x, null, IfcClass.RelVoidsElement, host, gid));
+            // A part of one of Lapin's own (IfcExport.CurtainWallParts: a curtain wall's door, a mounting box's device, a placed part's
+            // member) is its part again (audit 28.12.2026): without it a curtain wall's door came back beside its wall, its cell glazed too.
+            if (partParents.TryGetValue(e.Id, out var wholeId) && f.Entities.GetValueOrDefault(wholeId) is { } whole && IntentOf(whole.Id) != null && Str(whole[0]) is { } wholeGid)
+                relations.Add(x => { if (x.Model.Get(wholeGid) != null && x.Model.Get(gid) != null) x.Relate(IfcClass.RelAggregates, wholeGid, gid); });
             foreach (var rel in Rels.TypeOf[e.Id])
                 if (typeIds.TryGetValue(Ref(rel[5]), out var typeId)) relations.Add(x => Relate(x, null, IfcClass.RelDefinesByType, typeId, gid));
             foreach (var rel in Rels.MaterialOf[e.Id])
