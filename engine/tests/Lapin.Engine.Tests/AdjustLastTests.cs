@@ -320,4 +320,77 @@ public sealed class AdjustLastTests
         history.Undo();
         Assert.Empty(store.Entities);
     }
+
+    /// <summary>What the window draws of each element after these diffs, as text: its item's and parts' points, or its instance's place.</summary>
+    static Dictionary<string, string> Drawn(params Diff[] diffs)
+    {
+        var o = new Dictionary<string, string>();
+        foreach (var d in diffs)
+        {
+            if (d.Reset) o.Clear();
+            foreach (var id in d.RenderRemoved) o.Remove(id);
+            foreach (var r in d.Render)
+                o[r.NodeId] = string.Join(' ', r.Positions) + "|" + string.Join('|', (r.Parts ?? []).Select(p => string.Join(' ', p.Positions))) + "|" + string.Join(' ', r.Instance?.Matrix ?? []);
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// What was built from the adjusted element follows the adjustment: a wall joined to the one moved is drawn again as the step done
+    /// again leaves it, as a snapshot draws it (audit 28.12.2026).
+    /// </summary>
+    [Fact]
+    public void An_adjustment_draws_again_what_was_built_from_the_step()
+    {
+        var f = F();
+        var a = f.Wall(0, 0, 5, 0);
+        var b = f.Wall(5, 0, 5, 4);
+        var start = f.Session.Snapshot();
+        // Moved away: the corner opens. Adjusted to stay in place, a storey's worth higher or not at all: the corner is as it was.
+        var moved = f.RunDiff("element.transform", new JsonObject { ["ids"] = new JsonArray(b), ["op"] = "move", ["by"] = J3(3, 0, 0) });
+        Assert.NotEqual(Drawn(start)[a], Drawn(start, moved)[a]);
+        var adjusted = f.Session.AmendLast(new JsonObject { ["by"] = J3(0, 0.001, 0) }, out _);
+        var shown = Drawn(start, moved, adjusted);
+        var whole = Drawn(f.Session.Snapshot());
+        Assert.Equal(whole[b], shown[b]);
+        Assert.Equal(whole[a], shown[a]);
+    }
+
+    /// <summary>
+    /// An adjustment the command refuses leaves the builds as they were too: an edit after it still draws again what reads what it
+    /// changes (audit 28.12.2026).
+    /// </summary>
+    [Fact]
+    public void A_refused_adjustment_leaves_later_edits_drawing_what_they_change()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 5, 0);
+        var start = f.Session.Snapshot();
+        var offset = f.RunDiff("element.offset", new JsonObject { ["id"] = wall, ["side"] = J(2, 12), ["distance"] = 1 });
+        var copy = f.Model.Entities.Last(e => e.Class == IfcClass.Wall).Id;
+        Assert.NotEqual(wall, copy);
+        // The command refuses a distance that is not positive: the step is left as it was.
+        Assert.ThrowsAny<ModelException>(() => Amend(f, new JsonObject { ["distance"] = -1 }));
+        // The storey raised: the walls on it go up with it, in the window too.
+        var raised = f.RunDiff("storey.update", new JsonObject { ["id"] = f.Storey, ["elevation"] = 1 });
+        var shown = Drawn(start, offset, raised);
+        var whole = Drawn(f.Session.Snapshot());
+        Assert.Equal(whole[copy], shown[copy]);
+        Assert.Equal(whole[wall], shown[wall]);
+    }
+
+    /// <summary>
+    /// What an adjustment no longer makes leaves the window: an array adjusted to fewer copies is drawn with those copies only, as a
+    /// snapshot draws it (audit 28.12.2026).
+    /// </summary>
+    [Fact]
+    public void An_adjustment_takes_out_of_the_window_what_it_no_longer_makes()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 0, 2);
+        var start = f.Session.Snapshot();
+        var made = f.RunDiff("element.array", new JsonObject { ["ids"] = new JsonArray(wall), ["count"] = 4, ["step"] = J3(3, 0, 0) });
+        var adjusted = f.Session.AmendLast(new JsonObject { ["count"] = 2 }, out _);
+        Assert.Equal(Drawn(f.Session.Snapshot()).Keys.Order(), Drawn(start, made, adjusted).Keys.Order());
+    }
 }

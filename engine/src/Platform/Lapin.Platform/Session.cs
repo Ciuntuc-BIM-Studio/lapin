@@ -1252,8 +1252,10 @@ public sealed partial class Session
         var removedRelations = t.Relations.Where(c => _store.GetRelation(c.Id) == null).Select(c => c.Id).ToList();
 
         // Rebuild what read anything the edit touched, and the elements the edit left in the model (new ones; an undone deletion brings one back).
+        // An adjustment's diff: what it forgot the builds of as well (they read the step it did again, and are no longer its readers).
         var rebuild = touched.SelectMany(ReadersOf)
             .Concat(t.Entities.Where(c => _store.Get(c.Id) is { } now && ProducerOf(now) != null).Select(c => c.Id))
+            .Concat(_forgotten?.Keys ?? Enumerable.Empty<string>())
             .Distinct().ToList();
         var renderRemoved = new List<string>();
         var emit = new List<string>();
@@ -1278,7 +1280,8 @@ public sealed partial class Session
             var was = new Dictionary<string, (Vec3 Min, Vec3 Max)?>();
             foreach (var id in ids)
             {
-                if (_built.TryGetValue(id, out var old) && old.HadItem) hadItems.Add(id);
+                if (!_built.TryGetValue(id, out var old)) _forgotten?.TryGetValue(id, out old);
+                if (old is { HadItem: true }) hadItems.Add(id);
                 if (old?.Bounds is { } box) boxes.Add(box);
                 was[id] = old?.Bounds;
                 // Kept a while: an undo puts back what it read, and the element is as it was.

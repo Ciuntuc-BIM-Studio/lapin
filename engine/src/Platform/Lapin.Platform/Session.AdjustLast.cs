@@ -55,8 +55,9 @@ public sealed partial class Session
     /// <summary>
     /// The builds of what <paramref name="t"/> touched and of what read it forgotten: the command run again reads the model's geometry
     /// (a push/pull picks a face of the element as the step found it), which the session's cache still holds as the step left it.
+    /// Returned, by element: what the window still draws, and what a refused adjustment puts back.
     /// </summary>
-    void ForgetBuilt(Transaction t)
+    Dictionary<string, Built> ForgetBuilt(Transaction t)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var key in TouchedKeys(t.Entities, t.Relations))
@@ -64,8 +65,17 @@ public sealed partial class Session
             ids.Add(key);
             ids.UnionWith(ReadersOf(key));
         }
-        foreach (var id in ids) Forget(id);
+        var forgotten = new Dictionary<string, Built>(StringComparer.Ordinal);
+        foreach (var id in ids)
+            if (_built.TryGetValue(id, out var built)) { forgotten[id] = built; Forget(id); }
+        return forgotten;
     }
+
+    /// <summary>
+    /// The builds an adjustment forgot (<see cref="ForgetBuilt"/>) while its diff is made: the window still draws them, so each is
+    /// built again as the step done again leaves it, and one whose element is gone leaves the window.
+    /// </summary>
+    Dictionary<string, Built>? _forgotten;
 
     /// <summary>
     /// The last step done again with <paramref name="values"/> (each an argument <see cref="AdjustFor"/> offers) over the arguments it
@@ -93,8 +103,21 @@ public sealed partial class Session
         var allowLinked = a.Command.StartsWith("link.", StringComparison.Ordinal);
         JsonNode? r = null;
         Transaction t;
+        Dictionary<string, Built> forgotten = [];
         _inEdit = true;
-        try { t = _history.Amend(a.Step, LabelOf(entry, args), CommandBody(entry, a.Command, args, a.Author, allowLinked, null, x => r = x), IdReuse.Of(a.Step), () => ForgetBuilt(a.Step)); }
+        try { t = _history.Amend(a.Step, LabelOf(entry, args), CommandBody(entry, a.Command, args, a.Author, allowLinked, null, x => r = x), IdReuse.Of(a.Step), () => forgotten = ForgetBuilt(a.Step)); }
+        catch
+        {
+            // The step is back as it was, and so are its builds (in place of what the command built from the state before it): an
+            // edit after this still finds what reads what it changes.
+            foreach (var (id, built) in forgotten)
+                if (_store.Get(id) is { } e)
+                {
+                    Register(e, built);
+                    if (built.Released) _releasedCount++;
+                }
+            throw;
+        }
         finally
         {
             Interlocked.Increment(ref _changes);
@@ -108,6 +131,8 @@ public sealed partial class Session
         Emit("tx", t);
         _adjustable = a with { Step = t, Args = args };
         result = r != null && _history.LastRenamed is { Count: > 0 } renamed ? IdRewrite.Apply(r.DeepClone(), renamed) : r;
-        return DiffAfter(History.Fold(t.Label, [back, t]));
+        _forgotten = forgotten;
+        try { return DiffAfter(History.Fold(t.Label, [back, t])); }
+        finally { _forgotten = null; }
     }
 }
