@@ -28,9 +28,9 @@ import { useViewStyles } from './viewStyles';
 import { hasModule } from '../../platform/brand';
 import { useRegionScope } from './regionScope';
 
-export const PLAN_REGION = 'PLANREGION';
+import { PLAN_REGION, isPlanRegion } from './planRegionKind';
+export { PLAN_REGION, isPlanRegion };
 
-export const isPlanRegion = (n: NodeDto | undefined | null): boolean => n?.type === 'IfcAnnotation' && n.props.predefinedType === PLAN_REGION;
 
 /** Where a region from a room reaches: the walls' outer faces (the default), their centres, or the room's own inside. */
 export type RegionFace = 'outside' | 'centre' | 'inside';

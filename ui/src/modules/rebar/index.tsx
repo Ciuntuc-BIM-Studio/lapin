@@ -271,6 +271,7 @@ const barTools: ToolDef = splitTool('rebar.barTools', [straight, lBar, uBar, pol
 const barInSection: ToolDef = splitTool('rebar.barInSection', [dot, asSection]);
 const freeBarTools: ToolDef = splitTool('rebar.freeBarTools', [freeBar, freeBarFromLine]);
 const setTools: ToolDef = splitTool('rebar.setTools', [setTool, setInRegion]);
+const alongTools: ToolDef = splitTool('rebar.alongTools', [alongEdges, spreadLine]);
 const scheduleTools: ToolDef = splitTool('rebar.scheduleTools', [schedule, bendingSchedule, barShapes]);
 
 export const rebarModule: LapinModule = {
@@ -281,7 +282,7 @@ export const rebarModule: LapinModule = {
     id: 'rebar', label: 'Simple rebar', order: 35, include: ['groups'],
     groups: [
       { label: 'Sections', tools: [sectionHere, sectionAcross, insetView] },
-      { label: 'Bars', tools: [barTools, stirrup], small: [barInSection, alongEdges, splitBar, spreadLine] },
+      { label: 'Bars', tools: [barTools, stirrup], small: [barInSection, alongTools, splitBar] },
       { label: 'Distribution', tools: [run] },
       { label: 'Free bars', tools: [freeBarTools], small: [barToModel] },
       { label: 'Sets', tools: [setTools] },

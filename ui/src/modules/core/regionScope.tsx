@@ -12,7 +12,7 @@ import { useUi } from '../../app/store';
 import { activeStorey, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { ownPlanOf } from '../../viewport/storeyPlan';
-import { isPlanRegion } from './planRegions';
+import { isPlanRegion } from './planRegionKind';
 
 /** The region the bars chose ("Within region"): null for the whole plan. */
 export const useRegionScope = create<{ region: string | null }>(() => ({ region: null }));
