@@ -31,6 +31,7 @@ import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/dra
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
+import { letLabelsMove, placedByHand } from '../modules/drafting/labelsByHand';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -296,7 +297,13 @@ export function selectionItems(): MenuItem[] {
   const drawable = drawableElement(selected, useSession.getState().nodes);
   // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
   const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
-  return [...modifyItems(), ...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...modifyItems(), ...offsetMenuItems(), ...letLabelsMoveItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+}
+
+/** Let it move with the others, on the right-click menu when the selection holds a text or a tag placed by hand. */
+export function letLabelsMoveItems(): MenuItem[] {
+  const ids = placedByHand(useUi.getState().selected, useSession.getState().nodes);
+  return ids.length ? [{ label: 'Let it move with the others', onSelect: () => void letLabelsMove(ids) }] : [];
 }
 
 /**

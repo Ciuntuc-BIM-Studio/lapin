@@ -202,4 +202,47 @@ public class LabelNudgeTests
         Assert.True((on.Item2 - on.Item1).Length > (off.Item2 - off.Item1).Length);
         _ = (t2, t3);
     }
+
+    // ------------------------------------------------------------ letting a label placed by hand move again (decision 4913)
+
+    [Fact]
+    public void Let_it_move_clears_placed_by_hand_on_texts_and_tags_in_one_undo_step_and_it_is_nudged_again()
+    {
+        var f = F();
+        var w = f.Wall(0, 0, 8, 0);
+        var view = Turned(f, 30);
+        var ids = new[] { Text(f, view, "Alpha", 4, 3), Text(f, view, "Bravo", 4.05, 3.02) }.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        var second = (string)f.Model.Get(ids[1])!.Attrs["text"]!;
+        f.Run("view.setOrientation", new JsonObject { ["id"] = view, ["levelLabels"] = true });
+        // The second by id moved by hand: it stays where it was put, the first moves instead.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(ids[1]), ["op"] = "move", ["by"] = new JsonArray(0.01, 0) });
+        var tag = (string)f.Run("drafting.addTag", new JsonObject { ["viewId"] = view, ["element"] = w, ["text"] = "T1", ["at"] = new JsonArray(2, -1) })!["id"]!;
+        f.Run("drafting.updateTag", new JsonObject { ["id"] = tag, ["at"] = new JsonArray(2.5, -1) });
+        var pinned = Drawn(f, view, second);
+        var at = f.Model.Get(ids[1])!.Attrs["at"]!.ToJsonString();
+        // A wall in the selection is passed over.
+        var r = f.Run("drafting.letLabelsMove", new JsonObject { ["ids"] = new JsonArray(ids[1], tag, w) })!;
+        Assert.Equal(2, (int)r["cleared"]!);
+        Assert.False(f.Model.Get(ids[1])!.Bool(LabelNudges.ByHandKey));
+        Assert.False(f.Model.Get(tag)!.Bool(LabelNudges.ByHandKey));
+        // Its point is kept; the drawing parts it from the other as any label, by id again: now it is the one that moves.
+        Assert.Equal(at, f.Model.Get(ids[1])!.Attrs["at"]!.ToJsonString());
+        Assert.NotEqual(pinned, Drawn(f, view, second));
+        // One undo step gives both back.
+        f.Session.Undo();
+        Assert.True(f.Model.Get(ids[1])!.Bool(LabelNudges.ByHandKey));
+        Assert.True(f.Model.Get(tag)!.Bool(LabelNudges.ByHandKey));
+        Assert.Equal(pinned, Drawn(f, view, second));
+    }
+
+    [Fact]
+    public void Let_it_move_on_labels_none_of_which_was_placed_by_hand_changes_nothing_and_on_no_label_says_so()
+    {
+        var f = F();
+        var w = f.Wall(0, 0, 8, 0);
+        var view = Turned(f, 30);
+        var t = Text(f, view, "Alpha", 4, 3);
+        Assert.Equal(0, (int)f.Run("drafting.letLabelsMove", new JsonObject { ["ids"] = new JsonArray(t) })!["cleared"]!);
+        Assert.Throws<CommandException>(() => f.Run("drafting.letLabelsMove", new JsonObject { ["ids"] = new JsonArray(w) }));
+    }
 }

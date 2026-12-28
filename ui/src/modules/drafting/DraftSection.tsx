@@ -26,6 +26,7 @@ import { useLineTypes } from '../core/lineTypes/lineTypes';
 import { lineTypeNames, withCurrent } from '../core/lineTypes/lineTypeModel';
 import { ptStrict } from '../../platform/vec';
 import { TagFields } from './tag';
+import { PlacedByHandRow } from './labelsByHand';
 import { tp } from '../../viewport/cad/prompts';
 import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
@@ -495,6 +496,7 @@ function TextFields({ node }: { node: NodeDto }) {
           onCommit={(m) => set({ margin: m })} /></dd></>
       )}
       {at && <Point label="Position" p={at} />}
+      <PlacedByHandRow node={node} />
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
       {hasLeader(node.props) && (
         <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd>

@@ -25,6 +25,7 @@ import { pt } from '../../viewport/gripKit';
 import { notify, useUi } from '../../app/store';
 import { isPart, partGrips } from '../../platform/labelParts';
 import { formatLength, unitLabel } from '../../engine/unitsStore';
+import { PlacedByHandRow } from './labelsByHand';
 import { leaderShapeOf, rotationFor, snapKnee, snapTurn, tagLeaderShape, turnAngle } from './tagLeader';
 
 /**
@@ -646,6 +647,7 @@ export function TagFields({ node }: { node: NodeDto }) {
       </>}
       {marker && <MarkerParts node={node} tagType={tagType} />}
       {at && !marker && <><dt>Position</dt><dd className="pair"><Pair p={at} /></dd></>}
+      {!marker && <PlacedByHandRow node={node} />}
     </dl>
   );
 }

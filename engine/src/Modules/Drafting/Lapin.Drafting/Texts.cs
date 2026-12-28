@@ -563,6 +563,25 @@ public static class Texts
             return null;
         });
 
+        // Texts and tags placed by hand let move again (forum topic 641, decision 4913): {ids} → {cleared}, one undo step. Their
+        // placedByHand mark goes, so a levelled plan nudges them clear of others as any label; their points stay as they are.
+        // Other elements in the selection are passed over; a selection with no text or tag is refused.
+        r.Command("letLabelsMove", "Let labels move", (ctx, a) =>
+        {
+            var labels = Args.Ids(a).Select(ctx.Model.Get).Where(x => x is { Class: IfcClass.Annotation, PredefinedType: "TEXT" or "TAG" }).Cast<Entity>().ToList();
+            if (labels.Count == 0) throw new CommandException("Pick one or more texts or tags.");
+            var cleared = 0;
+            foreach (var t in labels)
+            {
+                if (!t.Bool(LabelNudges.ByHandKey)) continue;
+                var attrs = t.CloneAttrs();
+                attrs.Remove(LabelNudges.ByHandKey);
+                ctx.Replace(t.With(attrs: attrs));
+                cleared++;
+            }
+            return new JsonObject { ["cleared"] = cleared };
+        });
+
         // A text edited in place (forum topic 409): {id, text, rich?, textStyle?, side?, to?} → null, one undo step: its words and
         // their formatting (paragraphs of runs; plain words take a formatting that no longer says them off), its style, and its
         // box's side dragged while it was edited.
