@@ -11,6 +11,20 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Be tipo: kiekvienas nubraižytas elementas turi vieną savo sluoksnį su šiuo storiu ir medžiaga, kurie vėliau keičiami Savybėse tik tame elemente; po to jam galima priskirti tipą arba sukurti tipą iš jo.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Be tipo: šis elementas išlaiko savo sandarą kaip savą, storis ir medžiaga keičiami čia tik jame; pasirinkite tipą, kad jis vėl turėtų tipą.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Be tipo jo storis yra savas: naujas pakeičia šerdies storį (kiti sluoksniai išlieka), tik pažymėtuose elementuose.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Be tipo jo šerdies medžiaga yra sava: keičiama tik pažymėtuose elementuose.",
+  "Make a type from this: a new type with its build-up, given to it": "Sukurti tipą iš šio: naujas tipas su jo sandara, priskirtas jam",
+  "A wall of no type's core material, its own: changed on it alone.": "Sienos be tipo šerdies medžiaga, sava: keičiama tik joje.",
+  "Change thickness or material": "Keisti storį arba medžiagą",
+  "Make a type": "Sukurti tipą",
+  "Only walls and floors can be of no type.": "Be tipo gali būti tik sienos ir perdangos.",
+  "Give a thickness or a material.": "Nurodykite storį arba medžiagą.",
+  "The thickness must be positive.": "Storis turi būti teigiamas.",
+  "Which wall or floor?": "Kuri siena ar perdanga?",
+  "An element of no type needs a layer with a thickness.": "Elementui be tipo reikia sluoksnio su storiu.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Koreguoti paskutinę operaciją",
   "Adjust last operation (Shift+F9)": "Koreguoti paskutinę operaciją (Shift+F9)",

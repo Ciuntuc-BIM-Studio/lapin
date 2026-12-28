@@ -12,6 +12,7 @@ import { EngineClient, engineUrl, LONG_TIMEOUT_MS } from './client';
 import { ENGINE_PART_FAILED, workerTransport, type PartState } from './workerTransport';
 import { invitation, relayTransport, savedName, setPresenceSender, useShare, type Participant, type ShareStatus } from './share';
 import { notify } from '../app/store';
+import { NO_TYPE } from '../app/noType';
 import { projectOpenedHooks } from './projectOpened';
 import { syncProjectFonts } from './projectFonts';
 import { withPartRefs } from './partRefs';
@@ -106,7 +107,7 @@ export function applyDiff(d: Diff): void {
   // A type that went is no longer what the tools build with (nor a roof the configurator is open on, nor a view an inset was to go on).
   const ui = useUi.getState();
   for (const k of REMEMBERED_IDS)
-    if (ui[k] && !nodes.has(ui[k]!)) useUi.setState({ [k]: null });
+    if (ui[k] && ui[k] !== NO_TYPE && !nodes.has(ui[k]!)) useUi.setState({ [k]: null });
   if (ui.insetAt && !nodes.has(ui.insetAt.viewId)) useUi.setState({ insetAt: null });
   // A view that went leaves no tab and no pane behind (an undone section, a deleted drawing or plan view).
   if (!d.reset && d.removedNodes.length) forgetViews(new Set(d.removedNodes));

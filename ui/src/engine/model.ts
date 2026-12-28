@@ -104,6 +104,16 @@ export function typeLayers(s: ModelState, typeId: string): Layer[] {
   return set?.type === 'IfcMaterialLayerSet' ? layersOf(set) : [];
 }
 
+/**
+ * The layers an element lays (its usage's layer set): its type's, or its own for a wall or floor of no type (forum chat, Akani
+ * 18.12.2026) or one imported without a type.
+ */
+export function usedLayers(s: ModelState, id: string): Layer[] {
+  const u = materialOf(s, id);
+  const set = u?.type === 'IfcMaterialLayerSetUsage' && typeof u.props.forLayerSet === 'string' ? s.nodes.get(u.props.forLayerSet) : null;
+  return set?.type === 'IfcMaterialLayerSet' ? layersOf(set) : [];
+}
+
 /** An element's own usage: which way its layers run. */
 export function usageOf(s: ModelState, id: string): { negative: boolean; offset: number } | null {
   const u = materialOf(s, id);

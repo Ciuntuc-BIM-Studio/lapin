@@ -7,7 +7,9 @@
 import { Fragment, useState } from 'react';
 import { ArrowRightLeft, Brush, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
 import { execute, useSession } from '../../engine/session';
-import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
+import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, usedLayers, wallLength } from '../../engine/model';
+import { MakeTypeButton, NO_TYPE_TIP, OWN_MATERIAL_TIP, OWN_THICKNESS_TIP, OwnMaterialSelect, pickType, pickedType } from './noTypeProps';
+import { NO_TYPE } from '../../app/noType';
 import type { NodeDto } from '../../engine/protocol';
 import { lengthText } from '../../engine/unitsStore';
 import { sameKind } from '../../shell/params';
@@ -46,9 +48,11 @@ export function WallLayers({ node }: { node: NodeDto }) {
   const model = { nodes, relations };
   const type = typeOf(model, node.id);
   const types = ofClass(model, 'IfcWallType');
-  const layers = type ? typeLayers(model, type.id) : [];
+  // Of no type (forum chat, Akani 18.12.2026): its own layers, as its usage lays them.
+  const layers = type ? typeLayers(model, type.id) : usedLayers(model, node.id);
   const usage = usageOf(model, node.id);
   const total = layers.reduce((s, l) => s + l.thickness, 0);
+  const own = !type && layers.length > 0;
   const straight = !node.props.arc && Array.isArray(node.props.start) && Array.isArray(node.props.end);
   // Layers are listed from the face right of the drawn direction; a flipped wall lays them from the left one.
   const shown = usage?.negative ? [...layers].reverse() : layers;
@@ -64,10 +68,11 @@ export function WallLayers({ node }: { node: NodeDto }) {
       <label className="type-pick">
         <span className="eyebrow">Type</span>
         <span className="row">
-          <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setWallType', { ids: sameKind(node), typeId: e.target.value })}>
-            {!type && <option value="">(none)</option>}
+          <select value={pickedType(type)} disabled={!node.editable} data-testid="wall-type" title={type ? undefined : NO_TYPE_TIP} onChange={(e) => pickType(node, e.target.value, 'architecture.setWallType')}>
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            <option value={NO_TYPE}>No type</option>
           </select>
+          {!type && <MakeTypeButton node={node} />}
           <button type="button" className="icon" title="Wall types…" aria-label="Wall types…" onClick={() => openTypeDialog('wallTypes', type?.id)}><Settings2 size={14} /></button>
         </span>
       </label>
@@ -122,11 +127,13 @@ export function WallLayers({ node }: { node: NodeDto }) {
         <dd><LengthField metres={shownArcRise(node)} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP}
           onCommit={(v) => void execute('architecture.setWallArcRise', { ids: sameKind(node), rise: v ?? 0 })} /></dd>
         {/* Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */}
-        <dt title={THICKNESS_TIP}>Thickness</dt>
+        <dt title={own ? OWN_THICKNESS_TIP : THICKNESS_TIP}>Thickness</dt>
         {node.editable
-          ? <dd><LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={THICKNESS_TIP}
+          ? <dd><LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={own ? OWN_THICKNESS_TIP : THICKNESS_TIP}
               onCommit={(t) => { if (t != null) void execute('architecture.setWallThickness', { ids: sameKind(node), thickness: t }); }} /></dd>
           : <dd className="num">{lengthText(total)}</dd>}
+        {/* Of no type: its core's material, its own. */}
+        {own && <><dt title={OWN_MATERIAL_TIP}>Material</dt><dd><OwnMaterialSelect node={node} layers={layers} /></dd></>}
         {/* Forum topic 192: the finished floor over the wall's base, which a sill measured from it starts at; empty: its type's. */}
         <dt title={FLOOR_TIP}>Finished floor above base</dt>
         <dd><LengthField metres={typeof node.props.finishedFloor === 'number' ? node.props.finishedFloor : null} min={0} max={1} blank testId="wall-finished-floor" readOnly={!node.editable}

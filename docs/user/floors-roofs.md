@@ -30,6 +30,11 @@ To grow or shrink the whole outline at once, every edge by the same distance (Ar
 
 ![A floor's outline offset by Shift-dragging an edge's middle](shots/floor-offset-outline.webp)
 
+### A floor of no type
+
+A floor does not need a type either. Pick **No type** at the end of the Floor tool's type list and set its **Thickness** and **Material**: each floor you draw has one layer of its own, from its top down. Select a floor and pick **No type** in its **Type** list, and it keeps the layers it had as its own. Its **Thickness** and **Material** fields then change that floor alone (a new thickness resizes its core), with no type made; it goes to IFC with its own layer set and no slab type. Pick a type to give it one again, or press **+** beside the list to make a floor type from its layers.
+
+
 ### The edge palette
 
 Click (don't drag) the diamond in the middle of a selected floor's edge, or anywhere along the edge itself, and a small palette of icons opens beside the point, as Archicad's pet palette does. For an **edge** it offers:

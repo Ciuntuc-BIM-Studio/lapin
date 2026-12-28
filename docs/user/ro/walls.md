@@ -110,6 +110,11 @@ Panoul de proprietăți arată peretele selectat. Tabul **Model (3D)** începe c
 
 **Marca proprie a unui perete.** Sub numele peretelui, sus în panoul de proprietăți, **Marcă** e marca lui proprie (*P1.03*), arătată estompat cu marca tipului (sau numele tipului) cât timp nu are una. Marca proprie trece înaintea celei a tipului în etichetele lui (`{mark}`) și în extrase, iar exportul IFC o scrie ca **Tag** al peretelui; golește-o ca să ia iar marca tipului. Planșeele, stâlpii, grinzile, ușile și celelalte elemente construite o au în același loc. Fiecare schimbare e un singur pas de anulare.
 
+### Un perete fără tip
+
+Un perete nu are nevoie de un tip. Alege **Fără tip** la capătul listei de tipuri a uneltei Perete (în **Element nou** sau în bara de informații) și setează **Grosime** și **Material** de sub ea: fiecare perete desenat are atunci un singur strat propriu, cu acea grosime și din acel material. Selectează un perete și alege **Fără tip** pe rândul **Tip**, iar el își păstrează straturile ca proprii. În ambele cazuri, rândurile lui **Grosime** și **Material** schimbă doar acel perete (sau mai mulți pereți selectați deodată): o grosime nouă redimensionează miezul și păstrează celelalte straturi, iar niciun tip nu se creează. Se îmbină, se taie, se desenează și se măsoară ca un perete cu tip și merge în IFC cu propriul set de straturi, fără tip de perete. Ca să aibă din nou un tip, alege unul în **Tip**; butonul **+** de lângă el face un tip nou de perete din straturile lui și i-l dă. **Creează similar** pe un astfel de perete desenează cu **Fără tip**, cu grosimea lui și materialul miezului.
+
+
 ### Cote temporare
 
 Selectează un perete drept într-un plan și Lapin îi desenează **cote temporare**, ca pentru o ușă sau o fereastră ([Cote temporare](doors-windows.md#cote-temporare)):

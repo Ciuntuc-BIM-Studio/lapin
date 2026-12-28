@@ -1,6 +1,20 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Χωρίς τύπο: κάθε στοιχείο που σχεδιάζεται έχει μία δική του στρώση, με αυτό το πάχος και αυτό το υλικό, που αλλάζουν αργότερα στις Ιδιότητες μόνο σε εκείνο το στοιχείο· μετά μπορείτε να του δώσετε τύπο ή να δημιουργήσετε έναν από αυτό.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Χωρίς τύπο: αυτό το στοιχείο κρατά τη σύνθεσή του ως δική του, με πάχος και υλικό που αλλάζουν εδώ μόνο σε αυτό· επιλέξτε τύπο για να του δώσετε ξανά έναν.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Χωρίς τύπο, το πάχος του είναι δικό του: ένα νέο αλλάζει το μέγεθος του πυρήνα (οι άλλες στρώσεις μένουν), μόνο στα επιλεγμένα στοιχεία.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Χωρίς τύπο, το υλικό του πυρήνα του είναι δικό του: αλλάζει μόνο στα επιλεγμένα στοιχεία.",
+  "Make a type from this: a new type with its build-up, given to it": "Δημιουργία τύπου από αυτό: ένας νέος τύπος με τη σύνθεσή του, που του δίνεται",
+  "A wall of no type's core material, its own: changed on it alone.": "Το υλικό πυρήνα ενός τοίχου χωρίς τύπο, δικό του: αλλάζει μόνο σε αυτόν.",
+  "Change thickness or material": "Αλλαγή πάχους ή υλικού",
+  "Make a type": "Δημιουργία τύπου",
+  "Only walls and floors can be of no type.": "Μόνο τοίχοι και πλάκες μπορούν να είναι χωρίς τύπο.",
+  "Give a thickness or a material.": "Δώστε πάχος ή υλικό.",
+  "The thickness must be positive.": "Το πάχος πρέπει να είναι θετικό.",
+  "Which wall or floor?": "Ποιος τοίχος ή ποια πλάκα?",
+  "An element of no type needs a layer with a thickness.": "Ένα στοιχείο χωρίς τύπο χρειάζεται μια στρώση με πάχος.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Προσαρμογή τελευταίας λειτουργίας",
   "Adjust last operation (Shift+F9)": "Προσαρμογή τελευταίας λειτουργίας (Shift+F9)",

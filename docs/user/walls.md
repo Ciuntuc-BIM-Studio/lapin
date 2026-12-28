@@ -112,6 +112,11 @@ The properties panel shows the selected wall. Its **Model (3D)** tab starts with
 
 **A wall's own mark.** Under the wall's name at the top of the properties panel, **Mark** is the wall's own (*W1.03*), greyed with its type's mark (or its type's name) while it has none. A mark of its own goes before its type's in its tags (`{mark}`) and schedules, and the IFC export writes it as the wall's **Tag**; empty it to take the type's again. Floors, columns, beams, doors and the other built elements have it at the same place. Each change is one step to undo.
 
+### A wall of no type
+
+A wall does not need a type. Pick **No type** at the end of the Wall tool's type list (in **New element** or the Info bar), and set the **Thickness** and **Material** shown under it: each wall you draw then has one layer of its own, that thick and of that material. Select a wall and pick **No type** in its **Type** row, and it keeps the layers it had as its own. Either way its **Thickness** and **Material** rows change that wall alone (several selected walls at once): a new thickness resizes its core and keeps its other layers, and no type is made. It joins, cuts, is drawn and is measured as a typed wall is, and goes to IFC with its own layer set and no wall type. To give it a type again, pick one in **Type**; the **+** beside it makes a new wall type from its layers and gives it to the wall. **Create similar** on such a wall draws with **No type**, its thickness and its core's material.
+
+
 ### Temporary dimensions
 
 Select one straight wall in a plan and Lapin draws **temporary dimensions** for it, as it does for a door or window ([Temporary dimensions](doors-windows.md#temporary-dimensions)):

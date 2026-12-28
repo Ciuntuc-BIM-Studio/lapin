@@ -12,6 +12,20 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "タイプなし：描いた各要素は、この厚さと材料の独自の層を1つ持ち、後でプロパティでその要素だけ変更できます。あとでタイプを割り当てるか、それからタイプを作成できます。",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "タイプなし：この要素は構成を独自のものとして保持し、厚さと材料はここでこの要素だけ変更されます。タイプを選ぶと再びタイプを持ちます。",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "タイプなしでは厚さは独自です：新しい厚さはコアの寸法を変えます（他の層は保持）。選択した要素だけに適用されます。",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "タイプなしではコアの材料は独自です：選択した要素だけで変更されます。",
+  "Make a type from this: a new type with its build-up, given to it": "これからタイプを作成：その構成を持つ新しいタイプを作成し、割り当てます",
+  "A wall of no type's core material, its own: changed on it alone.": "タイプなしの壁のコア材料（独自）：その壁だけで変更されます。",
+  "Change thickness or material": "厚さまたは材料を変更",
+  "Make a type": "タイプを作成",
+  "Only walls and floors can be of no type.": "タイプなしにできるのは壁と床だけです。",
+  "Give a thickness or a material.": "厚さまたは材料を指定してください。",
+  "The thickness must be positive.": "厚さは正の値でなければなりません。",
+  "Which wall or floor?": "どの壁または床ですか？",
+  "An element of no type needs a layer with a thickness.": "タイプなしの要素には厚さのある層が必要です。",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "直前の操作を調整",
   "Adjust last operation (Shift+F9)": "直前の操作を調整 (Shift+F9)",

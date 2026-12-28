@@ -17,6 +17,20 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ללא סוג: לכל רכיב שמשורטט יש שכבה אחת משלו, בעובי ובחומר האלה, שמשתנים אחר כך במאפיינים רק ברכיב זה; לאחר מכן אפשר לתת לו סוג, או ליצור סוג ממנו.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ללא סוג: רכיב זה שומר את הרכב השכבות שלו כשלו, והעובי והחומר משתנים כאן רק בו; בחרו סוג כדי לתת לו סוג שוב.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "ללא סוג, העובי שלו הוא שלו: עובי חדש משנה את גודל הליבה (שאר השכבות נשמרות), רק ברכיבים שנבחרו.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "ללא סוג, חומר הליבה שלו הוא שלו: משתנה רק ברכיבים שנבחרו.",
+  "Make a type from this: a new type with its build-up, given to it": "יצירת סוג מזה: סוג חדש עם הרכב השכבות שלו, שניתן לו",
+  "A wall of no type's core material, its own: changed on it alone.": "חומר הליבה של קיר ללא סוג, שלו: משתנה רק בו.",
+  "Change thickness or material": "שינוי עובי או חומר",
+  "Make a type": "יצירת סוג",
+  "Only walls and floors can be of no type.": "רק קירות ותקרות יכולים להיות ללא סוג.",
+  "Give a thickness or a material.": "ציינו עובי או חומר.",
+  "The thickness must be positive.": "העובי חייב להיות חיובי.",
+  "Which wall or floor?": "איזה קיר או תקרה?",
+  "An element of no type needs a layer with a thickness.": "רכיב ללא סוג צריך שכבה עם עובי.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "כוונון הפעולה האחרונה",
   "Adjust last operation (Shift+F9)": "כוונון הפעולה האחרונה (Shift+F9)",

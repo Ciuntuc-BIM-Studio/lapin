@@ -20,7 +20,7 @@ import { createScheduleOf } from '../../shell/fieldSchedule';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
 import type { Shape } from '../../viewport/cad/shapes';
-import { materialName, num, ofClass, relatingOf, typeLayers, typeOf, usageOf } from '../../engine/model';
+import { materialName, num, ofClass, relatingOf, typeLayers, typeOf, usageOf, usedLayers } from '../../engine/model';
 import { alongShift, anchorFor, shiftedAlong } from '../../platform/anchor';
 import { AnchorPicker } from '../../shell/AnchorPicker';
 import { fillFlips, fillGhost, flipFillHand, useFillHand, type PanelLike } from './fillPlacing';
@@ -80,6 +80,7 @@ import { RoomSection, RoomViewSection } from './RoomSection';
 import { EgressDialog, EgressPropertySection, escapeCapacities } from './Egress';
 import { roomGrips, roomRefs } from './rooms';
 import { newElement, typedBy } from './NewElement';
+import { NO_TYPE, setNoTypeLayer, typeArgs, type NoTypeKind } from '../../app/noType';
 import { WallThumb, SlabThumb, JoineryThumb } from './Thumbs';
 import { isWallOpening, wallOpening, WallOpeningSection } from './WallOpening';
 import { headKind } from './openingShape';
@@ -165,22 +166,36 @@ function OriginalSolidsSection({ node }: { node: NodeDto }) {
 }
 const hidesSolids = (node: NodeDto) => [...useSession.getState().nodes.values()].some((n) => n.props.supersededBy === node.id);
 
+/**
+ * Create similar's type for a wall or a floor: its type, else No type with its own build-up's thickness and its core's material
+ * (forum chat, Akani 18.12.2026); a wall or floor with no layers of its own, the project's type as before.
+ */
+function similarType(n: NodeDto, kind: NoTypeKind): string | null {
+  const s = useSession.getState();
+  const type = typeOf(s, n.id);
+  if (type) return type.id;
+  const layers = usedLayers(s, n.id);
+  if (!layers.length) return null;
+  const core = layers.find((l) => l.core) ?? layers.reduce((a, b) => (b.thickness > a.thickness ? b : a));
+  setNoTypeLayer(kind, { thickness: layers.reduce((t, l) => t + l.thickness, 0), material: materialName(s, core.material) });
+  return NO_TYPE;
+}
+
 /** What every wall the Wall tool draws now takes: the type picked, the line it is drawn on, its join style, top and lean. */
 const wallArgs = (ctx: { storeyId: string }): Record<string, unknown> => {
-  const typeId = useUi.getState().wallTypeId;
   const prefs = useWallPrefs.getState();
-  return { storeyId: ctx.storeyId, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() };
+  // Its type, or No type with the layer chosen in Tool Properties (forum chat, Akani 18.12.2026).
+  return { storeyId: ctx.storeyId, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...typeArgs(useUi.getState().wallTypeId, 'wall'), ...wallTopArgs(), ...wallSlantArgs() };
 };
 const wall: ToolDef = chainTool({
-  id: 'architecture.wall', label: 'Wall', icon: WallIcon, shortcut: 'WA', properties: newElement('IfcWallType', 'wallTypeId', 'wallTypes'), typed: typedBy('IfcWallType', 'wallTypeId', 'wallTypes', WallThumb),
+  id: 'architecture.wall', label: 'Wall', icon: WallIcon, shortcut: 'WA', properties: newElement('IfcWallType', 'wallTypeId', 'wallTypes', 'wall'), typed: typedBy('IfcWallType', 'wallTypeId', 'wallTypes', WallThumb, true),
   line: async (a, b, ctx) => {
     await ctx.execute('architecture.addWall', { ...wallArgs(ctx), x1: a.x, y1: a.y, x2: b.x, y2: b.y });
   },
   // An arc is drawn on the chosen line too (GitHub #63): its axis concentric with it.
   arc: async (a, b, p, ctx) => {
-    const typeId = useUi.getState().wallTypeId;
     const prefs = useWallPrefs.getState();
-    await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() });
+    await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...typeArgs(useUi.getState().wallTypeId, 'wall'), ...wallTopArgs(), ...wallSlantArgs() });
   },
   // Rectangle, Circle, Ellipse, Spline, Pick line, Pick shape, Between two lines (GitHub #68): walls all round or along, one step.
   extra: wallShapes(wallArgs),
@@ -213,6 +228,8 @@ const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior
 function layerFaces(): { i: number; label: string }[] {
   const s = useSession.getState();
   const wanted = useUi.getState().wallTypeId;
+  // No type: one layer, no face between layers.
+  if (wanted === NO_TYPE) return [];
   const type = (wanted ? s.nodes.get(wanted) : undefined) ?? ofClass(s, 'IfcWallType')[0];
   const layers = type ? typeLayers(s, type.id) : [];
   const name = (l: (typeof layers)[number]) => l.name ?? materialName(s, l.material);
@@ -839,14 +856,14 @@ const joineryStyles: ToolDef = { id: 'architecture.joineryStyles', label: 'Door 
  * edges may be arcs (Space), or inside the walls clicked in (forum topic 97).
  */
 const slab: ToolDef = {
-  id: 'architecture.slab', label: 'Floor', icon: SlabIcon, shortcut: 'SB', properties: newElement('IfcSlabType', 'slabTypeId', 'slabTypes'), typed: typedBy('IfcSlabType', 'slabTypeId', 'slabTypes', SlabThumb),
+  id: 'architecture.slab', label: 'Floor', icon: SlabIcon, shortcut: 'SB', properties: newElement('IfcSlabType', 'slabTypeId', 'slabTypes', 'slab'), typed: typedBy('IfcSlabType', 'slabTypeId', 'slabTypes', SlabThumb, true),
   gesture: { kind: 'polygon', shapes: true },
   options: FloorShapeBar,
   space: toggleOutlineArcs,
   complete: async ({ points, arcs, ellipses }, ctx) => {
-    const typeId = useUi.getState().slabTypeId;
     const where = points.length === 1 ? { x: points[0].x, y: points[0].y } : { points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ellipses ? { ellipses } : {}) };
-    await ctx.execute('architecture.addSlab', { storeyId: ctx.storeyId, ...where, ...(typeId ? { typeId } : {}) });
+    // Its type, or No type with the layer chosen in Tool Properties (forum chat, Akani 18.12.2026).
+    await ctx.execute('architecture.addSlab', { storeyId: ctx.storeyId, ...where, ...typeArgs(useUi.getState().slabTypeId, 'slab') });
   },
 };
 /** A roof: click the wall line's corners, then the first one again (or Enter); it sits on the storey's top, in the style picked. */
@@ -1206,8 +1223,8 @@ const architecture: LapinModule = {
   grips3d: architectureGrips3d,
   references: { IfcWall: wallRefs, IfcCurtainWall: curtainRefs, [CURTAIN_SYSTEM]: contourRefs, IfcSlab: contourRefs, IfcOpeningElement: contourRefs, IfcRoof: (n) => [...contourRefs(n), ...roofOpeningRefs(n)], IfcSpace: roomRefs, LapinRailing: railingRefs },
   similar: {
-    IfcWall: (n) => { useUi.setState({ wallTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); setChainMode(wall.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(wall); },
-    IfcSlab: (n) => { useUi.setState({ slabTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(slab); },
+    IfcWall: (n) => { useUi.setState({ wallTypeId: similarType(n, 'wall') }); setChainMode(wall.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(wall); },
+    IfcSlab: (n) => { useUi.setState({ slabTypeId: similarType(n, 'slab') }); activate(slab); },
     IfcDoor: (n) => { useUi.setState({ doorTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(door); },
     IfcWindow: (n) => { useUi.setState({ windowTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(window_); },
     // An opening alone in a wall: the Opening tool set to an opening of its shape and size; a floor's: set to a floor opening.

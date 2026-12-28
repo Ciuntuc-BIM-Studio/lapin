@@ -214,6 +214,8 @@ export interface TypedTool {
   thumb?: ComponentType<{ type: NodeDto }>;
   /** A type in a few words (its layers and thickness, a door's size). */
   about?: (type: NodeDto) => string | null;
+  /** The tool offers No type besides its types (walls and floors, forum chat, Akani 18.12.2026): chosen, `get` gives NO_TYPE (app/noType.ts). */
+  noType?: boolean;
 }
 
 /**

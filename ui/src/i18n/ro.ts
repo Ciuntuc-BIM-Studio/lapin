@@ -1,6 +1,20 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Fără tip: fiecare element desenat are un singur strat propriu, cu această grosime și acest material, modificate apoi în Proprietăți doar pe acel element; îi poți alege ulterior un tip sau poți face unul din el.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Fără tip: acest element își păstrează alcătuirea ca proprie, grosimea și materialul schimbându-se aici doar pe el; alege un tip ca să aibă din nou unul.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Fără tip, grosimea îi este proprie: una nouă redimensionează miezul (celelalte straturi rămân), doar pe elementele selectate.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Fără tip, materialul miezului îi este propriu: se schimbă doar pe elementele selectate.",
+  "Make a type from this: a new type with its build-up, given to it": "Fă un tip din acesta: un tip nou cu alcătuirea lui, care îi este atribuit",
+  "A wall of no type's core material, its own: changed on it alone.": "Materialul miezului unui perete fără tip, propriu: se schimbă doar pe el.",
+  "Change thickness or material": "Schimbă grosimea sau materialul",
+  "Make a type": "Fă un tip",
+  "Only walls and floors can be of no type.": "Doar pereții și plăcile pot fi fără tip.",
+  "Give a thickness or a material.": "Dă o grosime sau un material.",
+  "The thickness must be positive.": "Grosimea trebuie să fie pozitivă.",
+  "Which wall or floor?": "Care perete sau placă?",
+  "An element of no type needs a layer with a thickness.": "Un element fără tip are nevoie de un strat cu grosime.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Ajustează ultima operație",
   "Adjust last operation (Shift+F9)": "Ajustează ultima operație (Shift+F9)",

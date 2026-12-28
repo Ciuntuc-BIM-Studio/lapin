@@ -4,6 +4,7 @@
   "properties": {
     "buildUp":        { "label": "Build-up", "kind": "strip", "help": "The type's layers, right face to left face. They are edited in the type." },
     "thickness":      { "label": "Thickness", "kind": "length", "unit": "mm", "step": 5 },
+    "ownMaterial":    { "label": "Material", "kind": "choice", "help": "A wall of no type's core material, its own: changed on it alone." },
     "height":         { "label": "Height", "kind": "length", "unit": "mm", "step": 50, "field": "height" },
     "length":         { "label": "Length", "kind": "length", "unit": "mm", "step": 50 },
     "axisLength":     { "label": "Axis length", "kind": "calculated", "unit": "mm" },

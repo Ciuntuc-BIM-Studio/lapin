@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Kein Typ: Jedes gezeichnete Element hat eine eigene Schicht mit dieser Dicke und diesem Material, die später in den Eigenschaften nur an diesem Element geändert werden; danach kann ihm ein Typ zugewiesen oder einer daraus erstellt werden.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Kein Typ: Dieses Element behält seinen Aufbau als eigenen, Dicke und Material werden hier nur an ihm geändert; wählen Sie einen Typ, um ihm wieder einen zu geben.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Ohne Typ ist seine Dicke seine eigene: Eine neue ändert die Größe des Kerns (die anderen Schichten bleiben), nur an den ausgewählten Elementen.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Ohne Typ ist das Material seines Kerns sein eigenes: nur an den ausgewählten Elementen geändert.",
+  "Make a type from this: a new type with its build-up, given to it": "Typ daraus erstellen: ein neuer Typ mit seinem Aufbau, ihm zugewiesen",
+  "A wall of no type's core material, its own: changed on it alone.": "Das Kernmaterial einer Wand ohne Typ, ihr eigenes: nur an ihr geändert.",
+  "Change thickness or material": "Dicke oder Material ändern",
+  "Make a type": "Typ erstellen",
+  "Only walls and floors can be of no type.": "Nur Wände und Decken können ohne Typ sein.",
+  "Give a thickness or a material.": "Geben Sie eine Dicke oder ein Material an.",
+  "The thickness must be positive.": "Die Dicke muss positiv sein.",
+  "Which wall or floor?": "Welche Wand oder Decke?",
+  "An element of no type needs a layer with a thickness.": "Ein Element ohne Typ braucht eine Schicht mit einer Dicke.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Letzte Operation anpassen",
   "Adjust last operation (Shift+F9)": "Letzte Operation anpassen (Shift+F9)",

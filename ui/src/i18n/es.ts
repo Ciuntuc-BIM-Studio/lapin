@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Sin tipo: cada elemento dibujado tiene una sola capa propia, con este espesor y este material, que luego se cambian en Propiedades solo en ese elemento; después puede asignarle un tipo o crear uno a partir de él.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Sin tipo: este elemento conserva su composición como propia, y su espesor y material se cambian aquí solo en él; elija un tipo para volver a darle uno.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Sin tipo, su espesor es propio: uno nuevo redimensiona su núcleo (se conservan sus otras capas), solo en los elementos seleccionados.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Sin tipo, el material de su núcleo es propio: se cambia solo en los elementos seleccionados.",
+  "Make a type from this: a new type with its build-up, given to it": "Crear un tipo a partir de este: un tipo nuevo con su composición, asignado a él",
+  "A wall of no type's core material, its own: changed on it alone.": "El material del núcleo de un muro sin tipo, propio: se cambia solo en él.",
+  "Change thickness or material": "Cambiar espesor o material",
+  "Make a type": "Crear un tipo",
+  "Only walls and floors can be of no type.": "Solo los muros y los forjados pueden no tener tipo.",
+  "Give a thickness or a material.": "Indique un espesor o un material.",
+  "The thickness must be positive.": "El espesor debe ser positivo.",
+  "Which wall or floor?": "¿Qué muro o forjado?",
+  "An element of no type needs a layer with a thickness.": "Un elemento sin tipo necesita una capa con espesor.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Ajustar la última operación",
   "Adjust last operation (Shift+F9)": "Ajustar la última operación (Shift+F9)",

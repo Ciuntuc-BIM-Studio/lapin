@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Без типу: кожен накреслений елемент має один власний шар цієї товщини й із цього матеріалу, які потім змінюються у Властивостях лише в цьому елементі; потім йому можна призначити тип або створити тип із нього.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Без типу: цей елемент зберігає свій склад як власний, товщина й матеріал змінюються тут лише в ньому; виберіть тип, щоб знову призначити йому тип.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Без типу його товщина власна: нова змінює товщину осердя (інші шари зберігаються), лише у вибраних елементах.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Без типу матеріал його осердя власний: змінюється лише у вибраних елементах.",
+  "Make a type from this: a new type with its build-up, given to it": "Створити тип із цього: новий тип із його складом, призначений йому",
+  "A wall of no type's core material, its own: changed on it alone.": "Матеріал осердя стіни без типу, власний: змінюється лише в ній.",
+  "Change thickness or material": "Змінити товщину або матеріал",
+  "Make a type": "Створити тип",
+  "Only walls and floors can be of no type.": "Без типу можуть бути лише стіни й перекриття.",
+  "Give a thickness or a material.": "Вкажіть товщину або матеріал.",
+  "The thickness must be positive.": "Товщина має бути додатною.",
+  "Which wall or floor?": "Яка стіна чи перекриття?",
+  "An element of no type needs a layer with a thickness.": "Елементу без типу потрібен шар із товщиною.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Налаштувати останню операцію",
   "Adjust last operation (Shift+F9)": "Налаштувати останню операцію (Shift+F9)",

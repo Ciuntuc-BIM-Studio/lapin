@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ບໍ່ມີປະເພດ: ແຕ່ລະອົງປະກອບທີ່ແຕ້ມມີຊັ້ນຂອງຕົນເອງໜຶ່ງຊັ້ນ ດ້ວຍຄວາມໜາ ແລະ ວັດສະດຸນີ້ ເຊິ່ງປ່ຽນໄດ້ພາຍຫຼັງໃນຄຸນສົມບັດສະເພາະອົງປະກອບນັ້ນ; ຈາກນັ້ນສາມາດກຳນົດປະເພດໃຫ້ ຫຼື ສ້າງປະເພດຈາກມັນໄດ້.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ບໍ່ມີປະເພດ: ອົງປະກອບນີ້ຮັກສາໂຄງສ້າງຊັ້ນເປັນຂອງຕົນເອງ, ຄວາມໜາ ແລະ ວັດສະດຸປ່ຽນຢູ່ນີ້ສະເພາະມັນ; ເລືອກປະເພດເພື່ອໃຫ້ມັນມີປະເພດອີກ.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "ເມື່ອບໍ່ມີປະເພດ, ຄວາມໜາເປັນຂອງຕົນເອງ: ຄວາມໜາໃໝ່ປັບຂະໜາດແກນ (ຊັ້ນອື່ນຄົງເດີມ), ສະເພາະອົງປະກອບທີ່ເລືອກ.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "ເມື່ອບໍ່ມີປະເພດ, ວັດສະດຸແກນເປັນຂອງຕົນເອງ: ປ່ຽນສະເພາະອົງປະກອບທີ່ເລືອກ.",
+  "Make a type from this: a new type with its build-up, given to it": "ສ້າງປະເພດຈາກອັນນີ້: ປະເພດໃໝ່ທີ່ມີໂຄງສ້າງຊັ້ນຂອງມັນ, ກຳນົດໃຫ້ມັນ",
+  "A wall of no type's core material, its own: changed on it alone.": "ວັດສະດຸແກນຂອງຝາທີ່ບໍ່ມີປະເພດ, ເປັນຂອງຕົນເອງ: ປ່ຽນສະເພາະມັນ.",
+  "Change thickness or material": "ປ່ຽນຄວາມໜາ ຫຼື ວັດສະດຸ",
+  "Make a type": "ສ້າງປະເພດ",
+  "Only walls and floors can be of no type.": "ມີແຕ່ຝາ ແລະ ພື້ນເທົ່ານັ້ນທີ່ບໍ່ມີປະເພດໄດ້.",
+  "Give a thickness or a material.": "ໃສ່ຄວາມໜາ ຫຼື ວັດສະດຸ.",
+  "The thickness must be positive.": "ຄວາມໜາຕ້ອງເປັນຄ່າບວກ.",
+  "Which wall or floor?": "ຝາ ຫຼື ພື້ນອັນໃດ?",
+  "An element of no type needs a layer with a thickness.": "ອົງປະກອບທີ່ບໍ່ມີປະເພດຕ້ອງມີຊັ້ນທີ່ມີຄວາມໜາ.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "ປັບການດຳເນີນການສຸດທ້າຍ",
   "Adjust last operation (Shift+F9)": "ປັບການດຳເນີນການສຸດທ້າຍ (Shift+F9)",

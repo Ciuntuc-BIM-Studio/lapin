@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "无类型：绘制的每个构件都有一个自己的层，采用此厚度和材料，之后可在属性中仅对该构件修改；之后可以为它指定类型，或由它创建类型。",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "无类型：此构件将其构造保留为自己的，厚度和材料在此仅对它修改；选择一个类型可再次为它指定类型。",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "无类型时，其厚度是自己的：新厚度会调整核心层尺寸（其他层保留），仅作用于所选构件。",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "无类型时，其核心层材料是自己的：仅在所选构件上修改。",
+  "Make a type from this: a new type with its build-up, given to it": "由此创建类型：使用其构造的新类型，并指定给它",
+  "A wall of no type's core material, its own: changed on it alone.": "无类型墙的核心层材料，属于其自身：仅在该墙上修改。",
+  "Change thickness or material": "修改厚度或材料",
+  "Make a type": "创建类型",
+  "Only walls and floors can be of no type.": "只有墙和楼板可以无类型。",
+  "Give a thickness or a material.": "请给出厚度或材料。",
+  "The thickness must be positive.": "厚度必须为正数。",
+  "Which wall or floor?": "哪面墙或哪块楼板？",
+  "An element of no type needs a layer with a thickness.": "无类型的构件需要一个有厚度的层。",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "调整上一步操作",
   "Adjust last operation (Shift+F9)": "调整上一步操作 (Shift+F9)",

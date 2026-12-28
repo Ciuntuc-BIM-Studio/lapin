@@ -20,6 +20,20 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Không có kiểu: mỗi cấu kiện được vẽ có một lớp riêng, với độ dày và vật liệu này, sau đó được thay đổi trong Thuộc tính chỉ trên cấu kiện đó; sau đó có thể gán cho nó một kiểu, hoặc tạo một kiểu từ nó.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Không có kiểu: cấu kiện này giữ cấu tạo của nó làm của riêng, độ dày và vật liệu được thay đổi tại đây chỉ trên nó; chọn một kiểu để gán lại kiểu cho nó.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Không có kiểu, độ dày là của riêng nó: độ dày mới thay đổi kích thước lớp lõi (các lớp khác giữ nguyên), chỉ trên các cấu kiện được chọn.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Không có kiểu, vật liệu lớp lõi là của riêng nó: chỉ thay đổi trên các cấu kiện được chọn.",
+  "Make a type from this: a new type with its build-up, given to it": "Tạo kiểu từ cấu kiện này: một kiểu mới với cấu tạo của nó, được gán cho nó",
+  "A wall of no type's core material, its own: changed on it alone.": "Vật liệu lõi của tường không có kiểu, của riêng nó: chỉ thay đổi trên nó.",
+  "Change thickness or material": "Đổi độ dày hoặc vật liệu",
+  "Make a type": "Tạo kiểu",
+  "Only walls and floors can be of no type.": "Chỉ tường và sàn mới có thể không có kiểu.",
+  "Give a thickness or a material.": "Hãy nhập độ dày hoặc vật liệu.",
+  "The thickness must be positive.": "Độ dày phải dương.",
+  "Which wall or floor?": "Tường hoặc sàn nào?",
+  "An element of no type needs a layer with a thickness.": "Một cấu kiện không có kiểu cần một lớp có độ dày.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Điều chỉnh thao tác cuối",
   "Adjust last operation (Shift+F9)": "Điều chỉnh thao tác cuối (Shift+F9)",

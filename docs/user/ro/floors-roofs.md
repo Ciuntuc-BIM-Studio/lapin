@@ -28,6 +28,11 @@ Ca să mărești sau să micșorezi tot conturul deodată, fiecare latură cu ac
 
 ![Conturul unei plăci decalat trăgând cu Shift de mijlocul unei laturi](shots/floor-offset-outline.webp)
 
+### O placă fără tip
+
+Nici o placă nu are nevoie de un tip. Alege **Fără tip** la capătul listei de tipuri a uneltei Placă și setează **Grosime** și **Material**: fiecare placă desenată are un singur strat propriu, de sus în jos. Selectează o placă și alege **Fără tip** în lista **Tip**, iar ea își păstrează straturile ca proprii. Câmpurile **Grosime** și **Material** schimbă atunci doar acea placă (o grosime nouă redimensionează miezul), fără să se creeze vreun tip; merge în IFC cu propriul set de straturi, fără tip de placă. Alege un tip ca să aibă din nou unul, sau apasă **+** de lângă listă ca să faci un tip de placă din straturile ei.
+
+
 ### Paleta laturii
 
 Dă clic (fără să tragi) pe rombul din mijlocul unei laturi a plăcii selectate, sau oriunde pe latura însăși, și lângă punct se deschide o mică paletă de pictograme, ca „pet palette” din Archicad. Pentru o **latură** oferă:

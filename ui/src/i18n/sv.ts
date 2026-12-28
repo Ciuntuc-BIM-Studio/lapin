@@ -1,6 +1,20 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Ingen typ: varje ritat element har ett eget lager med denna tjocklek och detta material, som sedan ändras i Egenskaper bara på det elementet; ge det sedan en typ, eller skapa en av det.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Ingen typ: detta element behåller sin uppbyggnad som sin egen, tjocklek och material ändras här bara på det; välj en typ för att ge det en igen.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Utan typ är dess tjocklek dess egen: en ny ändrar kärnans storlek (de andra lagren behålls), bara på de markerade elementen.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Utan typ är kärnans material dess eget: ändras bara på de markerade elementen.",
+  "Make a type from this: a new type with its build-up, given to it": "Skapa en typ av detta: en ny typ med dess uppbyggnad, tilldelad det",
+  "A wall of no type's core material, its own: changed on it alone.": "Kärnmaterialet i en vägg utan typ, dess eget: ändras bara på den.",
+  "Change thickness or material": "Ändra tjocklek eller material",
+  "Make a type": "Skapa en typ",
+  "Only walls and floors can be of no type.": "Bara väggar och bjälklag kan vara utan typ.",
+  "Give a thickness or a material.": "Ange en tjocklek eller ett material.",
+  "The thickness must be positive.": "Tjockleken måste vara positiv.",
+  "Which wall or floor?": "Vilken vägg eller vilket bjälklag?",
+  "An element of no type needs a layer with a thickness.": "Ett element utan typ behöver ett lager med en tjocklek.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Justera senaste åtgärden",
   "Adjust last operation (Shift+F9)": "Justera senaste åtgärden (Shift+F9)",

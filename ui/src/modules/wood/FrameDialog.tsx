@@ -11,6 +11,7 @@ import { parseLengths } from '../core/format';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
+import { typeIdOf } from '../../app/noType';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass, relatedOf } from '../../engine/model';
 import { t } from '../../i18n';
@@ -182,7 +183,7 @@ export function FrameDialog() {
   const sections = useWoodSections();
   const model = useMemo(() => ({ nodes, relations }), [nodes, relations]);
   const types = [...ofClass(model, 'IfcWallType'), ...ofClass(model, 'IfcSlabType')];
-  const [editing, setEditing] = useState<string | null>(useUi.getState().wallTypeId ?? types[0]?.id ?? null);
+  const [editing, setEditing] = useState<string | null>(typeIdOf(useUi.getState().wallTypeId) ?? types[0]?.id ?? null);
   const type = editing ? nodes.get(editing) : undefined;
   const isSlab = type?.type === 'IfcSlabType';
   const stored = (type?.props.wood as (Spec | CltSpec) | undefined) ?? null;

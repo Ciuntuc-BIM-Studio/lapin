@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Bez typu: każdy narysowany element ma jedną własną warstwę o tej grubości i z tego materiału, zmieniane później we Właściwościach tylko w tym elemencie; potem możesz nadać mu typ albo utworzyć typ z niego.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Bez typu: ten element zachowuje swój układ warstw jako własny, a grubość i materiał zmienia się tu tylko w nim; wybierz typ, aby znów miał typ.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Bez typu jego grubość jest własna: nowa zmienia grubość rdzenia (pozostałe warstwy bez zmian), tylko w zaznaczonych elementach.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Bez typu materiał jego rdzenia jest własny: zmieniany tylko w zaznaczonych elementach.",
+  "Make a type from this: a new type with its build-up, given to it": "Utwórz typ z tego elementu: nowy typ z jego układem warstw, nadany mu",
+  "A wall of no type's core material, its own: changed on it alone.": "Materiał rdzenia ściany bez typu, własny: zmieniany tylko w niej.",
+  "Change thickness or material": "Zmień grubość lub materiał",
+  "Make a type": "Utwórz typ",
+  "Only walls and floors can be of no type.": "Tylko ściany i stropy mogą być bez typu.",
+  "Give a thickness or a material.": "Podaj grubość lub materiał.",
+  "The thickness must be positive.": "Grubość musi być dodatnia.",
+  "Which wall or floor?": "Która ściana lub strop?",
+  "An element of no type needs a layer with a thickness.": "Element bez typu potrzebuje warstwy o pewnej grubości.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Dostosuj ostatnią operację",
   "Adjust last operation (Shift+F9)": "Dostosuj ostatnią operację (Shift+F9)",

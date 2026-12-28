@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Ingen type: hvert tegnet element har ét eget lag med denne tykkelse og dette materiale, som senere ændres i Egenskaber kun på det element; giv det derefter en type, eller lav en ud fra det.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Ingen type: dette element beholder sin opbygning som sin egen, tykkelse og materiale ændres her kun på det; vælg en type for at give det en igen.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Uden type er dets tykkelse dets egen: en ny ændrer størrelsen på kernen (de øvrige lag bevares), kun på de valgte elementer.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Uden type er kernens materiale dets eget: ændres kun på de valgte elementer.",
+  "Make a type from this: a new type with its build-up, given to it": "Lav en type ud fra dette: en ny type med dets opbygning, givet til det",
+  "A wall of no type's core material, its own: changed on it alone.": "Kernematerialet i en væg uden type, dens eget: ændres kun på den.",
+  "Change thickness or material": "Skift tykkelse eller materiale",
+  "Make a type": "Lav en type",
+  "Only walls and floors can be of no type.": "Kun vægge og dæk kan være uden type.",
+  "Give a thickness or a material.": "Angiv en tykkelse eller et materiale.",
+  "The thickness must be positive.": "Tykkelsen skal være positiv.",
+  "Which wall or floor?": "Hvilken væg eller hvilket dæk?",
+  "An element of no type needs a layer with a thickness.": "Et element uden type skal have et lag med en tykkelse.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Juster sidste handling",
   "Adjust last operation (Shift+F9)": "Juster sidste handling (Shift+F9)",

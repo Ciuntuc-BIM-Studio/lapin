@@ -12,6 +12,7 @@ import { findTool, typesOf } from '../platform/modules';
 import type { ToolDef } from '../platform/module';
 import { typeKey, useToolDefault } from '../app/toolDefaults';
 import { UseForNew } from './UseForNew';
+import { NO_TYPE } from '../app/noType';
 
 export function ToolPropertiesPanel() {
   useSession((s) => s.nodes);
@@ -60,14 +61,17 @@ export function ToolTypePicker({ tool, testId }: { tool: ToolDef; testId?: strin
   const kept = useToolDefault(typeKey(typed?.cls ?? ''));
   if (!typed) return null;
   const types = typesOf(tool);
-  const currentType = typed.get() ?? pickedForNew(types, kept) ?? types[0]?.id ?? '';
+  // No type (walls and floors, forum chat, Akani 18.12.2026): offered after the types; its layer is set in Tool Properties.
+  const none = !!typed.noType && typed.get() === NO_TYPE;
+  const currentType = none ? NO_TYPE : typed.get() ?? pickedForNew(types, kept) ?? types[0]?.id ?? '';
   return (
     <div className="row" style={{ gap: 4 }}>
       <select className="input small grow" value={currentType} onChange={(e) => typed.set(e.target.value || null)} data-testid={testId}>
         {types.length === 0 && <option value="">Default</option>}
         {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        {typed.noType && <option value={NO_TYPE}>No type</option>}
       </select>
-      <UseForNew field={typeKey(typed.cls)} value={currentType || null} compact testId={testId ? `${testId}-use-for-new` : undefined} />
+      {!none && <UseForNew field={typeKey(typed.cls)} value={currentType || null} compact testId={testId ? `${testId}-use-for-new` : undefined} />}
       {typed.dialog && (
         <button type="button" className="icon" title="Edit types…" aria-label="Edit types…" onClick={() => useUi.setState({ dialog: typed.dialog! })}>
           <Settings2 size={14} />

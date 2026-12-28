@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Sans type : chaque élément dessiné a une seule couche propre, de cette épaisseur et de ce matériau, modifiés ensuite dans les Propriétés sur cet élément seul ; choisissez-lui ensuite un type, ou créez-en un à partir de lui.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Sans type : cet élément garde sa composition comme la sienne, son épaisseur et son matériau modifiés ici sur lui seul ; choisissez un type pour lui en redonner un.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Sans type, son épaisseur lui est propre : une nouvelle redimensionne son noyau (ses autres couches conservées), sur les éléments sélectionnés seuls.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Sans type, le matériau de son noyau lui est propre : modifié sur les éléments sélectionnés seuls.",
+  "Make a type from this: a new type with its build-up, given to it": "Créer un type à partir de celui-ci : un nouveau type avec sa composition, qui lui est attribué",
+  "A wall of no type's core material, its own: changed on it alone.": "Le matériau du noyau d'un mur sans type, le sien : modifié sur lui seul.",
+  "Change thickness or material": "Modifier l'épaisseur ou le matériau",
+  "Make a type": "Créer un type",
+  "Only walls and floors can be of no type.": "Seuls les murs et les planchers peuvent être sans type.",
+  "Give a thickness or a material.": "Indiquez une épaisseur ou un matériau.",
+  "The thickness must be positive.": "L'épaisseur doit être positive.",
+  "Which wall or floor?": "Quel mur ou plancher ?",
+  "An element of no type needs a layer with a thickness.": "Un élément sans type a besoin d'une couche ayant une épaisseur.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Ajuster la dernière opération",
   "Adjust last operation (Shift+F9)": "Ajuster la dernière opération (Shift+F9)",

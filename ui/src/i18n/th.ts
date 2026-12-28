@@ -1,6 +1,20 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ไม่มีชนิด: แต่ละองค์ประกอบที่วาดมีชั้นของตัวเองหนึ่งชั้น ด้วยความหนาและวัสดุนี้ ซึ่งเปลี่ยนภายหลังในคุณสมบัติได้เฉพาะองค์ประกอบนั้น จากนั้นจะกำหนดชนิดให้ หรือสร้างชนิดจากองค์ประกอบนั้นก็ได้.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ไม่มีชนิด: องค์ประกอบนี้เก็บโครงสร้างชั้นไว้เป็นของตัวเอง ความหนาและวัสดุเปลี่ยนที่นี่เฉพาะองค์ประกอบนี้ เลือกชนิดเพื่อให้มีชนิดอีกครั้ง.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "เมื่อไม่มีชนิด ความหนาเป็นของตัวเอง: ความหนาใหม่จะปรับขนาดแกนกลาง (ชั้นอื่นคงเดิม) เฉพาะองค์ประกอบที่เลือก.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "เมื่อไม่มีชนิด วัสดุของแกนกลางเป็นของตัวเอง: เปลี่ยนเฉพาะองค์ประกอบที่เลือก.",
+  "Make a type from this: a new type with its build-up, given to it": "สร้างชนิดจากสิ่งนี้: ชนิดใหม่ที่มีโครงสร้างชั้นของมัน และกำหนดให้มัน",
+  "A wall of no type's core material, its own: changed on it alone.": "วัสดุแกนกลางของผนังที่ไม่มีชนิด ซึ่งเป็นของตัวเอง: เปลี่ยนเฉพาะผนังนั้น.",
+  "Change thickness or material": "เปลี่ยนความหนาหรือวัสดุ",
+  "Make a type": "สร้างชนิด",
+  "Only walls and floors can be of no type.": "มีเพียงผนังและพื้นเท่านั้นที่ไม่มีชนิดได้.",
+  "Give a thickness or a material.": "ระบุความหนาหรือวัสดุ.",
+  "The thickness must be positive.": "ความหนาต้องเป็นค่าบวก.",
+  "Which wall or floor?": "ผนังหรือพื้นใด?",
+  "An element of no type needs a layer with a thickness.": "องค์ประกอบที่ไม่มีชนิดต้องมีชั้นที่มีความหนา.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "ปรับการดำเนินการล่าสุด",
   "Adjust last operation (Shift+F9)": "ปรับการดำเนินการล่าสุด (Shift+F9)",

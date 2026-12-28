@@ -25,6 +25,7 @@ import { useFamilies, usePlaceFamily } from './families/familyApi';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
 import { ellipseWhole, fromJson, polylines } from '../../viewport/cad/shapes';
 import { notify, useUi } from '../../app/store';
+import { typeIdOf } from '../../app/noType';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { executeSteps } from '../executeSteps';
 import { ask, choiceField, lengthField, numberField } from '../../shell/AskBox';
@@ -141,7 +142,8 @@ function thick(op: ThickOp): Step {
       if (!shapeFits(op, shape)) { cadLog(`That is not ${what}.`); return pick(); }
       const view = viewOf(typeof draft?.props.viewId === 'string' ? draft.props.viewId : undefined, nodes);
       if (makesNative(view.kind, solid)) {
-        const typeId = useUi.getState().wallTypeId;
+        // No type is the Wall tool's own: walls laid along a shape take the project's type then.
+        const typeId = typeIdOf(useUi.getState().wallTypeId);
         // Through Draft → Convert to…'s walls (audit S12), the drafting kept as these commands always kept it; one undo step.
         const viewId = typeof draft?.props.viewId === 'string' ? draft.props.viewId : null;
         if (viewId) return heightStep((h) => run('drafting.convert', convertArgs(viewId, hit.id, typeId, choice(last.thickness, h)), 'Walls laid along the shape, joined at its corners.'), `Wall height (${unitName()})`);

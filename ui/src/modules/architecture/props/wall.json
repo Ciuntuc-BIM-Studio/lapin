@@ -5,7 +5,7 @@
   "tabs": {
     "Design": {
       "Basic": {
-        "General":  ["type", "buildUp", "layer"],
+        "General":  ["type", "buildUp", "ownMaterial", "layer"],
         "Geometry": ["thickness", "height", "length", "axisLength", "referenceLine", "referenceOffset", "arcRise", "lean", "leanFrom", "leanOpenings", "profile", "layersRun"],
         "Location": ["storey", "baseOffset", "baseElevation", "top", "topOffset", "finishedFloor", "pinned", "linkedTo"]
       },

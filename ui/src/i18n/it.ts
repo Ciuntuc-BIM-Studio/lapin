@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // No type for walls and floors (forum chat, Akani 18.12.2026).
+  "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Nessun tipo: ogni elemento disegnato ha un solo strato proprio, con questo spessore e questo materiale, modificati poi in Proprietà solo su quell'elemento; in seguito puoi assegnargli un tipo o crearne uno da esso.",
+  "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Nessun tipo: questo elemento mantiene la sua stratigrafia come propria, spessore e materiale modificati qui solo su di esso; scegli un tipo per dargliene di nuovo uno.",
+  "Of no type, its thickness is its own: a new one resizes its core (its other layers kept), on the selected elements alone.": "Senza tipo, il suo spessore è proprio: uno nuovo ridimensiona il nucleo (gli altri strati restano), solo sugli elementi selezionati.",
+  "Of no type, its core's material is its own: changed on the selected elements alone.": "Senza tipo, il materiale del suo nucleo è proprio: modificato solo sugli elementi selezionati.",
+  "Make a type from this: a new type with its build-up, given to it": "Crea un tipo da questo: un nuovo tipo con la sua stratigrafia, assegnato a esso",
+  "A wall of no type's core material, its own: changed on it alone.": "Il materiale del nucleo di un muro senza tipo, proprio: modificato solo su di esso.",
+  "Change thickness or material": "Cambia spessore o materiale",
+  "Make a type": "Crea un tipo",
+  "Only walls and floors can be of no type.": "Solo muri e solai possono essere senza tipo.",
+  "Give a thickness or a material.": "Indica uno spessore o un materiale.",
+  "The thickness must be positive.": "Lo spessore deve essere positivo.",
+  "Which wall or floor?": "Quale muro o solaio?",
+  "An element of no type needs a layer with a thickness.": "Un elemento senza tipo ha bisogno di uno strato con uno spessore.",
   // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
   "Adjust last operation": "Regola l'ultima operazione",
   "Adjust last operation (Shift+F9)": "Regola l'ultima operazione (Shift+F9)",
