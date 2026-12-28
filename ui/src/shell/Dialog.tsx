@@ -16,6 +16,7 @@
 import { useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
 import { ArrowLeft, X } from 'lucide-react';
 import { PinButton } from './PinButton';
+import { isImeEnter } from './ime';
 
 /** The backdrop's press handler: closes when the press began on the backdrop itself. */
 export const backdropClose = (close: () => void) => (e: RMouseEvent<HTMLElement>) => { if (e.target === e.currentTarget) close(); };
@@ -111,6 +112,18 @@ export function ctrlEnterAccepts(k: { key: string; defaultPrevented: boolean; ct
   return k.key === 'Enter' && k.ctrlOrMeta && !k.defaultPrevented && !k.own && k.tag === 'TEXTAREA';
 }
 
+/** Whether a key pressed in a field of a dialog accepts the dialog: `enterAccepts` or `ctrlEnterAccepts`, read from the key event. */
+export function keyAccepts(
+  e: { key: string; defaultPrevented: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean; isComposing?: boolean; keyCode?: number; repeat?: boolean },
+  field: { tag: string; inputType?: string; own: boolean; stillFocused: boolean },
+): boolean {
+  // A key held down accepts once: its repeats would accept the dialog the first one opened. The Enter that takes an input method's
+  // candidate is the field's (WebKit, the desktop app on macOS, sends it after the composition ended, marked by keyCode 229 alone).
+  if (e.repeat) return false;
+  return enterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, mod: e.ctrlKey || e.metaKey || e.altKey || e.shiftKey, composing: isImeEnter(e), ...field })
+    || ctrlEnterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, ctrlOrMeta: e.ctrlKey || e.metaKey, tag: field.tag, own: field.own });
+}
+
 /** The backdrops now on the screen, newest last. */
 const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdrop:not(.clash-backdrop):not(.palette-backdrop):not(.dialog-pinned .dialog-backdrop)')];
 
@@ -158,10 +171,7 @@ export function useDialogLayer(): void {
       const top = all[all.length - 1];
       const t = e.target instanceof HTMLElement ? e.target : null;
       if (!top || !t || !top.contains(t)) return;
-      const own = !!t.closest('[data-enter="own"]');
-      const ok = enterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, mod: e.ctrlKey || e.metaKey || e.altKey || e.shiftKey, composing: e.isComposing,
-        tag: t.tagName, inputType: (t as HTMLInputElement).type, own, stillFocused: document.activeElement === t })
-        || ctrlEnterAccepts({ key: e.key, defaultPrevented: e.defaultPrevented, ctrlOrMeta: e.ctrlKey || e.metaKey, tag: t.tagName, own });
+      const ok = keyAccepts(e, { tag: t.tagName, inputType: (t as HTMLInputElement).type, own: !!t.closest('[data-enter="own"]'), stillFocused: document.activeElement === t });
       if (!ok) return;
       const primary = top.querySelector<HTMLButtonElement>('.dialog-foot .btn.primary:not(:disabled)');
       if (!primary) return;
