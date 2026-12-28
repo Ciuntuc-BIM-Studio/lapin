@@ -47,5 +47,17 @@ public class AuditInvariants20261228Tests
         Assert.Equal(Fixture_Volume(f, door), Fixture_Volume(g, door), 6);
     }
 
+    [Fact]
+    public void A_project_parameter_takes_its_number_as_a_number()
+    {
+        var f = new Fixture();
+        // Before: InvalidOperationException from the cast to text, an internal error to a script or an agent.
+        f.Run("project.setParameter", new JsonObject { ["key"] = "clear", ["type"] = "number", ["value"] = 2.4 });
+        Assert.Equal("2.4", Lapin.Platform.Documents.ProjectInfo.Value(f.Model, "clear"));
+        f.Run("project.setParameter", new JsonObject { ["key"] = "fee", ["type"] = "number", ["value"] = "1.5" });
+        Assert.Equal("1.5", Lapin.Platform.Documents.ProjectInfo.Value(f.Model, "fee"));
+        Assert.Throws<CommandException>(() => f.Run("project.setParameter", new JsonObject { ["key"] = "zone", ["type"] = "text", ["value"] = new JsonArray(1) }));
+    }
+
     static double Fixture_Volume(Fixture f, string id) => f.Session.Geometry(id)!.Parts.Sum(p => Lapin.Geometry.Measure.Volume(p.Solid));
 }
