@@ -438,8 +438,10 @@ public static class Components
         foreach (var h in hooks) h.Edited(ctx, edit);
         var changed = edit.EntityChanges;
         // A group made, changed or taken away, a component's own entity, or a member joining or leaving a group.
+        // Or a kept detail made or changed outside any instance (a copy of one): plain drafting again (audit 28.12.2026).
         var groupsChanged = changed.Any(c => (c.After ?? c.Before)?.Class is Groups.Class or Class)
-            || edit.RelationChanges.Any(r => (r.After ?? r.Before)?.Class == Groups.Rel);
+            || edit.RelationChanges.Any(r => (r.After ?? r.Before)?.Class == Groups.Rel)
+            || changed.Any(c => c.After is { Class: IfcClass.Annotation } a && a.Str("viewId") == DetailView && !InInstance(m, c.Id));
         // Instances this command made, moved or took away: their members changed with them.
         var whole = changed.Where(c => (c.After ?? c.Before)?.Class == Groups.Class && (c.After?.Str(Key) != null || c.Before?.Str(Key) != null)
             && (c.Before == null || c.After == null || c.Before.Attrs[XfKey]?.ToJsonString() != c.After.Attrs[XfKey]?.ToJsonString() || c.Before.Str(Key) != c.After.Str(Key))).Select(c => c.Id).ToHashSet();

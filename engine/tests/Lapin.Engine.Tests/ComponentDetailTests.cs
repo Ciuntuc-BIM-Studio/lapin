@@ -457,4 +457,30 @@ public class ComponentDetailTests : IDisposable
         drawn = Drawn(f, south, line);
         Assert.True(At(drawn, s.Map(new Vec3(4, 0, 1))) && At(drawn, s.Map(new Vec3(5, 0, 1.5))));
     }
+
+    /// <summary>
+    /// Audit 28.12.2026: a copy of a kept detail made outside its instance (Copy or Mirror with a copy on the line alone) is in no
+    /// instance, yet carried the detail view and its set, so no view drew it: a line in the model nobody could see or select.
+    /// It is plain drafting on the plan the detail was drawn on, as a detail taken out of its instance is (since 2657af9b8 that
+    /// was looked at only when a group changed).
+    /// </summary>
+    [Theory]
+    [InlineData("copy")]
+    [InlineData("mirror")]
+    public void A_copy_of_a_detail_made_outside_its_instance_is_plain_drafting_on_its_plan(string op)
+    {
+        var (f, group, _, line, _, _) = Two();
+        var before = f.Model.OfClass(IfcClass.Annotation).Select(e => e.Id).ToHashSet();
+        f.Run("element.transform", op == "copy"
+            ? new JsonObject { ["ids"] = Ids(line), ["op"] = "copy", ["by"] = P(0, 1) }
+            : new JsonObject { ["ids"] = Ids(line), ["op"] = "mirror", ["copy"] = true, ["a"] = P(0, 3), ["b"] = P(1, 3) });
+        var copy = Assert.Single(f.Model.OfClass(IfcClass.Annotation), e => !before.Contains(e.Id));
+        Assert.Null(Groups.Of(f.Model, copy.Id));
+        Assert.Equal(Plan(f), copy.Str("viewId"));
+        Assert.Null(copy.Str(Components.DetailSetKey));
+        Assert.True(Shows(f, Plan(f), copy.Id));
+        // The detail itself stays its instance's.
+        Assert.Equal(Components.DetailView, f.Model.Get(line)!.Str("viewId"));
+        Assert.Equal(group, Groups.Of(f.Model, line)!.Id);
+    }
 }
