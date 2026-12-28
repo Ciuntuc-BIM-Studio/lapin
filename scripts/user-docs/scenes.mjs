@@ -5443,6 +5443,42 @@ export const scenes = [
     },
   },
   {
+    // Align in 3D offers a wall's centreline, reference line and core faces too (report 390 follow-up, decisions 4905–4906): aimed at a wall's
+    // top, its planes are lit, the nearest to the pointer strong and named; a click on the centreline brings it onto the reference face.
+    id: 'align-3d-lines',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const storey = await t.storey();
+      const brick = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      // Finish 50 mm, core 200 mm, finish 50 mm: a core thinner than the wall, so its faces are planes of their own.
+      const plastered = (await t.cmd('architecture.createWallType', { name: 'Plastered block 300', layers: [{ material: 'Plaster', thickness: 0.05 }, { material: 'Block', thickness: 0.2, core: true }, { material: 'Plaster', thickness: 0.05 }] })).id;
+      await t.cmd('architecture.addWall', { storeyId: storey, typeId: brick, x1: 0, y1: 0, x2: 8, y2: 0 });
+      const w = await t.cmd('architecture.addWall', { storeyId: storey, typeId: plastered, x1: 0, y1: 3, x2: 8, y2: 3 });
+      await t.ui({ view: '3d', keyPlan: false, selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 4, y: 2, z: 1.5 }, azimuth: -Math.PI * 0.62, pitch: -0.55, distance: 17 }, false));
+      await t.wait(1500);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const hover = async (p) => { const a = await screen(p); t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`); await page.mouse.move(a.x, a.y, { steps: 6 }); await t.wait(900); return a; };
+      await t.tool('modify.align');
+      // The reference: the first wall's north face (y = 0.15), the side the camera sees.
+      { const a = await hover({ x: 4, y: 0.15, z: 1.5 }); await page.mouse.click(a.x, a.y); await t.wait(900); }
+      await t.until(async () => (await page.locator('[data-align3d=reference]').count()) === 1, 'the reference face stays drawn');
+      // Over the second wall's top, a hair off its centreline (twice: the lines come from the engine the first time).
+      await hover({ x: 4, y: 3.02, z: 3 });
+      const a = await hover({ x: 4.5, y: 3.02, z: 3 });
+      await t.until(async () => /Wall axis|Axa peretelui/.test((await page.locator('.face-label').first().textContent().catch(() => '')) ?? ''), 'the wall\'s centreline is the plane named beside the pointer');
+      await t.shot('align-3d-lines', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.click(a.x, a.y);
+      await t.until(async () => Math.abs((await t.nodes()).find((n) => n.id === w.id).props.start[1] - 0.15) < 1e-3, 'the wall\'s centreline lies in the reference face: its axis on y = 0.15');
+      await page.keyboard.press('Escape');
+      await t.wait(600);
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Align in 3D, stage A3 (decision 4150; forum topic 421, item 4): Lock to a wall's named side; Shift on the pick keeps the
     // reference for the next column; both follow the wall when it moves; Linked to in Properties names the face.
     id: 'align-3d-lock',

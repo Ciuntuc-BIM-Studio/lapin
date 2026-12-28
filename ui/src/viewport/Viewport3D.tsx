@@ -26,6 +26,8 @@ import type { CapItem, NodeDto, RenderItem, SharedMesh } from '../engine/protoco
 import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../engine/session';
 import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
+import { ALIGN3D_TOOL } from './cad/align3dModel';
+import { alignWallOffer, type WallPlane } from './cad/align3dLines';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
@@ -668,7 +670,7 @@ function meshFaceOfHit(hit: THREE.Intersection): FaceDto | null {
 }
 
 /** A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. */
-function faceMesh(face: FaceDto): THREE.Object3D {
+function faceMesh(face: FaceDto, light = false, through = false): THREE.Object3D {
   const n = new THREE.Vector3(face.normal[0], face.normal[1], face.normal[2]).normalize();
   const pts = face.outline.map((p) => new THREE.Vector3(p[0], p[1], p[2]).addScaledVector(n, 0.004));
   const seed = Math.abs(n.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
@@ -679,8 +681,12 @@ function faceMesh(face: FaceDto): THREE.Object3D {
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   geo.setIndex(tris.flat());
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })));
-  group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
+  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: light ? 0.12 : 0.45, side: THREE.DoubleSide, depthWrite: false, depthTest: !through })));
+  // A face lit lightly (Align's other candidates) is dashed.
+  const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), light ? new THREE.LineDashedMaterial({ color: selectionColour(), dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.6, depthTest: !through }) : new THREE.LineBasicMaterial({ color: selectionColour(), depthTest: !through }));
+  if (light) edge.computeLineDistances();
+  if (through) { edge.renderOrder = 10; group.children[0].renderOrder = 9; }
+  group.add(edge);
   // The tool's arrow (Panel grain's edge, Rotate grain's grain): thick, a bright core on a dark halo, on top of everything (faceArrow.ts).
   const arrow = face.arrow?.length ? faceArrow(face.arrow, n) : null;
   if (arrow) group.add(arrow);
@@ -856,7 +862,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   /** The query that names the face under the cursor for the face tool on. */
   const faceQuery = useRef('core.faceAt');
   const clearFace = useRef<() => void>(() => undefined);
-  const [faceLabel, setFaceLabel] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [faceLabel, setFaceLabel] = useState<{ text: string; kind?: string; x: number; y: number } | null>(null);
   /** The reference plane under the cursor (no tool on), drawn stronger. */
   const [planeHover, setPlaneHover] = useState<string | null>(null);
   const planeHoverRef = useRef<string | null>(null);
@@ -2369,9 +2375,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     let hoverKey = '';
     // Each face asked for is numbered: only the latest answer is shown, and none once the view is gone (-1).
     let faceAsk = 0;
-    const showFace = (face: FaceDto | null) => {
+    const showFace = (face: FaceDto | null, others: FaceDto[] = [], through = false) => {
       for (const c of [...faceGroup.children]) { faceGroup.remove(c); dispose(c); }
-      if (face) faceGroup.add(faceMesh(face));
+      for (const o of others) faceGroup.add(faceMesh(o, true, true));
+      if (face) faceGroup.add(faceMesh(face, false, through));
       invalidate.current();
     };
     clearFace.current = () => { hoverKey = ''; showFace(null); };
@@ -2429,14 +2436,26 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         const ask = ++faceAsk;
         if (!hit || !node || !takesType(types, node.type)) { if (hoverKey) { hoverKey = ''; showFace(null); setFaceLabel(null); } return; }
         const f = faceHit(hit);
-        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then((named) => {
+        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then(async (named) => {
           if (ask !== faceAsk || faceTypes.current !== types) return;
           // No face the engine names (a mesh): the flat face the triangle lies on, from its coplanar neighbours (plan §4).
-          const face = named ?? (faceQuery.current === 'core.faceAt' ? meshFaceOfHit(hit) : null);
+          let face = named ?? (faceQuery.current === 'core.faceAt' ? meshFaceOfHit(hit) : null);
+          // Align: a wall's other planes (centreline, reference line, core faces) lit lightly; the one a click takes strong, named (report 390).
+          let others: FaceDto[] = [], planeLabel: string | null = null;
+          if (useUi.getState().tool === ALIGN3D_TOOL) {
+            const offer = await alignWallOffer(node, f);
+            if (ask !== faceAsk || faceTypes.current !== types) return;
+            if (offer) {
+              const flat = (p: WallPlane): FaceDto => ({ normal: p.plane.normal, outline: p.outline });
+              others = offer.others.map(flat);
+              if (offer.pick) { face = flat(offer.pick); planeLabel = offer.label; }
+            }
+          }
           // A named face keys by its role; a body's flat face (no role) by its plane and outline.
           const key = face ? `${node.id}/${face.role ?? `${face.normal.map((v) => v.toFixed(4)).join(',')}:${face.outline.length}:${face.outline[0]?.map((v) => v.toFixed(4)).join(',')}`}${face.arrow ? `|${face.label ?? ''}` : ''}` : '';
-          if (key !== hoverKey) { hoverKey = key; showFace(face); }
-          setFaceLabel(face ? { text: face.label ? `${node.name} · ${face.label}` : node.name, x: at.x, y: at.y } : null);
+          const full = `${key}|${planeLabel ?? ''}|${others.length}`;
+          if (full !== hoverKey) { hoverKey = full; showFace(face, others, !!planeLabel); }
+          setFaceLabel(face ? planeLabel ? { text: `${node.name} · `, kind: planeLabel, x: at.x, y: at.y } : { text: face.label ? `${node.name} · ${face.label}` : node.name, x: at.x, y: at.y } : null);
         }).catch(() => undefined);
       });
     };
@@ -3920,7 +3939,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         </div>
         </Docked>
       )}
-      {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}</div>}
+      {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}{faceLabel.kind && <span>{faceLabel.kind}</span>}</div>}
       <Grips3D camera={camRef} canvas={host} scene={scene} />
       {!walkStart && <SectionBox3D camera={camRef} canvas={host} />}
       {!walkStart && <AxisDrag3D camera={camRef} canvas={host} scene={scene} />}
