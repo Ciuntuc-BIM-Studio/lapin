@@ -30,6 +30,9 @@ describe('what kind of thing each pickable element is (one classifier)', () => {
     ['a symbol (a block)', ann('SYMBOL'), 'drafting'],
     ['a picture on a view', node('vi', 'LapinViewImage'), 'drafting'],
     ['a picture in the model', node('im', 'LapinImage'), 'drafting'],
+    ['a DXF link (an underlay)', node('dx', 'LapinLink', { kind: 'xref' }), 'drafting'],
+    ['a point cloud link', node('pc', 'LapinLink', { kind: 'pointcloud' }), 'bim'],
+    ['an IFC or Lapin link', node('il', 'LapinLink', { options: { separate: true } }), 'bim'],
     ['a text', ann('TEXT'), 'annotation'],
     ['a dimension', ann('DIMENSION'), 'annotation'],
     ['a tag', ann('TAG'), 'annotation'],
@@ -75,10 +78,11 @@ describe('the filter kept on this computer', () => {
 describe('what a pick may take', () => {
   const nodes = new Map([
     node('w', 'IfcWall'), node('pw', 'IfcWall', { pinned: true }), ann('DRAFT'), ann('TEXT'), node('gr', 'IfcGrid'),
+    node('dx', 'LapinLink', { kind: 'xref' }), node('pc', 'LapinLink', { kind: 'pointcloud' }),
     node('lk', 'LapinLink', { options: { separate: true } }), node('lw', 'IfcWall', { linkId: 'lk' }), node('st', 'IfcStair'),
   ].map((n) => [n.id, n]));
-  it('takes everything of the project but linked elements by default', () => {
-    expect(['w', 'pw', 'a-DRAFT', 'a-TEXT', 'gr', 'gr#A', 'st#railing:left'].every((id) => takesPick(id, nodes, SELECT_DEFAULTS))).toBe(true);
+  it('takes everything of the project but linked models by default, a DXF link and a point cloud included', () => {
+    expect(['w', 'pw', 'a-DRAFT', 'a-TEXT', 'gr', 'gr#A', 'st#railing:left', 'dx', 'pc'].every((id) => takesPick(id, nodes, SELECT_DEFAULTS))).toBe(true);
     expect(takesPick('lk', nodes, SELECT_DEFAULTS)).toBe(false);
     expect(takesPick('lw', nodes, SELECT_DEFAULTS)).toBe(false);
     expect(takesPick('lk#2O2Fr$t4X7Zf8NOew3FLOH', nodes, SELECT_DEFAULTS)).toBe(false);
@@ -86,6 +90,10 @@ describe('what a pick may take', () => {
   it('takes linked elements when they are on', () => {
     const f = { ...SELECT_DEFAULTS, linked: true };
     expect(['lk', 'lw', 'lk#2O2Fr$t4X7Zf8NOew3FLOH'].every((id) => takesPick(id, nodes, f))).toBe(true);
+  });
+  it('lets a DXF link go with CAD drafting, not with the linked toggle', () => {
+    expect(takesPick('dx', nodes, { ...SELECT_DEFAULTS, linked: true, drafting: false })).toBe(false);
+    expect(takesPick('dx', nodes, { ...SELECT_DEFAULTS, linked: false })).toBe(true);
   });
   it('leaves a kind out, a grid\'s axis and a stair\'s railing by their owner', () => {
     expect(filterPicks(['w', 'a-DRAFT', 'a-TEXT', 'gr#A', 'st#railing:left'], nodes, { ...SELECT_DEFAULTS, annotation: false })).toEqual(['w', 'a-DRAFT', 'st#railing:left']);

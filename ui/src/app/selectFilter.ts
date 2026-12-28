@@ -7,8 +7,10 @@
  * - Three kinds, each on by default: BIM elements, CAD drafting, annotations (one classifier, `pickKind`, for every
  *   kind of element). Grids, levels and reference planes are datums drawn as annotations: they count as annotations,
  *   as the engine registers them (a grid's class kind is "annotation") and as Visibility/Graphics lists them.
- * - Linked elements, off by default: a linked file (an IFC or DXF link) and its elements are picked only when on, for
- *   reading and tagging; they stay read-only either way.
+ * - Linked elements, off by default: the elements of a linked model (an IFC or Lapin link) and its link node are picked only
+ *   when on, for reading and tagging; they stay read-only either way. A DXF link (an underlay, kind `xref`, picked to move
+ *   or pin it) and a point cloud are things the user places on the project: ordinary elements, picked by default (a DXF
+ *   as CAD drafting, a cloud as a BIM element), whatever the toggle says (decision 4805).
  * - Pinned elements, on by default (Revit's "select pinned"): off, a pinned element cannot be picked at all.
  * - Selection level (stage 2, Tekla-like): the top (a group or an array whole, the default, as before), a level of a
  *   chain of wholes (a group in an array, an assembly in a hall: level 1, 2, 3), the element itself (a group's member
@@ -87,6 +89,7 @@ export function pickKind(node: Pick<NodeDto, 'type' | 'props'>): PickKind {
     const p = typeof node.props.predefinedType === 'string' ? node.props.predefinedType : '';
     return DRAFTING_PREDEFINED.has(p) ? 'drafting' : BIM_PREDEFINED.has(p) ? 'bim' : 'annotation';
   }
+  if (node.type === 'LapinLink') return node.props.kind === 'xref' ? 'drafting' : 'bim'; // a DXF underlay is CAD, a point cloud a model element
   if (ANNOTATION_CLASSES.has(node.type)) return 'annotation';
   if (DRAFTING_CLASSES.has(node.type)) return 'drafting';
   return 'bim';
@@ -94,8 +97,12 @@ export function pickKind(node: Pick<NodeDto, 'type' | 'props'>): PickKind {
 
 type Nodes = ReadonlyMap<string, NodeDto>;
 
-/** Whether a node is a linked file or belongs to one (an IFC's or a DXF's link: `linkId` on what came from it). */
-export const isLinkedNode = (n: Pick<NodeDto, 'type' | 'props'>): boolean => n.type === 'LapinLink' || typeof n.props.linkId === 'string';
+/**
+ * Whether a node is a linked model or belongs to one (an IFC or Lapin link: `linkId` on what came from it). A DXF link
+ * (`xref`) and a point cloud are placed by the user and are not linked models: they take the ordinary filter.
+ */
+export const isLinkedNode = (n: Pick<NodeDto, 'type' | 'props'>): boolean =>
+  (n.type === 'LapinLink' && n.props.kind !== 'xref' && n.props.kind !== 'pointcloud') || typeof n.props.linkId === 'string';
 
 /** Whether `id` is a linked element of a link held apart (`linkId#GlobalId`, decision 4490): not a node of the project. */
 function linkedKey(id: string, nodes: Nodes): boolean {
