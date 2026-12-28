@@ -12437,6 +12437,47 @@ export const scenes = [
     },
   },
   {
+    // The drafting DXF import by the map's coordinates asks the same (forum topic 645, decision 4831): a surveyor's DXF, which
+    // names no system, into a project in ETRS89 / UTM 30N tied at Madrid; the box offers the project's system, and the drawing
+    // comes in through the survey point with the project's location unchanged.
+    id: 'dxf-crs-confirm',
+    touches: ['drafting', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.storey();
+      const location = { crs: 'EPSG:25830', base: { x: 0, y: 0, elevation: 650, northAngle: 0 }, survey: { x: 0, y: 0, easting: 440000, northing: 4474000, elevation: 650 } };
+      await t.cmd('project.location', location);
+      await t.ui({ view: 'plan', planViewId: null, keyPlan: false });
+      await t.fit();
+      const line = (x0, y0, x1, y1) => ['0', 'LINE', '8', 'CADASTRE', '10', x0, '20', y0, '11', x1, '21', y1];
+      const dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES',
+        ...line(440100, 4474050, 440130, 4474050), ...line(440130, 4474050, 440130, 4474070), ...line(440130, 4474070, 440100, 4474070), ...line(440100, 4474070, 440100, 4474050),
+        '0', 'ENDSEC', '0', 'EOF'].join('\n');
+      const before = JSON.stringify((await t.call('doc.query', { name: 'project.location', args: {} }).catch(() => null)) ?? null);
+      await page.evaluate(async (data) => {
+        (await import('/src/engine/files.ts')).dxfFile.current = { name: 'survey.dxf', data };
+        (await import('/src/app/store.ts')).useUi.setState({ dialog: 'importDxf' });
+      }, Buffer.from(dxf).toString('base64'));
+      // Found by what it holds, not by its label: the interface translates labels once it is up.
+      const dialog = '[role=dialog]:has([data-field=dxf-file])';
+      await t.until(async () => (await page.locator(`${dialog} select`).count()) > 0, 'the DXF dialog offers to place it by the map');
+      t.expect(await page.locator(`${dialog} select`).first().inputValue() === 'map', 'a drawing in map coordinates is placed by the map');
+      await t.speak();
+      await page.locator(`${dialog} [data-action=dialog-primary]`).click();
+      const box = page.locator('.ask-box');
+      await box.waitFor({ timeout: 8000 });
+      t.expect(((await box.textContent()) ?? '').includes('EPSG:25830'), 'the box offers the project\'s ETRS89 / UTM 30N first');
+      await t.wait(400);
+      await t.shot('dxf-crs-confirm', { of: '.ask-box', pad: 12 });
+      await box.locator('.btn.primary').click();
+      await t.until(async () => (await page.locator(dialog).count()) === 0, 'the drawing comes in once its system is confirmed');
+      const after = JSON.stringify((await t.call('doc.query', { name: 'project.location', args: {} }).catch(() => null)) ?? null);
+      t.expect(before === after, 'the project\'s system, base point, true north and heights are unchanged');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Forum topic 384, decision 1168: the parcel's setbacks by role (front, side, rear), an edge of its own, the lines worked out by
     // the engine and drawn in the first floor's plan too; the terrain's Setbacks in Properties.
     id: 'site-setbacks',

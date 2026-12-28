@@ -43,7 +43,7 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
 public sealed record DxfImportOptions(string ViewId, double? UnitFactor = null, Vec2 At = default, double RotationDeg = 0, bool? Flip = null, double Scale = 1,
     HashSet<string>? Layers = null, string? LayerPrefix = null, bool Texts = true, bool Hatches = true, string Dimensions = "native",
     bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false,
-    bool Surfaces = true, bool SurfacesToTerrain = false, string TextSize = "file");
+    bool Surfaces = true, bool SurfacesToTerrain = false, string TextSize = "file", string? Crs = null, bool Confirm = false);
 
 /// <summary>
 /// A DXF brought into a view as Lapin's own drafting: its layers as drafting
@@ -106,7 +106,7 @@ public static class DxfImport
         if (!(scale > 0)) throw new CommandException("The scale factor must be positive.");
         // As a link (Manage → Links): read-only, kept with the options it came with so it can be read again from its path.
         var raw = new JsonObject();
-        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces", "surfacesTo", "textSize" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
+        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "crs", "blocks", "surfaces", "surfacesTo", "textSize" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
         return new DxfImportOptions(viewId, units, at, Json.Number(a["rotation"]) ?? 0, flip, scale, layers, ((string?)a["layerPrefix"])?.Trim() is { Length: > 0 } pre ? pre : null, B(a["texts"], true), B(a["hatches"], true), dims,
             B(a["link"], false) || (string?)a["linkId"] != null, (string?)a["linkId"], (string?)a["path"], raw, B(a["joinDimensions"], true), B(a["map"], false),
             // The file's blocks as symbols of the project, each insert an instance (docs/plan-user-extensibility.md §3.2); else exploded, as always.
@@ -127,7 +127,10 @@ public static class DxfImport
                 null or "file" => "file",
                 "paper" or "model" => (string)a["textSize"]!,
                 var x => throw new CommandException($"„{x}” is not how texts are sized (file, paper, model)."),
-            });
+            },
+            // By the map's coordinates (forum topic 645): the system the drawing is in (a DXF names none), and whether the user
+            // confirmed it; without that word a drawing in no named system, or one landing far from the project, is refused.
+            (string?)a["crs"] is { Length: > 0 } crs ? crs : null, GeoChecks.Confirmed(a));
     }
 
     /// <summary>A DWG version code's release ("AC1032" → "2018"), or null for one not known.</summary>
@@ -334,7 +337,7 @@ public static class DxfImport
 
     // ------------------------------------------------------------ the summary (before importing)
 
-    public static JsonObject Info(IModelView m, DxfDocument doc, string? viewId)
+    public static JsonObject Info(IModelView m, DxfDocument doc, string? viewId, string? crs = null)
     {
         // The extents once (a big drawing's walk takes seconds), for the units, the summary and the map's test.
         var ext = Extents(doc);
@@ -390,9 +393,18 @@ public static class DxfImport
                 ["likely"] = mapUnits != null,
                 ["units"] = DxfUnits.Name(mapUnits ?? 1),
                 ["georeferenced"] = GeoRef.Georeferenced(m), ["crs"] = Location.Crs(m),
+                // What placing it by the map would read its coordinates in, and whether the user must confirm it (forum topic 645).
+                ["geo"] = GeoChecks.Assess(m, crs, MapSample(ext, mapUnits ?? 1)).ToJson(),
             },
         };
     }
+
+    /// <summary>A drawing's coordinates as the map check reads them (<see cref="GeoChecks.Assess"/>): its extents' corners and middle, in metres.</summary>
+    static List<(double X, double Y)> MapSample((Vec2 Min, Vec2 Max)? ext, double factor) => ext is not { } e ? [] :
+    [
+        (e.Min.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Max.Y * factor),
+        (e.Min.X * factor, e.Max.Y * factor), ((e.Min.X + e.Max.X) / 2 * factor, (e.Min.Y + e.Max.Y) / 2 * factor),
+    ];
 
     // ------------------------------------------------------------ the import
 
@@ -694,26 +706,56 @@ public static class DxfImport
     }
 
     /// <summary>
-    /// A drawing in map coordinates into a plan: its units to metres, then eastings and northings through the
-    /// survey point and the angle to true north (<see cref="GeoRef.ToPlan"/>). A project not yet tied to the map
-    /// is tied by it: the survey point at the plan's origin, on the drawing's lower-left corner rounded to the metre,
-    /// in the system its coordinates look like when the project has none.
+    /// A drawing in map coordinates into a plan: its units to metres, from the system it is in to the project's, then eastings
+    /// and northings through the survey point and the angle to true north (<see cref="GeoRef.ToPlan"/>). A project not yet tied
+    /// to the map is tied by it: the survey point at the plan's origin, on the drawing's lower-left corner rounded to the metre,
+    /// in the drawing's system when the project has none. Its system is checked first as the Site tab's imports check theirs
+    /// (forum topic 645, <see cref="GeoChecks.Assess"/>): a DXF names none, so one in no system the caller names, or one that
+    /// would land more than 50 km from the survey point, is refused unless the user confirmed it (<c>confirm</c>); a link read
+    /// again (<paramref name="again"/>) was placed when it was made. Nothing of the project's location is changed but that tie.
     /// </summary>
-    static Affine MapFrame(ICommandContext ctx, DxfDocument doc, Entity view, double factor)
+    static (Affine Frame, string? Crs) MapFrame(ICommandContext ctx, DxfDocument doc, Entity view, double factor, DxfImportOptions o, bool again)
     {
         if (view.Str("kind") is not (null or "plan")) throw new CommandException("A drawing in map coordinates goes into a plan.");
+        var ext = Extents(doc);
+        var check = GeoChecks.Assess(ctx.Model, o.Crs, MapSample(ext, factor));
+        if (check.NeedsConfirm && !o.Confirm && !again) throw GeoChecks.Refusal(check);
+        // Read in the system named, else the one the check settled on (the project's, or what the numbers look like).
+        var from = GeoRef.Get(o.Crs)?.Id ?? (check.Status == "local" ? null : check.From);
         if (!GeoRef.Georeferenced(ctx.Model))
         {
-            var ext = Extents(doc) ?? throw new CommandException("The drawing is empty.");
-            var (e0, n0) = (ext.Min.X * factor, ext.Min.Y * factor);
+            var e = ext ?? throw new CommandException("The drawing is empty.");
+            var (e0, n0) = (e.Min.X * factor, e.Min.Y * factor);
             if (!GeoRef.LooksLikeMap([(e0, n0)])) throw new CommandException("The drawing's coordinates are not a map's (eastings and northings): place it by its origin instead, or tie the project to the map first (Manage → Location).");
-            Location.Georeference(ctx, Location.Crs(ctx.Model) ?? GeoRef.Guess([(e0, n0)]), Math.Round(e0), Math.Round(n0));
+            // The project's own system when it has one (the corner converted into it), else the drawing's.
+            var tie = Location.Crs(ctx.Model) ?? from;
+            var (te, tn) = from != null && tie != null && from != tie && GeoRef.Get(tie) != null ? GeoRef.Convert(from, tie, e0, n0) : (e0, n0);
+            Location.Georeference(ctx, tie, Math.Round(te), Math.Round(tn));
         }
-        // plan = survey + R·(e − E0, n − N0), R the turn from the map's axes to the plan's (GeoRef.ToPlan).
-        var o = GeoRef.ToPlan(ctx.Model, 0, 0);
-        var ex = GeoRef.ToPlan(ctx.Model, 1, 0) - o;
-        var ny = GeoRef.ToPlan(ctx.Model, 0, 1) - o;
-        return Affine.Scale(factor, factor).Then(new Affine(ex.X, ny.X, ex.Y, ny.Y, o.X, o.Y));
+        var toPlan = MapToPlan(ctx.Model);
+        var frame = Affine.Scale(factor, factor);
+        // A drawing in another system than the project's: carried by the similarity nearest the conversion over its extents.
+        var project = Location.Crs(ctx.Model);
+        if (from != null && project != null && from != project && GeoRef.Get(project) != null && ext is { } x)
+        {
+            var (sim, _) = GeoChecks.LocalSimilarity(from, project, (x.Min.X * factor, x.Min.Y * factor), (x.Max.X * factor, x.Max.Y * factor));
+            frame = frame.Then(new Affine(sim.A, sim.B, sim.C, sim.D, sim.Tx, sim.Ty));
+        }
+        return (frame.Then(toPlan), from);
+    }
+
+    /// <summary>
+    /// The project's map coordinates to its plan (<see cref="GeoRef.ToPlan"/>) as an affine map: plan = survey + R·(e − E0, n − N0),
+    /// R the turn from the map's axes to the plan's. The turn is taken at the survey point (E0, N0), not at the map's zero millions
+    /// of metres away, where the difference of two far points would be off by millimetres at an angle to true north.
+    /// </summary>
+    public static Affine MapToPlan(IModelView m)
+    {
+        var (er, nr) = Location.Survey(m) is { } sv ? (sv.Easting ?? 0, sv.Northing ?? 0) : (0, 0);
+        var p0 = GeoRef.ToPlan(m, er, nr);
+        var ex = GeoRef.ToPlan(m, er + 1, nr) - p0;
+        var ny = GeoRef.ToPlan(m, er, nr + 1) - p0;
+        return new Affine(ex.X, ny.X, ex.Y, ny.Y, p0.X - ex.X * er - ny.X * nr, p0.Y - ex.Y * er - ny.Y * nr);
     }
 
     public static JsonObject Import(ICommandContext ctx, DxfDocument doc, DxfImportOptions o, string fileName)
@@ -727,7 +769,8 @@ public static class DxfImport
         // In map coordinates a drawing is in its own unit when that is a map's, else in metres (a cadastral plan's kilometres would read as millimetres).
         var (factor, guessed) = o.UnitFactor is { } uf ? (uf, false) : o.Map ? (MapUnits(doc) ?? 1, false) : Units(doc);
         var flip = !o.Map && (o.Flip ?? FlipFor(view));
-        var root = o.Map ? MapFrame(ctx, doc, view, factor)
+        var (mapFrame, mapCrs) = o.Map ? MapFrame(ctx, doc, view, factor, o, o.LinkId != null) : (Affine.Identity, (string?)null);
+        var root = o.Map ? mapFrame
             : Affine.Scale(flip ? -factor * o.Scale : factor * o.Scale, factor * o.Scale).Then(Affine.Rotate(o.RotationDeg)).Then(Affine.Translate(o.At));
         // A link: made now, or (a reload) emptied of what it held.
         Entity? link = null;
@@ -877,6 +920,8 @@ public static class DxfImport
             ["units"] = DxfUnits.Name(factor), ["unitsGuessed"] = guessed, ["flipped"] = flip, ["linkId"] = link?.Id, ["importId"] = importId,
             ["symbols"] = run.Symbols, ["instances"] = run.Instances,
             ["surfaces"] = made.ToJson(), ["notes"] = notes,
+            // By the map: the system its coordinates were read in (forum topic 645).
+            ["crs"] = mapCrs,
         };
     }
 
@@ -1296,7 +1341,7 @@ public static class DxfImport
         r.Query("dxfInfo", (q, a) =>
         {
             var (doc, _) = Load(a);
-            return Info(q.Model, doc, (string?)a["viewId"]);
+            return Info(q.Model, doc, (string?)a["viewId"], (string?)a["crs"] is { Length: > 0 } crs ? crs : null);
         });
 
         // The DXF into a view, as drafting: one undo step.

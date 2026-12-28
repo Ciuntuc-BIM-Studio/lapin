@@ -94,10 +94,7 @@ public static class DxfXrefs
         (factor, guessed) = p.FactorOf(doc);
         if (!p.Map) return Affine.Scale(factor * p.Scale, factor * p.Scale).Then(Affine.Rotate(p.Rotation)).Then(Affine.Translate(p.At));
         if (!GeoRef.Georeferenced(m)) throw new CommandException("The project is not tied to the map: tie it first (Manage → Location), or place the drawing by its origin.");
-        var o = GeoRef.ToPlan(m, 0, 0);
-        var ex = GeoRef.ToPlan(m, 1, 0) - o;
-        var ny = GeoRef.ToPlan(m, 0, 1) - o;
-        return Affine.Scale(factor, factor).Then(new Affine(ex.X, ny.X, ex.Y, ny.Y, o.X, o.Y));
+        return Affine.Scale(factor, factor).Then(DxfImport.MapToPlan(m));
     }
 
     // ------------------------------------------------------------ the file
