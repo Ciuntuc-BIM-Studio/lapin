@@ -132,7 +132,9 @@ export function walk(h: History, dir: -1 | 1, draft: string): { text: string; hi
 
 /** session.catalogue (engine/src/Platform/Lapin.Protocol/CommandCatalogue.cs); `deprecated`: an old name kept for one release, `use` its replacement. */
 export interface Catalogue {
-  commands: { name: string; label?: string; module?: string; args?: { name: string; type?: string }[]; description?: string; deprecated?: boolean; use?: string }[];
+  commands: { name: string; label?: string; module?: string; args?: { name: string; type?: string }[]; description?: string; deprecated?: boolean; use?: string;
+    /** The values Adjust last operation offers of the command's last run (`carries`: the point argument that moves with a vector). */
+    adjust?: { name: string; kind?: string; carries?: string | null }[] }[];
   queries: { name: string; module?: string; args?: { name: string; type?: string }[]; description?: string; deprecated?: boolean; use?: string }[];
 }
 

@@ -1104,6 +1104,7 @@ function contextNow(c: Catalogue | null) {
   return {
     node: (id: string) => { const n = nodes.get(id); return n ? { type: n.type, name: n.name, props: n.props as Record<string, unknown>, category: categories.get(n.type) } : undefined; },
     known: knownCommands(c),
+    carries: (command: string, arg: string) => c?.commands.find((x) => x.name === command)?.adjust?.find((a) => a.name === arg)?.carries ?? null,
     selection,
     useSelection: get().recordSelection,
   };
@@ -1116,7 +1117,7 @@ export async function startRecording(): Promise<void> {
   set({ recording: true, recorded: [], tab: 'recorder', terminalOpen: true });
   stopHearing?.();
   stopHearing = engine.onCall((method, params) => {
-    if (!recording || (method !== 'doc.execute' && method !== 'doc.undo' && method !== 'doc.redo')) return;
+    if (!recording || (method !== 'doc.execute' && method !== 'doc.amendLast' && method !== 'doc.undo' && method !== 'doc.redo')) return;
     if (method === 'doc.execute' && typeof params.command === 'string' && params.command.startsWith('scripting.')) return;
     const ctx = contextNow(catalogue);
     const rec = recording;

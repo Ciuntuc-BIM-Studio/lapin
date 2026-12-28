@@ -4,7 +4,8 @@
  * command catalogue, as the lapinbim package names it: `architecture.addWall` → `lapin.architecture.add_wall(…)`.
  * An `edit.batch` is a `with lapin.batch("…"):` block. An Undo takes the last step recorded back out of the script and a
  * Redo puts it back, so the script holds what the window did in the end (and runs as one undo step in the panel, where
- * a script cannot undo); an Undo of what came before the recording is `lapin.undo()`. Queries are not recorded, nor
+ * a script cannot undo); an Undo of what came before the recording is `lapin.undo()`. A step adjusted afterwards (Adjust last
+ * operation, `doc.amendLast`) is written again with the values it has in the end. Queries are not recorded, nor
  * what a script does (its own connection's, never the window's), nor the panel's own commands (scripting.*).
  *
  * So a copied script works on a new project, what a command made is bound to a variable (`wall1 = …`, then `wall1.id`),
@@ -28,6 +29,8 @@ export interface RecorderContext {
   selection: readonly string[];
   /** The selection as an argument written `lapin.selection()` (else each element by its id). */
   useSelection: boolean;
+  /** The argument of `command` that moves with its vector `arg` when the step is adjusted (the catalogue's `adjust[].carries`: a move's drop point). */
+  carries?: (command: string, arg: string) => string | null | undefined;
 }
 
 const KEYWORDS = new Set(['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',
@@ -73,8 +76,11 @@ export function baseName(command: string): string {
 
 const INDENT = '    ';
 
-/** One step recorded: its lines, and the lookups they bind ([id, variable]). */
-interface Block { lines: string[]; found: [string, string][] }
+/**
+ * One step recorded: its lines, and the lookups they bind ([id, variable]). A step of one command also keeps the command, its
+ * arguments and the variable counts before it, so Adjust last operation can write it again in its place.
+ */
+interface Block { lines: string[]; found: [string, string][]; source?: { command: string; args: Record<string, unknown>; counts: Map<string, number> } }
 
 /**
  * A recording: the lines so far, and what it knows to write the next ones (the variables bound to what earlier lines
@@ -142,8 +148,10 @@ export class Recording {
       this.blocks.push(back);
       return back.lines;
     }
+    if (call.method === 'doc.amendLast') return this.amend(call, ctx);
     this.binding = [];
     const block: string[] = [];
+    let source: Block['source'];
     if (call.method === 'doc.execute' && typeof call.params.command === 'string') {
       const command = call.params.command;
       const args = (call.params.args ?? {}) as Record<string, unknown>;
@@ -160,6 +168,7 @@ export class Recording {
         block.push(...pre, `with lapin.batch(${typeof args.label === 'string' && args.label.trim() ? str(args.label) : ''}):`, ...body);
       } else {
         const pre: string[] = [];
+        source = { command, args, counts: new Map(this.counts) };
         const own = this.command(command, args, call.result, ctx, pre);
         block.push(...pre, ...own);
       }
@@ -167,8 +176,34 @@ export class Recording {
     if (!block.length) { for (const [id] of this.binding) this.found.delete(id); return []; }
     // A new step ends what the window could redo.
     this.undone = [];
-    this.blocks.push({ lines: block, found: this.binding });
+    this.blocks.push({ lines: block, found: this.binding, source });
     return block;
+  }
+
+  /**
+   * The last step adjusted (Adjust last operation: the engine did it again with other values, in its place): its lines written
+   * again with those values over its arguments, under the same variable names. Nothing when the last step recorded is not one
+   * command's (a step from before the recording, a batch): the script cannot say it.
+   */
+  private amend(call: RecordedCall, ctx: RecorderContext): string[] {
+    const last = this.blocks[this.blocks.length - 1];
+    const values = call.params.args;
+    if (!last?.source || !values || typeof values !== 'object' || Array.isArray(values)) return [];
+    const { command, counts } = last.source;
+    const args = { ...last.source.args };
+    for (const [k, v] of Object.entries(values as Record<string, unknown>)) {
+      const was = args[k];
+      args[k] = v;
+      // A move's drop point goes with its displacement, as the engine carries it (AdjustParam.Carries).
+      const carried = ctx.carries?.(command, k);
+      const point = carried ? args[carried] : null;
+      if (carried && Array.isArray(point) && Array.isArray(v) && Array.isArray(was))
+        args[carried] = point.map((x, i) => (typeof x === 'number' && typeof v[i] === 'number' && typeof was[i] === 'number' ? x + v[i] - was[i] : x));
+    }
+    this.blocks.pop();
+    for (const [id] of last.found) this.found.delete(id);
+    this.counts = new Map(counts);
+    return this.add({ method: 'doc.execute', params: { command, args }, result: call.result }, ctx);
   }
 
   /** One command as one line (its lookups first, into `pre`), its result bound to a variable when it made something. */
