@@ -74,6 +74,18 @@ export const VI: Record<string, string> = {
   "Linked elements on": "Bật phần tử liên kết",
   "Pinned elements off": "Tắt phần tử đã ghim",
   "Group members picked one by one": "Các thành viên của nhóm được chọn từng cái một",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Cao độ điểm: kéo để di chuyển, nhấp để xem cao độ",
+  "Remove spot level": "Xóa cao độ điểm",
+  "Set spot elevation…": "Đặt cao độ cho điểm…",
+  "The spot level is off the ground now.": "Cao độ điểm hiện nằm ngoài mặt đất.",
+  "Spot level elevation": "Cao độ của cao độ điểm",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Cao độ mặt đất tại đó (±0,00 = 0): nhập giá trị khác và mặt đất tại đó sẽ lấy giá trị ấy",
+  "simplify": "đơn giản hóa",
+  "within": "trong phạm vi",
+  "Simplify tolerance": "Dung sai đơn giản hóa",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Ít điểm hơn, mặt đất nằm trong dung sai so với mặt đất vốn có tại mỗi điểm bị bỏ; các đường gãy, ranh giới, điểm kiểm soát và điểm ngoài cùng được giữ lại",
+  "The terrain is as simple as that tolerance allows already.": "Địa hình đã đơn giản hết mức dung sai này cho phép.",
   "a deleted storey": "một tầng đã xóa",
   "The storey chosen for Top was deleted: the level above is used instead.": "Tầng đã chọn cho Đỉnh đã bị xóa: dùng cao độ phía trên thay thế.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Tầng đã chọn cho Đáy đã bị xóa: dùng cao độ này thay thế.",
@@ -21638,4 +21650,7 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Các cách bố trí đi kèm sẽ tạo hơn ${m[1]} tổ hợp cực hạn: mỗi trường hợp đi kèm chất tải mọi vùng của nó.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Không lập tổ hợp cân bằng (EQU): các phần thường xuyên và cách bố trí biến thiên cho hơn ${m[1]}. Hãy giảm số vùng hoặc trường hợp thường xuyên.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Cân bằng (EQU), ${m[1].replace(/Table (\S+)/, "Bảng $1").replace(', stability', ", ổn định")}: γG,sup ${m[2]} hoặc γG,inf ${m[3]} cho mỗi trường hợp thường xuyên và vùng như một tác động riêng, γQ ${m[4]} cho tác động biến thiên ở nơi gây mất ổn định (ψ0 cho tác động đi kèm) và không đặt ở nơi giữ ổn định: ${m[5]} tổ hợp, chỉ trong đường bao EQU; kiểm tra thiết kế lấy tổ hợp cực hạn.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Địa hình đã đơn giản hóa: từ ${m[1]} còn ${m[2]} điểm.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Một đường gãy hoặc đường đặc trưng giữ mặt đất ở đó: cao độ điểm đọc là ${m[1]}.`],
 ];

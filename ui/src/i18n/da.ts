@@ -57,6 +57,18 @@ export const DA: Record<string, string> = {
   "Linked elements on": "Linkede elementer til",
   "Pinned elements off": "Fastlåste elementer fra",
   "Group members picked one by one": "Gruppens medlemmer vælges enkeltvis",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Koteangivelse: træk for at flytte den, klik for dens kote",
+  "Remove spot level": "Fjern koteangivelse",
+  "Set spot elevation…": "Angiv kote…",
+  "The spot level is off the ground now.": "Koteangivelsen er nu uden for terrænet.",
+  "Spot level elevation": "Koteangivelsens kote",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Terrænets kote dér (±0,00 = 0): skriv en anden, så tager terrænet dér den",
+  "simplify": "forenkl",
+  "within": "inden for",
+  "Simplify tolerance": "Forenklingstolerance",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Færre punkter, hvor terrænet holder sig inden for tolerancen af det, det har i hvert fjernet punkt; brudlinjerne, afgrænsningen, kontrolpunkterne og de ydre punkter bliver",
+  "The terrain is as simple as that tolerance allows already.": "Terrænet er allerede så enkelt, som denne tolerance tillader.",
   "a deleted storey": "en slettet etage",
   "The storey chosen for Top was deleted: the level above is used instead.": "Etagen valgt til Top er slettet: niveauet over bruges i stedet.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Etagen valgt til Bund er slettet: dette niveau bruges i stedet.",
@@ -15433,4 +15445,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `De ledsagende opstillinger ville give mere end ${m[1]} brudkombinationer: hvert ledsagende lasttilfælde belaster alle sine zoner.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Ligevægtskombinationerne (EQU) dannes ikke: de permanente dele og de variable opstillinger giver mere end ${m[1]}. Angiv færre zoner eller permanente lasttilfælde.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Ligevægt (EQU), ${m[1].replace(/Table (\S+)/, "tabel $1").replace(', stability', ", stabilitet")}: γG,sup ${m[2]} eller γG,inf ${m[3]} på hvert permanent lasttilfælde og hver zone som en last for sig, γQ ${m[4]} på de variable laster, hvor de destabiliserer (ψ0 på de ledsagende), og ingen, hvor de stabiliserer: ${m[5]} ${m[5] === '1' ? "kombination" : "kombinationer"}, kun i EQU-envelopen; eftervisningerne tager brudkombinationerne.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terræn forenklet: ${m[1]} punkter til ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `En brudlinje eller en karakterlinje holder terrænet dér: koteangivelsen viser ${m[1]}.`],
 ];

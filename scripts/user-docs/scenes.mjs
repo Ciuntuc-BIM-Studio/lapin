@@ -14470,6 +14470,44 @@ export const scenes = [
       await page.locator('[data-testid=part-panel-fields]').waitFor({ timeout: 8000 });
       await t.shot('select-part-bolt');
       await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+    // A terrain simplified and its spot levels edited (in-app report 388, decisions 4790–4791): the preview and the button in
+    // its properties, the spot levels' list with their elevations, a typed elevation setting the ground there.
+    id: 'terrain-simplify-spots',
+    touches: ['civil', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const rows = [];
+      for (let x = 0; x <= 40; x += 1) for (let y = 0; y <= 30; y += 1) rows.push(`${x} ${y} ${(100 + 2 * Math.exp(-((x - 20) ** 2 + (y - 15) ** 2) / 80)).toFixed(4)}`);
+      const terrain = (await t.cmd('civil.addTerrain', { text: rows.join('\n'), datum: 100, storeyId: s, interval: 0.25, majorEvery: 4, name: 'Survey' })).id;
+      await t.cmd('civil.addSpot', { terrainId: terrain, x: 20, y: 15 });
+      await t.cmd('civil.addSpot', { terrainId: terrain, x: 8.5, y: 6.5 });
+      const points = async () => ((await t.nodes()).find((n) => n.id === terrain)?.props.points ?? []).length;
+      t.expect(await points() === 41 * 31, 'a dense survey of 1271 points');
+      await t.ui({ storeyId: s, selection: terrain, selected: [terrain] });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      const preview = t.page.locator('[data-testid=terrain-simplify-preview]');
+      await preview.waitFor({ timeout: 10000 });
+      t.expect(/1271 → \d+/.test(await preview.innerText()), `the properties say what simplifying would keep (${await preview.innerText()})`);
+      const spots = t.page.locator('[data-testid=terrain-spot]');
+      t.expect(await spots.count() === 2, 'the two spot levels are listed with their elevations');
+      await t.page.locator('[data-testid=terrain-simplify]').scrollIntoViewIfNeeded();
+      await t.shot('terrain-simplify', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      await t.page.locator('[data-testid=terrain-simplify-run]').click();
+      await t.wait(1500);
+      const kept = await points();
+      t.expect(kept < 1271 / 2, `simplified: ${kept} points kept`);
+      // The second spot's elevation typed: the ground there takes it, and the spot reads it.
+      const z = t.page.locator('[data-testid=terrain-spot-z]').nth(1);
+      await z.fill('0.80');
+      await z.press('Enter');
+      await t.wait(1500);
+      const read = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('civil.spotLevels', { id }), terrain);
+      t.expect(Math.abs(read[1].elevation - 0.8) < 1e-3, `the spot reads the elevation typed (${read[1].elevation})`);
+      t.expect(await points() === kept + 1, 'a survey point was added under it');
+      await t.ui({ selection: null, selected: [] });
     },
   },
   {

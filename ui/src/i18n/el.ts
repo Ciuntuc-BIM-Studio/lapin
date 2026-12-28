@@ -55,6 +55,18 @@ export const EL: Record<string, string> = {
   "Linked elements on": "Συνδεδεμένα στοιχεία ενεργά",
   "Pinned elements off": "Καρφιτσωμένα στοιχεία ανενεργά",
   "Group members picked one by one": "Τα μέλη της ομάδας επιλέγονται ένα-ένα",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Υψομετρικό σημείο: σύρετε για μετακίνηση, κάντε κλικ για το υψόμετρό του",
+  "Remove spot level": "Αφαίρεση υψομετρικού σημείου",
+  "Set spot elevation…": "Ορισμός υψομέτρου σημείου…",
+  "The spot level is off the ground now.": "Το υψομετρικό σημείο είναι πλέον εκτός εδάφους.",
+  "Spot level elevation": "Υψόμετρο υψομετρικού σημείου",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Το υψόμετρο του εδάφους εκεί (±0,00 = 0): πληκτρολογήστε άλλο και το έδαφος εκεί το παίρνει",
+  "simplify": "απλοποίηση",
+  "within": "εντός",
+  "Simplify tolerance": "Ανοχή απλοποίησης",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Λιγότερα σημεία, με το έδαφος εντός της ανοχής από αυτό που έχει σε κάθε σημείο που αφαιρείται· οι γραμμές θραύσης, το όριο, τα σημεία ελέγχου και τα εξωτερικά σημεία παραμένουν",
+  "The terrain is as simple as that tolerance allows already.": "Το έδαφος είναι ήδη τόσο απλό όσο επιτρέπει αυτή η ανοχή.",
   "a deleted storey": "ένας διαγραμμένος όροφος",
   "The storey chosen for Top was deleted: the level above is used instead.": "Ο όροφος που επιλέχθηκε για την Κορυφή διαγράφηκε: χρησιμοποιείται η στάθμη από πάνω.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Ο όροφος που επιλέχθηκε για τη Βάση διαγράφηκε: χρησιμοποιείται αυτή η στάθμη.",
@@ -21523,4 +21535,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Οι συνοδευτικές διατάξεις θα έδιναν πάνω από ${m[1]} συνδυασμούς ΟΚΑ: κάθε συνοδευτική φορτιστική κατάσταση φορτίζει όλες τις ζώνες της.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Οι συνδυασμοί ισορροπίας (EQU) δεν δημιουργούνται: τα μόνιμα μέρη και οι μεταβλητές διατάξεις δίνουν πάνω από ${m[1]}. Δώστε λιγότερες ζώνες ή μόνιμες καταστάσεις.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Ισορροπία (EQU), ${m[1].replace(/Table (\S+)/, "Πίνακας $1").replace(', stability', ", ευστάθεια")}: γG,sup ${m[2]} ή γG,inf ${m[3]} σε κάθε μόνιμη κατάσταση και ζώνη ως χωριστή δράση, γQ ${m[4]} στις μεταβλητές δράσεις όπου αποσταθεροποιούν (ψ0 στις συνοδευτικές) και καμία όπου σταθεροποιούν: ${m[5]} ${m[5] === '1' ? "συνδυασμός" : "συνδυασμοί"}, μόνο στην περιβάλλουσα EQU· οι έλεγχοι σχεδιασμού παίρνουν τους ΟΚΑ.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Το έδαφος απλοποιήθηκε: από ${m[1]} σε ${m[2]} σημεία.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Μια γραμμή θραύσης ή χαρακτηριστική γραμμή κρατά εκεί το έδαφος: το υψομετρικό σημείο δείχνει ${m[1]}.`],
 ];

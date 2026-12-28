@@ -66,6 +66,18 @@ export const JA: Record<string, string> = {
   "Linked elements on": "リンク要素オン",
   "Pinned elements off": "固定要素オフ",
   "Group members picked one by one": "グループのメンバーを1つずつ選択",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "スポットレベル：ドラッグで移動、クリックで標高を表示",
+  "Remove spot level": "スポットレベルを削除",
+  "Set spot elevation…": "スポット標高を設定…",
+  "The spot level is off the ground now.": "スポットレベルは地面から外れています。",
+  "Spot level elevation": "スポットレベルの標高",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "その地点の地面の標高 (±0.00 = 0)：別の値を入力すると、その地点の地面がそれになります",
+  "simplify": "簡略化",
+  "within": "許容差",
+  "Simplify tolerance": "簡略化の許容差",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "点を減らします。取り除く各点で、地面は元の地面から許容差の範囲内に収まります。破断線、境界、制御点、外側の点は残ります",
+  "The terrain is as simple as that tolerance allows already.": "地形はこの許容差で可能な限りすでに単純です。",
   "a deleted storey": "削除された階",
   "The storey chosen for Top was deleted: the level above is used instead.": "上端に選んだ階は削除されました：代わりに上の階を使います。",
   "The storey chosen for Bottom was deleted: this level is used instead.": "下端に選んだ階は削除されました：代わりにこの階を使います。",
@@ -21943,4 +21955,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `従たる配置を組むと終局の組み合わせが${m[1]}を超えるため、従たる各ケースは全ゾーンに載荷します。`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `つり合い（EQU）の組み合わせは作られません：固定荷重の部分と変動荷重の配置が${m[1]}を超えます。ゾーンか固定荷重ケースを減らしてください。`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `つり合い（EQU）、${m[1].replace(/Table (\S+)/, "表$1").replace(', stability', ", 安定")}：固定荷重の各ケースとゾーンを独立した作用としてγG,sup ${m[2]}またはγG,inf ${m[3]}、変動作用は不安定化する側でγQ ${m[4]}（従たる作用はψ0）、安定化する側では載荷なし：${m[5]}組み合わせ、EQU包絡のみ。断面の検討は終局の組み合わせを使います。`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `地形を簡略化しました：${m[1]} 点から ${m[2]} 点へ。`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `そこでは破断線または特徴線が地面を保持しています：スポットレベルは ${m[1]} を示します。`],
 ];

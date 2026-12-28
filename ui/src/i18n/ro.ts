@@ -55,6 +55,18 @@ export const RO: Record<string, string> = {
   "Linked elements on": "Elemente legate pornite",
   "Pinned elements off": "Elemente fixate oprite",
   "Group members picked one by one": "Membrii grupului se aleg unul câte unul",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Cotă punctuală: trageți-o ca s-o mutați, faceți clic pentru altitudinea ei",
+  "Remove spot level": "Elimină cota punctuală",
+  "Set spot elevation…": "Setează altitudinea cotei…",
+  "The spot level is off the ground now.": "Cota punctuală este acum în afara terenului.",
+  "Spot level elevation": "Altitudinea cotei punctuale",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Altitudinea terenului acolo (±0,00 = 0): scrieți alta și terenul de acolo o preia",
+  "simplify": "simplifică",
+  "within": "în limita de",
+  "Simplify tolerance": "Toleranță de simplificare",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Mai puține puncte, cu terenul în limita toleranței față de cel pe care îl are în fiecare punct eliminat; liniile de rupere, conturul, controalele și punctele exterioare rămân",
+  "The terrain is as simple as that tolerance allows already.": "Terenul este deja atât de simplu cât permite această toleranță.",
   "a deleted storey": "un etaj șters",
   "The storey chosen for Top was deleted: the level above is used instead.": "Etajul ales pentru Sus a fost șters: se folosește în locul lui nivelul de deasupra.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Etajul ales pentru Jos a fost șters: se folosește în locul lui acest nivel.",
@@ -15390,4 +15402,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Așezările însoțitoare ar da peste ${m[1]} combinații ultime: fiecare caz însoțitor își încarcă toate zonele.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Combinațiile de echilibru (EQU) nu se fac: părțile permanente și așezările variabile dau peste ${m[1]}. Dați mai puține zone sau cazuri permanente.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Echilibru (EQU), ${m[1].replace(/Table (\S+)/, "Tabelul $1").replace(', stability', ", stabilitate")}: γG,sup ${m[2]} sau γG,inf ${m[3]} pe fiecare caz permanent și zonă ca acțiune separată, γQ ${m[4]} pe acțiunile variabile unde destabilizează (ψ0 pe cele însoțitoare) și niciuna unde stabilizează: ${m[5]} ${Number(m[5]) === 1 ? "combinație" : Number(m[5]) % 100 >= 20 || Number(m[5]) % 100 === 0 ? "de combinații" : "combinații"}, numai în înfășurătoarea EQU; verificările iau combinațiile ultime.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Teren simplificat: de la ${m[1]} la ${m[2]} puncte.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `O linie de rupere sau o linie caracteristică ține terenul acolo: cota punctuală indică ${m[1]}.`],
 ];

@@ -13,6 +13,7 @@ import { VIEW_LEVEL_MODES, spotDatumChoice, spotDatumPatch } from '../../shell/l
 import { SetbacksSection } from './SetbacksSection';
 import { activate } from '../../platform/modules';
 import { breakline } from './breakline';
+import { SimplifyRow, SpotLevelList } from './spotLevels';
 
 interface Legend { kind: string; area: number; bands: { key: string; label: string; color: string; area: number }[] }
 
@@ -68,6 +69,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
               ? `Grips on the ${MAX_POINT_GRIPS} points nearest the 3D view's centre: move the view to reach the others.`
               : 'Drag a point\'s grip up or down in the 3D view, or click it to pick it and type its elevation.'}</div>}
           {editPoints && gripMode === 'all' && node.editable && <PickedPoints node={node} picked={picked ?? []} />}
+          {node.editable && count > 3 && <SimplifyRow node={node} />}
         </dd>
         <dt>Control cage</dt>
         <dd data-testid="terrain-cage">
@@ -94,6 +96,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
               {VIEW_LEVEL_MODES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </select>
           </div>}
+          {spots > 0 && <SpotLevelList node={node} />}
         </dd>
         <dt title="Lines the terrain's triangles keep, a kerb or a ditch bottom: Site → Terrain → Breakline draws one">Breaklines</dt>
         <dd data-testid="terrain-breaklines">{breaklines.length}

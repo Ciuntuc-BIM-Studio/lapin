@@ -105,6 +105,70 @@ public static class SiteCommands
             return null;
         });
 
+        // The spot levels of a terrain with what each reads (report 388, decision 4791): [{index, x, y, elevation (the ground's
+        // there, ±0.00 = 0; null off it), datum}]. Derived each time, never stored.
+        r.Query("spotLevels", (q, a) =>
+        {
+            var t = Terrain(q.Model, (string?)a["id"]);
+            var ground = Terrains.Of(t);
+            return new JsonArray([.. Terrains.SpotLevels(t).Select((s, i) => (JsonNode)new JsonObject
+            {
+                ["index"] = i, ["x"] = s.At.X, ["y"] = s.At.Y,
+                ["elevation"] = ground.ElevationAt(s.At.X, s.At.Y) is { } z ? Math.Round(z, 4) : null,
+                ["datum"] = s.Datum,
+            })]);
+        });
+
+        // A spot level moved in plan (its grip, report 388): {id, index, x, y}; it reads the ground where it lands. One undo step.
+        r.Command("moveSpot", "Move spot level", (ctx, a) =>
+        {
+            var t = Terrain(ctx.Model, (string?)a["id"]);
+            var spots = Terrains.SpotLevels(t).ToList();
+            var i = SpotIndex(a, spots.Count);
+            var to = Args.Point(a, "x", "y");
+            if (Terrains.Of(t).ElevationAt(to.X, to.Y) == null) throw new CommandException("A spot level reads the ground: that point is off this terrain.");
+            spots[i] = (to, spots[i].Datum);
+            var attrs = t.CloneAttrs();
+            attrs["spots"] = SpotsJson(spots);
+            ctx.Replace(t.With(attrs: attrs));
+            return new JsonObject { ["index"] = i };
+        });
+
+        // A spot level's elevation typed (report 388): the ground is set to it there, so the spot (which reads the ground) says
+        // it: the survey point standing there takes it (a control's neighbours follow, as a point's own move), else one is added
+        // there at it. {id, index, z: model elevation, ±0.00 = 0}. A breakline or a feature line through the place holds its own
+        // height: the answer says what the spot reads now (`held` when not what was asked). One undo step.
+        r.Command("setSpotElevation", "Spot level elevation", (ctx, a) =>
+        {
+            var t = Terrain(ctx.Model, (string?)a["id"]);
+            var spots = Terrains.SpotLevels(t);
+            var i = SpotIndex(a, spots.Count);
+            var z = Json.Number(a["z"]) ?? throw new CommandException("Give the spot level's elevation.");
+            var at = spots[i].At;
+            var datum = t.Num("datum");
+            var pts = Terrains.Points(t);
+            var attrs = t.CloneAttrs();
+            var on = pts.FindIndex(p => Math.Abs(p.X - at.X) <= 1e-3 && Math.Abs(p.Y - at.Y) <= 1e-3);
+            if (on >= 0)
+            {
+                var was = pts[on];
+                Cage.Follow(t, pts, new Dictionary<int, double> { [on] = z + datum - was.Z }, new HashSet<int> { on });
+                pts[on] = was with { Z = z + datum };
+                TerrainOutlines.Settle(attrs, [on]);
+            }
+            else pts.Add(new Vec3(at.X, at.Y, z + datum));
+            attrs["points"] = Terrains.PointsJson(pts);
+            var next = t.With(attrs: attrs);
+            ctx.Replace(next);
+            var reads = Terrains.Of(next).ElevationAt(at.X, at.Y);
+            return new JsonObject
+            {
+                ["index"] = i, ["point"] = on >= 0 ? on : pts.Count - 1, ["added"] = on < 0,
+                ["elevation"] = reads is { } r2 ? Math.Round(r2, 4) : null,
+                ["held"] = reads is not { } r3 || Math.Abs(r3 - z) > 1e-3,
+            };
+        });
+
         // The parcel (the property's boundary) on a terrain: a closed outline, or none.
         r.Command("setParcel", "Parcel", (ctx, a) =>
         {
@@ -502,6 +566,24 @@ public static class SiteCommands
             return new JsonObject { ["points"] = pts.Count };
         });
 
+        // A terrain made simpler (report 388, decision 4790): fewer survey points within a tolerance of the ground it had,
+        // the breaklines, the boundary (its points too), the controls and the hull's points kept (TerrainSimplify).
+        // {id, tolerance: m (default 0.05)}; the query `simplifyPreview` says what it would give without doing it. One undo step.
+        r.Query("simplifyPreview", (q, a) => SimplifyJson(Terrain(q.Model, (string?)a["id"]), Simplified(Terrain(q.Model, (string?)a["id"]), a)));
+        r.Command("simplifyTerrain", "Simplify terrain", (ctx, a) =>
+        {
+            var t = Terrain(ctx.Model, (string?)a["id"]);
+            var s = Simplified(t, a);
+            var o = SimplifyJson(t, s);
+            if (s.Points.Count == Terrains.Points(t).Count) return o;
+            var attrs = t.CloneAttrs();
+            attrs["points"] = Terrains.PointsJson(s.Points);
+            if (s.Faces != null) attrs["faces"] = Terrains.FacesJson(s.Faces); else attrs.Remove("faces");
+            Cage.Prune(attrs, s.Points);
+            ctx.Replace(t.With(attrs: attrs));
+            return o;
+        });
+
         // Issue #113: the terrain's control cage, the survey points chosen as controls (Cage.cs). indices with mode set (the default),
         // add, remove or toggle; spacing: one point per cell of a plan grid; boundary: the points on its outline; clear: none.
         // reach: how far a control's move carries (0: derived). Moves no point; one undo step.
@@ -815,6 +897,48 @@ public static class SiteCommands
     }
 
     static Entity Terrain(IModelView m, string? id) => Terrains.Require(m, id);
+
+    static int SpotIndex(JsonObject a, int count) =>
+        Json.Number(a["index"]) is { } n && n >= 0 && n < count && n == Math.Floor(n) ? (int)n : throw new CommandException("There is no such spot level.");
+
+    sealed record Simple(List<Vec3> Points, List<(int A, int B, int C)>? Faces, double MaxError, double Tolerance);
+
+    /// <summary>A terrain's points simplified within the tolerance asked (TerrainSimplify), with the file's triangles remade over them when it had some.</summary>
+    static Simple Simplified(Entity t, JsonObject a)
+    {
+        var tol = Json.Number(a["tolerance"]) ?? 0.05;
+        if (!(tol > 0) || tol > 100) throw new CommandException("The tolerance is a height above 0 (in metres), e.g. 0.05.");
+        var pts = Terrains.Points(t);
+        var faces = Terrains.FacesOf(t);
+        var footprint = faces.Count > 0 ? new Terrain(new Tin(pts, faces)) : null;
+        var keep = Cage.Indices(t).ToHashSet();
+        var boundary = Terrains.BoundaryOutline(t);
+        var r = TerrainSimplify.Run(pts, tol, keep, Terrains.Breaklines(t), boundary.Count >= 3 ? boundary : null, footprint);
+        var next = r.Kept.Select(i => pts[i]).ToList();
+        List<(int, int, int)>? nextFaces = null;
+        if (footprint != null)
+        {
+            // Its triangles from the file, made again over the points kept, where the file's were.
+            var tin = Tin.Delaunay(next);
+            var at = new Dictionary<(long, long), int>();
+            for (var i = 0; i < next.Count; i++) at.TryAdd(((long)Math.Round(next[i].X * 1e6), (long)Math.Round(next[i].Y * 1e6)), i);
+            int Of(int k) => at.TryGetValue(((long)Math.Round(tin.Points[k].X * 1e6), (long)Math.Round(tin.Points[k].Y * 1e6)), out var i) ? i : -1;
+            nextFaces = [.. tin.Triangles.Where(tr =>
+            {
+                var (p, q, s) = (tin.Points[tr.A], tin.Points[tr.B], tin.Points[tr.C]);
+                return footprint.ElevationAt((p.X + q.X + s.X) / 3, (p.Y + q.Y + s.Y) / 3) != null;
+            }).Select(tr => (Of(tr.A), Of(tr.B), Of(tr.C))).Where(f => f.Item1 >= 0 && f.Item2 >= 0 && f.Item3 >= 0)];
+            if (nextFaces.Count == 0) nextFaces = null;
+        }
+        return new Simple(next, nextFaces, r.MaxError, tol);
+    }
+
+    static JsonObject SimplifyJson(Entity t, Simple s) => new()
+    {
+        ["before"] = Terrains.Points(t).Count, ["after"] = s.Points.Count,
+        ["trianglesBefore"] = Terrains.Of(t).Tin.Triangles.Count,
+        ["maxError"] = Math.Round(s.MaxError, 4), ["tolerance"] = s.Tolerance,
+    };
 
     /// <summary>A spot level's own datum given in a command: relative, absolute or both; project or null the view's.</summary>
     static string? SpotDatum(JsonNode? n)

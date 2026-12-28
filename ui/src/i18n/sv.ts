@@ -55,6 +55,18 @@ export const SV: Record<string, string> = {
   "Linked elements on": "Länkade element på",
   "Pinned elements off": "Fästa element av",
   "Group members picked one by one": "Gruppens medlemmar markeras en och en",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Höjdpunkt: dra för att flytta, klicka för dess höjd",
+  "Remove spot level": "Ta bort höjdpunkt",
+  "Set spot elevation…": "Ange höjdpunktens höjd…",
+  "The spot level is off the ground now.": "Höjdpunkten ligger nu utanför marken.",
+  "Spot level elevation": "Höjdpunktens höjd",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Markens höjd där (±0,00 = 0): skriv en annan så tar marken där den",
+  "simplify": "förenkla",
+  "within": "inom",
+  "Simplify tolerance": "Förenklingstolerans",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Färre punkter, där marken håller sig inom toleransen från den den har i varje borttagen punkt; brytlinjerna, gränsen, kontrollerna och de yttre punkterna stannar kvar",
+  "The terrain is as simple as that tolerance allows already.": "Terrängen är redan så enkel som toleransen tillåter.",
   "a deleted storey": "ett borttaget våningsplan",
   "The storey chosen for Top was deleted: the level above is used instead.": "Våningsplanet som valts för Överkant har tagits bort: nivån ovanför används i stället.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Våningsplanet som valts för Underkant har tagits bort: den här nivån används i stället.",
@@ -21612,4 +21624,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `De samverkande uppställningarna skulle ge fler än ${m[1]} brottkombinationer: varje samverkande lastfall belastar alla sina zoner.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Jämviktskombinationerna (EQU) skapas inte: de permanenta delarna och variabla uppställningarna ger fler än ${m[1]}. Ange färre zoner eller permanenta lastfall.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Jämvikt (EQU), ${m[1].replace(/Table (\S+)/, "tabell $1").replace(', stability', ", stabilitet")}: γG,sup ${m[2]} eller γG,inf ${m[3]} på varje permanent lastfall och zon som en egen last, γQ ${m[4]} på de variabla lasterna där de destabiliserar (ψ0 på de samverkande) och inga där de stabiliserar: ${m[5]} ${m[5] === '1' ? "kombination" : "kombinationer"}, bara i EQU-envelopen; dimensioneringskontrollerna tar brottkombinationerna.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terräng förenklad: ${m[1]} punkter till ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `En brytlinje eller en karaktärslinje håller marken där: höjdpunkten visar ${m[1]}.`],
 ];

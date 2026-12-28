@@ -57,6 +57,18 @@ export const FR: Record<string, string> = {
   "Linked elements on": "Éléments liés activés",
   "Pinned elements off": "Éléments épinglés désactivés",
   "Group members picked one by one": "Membres du groupe choisis un par un",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Point coté : glisser pour le déplacer, cliquer pour son altitude",
+  "Remove spot level": "Supprimer le point coté",
+  "Set spot elevation…": "Définir l'altitude du point…",
+  "The spot level is off the ground now.": "Le point coté est maintenant hors du terrain.",
+  "Spot level elevation": "Altitude du point coté",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "L'altitude du terrain à cet endroit (±0,00 = 0) : saisissez-en une autre et le terrain y prend cette valeur",
+  "simplify": "simplifier",
+  "within": "à moins de",
+  "Simplify tolerance": "Tolérance de simplification",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Moins de points, le terrain restant dans la tolérance de celui qu'il a en chaque point supprimé ; les lignes de rupture, le contour, les contrôles et les points extérieurs restent",
+  "The terrain is as simple as that tolerance allows already.": "Le terrain est déjà aussi simple que cette tolérance le permet.",
   "a deleted storey": "un niveau supprimé",
   "The storey chosen for Top was deleted: the level above is used instead.": "Le niveau choisi pour Haut a été supprimé : le niveau au-dessus est utilisé à la place.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Le niveau choisi pour Bas a été supprimé : ce niveau est utilisé à la place.",
@@ -15400,4 +15412,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Les dispositions d’accompagnement donneraient plus de ${m[1]} combinaisons ELU : chaque cas d’accompagnement charge toutes ses zones.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Les combinaisons d’équilibre (EQU) ne sont pas créées : les parties permanentes et les dispositions variables en donnent plus de ${m[1]}. Donnez moins de zones ou de cas permanents.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Équilibre (EQU), ${m[1].replace(/Table (\S+)/, "Tableau $1").replace(', stability', ", stabilité")} : γG,sup ${m[2]} ou γG,inf ${m[3]} sur chaque cas permanent et chaque zone comme action à part, γQ ${m[4]} sur les actions variables là où elles déstabilisent (ψ0 sur les actions d’accompagnement) et aucune là où elles stabilisent : ${m[5]} ${m[5] === '1' ? "combinaison" : "combinaisons"}, dans la seule enveloppe EQU ; les vérifications prennent les combinaisons ELU.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terrain simplifié : ${m[1]} points ramenés à ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Une ligne de rupture ou une ligne caractéristique tient le terrain à cet endroit : le point coté indique ${m[1]}.`],
 ];

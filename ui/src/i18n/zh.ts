@@ -57,6 +57,18 @@ export const ZH: Record<string, string> = {
   "Linked elements on": "链接构件已开启",
   "Pinned elements off": "已锁定构件已关闭",
   "Group members picked one by one": "组成员逐个选中",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "高程点：拖动可移动，点击查看其高程",
+  "Remove spot level": "移除高程点",
+  "Set spot elevation…": "设置高程点标高…",
+  "The spot level is off the ground now.": "高程点现在已脱离地面。",
+  "Spot level elevation": "高程点标高",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "该处地面的标高 (±0.00 = 0)：输入另一个值，该处地面即采用它",
+  "simplify": "简化",
+  "within": "容差",
+  "Simplify tolerance": "简化容差",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "点数更少，每个移除点处的地面保持在原地面的容差之内；断裂线、边界、控制点和外围点保留",
+  "The terrain is as simple as that tolerance allows already.": "地形已经按此容差简化到极限。",
   "a deleted storey": "已删除的楼层",
   "The storey chosen for Top was deleted: the level above is used instead.": "为顶部选择的楼层已删除：改用上一层。",
   "The storey chosen for Bottom was deleted: this level is used instead.": "为底部选择的楼层已删除：改用本层。",
@@ -15428,4 +15440,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `伴随布置将生成超过${m[1]}个承载能力组合：每个伴随工况加载其全部分区。`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `不生成平衡（EQU）组合：永久部分与可变布置给出超过${m[1]}个。请减少分区或永久工况。`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `平衡（EQU），${m[1].replace(/Table (\S+)/, "表$1").replace(', stability', ", 稳定")}：每个永久工况和分区作为独立作用取γG,sup ${m[2]}或γG,inf ${m[3]}，可变作用在不利时取γQ ${m[4]}（伴随作用乘ψ0），有利时不取：共${m[5]}个组合，仅在EQU包络中；设计验算取承载能力组合。`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `地形已简化：从 ${m[1]} 个点减到 ${m[2]} 个点。`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `那里有断裂线或特征线控制着地面：高程点读数为 ${m[1]}。`],
 ];

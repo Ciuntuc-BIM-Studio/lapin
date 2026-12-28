@@ -57,6 +57,18 @@ export const PL: Record<string, string> = {
   "Linked elements on": "Elementy połączone włączone",
   "Pinned elements off": "Przypięte elementy wyłączone",
   "Group members picked one by one": "Elementy grupy wybierane pojedynczo",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Rzędna punktowa: przeciągnij, aby ją przesunąć, kliknij, aby zobaczyć jej rzędną",
+  "Remove spot level": "Usuń rzędną punktową",
+  "Set spot elevation…": "Ustaw rzędną punktu…",
+  "The spot level is off the ground now.": "Rzędna punktowa jest teraz poza terenem.",
+  "Spot level elevation": "Rzędna punktu",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Rzędna terenu w tym miejscu (±0,00 = 0): wpisz inną, a teren w tym miejscu ją przyjmie",
+  "simplify": "uprość",
+  "within": "w granicach",
+  "Simplify tolerance": "Tolerancja uproszczenia",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Mniej punktów, a teren mieści się w tolerancji względem tego, który ma w każdym usuniętym punkcie; linie nieciągłości, granica, punkty kontrolne i punkty zewnętrzne zostają",
+  "The terrain is as simple as that tolerance allows already.": "Teren jest już tak prosty, jak pozwala ta tolerancja.",
   "a deleted storey": "usunięta kondygnacja",
   "The storey chosen for Top was deleted: the level above is used instead.": "Kondygnacja wybrana dla Góry została usunięta: zamiast niej używany jest poziom powyżej.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Kondygnacja wybrana dla Dołu została usunięta: zamiast niej używany jest ten poziom.",
@@ -15443,4 +15455,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Układy towarzyszące dałyby ponad ${m[1]} kombinacji SGN: każdy przypadek towarzyszący obciąża wszystkie swoje strefy.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Kombinacje równowagi (EQU) nie są tworzone: części stałe i układy zmienne dają ich ponad ${m[1]}. Podaj mniej stref lub przypadków stałych.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Równowaga (EQU), ${m[1].replace(/Table (\S+)/, "tablica $1").replace(', stability', ", stateczność")}: γG,sup ${m[2]} lub γG,inf ${m[3]} na każdy stały przypadek i strefę jako osobne oddziaływanie, γQ ${m[4]} na oddziaływania zmienne tam, gdzie destabilizują (ψ0 na towarzyszące), i żadne tam, gdzie stabilizują: kombinacji: ${m[5]}, tylko w obwiedni EQU; sprawdzenia biorą kombinacje SGN.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Teren uproszczony: z ${m[1]} do ${m[2]} punktów.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Linia nieciągłości lub linia charakterystyczna trzyma tam teren: rzędna punktowa wynosi ${m[1]}.`],
 ];

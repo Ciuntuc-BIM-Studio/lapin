@@ -65,6 +65,18 @@ export const LT: Record<string, string> = {
   "Linked elements on": "Susieti elementai įjungti",
   "Pinned elements off": "Prisegti elementai išjungti",
   "Group members picked one by one": "Grupės nariai renkami po vieną",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Taško aukščio žymė: vilkite, kad perkeltumėte, spustelėkite, kad matytumėte aukštį",
+  "Remove spot level": "Pašalinti taško aukščio žymę",
+  "Set spot elevation…": "Nustatyti taško aukštį…",
+  "The spot level is off the ground now.": "Taško aukščio žymė dabar yra už žemės paviršiaus.",
+  "Spot level elevation": "Taško aukščio žymės aukštis",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Žemės aukštis ten (±0,00 = 0): įveskite kitą, ir žemė ten jį perims",
+  "simplify": "supaprastinti",
+  "within": "per",
+  "Simplify tolerance": "Supaprastinimo tolerancija",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Mažiau taškų, žemė išlieka tolerancijos ribose nuo turimos kiekviename pašalintame taške; nutraukimo linijos, riba, valdymo taškai ir išoriniai taškai lieka",
+  "The terrain is as simple as that tolerance allows already.": "Reljefas jau toks paprastas, kokį leidžia ši tolerancija.",
   "a deleted storey": "ištrintas aukštas",
   "The storey chosen for Top was deleted: the level above is used instead.": "Viršui pasirinktas aukštas ištrintas: vietoj jo naudojamas aukštesnis lygis.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Apačiai pasirinktas aukštas ištrintas: vietoj jo naudojamas šis lygis.",
@@ -21528,4 +21540,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Lydintys išdėstymai sudarytų daugiau nei ${m[1]} saugos derinių: kiekvienas lydintis atvejis apkrauna visas savo zonas.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Pusiausvyros (EQU) deriniai nesudaromi: nuolatinės dalys ir kintamieji išdėstymai jų duoda daugiau nei ${m[1]}. Nurodykite mažiau zonų arba nuolatinių atvejų.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Pusiausvyra (EQU), ${m[1].replace(/Table (\S+)/, "$1 lentelė").replace(', stability', ", pastovumas")}: γG,sup ${m[2]} arba γG,inf ${m[3]} kiekvienam nuolatiniam atvejui ir zonai kaip atskiram poveikiui, γQ ${m[4]} kintamiesiems poveikiams, kur jie mažina pusiausvyrą (ψ0 lydintiems), ir nieko, kur ją didina: derinių – ${m[5]}, tik EQU gaubtinėje; patikroms imami saugos deriniai.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Reljefas supaprastintas: iš ${m[1]} taškų į ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Nutraukimo arba būdingoji linija ten laiko žemę: taško aukščio žymė rodo ${m[1]}.`],
 ];

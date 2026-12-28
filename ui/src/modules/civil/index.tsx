@@ -36,6 +36,7 @@ import { isDitch, setBrush, useBrush, useTerrainEdit, type BrushKind } from './p
 import { doubleClickHandlers } from '../../platform/scope';
 import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { MAX_POINT_GRIPS, decorateCornerGrips, terrainPlanPointGrips, terrainPointGrips } from './pointGrips';
+import { spotGrips } from './spotLevels';
 import { useCamera } from '../../viewport/camera';
 import { EntourageSection, entourage, entourageArea, entourageRow, useBillboardEntries, useEntouragePrefs } from './entourage';
 import { lazyPart } from '../../platform/lazyPart';
@@ -661,6 +662,8 @@ const civil: LapinModule = {
         ...(n.props.outlinePoints === true || edit ? decorateCornerGrips(n, boundary, askPointElevation, edit) : boundary),
         // In a plan only (it names its view): the 3D view has the points' own height grips.
         ...(edit && view?.view ? terrainPlanPointGrips(n, useCamera.getState().target, askPointElevation) : []),
+        // Its spot levels (SP), in a plan: dragged, their elevation clicked or typed (report 388).
+        ...(view?.view && n.props.predefinedType === 'TERRAIN' ? spotGrips(n, askPointElevation) : []),
       ];
     },
     // In a plan only (it names its view): in 3D a corner's plan grips would stand on the storey's level, under the ground; there it has its height grips.

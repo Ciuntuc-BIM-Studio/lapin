@@ -57,6 +57,18 @@ export const ES: Record<string, string> = {
   "Linked elements on": "Elementos vinculados activados",
   "Pinned elements off": "Elementos fijados desactivados",
   "Group members picked one by one": "Miembros del grupo elegidos uno a uno",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Cota puntual: arrástrela para moverla, haga clic para ver su elevación",
+  "Remove spot level": "Quitar cota puntual",
+  "Set spot elevation…": "Fijar elevación de la cota…",
+  "The spot level is off the ground now.": "La cota puntual está ahora fuera del terreno.",
+  "Spot level elevation": "Elevación de la cota puntual",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "La elevación del terreno allí (±0,00 = 0): escriba otra y el terreno allí la toma",
+  "simplify": "simplificar",
+  "within": "dentro de",
+  "Simplify tolerance": "Tolerancia de simplificación",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Menos puntos, con el terreno dentro de la tolerancia del que tiene en cada punto quitado; las líneas de quiebre, el contorno, los controles y los puntos exteriores se mantienen",
+  "The terrain is as simple as that tolerance allows already.": "El terreno ya es tan simple como permite esa tolerancia.",
   "a deleted storey": "una planta eliminada",
   "The storey chosen for Top was deleted: the level above is used instead.": "La planta elegida para Superior se eliminó: se usa en su lugar el nivel superior.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "La planta elegida para Inferior se eliminó: se usa en su lugar este nivel.",
@@ -15438,4 +15450,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Las disposiciones concomitantes darían más de ${m[1]} combinaciones ELU: cada hipótesis concomitante carga todas sus zonas.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `No se crean las combinaciones de equilibrio (EQU): las partes permanentes y las disposiciones variables dan más de ${m[1]}. Indique menos zonas o hipótesis permanentes.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Equilibrio (EQU), ${m[1].replace(/Table (\S+)/, "Tabla $1").replace(', stability', ", estabilidad")}: γG,sup ${m[2]} o γG,inf ${m[3]} en cada hipótesis permanente y zona como acción propia, γQ ${m[4]} en las acciones variables donde desestabilizan (ψ0 en las concomitantes) y ninguna donde estabilizan: ${m[5]} ${m[5] === '1' ? "combinación" : "combinaciones"}, solo en la envolvente EQU; las comprobaciones de diseño toman las ELU.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terreno simplificado: de ${m[1]} puntos a ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Una línea de quiebre o una línea característica sostiene el terreno allí: la cota puntual indica ${m[1]}.`],
 ];

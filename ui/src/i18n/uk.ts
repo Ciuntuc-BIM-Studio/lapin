@@ -57,6 +57,18 @@ export const UK: Record<string, string> = {
   "Linked elements on": "Пов’язані елементи ввімкнено",
   "Pinned elements off": "Закріплені елементи вимкнено",
   "Group members picked one by one": "Учасники групи вибираються по одному",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Висотна відмітка: перетягніть, щоб перемістити, клацніть, щоб побачити її висоту",
+  "Remove spot level": "Видалити висотну відмітку",
+  "Set spot elevation…": "Задати висоту відмітки…",
+  "The spot level is off the ground now.": "Висотна відмітка тепер поза поверхнею землі.",
+  "Spot level elevation": "Висота висотної відмітки",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Висота землі в цьому місці (±0,00 = 0): введіть іншу, і земля там її прийме",
+  "simplify": "спростити",
+  "within": "у межах",
+  "Simplify tolerance": "Допуск спрощення",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Менше точок, рельєф у межах допуску від наявного в кожній вилученій точці; структурні лінії, межа, контрольні та зовнішні точки залишаються",
+  "The terrain is as simple as that tolerance allows already.": "Рельєф уже такий простий, як дозволяє цей допуск.",
   "a deleted storey": "видалений поверх",
   "The storey chosen for Top was deleted: the level above is used instead.": "Поверх, вибраний для Верху, видалено: натомість використовується рівень вище.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Поверх, вибраний для Низу, видалено: натомість використовується цей рівень.",
@@ -21597,4 +21609,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Супутні схеми дали б понад ${m[1]} граничних комбінацій: кожен супутній випадок завантажує всі свої зони.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Комбінації рівноваги (EQU) не складаються: постійні частини та змінні схеми дають їх понад ${m[1]}. Задайте менше зон або постійних випадків.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Рівновага (EQU), ${m[1].replace(/Table (\S+)/, "таблиця $1").replace(', stability', ", стійкість")}: γG,sup ${m[2]} або γG,inf ${m[3]} на кожен постійний випадок і зону як окремий вплив, γQ ${m[4]} на змінні впливи там, де вони порушують рівновагу (ψ0 на супутні), і жодних там, де вони її тримають: комбінацій: ${m[5]}, лише в обвідній EQU; перевірки беруть граничні комбінації.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Рельєф спрощено: з ${m[1]} до ${m[2]} точок.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Структурна або характерна лінія утримує там землю: висотна відмітка показує ${m[1]}.`],
 ];

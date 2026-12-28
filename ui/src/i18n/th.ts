@@ -55,6 +55,18 @@ export const TH: Record<string, string> = {
   "Linked elements on": "เปิดองค์ประกอบที่ลิงก์",
   "Pinned elements off": "ปิดองค์ประกอบที่ตรึงไว้",
   "Group members picked one by one": "เลือกสมาชิกของกลุ่มทีละรายการ",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "ระดับจุดสำรวจ: ลากเพื่อย้าย คลิกเพื่อดูระดับความสูง",
+  "Remove spot level": "ลบระดับจุดสำรวจ",
+  "Set spot elevation…": "ตั้งค่าระดับความสูงของจุด…",
+  "The spot level is off the ground now.": "ระดับจุดสำรวจอยู่นอกพื้นดินแล้ว.",
+  "Spot level elevation": "ระดับความสูงของระดับจุดสำรวจ",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "ระดับความสูงของพื้นดินตรงนั้น (±0.00 = 0): พิมพ์ค่าอื่น แล้วพื้นดินตรงนั้นจะใช้ค่านั้น",
+  "simplify": "ทำให้เรียบง่าย",
+  "within": "ภายใน",
+  "Simplify tolerance": "ค่าเผื่อการทำให้เรียบง่าย",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "จุดน้อยลง โดยพื้นดินอยู่ภายในค่าเผื่อจากเดิม ณ ทุกจุดที่เอาออก; เส้นหักมุม ขอบเขต จุดควบคุม และจุดด้านนอกยังคงอยู่",
+  "The terrain is as simple as that tolerance allows already.": "ภูมิประเทศเรียบง่ายที่สุดเท่าที่ค่าเผื่อนี้อนุญาตแล้ว.",
   "a deleted storey": "ชั้นที่ถูกลบ",
   "The storey chosen for Top was deleted: the level above is used instead.": "ชั้นที่เลือกไว้สำหรับด้านบนถูกลบแล้ว: ใช้ระดับที่อยู่ด้านบนแทน.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "ชั้นที่เลือกไว้สำหรับด้านล่างถูกลบแล้ว: ใช้ระดับนี้แทน.",
@@ -21612,4 +21624,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `รูปแบบร่วมจะให้การรวมประลัยเกิน ${m[1]}: แต่ละกรณีร่วมจึงรับน้ำหนักทุกโซน.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `ไม่สร้างการรวมสมดุล (EQU): ส่วนถาวรและรูปแบบแปรผันให้เกิน ${m[1]}. ระบุโซนหรือกรณีถาวรให้น้อยลง.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `สมดุล (EQU), ${m[1].replace(/Table (\S+)/, "ตาราง $1").replace(', stability', ", เสถียรภาพ")}: γG,sup ${m[2]} หรือ γG,inf ${m[3]} กับแต่ละกรณีถาวรและโซนเป็นแรงแยกกัน, γQ ${m[4]} กับแรงแปรผันเมื่อทำให้เสียสมดุล (ψ0 กับแรงร่วม) และไม่ใส่เมื่อช่วยสมดุล: ${m[5]} การรวม, เฉพาะในเอนเวโลป EQU; การตรวจสอบออกแบบใช้การรวมประลัย.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `ทำให้ภูมิประเทศเรียบง่ายแล้ว: จาก ${m[1]} จุดเหลือ ${m[2]} จุด`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `เส้นหักมุมหรือเส้นลักษณะเด่นยึดพื้นดินตรงนั้นไว้: ระดับจุดสำรวจอ่านได้ ${m[1]}`],
 ];

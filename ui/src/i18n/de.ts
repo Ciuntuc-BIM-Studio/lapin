@@ -57,6 +57,18 @@ export const DE: Record<string, string> = {
   "Linked elements on": "Verknüpfte Elemente ein",
   "Pinned elements off": "Fixierte Elemente aus",
   "Group members picked one by one": "Gruppenmitglieder einzeln gewählt",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "Höhenpunkt: ziehen zum Verschieben, klicken für seine Höhe",
+  "Remove spot level": "Höhenpunkt entfernen",
+  "Set spot elevation…": "Höhe des Punkts festlegen…",
+  "The spot level is off the ground now.": "Der Höhenpunkt liegt jetzt nicht mehr auf dem Gelände.",
+  "Spot level elevation": "Höhe des Höhenpunkts",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "Die Geländehöhe dort (±0,00 = 0): eine andere eingeben, und das Gelände dort übernimmt sie",
+  "simplify": "vereinfachen",
+  "within": "innerhalb",
+  "Simplify tolerance": "Vereinfachungstoleranz",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "Weniger Punkte, wobei das Gelände innerhalb der Toleranz des bisherigen bleibt, an jedem entfernten Punkt; die Bruchkanten, der Rand, die Kontrollpunkte und die äußeren Punkte bleiben",
+  "The terrain is as simple as that tolerance allows already.": "Das Gelände ist mit dieser Toleranz bereits so einfach wie möglich.",
   "a deleted storey": "ein gelöschtes Geschoss",
   "The storey chosen for Top was deleted: the level above is used instead.": "Das für Oben gewählte Geschoss wurde gelöscht: stattdessen gilt die Ebene darüber.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "Das für Unten gewählte Geschoss wurde gelöscht: stattdessen gilt diese Ebene.",
@@ -15396,4 +15408,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `Die begleitenden Anordnungen ergäben mehr als ${m[1]} Kombinationen im GZT: jeder begleitende Lastfall belastet alle seine Zonen.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `Die Gleichgewichtskombinationen (EQU) werden nicht gebildet: die ständigen Teile und veränderlichen Anordnungen ergeben mehr als ${m[1]}. Weniger Zonen oder ständige Lastfälle angeben.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `Gleichgewicht (EQU), ${m[1].replace(/Table (\S+)/, "Tabelle $1").replace(', stability', ", Lagesicherheit")}: γG,sup ${m[2]} oder γG,inf ${m[3]} auf jeden ständigen Lastfall und jede Zone als eigene Einwirkung, γQ ${m[4]} auf die veränderlichen Einwirkungen, wo sie destabilisieren (ψ0 auf die begleitenden), und keine, wo sie stabilisieren: ${m[5]} ${m[5] === '1' ? "Kombination" : "Kombinationen"}, nur in der EQU-Hüllkurve; die Bemessungsnachweise nehmen die des GZT.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Gelände vereinfacht: ${m[1]} Punkte auf ${m[2]}.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Eine Bruchkante oder Formlinie hält das Gelände dort: der Höhenpunkt zeigt ${m[1]}.`],
 ];

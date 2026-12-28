@@ -57,6 +57,18 @@ export const LO: Record<string, string> = {
   "Linked elements on": "ເປີດອົງປະກອບທີ່ເຊື່ອມໂຍງ",
   "Pinned elements off": "ປິດອົງປະກອບທີ່ຕຶງໄວ້",
   "Group members picked one by one": "ເລືອກສະມາຊິກຂອງກຸ່ມເທື່ອລະອັນ",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "ລະດັບຈຸດ: ລາກເພື່ອຍ້າຍ, ກົດເພື່ອເບິ່ງລະດັບຄວາມສູງ",
+  "Remove spot level": "ລຶບລະດັບຈຸດ",
+  "Set spot elevation…": "ຕັ້ງລະດັບຄວາມສູງຂອງຈຸດ…",
+  "The spot level is off the ground now.": "ຕອນນີ້ລະດັບຈຸດຢູ່ນອກພື້ນດິນ.",
+  "Spot level elevation": "ລະດັບຄວາມສູງຂອງລະດັບຈຸດ",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "ລະດັບຄວາມສູງຂອງພື້ນດິນບ່ອນນັ້ນ (±0.00 = 0): ພິມຄ່າອື່ນ ແລ້ວພື້ນດິນບ່ອນນັ້ນຈະໃຊ້ຄ່ານັ້ນ",
+  "simplify": "ເຮັດໃຫ້ງ່າຍ",
+  "within": "ພາຍໃນ",
+  "Simplify tolerance": "ຄ່າຍອມຮັບຂອງການເຮັດໃຫ້ງ່າຍ",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "ຈຸດໜ້ອຍລົງ, ພື້ນດິນຢູ່ພາຍໃນຄ່າຍອມຮັບຂອງພື້ນດິນເດີມໃນທຸກຈຸດທີ່ເອົາອອກ; ເສັ້ນຫັກພື້ນດິນ, ຂອບເຂດ, ຈຸດຄວບຄຸມ ແລະ ຈຸດດ້ານນອກຍັງຢູ່",
+  "The terrain is as simple as that tolerance allows already.": "ພື້ນທີ່ງ່າຍເທົ່າທີ່ຄ່າຍອມຮັບນີ້ອະນຸຍາດແລ້ວ.",
   "a deleted storey": "ຊັ້ນທີ່ຖືກລຶບ",
   "The storey chosen for Top was deleted: the level above is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານເທິງຖືກລຶບແລ້ວ: ໃຊ້ລະດັບຂ້າງເທິງແທນ.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "ຊັ້ນທີ່ເລືອກສຳລັບດ້ານລຸ່ມຖືກລຶບແລ້ວ: ໃຊ້ລະດັບນີ້ແທນ.",
@@ -15490,4 +15502,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `ການຈັດວາງປະກອບຈະໄດ້ການປະສົມ ULS ເກີນ ${m[1]}: ແຕ່ລະກໍລະນີປະກອບໂຫຼດທຸກເຂດຂອງມັນ.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `ບໍ່ສ້າງການປະສົມສົມດຸນ (EQU): ສ່ວນຖາວອນ ແລະ ການຈັດວາງປ່ຽນແປງໄດ້ເກີນ ${m[1]}. ໃຫ້ເຂດ ຫຼື ກໍລະນີຖາວອນໜ້ອຍລົງ.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `ສົມດຸນ (EQU), ${m[1].replace(/Table (\S+)/, "ຕາຕະລາງ $1").replace(', stability', ", ສະຖຽນລະພາບ")}: γG,sup ${m[2]} ຫຼື γG,inf ${m[3]} ໃສ່ແຕ່ລະກໍລະນີຖາວອນ ແລະ ເຂດເປັນແຮງກະທຳແຍກ, γQ ${m[4]} ໃສ່ແຮງປ່ຽນແປງບ່ອນທີ່ມັນເຮັດໃຫ້ເສຍສົມດຸນ (ψ0 ໃສ່ແຮງປະກອບ) ແລະ ບໍ່ໃສ່ບ່ອນທີ່ມັນຊ່ວຍສົມດຸນ: ${m[5]} ການປະສົມ, ໃນເສັ້ນຫຸ້ມ EQU ເທົ່ານັ້ນ; ການກວດອອກແບບໃຊ້ຂອງ ULS.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `ເຮັດພື້ນດິນໃຫ້ງ່າຍແລ້ວ: ຈາກ ${m[1]} ຈຸດເຫຼືອ ${m[2]} ຈຸດ.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `ເສັ້ນຫັກພື້ນດິນ ຫຼື ເສັ້ນລັກສະນະຍຶດພື້ນດິນບ່ອນນັ້ນໄວ້: ລະດັບຈຸດອ່ານໄດ້ ${m[1]}.`],
 ];

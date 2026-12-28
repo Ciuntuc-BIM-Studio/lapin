@@ -71,6 +71,18 @@ export const HE: Record<string, string> = {
   "Linked elements on": "רכיבים מקושרים פעילים",
   "Pinned elements off": "רכיבים נעוצים כבויים",
   "Group members picked one by one": "חברי הקבוצה נבחרים אחד אחד",
+  // Spot levels edited, terrain simplified (report 388).
+  "Spot level: drag to move it, click for its elevation": "גובה נקודתי: גררו כדי להזיז, לחצו כדי לראות את גובהו",
+  "Remove spot level": "הסר גובה נקודתי",
+  "Set spot elevation…": "קבע גובה נקודתי…",
+  "The spot level is off the ground now.": "הגובה הנקודתי נמצא כעת מחוץ לקרקע.",
+  "Spot level elevation": "גובה הנקודה",
+  "The ground's elevation there (±0.00 = 0): type another and the ground there takes it": "גובה הקרקע שם (±0.00 = 0): הקלידו גובה אחר והקרקע שם תקבל אותו",
+  "simplify": "פשט",
+  "within": "בטווח של",
+  "Simplify tolerance": "סבילות פישוט",
+  "Fewer points, the ground within the tolerance of the one it has at every point taken away; the breaklines, the boundary, the controls and the outer points stay": "פחות נקודות, כשהקרקע נשארת בטווח הסבילות מזו שיש לה בכל נקודה שהוסרה; קווי השבר, הגבול, נקודות הבקרה והנקודות החיצוניות נשארים",
+  "The terrain is as simple as that tolerance allows already.": "פני השטח כבר פשוטים ככל שהסבילות הזו מאפשרת.",
   "a deleted storey": "קומה שנמחקה",
   "The storey chosen for Top was deleted: the level above is used instead.": "הקומה שנבחרה לעליון נמחקה: נעשה שימוש במפלס שמעל במקומה.",
   "The storey chosen for Bottom was deleted: this level is used instead.": "הקומה שנבחרה לתחתון נמחקה: נעשה שימוש במפלס זה במקומה.",
@@ -21710,4 +21722,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^The accompanying arrangements would make more than (\d+) ultimate combinations: each accompanying case loads all its zones\.$/, (m) => `הסידורים הנלווים היו יוצרים יותר מ-${m[1]} צירופים גבוליים: כל מקרה נלווה מעמיס את כל האזורים שלו.`],
   [/^The equilibrium \(EQU\) combinations are not made: the permanent parts and variable arrangements give more than (\d+)\. Give fewer zones or permanent cases\.$/, (m) => `צירופי שיווי המשקל (EQU) לא נוצרים: החלקים הקבועים והסידורים המשתנים נותנים יותר מ-${m[1]}. תנו פחות אזורים או מקרים קבועים.`],
   [/^Equilibrium \(EQU\), (.+): γG,sup (\S+) or γG,inf (\S+) on each permanent case and zone as an action of its own, γQ (\S+) on the variable actions where they destabilise \(ψ0 on the accompanying ones\) and none where they stabilise: (\d+) combinations?, in the EQU envelope only; the design checks take the ULS ones\.$/, (m) => `שיווי משקל (EQU), ${m[1].replace(/Table (\S+)/, "טבלה $1").replace(', stability', ", יציבות")}: γG,sup ${m[2]} או γG,inf ${m[3]} על כל מקרה קבוע ואזור כפעולה בפני עצמה, γQ ${m[4]} על הפעולות המשתנות כשהן מערערות יציבות (ψ0 על הנלוות) ולא כלום כשהן מייצבות: ${m[5]} ${m[5] === '1' ? "צירוף" : "צירופים"}, במעטפת EQU בלבד; בדיקות התכן לוקחות את הצירופים הגבוליים.`],
+  // Terrain simplified and the spot level under a feature line (report 388).
+  [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `פני השטח פושטו: מ-${m[1]} ל-${m[2]} נקודות.`],
+  [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `קו שבר או קו אפיין מחזיק שם את הקרקע: הגובה הנקודתי קורא ${m[1]}.`],
 ];
