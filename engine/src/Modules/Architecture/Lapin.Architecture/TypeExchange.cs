@@ -30,7 +30,7 @@ public static class TypeExchange
 
     /// <summary>
     /// The types as a JSON document: <c>{format, version: 2, types: [{kind, name, mark?, layers: [{material, thickness, core?, color?, name?, from?, to?,
-    /// priority?, note?, category?, extendDown?, extendUp?, thermalResistance?, parts?: [{material, height}]}], sweeps?: [{profile: {name, points, insertion}, mode, side, height, fromTop?, offset?, material?, flip?,
+    /// priority?, note?, category?, extendDown?, extendUp?, wraps?, thermalResistance?, parts?: [{material, height}]}], sweeps?: [{profile: {name, points, insertion}, mode, side, height, fromTop?, offset?, material?, flip?,
     /// setbackStart?, setbackEnd?, returns?, returnsAtOpenings?, gaps?}], params?: [{name, kind, value, pset?, options?, instance?}]}], materials: [{name, attrs}]}</c>,
     /// metres; a material by its name, its attrs as the project holds them.
     /// </summary>
@@ -82,6 +82,7 @@ public static class TypeExchange
             if (l.Category is { Length: > 0 } cat) o["category"] = cat;
             if (l.ExtendDown == true) o["extendDown"] = true;
             if (l.ExtendUp == true) o["extendUp"] = true;
+            if (l.Wraps == true) o["wraps"] = true;
             if (l.ThermalResistance is { } tr) o["thermalResistance"] = tr;
             if (l.DeclaredSd is { } dsd) o["declaredSd"] = dsd;
             // Its own graphics over its material's (decision 758): its pens by scale travel with the type.

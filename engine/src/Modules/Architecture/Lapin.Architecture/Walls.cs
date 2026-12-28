@@ -107,7 +107,7 @@ public static partial class Walls
     /// <remarks>In a wall whose thickness varies along its length (<see cref="WallWedge"/>), <see cref="From"/> and <see cref="To"/> are at its
     /// drawn start and <see cref="KFrom"/>, <see cref="KTo"/> how far each edge moves across per metre along the axis; both 0 for every other wall.</remarks>
     public readonly record struct Band(double From, double To, string? Material, string Name, bool Core = false, int Index = 0, double? Z0 = null, double? Z1 = null, IReadOnlyList<LayerPart>? Parts = null, int Rank = Layers.CoreRank,
-        bool ExtendDown = false, bool ExtendUp = false, double KFrom = 0, double KTo = 0)
+        bool ExtendDown = false, bool ExtendUp = false, double KFrom = 0, double KTo = 0, bool Wraps = false)
     {
         /// <summary>An edge's place across the axis at <paramref name="x"/> along it from the wall's drawn start.</summary>
         public double FromAt(double x) => KFrom == 0 ? From : From + KFrom * x;
@@ -123,7 +123,7 @@ public static partial class Walls
     /// <summary>The wall's section as its layers lay it, whatever its lean.</summary>
     public static IReadOnlyList<Band> SectionPlumb(IModelView m, Entity wall)
     {
-        if (LayerSets.BandsOf(m, wall.Id) is { } bands) return bands.Select(b => new Band(b.From, b.To, b.Material, b.Name, b.Core, b.Index, b.Z0, b.Z1, b.Parts, b.Rank, b.ExtendDown, b.ExtendUp)).ToList();
+        if (LayerSets.BandsOf(m, wall.Id) is { } bands) return bands.Select(b => new Band(b.From, b.To, b.Material, b.Name, b.Core, b.Index, b.Z0, b.Z1, b.Parts, b.Rank, b.ExtendDown, b.ExtendUp, Wraps: b.Wraps)).ToList();
         var t = wall.NumOrNull("thickness") ?? DefaultThickness;
         return [new Band(-t / 2, t / 2, null, wall.Name, true)];
     }
@@ -187,7 +187,7 @@ public static partial class Walls
         // The free ends' shapes (forum topic 396, decision 1280; a finish wrapped round them, report #192): what each layer loses there.
         var wrap = WallEndShapes.Of(m, wall, bands, joined, corners, extents, length, (k, y) => k == 0 ? -AtEnd(0, y) : length + AtEnd(1, y), P, start, dir, problems);
         double BaseReach(int end, Band b, bool atFrom) =>
-            corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0);
+            corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b, atFrom) ?? 0);
         // A layer's own extent short of an end (forum topic 89); one past it is a piece of its own (ExtentPieces).
         double Reach(int end, Band b, bool atFrom) => BaseReach(end, b, atFrom) + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
         var fills = paths != null ? new[] { NodeFill(m, wall, 0, ranked), NodeFill(m, wall, 1, ranked) } : new (int Band, Vec2[] Insert)?[2];
@@ -425,7 +425,7 @@ public static partial class Walls
         // the end and the other layers stop its thickness short, a chamfer, a bullnose, a point or a drawn profile cuts every layer.
         var wrap = WallEndShapes.Of(m, wall, bands, joinedEnds, corners, extents, length, (k, y) => k == 0 ? -AtEnd(0, y) : length + AtEnd(1, y), P, start, dir, problems);
         double Reach(int end, Band b, bool atFrom) =>
-            (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0))
+            (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b, atFrom) ?? 0))
             + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
 
         // A joined end free above the lower walls joined there (forum topic 426, decision 1830): over their top, every layer squared
@@ -455,8 +455,8 @@ public static partial class Walls
                 var wrapU = WallEndShapes.Of(m, wall, bands, joinedU, cornersU, extents, length, EndX, P, start, dir, own);
                 foreach (var p in own) if (!problems.Contains(p)) problems.Add(p);
                 double ReachU(int end, Band b, bool atFrom) => freed[end]
-                    ? far[end] - (wrapU?.Short(end, b) ?? 0) + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End)
-                    : (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrapU?.Short(end, b) ?? 0))
+                    ? far[end] - (wrapU?.Short(end, b, atFrom) ?? 0) + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End)
+                    : (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrapU?.Short(end, b, atFrom) ?? 0))
                       + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
                 variants.Add((lo, hi, ReachU, wrapU, freed));
             }

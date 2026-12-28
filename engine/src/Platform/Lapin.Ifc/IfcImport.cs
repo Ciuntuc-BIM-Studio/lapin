@@ -1055,7 +1055,7 @@ public static partial class IfcImport
                 // Its Category when it is one of the materials' (Finish, Insulation…; the forum's topic #30); Core (LoadBearing) marks the core.
                 Category: Str(l[5]) is { } cat ? Lapin.Platform.Materials.Categories.FirstOrDefault(c => string.Equals(c, cat, StringComparison.OrdinalIgnoreCase)) : null,
                 ExtendDown: LayerJoin(l.Id, "ExtendToFloorBelow"), ExtendUp: LayerJoin(l.Id, "ExtendToFloorAbove"),
-                ThermalResistance: LayerResistance(l.Id), DeclaredSd: LayerSd(l.Id))).ToList();
+                ThermalResistance: LayerResistance(l.Id), DeclaredSd: LayerSd(l.Id), Wraps: LayerJoin(l.Id, "WrapsAtEnds"))).ToList();
             id = Step.Guid(ownerId, "layerset");
             Put(edit, id, IfcClass.MaterialLayerSet, Str(set[1]) ?? "Layers", Layers.Write(layers), null, counts: false);
             return layerSets[fileSet] = id;

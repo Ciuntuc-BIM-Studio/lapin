@@ -14,7 +14,7 @@ export type EndKind = 'straight' | 'wrap' | 'return' | 'chamfer' | 'bullnose' | 
 
 export interface EndShape {
   shape: EndKind;
-  face?: 'first' | 'last';
+  face?: 'first' | 'last' | 'both';
   layers?: number;
   size?: number;
   corners?: 'both' | 'first' | 'last';
@@ -52,6 +52,9 @@ export function TopWrapField({ value, onChange, inherit, disabled, testId = 'wra
     </select>
   );
 }
+
+/** GitHub #333 (decision 4740): both faces' layers turn the end. */
+export const BOTH_TIP = 'Each face\'s layers turn the end, one inside the other, and meet the other face\'s on the middle line, so a render and an insulation on both faces close round the core. Layers marked Wraps in the wall type turn, else every layer up to the core (Layers returned) or the outer one (Wrapped)';
 
 export const KINDS: { id: EndKind; label: string; tip: string }[] = [
   { id: 'straight', label: 'Straight', tip: 'Each layer shows its own end, as IFC lays it.' },
@@ -119,9 +122,11 @@ export function EndShapeField({ value, onChange, inherit, disabled, testId = 'en
   };
   const kindTip = KINDS.find((k) => k.id === (v?.shape ?? ''))?.tip ?? END_TIP;
   const face = (
-    <select data-testid={`${testId}-face`} title="Which face's layers turn the end" value={v?.face ?? 'first'} disabled={disabled} onChange={(e) => set({ face: e.target.value as 'first' | 'last' })}>
+    <select data-testid={`${testId}-face`} title="Which face's layers turn the end" value={v?.face ?? 'first'} disabled={disabled} onChange={(e) => set({ face: e.target.value as 'first' | 'last' | 'both' })}>
       <option value="first">Layer 1's face (R)</option>
       <option value="last">Last layer's face (L)</option>
+      {/* GitHub #333 (decision 4740): each face's layers turn, nested, and meet the other face's: closed loops round the core. */}
+      <option value="both" title={BOTH_TIP}>Both faces</option>
     </select>
   );
   const corners = (

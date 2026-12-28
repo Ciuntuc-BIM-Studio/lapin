@@ -15,6 +15,10 @@ namespace Lapin.Architecture;
 /// <item><c>wrap</c> {face}: the outer layer of one face caps the end (decision 862's <c>wrapEnds</c>, which stays read).</item>
 /// <item><c>return</c> {face, layers?}: that face's layers turn the end one inside the other, the outermost over all (Revit's
 /// wrapping, Archicad's skins to turn); by default every layer of the face up to the core.</item>
+/// <item>The face of a <c>wrap</c> or a <c>return</c> may be <c>both</c> (GitHub #333, decision 4740): each face's layers turn, nested,
+/// and meet those of the other face on the middle of what they leave, so a render and an insulation on both faces each close
+/// round the core in a loop. When any layer of the wall's set is marked <see cref="MaterialLayer.Wraps"/>, either shape turns the
+/// marked layers of its face(s), from the face inwards to the first one not marked, and no others (Revit's per-layer Wraps).</item>
 /// <item><c>chamfer</c> {size, corners}: a corner (or both) cut at 45°, each layer cut by the chamfer.</item>
 /// <item><c>bullnose</c> {radius?, corners}: a corner (or both) rounded; a radius of half the thickness, the default, rounds the
 /// whole end. Square ends only.</item>
@@ -39,6 +43,8 @@ public static class WallEndShapes
     /// <summary>The profiles' use a custom end is drawn for (<see cref="Profiles.Uses"/>).</summary>
     public const string ProfileUse = "wallEnd";
     public const string Start = "start", End = "end";
+    /// <summary>A wrap's or a return's face: both faces at once (decision 4740).</summary>
+    public const string Both = "both";
     /// <summary>A cased end's part keys.</summary>
     public static string CasingKey(int end) => end == 0 ? "end:start" : "end:end";
 
@@ -70,7 +76,7 @@ public static class WallEndShapes
         public static Spec? From(JsonNode? n)
         {
             if (n is not JsonObject o || (string?)o["shape"] is not { } kind || !Kinds.Contains(kind)) return null;
-            var face = (string?)o["face"] == WallEndWraps.Last ? WallEndWraps.Last : WallEndWraps.First;
+            var face = (string?)o["face"] switch { WallEndWraps.Last => WallEndWraps.Last, Both => Both, _ => WallEndWraps.First };
             var corners = (string?)o["corners"] is "first" or "last" ? (string)o["corners"]! : "both";
             double? Num(string k) => Json.Number(o[k]) is { } d && double.IsFinite(d) && d > 0 ? d : null;
             return kind switch
@@ -99,7 +105,7 @@ public static class WallEndShapes
             ?? throw new CommandException("An end shape is {shape, …} or the name of one.");
         var kind = (string?)o["shape"];
         if (kind == null || !Kinds.Contains(kind)) throw new CommandException($"An end shape is one of {string.Join(", ", Kinds)}.");
-        if ((string?)o["face"] is { } f && f is not (WallEndWraps.First or WallEndWraps.Last)) throw new CommandException("The face is first (layer 1's, R) or last (the last layer's, L).");
+        if ((string?)o["face"] is { } f && f is not (WallEndWraps.First or WallEndWraps.Last or Both)) throw new CommandException("The face is first (layer 1's, R), last (the last layer's, L) or both.");
         if ((string?)o["corners"] is { } c && c is not ("both" or "first" or "last")) throw new CommandException("The corners are both, first (layer 1's face) or last.");
         foreach (var k in new[] { "size", "radius", "depth", "thickness", "legs", "layers" })
             if (o[k] is { } x && (Json.Number(x) is not { } d || !double.IsFinite(d) || d < 0 || d > 10 || (k != "legs" && d == 0)))
@@ -166,8 +172,10 @@ public static class WallEndShapes
     internal readonly record struct Turn(int Band, double Offset, double T, bool Low);
 
     /// <summary>One end's shape as built: what each band loses there, which bands turn it, what clips them, its casing.</summary>
+    /// <remarks><see cref="Split"/>: both faces turning (decision 4740), where their turns meet across the wall and how far a band
+    /// stops short on each side of that line (Low: the yMin side); null: every band not turning stops <see cref="Short"/> short.</remarks>
     internal sealed record Built(Spec Spec, double Short, IReadOnlyList<Turn> Turns, IReadOnlyList<Func<Vec2, double>> Halves, IReadOnlyList<List<Vec2>>? Keep,
-        List<Vec2>? Casing, string? CasingMaterial);
+        List<Vec2>? Casing, string? CasingMaterial, (double Meet, double Low, double High)? Split = null);
 
     /// <summary>
     /// A straight wall's two ends as shaped: <see cref="Short"/> how far a band stops short of an end (negative: on past it),
@@ -178,8 +186,19 @@ public static class WallEndShapes
     {
         public Built? this[int end] => ends[end];
 
-        public double Short(int end, Walls.Band b) => ends[end] is not { } x ? 0
-            : x.Turns.FirstOrDefault(t => t.Band == b.Index) is { T: > 0 } t ? t.Offset : x.Short;
+        /// <summary>How far a band's edge (its From edge when <paramref name="atFrom"/>, else its To) stops short of an end.</summary>
+        public double Short(int end, Walls.Band b, bool atFrom)
+        {
+            if (ends[end] is not { } x) return 0;
+            if (x.Turns.FirstOrDefault(t => t.Band == b.Index) is { T: > 0 } t) return t.Offset;
+            if (x.Split is not { } s) return x.Short;
+            // Both faces turning: a band edge on the yMin side of the meeting line stops as that side's turns, the other as theirs.
+            return atFrom ? (b.From >= s.Meet - 1e-9 ? s.High : s.Low) : (b.To <= s.Meet + 1e-9 ? s.Low : s.High);
+        }
+
+        /// <summary>Whether a band not turning crosses the meeting line where the two faces' turns stop short by different depths (its end then steps there).</summary>
+        bool Steps(Walls.Band band, int end) => ends[end] is { Split: { } s } x && Math.Abs(s.Low - s.High) > 1e-9 && band.From < s.Meet - 1e-9 && band.To > s.Meet + 1e-9
+            && !x.Turns.Any(t => t.Band == band.Index && t.T > 0);
 
         /// <summary>
         /// A band's outline (start From, end From, end To, start To) as corners, a turning band's turned round its ends: from its
@@ -191,8 +210,17 @@ public static class WallEndShapes
             if (whole.Length != 4) return c;
             for (var end = 0; end < 2; end++)
             {
+                if (Steps(band, end) && ends[end]!.Split is { } s)
+                {
+                    // Its end in two steps, each side as far back as that side's turns go (outline: From edge, end, To edge, start).
+                    var m = s.Meet;
+                    if (end == 1) c[1] = [whole[1], p(endX(1, m) - s.Low, m), p(endX(1, m) - s.High, m)];
+                    else c[0] = [p(endX(0, m) + s.High, m), p(endX(0, m) + s.Low, m), whole[0]];
+                    continue;
+                }
                 if (ends[end]?.Turns.FirstOrDefault(t => t.Band == band.Index) is not { T: > 0 } turn) continue;
-                var (inner, opp) = turn.Low ? (band.To, yMax) : (band.From, yMin);
+                // Across the wall to its other face, or, when both faces turn, to where they meet.
+                var (inner, opp) = turn.Low ? (band.To, ends[end]!.Split?.Meet ?? yMax) : (band.From, ends[end]!.Split?.Meet ?? yMin);
                 var T = turn.T;
                 if (end == 1)
                 {
@@ -211,7 +239,7 @@ public static class WallEndShapes
         }
 
         /// <summary>Whether a band turns either end (its outline then has more than four corners).</summary>
-        public bool Turns(Walls.Band band) => ends.Any(x => x?.Turns.Any(t => t.Band == band.Index && t.T > 0) == true);
+        public bool Turns(Walls.Band band) => ends.Any(x => x?.Turns.Any(t => t.Band == band.Index && t.T > 0) == true) || Steps(band, 0) || Steps(band, 1);
 
         /// <summary>A band's footprint cut to both ends' shapes: one piece, or none when the shape takes it all, or several (a custom end).</summary>
         public List<IReadOnlyList<Vec2>> Clip(IReadOnlyList<Vec2> footprint)
@@ -300,23 +328,54 @@ public static class WallEndShapes
         {
             case Wrap or Return:
             {
-                var ordered = bands.Where(b => b.To - b.From > 1e-9).OrderBy(b => b.Index).ToList();
-                if (s.Face == WallEndWraps.Last) ordered.Reverse();
-                if (ordered.Count < 2) throw new CommandException("A wall of one layer has nothing to turn its end.");
-                var low = Math.Abs(ordered[0].From - yMin) < 1e-9;
-                if (!low && Math.Abs(ordered[0].To - yMax) >= 1e-9) throw new CommandException("Its face's outer layer is not on the face.");
-                var want = s.Kind == Wrap ? 1 : s.Layers ?? int.MaxValue;
-                var turns = new List<Turn>();
-                var offset = 0.0;
-                foreach (var b in ordered)
+                var thick = bands.Where(b => b.To - b.From > 1e-9).OrderBy(b => b.Index).ToList();
+                if (thick.Count < 2) throw new CommandException("A wall of one layer has nothing to turn its end.");
+                // Layers marked to wrap (decision 4740): the marked ones turn, from the face inwards; else as the shape says.
+                var marked = thick.Any(b => b.Wraps);
+                var want = s.Kind == Return ? s.Layers ?? int.MaxValue : marked ? int.MaxValue : 1;
+                List<Turn> Side(bool lastFace)
                 {
-                    if (turns.Count >= want || b.Core || b.Z0 != null || b.Z1 != null) break;
-                    turns.Add(new Turn(b.Index, offset, b.To - b.From, low));
-                    offset += b.To - b.From;
+                    var ordered = lastFace ? Enumerable.Reverse(thick).ToList() : thick;
+                    var low = Math.Abs(ordered[0].From - yMin) < 1e-9;
+                    if (!low && Math.Abs(ordered[0].To - yMax) >= 1e-9) throw new CommandException("Its face's outer layer is not on the face.");
+                    var turns = new List<Turn>();
+                    var offset = 0.0;
+                    foreach (var b in ordered)
+                    {
+                        if (turns.Count >= want || b.Core || b.Z0 != null || b.Z1 != null || marked && !b.Wraps) break;
+                        turns.Add(new Turn(b.Index, offset, b.To - b.From, low));
+                        offset += b.To - b.From;
+                    }
+                    return turns;
                 }
-                if (turns.Count == 0) throw new CommandException("Its face's outer layer is the core, or of a height of its own: nothing turns the end.");
-                Fits(offset, "turned layers' thickness");
-                return new Built(s, offset, turns, [], null, null, null);
+                if (s.Face != Both)
+                {
+                    var turns = Side(s.Face == WallEndWraps.Last);
+                    if (turns.Count == 0) throw new CommandException(marked
+                        ? "Its face's outer layer is not marked to wrap, or is the core: nothing turns the end."
+                        : "Its face's outer layer is the core, or of a height of its own: nothing turns the end.");
+                    var offset = turns.Sum(t => t.T);
+                    Fits(offset, "turned layers' thickness");
+                    return new Built(s, offset, turns, [], null, null, null);
+                }
+                var (first, last) = (Side(false), Side(true));
+                if (first.Count + last.Count == 0) throw new CommandException(marked
+                    ? "Neither face's outer layer is marked to wrap: nothing turns the end."
+                    : "Both faces' outer layers are the core, or of a height of their own: nothing turns the end.");
+                // One face turning alone turns across the wall, as when it is named.
+                if (first.Count == 0 || last.Count == 0)
+                {
+                    var one = first.Count > 0 ? first : last;
+                    Fits(one.Sum(t => t.T), "turned layers' thickness");
+                    return new Built(s, one.Sum(t => t.T), one, [], null, null, null);
+                }
+                // Both: each face's turns go across to the middle of what the two leave between them, and meet there.
+                var lowTurns = first[0].Low ? first : last;
+                var highTurns = first[0].Low ? last : first;
+                var (sLow, sHigh) = (lowTurns.Sum(t => t.T), highTurns.Sum(t => t.T));
+                var meet = (yMin + sLow + yMax - sHigh) / 2;
+                Fits(Math.Max(sLow, sHigh), "turned layers' thickness");
+                return new Built(s, Math.Max(sLow, sHigh), [.. first, .. last], [], null, null, null, (meet, sLow, sHigh));
             }
             case Chamfer:
             {

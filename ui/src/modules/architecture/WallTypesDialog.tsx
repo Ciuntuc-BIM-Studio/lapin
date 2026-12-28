@@ -101,6 +101,8 @@ const layer = (material: string, thickness: number, core = false): Row => ({ mat
 /** The layers table's columns (forum topic 571; its number is drawn in the material's cell): material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
 export const WALL_LAYER_COLUMNS = 18;
 
+/** GitHub #333 (decision 4740): a layer marked turns the wall's free ends shaped Wrapped or Layers returned, from the face inwards. */
+const WRAPS_TIP = 'Whether the layer turns the wall\'s free ends where their shape is Wrapped or Layers returned: when any layer is marked, those ends turn the marked layers of their face (or of both faces), from the face inwards to the first one not marked; none marked, the shape alone says which layers turn';
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
 
@@ -271,6 +273,7 @@ export function WallTypesDialog() {
         <div className="field-line"><span className="eyebrow" title={EXTEND_TIP}>Into floors</span><span className="layer-extend">
           <label title="Down: through the layers of the floor the wall stands on ranked under this one"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
           <label title="Up: through the lower layers of the floor over the wall ranked under this one"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label></span></div>
+        <label className="field-line"><span className="eyebrow" title={WRAPS_TIP}>Wraps at ends</span><input type="checkbox" data-testid="layer-wraps" title={WRAPS_TIP} checked={r.wraps} disabled={r.core} onChange={(e) => set(i, { wraps: e.target.checked })} /></label>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_SD_TIP}>Declared sd</span><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></label>
@@ -430,7 +433,7 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th colSpan={6} /></tr></thead>
+              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title={WRAPS_TIP}>Wraps</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th colSpan={6} /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
@@ -447,6 +450,7 @@ export function WallTypesDialog() {
                       <label title="Down: through the layers of the floor the wall stands on ranked under this one, to the top of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
                       <label title="Up: through the lower layers of the floor over the wall ranked under this one, to the underside of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label>
                     </td>
+                    <td><input type="checkbox" data-testid="layer-wraps" title={WRAPS_TIP} checked={r.wraps} disabled={r.core} onChange={(e) => set(i, { wraps: e.target.checked })} /></td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
                     <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></td>

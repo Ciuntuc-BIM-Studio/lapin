@@ -86,7 +86,7 @@ interface CeilingLayerRow { material: string; thickness: number; core: boolean; 
 
 /** The ceiling's layers from the top down, as `createCeilingType` and `updateCeilingType` take them. */
 function ceilingLayersJson(rows: readonly CeilingLayerRow[]): Record<string, unknown>[] {
-  return rows.map((r) => ({ ...(r.rest ?? {}), material: r.material.trim(), thickness: r.thickness, core: r.core, ...flagsJson({ category: r.category, down: false, up: false }, false) }));
+  return rows.map((r) => ({ ...(r.rest ?? {}), material: r.material.trim(), thickness: r.thickness, core: r.core, ...flagsJson({ category: r.category, down: false, up: false, wraps: false }, false) }));
 }
 
 /** The project's ceiling types, one being edited. */

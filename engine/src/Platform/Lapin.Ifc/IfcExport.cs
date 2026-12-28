@@ -2242,9 +2242,13 @@ public static partial class IfcExport
             {
                 var r = f.Add("IFCMATERIALLAYER", Material(l.Material), R(l.Thickness), Null, S(l.Name ?? m.Get(l.Material)?.Name), S(l.Note), S(l.Core ? "Core" : l.Category), l.Priority is { } p ? I(Math.Clamp(p, 0, 100)) : Null);
                 // A wall's layer going on into the floors' layers ranked under it (topic #30): Lapin's own properties of the layer, the bodies built as they are.
-                if (l.ExtendDown == true || l.ExtendUp == true)
-                    f.Add("IFCMATERIALPROPERTIES", S(LayerJoinsSetName), Null,
-                        L(new[] { Single("ExtendToFloorBelow", Typed("IFCBOOLEAN", l.ExtendDown == true ? True : False)), Single("ExtendToFloorAbove", Typed("IFCBOOLEAN", l.ExtendUp == true ? True : False)) }), r);
+                // And one turning the wall's free ends (GitHub #333, decision 4740): WrapsAtEnds, written only when set.
+                if (l.ExtendDown == true || l.ExtendUp == true || l.Wraps == true)
+                {
+                    var joins = new List<string> { Single("ExtendToFloorBelow", Typed("IFCBOOLEAN", l.ExtendDown == true ? True : False)), Single("ExtendToFloorAbove", Typed("IFCBOOLEAN", l.ExtendUp == true ? True : False)) };
+                    if (l.Wraps == true) joins.Add(Single("WrapsAtEnds", Typed("IFCBOOLEAN", True)));
+                    f.Add("IFCMATERIALPROPERTIES", S(LayerJoinsSetName), Null, L(joins), r);
+                }
                 // A declared R of the product at this thickness, which the U-value took over d/λ.
                 // And a declared sd (m), which the Glaser check took over μ·d: both in the layer's one Lapin_LayerThermal.
                 var thermal = new List<string>();
