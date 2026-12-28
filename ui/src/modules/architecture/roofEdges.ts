@@ -4,6 +4,8 @@ import type { NodeDto } from '../../engine/protocol';
 import type { Grip, Vec2 } from '../../platform/module';
 import { anticlockwise, arcsOf, fromPairs } from '../../viewport/contour';
 import { middle } from '../../viewport/arc';
+import { useStandards } from '../../engine/unitsStore';
+import { degreesToPercent } from '../../shell/slopeInput';
 
 /** An edge's kind; a half-hip is a gable whose top is hipped (decision 4107). */
 export type EdgeKind = 'eave' | 'gable' | 'halfhip';
@@ -174,7 +176,8 @@ export function roofSlopeGrips(node: NodeDto): Grip[] {
     const overrideKind = edges[i]?.kind;
     const resolvedKind: EdgeKind = overrideKind ?? autoKinds[i];
     const pitch = typeof edges[i]?.pitch === 'number' ? edges[i]!.pitch! : defaultPitch;
-    const pitchText = `${Math.round(pitch * 10) / 10}°`;
+    // In the unit the project types slopes in (forum topic 646): 35°, or 70 %.
+    const pitchText = useStandards.getState().slopeInput === 'percent' ? `${Math.round(degreesToPercent(pitch) * 10) / 10} %` : `${Math.round(pitch * 10) / 10}°`;
     const nextKind = nextRoofEdgeKind(autoKinds[i], overrideKind);
     const nextLabel = nextKind === undefined ? `auto (${autoKinds[i]})` : nextKind;
     grips.push({

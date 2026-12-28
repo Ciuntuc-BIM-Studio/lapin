@@ -3992,6 +3992,9 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 /* Drag-to-Scrub affordance on numeric unit badges. */
 .cell-unit.scrubbable { cursor: ew-resize; user-select: none; }
 .cell-unit.scrubbable:hover { color: var(--accent); }
+/* A roof slope's unit (forum topic 646): a button that switches the project's slope input unit. */
+button.cell-unit.unit-toggle { background: none; border: 0; padding-block: 0; padding-inline: 4px 2px; font: inherit; font-size: 11px; color: var(--ink-muted); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+button.cell-unit.unit-toggle:hover { color: var(--accent); }
 
 /* Phase 3 game-like UX (docs/plan-ux-game-like.md): 3D ViewCube, Volumetric Ghost Preview, Model Health Radar, Build Replay & Sound Toggle. */
 .viewcube-host { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud-glass); backdrop-filter: blur(4px); transition: background 0.15s ease; }

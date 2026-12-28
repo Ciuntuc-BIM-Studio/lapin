@@ -6326,6 +6326,42 @@ export const scenes = [
     },
   },
   {
+    // A roof's pitch typed in percent (forum topic 646): the project's slope input unit, a shallow 2 % fall typed and kept
+    // exactly (the roof keeps degrees), 30° typed with its own mark in a percent field.
+    id: 'roof-pitch-percent',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const roof = await t.cmd('architecture.addRoof', { storeyId: storey, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      await t.cmd('architecture.updateRoof', { id: roof.id, attrs: { shape: 'shed', ridgeDirection: 'x' } });
+      await t.cmd('standards.options', { slopeInput: 'percent' });
+      await open3d(t);
+      await select(t, roof.id);
+      await t.wait(1200);
+      const field = t.page.locator('aside.props input[data-field=slope-pitch]').first();
+      await field.waitFor({ timeout: 8000 });
+      const pitchOf = async () => Number((await t.nodes()).find((n) => n.id === roof.id)?.props.pitch);
+      // 30° typed with its mark: read in degrees, shown as its percent.
+      await field.fill('30°');
+      await field.press('Enter');
+      await t.until(async () => Math.abs((await pitchOf()) - 30) < 1e-9, 'a pitch typed as 30° is 30° in a percent field');
+      t.expect((await field.inputValue()) === '57.735027', 'the field shows 30° as 57.735027 %');
+      // A shallow fall: 2 % typed, kept as its exact angle, shown again as 2.
+      await field.fill('2');
+      await field.press('Enter');
+      await t.until(async () => Math.abs((await pitchOf()) - Math.atan(0.02) * 180 / Math.PI) < 1e-9, 'a pitch typed as 2 % is kept as atan(0.02) in degrees');
+      await t.wait(600);
+      t.expect((await field.inputValue()) === '2', 'the field shows the 2 % typed, exactly');
+      t.expect((await t.page.locator('aside.props button.unit-toggle').first().textContent())?.trim() === '%', 'the field says percent');
+      await t.wait(1200);
+      await t.shot('roof-pitch-percent', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      await t.cmd('standards.options', { slopeInput: null });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A roof cut-out (decision 1155): a balcony recessed into the front slope at the eave, its floor on the attic's, a railing,
     // a door in its back wall (a wall of its own); its settings with the engine's section through it.
     id: 'roof-cutout',

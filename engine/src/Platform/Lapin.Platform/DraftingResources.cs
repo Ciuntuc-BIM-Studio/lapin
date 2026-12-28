@@ -1000,7 +1000,7 @@ public static class DraftingResources
             return null;
         });
 
-        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), how roofs' pitches are written (slopeNotation: deg, percent, ratio 1:n, in12 n:12, deg-percent; null: degrees), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open), the units areas and volumes are shown in (areaUnit m2 or ft2, volumeUnit m3, ft3 or yd3; null: from the length unit).
+        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), how roofs' pitches are written (slopeNotation: deg, percent, ratio 1:n, in12 n:12, deg-percent; null: degrees), the unit they are typed in (slopeInput: deg or percent; null: degrees), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open), the units areas and volumes are shown in (areaUnit m2 or ft2, volumeUnit m3, ft3 or yd3; null: from the length unit).
         r.Command("standards.options", "Change drafting standards", (ctx, a) =>
         {
             var raw = Standards.ToJson(Book(ctx.Model));
@@ -1064,6 +1064,12 @@ public static class DraftingResources
             {
                 if (a["slopeNotation"] is null || (string?)a["slopeNotation"] == SlopeNotation.Degrees) raw.Remove("slopeNotation");
                 else raw["slopeNotation"] = SlopeNotation.Of((string?)a["slopeNotation"]) ?? throw new CommandException($"A roof's pitch is written as {string.Join(", ", SlopeNotation.Choices)}.");
+            }
+            // The unit roofs' pitches are typed in (forum topic 646): percent; null or deg: degrees, as before. The roofs keep degrees.
+            if (a.ContainsKey("slopeInput"))
+            {
+                if (a["slopeInput"] is null || (string?)a["slopeInput"] == SlopeNotation.Degrees) raw.Remove("slopeInput");
+                else raw["slopeInput"] = SlopeNotation.InputOf((string?)a["slopeInput"]) ?? throw new CommandException($"A roof's pitch is typed in {string.Join(" or ", SlopeNotation.InputChoices)}.");
             }
             // The language the engine's own words on drawings are in (a channel's IL, a low point); null: English.
             if (a.ContainsKey("drawingLang"))

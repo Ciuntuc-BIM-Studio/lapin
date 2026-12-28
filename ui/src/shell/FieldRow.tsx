@@ -6,7 +6,7 @@
  */
 
 import { ColourField } from './ColourField';
-import { Cell, LengthCell } from './cells';
+import { Cell, LengthCell, SlopeField } from './cells';
 import { parseNumber } from './cellKeys';
 import { useUi } from '../app/store';
 import { FrameRow } from './DialogFrame';
@@ -30,6 +30,9 @@ export function FieldRow({ node, field, compact }: { node: NodeDto; field: Field
   let input;
   if (field.kind === 'length') {
     input = <LengthCell metres={varies ? null : (v as number | undefined)} placeholder={ph} onCommit={update} />;
+  } else if (field.kind === 'angle' && field.slope) {
+    // A roof's pitch (forum topic 646): typed in the project's slope unit, degrees or percent, kept in degrees.
+    input = <SlopeField degrees={varies ? null : (v as number | undefined)} placeholder={ph} testId={`slope-${field.key}`} min={field.min ?? undefined} max={field.max ?? undefined} blank onCommit={update} />;
   } else if (field.kind === 'number' || field.kind === 'angle') {
     input = <Cell className="num" value={!varies && typeof v === 'number' ? String(v) : ''} placeholder={ph} suffix={field.kind === 'angle' ? '°' : undefined}
       onCommit={(t) => { if (!t.trim()) { update(null); return; } const n = parseNumber(t); if (n != null) update(n); }} />;

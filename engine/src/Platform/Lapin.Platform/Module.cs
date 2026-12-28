@@ -489,7 +489,12 @@ public sealed record FieldDescriptor(
     string[]? Choices = null,
     bool ReadOnly = false,
     IReadOnlyList<FieldDescriptor>? Columns = null,
-    IReadOnlyList<IReadOnlyDictionary<string, string[]>>? ShowIf = null)
+    IReadOnlyList<IReadOnlyDictionary<string, string[]>>? ShowIf = null,
+    /// <summary>
+    /// An angle that is a slope (a roof's pitch, forum topic 646): kept in degrees, typed in the project's slope input unit
+    /// (<c>StyleBook.SlopeInput</c>: degrees or percent), the interface converting it.
+    /// </summary>
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Slope = false)
 {
     /// <summary>Whether the field applies to an entity whose attributes read as <paramref name="value"/> (null or missing: "").</summary>
     public bool Shown(Func<string, string?> value) => ShowIf is not { Count: > 0 } any || any.Any(all => all.All(c => Holds(c.Value, value(c.Key) ?? "")));

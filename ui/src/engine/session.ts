@@ -410,8 +410,8 @@ async function refreshStandards(): Promise<void> {
   try {
     do {
       standardsAgain = false;
-      const b = await query<{ units?: Unit; lineCap?: 'round' | 'square'; areaRounding?: AreaStep; scaleChoices?: number[]; areaUnit?: AreaUnit; volumeUnit?: VolumeUnit }>('standards.get');
-      if (b) useStandards.setState({ units: b.units ?? 'mm', lineCap: b.lineCap ?? 'round', areaRounding: b.areaRounding ?? null, scales: b.scaleChoices?.length ? b.scaleChoices : DEFAULT_VIEW_SCALES, areaUnit: b.areaUnit ?? null, volumeUnit: b.volumeUnit ?? null });
+      const b = await query<{ units?: Unit; lineCap?: 'round' | 'square'; areaRounding?: AreaStep; scaleChoices?: number[]; areaUnit?: AreaUnit; volumeUnit?: VolumeUnit; slopeInput?: string }>('standards.get');
+      if (b) useStandards.setState({ units: b.units ?? 'mm', lineCap: b.lineCap ?? 'round', areaRounding: b.areaRounding ?? null, scales: b.scaleChoices?.length ? b.scaleChoices : DEFAULT_VIEW_SCALES, areaUnit: b.areaUnit ?? null, volumeUnit: b.volumeUnit ?? null, slopeInput: b.slopeInput === 'percent' ? 'percent' : 'deg' });
     } while (standardsAgain);
   } catch { /* no project open */ } finally { standardsPending = false; }
 }

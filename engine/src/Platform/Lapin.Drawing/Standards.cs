@@ -315,6 +315,11 @@ public sealed record StyleBook(
     /// </summary>
     public string? SlopeNotation { get; init; }
     /// <summary>
+    /// The unit roofs' pitches are typed in (forum topic 646): <c>percent</c>, else null (degrees, as before). The model keeps
+    /// degrees; the interface converts what is typed (<see cref="Lapin.Drawing.SlopeNotation.PercentToDegrees"/>).
+    /// </summary>
+    public string? SlopeInput { get; init; }
+    /// <summary>
     /// The language the words the engine writes on drawings by itself are in (a channel's IL, a low point; <see cref="Lapin.Drawing.DrawingLanguage"/>);
     /// null: English, as drawings were written before.
     /// </summary>
@@ -791,6 +796,7 @@ public static class Standards
         DateFormat = DrawingDates.Of(raw?["dateFormat"]),
         FloorSlopeMarks = FloorSlopeMarksOf(raw?["floorSlopeMarks"]),
         SlopeNotation = Lapin.Drawing.SlopeNotation.Of((string?)(raw?["slopeNotation"] as JsonValue)),
+        SlopeInput = Lapin.Drawing.SlopeNotation.InputOf((string?)(raw?["slopeInput"] as JsonValue)),
         DrawingLang = DrawingLanguage.Known((string?)(raw?["drawingLang"] as JsonValue)),
         ClearHeightLessThreshold = ClearHeightLessThresholdOf(raw?["clearHeightLessThreshold"]),
         MaterialKeyFormat = raw?["materialKeyFormat"] is JsonValue kf && kf.TryGetValue<string>(out var kfs) && kfs.Trim() is { Length: > 0 and <= 24 } kft && kft.Contains("{n", StringComparison.Ordinal) ? kft : null,

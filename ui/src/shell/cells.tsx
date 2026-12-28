@@ -14,9 +14,10 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { formatLength, unitLabel, useStandards } from '../engine/unitsStore';
-import { commitLength, commitNumber, NO_COMMIT, type CommitRules } from './fieldCommit';
+import { commitLength, commitNumber, commitValue, NO_COMMIT, type CommitRules } from './fieldCommit';
+import { parseSlope, slopeFrom, slopeIn, slopeMark, slopeText } from './slopeInput';
 import { usePrefs } from '../app/prefs';
-import { useSession } from '../engine/session';
+import { execute, useSession } from '../engine/session';
 import { isImeEnter } from './ime';
 
 export interface ScrubConfig {
@@ -45,8 +46,11 @@ export function scrubValue(start: number, dx: number, cfg: Pick<ScrubConfig, 'st
 }
 
 /** A cell: commits on blur or Enter, Escape restores; an onCommit that returns false (refused) puts the value back. */
-export function Cell({ value, onCommit, suffix, placeholder, className, readOnly, title, style, testId, scrub }: {
+export function Cell({ value, onCommit, suffix, onSuffix, suffixTitle, placeholder, className, readOnly, title, style, testId, scrub }: {
   value: string; onCommit: (text: string) => boolean | void | Promise<boolean | void>; suffix?: string; placeholder?: string; className?: string; readOnly?: boolean; title?: string;
+  /** The unit after the value as a button that does this (a roof slope's ° or %, switching the project's unit: forum topic 646). */
+  onSuffix?: () => void;
+  suffixTitle?: string;
   /** The input's own style (a width in a row of fields). */
   style?: CSSProperties;
   /** The input's data-field, for the guide's scenes and tests. */
@@ -107,7 +111,10 @@ export function Cell({ value, onCommit, suffix, placeholder, className, readOnly
         }}
         // Enter blurs (which commits); not prevented, so the properties panel's keys still move down.
         onKeyDown={(e) => { if (e.key === 'Enter') { if (!isImeEnter(e)) e.currentTarget.blur(); } else if (e.key === 'Escape' && text !== value) { setText(value); e.preventDefault(); } }} />
-      {suffix && (
+      {suffix && onSuffix && (
+        <button type="button" className="cell-unit unit-toggle" title={suffixTitle} aria-label={suffixTitle} onClick={onSuffix}>{suffix}</button>
+      )}
+      {suffix && !onSuffix && (
         <span className={`cell-unit${scrub && !readOnly ? ' scrubbable' : ''}`}
           title={scrub && !readOnly ? 'Drag left/right to adjust · Shift: fine · Ctrl: coarse' : undefined}
           onPointerDown={scrub && !readOnly ? startScrub : undefined}>{suffix}</span>
@@ -158,15 +165,43 @@ export function NumberField({ value, onCommit, suffix, placeholder, className, r
   );
 }
 
+/**
+ * A roof slope (forum topic 646): kept in degrees, shown and typed in the project's slope input unit (degrees or percent;
+ * a value typed with its own mark, 30° or 2 %, is read in that unit), converted exactly; `min`/`max` and the placeholder in
+ * degrees. Its unit mark switches the project's unit (one undo step), as Manage → Drafting standards does; `noUnit` leaves
+ * the mark off (a table's column says it).
+ */
+export function SlopeField({ degrees, onCommit, placeholder, className, readOnly, title, style, testId, min, max, blank, noUnit }: FieldProps & { degrees: number | null | undefined; onCommit: (degrees: number | null) => void; noUnit?: boolean }) {
+  const unit = useStandards((s) => s.slopeInput);
+  const shown = slopeText(degrees, unit);
+  const ph = placeholder != null && placeholder !== '' && Number.isFinite(Number(placeholder)) ? slopeText(Number(placeholder), unit) : placeholder;
+  const other = unit === 'percent' ? 'deg' : 'percent';
+  return (
+    <Cell value={shown} className={`num${className ? ` ${className}` : ''}`} suffix={noUnit ? undefined : slopeMark(unit)} placeholder={ph} readOnly={readOnly} title={title} style={style} testId={testId}
+      onSuffix={readOnly ? undefined : () => void execute('standards.options', { slopeInput: other === 'deg' ? null : other })}
+      suffixTitle={unit === 'percent' ? 'Slopes typed in percent: click to type them in degrees (the project\'s preference)' : 'Slopes typed in degrees: click to type them in percent (the project\'s preference)'}
+      onCommit={(t) => {
+        // In the field's unit (min and max too), then back to degrees exactly (the cell commits nothing when its text is unchanged).
+        const cur = typeof degrees === 'number' ? slopeIn(degrees, unit) : null;
+        const v = commitValue(t, cur, (x) => parseSlope(x, unit), { blank, min: min != null ? slopeIn(min, unit) : undefined, max: max != null ? slopeIn(max, unit) : undefined });
+        if (v === NO_COMMIT) return false;
+        onCommit(v == null ? null : slopeFrom(v, unit));
+        return true;
+      }} />
+  );
+}
+
 /** A length cell of the properties panel: empty clears it (LengthField with `blank`). */
 export function LengthCell({ metres, onCommit, placeholder }: { metres: number | null | undefined; onCommit: (m: number | null) => void; placeholder?: string }) {
   return <LengthField metres={metres} onCommit={onCommit} placeholder={placeholder} blank />;
 }
 
 /** A number or length the engine describes (`min`/`max` honoured, angles in degrees): LengthField or NumberField by its kind. */
-export function DescriptorField({ f, value, onChange }: { f: { kind: string; min?: number | null; max?: number | null }; value: unknown; onChange: (v: number) => void }) {
+export function DescriptorField({ f, value, onChange }: { f: { kind: string; min?: number | null; max?: number | null; slope?: boolean }; value: unknown; onChange: (v: number) => void }) {
   const n = typeof value === 'number' ? value : null;
   const min = f.min ?? undefined, max = f.max ?? undefined;
+  // A roof's pitch (forum topic 646): typed in the project's slope unit.
+  if (f.kind === 'angle' && f.slope) return <SlopeField degrees={n} min={min} max={max} onCommit={(d) => { if (d != null) onChange(d); }} />;
   return f.kind === 'length'
     ? <LengthField metres={n} min={min} max={max} onCommit={(m) => { if (m != null) onChange(m); }} />
     : <NumberField value={n} min={min} max={max} suffix={f.kind === 'angle' ? '°' : undefined} onCommit={(v) => { if (v != null) onChange(v); }} />;

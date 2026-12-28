@@ -164,6 +164,8 @@ export interface FieldDescriptor {
   key: string; label: string;
   kind: 'number' | 'length' | 'angle' | 'text' | 'bool' | 'choice' | 'ref' | 'color' | 'table' | 'material' | 'materialRef';
   min?: number | null; max?: number | null; choices?: string[] | null; readOnly?: boolean;
+  /** An angle that is a slope (a roof's pitch, forum topic 646): kept in degrees, typed in the project's slope input unit. */
+  slope?: boolean;
   /**
    * When the field applies (decision 333): alternatives, any one holding shows it, each attributes and the values they may
    * have, all holding ("!x" excludes x; a missing attribute is ""). None: always.

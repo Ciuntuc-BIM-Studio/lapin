@@ -9,8 +9,9 @@ import { projectOf } from '../../shell/nodeIndex';
 import { confirmAction, promptText } from '../../shell/prompts';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useState } from 'react';
-import { lengthText } from '../../engine/unitsStore';
-import { DescriptorField, LengthField, NumberField } from '../../shell/cells';
+import { lengthText, useStandards } from '../../engine/unitsStore';
+import { slopeMark } from '../../shell/slopeInput';
+import { DescriptorField, LengthField, NumberField, SlopeField } from '../../shell/cells';
 import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { mergeEdge, type Edge } from './roofEdges';
@@ -227,6 +228,7 @@ export function RoofDialog() {
   const roofId = useUi((s) => s.roofId);
   const node = useSession((s) => (roofId ? s.nodes.get(roofId) : undefined));
   const info = useSession((s) => s.info);
+  const slopeUnit = useStandards((s) => s.slopeInput);
   const error = useSession((s) => s.error);
   const styles = (info?.catalogs['architecture.roofStyles'] as unknown as Style[] | undefined) ?? [];
   const project = useSession((s) => projectOf(s.nodes));
@@ -389,7 +391,7 @@ export function RoofDialog() {
 
   const edgesEl = (
                   <table className="roof-edges">
-                    <thead><tr><th>Edge</th><th>Kind</th><th>°</th><th>Overhang</th><th title="Gutter">⌣</th></tr></thead>
+                    <thead><tr><th>Edge</th><th>Kind</th><th data-no-i18n>{slopeMark(slopeUnit)}</th><th>Overhang</th><th title="Gutter">⌣</th></tr></thead>
                     <tbody>
                       {contour.map((_, i) => {
                         const e = edges[i] ?? null;
@@ -401,7 +403,7 @@ export function RoofDialog() {
                                 <option value="">auto</option><option value="eave">eave</option><option value="gable">gable</option>
                               </select>
                             </td>
-                            <td><NumberField value={e?.pitch} blank placeholder={String(value('pitch') ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
+                            <td><SlopeField degrees={e?.pitch} blank noUnit placeholder={String(value('pitch') ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
                             <td><LengthField metres={e?.overhang} blank noUnit onCommit={(v) => setEdge(i, { overhang: v ?? undefined })} /></td>
                             <td>{(preview?.kinds?.[i] ?? 'eave') === 'eave' && <input type="checkbox" title="This eave's gutter" checked={e?.gutter !== false} onChange={(ev) => setEdge(i, { gutter: ev.target.checked ? undefined : false })} />}</td>
                           </tr>

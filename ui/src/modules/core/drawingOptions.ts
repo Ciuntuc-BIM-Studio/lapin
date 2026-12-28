@@ -49,5 +49,14 @@ export const SLOPE_NOTATIONS: { value: string; label: string }[] = [
   { value: 'deg-percent', label: 'Degrees and percent (30° (57.7 %))' },
 ];
 
+/**
+ * The units roofs' pitches are typed in (forum topic 646): degrees by default, or percent; the roofs keep degrees, the fields
+ * convert exactly. Its own choice beside the notation drawings write.
+ */
+export const SLOPE_INPUTS: { value: string; label: string }[] = [
+  { value: 'deg', label: 'Degrees (30°)' },
+  { value: 'percent', label: 'Percent (2 %, 30 %)' },
+];
+
 /** What standards.options is given for a slope notation: null for degrees (so the project keeps no value of its own). */
 export const slopeNotationArg = (value: string): string | null => (value === 'deg' ? null : value);
