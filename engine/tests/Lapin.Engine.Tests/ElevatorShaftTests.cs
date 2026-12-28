@@ -59,15 +59,15 @@ public sealed class ElevatorShaftTests
             Assert.True(landing.Y0 >= y0 - 1e-9, $"{style.Id}: the landing door inside the shaft");
             if (!l.Spec.Through)
             {
-                Assert.InRange(car.Y0 - (y0 + 0.005 + l.PackDepth), ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
+                Assert.InRange(car.Y0 - (y0 + ElevatorLayout.LandingInset + l.PackDepth), ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
                 Assert.True(car.Y1 <= l.Cy0 - ElevatorLayout.CarWall + 1e-9, $"{style.Id}: the car door clear of the car's wall ({car.Y1} > {l.Cy0 - ElevatorLayout.CarWall})");
             }
             else
             {
                 // A through car's doors at either end: the front ones as above, the back ones as far from the back landing.
                 var front = g.Parts.First(p => p.Key == "carDoors").Solid.Vertices.Where(p => p.Y < 0).Min(p => p.Y);
-                Assert.InRange(front - (y0 + 0.005 + l.PackDepth), ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
-                Assert.InRange(l.Di / 2 - 0.005 - l.PackDepth - car.Y1, ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
+                Assert.InRange(front - (y0 + ElevatorLayout.LandingInset + l.PackDepth), ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
+                Assert.InRange(l.Di / 2 - ElevatorLayout.LandingInset - l.PackDepth - car.Y1, ElevatorLayout.SillGap - 1e-6, 0.035 + 1e-6);
             }
             // The car's clear front stands the door zone from the shaft's front, every drive alike.
             Assert.Equal(y0 + l.Spec.DoorZone, l.Cy0, 6);
@@ -76,24 +76,24 @@ public sealed class ElevatorShaftTests
     }
 
     [Fact]
-    public void Without_sizes_of_its_own_the_shaft_is_the_car_with_its_drives_clearances_as_before()
+    public void Without_sizes_of_its_own_the_shaft_is_the_car_with_its_drives_clearances()
     {
-        // Today's (and yesterday's) numbers: a 630 kg traction car of 1100 × 1400 in a shaft of 1600 × 2100.
+        // A 630 kg traction car of 1100 × 1400 in a shaft of 1600 × 1800, as makers give it (decisions 4900–4902; 1600 × 2100 before).
         var f = F();
         Building(f);
         var id = Place(f, "passenger-medium");
         var l = Layout(f, id);
         Assert.Equal(1.6, l.Wi, 6);
-        Assert.Equal(2.1, l.Di, 6);
+        Assert.Equal(1.8, l.Di, 6);
         Assert.Null(f.Model.Get(id)!.Attrs["shaftWidth"]);
         Assert.Null(f.Model.Get(id)!.Attrs["shaftDepth"]);
-        // Every single-entrance style but the home lift keeps its depth: the car, the front's and the back's (or the counterweight's) clearances.
-        foreach (var style in ElevatorStyles.All.Where(x => (string?)x.Values["drive"] is not ("vacuum" or "home") && (string?)x.Values["entrances"] != "through"))
+        // Every single-entrance style: the door zone, the car, the back's (or the counterweight's) clearance.
+        foreach (var style in ElevatorStyles.All.Where(x => (string?)x.Values["drive"] != "vacuum" && (string?)x.Values["entrances"] != "through"))
         {
             var s = new ElevatorSpec((JsonObject)style.Values.DeepClone());
-            var (side, zone, front, back) = s.Clearances;
-            Assert.Equal(s.CabinDepth + front + (s.Counterweight == "back" ? zone : back), s.DerivedShaftDepth, 6);
-            Assert.Equal(Math.Max(s.CabinWidth + (s.Counterweight == "back" ? 2 * side : side + zone), s.DoorWallNeed + 0.1), s.DerivedShaftWidth, 6);
+            var (side, zone, back, _) = s.Clearances;
+            Assert.Equal(s.CabinDepth + s.DoorZone + (s.Counterweight == "back" ? zone : back), s.DerivedShaftDepth, 2);
+            Assert.Equal(Math.Max(s.CabinWidth + (s.Counterweight == "back" ? 2 * side : side + zone), s.DoorWallNeed), s.DerivedShaftWidth, 2);
         }
         // A wider car widens the shaft that has no size of its own.
         f.Run("transport.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["cabinWidth"] = 1.3 } });
@@ -124,13 +124,13 @@ public sealed class ElevatorShaftTests
         Assert.Equal(1.65, Layout(f, id).Wi, 6);
         var p = f.Session.Query("transport.preview", new JsonObject { ["id"] = id })!;
         Assert.Equal(1.5, (double)p["suggested"]!["shaftWidth"]!, 6);
-        Assert.Equal(2.1, (double)p["suggested"]!["shaftDepth"]!, 6);
-        // The depth under what the drive asks behind the car (2100): a warning, not a refusal.
+        Assert.Equal(1.8, (double)p["suggested"]!["shaftDepth"]!, 6);
+        // The depth under what the drive asks behind the car (1800): a warning, not a refusal.
         Assert.Contains(p["checks"]!.AsArray(), c => ((string?)c)!.Contains("deep"));
         // Cleared, it is the car's again.
         f.Run("transport.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["shaftWidth"] = null, ["shaftDepth"] = null } });
         Assert.Equal(1.5, Layout(f, id).Wi, 6);
-        Assert.Equal(2.1, Layout(f, id).Di, 6);
+        Assert.Equal(1.8, Layout(f, id).Di, 6);
         Assert.Null(f.Model.Get(id)!.Attrs["shaftWidth"]);
     }
 
@@ -161,13 +161,13 @@ public sealed class ElevatorShaftTests
         var f = F();
         Building(f);
         var id = Place(f, "passenger-medium");
-        var sid = (string)f.Run("transport.saveStyle", new JsonObject { ["id"] = id, ["name"] = "Brand X 630", ["attrs"] = new JsonObject { ["shaftWidth"] = 1.7, ["shaftDepth"] = 1.8 } })!["styleId"]!;
+        var sid = (string)f.Run("transport.saveStyle", new JsonObject { ["id"] = id, ["name"] = "Brand X 630", ["attrs"] = new JsonObject { ["shaftWidth"] = 1.7, ["shaftDepth"] = 1.9 } })!["styleId"]!;
         var other = Place(f, sid);
         Assert.Equal(1.7, Layout(f, other).Wi, 6);
-        Assert.Equal(1.8, Layout(f, other).Di, 6);
+        Assert.Equal(1.9, Layout(f, other).Di, 6);
         f.Run("transport.update", new JsonObject { ["id"] = other, ["style"] = "passenger-medium" });
         Assert.Equal(1.6, Layout(f, other).Wi, 6);
-        Assert.Equal(2.1, Layout(f, other).Di, 6);
+        Assert.Equal(1.8, Layout(f, other).Di, 6);
     }
 
     [Fact]

@@ -204,19 +204,21 @@ public sealed class ElevatorSpec
 
     static double R05(double v) => Math.Round(v * 20) / 20;
 
-    /// <summary>The clear widths round the car in the shaft: at its plain side, in the counterweight's (or jack's) zone, in front (the doors' sills and panels) and behind.</summary>
-    public (double Side, double Zone, double Front, double Back) Clearances => Drive switch
+    /// <summary>
+    /// The clear widths round the car in the shaft (indicative, after makers' published shafts: in-app report #389 follow-up,
+    /// decisions 4900–4902): at its plain side, in the counterweight's (or jack's, or a home lift's drive) zone, behind the car,
+    /// and the frame and jambs the landing door's wall needs beside its sliding panels. In front the door zone (<see cref="DoorZone"/>).
+    /// </summary>
+    public (double Side, double Zone, double Back, double DoorFrame) Clearances => Drive switch
     {
-        "traction" => (0.15, 0.35, 0.40, 0.30),
-        "mrl" => (0.15, 0.40, 0.40, 0.30),
-        "hydraulic" => (0.15, 0.30, 0.40, 0.30),
-        _ => (0.07, 0.12, 0.15, 0.08),
+        "traction" or "mrl" or "hydraulic" => (0.15, 0.35, 0.11, DoorOpening == "centre" ? 0.15 : 0.25),
+        _ => (0.07, 0.33, 0.08, 0.10),
     };
 
-    /// <summary>How wide the landing doors' wall must be inside the shaft for the panels to slide clear: a centre door's halves each side, a side door's panels stacked.</summary>
-    public double DoorWallNeed => DoorOpening == "centre"
+    /// <summary>How wide the landing doors' wall must be inside the shaft for the panels to slide clear: a centre door's halves each side, a side door's panels stacked, with their frame.</summary>
+    public double DoorWallNeed => (DoorOpening == "centre"
         ? DoorPanels >= 4 ? DoorWidth * 1.5 : DoorWidth * 2
-        : DoorWidth * (1 + 1.0 / DoorPanels);
+        : DoorWidth * (1 + 1.0 / DoorPanels)) + Clearances.DoorFrame;
 
     /// <summary>The door's panels one behind the other in depth: a centre door's halves side by side, so half of them; a side door's all.</summary>
     public int StackedPanels => DoorOpening == "centre" ? Math.Max(1, DoorPanels / 2) : DoorPanels;
@@ -229,29 +231,30 @@ public sealed class ElevatorSpec
     /// </summary>
     public double DoorZone => ElevatorLayout.LandingInset + PackDepth + ElevatorLayout.SillGap + PackDepth + ElevatorLayout.CarDoorGap + ElevatorLayout.CarWall;
 
-    /// <summary>The shaft's clear width the car takes with its drive's clearances, widened when the landing doors' panels need more wall to slide along.</summary>
+    /// <summary>The shaft's clear width the car takes with its drive's clearances, widened when the landing doors' panels need more wall to slide along (to 10 mm up).</summary>
     public double DerivedShaftWidth
     {
         get
         {
             var (side, zone, _, _) = Clearances;
-            return Math.Max(CabinWidth + (Counterweight == "back" ? 2 * side : side + zone), DoorWallNeed + 0.1);
+            return Up10(Math.Max(CabinWidth + (Counterweight == "back" ? 2 * side : side + zone), DoorWallNeed));
         }
     }
 
     /// <summary>
-    /// The shaft's clear depth the car takes: the car, the front's clearance (at least the door zone), the back's or the
-    /// counterweight's; a through car the door zone at either end, so both its doors stand at their landings.
+    /// The shaft's clear depth the car takes: the door zone in front, the car, the clearance behind it (or the counterweight's
+    /// zone); a through car the door zone at either end, so both its doors stand at their landings (to 10 mm up).
     /// </summary>
     public double DerivedShaftDepth
     {
         get
         {
-            var (_, zone, front, back) = Clearances;
-            if (Through) return CabinDepth + 2 * DoorZone;
-            return CabinDepth + Math.Max(front, DoorZone) + (Counterweight == "back" ? zone : back);
+            var (_, zone, back, _) = Clearances;
+            return Up10(Through ? CabinDepth + 2 * DoorZone : CabinDepth + DoorZone + (Counterweight == "back" ? zone : back));
         }
     }
+
+    static double Up10(double v) => Math.Ceiling(Math.Round(v * 1e5) / 1e3) / 100;
 
     /// <summary>Whether the shaft has a width (or depth) of its own, a maker's: else the car's with its clearances.</summary>
     public double? OwnShaftWidth => Vacuum ? null : Json.Number(a["shaftWidth"]) is { } w && w > 0 ? Math.Clamp(w, 0.6, 8) : null;

@@ -38,8 +38,8 @@ public sealed partial class ElevatorLayout
     /// <summary>The material of the shaft's walls: the core of its wall type, else concrete (glass for a glass shaft).</summary>
     public required string? WallMaterial { get; init; }
 
-    /// <summary>The doors' panels (thick, and one behind the next), the landing door's inset in the shaft, the car door's off the car's front wall.</summary>
-    public const double PanelThick = 0.03, PanelStep = 0.035, LandingInset = 0.005, CarDoorGap = 0.005;
+    /// <summary>The doors' panels (thick, and one behind the next on their sill's grooves), the landing door's inset in the shaft (its hanger and sill), the car door's off the car's front wall (its operator): with the sill gap a two-panel side door's zone is 290 mm, as makers' shafts have it (decision 4901).</summary>
+    public const double PanelThick = 0.03, PanelStep = 0.05, LandingInset = 0.03, CarDoorGap = 0.03;
     /// <summary>Between the landing door's panels and the car door's: the sill gap (EN 81-20 5.3.4: 35 mm at most).</summary>
     public const double SillGap = 0.03;
     /// <summary>The car's walls.</summary>

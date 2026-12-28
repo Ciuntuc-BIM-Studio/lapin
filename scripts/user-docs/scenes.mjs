@@ -19451,19 +19451,21 @@ export const scenes = [
       await t.page.locator('.dialog [role=tab]').nth(2).click();
       await t.wait(800);
       const width = t.page.locator('.dialog [data-field=shaftWidth] input');
-      t.expect(await width.count() === 1 && (await width.inputValue()).includes('1650'), `the shaft's width shows the car's (${await width.inputValue().catch(() => '?')})`);
-      await width.fill('1700'); await width.press('Enter');
+      t.expect(await width.count() === 1 && (await width.inputValue()).includes('1600'), `the shaft's width shows the car's (${await width.inputValue().catch(() => '?')})`);
+      await width.fill('1650'); await width.press('Enter');
       const depth = t.page.locator('.dialog [data-field=shaftDepth] input');
-      await depth.fill('1800'); await depth.press('Enter');
+      // The depth the car takes, as makers' shafts have it (decisions 4900–4902): 1800 for the 1100 × 1400 car with a side door.
+      t.expect((await depth.inputValue()).includes('1800'), `the shaft's depth shows the car's (${await depth.inputValue().catch(() => '?')})`);
+      await depth.fill('1750'); await depth.press('Enter');
       await t.wait(1200);
       t.expect(await t.page.locator('.dialog [data-action=elevator-shaftWidth-from-car]').count() === 1, 'a shaft of its own size offers the car\'s again');
-      t.expect(await t.page.locator('.dialog .elevator-checks li').filter({ hasText: '2100' }).count() === 1, 'a shaft shallower than the drive needs warns');
+      t.expect(await t.page.locator('.dialog .elevator-checks li').filter({ hasText: '1800' }).count() === 1, 'a shaft shallower than the drive needs warns');
       await t.shot('elevator-shaft-size', { of: '.dialog', pad: 0 });
       await t.page.locator('.dialog [data-action=elevator-apply]').click();
-      for (let i = 0; i < 24 && (await lifts())[0].props.shaftDepth !== 1.8; i++) await t.wait(250);
+      for (let i = 0; i < 24 && (await lifts())[0].props.shaftDepth !== 1.75; i++) await t.wait(250);
       const applied = (await lifts())[0];
       t.expect(applied.props.accessible === 'type2' && applied.props.load === 630, `the style applied (${applied.props.accessible}, ${applied.props.load} kg)`);
-      t.expect(applied.props.shaftWidth === 1.7 && applied.props.shaftDepth === 1.8, `the shaft's own size applied (${applied.props.shaftWidth} × ${applied.props.shaftDepth})`);
+      t.expect(applied.props.shaftWidth === 1.65 && applied.props.shaftDepth === 1.75, `the shaft's own size applied (${applied.props.shaftWidth} × ${applied.props.shaftDepth})`);
       const openings = (await t.nodes()).filter((n) => n.type === 'IfcOpeningElement' && n.props.elevatorId === lift.id);
       t.expect(openings.length === 3, `the shaft opens the three floors (${openings.length})`);
       await t.ui({ dialog: null, selection: null, selected: [] });

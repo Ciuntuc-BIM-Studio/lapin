@@ -7,10 +7,12 @@ using Lapin.Platform;
 namespace Lapin.Transport;
 
 /// <summary>
-/// A project saved before in-app report #389 (decision 4845): a home lift with a door of two or more panels and a through car
-/// now take a shaft deep enough for their car to stand at the landing doors, so the floors' openings an older build cut for
-/// them are made the shaft's again as the project opens (only those that differ by more than 0.1 mm; nothing else changes,
-/// and a project whose openings already match comes back as it was). Other lifts keep their shafts, and their openings.
+/// A project saved before in-app report #389 (decision 4845) or before the shafts were sized after makers' tables (decision
+/// 4902): a lift whose shaft has no size of its own now takes the one its car and drive give (for most cars a shallower shaft,
+/// 1600 × 1800 for a 630 kg car of 1100 × 1400 where it was 1600 × 2100), so the floors' openings an older build cut for it are
+/// made the shaft's again as the project opens (only those that differ by more than 0.1 mm; nothing else changes, and a
+/// project whose openings already match comes back as it was). A shaft whose width and depth were typed keeps them, and its
+/// openings; walls drawn round a shaft do not follow.
 /// </summary>
 public sealed class ElevatorOpeningsUpgrade : IProjectUpgrade
 {
