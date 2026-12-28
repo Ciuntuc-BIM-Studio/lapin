@@ -398,6 +398,7 @@ public sealed partial class Session
             throw;
         }
         finally { _quiet = false; }
+        _history.EndReplay();
         ForgetAll();
         return Snapshot();
     }

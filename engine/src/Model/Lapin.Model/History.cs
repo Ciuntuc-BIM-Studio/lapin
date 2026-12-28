@@ -871,6 +871,7 @@ public sealed class History(ModelStore store)
         _redo.Clear();
         _undone.Clear();
         _replayed.Clear();
+        _places.Clear();
         _authors.Clear();
         _open = null;
         Reuse = null;
@@ -882,9 +883,38 @@ public sealed class History(ModelStore store)
     /// <summary>The sequence numbers of the transactions replayed, as they were recorded: an undo recorded as a transaction names what it reverts by them.</summary>
     readonly Dictionary<long, long> _replayed = [];
 
+    /// <summary>
+    /// Where this model keeps what a replayed change names, by its id and the place the session that recorded it had it at. That
+    /// session counted its places on from the model it had (interleaved, with gaps where things went), this one from the file read
+    /// again, so the same entity stands at another number here (audit 28.12.2026): an entity changed keeps the place it has here,
+    /// one taken out and put back returns to the place it had here, and a new one comes after everything, in the order recorded.
+    /// </summary>
+    readonly Dictionary<(string Id, int Order), int> _places = [];
+
+    /// <summary><paramref name="recorded"/> with each change at its place in this model (<see cref="_places"/>).</summary>
+    Transaction Placed(Transaction recorded)
+    {
+        int? Known(string id, int order) => store.OrderOf(id) ?? (_places.TryGetValue((id, order), out var was) ? was : null);
+        // What is new here takes the next places, in the order the recording session gave them.
+        var fresh = recorded.Entities.Select(c => (c.Id, c.Order)).Concat(recorded.Relations.Select(c => (c.Id, c.Order)))
+            .Where(x => Known(x.Id, x.Order) == null).Distinct().OrderBy(x => x.Order).ToList();
+        foreach (var x in fresh) _places[x] = store.Reserve();
+        Change<T> At<T>(Change<T> c) where T : class
+        {
+            var at = Known(c.Id, c.Order)!.Value;
+            _places[(c.Id, c.Order)] = at;
+            return at == c.Order ? c : c with { Order = at };
+        }
+        return recorded with { Entities = [.. recorded.Entities.Select(At)], Relations = [.. recorded.Relations.Select(At)] };
+    }
+
+    /// <summary>The replay ended (a recovery done): the places it looked up are let go.</summary>
+    public void EndReplay() => _places.Clear();
+
     /// <summary>A transaction recorded earlier (the recovery journal), done again: applied, and the top of the undo stack.</summary>
     public Transaction Replay(Transaction recorded)
     {
+        recorded = Placed(recorded);
         Replaying.Apply(store, recorded.Entities, recorded.Relations);
         long? Mapped(long? seq) => seq is { } x ? _replayed.GetValueOrDefault(x, x) : null;
         var t = recorded with { Seq = ++_seq, Reverts = Mapped(recorded.Reverts), Redoes = Mapped(recorded.Redoes) };
@@ -925,6 +955,9 @@ public sealed class History(ModelStore store)
     {
         internal IReadOnlyList<Entity> Entities = [];
         internal IReadOnlyList<Relation> Relations = [];
+        /// <summary>Each one's place in the model, and the next place: the steps kept name them (an undo puts an entity back at its own).</summary>
+        internal Dictionary<string, int> Orders = [];
+        internal int Next;
         internal Transaction[] Undo = [], Redo = [];
         internal string[] Authors = [];
         internal long[] Undone = [];
@@ -939,6 +972,7 @@ public sealed class History(ModelStore store)
         return new Kept
         {
             Entities = [.. store.Entities], Relations = [.. store.Relations],
+            Orders = store.Entities.Select(e => e.Id).Concat(store.Relations.Select(r => r.Id)).ToDictionary(id => id, id => store.OrderOf(id)!.Value), Next = store.Next,
             Undo = [.. _undo], Redo = [.. _redo], Authors = [.. _authors], Undone = [.. _undone], Replayed = [.. _replayed],
             Seq = _seq, SavedAt = _savedAt, Floor = _floor,
         };
@@ -947,7 +981,11 @@ public sealed class History(ModelStore store)
     /// <summary>The model and history <see cref="Keep"/> took, back as they were.</summary>
     public void PutBack(Kept k)
     {
-        Load(k.Entities, k.Relations);
+        store.Clear();
+        foreach (var e in k.Entities) store.Put(e, k.Orders[e.Id]);
+        foreach (var r in k.Relations) store.Put(r, k.Orders[r.Id]);
+        store.Next = k.Next;
+        Reset();
         _undo.AddRange(k.Undo);
         _redo.AddRange(k.Redo);
         _authors.UnionWith(k.Authors);
