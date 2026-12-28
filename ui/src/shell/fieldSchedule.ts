@@ -178,6 +178,24 @@ export async function fieldValues(field: string): Promise<string[]> {
   return (r?.values ?? []).map((v) => String(v.value)).filter(Boolean);
 }
 
+/**
+ * A field's values, asked of the engine once for each model version (forum topic 121): each ask reads every element, and the
+ * editor of a schedule asks for six fields' values, so a dialog that asked at every opening and every render kept the engine
+ * busy (and, on a big model, the dialog's choices empty) while the user was still adding fields. A failed ask is asked again.
+ */
+const valuesAsked = new Map<string, Promise<string[]>>();
+let valuesVersion = -1;
+export function fieldValuesAt(field: string, version: number): Promise<string[]> {
+  if (version !== valuesVersion) { valuesAsked.clear(); valuesVersion = version; }
+  let p = valuesAsked.get(field);
+  if (!p) {
+    p = fieldValues(field);
+    valuesAsked.set(field, p);
+    p.catch(() => { if (valuesAsked.get(field) === p) valuesAsked.delete(field); });
+  }
+  return p;
+}
+
 // ── Field names (aliases) ──────────────────────────────────────────────────────────────────────
 
 export interface FieldAlias { name: string; sources: string[]; description?: string }

@@ -17,7 +17,7 @@ import { ConditionGroupEditor } from '../../shell/ConditionGroupEditor';
 import { fromNativeGroup, toNativeGroup, type UGroup } from '../../shell/conditionGroup';
 import { FieldPicker } from '../../shell/FieldPicker';
 import {
-  AGGREGATES, AGGREGATE_LABELS, DIMENSIONS, UNITS, cleanOptions, fieldValues, moved, partSources, shortToken, sortOf,
+  AGGREGATES, AGGREGATE_LABELS, DIMENSIONS, UNITS, cleanOptions, fieldValuesAt, moved, partSources, shortToken, sortOf,
   type Condition, type FieldColumn, type FieldGroupDef, type FieldOptions, type PartSource,
 } from '../../shell/fieldSchedule';
 import { VIEW_LEVEL_MODES } from '../../shell/levelDatum';
@@ -26,7 +26,7 @@ const LEVEL_TIP = 'Its values are levels, written as the drawings write them: as
 const MERGE_TIP = 'Merge repeated values: rows next to each other with the same value show it once, in one cell over those rows (within the merged columns to its left)';
 
 /** Chips and a box that adds what is typed (or picked from the project's values). */
-function Chips({ list, onChange, suggest, label, testId }: { list: string[]; onChange: (l: string[]) => void; suggest: string[]; label: string; testId: string }) {
+function Chips({ list, onChange, suggest, label, testId, onAsk }: { list: string[]; onChange: (l: string[]) => void; suggest: string[]; label: string; testId: string; onAsk?: () => void }) {
   const [typed, setTyped] = useState('');
   const add = (v: string) => { const t = v.trim(); if (t && !list.includes(t)) onChange([...list, t]); setTyped(''); };
   const listId = `fs-${testId}`;
@@ -34,7 +34,7 @@ function Chips({ list, onChange, suggest, label, testId }: { list: string[]; onC
     <div className="fs-chips" data-testid={testId}>
       <span className="fs-chips-label">{label}</span>
       {list.map((v) => <span key={v} className="chip on" data-no-i18n>{v}<button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => onChange(list.filter((x) => x !== v))}><X size={10} /></button></span>)}
-      <input list={listId} value={typed} placeholder="All" onChange={(e) => { setTyped(e.target.value); if (suggest.includes(e.target.value)) add(e.target.value); }}
+      <input list={listId} value={typed} placeholder="All" onFocus={onAsk} onChange={(e) => { setTyped(e.target.value); if (suggest.includes(e.target.value)) add(e.target.value); }}
         onKeyDown={(e) => { if (e.key === 'Enter') add(typed); }} onBlur={() => add(typed)} />
       <datalist id={listId}>{suggest.filter((s) => !list.includes(s)).map((s) => <option key={s} value={s} />)}</datalist>
     </div>
@@ -58,12 +58,19 @@ export function FieldScheduleDialog() {
   const [group, setGroup] = useState<UGroup>(() => { const f = (node?.props.fields as FieldOptions | undefined)?.filter; return fromNativeGroup({ match: f?.match, conditions: f?.conditions, nested: f?.nested }); });
   const close = () => useUi.setState({ dialog: null });
   const frameOn = useDialogFrames((st) => st.newFrame);
+  // The values a filter's boxes suggest are read when a box is first used, not at every opening: each is a pass over every element.
+  const version = useSession((s) => s.version);
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     let live = true;
-    for (const d of DIMENSIONS) void fieldValues(d.field).then((v) => { if (live) setValues((x) => ({ ...x, [d.key]: v })); });
     void partSources().then((p) => { if (live) setSources(p); });
     return () => { live = false; };
   }, []);
+  useEffect(() => {
+    let live = true;
+    for (const d of DIMENSIONS) if (asked.has(d.key)) void fieldValuesAt(d.field, version).then((v) => { if (live) setValues((x) => ({ ...x, [d.key]: v })); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [asked, version]);
   // Listing parts: their own fields first in every picker.
   const partFields = useMemo((): FieldGroupDef[] => {
     const src = sources.find((x) => x.source === o.source);
@@ -96,7 +103,7 @@ export function FieldScheduleDialog() {
 
           <h4 className="eyebrow">Which elements</h4>
           {DIMENSIONS.map((d) => (
-            <Chips key={d.key} list={filter[d.key] ?? []} onChange={(l) => setFilter({ [d.key]: l })} suggest={values[d.key] ?? []} label={d.label} testId={`fs-${d.key}`} />
+            <Chips key={d.key} list={filter[d.key] ?? []} onChange={(l) => setFilter({ [d.key]: l })} suggest={values[d.key] ?? []} label={d.label} testId={`fs-${d.key}`} onAsk={() => setAsked((a) => (a.has(d.key) ? a : new Set(a).add(d.key)))} />
           ))}
           <ConditionGroupEditor testPrefix="fs" allowGroups group={group} newCondition={() => ({ field: '', op: '=', value: '' })}
             onChange={(g) => { setGroup(g); const n = toNativeGroup(g); setFilter({ match: n.match, conditions: n.conditions as Condition[], nested: n.nested }); }} />
