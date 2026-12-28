@@ -17,6 +17,16 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  "The door is wider than the car.": "הדלת רחבה מהתא.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "מעלית ביתית (EN 81-41) נוסעת לכל היותר 0.15 מ'/ש'.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "מעלית ביתית (EN 81-41) נושאת עד כ-500 ק\"ג.",
+  "A through car keeps its counterweight at a side.": "תא עם שתי כניסות מנוגדות מחזיק את משקל הנגד בצד.",
+  "Let it move with the others": "לתת לה לזוז עם האחרות",
+  "Placed by hand": "הוצבה ביד",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "הוזזה או נגררה ביד: תוכנית מיושרת משאירה אותה במקום שבו הונחה ומרחיקה ממנה את התוויות האחרות",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "תוכנית מיושרת מרחיקה אותה שוב מתוויות חופפות, כמו את האחרות; היא נשארת בנקודה שלה",
+  "Let labels move": "לתת לתוויות לזוז",
+  "schedule|Columns": "עמודות",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ללא סוג: לכל רכיב שמשורטט יש שכבה אחת משלו, בעובי ובחומר האלה, שמשתנים אחר כך במאפיינים רק ברכיב זה; לאחר מכן אפשר לתת לו סוג, או ליצור סוג ממנו.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ללא סוג: רכיב זה שומר את הרכב השכבות שלו כשלו, והעובי והחומר משתנים כאן רק בו; בחרו סוג כדי לתת לו סוג שוב.",
@@ -21887,4 +21897,15 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `פני השטח פושטו: מ-${m[1]} ל-${m[2]} נקודות.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `קו שבר או קו אפיין מחזיק שם את הקרקע: הגובה הנקודתי קורא ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `רוחב הפיר ${m[1]} מ"מ: התא, מרווחי ההנעה (אזור משקל הנגד או הבוכנה, המסילות) וכנפי דלתות הקומה דורשים ${m[2]} מ"מ.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `עומק הפיר ${m[1]} מ"מ: התא, דלתותיו והמרווח מאחוריו דורשים ${m[2]} מ"מ.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `התא אינו נכנס לפיר: עם קירותיו ודלתותיו הוא דורש לפחות ${m[1]} × ${m[2]} מ"מ נטו; הפיר הוא ${m[3]} × ${m[4]} מ"מ.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: תא של ${m[1]} מ"ר דורש עומס נקוב של ${m[2]} ק"ג לפחות (${m[3]} ק"ג מתירים ${m[4]} מ"ר).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} נוסעים דורשים עומס נקוב של ${m[2]} ק"ג.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} נוסעים דורשים תא של ${m[2]} מ"ר.`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 סוג ${m[1]}: התא לפחות ${m[2]} × ${m[3]} מ"מ.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 סוג ${m[1]}: רוחב הדלת לפחות ${m[2]} מ"מ.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `מעלית הידראולית עולה עד כ-18 מ'; זו עולה ${m[1]} מ'.`],
 ];

@@ -264,7 +264,8 @@ export function ElevatorDialog() {
                 {preview?.problem && <p className="error-text" data-no-i18n>{preview.problem}</p>}
                 {preview?.checks && preview.checks.length > 0 && (
                   <ul className="elevator-checks small" data-no-i18n>
-                    {preview.checks.map((c) => <li key={c}><AlertTriangle size={12} /> {c}</li>)}
+                    {/* The engine's words, put in the interface's language by its phrases and patterns (decision 4914). */}
+                    {preview.checks.map((c) => <li key={c}><AlertTriangle size={12} /> {t(c)}</li>)}
                   </ul>
                 )}
                 {preview?.checks && preview.checks.length === 0 && !preview.indicative && <p className="small ok-text">Meets EN 81-20 and EN 81-70 as configured.</p>}
@@ -276,7 +277,7 @@ export function ElevatorDialog() {
                 )}
               </div>
               <div className="row joinery-actions">
-                <span className="muted small grow">{dirty ? (draft.style ? `${styles.find((s) => s.id === draft.style)?.label ?? own.find((s) => s.id === draft.style)?.label ?? draft.style}${Object.keys(draft.attrs).length ? ', changed by hand' : ''}` : 'Changed, not applied yet') : ''}</span>
+                <span className="muted small grow">{dirty ? (draft.style ? `${t(styles.find((s) => s.id === draft.style)?.label ?? '') || own.find((s) => s.id === draft.style)?.label || draft.style}${Object.keys(draft.attrs).length ? ', changed by hand' : ''}` : 'Changed, not applied yet') : ''}</span>
                 <button type="button" className="btn" disabled={!dirty} onClick={() => setDraft({ attrs: {} })}><RotateCcw size={14} />Reset</button>
                 {ownStyle && <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the elevator as it is configured into its style; every elevator of the style follows" onClick={() => void updateStyle()}><Save size={14} />Update style</button>}
                 <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the elevator as it is configured as a style of the project" onClick={() => void saveAs()}><Save size={14} />Save as style…</button>

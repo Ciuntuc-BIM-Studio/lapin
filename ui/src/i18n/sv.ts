@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "The door is wider than the car.": "Dörren är bredare än korgen.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "En hemhiss (EN 81-41) går högst 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "En hemhiss (EN 81-41) bär upp till cirka 500 kg.",
+  "A through car keeps its counterweight at a side.": "En genomgångskorg har motvikten på sidan.",
+  "Let it move with the others": "Låt den flytta med de andra",
+  "Placed by hand": "Placerad för hand",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Flyttad eller dragen för hand: en uträtad plan lämnar den där den sattes och skjuter undan de andra etiketterna från den",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "En uträtad plan skjuter åter undan den från överlappande etiketter, som de andra; den stannar i sin punkt",
+  "Let labels move": "Låt etiketter flytta sig",
+  "schedule|Columns": "Kolumner",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Ingen typ: varje ritat element har ett eget lager med denna tjocklek och detta material, som sedan ändras i Egenskaper bara på det elementet; ge det sedan en typ, eller skapa en av det.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Ingen typ: detta element behåller sin uppbyggnad som sin egen, tjocklek och material ändras här bara på det; välj en typ för att ge det en igen.",
@@ -21789,4 +21799,15 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terräng förenklad: ${m[1]} punkter till ${m[2]}.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `En brytlinje eller en karaktärslinje håller marken där: höjdpunkten visar ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Schaktet är ${m[1]} mm brett: korgen, drivningens frigångar (motviktens eller kolvens zon, styrskenorna) och schaktdörrarnas blad kräver ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Schaktet är ${m[1]} mm djupt: korgen, dess dörrar och frigången bakom den kräver ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Korgen ryms inte i schaktet: med väggar och dörrar kräver den minst ${m[1]} × ${m[2]} mm fritt; schaktet är ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: en korg på ${m[1]} m² kräver en märklast på minst ${m[2]} kg (${m[3]} kg tillåter ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} personer kräver en märklast på ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} personer kräver en korg på ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 typ ${m[1]}: korgen är minst ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 typ ${m[1]}: dörren är minst ${m[2]} mm bred.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `En hydraulisk hiss går upp till cirka 18 m; denna går ${m[1]} m.`],
 ];

@@ -20,6 +20,16 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  "The door is wider than the car.": "Cửa rộng hơn cabin.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Thang gia đình (EN 81-41) chạy tối đa 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Thang gia đình (EN 81-41) chở tối đa khoảng 500 kg.",
+  "A through car keeps its counterweight at a side.": "Cabin xuyên giữ đối trọng ở một bên.",
+  "Let it move with the others": "Để nó di chuyển cùng các nhãn khác",
+  "Placed by hand": "Đặt bằng tay",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Đã di chuyển hoặc kéo bằng tay: mặt bằng được dựng thẳng để nó ở chỗ đã đặt và đẩy các nhãn khác tránh khỏi nó",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Mặt bằng được dựng thẳng lại đẩy nó tránh các nhãn chồng lên nhau, như các nhãn khác; nó vẫn ở điểm của nó",
+  "Let labels move": "Cho phép nhãn di chuyển",
+  "schedule|Columns": "Các cột",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Không có kiểu: mỗi cấu kiện được vẽ có một lớp riêng, với độ dày và vật liệu này, sau đó được thay đổi trong Thuộc tính chỉ trên cấu kiện đó; sau đó có thể gán cho nó một kiểu, hoặc tạo một kiểu từ nó.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Không có kiểu: cấu kiện này giữ cấu tạo của nó làm của riêng, độ dày và vật liệu được thay đổi tại đây chỉ trên nó; chọn một kiểu để gán lại kiểu cho nó.",
@@ -21815,4 +21825,15 @@ export const VI_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Địa hình đã đơn giản hóa: từ ${m[1]} còn ${m[2]} điểm.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Một đường gãy hoặc đường đặc trưng giữ mặt đất ở đó: cao độ điểm đọc là ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Giếng thang rộng ${m[1]} mm: cabin, khoảng hở của bộ dẫn động (vùng đối trọng hoặc piston, ray dẫn hướng) và các cánh cửa tầng cần ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Giếng thang sâu ${m[1]} mm: cabin, cửa của nó và khoảng hở phía sau cần ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Cabin không vừa giếng thang: cùng vách và cửa cần ít nhất ${m[1]} × ${m[2]} mm thông thủy; giếng thang là ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: cabin ${m[1]} m² cần tải định mức ít nhất ${m[2]} kg (${m[3]} kg cho phép ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} người cần tải định mức ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} người cần cabin ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 loại ${m[1]}: cabin ít nhất ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 loại ${m[1]}: cửa rộng ít nhất ${m[2]} mm.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Thang thủy lực đi được khoảng 18 m; thang này đi ${m[1]} m.`],
 ];

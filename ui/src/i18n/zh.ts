@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "The door is wider than the car.": "门比轿厢宽。",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "家用电梯（EN 81-41）速度最多 0.15 m/s。",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "家用电梯（EN 81-41）载重约 500 kg 以内。",
+  "A through car keeps its counterweight at a side.": "贯通轿厢的对重放在侧面。",
+  "Let it move with the others": "让它随其他标签一起移动",
+  "Placed by hand": "手动放置",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "已手动移动或拖动：摆正的平面图会把它留在放置处，并让其他标签避开它",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "摆正的平面图会再次让它避开重叠的标签，与其他标签一样；它仍在原点",
+  "Let labels move": "允许标签移动",
+  "schedule|Columns": "列",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "无类型：绘制的每个构件都有一个自己的层，采用此厚度和材料，之后可在属性中仅对该构件修改；之后可以为它指定类型，或由它创建类型。",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "无类型：此构件将其构造保留为自己的，厚度和材料在此仅对它修改；选择一个类型可再次为它指定类型。",
@@ -15605,4 +15615,15 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `地形已简化：从 ${m[1]} 个点减到 ${m[2]} 个点。`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `那里有断裂线或特征线控制着地面：高程点读数为 ${m[1]}。`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `井道宽 ${m[1]} mm：轿厢、驱动所需间隙（对重或油缸区、导轨）和层门门扇需要 ${m[2]} mm。`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `井道深 ${m[1]} mm：轿厢、轿门及其后方间隙需要 ${m[2]} mm。`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `轿厢放不进井道：连同壁和门至少需要净空 ${m[1]} × ${m[2]} mm；井道为 ${m[3]} × ${m[4]} mm。`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20：${m[1]} m² 的轿厢需要至少 ${m[2]} kg 的额定载重（${m[3]} kg 允许 ${m[4]} m²）。`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20：${m[1]} 人需要 ${m[2]} kg 的额定载重。`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20：${m[1]} 人需要 ${m[2]} m² 的轿厢。`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 类型 ${m[1]}：轿厢至少 ${m[2]} × ${m[3]} mm。`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 类型 ${m[1]}：门宽至少 ${m[2]} mm。`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `液压电梯行程约 18 m 以内；此电梯行程 ${m[1]} m。`],
 ];

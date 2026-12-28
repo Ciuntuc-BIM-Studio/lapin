@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  "The door is wider than the car.": "Ușa e mai lată decât cabina.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Un lift de casă (EN 81-41) merge cu cel mult 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Un lift de casă (EN 81-41) duce până la circa 500 kg.",
+  "A through car keeps its counterweight at a side.": "O cabină cu două intrări opuse își ține contragreutatea într-o parte.",
+  "Let it move with the others": "Las-o să se miște cu celelalte",
+  "Placed by hand": "Așezată de mână",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Mutată sau trasă de mână: un plan cu adnotări ajustate o lasă unde a fost pusă și le depărtează pe celelalte de ea",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Un plan cu adnotări ajustate o depărtează iar de etichetele suprapuse, ca pe celelalte; rămâne în punctul ei",
+  "Let labels move": "Lasă etichetele să se miște",
+  "schedule|Columns": "Coloane",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Fără tip: fiecare element desenat are un singur strat propriu, cu această grosime și acest material, modificate apoi în Proprietăți doar pe acel element; îi poți alege ulterior un tip sau poți face unul din el.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Fără tip: acest element își păstrează alcătuirea ca proprie, grosimea și materialul schimbându-se aici doar pe el; alege un tip ca să aibă din nou unul.",
@@ -15567,4 +15577,15 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Teren simplificat: de la ${m[1]} la ${m[2]} puncte.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `O linie de rupere sau o linie caracteristică ține terenul acolo: cota punctuală indică ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Puțul are ${m[1]} mm lățime: cabina, spațiile acționării (zona contragreutății sau a pistonului, ghidajele) și foile ușilor de palier cer ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Puțul are ${m[1]} mm adâncime: cabina, ușile ei și spațiul din spatele ei cer ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Cabina nu încape în puț: cu pereții și ușile ei cere cel puțin ${m[1]} × ${m[2]} mm interior; puțul are ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: o cabină de ${m[1]} m² cere o sarcină nominală de cel puțin ${m[2]} kg (${m[3]} kg permit ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} persoane cer o sarcină nominală de ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} persoane cer o cabină de ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 tip ${m[1]}: cabina are cel puțin ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 tip ${m[1]}: ușa are cel puțin ${m[2]} mm lățime.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Un lift hidraulic urcă până la circa 18 m; acesta urcă ${m[1]} m.`],
 ];

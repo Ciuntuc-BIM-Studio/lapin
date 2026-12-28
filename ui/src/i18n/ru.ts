@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "The door is wider than the car.": "Дверь шире кабины.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Домашний лифт (EN 81-41) движется не быстрее 0,15 м/с.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Домашний лифт (EN 81-41) поднимает примерно до 500 кг.",
+  "A through car keeps its counterweight at a side.": "Проходная кабина держит противовес сбоку.",
+  "Let it move with the others": "Пусть двигается вместе с остальными",
+  "Placed by hand": "Размещена вручную",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Перемещена или перетащена вручную: выровненный план оставляет её на месте и отодвигает от неё другие надписи",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Выровненный план снова отодвигает её от перекрывающихся надписей, как остальные; она остаётся в своей точке",
+  "Let labels move": "Разрешить надписям сдвигаться",
+  "schedule|Columns": "Столбцы",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Без типа: каждый нарисованный элемент имеет один собственный слой этой толщины и из этого материала, которые затем меняются в Свойствах только у этого элемента; потом ему можно назначить тип или создать тип из него.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Без типа: этот элемент сохраняет свой состав как собственный, толщина и материал меняются здесь только у него; выберите тип, чтобы снова назначить ему тип.",
@@ -21772,4 +21782,15 @@ export const RU_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Рельеф упрощён: с ${m[1]} до ${m[2]} точек.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Структурная или характерная линия удерживает там землю: высотная отметка показывает ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Шахта шириной ${m[1]} мм: кабине, зазорам привода (зона противовеса или плунжера, направляющие) и створкам дверей шахты нужно ${m[2]} мм.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Шахта глубиной ${m[1]} мм: кабине, её дверям и зазору за ней нужно ${m[2]} мм.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Кабина не помещается в шахту: со стенками и дверями ей нужно не менее ${m[1]} × ${m[2]} мм в свету; шахта ${m[3]} × ${m[4]} мм.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: кабине ${m[1]} м² нужна грузоподъёмность не менее ${m[2]} кг (${m[3]} кг допускают ${m[4]} м²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} человек требуют грузоподъёмности ${m[2]} кг.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} человек требуют кабины ${m[2]} м².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 тип ${m[1]}: кабина не менее ${m[2]} × ${m[3]} мм.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 тип ${m[1]}: дверь шириной не менее ${m[2]} мм.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Гидравлический лифт поднимается примерно до 18 м; этот — на ${m[1]} м.`],
 ];

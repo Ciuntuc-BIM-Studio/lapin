@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  "The door is wider than the car.": "Drzwi są szersze niż kabina.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Dźwig domowy (EN 81-41) jedzie najwyżej 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Dźwig domowy (EN 81-41) unosi do ok. 500 kg.",
+  "A through car keeps its counterweight at a side.": "Kabina przelotowa ma przeciwwagę z boku.",
+  "Let it move with the others": "Pozwól jej przesuwać się z innymi",
+  "Placed by hand": "Umieszczona ręcznie",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Przesunięta lub przeciągnięta ręcznie: wyprostowany rzut zostawia ją tam, gdzie ją postawiono, i odsuwa od niej inne etykiety",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Wyprostowany rzut znów odsuwa ją od nakładających się etykiet, jak inne; zostaje w swoim punkcie",
+  "Let labels move": "Pozwól etykietom się przesuwać",
+  "schedule|Columns": "Kolumny",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Bez typu: każdy narysowany element ma jedną własną warstwę o tej grubości i z tego materiału, zmieniane później we Właściwościach tylko w tym elemencie; potem możesz nadać mu typ albo utworzyć typ z niego.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Bez typu: ten element zachowuje swój układ warstw jako własny, a grubość i materiał zmienia się tu tylko w nim; wybierz typ, aby znów miał typ.",
@@ -15620,4 +15630,15 @@ export const PL_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Teren uproszczony: z ${m[1]} do ${m[2]} punktów.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Linia nieciągłości lub linia charakterystyczna trzyma tam teren: rzędna punktowa wynosi ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Szyb ma ${m[1]} mm szerokości: kabina, odstępy napędu (strefa przeciwwagi lub siłownika, prowadnice) i skrzydła drzwi przystankowych wymagają ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Szyb ma ${m[1]} mm głębokości: kabina, jej drzwi i odstęp za nią wymagają ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Kabina nie mieści się w szybie: ze ścianami i drzwiami wymaga co najmniej ${m[1]} × ${m[2]} mm w świetle; szyb ma ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: kabina ${m[1]} m² wymaga udźwigu co najmniej ${m[2]} kg (${m[3]} kg pozwala na ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} osób wymaga udźwigu ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} osób wymaga kabiny ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 typ ${m[1]}: kabina ma co najmniej ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 typ ${m[1]}: drzwi mają co najmniej ${m[2]} mm szerokości.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Dźwig hydrauliczny ma wysokość podnoszenia do ok. 18 m; ten ma ${m[1]} m.`],
 ];

@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  "The door is wider than the car.": "Die Tür ist breiter als der Fahrkorb.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Ein Hauslift (EN 81-41) fährt höchstens 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Ein Hauslift (EN 81-41) trägt bis etwa 500 kg.",
+  "A through car keeps its counterweight at a side.": "Ein Durchlader hat sein Gegengewicht seitlich.",
+  "Let it move with the others": "Mit den anderen verschieben lassen",
+  "Placed by hand": "Von Hand platziert",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Von Hand verschoben oder gezogen: ein ausgerichteter Plan lässt sie, wo sie hingesetzt wurde, und rückt die anderen Beschriftungen von ihr weg",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Ein ausgerichteter Plan rückt sie wieder von überlappenden Beschriftungen weg, wie die anderen; sie bleibt an ihrem Punkt",
+  "Let labels move": "Beschriftungen verschieben lassen",
+  "schedule|Columns": "Spalten",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Kein Typ: Jedes gezeichnete Element hat eine eigene Schicht mit dieser Dicke und diesem Material, die später in den Eigenschaften nur an diesem Element geändert werden; danach kann ihm ein Typ zugewiesen oder einer daraus erstellt werden.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Kein Typ: Dieses Element behält seinen Aufbau als eigenen, Dicke und Material werden hier nur an ihm geändert; wählen Sie einen Typ, um ihm wieder einen zu geben.",
@@ -15573,4 +15583,15 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Gelände vereinfacht: ${m[1]} Punkte auf ${m[2]}.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Eine Bruchkante oder Formlinie hält das Gelände dort: der Höhenpunkt zeigt ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Der Schacht ist ${m[1]} mm breit: Fahrkorb, die Abstände des Antriebs (Gegengewichts- oder Zylinderzone, Führungsschienen) und die Flügel der Schachttüren brauchen ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Der Schacht ist ${m[1]} mm tief: Fahrkorb, seine Türen und der Abstand dahinter brauchen ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Der Fahrkorb passt nicht in den Schacht: mit Wänden und Türen braucht er lichte ${m[1]} × ${m[2]} mm; der Schacht misst ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: ein Fahrkorb von ${m[1]} m² braucht eine Nennlast von mindestens ${m[2]} kg (${m[3]} kg erlauben ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} Personen brauchen eine Nennlast von ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} Personen brauchen einen Fahrkorb von ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 Typ ${m[1]}: der Fahrkorb misst mindestens ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 Typ ${m[1]}: die Tür ist mindestens ${m[2]} mm breit.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Ein Hydraulikaufzug fährt bis etwa 18 m; dieser fährt ${m[1]} m.`],
 ];

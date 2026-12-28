@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  "The door is wider than the car.": "Døren er bredere end kabinen.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "En hjemmeelevator (EN 81-41) kører højst 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "En hjemmeelevator (EN 81-41) bærer op til ca. 500 kg.",
+  "A through car keeps its counterweight at a side.": "En gennemgangskabine har kontravægten i siden.",
+  "Let it move with the others": "Lad den flytte sig med de andre",
+  "Placed by hand": "Placeret i hånden",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Flyttet eller trukket i hånden: en udrettet plan lader den stå, hvor den blev sat, og skubber de andre etiketter væk fra den",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "En udrettet plan skubber den igen fri af overlappende etiketter, som de andre; den bliver i sit punkt",
+  "Let labels move": "Lad etiketter flytte sig",
+  "schedule|Columns": "Kolonner",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Ingen type: hvert tegnet element har ét eget lag med denne tykkelse og dette materiale, som senere ændres i Egenskaber kun på det element; giv det derefter en type, eller lav en ud fra det.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Ingen type: dette element beholder sin opbygning som sin egen, tykkelse og materiale ændres her kun på det; vælg en type for at give det en igen.",
@@ -15610,4 +15620,15 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Terræn forenklet: ${m[1]} punkter til ${m[2]}.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `En brudlinje eller en karakterlinje holder terrænet dér: koteangivelsen viser ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Skakten er ${m[1]} mm bred: kabinen, drevets frirum (kontravægtens eller stemplets zone, styreskinnerne) og skaktdørenes fløje kræver ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Skakten er ${m[1]} mm dyb: kabinen, dens døre og frirummet bag den kræver ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Kabinen passer ikke i skakten: med vægge og døre kræver den mindst ${m[1]} × ${m[2]} mm frit; skakten er ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: en kabine på ${m[1]} m² kræver en mærkelast på mindst ${m[2]} kg (${m[3]} kg tillader ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} personer kræver en mærkelast på ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} personer kræver en kabine på ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 type ${m[1]}: kabinen er mindst ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 type ${m[1]}: døren er mindst ${m[2]} mm bred.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `En hydraulisk elevator kører op til ca. 18 m; denne kører ${m[1]} m.`],
 ];

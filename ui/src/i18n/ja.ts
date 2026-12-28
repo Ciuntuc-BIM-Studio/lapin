@@ -12,6 +12,16 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  "The door is wider than the car.": "戸がかごより広くなっています。",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ホームエレベーター（EN 81-41）の速度は最大 0.15 m/s です。",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "ホームエレベーター（EN 81-41）の積載は約 500 kg までです。",
+  "A through car keeps its counterweight at a side.": "二方向出入口のかごは、つり合いおもりを側面に置きます。",
+  "Let it move with the others": "ほかのラベルと一緒に動かす",
+  "Placed by hand": "手で配置",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "手で移動またはドラッグされました：水平に保つ平面図はそれを置かれた場所に残し、ほかのラベルをそこから離します",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "水平に保つ平面図は、ほかのラベルと同じく、重なったラベルから再び少しずらします。点はそのままです",
+  "Let labels move": "ラベルを動かせるようにする",
+  "schedule|Columns": "列",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "タイプなし：描いた各要素は、この厚さと材料の独自の層を1つ持ち、後でプロパティでその要素だけ変更できます。あとでタイプを割り当てるか、それからタイプを作成できます。",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "タイプなし：この要素は構成を独自のものとして保持し、厚さと材料はここでこの要素だけ変更されます。タイプを選ぶと再びタイプを持ちます。",
@@ -22120,4 +22130,15 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `地形を簡略化しました：${m[1]} 点から ${m[2]} 点へ。`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `そこでは破断線または特徴線が地面を保持しています：スポットレベルは ${m[1]} を示します。`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `昇降路の幅は ${m[1]} mm です：かご、駆動のすき間（つり合いおもりまたはジャッキの区域、ガイドレール）、乗場戸の戸板に ${m[2]} mm 必要です。`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `昇降路の奥行きは ${m[1]} mm です：かご、その戸、背後のすき間に ${m[2]} mm 必要です。`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `かごが昇降路に入りません：壁と戸を含めて有効 ${m[1]} × ${m[2]} mm 以上必要です。昇降路は ${m[3]} × ${m[4]} mm です。`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20：${m[1]} m² のかごには少なくとも ${m[2]} kg の積載量が必要です（${m[3]} kg では ${m[4]} m² まで）。`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20：${m[1]} 人には ${m[2]} kg の積載量が必要です。`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20：${m[1]} 人には ${m[2]} m² のかごが必要です。`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 タイプ ${m[1]}：かごは ${m[2]} × ${m[3]} mm 以上です。`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 タイプ ${m[1]}：戸の幅は ${m[2]} mm 以上です。`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `油圧エレベーターの行程は約 18 m までです。このエレベーターは ${m[1]} m です。`],
 ];

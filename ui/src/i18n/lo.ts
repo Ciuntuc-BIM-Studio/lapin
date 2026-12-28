@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "The door is wider than the car.": "ປະຕູກວ້າງກວ່າຫ້ອງໂດຍສານ.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ລິຟບ້ານ (EN 81-41) ແລ່ນໄດ້ສູງສຸດ 0.15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "ລິຟບ້ານ (EN 81-41) ບັນທຸກໄດ້ປະມານ 500 kg.",
+  "A through car keeps its counterweight at a side.": "ຫ້ອງໂດຍສານສອງທາງເຂົ້າ ມີນ້ຳໜັກຖ່ວງຢູ່ດ້ານຂ້າງ.",
+  "Let it move with the others": "ໃຫ້ມັນເລື່ອນໄປພ້ອມກັບອັນອື່ນ",
+  "Placed by hand": "ວາງດ້ວຍມື",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "ຍ້າຍ ຫຼື ລາກດ້ວຍມື: ແຜນຜັງທີ່ຈັດລະດັບຈະປ່ອຍມັນໄວ້ບ່ອນທີ່ວາງ ແລະ ເລື່ອນປ້າຍອື່ນໃຫ້ພົ້ນຈາກມັນ",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "ແຜນຜັງທີ່ຈັດລະດັບຈະເລື່ອນມັນໃຫ້ພົ້ນຈາກປ້າຍທີ່ຊ້ອນກັນອີກ ຄືກັບອັນອື່ນ; ມັນຢູ່ທີ່ຈຸດຂອງມັນ",
+  "Let labels move": "ໃຫ້ປ້າຍເລື່ອນໄດ້",
+  "schedule|Columns": "ຖັນ",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ບໍ່ມີປະເພດ: ແຕ່ລະອົງປະກອບທີ່ແຕ້ມມີຊັ້ນຂອງຕົນເອງໜຶ່ງຊັ້ນ ດ້ວຍຄວາມໜາ ແລະ ວັດສະດຸນີ້ ເຊິ່ງປ່ຽນໄດ້ພາຍຫຼັງໃນຄຸນສົມບັດສະເພາະອົງປະກອບນັ້ນ; ຈາກນັ້ນສາມາດກຳນົດປະເພດໃຫ້ ຫຼື ສ້າງປະເພດຈາກມັນໄດ້.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ບໍ່ມີປະເພດ: ອົງປະກອບນີ້ຮັກສາໂຄງສ້າງຊັ້ນເປັນຂອງຕົນເອງ, ຄວາມໜາ ແລະ ວັດສະດຸປ່ຽນຢູ່ນີ້ສະເພາະມັນ; ເລືອກປະເພດເພື່ອໃຫ້ມັນມີປະເພດອີກ.",
@@ -15667,4 +15677,15 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `ເຮັດພື້ນດິນໃຫ້ງ່າຍແລ້ວ: ຈາກ ${m[1]} ຈຸດເຫຼືອ ${m[2]} ຈຸດ.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `ເສັ້ນຫັກພື້ນດິນ ຫຼື ເສັ້ນລັກສະນະຍຶດພື້ນດິນບ່ອນນັ້ນໄວ້: ລະດັບຈຸດອ່ານໄດ້ ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `ຊ່ອງລິຟກວ້າງ ${m[1]} mm: ຫ້ອງໂດຍສານ, ໄລຍະຫ່າງຂອງລະບົບຂັບ (ເຂດນ້ຳໜັກຖ່ວງ ຫຼື ລູກສູບ, ລາງນຳທາງ) ແລະ ບານປະຕູຊັ້ນ ຕ້ອງການ ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `ຊ່ອງລິຟເລິກ ${m[1]} mm: ຫ້ອງໂດຍສານ, ປະຕູຂອງມັນ ແລະ ໄລຍະຫ່າງດ້ານຫຼັງ ຕ້ອງການ ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `ຫ້ອງໂດຍສານບໍ່ພໍດີກັບຊ່ອງລິຟ: ພ້ອມຝາ ແລະ ປະຕູ ຕ້ອງການຢ່າງໜ້ອຍ ${m[1]} × ${m[2]} mm; ຊ່ອງລິຟແມ່ນ ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: ຫ້ອງໂດຍສານ ${m[1]} m² ຕ້ອງການນ້ຳໜັກບັນທຸກຢ່າງໜ້ອຍ ${m[2]} kg (${m[3]} kg ອະນຸຍາດ ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} ຄົນ ຕ້ອງການນ້ຳໜັກບັນທຸກ ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} ຄົນ ຕ້ອງການຫ້ອງໂດຍສານ ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 ປະເພດ ${m[1]}: ຫ້ອງໂດຍສານຢ່າງໜ້ອຍ ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 ປະເພດ ${m[1]}: ປະຕູກວ້າງຢ່າງໜ້ອຍ ${m[2]} mm.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `ລິຟໄຮໂດຼລິກແລ່ນໄດ້ປະມານ 18 m; ອັນນີ້ແລ່ນ ${m[1]} m.`],
 ];

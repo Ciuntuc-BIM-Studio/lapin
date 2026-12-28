@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "The door is wider than the car.": "ประตูกว้างกว่าห้องโดยสาร.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ลิฟต์บ้าน (EN 81-41) วิ่งได้ไม่เกิน 0.15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "ลิฟต์บ้าน (EN 81-41) รับน้ำหนักได้ราว 500 kg.",
+  "A through car keeps its counterweight at a side.": "ห้องโดยสารแบบทะลุวางน้ำหนักถ่วงไว้ด้านข้าง.",
+  "Let it move with the others": "ให้เลื่อนไปพร้อมกับป้ายอื่น",
+  "Placed by hand": "วางด้วยมือ",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "ย้ายหรือลากด้วยมือ: แปลนที่ปรับระดับจะคงไว้ตรงที่วาง และเลื่อนป้ายอื่นให้พ้นจากมัน",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "แปลนที่ปรับระดับจะเลื่อนให้พ้นจากป้ายที่ซ้อนกันอีกครั้ง เหมือนป้ายอื่น; ยังคงอยู่ที่จุดของมัน",
+  "Let labels move": "ให้ป้ายเลื่อนได้",
+  "schedule|Columns": "คอลัมน์",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "ไม่มีชนิด: แต่ละองค์ประกอบที่วาดมีชั้นของตัวเองหนึ่งชั้น ด้วยความหนาและวัสดุนี้ ซึ่งเปลี่ยนภายหลังในคุณสมบัติได้เฉพาะองค์ประกอบนั้น จากนั้นจะกำหนดชนิดให้ หรือสร้างชนิดจากองค์ประกอบนั้นก็ได้.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "ไม่มีชนิด: องค์ประกอบนี้เก็บโครงสร้างชั้นไว้เป็นของตัวเอง ความหนาและวัสดุเปลี่ยนที่นี่เฉพาะองค์ประกอบนี้ เลือกชนิดเพื่อให้มีชนิดอีกครั้ง.",
@@ -21789,4 +21799,15 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `ทำให้ภูมิประเทศเรียบง่ายแล้ว: จาก ${m[1]} จุดเหลือ ${m[2]} จุด`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `เส้นหักมุมหรือเส้นลักษณะเด่นยึดพื้นดินตรงนั้นไว้: ระดับจุดสำรวจอ่านได้ ${m[1]}`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `ช่องลิฟต์กว้าง ${m[1]} mm: ตัวลิฟต์ ระยะเผื่อของระบบขับ (โซนน้ำหนักถ่วงหรือลูกสูบ รางนำ) และบานประตูชั้น ต้องการ ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `ช่องลิฟต์ลึก ${m[1]} mm: ตัวลิฟต์ ประตู และระยะเผื่อด้านหลัง ต้องการ ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `ตัวลิฟต์ไม่พอดีกับช่องลิฟต์: รวมผนังและประตูต้องการอย่างน้อย ${m[1]} × ${m[2]} mm; ช่องลิฟต์มีขนาด ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: ห้องโดยสาร ${m[1]} m² ต้องมีน้ำหนักบรรทุกพิกัดอย่างน้อย ${m[2]} kg (${m[3]} kg ให้ได้ ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} คนต้องมีน้ำหนักบรรทุกพิกัด ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} คนต้องมีห้องโดยสาร ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 แบบ ${m[1]}: ห้องโดยสารอย่างน้อย ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 แบบ ${m[1]}: ประตูกว้างอย่างน้อย ${m[2]} mm.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `ลิฟต์ไฮดรอลิกวิ่งได้ราว 18 m; ตัวนี้วิ่ง ${m[1]} m.`],
 ];

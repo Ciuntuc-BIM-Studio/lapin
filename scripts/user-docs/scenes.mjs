@@ -12603,6 +12603,21 @@ export const scenes = [
       await t.until(async () => (await page.locator(dialog).count()) === 0, 'the drawing comes in once its system is confirmed');
       const after = JSON.stringify((await t.call('doc.query', { name: 'project.location', args: {} }).catch(() => null)) ?? null);
       t.expect(before === after, 'the project\'s system, base point, true north and heights are unchanged');
+      // File → Link DXF or DWG… by the map asks the same (decision 4912): the same box, and the system chosen kept on the link.
+      await page.evaluate(async (data) => {
+        (await import('/src/engine/files.ts')).dxfFile.current = { name: 'survey.dxf', data, mode: 'xref' };
+        (await import('/src/app/store.ts')).useUi.setState({ dialog: 'importDxf' });
+      }, Buffer.from(dxf).toString('base64'));
+      await t.until(async () => (await page.locator(`${dialog} select`).count()) > 0, 'the Link DXF dialog offers to place it by the map');
+      await page.locator(`${dialog} [data-action=dialog-primary]`).click();
+      await box.waitFor({ timeout: 8000 });
+      t.expect(((await box.textContent()) ?? '').includes('EPSG:25830'), 'Link DXF asks for the drawing\'s system in the same box');
+      await t.wait(400);
+      await t.shot('dxf-link-crs-confirm', { of: '.ask-box', pad: 12 });
+      await box.locator('.btn.primary').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.props?.kind === 'xref' && n.props.options?.crs === 'EPSG:25830'), 'the link is made, its system kept');
+      const linked = JSON.stringify((await t.call('doc.query', { name: 'project.location', args: {} }).catch(() => null)) ?? null);
+      t.expect(before === linked, 'the link changes nothing of the project\'s location either');
       await t.ui({ keyPlan: true });
     },
   },
@@ -15490,7 +15505,7 @@ export const scenes = [
       await t.shot('plan-orientation-level', { of: '[data-testid=plan]', pad: 0 });
       // Move overlapping labels apart (forum topic 641, decision 4830; on with Adjust annotations): a note written over the
       // living room's name is nudged clear of it, a little, and only on the drawing; switched off, it lies over it again.
-      await t.cmd('drafting.addText', { viewId: turned.id, at: at(3.65, 4.1), text: 'Parquet floor' });
+      const note = await t.cmd('drafting.addText', { viewId: turned.id, at: at(3.65, 4.1), text: 'Parquet floor' });
       await t.page.locator('[data-testid=plan-orientation]').first().click();
       await t.wait(400);
       const nudgeItem = t.page.getByRole('menuitem').last();
@@ -15509,6 +15524,23 @@ export const scenes = [
       await t.cmd('view.setOrientation', { id: turned.id, nudgeLabels: true });
       await t.wait(1000);
       await t.shot('plan-orientation-nudge', { of: '[data-testid=plan]', pad: 0 });
+      // A label placed by hand let move again (forum topic 641, decision 4913): the note dragged a hair is the user's and
+      // stays over the name; Let it move with the others, beside Placed by hand in its properties, nudges it clear again.
+      const noteAt = async () => (await t.call('doc.query', { name: 'view.drawing', args: { id: turned.id } })).pens.flatMap((p) => p.texts ?? []).find((x) => x.text === 'Parquet floor');
+      await t.cmd('element.transform', { ids: [note.id], op: 'move', by: [0.001, 0] });
+      t.expect((await t.nodes()).find((n) => n.id === note.id)?.props.placedByHand === true, 'a text moved by hand is placed by hand');
+      await t.cmd('view.setOrientation', { id: turned.id, nudgeLabels: false });
+      const own = await noteAt();
+      await t.cmd('view.setOrientation', { id: turned.id, nudgeLabels: true });
+      const pinned = await noteAt();
+      t.expect(Math.hypot(pinned.x - own.x, pinned.y - own.y) < 1e-6, 'placed by hand, the note is drawn at its own point; the room\'s name gives way if anything does');
+      await select(t, note.id);
+      await t.until(async () => (await t.page.locator('[data-testid=label-let-move]').count()) === 1, 'Let it move with the others under its Position in Properties');
+      await t.shot('label-placed-by-hand', { of: 'aside.props', pad: 0, maxHeight: 620 });
+      await t.page.locator('[data-testid=label-let-move]').click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === note.id)?.props.placedByHand !== true, 'Let it move with the others takes the mark off');
+      t.expect(Math.abs(await spots() - parted) < 0.05, 'the two are parted as before the note was placed by hand');
+      await t.ui({ selection: null, selected: [] });
       // On its sheet the plan prints as it shows: the walls level and upright, the texts readable.
       const sheet = await t.cmd('sheet.create', { name: 'Turned plan', number: 'A-110', paper: 'A3' });
       await t.cmd('sheet.addViewport', { id: sheet.id, viewId: turned.id, x: 200, y: 140 });

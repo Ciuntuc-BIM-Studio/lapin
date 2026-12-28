@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "The door is wider than the car.": "Η πόρτα είναι φαρδύτερη από τον θάλαμο.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Ένας οικιακός ανελκυστήρας (EN 81-41) κινείται το πολύ με 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Ένας οικιακός ανελκυστήρας (EN 81-41) μεταφέρει έως περίπου 500 kg.",
+  "A through car keeps its counterweight at a side.": "Ένας διαμπερής θάλαμος έχει το αντίβαρο στο πλάι.",
+  "Let it move with the others": "Άφησέ την να μετακινείται με τις άλλες",
+  "Placed by hand": "Τοποθετημένη με το χέρι",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Μετακινήθηκε ή σύρθηκε με το χέρι: μια ευθυγραμμισμένη κάτοψη την αφήνει εκεί που μπήκε και απομακρύνει τις άλλες ετικέτες από αυτήν",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Μια ευθυγραμμισμένη κάτοψη την απομακρύνει ξανά από επικαλυπτόμενες ετικέτες, όπως τις άλλες· μένει στο σημείο της",
+  "Let labels move": "Να μετακινούνται οι ετικέτες",
+  "schedule|Columns": "Στήλες",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Χωρίς τύπο: κάθε στοιχείο που σχεδιάζεται έχει μία δική του στρώση, με αυτό το πάχος και αυτό το υλικό, που αλλάζουν αργότερα στις Ιδιότητες μόνο σε εκείνο το στοιχείο· μετά μπορείτε να του δώσετε τύπο ή να δημιουργήσετε έναν από αυτό.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Χωρίς τύπο: αυτό το στοιχείο κρατά τη σύνθεσή του ως δική του, με πάχος και υλικό που αλλάζουν εδώ μόνο σε αυτό· επιλέξτε τύπο για να του δώσετε ξανά έναν.",
@@ -21700,4 +21710,15 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Το έδαφος απλοποιήθηκε: από ${m[1]} σε ${m[2]} σημεία.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Μια γραμμή θραύσης ή χαρακτηριστική γραμμή κρατά εκεί το έδαφος: το υψομετρικό σημείο δείχνει ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Το φρεάτιο έχει πλάτος ${m[1]} mm: ο θάλαμος, τα διάκενα του μηχανισμού (ζώνη αντίβαρου ή εμβόλου, οδηγοί) και τα φύλλα των θυρών ορόφου χρειάζονται ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Το φρεάτιο έχει βάθος ${m[1]} mm: ο θάλαμος, οι πόρτες του και το διάκενο πίσω του χρειάζονται ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Ο θάλαμος δεν χωρά στο φρεάτιο: με τα τοιχώματα και τις πόρτες χρειάζεται τουλάχιστον ${m[1]} × ${m[2]} mm καθαρά· το φρεάτιο είναι ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: θάλαμος ${m[1]} m² χρειάζεται ονομαστικό φορτίο τουλάχιστον ${m[2]} kg (${m[3]} kg επιτρέπουν ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} άτομα χρειάζονται ονομαστικό φορτίο ${m[2]} kg.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} άτομα χρειάζονται θάλαμο ${m[2]} m².`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 τύπος ${m[1]}: ο θάλαμος είναι τουλάχιστον ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 τύπος ${m[1]}: η πόρτα έχει πλάτος τουλάχιστον ${m[2]} mm.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Ένας υδραυλικός ανελκυστήρας διανύει έως περίπου 18 m· αυτός διανύει ${m[1]} m.`],
 ];

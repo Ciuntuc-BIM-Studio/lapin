@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  "The door is wider than the car.": "Durys platesnės už kabiną.",
+  "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Namų liftas (EN 81-41) važiuoja ne greičiau kaip 0,15 m/s.",
+  "A home lift (EN 81-41) carries up to about 500 kg.": "Namų liftas (EN 81-41) kelia iki maždaug 500 kg.",
+  "A through car keeps its counterweight at a side.": "Pereinamoji kabina atsvarą laiko šone.",
+  "Let it move with the others": "Leisti judėti kartu su kitomis",
+  "Placed by hand": "Padėta ranka",
+  "Moved or dragged by hand: a levelled plan leaves it where it was put and nudges the other labels clear of it": "Perkelta ar nutempta ranka: ištiesintas planas palieka ją ten, kur padėta, ir atitraukia nuo jos kitas etiketes",
+  "A levelled plan nudges it clear of overlapping labels again, as the others; it stays at its point": "Ištiesintas planas vėl atitraukia ją nuo persidengiančių etikečių, kaip ir kitas; ji lieka savo taške",
+  "Let labels move": "Leisti etiketėms judėti",
+  "schedule|Columns": "Stulpeliai",
   // No type for walls and floors (forum chat, Akani 18.12.2026).
   "No type: each element drawn has one layer of its own, this thickness and material, changed later in Properties on that element alone; pick a type for it then, or make one from it.": "Be tipo: kiekvienas nubraižytas elementas turi vieną savo sluoksnį su šiuo storiu ir medžiaga, kurie vėliau keičiami Savybėse tik tame elemente; po to jam galima priskirti tipą arba sukurti tipą iš jo.",
   "No type: this element keeps its build-up as its own, its thickness and material changed here on it alone; pick a type to give it one again.": "Be tipo: šis elementas išlaiko savo sandarą kaip savą, storis ir medžiaga keičiami čia tik jame; pasirinkite tipą, kad jis vėl turėtų tipą.",
@@ -21705,4 +21715,15 @@ export const LT_PATTERNS: Language['patterns'] = [
   // Terrain simplified and the spot level under a feature line (report 388).
   [/^Terrain simplified: (\d+) points to (\d+)\.$/, (m) => `Reljefas supaprastintas: iš ${m[1]} taškų į ${m[2]}.`],
   [/^A breakline or a feature line holds the ground there: the spot level reads (.+)\.$/, (m) => `Nutraukimo arba būdingoji linija ten laiko žemę: taško aukščio žymė rodo ${m[1]}.`],
+  // A lift's shaft smaller than its car needs (in-app report #389 follow-up, decision 4914).
+  [/^The shaft is (\S+) mm wide: the car, its drive's clearances \(the counterweight's or the jack's zone, the guide rails\) and the landing doors' panels need (\S+) mm\.$/, (m) => `Šachtos plotis ${m[1]} mm: kabinai, pavaros tarpams (atsvaro ar stūmoklio zona, kreipiančiosios) ir aukštų durų varčioms reikia ${m[2]} mm.`],
+  [/^The shaft is (\S+) mm deep: the car, its doors and the clearance behind it need (\S+) mm\.$/, (m) => `Šachtos gylis ${m[1]} mm: kabinai, jos durims ir tarpui už jos reikia ${m[2]} mm.`],
+  [/^The car does not fit in the shaft: with its walls and doors it needs at least (\S+) × (\S+) mm clear; the shaft is (\S+) × (\S+) mm\.$/, (m) => `Kabina netelpa šachtoje: su sienomis ir durimis jai reikia bent ${m[1]} × ${m[2]} mm laisvai; šachta yra ${m[3]} × ${m[4]} mm.`],
+  // What EN 81-20, EN 81-70 and EN 81-41 say of a lift as configured (decision 4914).
+  [/^EN 81-20: a car of (\S+) m² needs a rated load of at least (\S+) kg \((\S+) kg allows (\S+) m²\)\.$/, (m) => `EN 81-20: ${m[1]} m² kabinai reikia bent ${m[2]} kg vardinės apkrovos (${m[3]} kg leidžia ${m[4]} m²).`],
+  [/^EN 81-20: (\d+) persons need a rated load of (\S+) kg\.$/, (m) => `EN 81-20: ${m[1]} asmenims reikia ${m[2]} kg vardinės apkrovos.`],
+  [/^EN 81-20: (\d+) persons need a car of (\S+) m²\.$/, (m) => `EN 81-20: ${m[1]} asmenims reikia ${m[2]} m² kabinos.`],
+  [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 tipas ${m[1]}: kabina bent ${m[2]} × ${m[3]} mm.`],
+  [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 tipas ${m[1]}: durys bent ${m[2]} mm pločio.`],
+  [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Hidraulinis liftas kyla iki maždaug 18 m; šis kyla ${m[1]} m.`],
 ];

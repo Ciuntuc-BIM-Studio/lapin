@@ -26,10 +26,10 @@ public sealed class ElevatorShaftSizeTests
         { "accessible", 1600, 1800 },          // 1100 × 1400, side 900 — KONE 1600 × 1800, TK evolution 300 1600 × 1800
         { "hospital", 1720, 3080 },            // 1200 × 2300 through, side 3 panels 1100 — TK evolution 300 single 1745 × 2700
         { "goods", 2500, 3100 },               // 1500 × 2700, side 1500 — TK evolution 300 (door 1300) 2225 × 3100
-        { "hydraulic", 1600, 1800 },           // 1100 × 1400, side 800: as a traction car (indicative)
+        { "hydraulic", 1600, 1800 },           // 1100 × 1400, side 800: as a traction car (indicative; no hydraulic maker's shaft table could be read in full, 28.12.2026)
         { "mrl", 1600, 2500 },                 // 1100 × 2100, side 900 — KONE 1600 × 2500, TK evolution 300 1600 × 2500
         { "panoramic", 1750, 1700 },           // 1100 × 1400, centre 800 — KONE 1740 × 1700
-        { "home", 1200, 1320 },                // 800 × 950, side 700 — makers' home lifts: about car + 400 across
+        { "home", 1200, 1320 },                // 800 × 950, side 700 — across as makers: Aritco HomeLift Access car + 400, Cibes A4000/A5000 opening + 400 (decision 4914); deeper than their swing-door + 120–163, as Lapin draws a sliding door and a car door
     };
 
     [Theory]

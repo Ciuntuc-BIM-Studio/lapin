@@ -139,7 +139,8 @@ export function FieldScheduleDialog() {
           {/* Rychlas's right-hand table (forum topic 121): a storey written once over its rows. */}
           {groupBy.length > 0 && o.groupColumns !== false && <FrameRow label="Merge their repeated values" title={MERGE_TIP}><input type="checkbox" checked={o.mergeGroups === true} onChange={(e) => setO({ ...o, mergeGroups: e.target.checked || undefined })} data-testid="fs-merge-groups" /></FrameRow>}
 
-          <h4 className="eyebrow">Columns</h4>
+          {/* Its own meaning: a table's columns, not structural ones (in Romanian Coloane, not Stâlpi). */}
+          <h4 className="eyebrow" data-i18n-ctx="schedule">Columns</h4>
           <p className="muted small">A field or a formula (= NetSideArea * 1.1). When rows are grouped, the aggregate says how a column's values are added up.</p>
           <p className="muted small">In a formula, @total(field) is the field's sum over the whole schedule and @group(field) its sum over the row's group (its subtotal values, else its grouping): = Area / @total(Area).</p>
           <div className="fs-rows" data-testid="fs-columns">
