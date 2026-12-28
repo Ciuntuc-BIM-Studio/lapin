@@ -432,7 +432,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ![Meniul Edit](shots/menu-edit.webp)
 
-- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) și Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Adjust last operation (<kbd>Shift</kbd>+<kbd>F9</kbd>), Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) și Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (unde ediția le are), Check și Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), panourile Script și Graphs (unde ediția le are), Customize My tools, Quick tools, Extensions…, Interface… și Keyboard shortcuts….
 
@@ -473,6 +473,14 @@ Așadar <kbd>Tab</kbd> în caseta de intrare directă este câmpul următor oriu
 Un tab 3D își păstrează starea cât lucrezi în altă vedere: camera (de unde privește, perspectivă sau ortogonală) și **caseta de secțiune**, pornită sau oprită și unde ai lăsat-o, sunt ca atunci când te întorci dintr-un plan sau dintr-o planșă. Fiecare vedere 3D (3D-ul simplu și fiecare vedere salvată) o ține pe a ei cât timp proiectul e deschis; camera și caseta proprii ale unei vederi salvate o deschid când nu s-a păstrat încă nimic.
 
 Un clic dreapta pe tab oferă același lucru: **Deschide într-o fereastră nouă**, **Împarte: deschide alături**, **Împarte: deschide dedesubt** (sau **Deschide în celălalt panou** când vederea e împărțită), **Închide** și **Închide-le pe celelalte**. Butonul de fereastră din dreapta taburilor și **Vedere → Fereastră nouă** deschid vederea din față într-o fereastră separată. Ferestrele împart modelul, selecția, nivelul și unealta; fiecare își păstrează zoomul.
+
+## Ajustează ultima operație
+
+După **Paralelă**, **Mută**, **Copiază**, **Rotește**, **Scalează**, **Repetare**, **Racordare**, **Teșire**, **Împinge/Trage**, **Extrudare** sau un **Șir de lumini**, în colțul din stânga jos al vederii se deschide un panou mic cu valorile pe care le-a folosit comanda: distanța paralelei, numărul și pasul repetării, unghiul rotirii, deplasarea copiei (X, Y, Z), raza racordării, numărul, pasul și săgeata șirului. Scrii altă valoare și apeși **Enter** (sau ieși din câmp, ori tragi de unitatea lui, cu tragerea pentru ajustare pornită) și comanda se face din nou de unde a pornit, în locul ei: rezultatul se schimbă în vedere, rămâne **un singur** pas de anulare, iar ce a făcut comanda își păstrează identitatea, deci o etichetă, o cotă sau un tabel care numește o copie o găsește în continuare. Lungimile sunt în unitățile proiectului; poți scrie și altă unitate (240cm, 2.4m).
+
+![Panoul Ajustează ultima operație după o repetare](shots/adjust-last.webp)
+
+Panoul se pliază la titlul lui (săgeata), iar **Shift+F9** (**Ajustează ultima operație**, în scurtături) îl deschide din nou cu cursorul în primul câmp (F9 rămâne prinderea pe grilă). Panoul dispare când faci orice altceva în model, anulezi sau refaci, ori selectezi alt element; un clic în gol îl păstrează. Într-o sesiune comună fiecare își ajustează doar propriul ultim pas, și doar cât timp nimeni n-a schimbat modelul între timp. O valoare pe care comanda o refuză (o racordare prea mare pentru liniile ei) e spusă, iar pasul rămâne cum era.
 
 ## Ce ia un clic
 

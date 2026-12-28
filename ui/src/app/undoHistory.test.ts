@@ -55,7 +55,8 @@ describe('the undo history', () => {
 
   it('is in Edit beside Undo and Redo, for a guest who edits too', () => {
     const first = MENUS.edit.groups[0];
-    expect(first.map((e) => e.id)).toEqual(['app.undo', 'app.redo', 'app.undoHistory', 'app.redoHistory']);
+    // Adjust last operation beside them (docs/plan-adjust-last.md).
+    expect(first.map((e) => e.id)).toEqual(['app.undo', 'app.redo', 'app.undoHistory', 'app.redoHistory', 'app.adjustLast']);
     expect(first.every((e) => e.guest === 'editor')).toBe(true);
   });
 

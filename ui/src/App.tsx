@@ -70,6 +70,7 @@ import { ToolTipHost } from './shell/ToolTipHost';
 import { StartScreen } from './shell/StartScreen';
 import { useHudFacts, ViewportHud } from './shell/ViewportHud';
 import { Docked, OverlayDocks } from './shell/OverlayDock';
+import { AdjustLastPanel } from './shell/AdjustLastPanel';
 import { TabHoldList } from './viewport/TabHoldList';
 import { CadPrompt } from './viewport/cad/CommandLine';
 import { StatusQuick } from './shell/StatusQuick';
@@ -455,6 +456,7 @@ function PaneBody({ i }: { i: number }) {
           {/* The Gantt and the estimate are tables with their own toolbar: no HUD, quick tools or selection card over them. */}
           {active && !isTableView(view) && <ViewportHud />}
           {active && !isTableView(view) && <SelectionCard />}
+          {active && !isTableView(view) && <AdjustLastPanel />}
           {active && !isTableView(view) && <TabHoldList />}
           {active && !isTableView(view) && overlays().map((Overlay, k) => <PartBoundary key={k} part={Overlay.displayName ?? Overlay.name ?? 'Overlay'} overlay><Overlay /></PartBoundary>)}
           {active && error && <ErrorBox error={error} />}

@@ -20,6 +20,16 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Điều chỉnh thao tác cuối",
+  "Adjust last operation (Shift+F9)": "Điều chỉnh thao tác cuối (Shift+F9)",
+  "Displacement": "Độ dời",
+  "Row step": "Bước hàng",
+  "First distance": "Khoảng cách thứ nhất",
+  "Second distance": "Khoảng cách thứ hai",
+  "Sag": "Độ võng",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Bước cuối không có giá trị để điều chỉnh: hãy chạy trước Offset, Di chuyển, Sao chép, Xoay, Tỉ lệ, Mảng, Bo tròn, Vát cạnh, Đẩy/Kéo, Đùn hoặc Dây đèn.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Không thể điều chỉnh bước cuối: chỉ điều chỉnh được giá trị của chính lệnh cuối, khi từ đó đến giờ chưa có gì khác thay đổi.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Cấp chọn",

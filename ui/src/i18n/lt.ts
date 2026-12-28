@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Koreguoti paskutinę operaciją",
+  "Adjust last operation (Shift+F9)": "Koreguoti paskutinę operaciją (Shift+F9)",
+  "Displacement": "Poslinkis",
+  "Row step": "Eilių žingsnis",
+  "First distance": "Pirmas atstumas",
+  "Second distance": "Antras atstumas",
+  "Sag": "Įlinkis",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Paskutinis žingsnis neturi reikšmių koreguoti: pirmiausia paleiskite Lygiagretę, Perkelti, Kopijuoti, Pasukti, Mastelį, Masyvą, Suapvalinimą, Nuožulą, Stumti/Traukti, Išspausti arba Lempučių girliandą.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Paskutinio žingsnio koreguoti negalima: koreguojamos tik paskutinės komandos reikšmės, kol nuo tada niekas kitas nepasikeitė.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Pasirinkimo lygis",

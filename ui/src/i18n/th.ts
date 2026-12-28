@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "ปรับการดำเนินการล่าสุด",
+  "Adjust last operation (Shift+F9)": "ปรับการดำเนินการล่าสุด (Shift+F9)",
+  "Displacement": "การเลื่อน",
+  "Row step": "ระยะแถว",
+  "First distance": "ระยะแรก",
+  "Second distance": "ระยะที่สอง",
+  "Sag": "ระยะหย่อน",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "ขั้นตอนล่าสุดไม่มีค่าให้ปรับ: ให้เรียกใช้ ออฟเซ็ต, ย้าย, คัดลอก, หมุน, ย่อขยาย, อาร์เรย์, ลบมุมโค้ง, ลบมุมเฉียง, ดัน/ดึง, ยืดขึ้นรูป หรือ สายไฟประดับ ก่อน.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "ไม่สามารถปรับขั้นตอนล่าสุดได้: ปรับได้เฉพาะค่าของคำสั่งล่าสุด ตราบใดที่ไม่มีสิ่งอื่นเปลี่ยนแปลงตั้งแต่นั้น.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "ระดับการเลือก",

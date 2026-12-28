@@ -86,6 +86,8 @@ public static class CommandCatalogue
             if (Entry(from, name)?["description"] is JsonValue d) o["description"] = d.DeepClone();
             if (Entry(from, name)?["returns"] is JsonValue r) o["returns"] = r.DeepClone();
             if (session.Catalog.AliasOf(name) is { } use) { o["deprecated"] = true; o["use"] = use; }
+            // What Adjust last operation can do again with other values (docs/plan-adjust-last.md): AdjustLast's list, as the file has it.
+            if (ReferenceEquals(from, commands) && Entry(from, name)?["adjust"] is JsonArray adjust) o["adjust"] = adjust.DeepClone();
             return o;
         }
         var c = new JsonArray();

@@ -17,6 +17,16 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "כוונון הפעולה האחרונה",
+  "Adjust last operation (Shift+F9)": "כוונון הפעולה האחרונה (Shift+F9)",
+  "Displacement": "הזזה",
+  "Row step": "מרווח שורות",
+  "First distance": "מרחק ראשון",
+  "Second distance": "מרחק שני",
+  "Sag": "שקיעה",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "לצעד האחרון אין ערכים לכוונון: הפעילו קודם היסט, הזזה, העתקה, סיבוב, שינוי קנה מידה, מערך, עיגול פינה, שיפוע, דחיפה/משיכה, שליפה או שרשרת אורות.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "לא ניתן לכוונן את הצעד האחרון: רק ערכי הפקודה האחרונה ניתנים לכוונון, כל עוד דבר אחר לא השתנה מאז.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "רמת בחירה",

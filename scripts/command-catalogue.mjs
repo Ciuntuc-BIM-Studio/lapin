@@ -337,6 +337,26 @@ export function vocabularyWords() {
   return JSON.parse(readFileSync(file, 'utf8')).words.map(({ command, label, autocad, rhino, where, prompts, engine, tool }) => ({ command, label, autocad, rhino, where, prompts, engine, ...(tool ? { tool } : {}) }));
 }
 
+/**
+ * The adjustable commands (engine/src/Platform/Lapin.Platform/AdjustLast.cs): each `Adjust("name", Kind("arg", min: …, max: …), …),`
+ * line as [name, [{name, kind, min?, max?}]], the kinds length, angle, count, factor and vector.
+ */
+export function adjustFromSource(files) {
+  const out = [];
+  for (const { file, src } of files) {
+    if (!file.endsWith('AdjustLast.cs')) continue;
+    for (const m of src.matchAll(/^\s*Adjust\("([\w.-]+)",(.*)\),\s*$/gm)) {
+      const params = [...m[2].matchAll(/(Length|Angle|Count|Factor|Vector)\("(\w+)"((?:,\s*(?:(?:min|max):\s*[-\d.eE]+|carries:\s*"\w+"))*)\)/g)].map((p) => {
+        const bound = (k) => { const b = new RegExp(`${k}:\\s*([-\\d.eE]+)`).exec(p[3]); return b ? { [k]: Number(b[1]) } : {}; };
+        const carries = /carries:\s*"(\w+)"/.exec(p[3])?.[1];
+        return { name: p[2], kind: p[1].toLowerCase(), ...bound('min'), ...bound('max'), ...(carries ? { carries } : {}) };
+      });
+      out.push([m[1], params]);
+    }
+  }
+  return out;
+}
+
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
   const files = sources(root);
   indexNamedLists(files);
@@ -401,6 +421,11 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       };
       (commands.has(use) ? commands : queries).set(name, entry);
     }
+  }
+  // What Adjust last operation can do again with other values (docs/plan-adjust-last.md, decision 4801): AdjustLast.cs's lines.
+  for (const [name, adjust] of adjustFromSource(files)) {
+    const c = commands.get(name);
+    if (c) commands.set(name, { ...c, adjust });
   }
   const sorted = (map) => [...map.values()].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
   return { format: 1, commands: sorted(commands), queries: sorted(queries) };

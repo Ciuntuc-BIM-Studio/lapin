@@ -480,21 +480,7 @@ public sealed partial class Session
         Transaction? t;
         try
         {
-            t = Commit(LabelOf(entry, args), edit =>
-            {
-                var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-                if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
-                r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
-                // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
-                Driven.After(ctx, edit, command);
-                // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
-                // theirs), added to the command's result.
-                foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
-                // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
-                TypeDefaults.Settle(edit);
-                // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
-                Components.Settle(ctx, edit);
-            }, author);
+            t = Commit(LabelOf(entry, args), CommandBody(entry, command, args, author, allowLinked, run, x => r = x), author);
         }
         catch
         {
@@ -503,11 +489,35 @@ public sealed partial class Session
         }
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): the ids its new elements took are the ones the script reads back.
         result = t != null && t.Seq == 0 ? AfterReuse(r, t) : r;
+        // A step of its own that Adjust last operation can do again with other values (Session.AdjustLast.cs).
+        if (t is { Seq: not 0 }) NoteAdjustable(t, command, args, author);
         if (t == null) return Empty();
         // In an open step the journal gets the step once, when it is committed (Session.Step.cs).
         if (t.Seq != 0) Emit("tx", t);
         return DiffAfter(t);
     }
+
+    /// <summary>
+    /// What running a command does inside its transaction: its handler, then what follows from any command (the elements a module
+    /// drives, the modules' follow-ups, type defaults, components), its result handed to <paramref name="answer"/>. Shared by
+    /// <see cref="Execute(string, JsonObject, string, out JsonNode?)"/> and <see cref="AmendLast"/>.
+    /// </summary>
+    Action<IEdit> CommandBody(CommandEntry entry, string command, JsonObject args, string author, bool allowLinked, CellRun? run, Action<JsonNode?> answer) => edit =>
+    {
+        var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
+        if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
+        var r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
+        // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
+        Driven.After(ctx, edit, command);
+        // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
+        // theirs), added to the command's result.
+        foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
+        // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
+        TypeDefaults.Settle(edit);
+        // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
+        Components.Settle(ctx, edit);
+        answer(r);
+    };
 
     /// <summary>The longest name a batch may give its undo step.</summary>
     public const int MaxBatchLabel = 120;
@@ -641,6 +651,8 @@ public sealed partial class Session
     public Diff Undo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Undo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -652,6 +664,8 @@ public sealed partial class Session
     public Diff Redo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Redo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -673,6 +687,8 @@ public sealed partial class Session
 
     Diff Steps(string author, int count, bool undo)
     {
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         var done = new List<Transaction>();
         try
@@ -700,7 +716,7 @@ public sealed partial class Session
     public DocState StateFor(string author) => State() with
     {
         CanUndo = _history.CanUndoOf(author), CanRedo = _history.CanRedoOf(author),
-        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author),
+        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author), Adjust = AdjustFor(author),
     };
 
     public JsonNode? Query(string name, JsonObject args)
@@ -1355,7 +1371,7 @@ public sealed partial class Session
     /// <summary>An element ranked by its own priority or the class it is written as (what a reader of a class ranked under it looks at).</summary>
     static bool RaisedEntity(Entity? e) => e != null && (e.Attrs.ContainsKey("cutPriority") || e.Attrs.ContainsKey("exportAs"));
 
-    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount);
+    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount, AdjustFor(History.Me));
 
     NodeDto Dto(Entity e)
     {

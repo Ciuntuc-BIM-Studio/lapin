@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "调整上一步操作",
+  "Adjust last operation (Shift+F9)": "调整上一步操作 (Shift+F9)",
+  "Displacement": "位移",
+  "Row step": "行距",
+  "First distance": "第一距离",
+  "Second distance": "第二距离",
+  "Sag": "垂度",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "上一步没有可调整的值：请先运行偏移、移动、复制、旋转、缩放、阵列、圆角、倒角、推/拉、拉伸或灯串。",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "上一步无法调整：只能调整上一个命令本身的值，且此后没有其他更改。",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "选择层级",

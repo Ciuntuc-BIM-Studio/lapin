@@ -907,7 +907,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // Not a reader's: a site let in to read (docs/plan-web-connect.md) changes nothing.
                 if (!editor && role != ReaderRole && (string?)p["command"] is { } command && SiteCommands.Contains(command)) return null;
                 return editor ? null : "You joined to look: ask the host to let you edit.";
-            case "doc.undo" or "doc.redo" or "project.convertToNative":
+            // Adjust last operation (docs/plan-adjust-last.md): only the caller's own last step, which the session checks.
+            case "doc.undo" or "doc.redo" or "doc.amendLast" or "project.convertToNative":
                 return editor ? null : "You joined to look: ask the host to let you edit.";
             // A command tried on a copy (decision 1792): what the guest could run, for the halftone before the click; read only,
             // with its impact too (forum topic 404), under the same rule.
@@ -1163,6 +1164,13 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.cell": session.MarkCell((string?)p["cell"]); return (new JsonObject { ["cell"] = (string?)p["cell"] }, null);
             case "doc.commit": return (null, session.Commit());
             case "doc.rollback": return (null, session.Rollback());
+            // Adjust last operation (docs/plan-adjust-last.md, decision 4801): {args: {name: value}} the caller's last step done again with
+            // those of its values (the state's `adjust` names them) in its place, one undo step still, its new elements keeping their ids.
+            case "doc.amendLast":
+            {
+                var diff = session.AmendLast(p["args"] as JsonObject ?? throw new CommandException("Which values: {args: {name: value}}."), out var result);
+                return (result?.DeepClone(), diff);
+            }
             // {count}: that many steps in one go (the Undo and Redo lists, forum topic 555, decision 3872); none, one, as always.
             case "doc.undo": return (null, session.Undo(session.Author, StepCount()));
             case "doc.redo": return (null, session.Redo(session.Author, StepCount()));

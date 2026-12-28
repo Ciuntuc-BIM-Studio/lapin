@@ -45,6 +45,7 @@ import { nudgeSelection } from '../viewport/nudge';
 import { useMove3d } from '../viewport/moveIn3d';
 import { cancel as cancelStep } from '../viewport/cad/session';
 import { notify } from './store';
+import { openAdjustLast } from './adjustLast';
 import { biggerUiText, resetUiText, smallerUiText } from './uiTextSize';
 import { useCamera } from '../viewport/camera';
 import { canPlace, findInBrowser, placeOnSheet, viewIdOfTab } from '../shell/browserFind';
@@ -90,6 +91,8 @@ function appCommands(): CommandDef[] {
     { id: 'app.redo', label: 'Redo', category: general, defaults: ['Ctrl+Y', 'Ctrl+Shift+Z'], run: () => { if (gestureFree()) { playSound('undo'); if (!useScope.getState().scope?.redo?.()) void redo(); } } },
     // The steps by name, to undo or redo several at once (forum topic 555, decision 3872).
     { id: 'app.undoHistory', label: 'Undo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canUndo) openUndoMenu('undo'); } },
+    // Adjust last operation (docs/plan-adjust-last.md, decision 4801): Blender's F9, here Shift+F9 (F9 is the grid snap).
+    { id: 'app.adjustLast', label: 'Adjust last operation', category: general, defaults: ['Shift+F9'], run: () => { if (!openAdjustLast()) notify('The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.'); } },
     { id: 'app.redoHistory', label: 'Redo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canRedo) openUndoMenu('redo'); } },
     { id: 'app.new', label: 'New project', category: general, defaults: ['Ctrl+N'], run: () => void runFileAction('file.new') },
     { id: 'app.open', label: 'Open…', category: general, defaults: ['Ctrl+O'], run: () => void runFileAction('file.open') },

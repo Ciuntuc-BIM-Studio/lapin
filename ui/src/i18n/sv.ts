@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Justera senaste åtgärden",
+  "Adjust last operation (Shift+F9)": "Justera senaste åtgärden (Shift+F9)",
+  "Displacement": "Förskjutning",
+  "Row step": "Radavstånd",
+  "First distance": "Första avstånd",
+  "Second distance": "Andra avstånd",
+  "Sag": "Nedhäng",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Det senaste steget har inga värden att justera: kör först Förskjut, Flytta, Kopiera, Rotera, Skala, Mönster, Avrunda, Fasa, Tryck/Dra, Extrudera eller Ljusslinga.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Det senaste steget kan inte justeras: bara det senaste kommandots egna värden kan det, så länge inget annat har ändrats sedan dess.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Markeringsnivå",

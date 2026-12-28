@@ -434,7 +434,7 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Adjust last operation (<kbd>Shift</kbd>+<kbd>F9</kbd>), Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 
@@ -475,6 +475,14 @@ So <kbd>Tab</kbd> in the live input box is the next field everywhere, except at 
 A 3D tab keeps its state while you work in another view: the camera (where it looks from, perspective or orthographic) and the **section box**, on or off and where you left it, are as they were when you come back from a plan or a sheet. Each 3D view (the plain 3D and every saved one) keeps its own, for as long as the project is open; a saved view's own camera and box open it when nothing was kept yet.
 
 A right click on a tab offers the same: **Open in a new window**, **Split: open beside**, **Split: open below** (or **Open in the other pane** when the view is split), **Close** and **Close the others**. The window button at the right of the tabs, and **View → New window**, open the view in front in a window of its own. The windows share the model, the selection, the storey and the tool; each keeps its own zoom.
+
+## Adjust the last operation
+
+After **Offset**, **Move**, **Copy**, **Rotate**, **Scale**, **Array**, **Fillet**, **Chamfer**, **Push/Pull**, **Extrude** or a **Light string**, a small panel opens at the bottom left of the view with the values the command used: the offset's distance, the array's count and step, the rotation's angle, the copy's displacement (X, Y, Z), the fillet's radius, the string's count, spacing and sag. Type another value and press **Enter** (or leave the field, or drag on its unit with drag-to-scrub on) and the command is done again from where it started, in its place: the result changes in the view, it is still **one** undo step, and what the command made keeps its identity, so a tag, a dimension or a schedule that names a copy still finds it. Lengths are in the project's units; you can type another unit (240cm, 2.4m).
+
+![The Adjust last operation panel after an array](shots/adjust-last.webp)
+
+The panel folds to its title (the arrow), and **Shift+F9** (**Adjust last operation**, in the shortcuts) opens it again with the cursor in its first field (F9 stays the grid snap). It goes when you do anything else to the model, undo or redo, or select another element; a click in empty space keeps it. In a shared session each person adjusts only their own last step, and only while nobody has changed the model since. A value the command refuses (a fillet too large for its lines) is said, and the step stays as it was.
 
 ## What a click selects
 

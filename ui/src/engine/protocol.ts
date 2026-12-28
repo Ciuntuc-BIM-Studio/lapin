@@ -135,7 +135,15 @@ export interface DocState {
   canUndo: boolean; canRedo: boolean;
   undoLabel: string | null; redoLabel: string | null;
   dirty: boolean; path: string | null; nodeCount: number; edgeCount: number;
+  /** The caller's last step when Adjust last operation can do it again with other values (docs/plan-adjust-last.md); absent or null otherwise. */
+  adjust?: AdjustState | null;
 }
+
+/** One value Adjust last operation offers: the argument's name, its kind (lengths in metres, angles in degrees), its value (a vector's numbers), its bounds. */
+export interface AdjustValue { name: string; kind: 'length' | 'angle' | 'count' | 'factor' | 'vector'; value: number[]; min?: number | null; max?: number | null }
+
+/** The last step Adjust last operation offers: its command, undo label, sequence number (new at each adjustment), values, and the ids it touched or was given (empty: too many). */
+export interface AdjustState { command: string; label: string; seq: number; params: AdjustValue[]; ids: string[] }
 
 export interface Diff {
   version: number;

@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Προσαρμογή τελευταίας λειτουργίας",
+  "Adjust last operation (Shift+F9)": "Προσαρμογή τελευταίας λειτουργίας (Shift+F9)",
+  "Displacement": "Μετατόπιση",
+  "Row step": "Βήμα σειρών",
+  "First distance": "Πρώτη απόσταση",
+  "Second distance": "Δεύτερη απόσταση",
+  "Sag": "Βέλος κάμψης",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Το τελευταίο βήμα δεν έχει τιμές για προσαρμογή: εκτελέστε πρώτα Παράλληλη, Μετακίνηση, Αντιγραφή, Περιστροφή, Κλίμακα, Διάταξη, Στρογγύλευση, Λοξότμηση, Ώθηση/Έλξη, Εξώθηση ή Γιρλάντα φώτων.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Το τελευταίο βήμα δεν μπορεί να προσαρμοστεί: προσαρμόζονται μόνο οι τιμές της τελευταίας εντολής, εφόσον τίποτε άλλο δεν έχει αλλάξει από τότε.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Επίπεδο επιλογής",

@@ -603,6 +603,44 @@ public sealed class History(ModelStore store)
         return t;
     }
 
+    /// <summary>
+    /// The last step done again another way (Adjust last operation, docs/plan-adjust-last.md, decision 4801): <paramref name="last"/>,
+    /// which must be the top of the history, taken back, and <paramref name="edit"/> run from the state before it, its new entities
+    /// given the ids <paramref name="pool"/> holds (the ones <paramref name="last"/> made, <see cref="IdReuse.Of"/>), so what names
+    /// them keeps working. The transaction it makes takes <paramref name="last"/>'s place: still one undo step, by its author. A throw,
+    /// or an edit that changes nothing, leaves the model and the history as they were (<paramref name="last"/> back on top).
+    /// <paramref name="reverted"/> is called once the step is taken back, before the edit runs.
+    /// </summary>
+    public Transaction Amend(Transaction last, string label, Action<IEdit> edit, IdReuse pool, Action? reverted = null)
+    {
+        if (_open != null) throw new ModelException($"A step is open („{_open.Label}”).");
+        if (_undo.Count == 0 || !ReferenceEquals(_undo[^1], last)) throw new ModelException($"„{last.Label}” is no longer the last step: it cannot be adjusted.");
+        Replaying.Revert(store, last.Entities, last.Relations);
+        _undo.RemoveAt(_undo.Count - 1);
+        var b = new TransactionBuilder(store, NewId);
+        LastRenamed = null;
+        try
+        {
+            // What was built from the step's state is stale now (<paramref name="reverted"/>: the session forgets it).
+            reverted?.Invoke();
+            edit(b);
+            LastRenamed = b.Reuse(pool);
+            if (b.EntityChanges.Count == 0 && b.RelationChanges.Count == 0) throw new ModelException($"With these values „{last.Label}” changes nothing: the step is left as it was.");
+        }
+        catch
+        {
+            b.Rollback();
+            LastRenamed = null;
+            pool.ForgetAgain();
+            Replaying.Apply(store, last.Entities, last.Relations);
+            _undo.Add(last);
+            throw;
+        }
+        var t = new Transaction(++_seq, label, b.EntityChanges, b.RelationChanges, DateTimeOffset.UtcNow, last.Author);
+        Push(t);
+        return t;
+    }
+
     void Push(Transaction t)
     {
         _undo.Add(t);

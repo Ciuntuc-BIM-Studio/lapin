@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Dostosuj ostatnią operację",
+  "Adjust last operation (Shift+F9)": "Dostosuj ostatnią operację (Shift+F9)",
+  "Displacement": "Przesunięcie",
+  "Row step": "Odstęp rzędów",
+  "First distance": "Pierwsza odległość",
+  "Second distance": "Druga odległość",
+  "Sag": "Zwis",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Ostatni krok nie ma wartości do dostosowania: najpierw uruchom Odsunięcie, Przesuń, Kopiuj, Obróć, Skaluj, Szyk, Zaokrąglenie, Fazowanie, Wypchnij/Wciśnij, Wyciągnij lub Łańcuch świateł.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Ostatniego kroku nie można dostosować: dostosowuje się tylko wartości ostatniego polecenia, dopóki nic innego się od tego czasu nie zmieniło.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Poziom zaznaczenia",

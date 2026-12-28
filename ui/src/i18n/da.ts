@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Juster sidste handling",
+  "Adjust last operation (Shift+F9)": "Juster sidste handling (Shift+F9)",
+  "Displacement": "Forskydning",
+  "Row step": "Rækkeafstand",
+  "First distance": "Første afstand",
+  "Second distance": "Anden afstand",
+  "Sag": "Nedhæng",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Det sidste trin har ingen værdier at justere: kør først Forskyd, Flyt, Kopiér, Rotér, Skalér, Række, Afrund, Afskær, Skub/Træk, Ekstrudér eller Lyskæde.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Det sidste trin kan ikke justeres: kun den sidste kommandos egne værdier kan, så længe intet andet er ændret siden.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Valgniveau",

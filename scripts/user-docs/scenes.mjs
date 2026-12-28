@@ -14991,6 +14991,44 @@ export const scenes = [
     },
   },
   {
+    // Adjust last operation (docs/plan-adjust-last.md, decision 4801; Blender's, the owner's request of 28.12.2026): an array's
+    // count changed in the panel after the command, the step done again in its place, its first copies keeping their ids.
+    id: 'interface-adjust-last',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 0, y2: 3 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true });
+      const made = await t.cmd('element.array', { ids: [wall], count: 4, step: [1.5, 0, 0] });
+      t.expect(made?.ids?.length === 3, 'the array makes three copies');
+      await t.until(async () => (await t.page.locator('[data-testid=adjust-last] [data-field=adjust-count]').count()) === 1, 'the Adjust last operation panel shows the array\'s count');
+      await t.wait(800);
+      await t.fit();
+      await t.wait(600);
+      await t.shot('adjust-last', { of: '[data-testid=adjust-last]', pad: 8 });
+      const count = t.page.locator('[data-field=adjust-count]');
+      const copies = async () => (await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.getState().nodes.size));
+      const before = await copies();
+      await count.click();
+      await count.fill('7');
+      await count.press('Enter');
+      await t.until(async () => (await copies()) > before, 'the array takes the new count');
+      await t.wait(800);
+      t.expect((await count.inputValue()) === '7', 'the panel shows the new count');
+      const after = await copies();
+      t.expect(after > before, `more copies (${before} → ${after} entities)`);
+      const undo = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.getState().doc?.undoLabel);
+      t.expect(undo === 'Array', `still one undo step, Array (${undo})`);
+      await t.fit();
+      await t.wait(600);
+      await t.shot('adjust-last-plan', { of: '[data-testid=plan]', pad: 0 });
+      // Undo takes the whole array away and the panel with it.
+      await t.page.evaluate(async () => (await import('/src/engine/session.ts')).undo());
+      await t.until(async () => (await t.page.locator('[data-testid=adjust-last]').count()) === 0, 'an undo closes the panel');
+    },
+  },
+  {
     // Forum topic 73: Quick select by type in the whole project, the count found shown before selecting.
     id: 'interface-quick-select',
     touches: ['core', 'architecture'],

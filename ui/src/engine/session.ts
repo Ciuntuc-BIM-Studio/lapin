@@ -147,6 +147,26 @@ export async function execute(command: string, args: Record<string, unknown> = {
   }
 }
 
+/**
+ * Adjust last operation (docs/plan-adjust-last.md, decision 4801): the last step done again by the engine with `args` (the values
+ * its state's `adjust` offers) in its place, one undo step still. A refusal is said as an edit's is; answers the command's result,
+ * or undefined when refused.
+ */
+export async function amendLast(args: Record<string, unknown>): Promise<unknown> {
+  const landed = trackPending();
+  try {
+    const result = await engine.call('doc.amendLast', { args });
+    editSeq++;
+    useSession.setState({ error: null });
+    return result ?? null;
+  } catch (e) {
+    failed(e);
+    return undefined;
+  } finally {
+    landed();
+  }
+}
+
 /** A refused edit, undo or redo said in the session: its text as `error`, its contract (when it has one) as `errorInfo`. */
 export function failed(e: unknown): void {
   useSession.setState({ error: e instanceof Error ? e.message : String(e), errorInfo: problemOf(e) });

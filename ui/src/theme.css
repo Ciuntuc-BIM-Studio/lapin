@@ -2140,6 +2140,21 @@ button.mode-chip:hover { color: var(--accent); }
 .gantt-td.c-elements { text-align: right; padding-inline-end: 6px; font-variant-numeric: tabular-nums; }
 .gantt-facts .link { font-size: 12px; }
 .sel-card.task-drag { width: auto; max-width: 300px; }
+/* Adjust last operation (docs/plan-adjust-last.md): the last command's values at the view's bottom left. */
+.sel-card.adjust-last { width: 236px; gap: 4px; padding: 6px 10px 8px; }
+.sel-card.adjust-last.folded { width: auto; padding-bottom: 6px; }
+.adjust-last-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sel-card .adjust-last-fold { color: var(--ink); font-weight: 600; }
+.sel-card .adjust-last-close { color: var(--ink-muted); }
+.adjust-last-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+.adjust-last-fields { display: flex; flex-direction: column; gap: 4px; }
+.adjust-last-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 6px; }
+.adjust-last-row .eyebrow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adjust-last-vector { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.adjust-last-axis { display: grid; grid-template-columns: 12px minmax(0, 1fr); align-items: center; gap: 4px; }
+.adjust-last .cell-wrap { display: flex; align-items: center; min-width: 0; width: 100%; }
+.adjust-last .cell-wrap input.cell { flex: 1 1 auto; min-width: 0; width: 100%; padding: 2px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.adjust-last .cell-unit { width: 22px; }
 .task-drag-handle { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px dashed var(--accent); border-radius: 3px; cursor: grab; user-select: none; font-size: 12px; }
 .task-drag-handle:active { cursor: grabbing; }
 .task-links dd.rule-wide { grid-column: 1 / -1; display: grid; gap: 4px; padding: 6px 8px; }

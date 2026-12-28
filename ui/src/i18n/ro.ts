@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Ajustează ultima operație",
+  "Adjust last operation (Shift+F9)": "Ajustează ultima operație (Shift+F9)",
+  "Displacement": "Deplasare",
+  "Row step": "Pasul rândurilor",
+  "First distance": "Prima distanță",
+  "Second distance": "A doua distanță",
+  "Sag": "Săgeată",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "Ultimul pas nu are valori de ajustat: rulează întâi Paralelă, Mută, Copiază, Rotește, Scalează, Repetare, Racordare, Teșire, Împinge/Trage, Extrudare sau Șir de lumini.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Ultimul pas nu poate fi ajustat: se ajustează doar valorile ultimei comenzi, cât timp nu s-a mai schimbat nimic de atunci.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Nivel de selecție",

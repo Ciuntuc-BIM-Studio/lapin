@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "Настроить последнюю операцию",
+  "Adjust last operation (Shift+F9)": "Настроить последнюю операцию (Shift+F9)",
+  "Displacement": "Смещение",
+  "Row step": "Шаг рядов",
+  "First distance": "Первое расстояние",
+  "Second distance": "Второе расстояние",
+  "Sag": "Провис",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "У последнего шага нет значений для настройки: сначала выполните Подобие, Переместить, Копировать, Повернуть, Масштаб, Массив, Сопряжение, Фаска, Вытянуть/Вдавить, Выдавить или Гирлянда.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "Последний шаг нельзя настроить: настраиваются только значения последней команды, пока с тех пор ничего больше не изменилось.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "Уровень выбора",

@@ -12,6 +12,16 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "直前の操作を調整",
+  "Adjust last operation (Shift+F9)": "直前の操作を調整 (Shift+F9)",
+  "Displacement": "変位",
+  "Row step": "行の間隔",
+  "First distance": "1つ目の距離",
+  "Second distance": "2つ目の距離",
+  "Sag": "たるみ",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "直前のステップには調整できる値がありません：先にオフセット、移動、コピー、回転、尺度変更、配列複写、フィレット、面取り、プッシュ/プル、押し出し、ライトストリングのいずれかを実行してください。",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "直前のステップは調整できません：調整できるのは直前のコマンド自身の値だけで、その後ほかに何も変わっていない場合に限ります。",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "選択レベル",

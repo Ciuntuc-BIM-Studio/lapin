@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Adjust last operation (docs/plan-adjust-last.md, decision 4801).
+  "Adjust last operation": "ປັບການດຳເນີນການສຸດທ້າຍ",
+  "Adjust last operation (Shift+F9)": "ປັບການດຳເນີນການສຸດທ້າຍ (Shift+F9)",
+  "Displacement": "ການເລື່ອນ",
+  "Row step": "ໄລຍະແຖວ",
+  "First distance": "ໄລຍະທີໜຶ່ງ",
+  "Second distance": "ໄລຍະທີສອງ",
+  "Sag": "ການຍານ",
+  "The last step has no values to adjust: run Offset, Move, Copy, Rotate, Scale, Array, Fillet, Chamfer, Push/Pull, Extrude or Light string first.": "ຂັ້ນຕອນສຸດທ້າຍບໍ່ມີຄ່າໃຫ້ປັບ: ໃຫ້ເຮັດ Offset, ຍ້າຍ, ສຳເນົາ, ໝຸນ, ປັບຂະໜາດ, ຊຸດສຳເນົາ, ມົນມຸມ, ຕັດມຸມ, ດັນ/ດຶງ, ອັດອອກ ຫຼື ສາຍໄຟປະດັບ ກ່ອນ.",
+  "The last step cannot be adjusted: only the last command's own values are, while nothing else has changed since.": "ບໍ່ສາມາດປັບຂັ້ນຕອນສຸດທ້າຍໄດ້: ປັບໄດ້ສະເພາະຄ່າຂອງຄຳສັ່ງສຸດທ້າຍ, ຕາບໃດທີ່ບໍ່ມີຫຍັງປ່ຽນແປງນັບແຕ່ນັ້ນ.",
   // The Select menu in the status bar (forum topic 643).
   // Selection levels (forum topic 643, stage 2).
   "Selection level": "ລະດັບການເລືອກ",
