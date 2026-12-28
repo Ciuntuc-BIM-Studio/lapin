@@ -52,7 +52,7 @@ Fiecare rând are o **Stare**:
 | Domeniu | Stare | Note |
 |---|---|---|
 | [Scări](stairs.md): dreaptă, în L, în U, în două rampe, spirală, curbă, bifurcată | da | Cu podest sau trepte balansate; tipuri gata făcute. |
-| Scară în patru rampe în jurul unui gol pătrat | mai simplu | Colțurile se întorc pe podest sau pe trepte balansate, stabilite pentru fiecare colț. |
+| Scară în patru rampe în jurul unui gol pătrat | mai simplu | Toate cele trei colțuri se întorc la fel, pe podeste sau pe trepte balansate (numărul treptelor balansate poate diferi la fiecare colț); un podest la un colț și trepte balansate la altul nu se pot face. |
 | Scară din schiță | da | |
 | Scară la orice înălțime, trepte de intrare | da | |
 | Scara întâlnește grindă, planșeu sau perete | da | Scara se oprește la fața structurii în care intră. |

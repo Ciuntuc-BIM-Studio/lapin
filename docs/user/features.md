@@ -52,7 +52,7 @@ Something missing, or a limit that stops your work? Tell us. Post it on the [for
 | Area | State | Notes |
 |---|---|---|
 | [Stairs](stairs.md): straight, L, U, dog-leg, spiral, curved, split | yes | By landing or winders; ready-made types. |
-| Four-flight stair round a square well | simpler | Corners turn on a landing or on winders, set per corner. |
+| Four-flight stair round a square well | simpler | All three corners turn the same way, on landings or on winders (the winder count can differ per corner); a landing at one corner and winders at another is not possible. |
 | Stair by sketch | yes | |
 | Stair to any height, entrance steps | yes | |
 | Stair meets beam, floor or wall | yes | The stair stops at the face of the structure it runs into. |
