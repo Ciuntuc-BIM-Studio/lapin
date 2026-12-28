@@ -464,6 +464,8 @@ Un script poate face orice poți face tu pe acest calculator: rulează în Pytho
 
 Un invitat al unei sesiuni partajate nu poate rula scripturi pe calculatorul tău, nu poate pune unul în proiectul tău și nici nu poate șterge, redenumi sau muta un script al proiectului; un script se conectează doar la Lapin-ul de pe propriul lui calculator, iar întrebările lui se pun doar în fereastra ta.
 
+Doar tu, la fereastra Lapin, poți da acordul: să ai încredere într-un script al proiectului, să răspunzi la întrebarea unui script, să instalezi sau să pornești o extensie, să lași un site să se conecteze sau să pornești partajarea. Un script, un agent AI sau orice alt program de pe acest calculator este refuzat, chiar dacă lucrează cu Lapin (*Only the person at the Lapin window can trust scripts, install extensions or let others in.*); poate totuși să retragă încrederea, să oprească o extensie sau să oprească partajarea.
+
 ## Pentru dezvoltatori
 
 Ce oferă `lapin` (comenzile, interogările, loturile, modelul, evenimentele) e descris în ghidul pentru dezvoltatori, *Lapin from Python* (`docs/python.md` în depozitul lui Lapin); pachetul e pe PyPI ca `lapinbim`.

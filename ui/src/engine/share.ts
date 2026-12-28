@@ -132,7 +132,8 @@ export async function relayUrlFor(inv: Invitation, desktop = isTauri(), localEng
   const join = joinUrl(inv);
   if (!proxied(inv, desktop)) return join;
   const engineWs = await (localEngine ?? (async () => (await import('./client')).engineUrl()))();
-  return `${engineWs.replace(/\/ws$/, '')}/relay-proxy?to=${encodeURIComponent(join)}`;
+  // The engine's address without its path and its window token (decision 4800): the proxy needs neither.
+  return `${engineWs.replace(/\/ws(\?.*)?$/, '')}/relay-proxy?to=${encodeURIComponent(join)}`;
 }
 
 const JOIN_KEY = 'lapin.join';

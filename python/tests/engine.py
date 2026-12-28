@@ -50,11 +50,14 @@ class Engine:
         )
         seen: list[str] = []
         ready = threading.Event()
+        #: The window token the engine said on its ready line (decision 4800): only ``window()`` connects with it.
+        self.window_token = ""
 
         def pump() -> None:
             for line in self.proc.stdout:
                 seen.append(line)
-                if "LAPIN_HOST_READY" in line:
+                if line.startswith("LAPIN_HOST_READY "):
+                    self.window_token = json.loads(line.split(" ", 1)[1]).get("window", "")
                     ready.set()
 
         threading.Thread(target=pump, daemon=True).start()
@@ -63,6 +66,21 @@ class Engine:
             if self.proc.poll() is not None or time.time() > deadline:
                 self.stop()
                 raise RuntimeError("the engine did not start: " + "".join(seen)[-800:])
+
+    def window(self):
+        """A connection as the app's window makes it (decision 4800): with the window token, so it may give consent (trust a
+        script, answer a script's question). A plain ``Lapin(port)`` is a program, and is refused those."""
+        from unittest import mock
+
+        from lapinbim import _client, _ws
+
+        token = self.window_token
+
+        def opened(host, port, timeout=10.0):
+            return _ws.WebSocket(host, port, path=f"/ws?window={token}", timeout=timeout)
+
+        with mock.patch.object(_client, "WebSocket", opened):
+            return _client.Lapin(self.port)
 
     def stop(self) -> None:
         if self.proc.poll() is None:

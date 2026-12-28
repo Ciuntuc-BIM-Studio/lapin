@@ -119,6 +119,14 @@ public sealed class EngineHub
 
         public Caller Caller { get; set; } = Caller.Local;
 
+        /// <summary>
+        /// The app's own window (decision 4800): a connection that came with the window token (<see cref="WindowToken"/>) the shell
+        /// that started this engine handed its windows. Only it may give consent: trust a script, install or turn on an extension,
+        /// let a site or guests in (<see cref="ConsentMethods"/>). A program on this computer (an AI agent, the Script panel's Python,
+        /// the MCP bridge) is never one.
+        /// </summary>
+        public bool Window { get; set; }
+
         object? _stepKey;
 
         /// <summary>
@@ -281,6 +289,41 @@ public sealed class EngineHub
     public ExtensionInstaller? Extensions { get; init; }
 
     /// <summary>
+    /// The window token (decision 4800): a secret of this run, told on the ready line (<c>LAPIN_HOST_READY {"port":…,"window":…}</c>) to
+    /// the shell that started the engine and by it to its windows only, in the engine's address (<c>/ws?window=…</c>). Programs that
+    /// find Lapin by its port or /health never get it. <c>LAPIN_WINDOW_TOKEN</c> names it for a development run (pnpm dev, the guide).
+    /// </summary>
+    public string WindowToken { get; set; } = NewWindowToken();
+
+    /// <summary>A new window token: 32 random bytes, lowercase hex.</summary>
+    public static string NewWindowToken() => Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+
+    /// <summary>Whether <paramref name="token"/> is this run's window token (compared in constant time).</summary>
+    public bool IsWindowToken(string? token)
+    {
+        var t = WindowToken;
+        if (string.IsNullOrEmpty(t) || string.IsNullOrEmpty(token) || token.Length != t.Length) return false;
+        return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(t), Encoding.ASCII.GetBytes(token));
+    }
+
+    /// <summary>
+    /// The host's own calls that give consent (decision 4800, after Rust3D's "agents cannot give that consent"): only the person at the
+    /// window gives them. Trusting a project script's code, a script's question answered, an extension installed or turned on, a site let
+    /// in, a share started or a guest's role changed. Taking consent back (untrust, uninstall, disable, revoke, stop sharing, kick) and
+    /// reading are not here: anyone on this computer may do them.
+    /// </summary>
+    public static readonly string[] ConsentMethods =
+    [
+        "script.trust", "script.answer",
+        "extensions.install", "extensions.installLocal", "extensions.enable",
+        "pair.answer", "sites.set",
+        "share.start", "share.setRole",
+    ];
+
+    /// <summary>What a program that is not the window is told when it asks for one of <see cref="ConsentMethods"/>.</summary>
+    public const string WindowOnly = "Only the person at the Lapin window can trust scripts, install extensions or let others in.";
+
+    /// <summary>
     /// Who this is, for a program looking for Lapin on this computer (docs/python.md, How a program finds Lapin): the
     /// <c>engine.hello</c> call's answer and /health's. <c>engine</c> is always "lapin", so another program listening on
     /// 14913 is never taken for one. Read without the calls' queue: the project's path is a reference read at once.
@@ -293,9 +336,10 @@ public sealed class EngineHub
     };
 
     /// <param name="site">The origin of a page of another site (<see cref="Classify"/>): the connection is let in, but paired with nothing until the user lets it (docs/plan-web-connect.md). Null: this computer's own.</param>
-    public async Task Serve(WebSocket ws, CancellationToken ct, string? site = null)
+    /// <param name="window">Whether the connection came with the window token (<see cref="IsWindowToken"/>): the app's own window.</param>
+    public async Task Serve(WebSocket ws, CancellationToken ct, string? site = null, bool window = false)
     {
-        var client = new SocketClient(ws);
+        var client = new SocketClient(ws) { Window = window && site == null };
         if (site == null) Add(client);
         else
         {
@@ -546,6 +590,10 @@ public sealed class EngineHub
             // A site (docs/plan-web-connect.md) reaches none of the host's own calls but hello, asking, and its presence: never
             // scripts, extensions, sharing, measures, the list of sites, nor anything of this computer's.
             if (client?.Web != null && !WebConnect.PairedOwnMethods.Contains(method)) throw new CommandException("A site cannot do that.");
+            // Consent is the window's (decision 4800): a guest is told it is the host's, any other connection of this computer that it is
+            // the window's. No client: a call of the engine's own (in process).
+            if (client != null && !client.Window && ConsentMethods.Contains(method))
+                throw new CommandException(caller.Remote ? "Only the host can do that." : WindowOnly);
             object? result;
             switch (method)
             {

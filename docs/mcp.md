@@ -26,6 +26,8 @@ With one Lapin open the bridge uses it. With several, a call says which are open
 
 The engine listens only on 127.0.0.1.
 
+An agent cannot give consent (decision 4800): trusting a project's script, answering a script's question, installing or turning on an extension, letting a site in and starting a share are the window's alone. The bridge has no tool for them, and the engine refuses them to every connection but the app's own window (the one that came with the window token), so an agent reaching the engine some other way (`lapinbim`, its own socket) is refused too.
+
 ## Tools
 
 | Tool | What it does |

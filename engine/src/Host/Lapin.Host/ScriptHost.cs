@@ -454,6 +454,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
         if (Port > 0) psi.Environment["LAPIN_PORT"] = Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         else psi.Environment.Remove("LAPIN_PORT");
         psi.Environment["LAPIN_SCRIPT_KERNEL"] = "1";
+        // Never the window token (decision 4800): a script is a program, not the person at the window.
+        psi.Environment.Remove("LAPIN_WINDOW_TOKEN");
         // Its own connections show it with this (script.join): each one the script opens joins its run's step, nobody else's does.
         psi.Environment["LAPIN_SCRIPT_TOKEN"] = NewKernelToken();
         if (userDir != null) psi.Environment["LAPIN_USER_DIR"] = userDir;

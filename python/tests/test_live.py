@@ -117,7 +117,13 @@ class LiveTests(unittest.TestCase):
         status = self.lapin.call("script.status", {"refresh": True})
         if not status.get("ok"):
             self.skipTest(f"No Python for the Script panel: {status.get('message')}")
-        self.lapin.call("script.trust", {"sha256": hashlib.sha256(code.encode()).hexdigest()})
+        sha = hashlib.sha256(code.encode()).hexdigest()
+        # A program cannot trust it (decision 4800): only the window, as the user's Trust does.
+        with self.assertRaises(LapinError) as refused:
+            self.lapin.call("script.trust", {"sha256": sha})
+        self.assertIn("Only the person at the Lapin window", str(refused.exception))
+        with self.engine.window() as window:
+            window.call("script.trust", {"sha256": sha})
         self.lapin.watch(wall, script="regen.py")
         with Lapin(self.engine.port) as other:
             other.element.update(id=wall, attrs={"height": 4})

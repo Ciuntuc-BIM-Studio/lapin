@@ -466,6 +466,8 @@ A script can do anything you can do on this computer: it runs in your own Python
 
 A guest of a shared session cannot run scripts on your computer, nor put one in your project, nor delete, rename or move one of the project's scripts; a script connects only to the Lapin on its own computer, and its questions are asked in your window only.
 
+Only you, at the Lapin window, can give consent: trust a project's script, answer a script's question, install or turn on an extension, let a website connect, or start sharing. A script, an AI agent or any other program on this computer is refused those, even when it drives Lapin (*Only the person at the Lapin window can trust scripts, install extensions or let others in.*); it may still forget trust, turn an extension off or stop sharing.
+
 ## For developers
 
 What `lapin` offers (the commands, queries, batches, the model, events) is described in the developer guide, *Lapin from Python* (`docs/python.md` in Lapin's repository); the package is on PyPI as `lapinbim`.
