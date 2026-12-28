@@ -27,7 +27,7 @@ import { activeStorey, engine, engineInBrowser, execute, query, useSession } fro
 import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
 import { ALIGN3D_TOOL } from './cad/align3dModel';
-import { alignWallOffer, type WallPlane } from './cad/align3dLines';
+import { ALIGN_PLANE_LOOK, alignWallOffer, type WallPlane } from './cad/align3dLines';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
@@ -669,7 +669,11 @@ function meshFaceOfHit(hit: THREE.Intersection): FaceDto | null {
   return face;
 }
 
-/** A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. */
+/**
+ * A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. Align's planes (`through`: drawn over
+ * the model, report 390 follow-up, decision 4911): the one a click takes filled stronger and drawn round with a thick solid line,
+ * the other candidates (`light`) filled faintly with a thinner solid line, both seen through the wall they lie in.
+ */
 function faceMesh(face: FaceDto, light = false, through = false): THREE.Object3D {
   const n = new THREE.Vector3(face.normal[0], face.normal[1], face.normal[2]).normalize();
   const pts = face.outline.map((p) => new THREE.Vector3(p[0], p[1], p[2]).addScaledVector(n, 0.004));
@@ -681,12 +685,20 @@ function faceMesh(face: FaceDto, light = false, through = false): THREE.Object3D
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   geo.setIndex(tris.flat());
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: light ? 0.12 : 0.45, side: THREE.DoubleSide, depthWrite: false, depthTest: !through })));
-  // A face lit lightly (Align's other candidates) is dashed.
-  const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), light ? new THREE.LineDashedMaterial({ color: selectionColour(), dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.6, depthTest: !through }) : new THREE.LineBasicMaterial({ color: selectionColour(), depthTest: !through }));
-  if (light) edge.computeLineDistances();
-  if (through) { edge.renderOrder = 10; group.children[0].renderOrder = 9; }
-  group.add(edge);
+  const look = ALIGN_PLANE_LOOK[light ? 'other' : 'pick'];
+  const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: through || light ? look.fill : 0.45, side: THREE.DoubleSide, depthWrite: false, depthTest: !through }));
+  group.add(fill);
+  if (through || light) {
+    // A line of so many screen pixels, whatever the zoom (WebGL's own lines are one pixel thin).
+    const seg: number[] = [];
+    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; seg.push(p.x, p.y, p.z, q.x, q.y, q.z); });
+    const mat = new LineMaterial({ color: new THREE.Color(selectionColour()).getHex(), linewidth: look.linePx, transparent: look.line < 1, opacity: look.line, depthTest: !through });
+    const edge = new LineSegments2(new LineSegmentsGeometry().setPositions(seg), mat);
+    edge.onBeforeRender = (renderer) => { renderer.getSize(mat.resolution); };
+    edge.raycast = NO_RAYCAST;
+    if (through) { fill.renderOrder = light ? 8 : 9; edge.renderOrder = light ? 9 : 10; }
+    group.add(edge);
+  } else group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
   // The tool's arrow (Panel grain's edge, Rotate grain's grain): thick, a bright core on a dark halo, on top of everything (faceArrow.ts).
   const arrow = face.arrow?.length ? faceArrow(face.arrow, n) : null;
   if (arrow) group.add(arrow);

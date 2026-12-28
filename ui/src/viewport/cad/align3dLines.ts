@@ -15,6 +15,16 @@ import { alignCandidates, pickCandidate, type AlignLineKind, type DimLine } from
 import type { Line, Shape } from './shapes';
 import type { Plane3 } from './align3dModel';
 
+/**
+ * How Align's planes are drawn in the 3D view (decision 4911): the one a click takes filled translucent and drawn round with a
+ * thick solid line; the other candidates fainter, a thinner solid line (they were dashed hairlines, hard to see). Opacities
+ * of the fill and the line; the line's width in screen pixels.
+ */
+export const ALIGN_PLANE_LOOK = {
+  pick: { fill: 0.4, line: 1, linePx: 3.5 },
+  other: { fill: 0.06, line: 0.6, linePx: 1.5 },
+} as const;
+
 export interface WallPlane { kind: AlignLineKind; line: Line; plane: Plane3; /** The upright rectangle, base to top, for the highlight. */ outline: number[][] }
 
 /** A hit on the wall's top, as against its side: its normal is nearly vertical. */

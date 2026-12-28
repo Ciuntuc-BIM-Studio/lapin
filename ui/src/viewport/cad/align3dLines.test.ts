@@ -1,7 +1,7 @@
 /** The planes Align in 3D offers on a wall (report 390, follow-up): its centreline, reference line, core faces and faces as upright planes. */
 
 import { describe, expect, it } from 'vitest';
-import { pickWallPlane, wallPlanes } from './align3dLines';
+import { ALIGN_PLANE_LOOK, pickWallPlane, wallPlanes } from './align3dLines';
 
 const P = (x: number, y: number) => ({ x, y });
 const wall = { type: 'IfcWall', props: { start: [0, 0], end: [6, 0] } };
@@ -54,5 +54,16 @@ describe('pickWallPlane', () => {
     expect(r.pick).toBeNull();
     // The face the pointer is on is the named one: not among the others.
     expect(r.others.map((p) => p.plane.point[1].toFixed(2))).toEqual(['0.00', '-0.10', '0.10', '-0.15']);
+  });
+});
+
+describe('the planes as drawn (decision 4911)', () => {
+  it('the one a click takes is filled and drawn round stronger than the other candidates, which stay visible', () => {
+    const { pick, other } = ALIGN_PLANE_LOOK;
+    expect(pick.fill).toBeGreaterThan(2 * other.fill);
+    expect(pick.linePx).toBeGreaterThan(other.linePx);
+    expect(pick.line).toBe(1);
+    expect(other.fill).toBeGreaterThan(0);
+    expect(other.line).toBeGreaterThanOrEqual(0.5);
   });
 });
