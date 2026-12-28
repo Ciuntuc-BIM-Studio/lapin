@@ -475,6 +475,8 @@ On the command line, **PLAN** asks for **Current UCS** (Enter), **World** (north
 
 The orientation belongs to the view: it is kept with the project and the view's sheets, its PDF and its DXF (in the plan's own coordinates) print it as the screen shows it. The DXF from the base point or in map coordinates stays in those systems. Everything else keeps working turned: pan and zoom, grips, snaps, the selection window and crossing, temporary dimensions, the key plan (which shows the turned screen on a north-up map) and the north arrow. Ortho, polar tracking and the grid follow the screen's axes, or the UCS's when one is set; typed coordinates stay in the UCS. Texts, tags, dimensions and room names turn with the plan and stay readable: a text that would read upside down is turned over where it stands, as drafting has it (upright within ±90°). Hatches turn as the drawing draws them.
 
+**Adjust annotations** in the Rotate view menu keeps ordinary zero-angle text, unaligned default tags and standard room stamps level in a saved plan. It applies to existing and new labels. Turn it off to restore the original layout. Use it after rotating the plan. Dimensions, explicitly angled text and the north arrow keep their original relationship to the drawing. The setting affects the sheet, PDF and view-coordinate DXF. It leaves project and map DXF coordinates unchanged.
+
 ![A house at 30° turned so its front wall lies along the screen](shots/plan-orientation.webp)
 
 ![The same plan on its sheet, printed as it shows](shots/plan-orientation-sheet.webp)

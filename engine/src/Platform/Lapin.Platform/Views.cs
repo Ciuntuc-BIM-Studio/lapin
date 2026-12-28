@@ -1357,6 +1357,9 @@ public static class Views
     }
 
     public static Rendered Render(IQueryContext q, Entity view, bool print = false, bool insets = true, bool withMarks = true)
+        => RenderCore(q, view, print, insets, withMarks, true);
+
+    static Rendered RenderCore(IQueryContext q, Entity view, bool print, bool insets, bool withMarks, bool viewAxes)
     {
         var m = q.Model;
         // A sheet's paper on the screen: its views placed once, for the sheet under it and for its legends (decision 620).
@@ -1551,7 +1554,8 @@ public static class Views
         // What the drawing shows of its materials (forum topic 255): its cuts', and on a section or an elevation the faces it sees.
         // A 3D view's too (decision 1197), for its material tags: its faces as it sees them (a perspective's mapped).
         var seenSurfaces = (faced && spec.Kind != "plan") || (spec.Kind == "3d" && laid == null) ? new SeenSurfaces(drawing, scenes, drawnParts, view.Id) : SeenSurfaces.CutsOnly(drawing, view.Id);
-        var ctx = new ViewContext(marked, view, spec.Kind, spec.Frame, scale, DraftingResources.Book(m), drawing, q.Geometry) { Services = q.Services, Query = ReferenceEquals(marked, m) ? q : new OverlayQuery(q, marked), Seen = seenSurfaces, Print = print };
+        var ctx = new ViewContext(marked, view, spec.Kind, spec.Frame, scale, DraftingResources.Book(m), drawing, q.Geometry) { Services = q.Services, Query = ReferenceEquals(marked, m) ? q : new OverlayQuery(q, marked), Seen = seenSurfaces, Print = print,
+            LabelAxis = viewAxes && spec.Kind == "plan" && view.Bool("levelLabels") ? Orientation(m, view) : 0 };
         // A sheet's paper (decision 620): only what is drawn on it, none of the views' own marks.
         var paper = spec.Kind == PaperViews.Kind;
         // A 3D view's drawing has none of the views' marks (grids, levels, markers): its drawing's frame need not be the model's (a
@@ -1887,7 +1891,7 @@ public static class Views
     {
         var chosen = DxfExports.Find(q.Model, profile);
         Rendered r;
-        using (DxfExports.Scope(chosen?.Profile)) r = Render(q, view);
+        using (DxfExports.Scope(chosen?.Profile)) r = RenderCore(q, view, false, true, true, coords == "internal");
         if (!DxfCoords.Contains(coords)) throw new CommandException($"A DXF is written in internal, project or map coordinates, not {coords}.");
         if (coords != "internal" && r.Kind != "plan") throw new CommandException("Only a plan is written in project or map coordinates: a section or elevation has no place on the map.");
         if (coords == "map" && Location.Survey(q.Model) == null) throw new CommandException("The project has no survey point: Manage → Location ties it to the map first.");
@@ -2774,7 +2778,12 @@ public static class Views
             {
                 if (!Orientable(v)) throw new CommandException("Only a plan is rotated: a section or an elevation looks where its line or side says.");
                 var attrs = v.CloneAttrs();
-                if (value is null) attrs.Remove("orientation"); else attrs["orientation"] = value;
+                if (a["levelLabels"] is JsonValue option && option.TryGetValue<bool>(out var enabled))
+                {
+                    if (v.Bool("levelLabels") == enabled) return new JsonObject { ["id"] = v.Id };
+                    if (enabled) attrs["levelLabels"] = true; else attrs.Remove("levelLabels");
+                }
+                else if (value is null) attrs.Remove("orientation"); else attrs["orientation"] = value;
                 ctx.Replace(v.With(attrs: attrs));
                 return new JsonObject { ["id"] = v.Id };
             }

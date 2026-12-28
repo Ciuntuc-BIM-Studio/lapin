@@ -23,6 +23,8 @@ public sealed record ViewContext(IModelView Model, Entity View, string Kind, Vie
 
     /// <summary>Whether the drawing is made to print (a sheet, its PDF): what is drawn on the screen only stays off it, what prints only goes on.</summary>
     public bool Print { get; init; }
+    /// <summary>Model-space baseline of screen-level labels, in degrees. Zero for unturned output and coordinate exports.</summary>
+    public double LabelAxis { get; init; }
 
     /// <summary>
     /// Whether something stands between the eye and <paramref name="point"/>: a face of

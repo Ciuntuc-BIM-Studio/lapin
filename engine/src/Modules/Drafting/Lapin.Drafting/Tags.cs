@@ -212,6 +212,7 @@ public static class Tags
     {
         var own = tag.NumOrNull("rotation") ?? 0;
         var align = tag.Attrs["align"] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+        if (!align && own == 0 && c.LabelAxis != 0) return c.LabelAxis;
         return Turn.Readable(own + (align ? DirectionOf(c, e) ?? 0 : 0));
     }
 

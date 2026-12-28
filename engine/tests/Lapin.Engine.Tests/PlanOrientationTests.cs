@@ -15,6 +15,40 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class PlanOrientationTests
 {
+    [Theory]
+    [InlineData(48.6)]
+    [InlineData(30)]
+    [InlineData(90)]
+    [InlineData(-30)]
+    public void Level_labels_are_view_local_and_leave_coordinate_exports_alone(double axis)
+    {
+        var f = F();
+        f.Wall(0, 0, 8, 0);
+        void Text(string id, string body, double y, double angle = 0) =>
+            f.Run("drafting.addText", new JsonObject { ["viewId"] = id, ["at"] = new JsonArray(4, y), ["text"] = body, ["angle"] = angle });
+        Text("plan:" + f.Storey, "Existing", 3);
+        var view = Turned(f, axis);
+        Text(view, "Intentional", 1, 17);
+        var (s, vp) = OnSheet(f, view);
+        List<PenText> Page() => Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens
+            .Where(p => p.Viewport == vp).SelectMany(p => p.Texts).ToList();
+        byte[] Project() => Views.Dxf(f.Session.Reader, f.Model.Get(view)!, "project");
+        void Set(bool enabled) => f.Run("view.setOrientation", new JsonObject { ["id"] = view, ["levelLabels"] = enabled });
+        var initial = Page();
+        var projected = Project();
+        Set(true);
+        Set(true);
+        Assert.Equal(axis, Views.Orientation(f.Model, f.Model.Get(view)!), 7);
+        Assert.Equal(projected, Project());
+        Text(view, "New", 2);
+        var turned = Page();
+        Assert.Equal(0d, turned.Single(t => t.Text == "Existing").Angle, 6);
+        Assert.Equal(0d, turned.Single(t => t.Text == "New").Angle, 6);
+        Assert.Equal(initial.Single(t => t.Text == "Intentional").Angle, turned.Single(t => t.Text == "Intentional").Angle, 6);
+        Set(false);
+        Assert.Equal(initial.Single(t => t.Text == "Existing").Angle, Page().Single(t => t.Text == "Existing").Angle, 6);
+    }
+
     static Fixture F() => new(new ArchitectureModule(), new DraftingModule());
     static readonly double C30 = Math.Cos(Math.PI / 6), S30 = Math.Sin(Math.PI / 6);
 

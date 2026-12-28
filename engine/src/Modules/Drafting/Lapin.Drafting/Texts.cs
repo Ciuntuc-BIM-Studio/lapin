@@ -327,8 +327,16 @@ public static class Texts
 
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
-        foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
+        foreach (var source in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
+            // Render a transient layout so frames, rich runs and hit geometry share one basis.
+            var t = source;
+            if (c.LabelAxis != 0 && source.Num("angle") == 0)
+            {
+                var attrs = source.CloneAttrs();
+                attrs["angle"] = c.LabelAxis;
+                t = source.With(attrs: attrs);
+            }
             // A model-sized text drawn at its scale's size (report #377); the box the editor reads keeps its own paper height.
             var own = StyleOf(c, t);
             var factor = SizeFactor(t, c.View, c.Scale);

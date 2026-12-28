@@ -1797,7 +1797,9 @@ export function PlanView() {
                 const r = e.currentTarget.getBoundingClientRect();
                 const id = planViewOf;
                 const following = orientationValue === FOLLOW_UCS;
+                const levelLabels = ownPlan ? nodes.get(ownPlan)?.props.levelLabels === true : false;
                 openContextMenu(r.left, r.bottom + 4, [
+                  { label: 'Adjust annotations', checked: levelLabels, disabled: !ownPlan, onSelect: () => void execute('view.setOrientation', { id, levelLabels: !levelLabels }) },
                   { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
                   { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
                     const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
