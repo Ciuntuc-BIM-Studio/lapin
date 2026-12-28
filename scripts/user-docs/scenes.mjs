@@ -19462,10 +19462,10 @@ export const scenes = [
       t.expect(await t.page.locator('.dialog .elevator-checks li').filter({ hasText: '1800' }).count() === 1, 'a shaft shallower than the drive needs warns');
       await t.shot('elevator-shaft-size', { of: '.dialog', pad: 0 });
       await t.page.locator('.dialog [data-action=elevator-apply]').click();
-      for (let i = 0; i < 24 && (await lifts())[0].props.shaftDepth !== 1.75; i++) await t.wait(250);
+      for (let i = 0; i < 24 && !(Math.abs((await lifts())[0].props.shaftDepth - 1.75) < 1e-6); i++) await t.wait(250);
       const applied = (await lifts())[0];
       t.expect(applied.props.accessible === 'type2' && applied.props.load === 630, `the style applied (${applied.props.accessible}, ${applied.props.load} kg)`);
-      t.expect(applied.props.shaftWidth === 1.65 && applied.props.shaftDepth === 1.75, `the shaft's own size applied (${applied.props.shaftWidth} × ${applied.props.shaftDepth})`);
+      t.expect(Math.abs(applied.props.shaftWidth - 1.65) < 1e-6 && Math.abs(applied.props.shaftDepth - 1.75) < 1e-6, `the shaft's own size applied (${applied.props.shaftWidth} × ${applied.props.shaftDepth})`);
       const openings = (await t.nodes()).filter((n) => n.type === 'IfcOpeningElement' && n.props.elevatorId === lift.id);
       t.expect(openings.length === 3, `the shaft opens the three floors (${openings.length})`);
       await t.ui({ dialog: null, selection: null, selected: [] });
