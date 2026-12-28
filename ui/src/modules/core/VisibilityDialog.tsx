@@ -10,12 +10,12 @@
 
 import { NumberField } from '../../shell/cells';
 import { confirmAction, promptText } from '../../shell/prompts';
-import { PinButton } from '../../shell/PinButton';
+import { InPanel, PinButton } from '../../shell/PinButton';
 import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { DialogFrame, FrameRow } from '../../shell/DialogFrame';
 import { useDialogFrames } from '../../shell/dialogFrameState';
 import { ColourField } from '../../shell/ColourField';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { useLineTypes } from './lineTypes/lineTypes';
 import { patternChoices } from './lineTypes/lineTypeModel';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2, X } from 'lucide-react';
@@ -173,6 +173,8 @@ export function VisibilityDialog() {
   const [keepShared, setKeepShared] = useState<string | null>(null);
   const close = () => useUi.setState({ dialog: null });
   const frameOn = useDialogFrames((st) => st.newFrame);
+  // Pinned as a panel it is a region of the dock, not a dialog: the keys stay the model's (shell/Dialog.tsx, dialogRole).
+  const inPanel = useContext(InPanel);
 
   useEffect(() => { void frontView().then((id) => { if (!id) { notify('Open a plan, a section, an elevation or the 3D first.'); close(); } else setTarget(id); }); }, []);
   useEffect(() => {
@@ -517,7 +519,7 @@ export function VisibilityDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
+      <div className="dialog wide vv-dialog" role={inPanel ? 'region' : 'dialog'} aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
           <PinButton id="visibility" />

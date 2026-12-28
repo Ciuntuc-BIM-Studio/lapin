@@ -14,9 +14,9 @@
 import { createContext, useContext, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUp, ChevronsDown, Pencil, RotateCcw, Search, X } from 'lucide-react';
 import { EMPTY_FRAME, isCollapsed, shownTab, tabKeyTarget, toggleGroup, useFrameState, withHidden, withTab, type FrameState } from './dialogFrameState';
-import { PinButton } from './PinButton';
+import { InPanel, PinButton } from './PinButton';
 import './dialogFrame.css';
-import { backdropClose, DialogFooter } from './Dialog';
+import { backdropClose, DialogFooter, dialogRole } from './Dialog';
 
 interface FrameCtx { state: FrameState; update: (f: (s: FrameState) => FrameState) => void }
 const Ctx = createContext<FrameCtx | null>(null);
@@ -166,12 +166,13 @@ export function DialogFrame({ id, pin, title, onClose, rail, browser, centre, pr
 }) {
   const [state, update] = useFrameState(id);
   const [rolled, setRolled] = useState(false);
+  const inPanel = useContext(InPanel);
   const words = { ...WORDS, ...labels };
   const railIds = (rail ?? []).map((r) => r.id);
   const railOn = shownTab(railIds, state.rail);
   const hidden = state.hidden;
   return (
-    <div className="dialog-backdrop" onMouseDown={backdropCloses ? backdropClose(onClose) : undefined} role="dialog" aria-label={title} aria-modal="true" tabIndex={-1} data-dialog={dataDialog ?? id}>
+    <div className="dialog-backdrop" onMouseDown={backdropCloses ? backdropClose(onClose) : undefined} {...dialogRole(inPanel)} aria-label={title} tabIndex={-1} data-dialog={dataDialog ?? id}>
       <div className={`dialog dframe resizable${rolled ? ' rolled' : ''}${hidden ? ' browser-hidden' : ''}${preview ? '' : ' no-preview'}${className ? ` ${className}` : ''}`} data-testid={testId ?? `dframe-${id}`}>
         <header className="dialog-head">
           <span className="panel-title" data-no-i18n={rawTitle ? true : undefined}>{titleNode ?? title}</span>

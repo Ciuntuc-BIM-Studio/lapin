@@ -14,10 +14,18 @@
  * (issue #171); `back` puts a way back to the dialog this one was opened from beside the title.
  */
 
-import { useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
+import { useContext, useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
 import { ArrowLeft, X } from 'lucide-react';
-import { PinButton } from './PinButton';
+import { InPanel, PinButton } from './PinButton';
 import { isImeEnter } from './ime';
+
+/**
+ * What a dialog's outer element is: a modal dialog, or, pinned as a panel of the Properties dock (audit P23), a region of the page.
+ * The keyboard layer leaves every key pressed inside `role="dialog"` to the dialog (app/keys.ts, viewport/overlayKeys.ts): a pinned
+ * panel called a dialog took Undo, Delete and the tools' shortcuts away after a click on one of its tabs or buttons, and told
+ * assistive technology that the rest of the window was out of reach.
+ */
+export const dialogRole = (inPanel: boolean): { role: 'dialog' | 'region'; 'aria-modal'?: 'true' } => (inPanel ? { role: 'region' } : { role: 'dialog', 'aria-modal': 'true' });
 
 /** The backdrop's press handler: closes when the press began on the backdrop itself. */
 export const backdropClose = (close: () => void) => (e: RMouseEvent<HTMLElement>) => { if (e.target === e.currentTarget) close(); };
@@ -26,8 +34,9 @@ export function Dialog({ title, onClose, children, footer, className, backdropCl
   title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; className?: string; backdropClassName?: string;
   dataDialog?: string; testId?: string; resizable?: boolean; /** The dialog's id when it may be pinned as a panel (audit P23). */ pin?: string; back?: { label: string; onBack: () => void } | null;
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onClick'>) {
+  const inPanel = useContext(InPanel);
   return (
-    <div className={`dialog-backdrop${backdropClassName ? ` ${backdropClassName}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}
+    <div className={`dialog-backdrop${backdropClassName ? ` ${backdropClassName}` : ''}`} {...dialogRole(inPanel)} aria-label={typeof title === 'string' ? title : undefined}
       tabIndex={-1} data-dialog={dataDialog} onMouseDown={backdropClose(onClose)}>
       <div className={`dialog${resizable ? ' resizable' : ''}${className ? ` ${className}` : ''}`} data-testid={testId} {...rest}>
         <header className="dialog-head">
