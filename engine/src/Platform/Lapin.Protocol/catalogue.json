@@ -1464,6 +1464,8 @@
     {"name":"core.dependents","module":"core","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"core.faceAt","module":"core","args":[{"name":"id","type":"str"},{"name":"point"},{"name":"normal"}]},
     {"name":"core.faces","module":"core","args":[{"name":"id","type":"str"}]},
+    {"name":"core.partInfo","module":"core","args":[{"name":"id","type":"str"},{"name":"key","type":"str"}]},
+    {"name":"core.parts","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"cost.estimate","module":"cost","args":[{"name":"id","type":"str"}]},
     {"name":"cost.estimates","module":"cost","args":[],"description":"The project's estimates: [{id, name}]. Nothing changes."},
     {"name":"cost.form","module":"cost","args":[{"name":"form","type":"str"},{"name":"id","type":"str"}]},

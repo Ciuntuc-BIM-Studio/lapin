@@ -13,6 +13,8 @@ import { AlignHorizontalJustifyCenter, ChevronRight, Code2, CopyCheck, EyeOff, F
 import { LengthCell } from './cells';
 import { panelFocus, panelKeys } from './cellKeys';
 import { useUi } from '../app/store';
+import { parsePartId } from '../app/selectFilter';
+import { PartPanel } from './PartPanel';
 import { usePrefs } from '../app/prefs';
 import { governor, setPanelWidth, usePanels } from '../app/panels';
 import { activeStorey, execute, useSession } from '../engine/session';
@@ -202,6 +204,9 @@ function SelectionPanel({ selection }: { selection: string | null }) {
   }
   // A part of an element selected on its own (owner#tag: a stair's railing), shown by its owner's module.
   const owner = !node && !axis && selection?.includes('#') ? nodes.get(selection.slice(0, selection.indexOf('#'))) : undefined;
+  // A part picked at the Select menu's part level (owner#part:key, forum topic 643): read-only, whatever the owner's class.
+  const part = owner ? parsePartId(selection) : null;
+  if (owner && part) return <PartPanel owner={owner} partKey={part.key} />;
   const Sub = owner ? subSelectionPanel(owner.type) : null;
   if (owner && Sub && selection) return <Sub owner={owner} tag={selection.slice(selection.indexOf('#') + 1)} id={selection} />;
   if (!node) return <FrontViewPanel />;

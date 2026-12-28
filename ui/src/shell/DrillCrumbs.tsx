@@ -11,6 +11,7 @@ import { useSession } from '../engine/session';
 import { setLooks, type Look } from '../platform/looks';
 import { drillEscape, drillInside, drillLevel, useDrill } from '../platform/assemblies';
 import { useScope } from '../platform/scope';
+import { parsePartId } from '../app/selectFilter';
 import { useCad } from '../viewport/cad/session';
 import { Docked } from './OverlayDock';
 
@@ -23,8 +24,11 @@ const onKey = (e: KeyboardEvent) => {
 };
 
 export function DrillCrumbs() {
-  const on = useDisplay((s) => s.drillSelect);
+  const drilling = useDisplay((s) => s.drillSelect);
   const path = useDrill((s) => s.path);
+  // The selection levels' chain too (the Select menu, forum topic 643): named, never dimmed.
+  const levels = useDrill((s) => !!s.levels);
+  const on = drilling || levels;
   const selected = useUi((s) => s.selected);
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
@@ -34,11 +38,11 @@ export function DrillCrumbs() {
     return () => { if (--listening === 0) window.removeEventListener('keydown', onKey, true); };
   }, []);
   useEffect(() => {
-    const inside = on && !scope ? drillInside(path, selected, nodes, relations) : null;
+    const inside = drilling && !scope ? drillInside(path, selected, nodes, relations) : null;
     const looks: Record<string, Look> = {};
     if (inside) for (const n of nodes.values()) if (!inside.has(n.id)) looks[n.id] = { opacity: 0.4 };
     setLooks('drill', looks);
-  }, [on, scope, path, selected, nodes, relations]);
+  }, [drilling, scope, path, selected, nodes, relations]);
   const level = on ? drillLevel(path, selected) : -1;
   if (level < 0 || !path) return null;
   const leaf = nodes.get(path[path.length - 1]);
@@ -53,7 +57,7 @@ export function DrillCrumbs() {
         <Fragment key={id}>
           <span className="drill-sep" aria-hidden>›</span>
           <button type="button" className={i === level ? 'current' : undefined} title="Select this level" onClick={() => select(id)}>
-            <span data-no-i18n>{nodes.get(id)?.name || nodes.get(id)?.type || id}</span>
+            <span data-no-i18n>{nodes.get(id)?.name || nodes.get(id)?.type || parsePartId(id)?.key || id}</span>
           </button>
         </Fragment>
       ))}

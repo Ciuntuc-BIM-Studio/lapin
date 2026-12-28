@@ -6,7 +6,8 @@
 
 import { MousePointerClick } from 'lucide-react';
 import { useUi } from '../app/store';
-import { filterChanges, isDefaultFilter, resetSelectFilter, setSelectFilter, useSelectFilter, type SelectFilter } from '../app/selectFilter';
+import { filterChanges, isDefaultFilter, resetSelectFilter, setSelectFilter, useSelectFilter, type SelectFilter, type SelectLevel } from '../app/selectFilter';
+import { setDisplay, useDisplay } from '../app/display';
 import { findTool } from '../platform/modules';
 import { QuickPill } from './StatusQuick';
 import { t } from '../i18n';
@@ -21,13 +22,25 @@ const KINDS: { key: Flag; label: string; hint: string }[] = [
   { key: 'pinned', label: 'Pinned elements', hint: 'Off, a pinned element cannot be selected at all' },
 ];
 
+/** The selection levels (stage 2, Tekla-like), with drilling by clicks (View → Drill into assemblies) among them. */
+const LEVELS: { id: string; level: SelectLevel; drill?: boolean; label: string; hint: string; ctx?: string }[] = [
+  { id: 'top', level: 'top', label: 'Top: whole group', hint: 'A click on a member selects its whole group or array, as before' },
+  { id: 'drill', level: 'top', drill: true, label: 'Step in by clicks', hint: 'The first click selects the whole at the top, each further click inside it one level deeper (Drill into assemblies)' },
+  { id: '1', level: 1, label: 'Level 1', hint: 'One level below the top: a group in a group or an array, an assembly in a hall' },
+  { id: '2', level: 2, label: 'Level 2', hint: 'Two levels below the top' },
+  { id: '3', level: 3, label: 'Level 3', hint: 'Three levels below the top' },
+  { id: 'element', level: 'element', label: 'Element', ctx: 'select', hint: 'The element itself: a group\'s member without Edit group, an assembly\'s part' },
+  { id: 'part', level: 'part', label: 'Part', ctx: 'select', hint: 'In 3D, a part of an element: a connection\'s plate, bolt or anchor, a roof\'s timber member; read-only' },
+];
+
 /** The faces and edges filter bar over the 3D view (Studio's), when the product has it. */
 const BY_FACE = 'studio.selectFilter';
 
 export function SelectFilterMenu() {
   const f = useSelectFilter();
-  const changes = filterChanges(f);
-  const plain = isDefaultFilter(f);
+  const drill = useDisplay((d) => d.drillSelect);
+  const changes = [...filterChanges(f), ...(drill ? ['Step in by clicks'] : [])];
+  const plain = isDefaultFilter(f) && !drill;
   const value = plain ? t('All') : `${t('Filtered')} (${changes.length})`;
   const title = plain
     ? `${t('Select')}: ${t('what a click or a selection window can pick')}`
@@ -47,20 +60,23 @@ export function SelectFilterMenu() {
               </button>
             </div>
           ))}
-          <div className="status-pop-head">{t('Groups')}</div>
-          {(['whole', 'members'] as const).map((g) => (
-            <div className="status-pop-row" key={g} role="none">
-              <button type="button" role="menuitemradio" aria-checked={f.groups === g} data-qi data-select-groups={g} data-i18n-ctx="group" className={`sq-main${f.groups === g ? '' : ' off'}`}
-                title={t(g === 'whole' ? 'A click on a member selects its whole group or array' : 'A click on a member selects that member, without Edit group')}
-                onClick={() => setSelectFilter({ groups: g })}>
-                <span className="sq-tick" aria-hidden="true">{f.groups === g ? '●' : ''}</span>{g === 'whole' ? t('Whole group') : t('Members', 'group')}
-              </button>
-            </div>
-          ))}
+          <div className="status-pop-head">{t('Selection level')}</div>
+          {LEVELS.map((l) => {
+            const on = l.drill ? drill : !drill && f.level === l.level;
+            return (
+              <div className="status-pop-row" key={l.id} role="none">
+                <button type="button" role="menuitemradio" aria-checked={on} data-qi data-select-level={l.id} data-i18n-ctx={l.ctx} className={`sq-main${on ? '' : ' off'}`} title={t(l.hint)}
+                  onClick={() => { if (l.drill) { setDisplay({ drillSelect: true }); setSelectFilter({ level: 'top' }); } else { setDisplay({ drillSelect: false }); setSelectFilter({ level: l.level }); } }}>
+                  <span className="sq-tick" aria-hidden="true">{on ? '●' : ''}</span>{l.ctx ? t(l.label, l.ctx) : t(l.label)}
+                </button>
+              </div>
+            );
+          })}
+          <div className="status-pop-note" data-testid="select-level-keys">{t('Alt+↓ and Alt+↑: one level down or up over what was clicked')}</div>
           <div className="status-pop-foot">
             {byFace && <button type="button" role="menuitem" data-qi data-select-action="face" title={t('Faces, edges, vertices and boundaries in the 3D view')} onClick={() => { close(false); byFace.run?.(); }}>{t('By face…')}</button>}
             <button type="button" role="menuitem" data-qi data-select-action="quick" title={t('Select by rules: class, type, storey, material, parameters')} onClick={() => { close(false); useUi.setState({ dialog: 'quickSelect' }); }}>{t('Quick select…')}</button>
-            {!plain && <button type="button" role="menuitem" data-qi data-select-action="reset" title={t('Everything can be picked again, groups whole')} onClick={() => resetSelectFilter()}>{t('Reset')}</button>}
+            {!plain && <button type="button" role="menuitem" data-qi data-select-action="reset" title={t('Everything can be picked again, groups whole')} onClick={() => { resetSelectFilter(); setDisplay({ drillSelect: false }); }}>{t('Reset')}</button>}
           </div>
         </>
       )}

@@ -56,16 +56,19 @@ describe('what kind of thing each pickable element is (one classifier)', () => {
 describe('the filter kept on this computer', () => {
   it('reads what was kept, anything unreadable at its default', () => {
     expect(readSelectFilter(null)).toEqual(SELECT_DEFAULTS);
-    expect(readSelectFilter({ bim: false, linked: true, groups: 'members', pinned: 'no' })).toEqual({ ...SELECT_DEFAULTS, bim: false, linked: true, groups: 'members' });
+    expect(readSelectFilter({ bim: false, linked: true, groups: 'members', pinned: 'no' })).toEqual({ ...SELECT_DEFAULTS, bim: false, linked: true, level: 'element' });
+    expect(readSelectFilter({ level: 2 }).level).toBe(2);
+    expect(readSelectFilter({ level: 7 }).level).toBe('top');
   });
   it('is everything but linked elements, groups whole, by default', () => {
-    expect(SELECT_DEFAULTS).toEqual({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, groups: 'whole' });
+    expect(SELECT_DEFAULTS).toEqual({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, level: 'top' });
     expect(isDefaultFilter(SELECT_DEFAULTS)).toBe(true);
     expect(filterChanges(SELECT_DEFAULTS)).toEqual([]);
   });
   it('names what differs from the default', () => {
-    expect(filterChanges({ ...SELECT_DEFAULTS, annotation: false, linked: true, pinned: false, groups: 'members' }))
-      .toEqual(['Annotations off', 'Linked elements on', 'Pinned elements off', 'Group members picked one by one']);
+    expect(filterChanges({ ...SELECT_DEFAULTS, annotation: false, linked: true, pinned: false, level: 'element' }))
+      .toEqual(['Annotations off', 'Linked elements on', 'Pinned elements off', 'Selection level: element']);
+    expect(filterChanges({ ...SELECT_DEFAULTS, level: 2 })).toEqual(['Selection level: 2']);
   });
 });
 
@@ -117,10 +120,10 @@ describe('the selection with the filter', () => {
     setSelectFilter({ annotation: false });
     expect(pickRegion(['w', 't', 'x'])).toEqual(['w', 'g']);
   });
-  it('groups whole by default, their members one by one with Members', () => {
+  it('groups whole by default, their members one by one at the element level', () => {
     pickClick('x');
     expect(sel()).toEqual(['g']);
-    setSelectFilter({ groups: 'members' });
+    setSelectFilter({ level: 'element' });
     pickClick('x');
     expect(sel()).toEqual(['x']);
     expect(pickRegion(['x', 'y'])).toEqual(['x', 'y']);

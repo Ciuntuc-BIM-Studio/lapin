@@ -490,12 +490,21 @@ The **Select** button in the status bar, at the bottom of the window, opens the 
 - **BIM elements**, **CAD drafting** and **Annotations**, each on at first. BIM elements are the model: walls, floors, doors, rooms, furniture, structure, MEP, room separators. CAD drafting is what is drawn on a view: lines, polylines, arcs, circles, splines, hatches, regions, symbols and pictures. Annotations are texts, dimensions, tags, tables, legends, plan regions, the marks of sections, elevations and callouts, and the datums: **grids, levels and reference planes count as annotations**, as Visibility / Graphics lists them. Turn BIM elements off to pick only the dimensions on a busy plan, or annotations off to draw a window over the walls without taking their tags.
 - **Linked elements**, off at first. On, a linked file's elements (an IFC or a DXF link, a link held apart) can be picked to read their properties and tag them; they stay read-only, and the modify tools still refuse them. The Tag tool takes them either way.
 - **Pinned elements**, on at first. Off, a pinned element cannot be selected at all, so a window over a plan leaves the pinned grid and walls where they are.
-- **Groups**: **Whole group** (a click on a member selects its group or array, as before) or **Members**: a click selects the member itself, without opening the group. A member picked this way is an ordinary element: its properties show and change, and it can be tagged, hidden, isolated, moved or deleted, as it can with **Edit group** (a component's instance still follows the rules of its component). Double-click to edit the group as before.
+- **Selection level** (as Tekla's): how deep a click goes into what is made of parts. A group or an array is the top; below it come the wholes an element is part of (a steel hall, its frame, an assembly read from an IFC file, a Studio assembly), then the element, then, in 3D, a part of the element.
+  - **Top: whole group**, the default: a click on a member selects its whole group or array, as before.
+  - **Step in by clicks**: the first click selects the whole at the top and each further click inside it goes one level deeper (the same as **View → Drill into assemblies**, see [Groups](groups.md#drilling-into-assemblies)).
+  - **Level 1**, **Level 2**, **Level 3**: the whole that many levels below the top, at once (a frame of a hall that is in a group: level 2); an element whose chain is shorter is picked itself.
+  - **Element**: the element itself, without opening its group. A member picked this way is an ordinary element: its properties show and change, and it can be tagged, hidden, isolated, moved or deleted, as it can with **Edit group** (a component's instance still follows the rules of its component). Double-click to edit the group as before.
+  - **Part**: in 3D, a part of an element: a steel connection's plate, bolt, anchor or anchor plate, a roof's timber member, a panel. The part is read-only: the properties panel shows its name, material, the properties IFC writes on it (a bolt's size and grade in `Lapin_SteelPart`), its quantities and volume, with **Select the element** and **Isolate the element**; changes are made on the element. In plans and sections a click takes the element.
+
+  <kbd>Alt</kbd>+<kbd>↓</kbd> and <kbd>Alt</kbd>+<kbd>↑</kbd> step the selection one level down or up over what you clicked, whatever the choice: click a member of a group, then <kbd>Alt</kbd>+<kbd>↓</kbd> selects the whole it is in, again the element, and in 3D the part you clicked on (a bolt of a connection). A breadcrumb over the view names the levels; click one to select it. The keys can be changed in the keyboard shortcuts (**Selection level: one down**, **one up**).
 - **By face…** opens the 3D view's faces and edges filter bar (Studio), and **Quick select…** the Quick select dialog.
 
 When any choice differs from the default, the button is highlighted and says **Filtered** with how many choices differ; its tooltip names them, so a click that seems to take nothing tells why. **Reset** goes back to the defaults. The choices are kept on this computer. Tools are not filtered (a tool takes what it asks for), and **Quick select** and **Select similar** are explicit, by a rule or by what is selected, so they ignore the filter.
 
 ![The Select menu in the status bar: annotations off, the button highlighted](shots/select-filter-menu.webp)
+
+![A bolt of a steel connection picked at the Part level, its size and grade in the properties](shots/select-part-bolt.webp)
 
 ## Right-click on a selection
 

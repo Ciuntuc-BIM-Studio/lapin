@@ -10,14 +10,19 @@
  * - Linked elements, off by default: a linked file (an IFC or DXF link) and its elements are picked only when on, for
  *   reading and tagging; they stay read-only either way.
  * - Pinned elements, on by default (Revit's "select pinned"): off, a pinned element cannot be picked at all.
- * - Groups: the whole group (the default, as before) or its members, picked one by one without Edit group.
+ * - Selection level (stage 2, Tekla-like): the top (a group or an array whole, the default, as before), a level of a
+ *   chain of wholes (a group in an array, an assembly in a hall: level 1, 2, 3), the element itself (a group's member
+ *   without Edit group), or a part of an element (a steel connection's plate or bolt, a roof's timber member, read-only).
+ *   Alt+↓ and Alt+↑ step the selection one level down or up over what was clicked.
  */
 
 import { create } from 'zustand';
 import type { NodeDto } from '../engine/protocol';
 
 export type PickKind = 'bim' | 'drafting' | 'annotation';
-export type GroupPick = 'whole' | 'members';
+/** How deep a pick goes: the top (as before), a level of the chain of wholes, the element itself, or a part of it. */
+export type SelectLevel = 'top' | 1 | 2 | 3 | 'element' | 'part';
+export const SELECT_LEVELS: readonly SelectLevel[] = ['top', 1, 2, 3, 'element', 'part'];
 
 export interface SelectFilter {
   bim: boolean;
@@ -25,18 +30,20 @@ export interface SelectFilter {
   annotation: boolean;
   linked: boolean;
   pinned: boolean;
-  groups: GroupPick;
+  level: SelectLevel;
 }
 
-export const SELECT_DEFAULTS: Readonly<SelectFilter> = Object.freeze({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, groups: 'whole' });
+export const SELECT_DEFAULTS: Readonly<SelectFilter> = Object.freeze({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, level: 'top' });
 
 const KEY = 'lapin.selectFilter';
 
 /** What was kept, anything unreadable at its default. */
 export function readSelectFilter(stored: unknown): SelectFilter {
-  const o = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof SelectFilter, unknown>>;
+  const o = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof SelectFilter | 'groups', unknown>>;
   const flag = (k: 'bim' | 'drafting' | 'annotation' | 'linked' | 'pinned') => (typeof o[k] === 'boolean' ? (o[k] as boolean) : SELECT_DEFAULTS[k]);
-  return { bim: flag('bim'), drafting: flag('drafting'), annotation: flag('annotation'), linked: flag('linked'), pinned: flag('pinned'), groups: o.groups === 'members' ? 'members' : 'whole' };
+  return { bim: flag('bim'), drafting: flag('drafting'), annotation: flag('annotation'), linked: flag('linked'), pinned: flag('pinned'),
+    // Stage 1 kept Groups: Members, the element itself.
+    level: SELECT_LEVELS.includes(o.level as SelectLevel) ? (o.level as SelectLevel) : o.groups === 'members' ? 'element' : 'top' };
 }
 
 function read(): SelectFilter {
@@ -126,7 +133,7 @@ export function takesPick(id: string | null | undefined, nodes: Nodes, f: Select
 /** Whether the filter is the default one, so nothing is ever left out. */
 export const isDefaultFilter = (f: SelectFilter): boolean =>
   f.bim === SELECT_DEFAULTS.bim && f.drafting === SELECT_DEFAULTS.drafting && f.annotation === SELECT_DEFAULTS.annotation
-  && f.linked === SELECT_DEFAULTS.linked && f.pinned === SELECT_DEFAULTS.pinned && f.groups === SELECT_DEFAULTS.groups;
+  && f.linked === SELECT_DEFAULTS.linked && f.pinned === SELECT_DEFAULTS.pinned && f.level === SELECT_DEFAULTS.level;
 
 /** Whether the filter leaves anything out that is picked by default (what a pick must check). */
 export const filtersOut = (f: SelectFilter): boolean => !f.bim || !f.drafting || !f.annotation || !f.pinned;
@@ -139,9 +146,40 @@ export function filterChanges(f: SelectFilter): string[] {
   if (!f.annotation) out.push('Annotations off');
   if (f.linked) out.push('Linked elements on');
   if (!f.pinned) out.push('Pinned elements off');
-  if (f.groups === 'members') out.push('Group members picked one by one');
+  if (f.level === 'element') out.push('Selection level: element');
+  else if (f.level === 'part') out.push('Selection level: part');
+  else if (f.level !== 'top') out.push(`Selection level: ${f.level}`);
   return out;
 }
 
 /** The ids of a list the filter lets be taken. */
 export const filterPicks = (ids: readonly string[], nodes: Nodes, f: SelectFilter = useSelectFilter.getState()): string[] => ids.filter((id) => takesPick(id, nodes, f));
+
+/**
+ * The id a pick takes at a selection level along `chain` (the top whole first, the element last; a part's id after it when one
+ * was hit): the top as before (null: the caller's own rule, groups.ts' pickTarget), level n the n-th whole below the top (the
+ * element when the chain is shorter), the element, or the part (the element when no part was hit).
+ */
+export function levelTarget(chain: readonly string[], level: SelectLevel, part?: string | null): string | null {
+  if (!chain.length || level === 'top') return null;
+  const last = chain.length - 1;
+  if (level === 'part') return part ?? chain[last];
+  if (level === 'element') return chain[last];
+  return chain[Math.min(level, last)];
+}
+
+/** One level down (+1) or up (−1) from `selected` along `levels` (the chain, then the part); null when it cannot step. */
+export function stepLevel(levels: readonly string[], selected: string, dir: 1 | -1): string | null {
+  const i = levels.indexOf(selected);
+  if (i < 0) return null;
+  const j = i + dir;
+  return j >= 0 && j < levels.length ? levels[j] : null;
+}
+
+/** A part's id: its element's and its key (`owner#part:key`). */
+export const partId = (owner: string, key: string): string => `${owner}#part:${key}`;
+/** The element and the key of a part's id, or null for any other id. */
+export function parsePartId(id: string | null | undefined): { owner: string; key: string } | null {
+  const at = id ? id.indexOf('#part:') : -1;
+  return at > 0 ? { owner: id!.slice(0, at), key: id!.slice(at + 6) } : null;
+}

@@ -41,8 +41,57 @@ public static class Assemblies
         return path;
     }
 
-    /// <summary>The query <c>core.assemblyPath {id}</c> → <c>{path: [top, …, id]}</c>, or null for an unknown id.</summary>
-    public static void Register(IModuleRegistry r) =>
+    /// <summary>
+    /// The queries <c>core.assemblyPath {id}</c> → <c>{path: [top, …, id]}</c>, or null for an unknown id; <c>core.parts {id}</c>
+    /// → <c>{parts: [{key, name, own}]}</c>, the element's parts that have a key (the bottom of the selection levels, forum topic
+    /// 643); <c>core.partInfo {id, key}</c> → one part's name, material, property set, properties, measures, quantities and volume,
+    /// or null when the element has no part of that key.
+    /// </summary>
+    public static void Register(IModuleRegistry r)
+    {
         r.Query("core.assemblyPath", (q, a) => PathOf(q.Model, (string?)a["id"] ?? "") is { Count: > 0 } p
             ? new JsonObject { ["path"] = new JsonArray([.. p.Select(x => (JsonNode)x)]) } : null);
+        r.Query("core.parts", (q, a) => q.Model.Get((string?)a["id"] ?? "") is { } e && PartsOf(q, e.Id) is { } parts
+            ? new JsonObject { ["parts"] = new JsonArray([.. parts.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["name"] = p.Name, ["own"] = HasOwnData(p) })]) } : null);
+        r.Query("core.partInfo", (q, a) => q.Model.Get((string?)a["id"] ?? "") is { } e && PartOf(q, e.Id, (string?)a["key"] ?? "") is { } part ? PartJson(part) : null);
+    }
+
+    /// <summary>The element's parts that have a key, in the order its geometry gives them; null when it has no geometry.</summary>
+    public static List<GeometryPart>? PartsOf(IQueryContext q, string id)
+    {
+        ElementGeometry? g;
+        try { g = q.Geometry(id); }
+        catch (Exception) { return null; }
+        return g?.Parts.Where(p => !string.IsNullOrEmpty(p.Key)).ToList();
+    }
+
+    /// <summary>The part of <paramref name="id"/> whose key is <paramref name="key"/>, or null.</summary>
+    public static GeometryPart? PartOf(IQueryContext q, string id, string key) =>
+        key.Length == 0 ? null : PartsOf(q, id)?.FirstOrDefault(p => p.Key == key);
+
+    /// <summary>Whether a part carries data of its own (properties, measures or quantities): an assembly's plate or bolt, a roof's timber member.</summary>
+    public static bool HasOwnData(GeometryPart p) => p.Properties is { Count: > 0 } || p.Measures is { Count: > 0 } || p.Quantities is { Count: > 0 };
+
+    /// <summary>A part as the interface reads it, read-only: what IFC writes on the part's own element.</summary>
+    public static JsonObject PartJson(GeometryPart p)
+    {
+        double? volume = null;
+        try { volume = p.Unit is { } u && p.Instances is { Count: > 0 } copies ? Lapin.Geometry.Measure.Volume(u) * copies.Count : Lapin.Geometry.Measure.Volume(p.Solid); }
+        catch (Exception) { volume = null; }
+        return new JsonObject
+        {
+            ["key"] = p.Key,
+            ["name"] = p.Name,
+            ["material"] = p.Material,
+            ["propertySet"] = p.PropertySet,
+            ["properties"] = new JsonArray([.. (p.Properties ?? []).Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["value"] = x.Value })]),
+            ["measures"] = new JsonArray([.. (p.Measures ?? []).Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["value"] = x.Value, ["kind"] = x.Kind })]),
+            ["quantities"] = new JsonArray([.. (p.Quantities ?? []).Select(set => (JsonNode)new JsonObject
+            {
+                ["name"] = set.Name,
+                ["quantities"] = new JsonArray([.. set.Quantities.Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["value"] = x.Value, ["kind"] = x.Kind })]),
+            })]),
+            ["volume"] = volume,
+        };
+    }
 }

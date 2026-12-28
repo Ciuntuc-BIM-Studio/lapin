@@ -14403,7 +14403,7 @@ export const scenes = [
       const pop = page.locator('[data-testid=quick-select-pop]');
       await pop.waitFor({ timeout: 5000 });
       t.expect(await pop.locator('[data-select-filter]').count() === 5, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements');
-      t.expect(await pop.locator('[data-select-groups]').count() === 2, 'and the two ways of picking groups');
+      t.expect(await pop.locator('[data-select-level]').count() === 7, 'and the selection levels: top, step in by clicks, levels 1 to 3, element, part');
       await pop.locator('[data-select-filter=annotation]').click();
       await t.wait(300);
       const st = await page.evaluate(async () => {
@@ -14421,6 +14421,54 @@ export const scenes = [
       const left = Math.max(0, m.x - 160);
       await t.shot('select-filter-menu', { clip: { x: left, y: top, width: Math.min(bar.width - left, m.width + 520), height: bar.y + bar.height - top + 6 } });
       await t.keys('Escape');
+      await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+    },
+  },
+  {
+    // The Select menu's part level (forum topic 643, stage 2): a bolt of a steel splice picked in 3D, read-only in the properties.
+    id: 'select-part-bolt',
+    touches: ['core', 'steel'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const member = async (x1, x2) => (await t.cmd('steel.addMember', { storeyId: s, x1, y1: 0, z1: 3, x2, y2: 0, z2: 3 })).id;
+      const a = await member(0, 4), b = await member(4, 9);
+      const node = (await t.cmd('steel.addNode', { kind: 'splice', members: [{ id: b, end: 'auto' }, { id: a, end: 'auto' }] })).id;
+      await open3d(t);
+      const { page } = t;
+      const parts = (await t.call('doc.query', { name: 'core.parts', args: { id: node } }))?.parts ?? [];
+      const bolt = parts.find((p) => p.key.startsWith('steel-bolt:'));
+      t.expect(!!bolt && bolt.own, `the splice lists its bolts among its parts, each with data of its own (${parts.map((p) => p.key).join(', ')})`);
+      // The part level chosen in the Select menu; the bolt taken as a click on it takes it (owner#part:key).
+      await page.locator('[data-testid=quick-select]').click();
+      await page.locator('[data-select-level=part]').click();
+      await t.keys('Escape');
+      const level = await page.evaluate(async () => (await import('/src/app/selectFilter.ts')).useSelectFilter.getState().level);
+      t.expect(level === 'part', `the Part level is chosen (${level})`);
+      // Framed on the connection, then the bolt taken as a click on it at the part level takes it (owner#part:key).
+      await t.ui({ selected: [node], selection: node });
+      await page.evaluate(async () => { (await import('/src/app/commands.ts')).runCommand('app.zoomSelection'); });
+      await t.wait(1200);
+      await page.evaluate(async ([id, key]) => {
+        const { noteHitPart, pickClick } = await import('/src/platform/assemblies.ts');
+        noteHitPart(id, key);
+        pickClick(`${id}#part:${key}`);
+      }, [node, bolt.key]);
+      const picked = await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      t.expect(picked.length === 1 && picked[0] === `${node}#part:${bolt.key}`, `the bolt is selected by itself (${picked.join(', ')})`);
+      const panel = page.locator('[data-testid=part-panel]');
+      await panel.waitFor({ timeout: 8000 });
+      await page.locator('[data-testid=part-panel-fields]').waitFor({ timeout: 8000 });
+      const text = await panel.innerText();
+      t.expect(/M\d+/.test(text), 'the properties show the bolt\'s size');
+      t.expect(await page.locator('[data-testid=drill-crumbs]').count() === 1, 'the breadcrumb names the levels down to the bolt');
+      // Alt+↑ steps up to the connection itself.
+      await page.evaluate(async () => (await import('/src/platform/assemblies.ts')).stepSelectionLevel(-1));
+      const up = await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      t.expect(up.length === 1 && up[0] === node, `Alt+↑ selects the connection (${up.join(', ')})`);
+      await page.evaluate(async ([id, key]) => { const { pickClick } = await import('/src/platform/assemblies.ts'); pickClick(`${id}#part:${key}`); }, [node, bolt.key]);
+      await page.locator('[data-testid=part-panel-fields]').waitFor({ timeout: 8000 });
+      await t.shot('select-part-bolt');
       await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
     },
   },

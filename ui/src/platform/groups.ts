@@ -51,6 +51,10 @@ export function membersOf(groupId: string, relations: Relations = useSession.get
   return [...(membersIndex(relations).get(groupId) ?? [])];
 }
 
+/** The selection level's pick of an id below the top (set by assemblies.ts, which knows the chains of wholes), or undefined: the element. */
+let levelPick: ((id: string) => string | undefined) | null = null;
+export function setLevelPick(f: (id: string) => string | undefined): void { levelPick = f; }
+
 /** What a module makes a pick of an element select instead (Studio: a part's member picks its placed part), or undefined. */
 type PickRedirect = (id: string) => string | undefined;
 const redirects: PickRedirect[] = [];
@@ -67,8 +71,12 @@ export function pickTarget(id: string | null | undefined): string | null {
     const it = useSession.getState().nodes.get(scope.id)?.type === ARRAY ? arrayItemOf(id) : undefined;
     return it?.array === scope.id ? it.root : id;
   }
-  // The Select menu's Groups: Members (forum topic 643): a member of a group or an array is picked itself, without Edit group.
-  if (useSelectFilter.getState().groups !== 'members') {
+  // The Select menu's selection level (forum topic 643): below the top, a member of a group or an array is picked at its level
+  // of the chain (assemblies.ts' hook), or itself, without Edit group.
+  if (useSelectFilter.getState().level !== 'top') {
+    const at = levelPick?.(id);
+    if (at) return at;
+  } else {
     const g = groupOf(id);
     if (g) return arrayItemOf(g)?.array ?? g;
     const it = arrayItemOf(id);

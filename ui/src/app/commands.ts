@@ -6,6 +6,7 @@
  * user's bindings over these; `hint(id)` is what tooltips show.
  */
 
+import { stepSelectionLevel } from '../platform/assemblies';
 import { requestTraceCycle, requestTraceToggle } from '../viewport/traceReference';
 import { useMemo } from 'react';
 import { cycleTab, select, useUi } from './store';
@@ -161,6 +162,9 @@ function appCommands(): CommandDef[] {
     // Ctrl (Control on a Mac too: Cmd+Tab is the system's) with Tab or Page Down/Up: the next and previous view tab (forum topic 63).
     { id: 'app.nextTab', label: 'Next view tab', category: views, defaults: ['Ctrl+Tab', 'Ctrl+PageDown'], run: () => cycleTab(1) },
     { id: 'app.previousTab', label: 'Previous view tab', category: views, defaults: ['Ctrl+Shift+Tab', 'Ctrl+PageUp'], run: () => cycleTab(-1) },
+    // The Select menu's levels (forum topic 643, Tekla-like): the selection one level down or up the wholes over what was clicked.
+    { id: 'select.levelDown', label: 'Selection level: one down', category: general, defaults: ['Alt+ArrowDown'], run: () => { stepSelectionLevel(1); } },
+    { id: 'select.levelUp', label: 'Selection level: one up', category: general, defaults: ['Alt+ArrowUp'], run: () => { stepSelectionLevel(-1); } },
     // The view or sheet in front, found in the project browser, or placed on a sheet (forum topic 207); no keys by default.
     { id: 'app.findInBrowser', label: 'Find in project browser', category: views, defaults: [], run: () => { const id = shownViewId(); if (id) findInBrowser(id); } },
     { id: 'app.placeOnSheet', label: 'Place on sheet…', category: views, defaults: [], run: () => {

@@ -123,7 +123,7 @@ import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
 import { preselectionColour, selectionColour, useHighlight } from '../app/highlight';
-import { pickByMods, pickRegion } from '../platform/assemblies';
+import { noteHitPart, pickByMods, pickRegion } from '../platform/assemblies';
 import { takesPick, useSelectFilter } from '../app/selectFilter';
 import { meshFaceOutline } from './meshFaceOutline';
 import { dragAction, modsOf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods } from '../app/navStyle';
@@ -907,7 +907,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       // An element of a link held apart (linkId#GlobalId): selected by its key, read-only, shown by Properties.
       if (!node && nodeId && linkedLayer.current?.isKey(nodeId)) { pickByMods(nodeId, mods, currentNavStyle(), clickAddsNow()); return; }
       // A part its module selects on its own (a stair's railing, forum topic 102): owner#tag, as a grid's axis.
-      const tag = node && part ? subSelectionTag(node, part) : null;
+      // At the part level (the Select menu, forum topic 643), any part with a key: a connection's bolt, a roof's timber member.
+      noteHitPart(node?.id, part);
+      const tag = node && part ? subSelectionTag(node, part) ?? (useSelectFilter.getState().level === 'part' ? `part:${part}` : null) : null;
       pickByMods(node && pickable(node) ? (tag ? `${node.id}#${tag}` : node.id) : null, mods, currentNavStyle(), clickAddsNow());
       return;
     }
