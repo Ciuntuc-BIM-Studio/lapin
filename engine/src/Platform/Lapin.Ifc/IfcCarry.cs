@@ -279,8 +279,9 @@ public static class IfcCarry
             case "IFCCIRCLE": return i == 1 ? L : null;
             case "IFCELLIPSE": return i is 1 or 2 ? L : null;
             case "IFCVECTOR": return i == 1 ? L : null;
-            // A conic is trimmed by angles, any other curve by lengths along it.
-            case "IFCTRIMMEDCURVE": return i is 1 or 2 ? (f.Get(e[0])?.Type is "IFCCIRCLE" or "IFCELLIPSE" ? G : L) : null;
+            // A conic is trimmed by angles; any other curve's parameter is no measure (a line's counts its vector's lengths, and the
+            // vector's magnitude is brought to SI above), so it stays as written (audit 28.12.2026).
+            case "IFCTRIMMEDCURVE": return i is 1 or 2 && f.Get(e[0])?.Type is "IFCCIRCLE" or "IFCELLIPSE" ? G : null;
         }
         if (!e.Type.EndsWith("PROFILEDEF", StringComparison.Ordinal) || i < 3) return null;
         // A profile's slopes are angles; its other numbers, lengths.

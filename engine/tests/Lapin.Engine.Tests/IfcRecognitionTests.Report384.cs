@@ -157,4 +157,38 @@ public partial class IfcRecognitionTests
         var fills = step.OfType("IFCRELFILLSELEMENT").Select(r => ((string)step.Get(r[4])![0]!, (string)step.Get(r[5])![0]!)).ToHashSet();
         Assert.Equal(new[] { "a", "b" }.Select(k => (Guid("foreign-test", "pair-op-" + k), Guid("foreign-test", "pair-win-" + k))).ToHashSet(), fills);
     }
+
+    /// <summary>
+    /// Audit 28.12.2026: a profile drawn with lines trimmed by parameter (a 300 mm square, each side an IfcLine of a 300 mm
+    /// vector from 0 to 1) in a file in millimetres. A line's parameter counts its vector's lengths, it is no length itself:
+    /// the vector goes to 0.3 m and the parameters stay 0 and 1. They were divided by 1000 as well, so the re-exported
+    /// profile's sides were 0.3 mm long. An arc's parameters are angles, as before.
+    /// </summary>
+    [Fact]
+    public void A_carried_profiles_lines_trimmed_by_parameter_keep_their_parameters_in_metres()
+    {
+        var x = new Foreign();
+        string Side(double px, double py, double dx, double dy)
+        {
+            var line = x.F.Add("IFCLINE", x.F.Add("IFCCARTESIANPOINT", $"({R(px)},{R(py)})"), x.F.Add("IFCVECTOR", x.F.Add("IFCDIRECTION", $"({R(dx)},{R(dy)})"), "300."));
+            var trimmed = x.F.Add("IFCTRIMMEDCURVE", line, "(IFCPARAMETERVALUE(0.))", "(IFCPARAMETERVALUE(1.))", ".T.", E("PARAMETER"));
+            return x.F.Add("IFCCOMPOSITECURVESEGMENT", E("CONTINUOUS"), ".T.", trimmed);
+        }
+        var outline = x.F.Add("IFCCOMPOSITECURVE", L([Side(0, 0, 1, 0), Side(300, 0, 0, 1), Side(300, 300, -1, 0), Side(0, 300, 0, -1)]), ".F.");
+        var prof = x.F.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), S("Square 300"), outline);
+        var mat = x.F.Add("IFCMATERIAL", S("Concrete C30/37"), Null, S("Concrete"));
+        var set = x.F.Add("IFCMATERIALPROFILESET", S("Square 300"), Null, L([x.F.Add("IFCMATERIALPROFILE", Null, Null, mat, prof, Null, Null)]), Null);
+        var column = x.Element("IFCCOLUMN", "trim-col", "C1", x.Place(0, 0, 0), x.Shape(x.Box(0, 0, 0, 300, 300, 3000)), E("COLUMN"));
+        x.Material(column, x.F.Add("IFCMATERIALPROFILESETUSAGE", set, "5", Null));
+        var f = Full();
+        IfcImport.Run(f.Session, x.Write(Path.Combine(_dir, "trimmed-profile-mm.ifc")), new IfcImportOptions("reference"), out _);
+        var step = Exported(f, _dir, "trimmed-profile-mm-out.ifc");
+        var written = Assert.Single(step.OfType("IFCARBITRARYCLOSEDPROFILEDEF"), p => (string?)p[1] == "Square 300");
+        // As any reader takes it, Lapin's own here: the square's corners in metres.
+        var corners = new IfcModel(step).CurvePoints(((StepRef)written[2]!).Id);
+        Assert.Equal(0.3, corners.Max(p => p.X) - corners.Min(p => p.X), 9);
+        Assert.Equal(0.3, corners.Max(p => p.Y) - corners.Min(p => p.Y), 9);
+        foreach (var t in step.OfType("IFCTRIMMEDCURVE"))
+            if (step.Get(t[0])?.Type == "IFCLINE") Assert.Equal(1.0, (double)((StepTyped)((List<object?>)t[2]!)[0]!).Value!, 12);
+    }
 }
