@@ -495,6 +495,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .plan-svg.plan-pick { cursor: pointer; }
 /* File → Preferences → Grid and snaps → Cursor: the arrow over objects, a thin precise cross for tools (one mark at the pointer, 1 px lines with a light halo). */
 :root[data-object-cursor="arrow"] .plan-svg.plan-pick { cursor: default; }
+/* The same setting for the nodes (grips) of an element: their hand (pointer, grab) becomes the arrow too; the grips that move, turn or resize keep the cursor that says so (forum chat, Akani: no hand on nodes). */
+:root[data-object-cursor="arrow"] :is(.plan-grip.edgeMid, .plan-grip.control, .plan-grip.flip, .plan-grip.slope, .plan-grip-hit, .axis-drag .axis-handle, .sketch-overlay .sk-glyph, .sketch-overlay .sk-dim-text) { cursor: default; }
+:root[data-object-cursor="arrow"] :is(.grip3d, .sheet-handle)[style*="cursor: grab"] { cursor: default !important; }
 :root[data-tool-cursor="thin"] .plan-svg.plan-tool { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25'%3E%3Cpath d='M12.5 1V24M1 12.5H24' stroke='%23fff' stroke-opacity='.75' stroke-width='3' fill='none'/%3E%3Cpath d='M12.5 1V24M1 12.5H24' stroke='%23000' stroke-width='1' fill='none'/%3E%3C/svg%3E") 12 12, crosshair; }
 .plan-hover path { fill: none; stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; pointer-events: none; }
 .plan-mark.plan-hover-mark { stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; fill: none; pointer-events: none; }
