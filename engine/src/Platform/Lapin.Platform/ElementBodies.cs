@@ -17,7 +17,7 @@ public static class ElementBodies
 
     /// <summary>
     /// <c>element.bodies {ids, layers?}</c>: for each id, in order, <c>{id, ifcClass, name, storey, parts: [{name, key, material,
-    /// vertices: [[x, y, z], …], faces: [{outer: [i, …], holes: [[i, …], …]}, …]}]}</c> (model coordinates, metres, Z up, each face
+    /// vertices: [[x, y, z], …], faces: [{outer: [i, …], holes: [[i, …], …]}, …], properties?: {name: value}}]}</c> (model coordinates, metres, Z up, each face
     /// counter-clockwise seen from outside). A storey, a building or the site brings the elements it contains (an assembly its
     /// parts, as an element's id does). <c>layers</c>: <c>all</c> (the default), <c>noFinishes</c> or <c>core</c>, as the mesh
     /// export takes it. <c>unknownIds</c>: those the model lacks; <c>skippedIds</c>: those with no body.
@@ -79,13 +79,21 @@ public static class ElementBodies
             if (f.Holes.Length > 0) face["holes"] = new JsonArray([.. f.Holes.Where(h => h.Length >= 3).Select(h => (JsonNode)Ring(h))]);
             faces.Add((JsonNode)face);
         }
-        return new JsonObject
+        var o = new JsonObject
         {
             ["name"] = p.Name, ["key"] = p.Key,
             ["material"] = p.Material != null ? m.Get(p.Material)?.Name ?? p.Material : null,
             ["vertices"] = new JsonArray([.. s.Vertices.Select(v => (JsonNode)new JsonArray(Math.Round(v.X, 6), Math.Round(v.Y, 6), Math.Round(v.Z, 6)))]),
             ["faces"] = faces,
         };
+        // The part's own properties (a dome's vent: its hinge and how far it stands open), as its property set carries them.
+        if (p.Properties is { Count: > 0 } props)
+        {
+            var po = new JsonObject();
+            foreach (var (k, v) in props) po[k] = v;
+            o["properties"] = po;
+        }
+        return o;
     }
 
     /// <summary>The entity and, after it, what it brings: a container (site, building, storey) what it contains and aggregates, an element its parts; in depth, each once.</summary>

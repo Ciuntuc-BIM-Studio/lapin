@@ -221,6 +221,18 @@ public class StudioDomeTests
             Assert.Equal(Measure.Volume(s0), Measure.Volume(s1), 6);
         }
         Assert.Equal(a.Count, moved);
+
+        // Each vent says its hinge and how it opens (element.bodies carries it): the shut panel turned by them is the open one.
+        var bodies = f.Session.Query("element.bodies", new JsonObject { ["ids"] = new JsonArray(shut) })!;
+        var part = bodies["elements"]![0]!["parts"]!.AsArray().First(p => ((string?)p!["key"])!.StartsWith("dome-panel:", StringComparison.Ordinal))!;
+        var props = part["properties"]!;
+        Assert.Equal("true", (string?)props["Operable"]);
+        var h = ((string)props["Hinge"]!).Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var sense = int.Parse((string)props["OpeningSense"]!);
+        var (ha, hb) = (new Vec3(h[0], h[1], h[2]), new Vec3(h[3], h[4], h[5]));
+        var vent = (string)part["key"]!;
+        var turned = a[vent].Vertices.Select(v => Features.Turn(v, ha, (hb - ha).Normalized(), sense * 30 * Math.PI / 180)).ToArray();
+        Assert.All(Enumerable.Range(0, turned.Length), i => Assert.True((turned[i] - b[vent].Vertices[i]).Length < 1e-6));
     }
 
     [Fact]
