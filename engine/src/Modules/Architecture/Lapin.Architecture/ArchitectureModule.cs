@@ -876,6 +876,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IElementBuildUps>(new RoofBuildUps());
         r.Service<IScheduleSource>(new Roofs.RoofTimberSchedule());
         Roofs.RoofTimberSchedule.RegisterTemplate(r);
+        // The room, door, window and wall type schedules as field schedules to change (decision 4884), beside the fixed ones.
+        Schedules.BuiltinScheduleTemplates.Register(r);
         // The architecture's fields and collections for documents (docs/plan-documents.md).
         r.Service<Lapin.Platform.Documents.IDocumentFields>(new DocumentFields());
 
