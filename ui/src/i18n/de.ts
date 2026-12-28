@@ -14741,6 +14741,7 @@ export const DE: Record<string, string> = {
   "From the car": "Aus dem Fahrkorb",
   "Size the shaft from the car and its drive again": "Den Schacht wieder aus dem Fahrkorb und seinem Antrieb bemessen",
   "Shaft the car needs": "Schacht, den der Fahrkorb braucht",
+  "General tools position": "Position der allgemeinen Werkzeuge", "At the right edge": "Am rechten Rand", "Beside the quick tools": "Neben den Schnellwerkzeugen", "Move the general tools to the right edge": "Allgemeine Werkzeuge an den rechten Rand verschieben", "Move the general tools beside the quick tools": "Allgemeine Werkzeuge neben die Schnellwerkzeuge verschieben",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

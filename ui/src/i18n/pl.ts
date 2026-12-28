@@ -14783,6 +14783,7 @@ export const PL: Record<string, string> = {
   "From the car": "Według kabiny",
   "Size the shaft from the car and its drive again": "Wymiaruj szyb ponownie według kabiny i napędu",
   "Shaft the car needs": "Szyb, którego potrzebuje kabina",
+  "General tools position": "Położenie narzędzi ogólnych", "At the right edge": "Przy prawej krawędzi", "Beside the quick tools": "Obok szybkich narzędzi", "Move the general tools to the right edge": "Przenieś narzędzia ogólne do prawej krawędzi", "Move the general tools beside the quick tools": "Przenieś narzędzia ogólne obok szybkich narzędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

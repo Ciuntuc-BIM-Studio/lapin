@@ -18,7 +18,7 @@ import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs, UI_TEXT_DEFAULT, UI_TEXT_MAX, UI_TEXT_MIN, UI_TEXT_STEP } from '../app/prefs';
 import { resetUiText, setUiTextSize } from '../app/uiTextSize';
 import { resetLearned } from '../app/toolSuggest';
-import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
+import { RAIL_PLACES, RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, railPlaceOf, setRailPlace, setRibbonPlace, useRibbonDock, type RailPlace, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
@@ -54,6 +54,8 @@ const SIDE_LABELS: Record<LayoutName, string> = {
 
 const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Visibility / Graphics' };
 
+const RAIL_PLACE_LABELS: Record<RailPlace, string> = { right: 'At the right edge', left: 'Beside the quick tools' };
+
 const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On the left', right: 'On the right' };
 
 export function InterfaceDialog() {
@@ -74,6 +76,7 @@ export function InterfaceDialog() {
   const textSize = usePrefs((p) => p.uiTextSize);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
+  const railPlace = useRibbonDock((d) => railPlaceOf(d, s.workspace));
   const quick = useStatusQuick();
   const all = ribbonTabs();
   const shownIds = visibleTabIds(s, all);
@@ -126,6 +129,14 @@ export function InterfaceDialog() {
               <div className="seg small" role="radiogroup" aria-label="Ribbon position">
                 {RIBBON_PLACES.map((v) => (
                   <button type="button" key={v} role="radio" aria-checked={place === v} className={`seg-item${place === v ? ' on' : ''}`} onClick={() => setRibbonPlace(s.workspace, v)}>{PLACE_LABELS[v]}</button>
+                ))}
+              </div>
+            </div>
+            <div className="part-row" data-testid="rail-place">
+              <span className="part-label">General tools position</span>
+              <div className="seg small" role="radiogroup" aria-label="General tools position">
+                {RAIL_PLACES.map((v) => (
+                  <button type="button" key={v} role="radio" aria-checked={railPlace === v} className={`seg-item${railPlace === v ? ' on' : ''}`} onClick={() => setRailPlace(s.workspace, v)}>{RAIL_PLACE_LABELS[v]}</button>
                 ))}
               </div>
             </div>

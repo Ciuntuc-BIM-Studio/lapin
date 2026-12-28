@@ -20960,6 +20960,7 @@ export const SV: Record<string, string> = {
   "From the car": "Från korgen",
   "Size the shaft from the car and its drive again": "Dimensionera schaktet från korgen och drivningen igen",
   "Shaft the car needs": "Schakt som korgen behöver",
+  "General tools position": "Allmänna verktygs placering", "At the right edge": "Vid högerkanten", "Beside the quick tools": "Bredvid snabbverktygen", "Move the general tools to the right edge": "Flytta de allmänna verktygen till högerkanten", "Move the general tools beside the quick tools": "Flytta de allmänna verktygen bredvid snabbverktygen",
 };
 
 /** Phrases with a number or a name in them. */

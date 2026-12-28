@@ -14837,6 +14837,7 @@ export const LO: Record<string, string> = {
   "From the car": "ຕາມຫ້ອງໂດຍສານ",
   "Size the shaft from the car and its drive again": "ກຳນົດຂະໜາດຊ່ອງລິຟໃໝ່ຕາມຫ້ອງໂດຍສານ ແລະ ລະບົບຂັບເຄື່ອນ",
   "Shaft the car needs": "ຊ່ອງລິຟທີ່ຫ້ອງໂດຍສານຕ້ອງການ",
+  "General tools position": "ຕຳແໜ່ງຂອງເຄື່ອງມືທົ່ວໄປ", "At the right edge": "ທີ່ຂອບຂວາ", "Beside the quick tools": "ຖັດຈາກເຄື່ອງມືດ່ວນ", "Move the general tools to the right edge": "ຍ້າຍເຄື່ອງມືທົ່ວໄປໄປຂອບຂວາ", "Move the general tools beside the quick tools": "ຍ້າຍເຄື່ອງມືທົ່ວໄປໄປຖັດຈາກເຄື່ອງມືດ່ວນ",
 };
 
 /** Phrases with a number or a name in them. */

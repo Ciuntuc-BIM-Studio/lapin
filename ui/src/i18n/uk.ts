@@ -20938,6 +20938,7 @@ export const UK: Record<string, string> = {
   "From the car": "За кабіною",
   "Size the shaft from the car and its drive again": "Знову задати розміри шахти за кабіною та приводом",
   "Shaft the car needs": "Шахта, потрібна кабіні",
+  "General tools position": "Розташування загальних інструментів", "At the right edge": "Біля правого краю", "Beside the quick tools": "Поруч зі швидкими інструментами", "Move the general tools to the right edge": "Перемістити загальні інструменти до правого краю", "Move the general tools beside the quick tools": "Перемістити загальні інструменти поруч зі швидкими інструментами",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

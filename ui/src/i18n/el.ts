@@ -20903,6 +20903,7 @@ export const EL: Record<string, string> = {
   "From the car": "Από τον θάλαμο",
   "Size the shaft from the car and its drive again": "Διαστασιολόγηση του φρεατίου ξανά από τον θάλαμο και την κίνησή του",
   "Shaft the car needs": "Φρεάτιο που χρειάζεται ο θάλαμος",
+  "General tools position": "Θέση των γενικών εργαλείων", "At the right edge": "Στη δεξιά άκρη", "Beside the quick tools": "Δίπλα στα γρήγορα εργαλεία", "Move the general tools to the right edge": "Μετακίνηση των γενικών εργαλείων στη δεξιά άκρη", "Move the general tools beside the quick tools": "Μετακίνηση των γενικών εργαλείων δίπλα στα γρήγορα εργαλεία",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

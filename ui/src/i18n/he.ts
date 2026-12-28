@@ -21060,6 +21060,7 @@ export const HE: Record<string, string> = {
   "From the car": "לפי התא",
   "Size the shaft from the car and its drive again": "קביעת מידות הפיר שוב לפי התא וההנעה שלו",
   "Shaft the car needs": "הפיר שהתא צריך",
+  "General tools position": "מיקום הכלים הכלליים", "At the right edge": "בקצה הימני", "Beside the quick tools": "לצד הכלים המהירים", "Move the general tools to the right edge": "העבר את הכלים הכלליים לקצה הימני", "Move the general tools beside the quick tools": "העבר את הכלים הכלליים לצד הכלים המהירים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -14778,6 +14778,7 @@ export const DA: Record<string, string> = {
   "From the car": "Ud fra stolen",
   "Size the shaft from the car and its drive again": "Dimensionér skakten ud fra stolen og driften igen",
   "Shaft the car needs": "Skakt, som stolen kræver",
+  "General tools position": "Placering af de generelle værktøjer", "At the right edge": "Ved højre kant", "Beside the quick tools": "Ved siden af hurtigværktøjerne", "Move the general tools to the right edge": "Flyt de generelle værktøjer til højre kant", "Move the general tools beside the quick tools": "Flyt de generelle værktøjer ved siden af hurtigværktøjerne",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

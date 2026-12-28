@@ -4438,8 +4438,10 @@ button.cell-unit.unit-toggle:hover { color: var(--accent); }
 .tool-rail-handle { flex: none; display: grid; place-items: center; width: 100%; height: 18px; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink-muted); cursor: pointer; padding: 0; }
 .tool-rail-handle:hover { color: var(--accent); }
 /* A folded rail is a full-height strip you can hit anywhere, with a chevron in the ink colour (3:1 and more on the panel) and a highlight on hover. */
+.tool-rail.right.at-left { border-inline-start: 0; border-inline-end: 1px solid var(--rule); }
 .tool-rail.folded { width: 14px; align-items: stretch; justify-content: stretch; padding: 0; background: var(--panel); border-inline-end: 1px solid var(--rule); }
 .tool-rail.right.folded { border-inline-end: 0; border-inline-start: 1px solid var(--rule); }
+.tool-rail.right.at-left.folded { border-inline-start: 0; border-inline-end: 1px solid var(--rule); }
 .tool-rail.folded .tool-rail-handle { flex: 1; width: 100%; height: auto; min-height: 24px; border: 0; color: var(--ink); }
 .tool-rail.folded .tool-rail-handle:hover, .tool-rail.folded .tool-rail-handle:focus-visible { background: var(--accent-wash); color: var(--accent); }
 .tool-rail.folded .tool-rail-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

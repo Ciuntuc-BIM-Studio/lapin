@@ -14737,6 +14737,7 @@ export const RO: Record<string, string> = {
   "From the car": "După cabină",
   "Size the shaft from the car and its drive again": "Dimensionează din nou puțul după cabină și acționare",
   "Shaft the car needs": "Puțul de care are nevoie cabina",
+  "General tools position": "Poziția uneltelor generale", "At the right edge": "La marginea din dreapta", "Beside the quick tools": "Lângă uneltele rapide", "Move the general tools to the right edge": "Mută uneltele generale la marginea din dreapta", "Move the general tools beside the quick tools": "Mută uneltele generale lângă uneltele rapide",
 };
 
 /** Phrases with a number or a name in them. */

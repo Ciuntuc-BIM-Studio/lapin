@@ -20960,6 +20960,7 @@ export const TH: Record<string, string> = {
   "From the car": "ตามห้องโดยสาร",
   "Size the shaft from the car and its drive again": "กำหนดขนาดช่องลิฟต์ใหม่ตามห้องโดยสารและระบบขับเคลื่อน",
   "Shaft the car needs": "ช่องลิฟต์ที่ห้องโดยสารต้องการ",
+  "General tools position": "ตำแหน่งของเครื่องมือทั่วไป", "At the right edge": "ที่ขอบขวา", "Beside the quick tools": "ข้างเครื่องมือด่วน", "Move the general tools to the right edge": "ย้ายเครื่องมือทั่วไปไปที่ขอบขวา", "Move the general tools beside the quick tools": "ย้ายเครื่องมือทั่วไปไปไว้ข้างเครื่องมือด่วน",
 };
 
 /** Phrases with a number or a name in them. */

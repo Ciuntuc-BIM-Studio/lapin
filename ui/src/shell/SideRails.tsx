@@ -17,6 +17,7 @@ import { usePrefs } from '../app/prefs';
 import { railCollapsed, scopeOf, setQuickToolsHidden, setRightRailCollapsed, useBars } from '../app/bars';
 import { fitCount, foldKey, foldOpen, railFit, reach, setFold, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars, useRailFold, type Slots } from '../app/hotbar';
 import { activateSlot, hotbarIds, putInRail, putInSlot, quickSlot, railIds, resetRail, resetSlots, swapRail, swapSlots, typeSlot, typesOf, type QuickSlot } from '../platform/modules';
+import { railPlaceOf, setRailPlace, useRibbonDock } from '../app/ribbonDock';
 import { openContextMenu } from './ContextMenu';
 import { usePulldownActive } from './pulldown';
 import { activate } from '../platform/modules';
@@ -31,8 +32,12 @@ export type RailSide = 'left' | 'right';
 /** The slots a rail lists: up to the last holding a tool and one empty after it, to drop a tool on. */
 export const listed = (ids: Slots): Slots => ids.slice(0, Math.min(ids.length, reach(ids) + 1));
 
-export function ToolRail({ side }: { side: RailSide }) {
+export function ToolRail({ side, at = side }: { side: RailSide; /** The window edge it stands at: the general tools' rail can stand at the left, beside the quick tools' (forum chat, Akani). */ at?: RailSide }) {
   const left = side === 'left';
+  // Which way the rail folds: toward the edge it stands at.
+  const toward = at;
+  const workspaceId = useInterface((s) => s.workspace);
+  const moveRail = !left ? [{ label: at === 'left' ? 'Move the general tools to the right edge' : 'Move the general tools beside the quick tools', onSelect: () => setRailPlace(workspaceId, at === 'left' ? 'right' : 'left') }] : [];
   const hotbars = useHotbars();
   const workspace = useInterface((s) => s.workspace);
   const byRole = usePrefs((p) => p.roleHotbars);
@@ -84,6 +89,7 @@ export function ToolRail({ side }: { side: RailSide }) {
       ] : []),
       { label: 'Empty this slot', disabled: !ids[i], onSelect: () => put(i, null) },
       { label: left ? 'Reset quick tools' : 'Reset the general tools', onSelect: left ? resetSlots : resetRail },
+      ...moveRail,
       ...(left ? [] : [{ label: 'Hide this rail', onSelect: () => choosePart('rightRail', 'off') }]),
     ]);
   };
@@ -112,19 +118,26 @@ export function ToolRail({ side }: { side: RailSide }) {
     }));
   };
 
+  /** A right-click on the rail's own surface (its gaps, handle and folded strip; a slot has its own menu): where it stands. */
+  const railMenu = (e: MouseEvent) => {
+    if (e.defaultPrevented || left) return;
+    e.preventDefault();
+    openContextMenu(e.clientX, e.clientY, moveRail);
+  };
+
   if (hidden) {
     const show = t(left ? 'Show the quick tools' : 'Expand the general tools');
     return (
-      <div className={`tool-rail ${side} folded`} data-testid={left ? 'quick-rail-folded' : 'general-rail-folded'}>
+      <div className={`tool-rail ${side}${at !== side ? ' at-' + at : ''} folded`} onContextMenu={railMenu} data-testid={left ? 'quick-rail-folded' : 'general-rail-folded'}>
         <button type="button" className="tool-rail-handle" data-testid={left ? 'quick-tools-show' : 'general-tools-show'} title={show} aria-label={show} aria-expanded={false} onClick={() => setCollapsed(false)}>
-          {left ? <ChevronRight size={16} strokeWidth={2.25} /> : <ChevronLeft size={16} strokeWidth={2.25} />}
+          {toward === 'left' ? <ChevronRight size={16} strokeWidth={2.25} /> : <ChevronLeft size={16} strokeWidth={2.25} />}
         </button>
       </div>
     );
   }
 
   return (
-    <div className={`tool-rail ${side}`} role="toolbar" aria-label={t(label)} aria-orientation="vertical" data-testid={left ? 'quick-rail' : 'general-rail'}>
+    <div className={`tool-rail ${side}${at !== side ? ' at-' + at : ''}`} onContextMenu={railMenu} role="toolbar" aria-label={t(label)} aria-orientation="vertical" data-testid={left ? 'quick-rail' : 'general-rail'}>
       <div className="tool-rail-list" ref={box}>
         {all.slice(0, shown).map((id, i) => {
           const q = quickSlot(id);
@@ -153,7 +166,7 @@ export function ToolRail({ side }: { side: RailSide }) {
                   onClick={() => setFold({ [foldKey(side, group.id)]: !isOpen(group) })}
                   draggable onDragStart={(e) => { e.dataTransfer.setData(dragKind, String(i)); e.dataTransfer.effectAllowed = 'move'; }}
                   {...target} onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [
-                    { label: 'Unfold all', onSelect: () => setAll(true) }, { label: 'Fold all', onSelect: () => setAll(false) }, { label: 'Choose a tool…', onSelect: () => useUi.setState({ dialog: 'quickTools' }) },
+                    { label: 'Unfold all', onSelect: () => setAll(true) }, { label: 'Fold all', onSelect: () => setAll(false) }, { label: 'Choose a tool…', onSelect: () => useUi.setState({ dialog: 'quickTools' }) }, ...moveRail,
                   ]); }}>
                   {key && <span className="slot-n">{key}</span>}
                   <group.icon size={16} strokeWidth={1.5} />
@@ -196,7 +209,7 @@ export function ToolRail({ side }: { side: RailSide }) {
       <button type="button" className="tool-rail-handle" data-testid={left ? 'quick-tools-hide' : 'general-tools-hide'} aria-expanded
         title={t(left ? (scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools') : 'Collapse the general tools')}
         aria-label={t(left ? 'Hide the quick tools' : 'Collapse the general tools')} onClick={() => setCollapsed(true)}>
-        {left ? <ChevronLeft size={13} /> : <ChevronRight size={13} />}
+        {toward === 'left' ? <ChevronLeft size={13} /> : <ChevronRight size={13} />}
       </button>
     </div>
   );
@@ -208,8 +221,13 @@ export function LeftRail() {
   return on ? <ToolRail side="left" /> : null;
 }
 
-/** The rail at the window's right edge when it is on. */
-export function RightRail() {
+/**
+ * The general tools' rail when it is on, at the edge `at` asks: the right (default, right of the Properties panel) or the left,
+ * beside the quick tools' rail. Which of the two a workspace has is View → Interface… → General tools position.
+ */
+export function RightRail({ at = 'right' }: { at?: RailSide }) {
   const on = useInterface(useShallow((s) => s.parts.rightRail === 'shown'));
-  return on ? <ToolRail side="right" /> : null;
+  const workspace = useInterface((s) => s.workspace);
+  const place = useRibbonDock((d) => railPlaceOf(d, workspace));
+  return on && place === at ? <ToolRail side="right" at={at} /> : null;
 }

@@ -20982,6 +20982,7 @@ export const VI: Record<string, string> = {
   "From the car": "Theo cabin",
   "Size the shaft from the car and its drive again": "Định kích thước giếng thang lại theo cabin và bộ truyền động",
   "Shaft the car needs": "Giếng thang mà cabin cần",
+  "General tools position": "Vị trí của công cụ chung", "At the right edge": "Ở cạnh phải", "Beside the quick tools": "Bên cạnh công cụ nhanh", "Move the general tools to the right edge": "Chuyển công cụ chung sang cạnh phải", "Move the general tools beside the quick tools": "Chuyển công cụ chung sang bên cạnh công cụ nhanh",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

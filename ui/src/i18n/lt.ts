@@ -20928,6 +20928,7 @@ export const LT: Record<string, string> = {
   "From the car": "Pagal kabiną",
   "Size the shaft from the car and its drive again": "Vėl nustatyti šachtos matmenis pagal kabiną ir pavarą",
   "Shaft the car needs": "Šachta, kurios reikia kabinai",
+  "General tools position": "Bendrųjų įrankių vieta", "At the right edge": "Dešiniajame krašte", "Beside the quick tools": "Šalia greitųjų įrankių", "Move the general tools to the right edge": "Perkelti bendruosius įrankius į dešinįjį kraštą", "Move the general tools beside the quick tools": "Perkelti bendruosius įrankius šalia greitųjų įrankių",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

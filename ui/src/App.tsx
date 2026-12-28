@@ -697,6 +697,7 @@ function Workspace() {
       {/* The tool rails at the window's edges (decision 2430): the quick tools at the far left, the general tools at the far right. */}
       <div className="side-rails">
       <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>
+      <PartBoundary part="General tools rail (left)" overlay><RightRail at="left" /></PartBoundary>
       <LayoutSlot at="leftEdge" />
       <PartBoundary part="Tool column" overlay><ToolColumn /></PartBoundary>
       <RibbonSide>
@@ -709,7 +710,7 @@ function Workspace() {
         <PanelOverlay />
       </div>
       </RibbonSide>
-      <PartBoundary part="General tools rail" overlay><RightRail /></PartBoundary>
+      <PartBoundary part="General tools rail" overlay><RightRail at="right" /></PartBoundary>
       </div>
       <PartBoundary part="Floating toolbar" overlay><FloatingToolbar /></PartBoundary>
       <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>

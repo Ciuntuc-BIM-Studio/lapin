@@ -20938,6 +20938,7 @@ export const RU: Record<string, string> = {
   "From the car": "По кабине",
   "Size the shaft from the car and its drive again": "Снова задать размеры шахты по кабине и приводу",
   "Shaft the car needs": "Шахта, нужная кабине",
+  "General tools position": "Положение общих инструментов", "At the right edge": "У правого края", "Beside the quick tools": "Рядом с быстрыми инструментами", "Move the general tools to the right edge": "Переместить общие инструменты к правому краю", "Move the general tools beside the quick tools": "Переместить общие инструменты рядом с быстрыми инструментами",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

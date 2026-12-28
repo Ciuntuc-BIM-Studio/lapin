@@ -21293,6 +21293,7 @@ export const JA: Record<string, string> = {
   "From the car": "かごから",
   "Size the shaft from the car and its drive again": "かごと駆動方式からシャフトを再び決める",
   "Shaft the car needs": "かごに必要なシャフト",
+  "General tools position": "汎用ツールの位置", "At the right edge": "右端", "Beside the quick tools": "クイックツールの隣", "Move the general tools to the right edge": "汎用ツールを右端に移動", "Move the general tools beside the quick tools": "汎用ツールをクイックツールの隣に移動",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

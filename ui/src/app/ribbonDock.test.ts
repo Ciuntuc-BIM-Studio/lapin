@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DIVIDER, EMPTY_BAR, activeItems, barHasTool, clampBar, dividerLabel, isDivider, namedDivider, placeOf, readDock, tabName, withActiveTab, withBar, withBarTool, withDivider,
+  DIVIDER, EMPTY_BAR, railPlaceOf, withRailPlace, activeItems, barHasTool, clampBar, dividerLabel, isDivider, namedDivider, placeOf, readDock, tabName, withActiveTab, withBar, withBarTool, withDivider,
   withNewTab, withPlace, withTabName, withoutBarItemAt, withoutBarTool, withoutTab,
 } from './ribbonDock';
 
@@ -106,5 +106,17 @@ describe('ribbon dock', () => {
       expect(s.bars.a.mainName).toBe('Mine');
       expect(activeItems(s.bars.a)).toEqual(['x', '-', '-:G']);
     });
+  });
+
+  it('keeps the general tools rail at the right unless a workspace moved it to the left', () => {
+    const s = readDock(null);
+    expect(railPlaceOf(s, 'architecture')).toBe('right');
+    const left = withRailPlace(s, 'architecture', 'left');
+    expect(railPlaceOf(left, 'architecture')).toBe('left');
+    expect(railPlaceOf(left, 'mep')).toBe('right');
+    expect(withRailPlace(left, 'architecture', 'right').railPlace).toEqual({});
+  });
+  it('reads the rail places kept, anything unreadable left out', () => {
+    expect(readDock({ railPlace: { a: 'left', b: 'top', c: 7 } }).railPlace).toEqual({ a: 'left' });
   });
 });

@@ -14776,6 +14776,7 @@ export const ZH: Record<string, string> = {
   "From the car": "按轿厢",
   "Size the shaft from the car and its drive again": "按轿厢及其驱动重新确定井道尺寸",
   "Shaft the car needs": "轿厢所需的井道",
+  "General tools position": "通用工具的位置", "At the right edge": "在右边缘", "Beside the quick tools": "紧挨快捷工具", "Move the general tools to the right edge": "将通用工具移到右边缘", "Move the general tools beside the quick tools": "将通用工具移到快捷工具旁边",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
