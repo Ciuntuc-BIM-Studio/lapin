@@ -22081,6 +22081,37 @@ export const scenes = [
       await t.wait(300);
       t.expect(await t.page.locator('[data-classic-menu=design] .menu [data-menu-sub]').count() > 0, 'Design lists the model-making tabs, one submenu each');
       await t.shot('classic-menus-design', { clip: { x: 0, y: 0, width: 760, height: 460 } });
+      // Report 387: a submenu (Design → Architecture) stays while the pointer goes into it, diagonally, at 100 % and at 125 %
+      // interface size, and onto a tool of its own with a ▸ (a submenu in a submenu closed its parent); the menu itself stays when
+      // the pointer strays off it.
+      const reach = async (size) => {
+        await t.page.evaluate(async (n) => { (await import('/src/app/uiTextSize.ts')).applyUiTextSize(n); }, size);
+        if (!(await t.page.locator('[data-classic-menu=design] .menu.classic').count())) await t.page.locator('[data-classic-title=design]').click();
+        await t.wait(200);
+        const sub = t.page.locator('[data-classic-menu=design] .menu-sub').first();
+        const item = await sub.locator('button[data-menu-sub]').boundingBox();
+        // Down into the menu first, under its own title (a path across the next title would open that menu, as a menu bar does).
+        await t.page.mouse.move(item.x + 20, item.y + item.height / 2, { steps: 4 });
+        await t.page.mouse.move(item.x + item.width - 24, item.y + item.height / 2, { steps: 4 });
+        await t.wait(250);
+        const leaf = sub.locator('.menu.sub [role^=menuitem]').nth(3);
+        const box = await leaf.boundingBox();
+        t.expect(!!box && box.x >= item.x + item.width - 8 && box.x <= item.x + item.width + 8 + box.width, `at ${size} % the submenu opens beside its item (${box?.x} by ${item.x + item.width})`);
+        await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 14 });
+        await t.wait(450);
+        const why = await t.page.evaluate(([x, y]) => {
+          const at = document.elementFromPoint(x, y);
+          return { open: [...document.querySelectorAll('.menu-sub > button.open')].map((b) => b.textContent), subs: document.querySelectorAll('.menu.sub').length, at: at ? `${at.tagName}.${at.className} ${at.textContent?.slice(0, 30)}` : null };
+        }, [box.x + box.width / 2, box.y + box.height / 2]);
+        t.expect(await leaf.isVisible(), `at ${size} % the submenu is still there when the pointer reaches it (${JSON.stringify(why)}; leaf at ${JSON.stringify(box)})`);
+        // Off the menu for a moment (a hand overshooting): the menu stays, as menus of a menu bar do, until a click elsewhere or Esc.
+        await t.page.mouse.move(box.x + box.width + 60, box.y + 200, { steps: 4 });
+        await t.wait(450);
+        t.expect(await t.page.locator('[data-classic-menu=design] .menu.classic').count() === 1, `at ${size} % the menu stays when the pointer strays off it`);
+      };
+      await reach(100);
+      await reach(125);
+      await t.page.evaluate(async () => { (await import('/src/app/uiTextSize.ts')).applyUiTextSize(100); });
       await t.keys('Escape');
       await t.page.evaluate(async () => { (await import('/src/app/classicMenus.ts')).setMenusInsteadOfRibbon(true); });
       await t.wait(300);

@@ -4823,6 +4823,8 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .classic-menus .classic-title { padding: 5px 10px 6px; }
 .classic-menus .classic-title u { text-decoration: underline; text-underline-offset: 2px; }
 .classic-menu .menu { min-width: 300px; }
+/* Over the floating panels (the Project map, z 20, came over Design's items: report 387), under the context menu (60). */
+.classic-menu > .menu, .classic-menu .menu.sub { z-index: 40; }
 .classic-menu .menu button { align-items: center; }
 .classic-menu .menu button kbd { white-space: nowrap; }
 .classic-menu .menu button:disabled { opacity: 0.45; cursor: default; }
