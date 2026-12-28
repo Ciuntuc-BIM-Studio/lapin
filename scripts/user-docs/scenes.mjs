@@ -15108,6 +15108,16 @@ export const scenes = [
       await t.wait(800);
       t.expect(((await t.page.locator('[data-testid=plan-orientation]').first().getAttribute('class')) ?? '').includes('on'), 'the Rotate view button says the plan is turned');
       await t.shot('plan-orientation', { of: '[data-testid=plan]', pad: 0 });
+      // Adjust annotations (forum topic 641, contributed by Antonio J. Estepa Giraldez): the room names level on the screen.
+      await t.page.locator('[data-testid=plan-orientation]').first().click();
+      await t.wait(400);
+      await t.page.getByRole('menuitem').last().click();
+      await t.until(async () => (await t.nodes()).find((v) => v.id === turned.id)?.props.levelLabels === true, 'Adjust annotations is on for the turned plan');
+      const level = await t.call('doc.query', { name: 'view.drawing', args: { id: turned.id } });
+      const living = level.pens.flatMap((p) => p.texts ?? []).find((x) => x.text === 'Living room');
+      t.expect(living && Math.abs(Math.abs(Number(living.angle)) - 30) < 1e-6, 'the Living room text lies along the plan\'s turn, so it reads level on the screen');
+      await t.wait(800);
+      await t.shot('plan-orientation-level', { of: '[data-testid=plan]', pad: 0 });
       // On its sheet the plan prints as it shows: the walls level and upright, the texts readable.
       const sheet = await t.cmd('sheet.create', { name: 'Turned plan', number: 'A-110', paper: 'A3' });
       await t.cmd('sheet.addViewport', { id: sheet.id, viewId: turned.id, x: 200, y: 140 });
@@ -15117,6 +15127,7 @@ export const scenes = [
       t.expect(long.length > 0 && long.every(([x1, y1, x2, y2]) => { const l = Math.hypot(x2 - x1, y2 - y1); return Math.abs(y2 - y1) < l * 0.01 || Math.abs(x2 - x1) < l * 0.01; }), 'the sheet prints the walls level and upright');
       const texts = page.pens.filter((p) => p.viewport).flatMap((p) => p.texts ?? []);
       t.expect(texts.some((x) => x.text === 'Living room') && texts.every((x) => x.angle > -90 + 1e-6 && x.angle <= 90 + 1e-6), 'the texts on the sheet read upright (within ±90°)');
+      t.expect(Math.abs(texts.find((x) => x.text === 'Living room')?.angle ?? 1) < 1e-6, 'with Adjust annotations the room names print level on the sheet');
       await t.wait(800);
       const sheetLabel = await t.page.locator('nav.browser').getByText(/Turned plan/).first().textContent();
       await openFromBrowser(t, sheetLabel?.trim() || 'Turned plan', 3000);

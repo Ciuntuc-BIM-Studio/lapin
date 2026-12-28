@@ -4719,6 +4719,8 @@ export const EL: Record<string, string> = {
   'UCS set.': 'Το UCS ορίστηκε.',
   'Rotated view: change its orientation or set north up again': 'Περιστραμμένη προβολή: αλλάξτε τον προσανατολισμό της ή ορίστε ξανά τον βορρά προς τα πάνω',
   'Rotate view: turn the plan on screen and on its sheets': 'Περιστροφή προβολής: στρέψτε την κάτοψη στην οθόνη και στα φύλλα της',
+  'Adjust annotations': 'Προσαρμογή σχολιασμών',
+  'Ordinary texts, tags and room stamps stay level on screen and on sheets': 'Τα συνήθη κείμενα, οι ετικέτες και οι σφραγίδες χώρων μένουν οριζόντια στην οθόνη και στα φύλλα',
   'North up (not rotated)': 'Βορράς προς τα πάνω (χωρίς περιστροφή)',
   'Rotate view…': 'Περιστροφή προβολής…',
   'Rotate view to align with an edge': 'Περιστροφή προβολής ως προς μια ακμή',

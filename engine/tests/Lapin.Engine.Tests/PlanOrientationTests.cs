@@ -49,6 +49,44 @@ public class PlanOrientationTests
         Assert.Equal(initial.Single(t => t.Text == "Existing").Angle, Page().Single(t => t.Text == "Existing").Angle, 6);
     }
 
+    [Fact]
+    public void Adjusted_annotations_level_room_stamps_and_plain_tags_but_not_aligned_or_turned_tags_and_survive_a_new_orientation()
+    {
+        var f = F();
+        var w = f.Wall(0, 0, 8, 0);
+        f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["points"] = new JsonArray(new JsonArray(0, 0.2), new JsonArray(8, 0.2), new JsonArray(8, 6), new JsonArray(0, 6)), ["name"] = "Hall" });
+        var view = Turned(f, 48.6);
+        string Tag(double x, string text, JsonObject? extra = null)
+        {
+            var a = new JsonObject { ["viewId"] = view, ["element"] = w, ["text"] = text, ["at"] = new JsonArray(x, -1) };
+            foreach (var (k, v) in extra ?? []) a[k] = v?.DeepClone();
+            return (string)f.Run("drafting.addTag", a)!["id"]!;
+        }
+        Tag(1, "PLAIN");
+        Tag(3, "ALONG", new JsonObject { ["align"] = true });
+        Tag(5, "TURNED", new JsonObject { ["rotation"] = 20 });
+        var (s, vp) = OnSheet(f, view);
+        List<PenText> Page() => Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens
+            .Where(p => p.Viewport == vp).SelectMany(p => p.Texts).ToList();
+        double Angle(List<PenText> page, string text) => page.First(t => t.Text == text).Angle;
+        var off = Page();
+        Assert.NotEqual(0, Angle(off, "Hall"), 3);
+        f.Run("view.setOrientation", new JsonObject { ["id"] = view, ["levelLabels"] = true });
+        var on = Page();
+        Assert.Equal(0, Angle(on, "Hall"), 6);
+        Assert.Equal(0, Angle(on, "PLAIN"), 6);
+        Assert.Equal(Angle(off, "ALONG"), Angle(on, "ALONG"), 6);
+        Assert.Equal(Angle(off, "TURNED"), Angle(on, "TURNED"), 6);
+        // A new orientation keeps the setting: the stamp is level at the new angle too.
+        f.Run("view.setOrientation", new JsonObject { ["id"] = view, ["angle"] = 30 });
+        Assert.True(f.Model.Get(view)!.Bool("levelLabels"));
+        Assert.Equal(0, Angle(Page(), "Hall"), 6);
+        // One undo step takes the setting off again.
+        f.Session.Undo();
+        f.Session.Undo();
+        Assert.False(f.Model.Get(view)!.Bool("levelLabels"));
+    }
+
     static Fixture F() => new(new ArchitectureModule(), new DraftingModule());
     static readonly double C30 = Math.Cos(Math.PI / 6), S30 = Math.Sin(Math.PI / 6);
 

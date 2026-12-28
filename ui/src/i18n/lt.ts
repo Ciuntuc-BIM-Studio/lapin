@@ -5836,6 +5836,8 @@ export const LT: Record<string, string> = {
   "UCS set.": "UCS nustatyta.",
   "Rotated view: change its orientation or set north up again": "Pasuktas vaizdas: pakeiskite jo orientaciją arba vėl nustatykite šiaurę viršuje",
   "Rotate view: turn the plan on screen and on its sheets": "Pasukti vaizdą: pasukti planą ekrane ir jo lapuose",
+  "Adjust annotations": "Lygiuoti anotacijas",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Įprasti tekstai, žymos ir patalpų antspaudai lieka horizontalūs ekrane ir lapuose",
   "North up (not rotated)": "Šiaurė viršuje (nepasukta)",
   "Rotate view…": "Pasukti vaizdą…",
   "Rotate view to align with an edge": "Pasukti vaizdą pagal briauną",

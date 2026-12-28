@@ -5383,6 +5383,8 @@ export const LO: Record<string, string> = {
   "UCS set.": "ຕັ້ງ UCS ແລ້ວ.",
   "Rotated view: change its orientation or set north up again": "ມຸມມອງໝຸນແລ້ວ: ປ່ຽນທິດທາງຂອງມັນ ຫຼື ໃຫ້ທິດເໜືອຢູ່ເທິງອີກ",
   "Rotate view: turn the plan on screen and on its sheets": "ໝຸນມຸມມອງ: ໝຸນແຜນຜັງເທິງໜ້າຈໍ ແລະ ເທິງແຜ່ນແບບຂອງມັນ",
+  "Adjust annotations": "ປັບຄຳອະທິບາຍ",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "ຂໍ້ຄວາມທົ່ວໄປ, ປ້າຍ ແລະ ປ້າຍຫ້ອງ ຢູ່ລວງນອນໃນໜ້າຈໍ ແລະ ໃນແຜ່ນງານ",
   "North up (not rotated)": "ທິດເໜືອຢູ່ເທິງ (ບໍ່ໝຸນ)",
   "Rotate view…": "ໝຸນມຸມມອງ…",
   "Rotate view to align with an edge": "ໝຸນມຸມມອງໃຫ້ຊື່ກັບຂອບ",

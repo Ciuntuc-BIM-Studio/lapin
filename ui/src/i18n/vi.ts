@@ -5807,6 +5807,8 @@ export const VI: Record<string, string> = {
   "UCS set.": "Đã đặt UCS.",
   "Rotated view: change its orientation or set north up again": "Khung nhìn đã xoay: đổi hướng của nó hoặc đặt lại bắc hướng lên",
   "Rotate view: turn the plan on screen and on its sheets": "Xoay khung nhìn: xoay mặt bằng trên màn hình và trên các bản vẽ",
+  "Adjust annotations": "Điều chỉnh chú thích",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Văn bản thường, nhãn và tem phòng luôn nằm ngang trên màn hình và trên bản vẽ",
   "North up (not rotated)": "Bắc hướng lên (không xoay)",
   "Rotate view…": "Xoay khung nhìn…",
   "Rotate view to align with an edge": "Xoay khung nhìn để căn theo một cạnh",

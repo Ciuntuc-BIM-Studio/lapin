@@ -5825,6 +5825,8 @@ export const HE: Record<string, string> = {
   "UCS set.": "UCS הוגדר.",
   "Rotated view: change its orientation or set north up again": "תצוגה מסובבת: שנה את כיוונה או החזר צפון למעלה",
   "Rotate view: turn the plan on screen and on its sheets": "סובב תצוגה: סובב את התוכנית על המסך ובגיליונות שלה",
+  "Adjust annotations": "יישור הערות",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "טקסטים רגילים, תגיות וחותמות חדרים נשארים אופקיים במסך ובגיליונות",
   "North up (not rotated)": "צפון למעלה (ללא סיבוב)",
   "Rotate view…": "סובב תצוגה…",
   "Rotate view to align with an edge": "סובב תצוגה ליישור עם קצה",

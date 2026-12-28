@@ -5932,6 +5932,8 @@ export const JA: Record<string, string> = {
   "UCS set.": "UCSを設定しました。",
   "Rotated view: change its orientation or set north up again": "回転したビュー：向きを変更するか、北を上に戻す",
   "Rotate view: turn the plan on screen and on its sheets": "ビューを回転：画面上とシート上で平面図を回す",
+  "Adjust annotations": "注記を水平に保つ",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "通常の文字、タグ、部屋スタンプを画面とシート上で水平に保ちます",
   "North up (not rotated)": "北が上（回転なし）",
   "Rotate view…": "ビューを回転…",
   "Rotate view to align with an edge": "エッジに合わせてビューを回転",

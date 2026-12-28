@@ -4943,6 +4943,8 @@ export const PT_PT: Record<string, string> = {
   "UCS set.": "UCS definido.",
   "Rotated view: change its orientation or set north up again": "Vista rodada: altere a sua orientação ou volte a pôr o norte para cima",
   "Rotate view: turn the plan on screen and on its sheets": "Rodar vista: roda a planta no ecrã e nas suas folhas",
+  "Adjust annotations": "Ajustar anotações",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Textos normais, etiquetas e carimbos de compartimento ficam horizontais no ecrã e nas folhas",
   "North up (not rotated)": "Norte para cima (não rodada)",
   "Rotate view…": "Rodar vista…",
   "Rotate view to align with an edge": "Rodar a vista para alinhar com uma aresta",

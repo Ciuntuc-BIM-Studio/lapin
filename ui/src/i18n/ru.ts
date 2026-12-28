@@ -5815,6 +5815,8 @@ export const RU: Record<string, string> = {
   "UCS set.": "UCS задана.",
   "Rotated view: change its orientation or set north up again": "Повёрнутый вид: измените его ориентацию или снова поставьте север вверх",
   "Rotate view: turn the plan on screen and on its sheets": "Повернуть вид: повернуть план на экране и на его листах",
+  "Adjust annotations": "Выровнять аннотации",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Обычные тексты, марки и штампы помещений остаются горизонтальными на экране и на листах",
   "North up (not rotated)": "Север вверху (без поворота)",
   "Rotate view…": "Повернуть вид…",
   "Rotate view to align with an edge": "Повернуть вид по ребру",

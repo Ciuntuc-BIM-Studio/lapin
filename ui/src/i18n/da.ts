@@ -5383,6 +5383,8 @@ export const DA: Record<string, string> = {
   "UCS set.": "UCS er sat.",
   "Rotated view: change its orientation or set north up again": "Roteret visning: skift dens orientering eller sæt nord op igen",
   "Rotate view: turn the plan on screen and on its sheets": "Roter visning: drej planen på skærmen og på dens tegningsark",
+  "Adjust annotations": "Juster annotationer",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Almindelige tekster, mærker og rumstempler forbliver vandrette på skærmen og på tegningsark",
   "North up (not rotated)": "Nord op (ikke roteret)",
   "Rotate view…": "Roter visning…",
   "Rotate view to align with an edge": "Roter visning efter en kant",

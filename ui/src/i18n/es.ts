@@ -5384,6 +5384,7 @@ export const ES: Record<string, string> = {
   "Rotated view: change its orientation or set north up again": "Vista girada: cambia su orientación o vuelve a poner el norte arriba",
   "Rotate view: turn the plan on screen and on its sheets": "Girar vista: gira la planta en pantalla y en sus planos",
   "Adjust annotations": "Ajustar anotaciones",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Los textos normales, las etiquetas y los sellos de recinto quedan horizontales en pantalla y en los planos",
   "North up (not rotated)": "Norte arriba (sin girar)",
   "Rotate view…": "Girar vista…",
   "Rotate view to align with an edge": "Girar la vista para alinearla con una arista",

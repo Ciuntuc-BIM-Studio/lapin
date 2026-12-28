@@ -5830,6 +5830,8 @@ export const SV: Record<string, string> = {
   "UCS set.": "UKS inställt.",
   "Rotated view: change its orientation or set north up again": "Vriden vy: ändra dess orientering eller ställ in nord uppåt igen",
   "Rotate view: turn the plan on screen and on its sheets": "Vrid vyn: vrid planen på skärmen och på dess ritningsblad",
+  "Adjust annotations": "Justera anteckningar",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Vanliga texter, etiketter och rumsstämplar förblir vågräta på skärmen och på ritningsblad",
   "North up (not rotated)": "Nord uppåt (ej vriden)",
   "Rotate view…": "Vrid vy…",
   "Rotate view to align with an edge": "Vrid vyn så att den följer en kant",

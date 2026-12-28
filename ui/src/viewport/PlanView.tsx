@@ -1799,7 +1799,6 @@ export function PlanView() {
                 const following = orientationValue === FOLLOW_UCS;
                 const levelLabels = ownPlan ? nodes.get(ownPlan)?.props.levelLabels === true : false;
                 openContextMenu(r.left, r.bottom + 4, [
-                  { label: 'Adjust annotations', checked: levelLabels, disabled: !ownPlan, onSelect: () => void execute('view.setOrientation', { id, levelLabels: !levelLabels }) },
                   { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
                   { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
                     const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
@@ -1808,6 +1807,9 @@ export function PlanView() {
                   { label: 'Rotate view to align with an edge', onSelect: () => void startCommand('ALIGNVIEW') },
                   { label: 'Follow the UCS', checked: following, disabled: ucsAngle == null, onSelect: () => void setOrientation(id, FOLLOW_UCS) },
                   ...(Math.abs(northAngle) > 1e-9 ? [{ label: 'True north up', checked: oriented && !following && Math.abs(normalizeDeg(orientation - northAngle)) < 1e-6, onSelect: () => void setOrientation(id, northAngle) }] : []),
+                  // Forum topic 641 (contributed by Antonio J. Estepa Giraldez): a saved plan's ordinary labels kept level on its screen.
+                  { label: 'Adjust annotations', hint: 'Ordinary texts, tags and room stamps stay level on screen and on sheets', checked: levelLabels, disabled: !ownPlan,
+                    onSelect: () => void execute('view.setOrientation', { id, levelLabels: !levelLabels }) },
                 ]);
               }}><RotateCw size={14} /></button>
           )}

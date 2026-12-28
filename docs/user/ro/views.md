@@ -473,7 +473,11 @@ Un plan poate fi rotit astfel încât un perete pus oblic să stea de-a lungul e
 
 Orientarea ține de vedere: se păstrează cu proiectul, iar planșele vederii, PDF-ul și DXF-ul ei (în coordonatele planului) o tipăresc cum o arată ecranul. DXF-ul față de punctul de bază sau în coordonatele hărții rămâne în acele sisteme. Tot restul merge și rotit: panoramarea și zoomul, mânerele, snap-urile, fereastra și selecția prin traversare, cotele temporare, planul de reper (care arată ecranul rotit pe o hartă cu nordul în sus) și săgeata nordului. Ortho, urmărirea polară și grila urmează axele ecranului, sau ale UCS-ului când e setat unul; coordonatele tastate rămân în UCS. Textele, etichetele, cotele și numele încăperilor se rotesc cu planul și rămân lizibile: un text care s-ar citi cu susul în jos e întors pe loc, cum cere desenul tehnic (drept în limitele a ±90°). Hașurile se rotesc așa cum le desenează desenul.
 
+**Ajustează adnotările**, la capătul meniului Rotește vederea, ține orizontale pe ecran etichetele obișnuite ale unui plan rotit: textele scrise la 0°, etichetele care nici nu urmează elementul, nici nu au o rotire a lor, ștampilele încăperilor (și una desenată cu un simbol al tău) și etichetele suprafețelor. Lucrează pe etichetele existente și pe cele noi, urmează planul când îl rotești din nou și e un singur pas de anulare; o oprești și se rotesc din nou cu planul. Cotele, un text sau o etichetă rotite intenționat, o etichetă aliniată la element, marcajele de secțiune și fațadă și săgeata nordului își păstrează locul în desen. Nimic din model nu se mută: planșa, PDF-ul și DXF-ul în coordonatele planului tipăresc etichetele orizontal, DXF-ul față de punctul de bază sau în coordonatele hărții rămâne exact cum era. Se oferă pe o vedere de plan salvată: rotește întâi planul (planul implicit al unui nivel devine vederea lui de plan când e rotit). O etichetă care ajunge peste alta nu e mutată din cale: o tragi unde se citește cel mai bine.
+
 ![O casă la 30°, rotită ca peretele din față să stea de-a lungul ecranului](shots/plan-orientation.webp)
+
+![Același plan cu Ajustează adnotările: numele încăperilor stau orizontal pe ecran](shots/plan-orientation-level.webp)
 
 ![Același plan pe planșa lui, tipărit cum se vede](shots/plan-orientation-sheet.webp)
 

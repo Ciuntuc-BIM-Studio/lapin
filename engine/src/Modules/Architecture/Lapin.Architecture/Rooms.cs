@@ -714,10 +714,12 @@ public static class Rooms
     {
         var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type, c.Book);
         // A stamp drawn by a symbol of the user's (decision 552): the symbol at the stamp's point, its texts the room's fields.
-        if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, 0, room, values) is { } laid)
+        // A plan that adjusts its annotations (forum topic 641) lays the symbol level on its screen too.
+        var level = c.LabelAxis * Math.PI / 180;
+        if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, level, room, values) is { } laid)
         {
             var drawn = new ViewMark(room.Id);
-            TagSymbols.Into(c, drawn, laid, at, 0, StampLayer, o.Lost ? "#c0392b" : style.Color ?? "#000000");
+            TagSymbols.Into(c, drawn, laid, at, level, StampLayer, o.Lost ? "#c0392b" : style.Color ?? "#000000");
             drawn.Snaps.Add(at);
             return drawn;
         }
@@ -744,6 +746,13 @@ public static class Rooms
         mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
         return mark;
+    }
+
+    /// <summary>The bounds of a box turned by <paramref name="degrees"/> about <paramref name="at"/>: a stamp levelled on a turned plan's screen (forum topic 641).</summary>
+    public static (Vec2 Min, Vec2 Max) TurnedBox(Vec2 min, Vec2 max, Vec2 at, double degrees)
+    {
+        var corners = new[] { min, new Vec2(max.X, min.Y), max, new Vec2(min.X, max.Y) }.Select(p => at + Turning.Turn(p - at, degrees * Math.PI / 180)).ToList();
+        return (new Vec2(corners.Min(p => p.X), corners.Min(p => p.Y)), new Vec2(corners.Max(p => p.X), corners.Max(p => p.Y)));
     }
 
     /// <summary>
@@ -773,7 +782,8 @@ public static class Rooms
             var step = h * own.LineSpacingOrDefault;
             var width = lines.Count == 0 ? 4 * h : lines.Max(l => l.Text.Length * h * 0.6);
             var top = at.Y + step * (Math.Max(lines.Count, 1) - 1) / 2;
-            o.Add((new Vec2(at.X - width / 2 - h * 0.3, top - step * (Math.Max(lines.Count, 1) - 1) - h * 0.7), new Vec2(at.X + width / 2 + h * 0.3, top + h * 0.7)));
+            var (min, max) = (new Vec2(at.X - width / 2 - h * 0.3, top - step * (Math.Max(lines.Count, 1) - 1) - h * 0.7), new Vec2(at.X + width / 2 + h * 0.3, top + h * 0.7));
+            o.Add(c.LabelAxis == 0 ? (min, max) : TurnedBox(min, max, at, c.LabelAxis));
         }
         return o;
     }

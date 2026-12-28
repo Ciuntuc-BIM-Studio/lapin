@@ -763,16 +763,18 @@ public static partial class AreaPlans
         var step = h * 1.5;
         var color = o.Lost || shape.Flagged ? "#c0392b" : style.Color ?? "#000000";
         var mark = new ViewMark(area.Id);
+        // A plan that adjusts its annotations (forum topic 641): the tag's rows level on its screen, turned about the tag's point.
+        Vec2 Row(double x, double y) => c.LabelAxis == 0 ? new Vec2(x, y) : at + Turning.Turn(new Vec2(x, y) - at, c.LabelAxis * Math.PI / 180);
         var top = at.Y + step * (lines.Count - 1) / 2;
         var width = 0.0;
         for (var i = 0; i < lines.Count; i++)
         {
             var y = top - step * i;
-            mark.Text(new PenText(new Vec2(at.X, y), lines[i], style.Height, 0, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = TagLayer }, color);
+            mark.Text(new PenText(Row(at.X, y), lines[i], style.Height, c.LabelAxis, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = TagLayer }, color);
             width = Math.Max(width, lines[i].Length * h * 0.6);
         }
         var (x0, x1, y0, y1) = (at.X - width / 2 - h * 0.3, at.X + width / 2 + h * 0.3, top - step * Math.Max(0, lines.Count - 1) - h * 0.7, top + h * 0.7);
-        mark.Polyline([new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1)], true, "PICK", 0);
+        mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
         return mark;
     }

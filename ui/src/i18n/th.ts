@@ -5830,6 +5830,8 @@ export const TH: Record<string, string> = {
   "UCS set.": "ตั้ง UCS แล้ว.",
   "Rotated view: change its orientation or set north up again": "มุมมองที่หมุนแล้ว: เปลี่ยนทิศทางหรือตั้งทิศเหนือไว้ด้านบนอีกครั้ง",
   "Rotate view: turn the plan on screen and on its sheets": "หมุนมุมมอง: หมุนแปลนบนหน้าจอและบนแผ่นแบบ",
+  "Adjust annotations": "ปรับคำอธิบายประกอบ",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "ข้อความทั่วไป ป้ายกำกับ และป้ายห้อง คงแนวนอนบนหน้าจอและบนแผ่นงาน",
   "North up (not rotated)": "ทิศเหนืออยู่ด้านบน (ไม่หมุน)",
   "Rotate view…": "หมุนมุมมอง…",
   "Rotate view to align with an edge": "หมุนมุมมองให้จัดแนวกับขอบ",

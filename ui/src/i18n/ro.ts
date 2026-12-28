@@ -5377,6 +5377,8 @@ export const RO: Record<string, string> = {
   "UCS set.": "UCS setat.",
   "Rotated view: change its orientation or set north up again": "Vedere rotită: schimbă-i orientarea sau pune din nou nordul în sus",
   "Rotate view: turn the plan on screen and on its sheets": "Rotește vederea: întoarce planul pe ecran și pe planșele lui",
+  "Adjust annotations": "Ajustează adnotările",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Textele obișnuite, etichetele și ștampilele încăperilor rămân orizontale pe ecran și pe planșe",
   "North up (not rotated)": "Nordul în sus (nerotită)",
   "Rotate view…": "Rotește vederea…",
   "Rotate view to align with an edge": "Rotește vederea după o muchie",

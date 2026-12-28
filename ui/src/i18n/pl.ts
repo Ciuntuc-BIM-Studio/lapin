@@ -5383,6 +5383,8 @@ export const PL: Record<string, string> = {
   "UCS set.": "UCS ustawiony.",
   "Rotated view: change its orientation or set north up again": "Obrócony widok: zmień jego orientację lub ustaw znów północ u góry",
   "Rotate view: turn the plan on screen and on its sheets": "Obróć widok: obróć rzut na ekranie i na jego arkuszach",
+  "Adjust annotations": "Dopasuj opisy",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Zwykłe teksty, etykiety i opisy pomieszczeń pozostają poziome na ekranie i na arkuszach",
   "North up (not rotated)": "Północ u góry (bez obrotu)",
   "Rotate view…": "Obróć widok…",
   "Rotate view to align with an edge": "Obróć widok, by wyrównać do krawędzi",

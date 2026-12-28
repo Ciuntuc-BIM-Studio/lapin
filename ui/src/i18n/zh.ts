@@ -5388,6 +5388,8 @@ export const ZH: Record<string, string> = {
   "UCS set.": "UCS 已设置。",
   "Rotated view: change its orientation or set north up again": "已旋转视图：更改其方向或恢复北向朝上",
   "Rotate view: turn the plan on screen and on its sheets": "旋转视图：在屏幕上及其图纸上旋转平面图",
+  "Adjust annotations": "调整注释",
+  "Ordinary texts, tags and room stamps stay level on screen and on sheets": "普通文字、标签和房间标注在屏幕和图纸上保持水平",
   "North up (not rotated)": "北向朝上（不旋转）",
   "Rotate view…": "旋转视图…",
   "Rotate view to align with an edge": "旋转视图以对齐一条边",
