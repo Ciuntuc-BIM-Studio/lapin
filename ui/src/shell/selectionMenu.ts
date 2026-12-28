@@ -25,6 +25,7 @@ import { useScope } from '../platform/scope';
 import type { MenuItem } from './ContextMenu';
 import type { NodeDto, RelationDto } from '../engine/protocol';
 import { bindingText } from '../app/commands';
+import { modifyItems } from './modifyMenu';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
@@ -295,7 +296,7 @@ export function selectionItems(): MenuItem[] {
   const drawable = drawableElement(selected, useSession.getState().nodes);
   // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
   const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...modifyItems(), ...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /**

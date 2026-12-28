@@ -1208,7 +1208,7 @@ const isLineElement = (id: string) => {
   return (LINE_CLASSES.includes(n.type) && Array.isArray(n.props.points)) || Array.isArray(n.props.path);
 };
 /** What Split, Trim/Extend and Offset take by its line: an axis or a polyline. */
-const isEditableLine = (id: string) => isAxisElement(id) || isLineElement(id);
+export const isEditableLine = (id: string) => isAxisElement(id) || isLineElement(id);
 
 /**
  * The straight line of an element nearest the pick, as a boundary (forum topic 235): a railing's, a path's or an MEP run's
