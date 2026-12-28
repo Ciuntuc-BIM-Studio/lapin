@@ -14461,6 +14461,9 @@ export const scenes = [
       await page.locator('[data-testid=part-panel-fields]').waitFor({ timeout: 8000 });
       await t.shot('select-part-bolt');
       await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+    },
+  },
+  {
     // A terrain simplified and its spot levels edited (in-app report 388, decisions 4790–4791): the preview and the button in
     // its properties, the spot levels' list with their elevations, a typed elevation setting the ground there.
     id: 'terrain-simplify-spots',
