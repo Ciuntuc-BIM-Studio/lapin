@@ -64,6 +64,8 @@ public sealed class AnnotationPlacement : IElementPlacement
                 break;
             case "TAG" or "LEGEND":
                 attrs["at"] = J(t.Point(P(attrs["at"])));
+                // Moved by hand: the user's place, never nudged by a levelled plan (decision 4830).
+                if (e.PredefinedType == "TAG") attrs[LabelNudges.ByHandKey] = true;
                 // A tag's leader: its elbow goes with the tag; its end stays on the element unless the element goes too, or the wall it is in (or it tags nothing now).
                 if (attrs["elbow"] is JsonArray) attrs["elbow"] = J(t.Point(P(attrs["elbow"])));
                 if (attrs["end"] is JsonArray && ((string?)attrs["element"] is not { } tagged || TagHold.Moves(m, tagged, moving) || m.Get(tagged) == null))
@@ -78,6 +80,7 @@ public sealed class AnnotationPlacement : IElementPlacement
                 break;
             case "TEXT" or DraftingTables.Predefined or DraftingTables.PartPredefined:
                 attrs["at"] = J(t.Point(P(attrs["at"])));
+                if (e.PredefinedType == "TEXT") attrs[LabelNudges.ByHandKey] = true;
                 var deg = Json.Number(attrs["angle"]) ?? 0;
                 var turned = t.Angle(deg * Math.PI / 180) * 180 / Math.PI;
                 // A text mirrored stays readable, as a symbol's and a DXF's do: never upside down (a component's mirrored instance, forum #224).

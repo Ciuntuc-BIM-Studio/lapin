@@ -5391,6 +5391,8 @@ export const ZH: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "旋转视图：在屏幕上及其图纸上旋转平面图",
   "Adjust annotations": "调整注释",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "普通文字、标签和房间标注在屏幕和图纸上保持水平",
+  "Move overlapping labels apart": "移开重叠的标签",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "未经手动放置的水平标签会稍作移动，避免相互重叠",
   "Coordinate system of the file": "文件的坐标系",
   "The file is in": "文件所在坐标系",
   "the project's system": "项目的坐标系",

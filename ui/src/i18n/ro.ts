@@ -5380,6 +5380,8 @@ export const RO: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Rotește vederea: întoarce planul pe ecran și pe planșele lui",
   "Adjust annotations": "Ajustează adnotările",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Textele obișnuite, etichetele și ștampilele încăperilor rămân orizontale pe ecran și pe planșe",
+  "Move overlapping labels apart": "Depărtează etichetele suprapuse",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Etichetele orizontale pe care nu le-a așezat nimeni de mână sunt mutate puțin ca să nu se suprapună",
   "Coordinate system of the file": "Sistemul de coordonate al fișierului",
   "The file is in": "Fișierul e în",
   "the project's system": "sistemul proiectului",

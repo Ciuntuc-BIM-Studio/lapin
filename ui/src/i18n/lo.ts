@@ -5386,6 +5386,8 @@ export const LO: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "ໝຸນມຸມມອງ: ໝຸນແຜນຜັງເທິງໜ້າຈໍ ແລະ ເທິງແຜ່ນແບບຂອງມັນ",
   "Adjust annotations": "ປັບຄຳອະທິບາຍ",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "ຂໍ້ຄວາມທົ່ວໄປ, ປ້າຍ ແລະ ປ້າຍຫ້ອງ ຢູ່ລວງນອນໃນໜ້າຈໍ ແລະ ໃນແຜ່ນງານ",
+  "Move overlapping labels apart": "ແຍກປ້າຍທີ່ຊ້ອນກັນອອກ",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "ປ້າຍທີ່ຖືກປັບໃຫ້ຊື່ ແລະ ບໍ່ມີໃຜວາງດ້ວຍມື ຈະຖືກເລື່ອນອອກເລັກນ້ອຍເພື່ອບໍ່ໃຫ້ຊ້ອນກັນ",
   "Coordinate system of the file": "ລະບົບພິກັດຂອງໄຟລ໌",
   "The file is in": "ໄຟລ໌ຢູ່ໃນລະບົບ",
   "the project's system": "ລະບົບຂອງໂຄງການ",

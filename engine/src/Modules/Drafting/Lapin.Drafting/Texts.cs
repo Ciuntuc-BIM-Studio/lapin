@@ -329,12 +329,37 @@ public static class Texts
     {
         foreach (var source in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
+            var mark = Mark(c, source, default);
+            // Levelled in a plan that adjusts its annotations (forum topic 641): a label the plan may nudge clear of others (decision 4830).
+            if (c.LabelAxis != 0 && source.Num("angle") == 0) mark.Label = Spot(c, source, mark);
+            yield return mark;
+        }
+    }
+
+    /// <summary>A levelled text's place for the nudging (<see cref="LabelNudges"/>): its box (its pick lines), moved by hand or not, drawn again moved.</summary>
+    static LabelSpot? Spot(ViewContext c, Entity source, ViewMark mark)
+    {
+        var box = mark.Lines.Where(l => l.Layer == "PICK").Select(l => l.A).Take(4).ToList();
+        if (box.Count < 4) return null;
+        return new LabelSpot(box, source.Bool(LabelNudges.ByHandKey), by =>
+        {
+            var again = Mark(c, source, by);
+            again.Label = Spot(c, source, again) is { } s ? s with { Redraw = _ => null } : null;
+            return again;
+        });
+    }
+
+    /// <summary>A text as the view draws it, its point moved by <paramref name="nudge"/> (a levelled label parted from another; zero: where it is).</summary>
+    static ViewMark Mark(ViewContext c, Entity source, Vec2 nudge)
+    {
+        {
             // Render a transient layout so frames, rich runs and hit geometry share one basis.
             var t = source;
-            if (c.LabelAxis != 0 && source.Num("angle") == 0)
+            if ((c.LabelAxis != 0 && source.Num("angle") == 0) || nudge != default)
             {
                 var attrs = source.CloneAttrs();
-                attrs["angle"] = c.LabelAxis;
+                if (c.LabelAxis != 0 && source.Num("angle") == 0) attrs["angle"] = c.LabelAxis;
+                if (nudge != default) { var p = Args.PointOf(source.Attrs["at"]) + nudge; attrs["at"] = new JsonArray(p.X, p.Y); }
                 t = source.With(attrs: attrs);
             }
             // A model-sized text drawn at its scale's size (report #377); the box the editor reads keeps its own paper height.
@@ -350,8 +375,7 @@ public static class Texts
                 var rcolor = style.Color ?? "#000000";
                 var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, Sized(rich, factor), rcolor);
                 Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm, style.LeaderEnd, own.Height);
-                yield return rmk;
-                continue;
+                return rmk;
             }
             var body = PaperViews.Fill(c, t.Str("text") ?? "");
             var l = LayOut(style, c.Mm, t, body);
@@ -385,7 +409,7 @@ public static class Texts
                 mk.Text(line, color);
             }
             Finish(t, mk, l, at, angle, color, background, framed, c.Mm, style.LeaderEnd, own.Height);
-            yield return mk;
+            return mk;
         }
     }
 

@@ -745,6 +745,10 @@ public static class Rooms
         var (x0, x1, y0, y1) = (at.X - width / 2 - h * 0.3, at.X + width / 2 + h * 0.3, top - step * (lines.Count - 1) - h * 0.7, top + h * 0.7);
         mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
+        // Levelled in a plan that adjusts its annotations: a label the plan may nudge clear of others (decision 4830), unless the
+        // user placed the stamp (its stampAt).
+        if (c.LabelAxis != 0)
+            mark.Label = new LabelSpot([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], StampAt(room) != null, by => Stamp(c, room, o, type, style, at + by));
         return mark;
     }
 

@@ -15350,13 +15350,36 @@ export const scenes = [
       // Adjust annotations (forum topic 641, contributed by Antonio J. Estepa Giraldez): the room names level on the screen.
       await t.page.locator('[data-testid=plan-orientation]').first().click();
       await t.wait(400);
-      await t.page.getByRole('menuitem').last().click();
+      // Adjust annotations is second to last, Move overlapping labels apart (decision 4830) last.
+      const items = t.page.getByRole('menuitem');
+      await items.nth((await items.count()) - 2).click();
       await t.until(async () => (await t.nodes()).find((v) => v.id === turned.id)?.props.levelLabels === true, 'Adjust annotations is on for the turned plan');
       const level = await t.call('doc.query', { name: 'view.drawing', args: { id: turned.id } });
       const living = level.pens.flatMap((p) => p.texts ?? []).find((x) => x.text === 'Living room');
       t.expect(living && Math.abs(Math.abs(Number(living.angle)) - 30) < 1e-6, 'the Living room text lies along the plan\'s turn, so it reads level on the screen');
       await t.wait(800);
       await t.shot('plan-orientation-level', { of: '[data-testid=plan]', pad: 0 });
+      // Move overlapping labels apart (forum topic 641, decision 4830; on with Adjust annotations): a note written over the
+      // living room's name is nudged clear of it, a little, and only on the drawing; switched off, it lies over it again.
+      await t.cmd('drafting.addText', { viewId: turned.id, at: at(3.65, 4.1), text: 'Parquet floor' });
+      await t.page.locator('[data-testid=plan-orientation]').first().click();
+      await t.wait(400);
+      const nudgeItem = t.page.getByRole('menuitem').last();
+      t.expect(((await nudgeItem.getAttribute('aria-checked')) ?? 'true') !== 'false', 'Move overlapping labels apart is on with Adjust annotations');
+      await t.page.keyboard.press('Escape');
+      const spots = async () => {
+        const d = await t.call('doc.query', { name: 'view.drawing', args: { id: turned.id } });
+        const all = d.pens.flatMap((p) => p.texts ?? []);
+        const [a, b] = ['Living room', 'Parquet floor'].map((w) => all.find((x) => x.text === w));
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      };
+      const parted = await spots();
+      await t.cmd('view.setOrientation', { id: turned.id, nudgeLabels: false });
+      const over = await spots();
+      t.expect(parted > over + 0.1 && parted - over < 1.5, `the note is nudged clear of the room's name, a little (${over.toFixed(2)} → ${parted.toFixed(2)} m)`);
+      await t.cmd('view.setOrientation', { id: turned.id, nudgeLabels: true });
+      await t.wait(1000);
+      await t.shot('plan-orientation-nudge', { of: '[data-testid=plan]', pad: 0 });
       // On its sheet the plan prints as it shows: the walls level and upright, the texts readable.
       const sheet = await t.cmd('sheet.create', { name: 'Turned plan', number: 'A-110', paper: 'A3' });
       await t.cmd('sheet.addViewport', { id: sheet.id, viewId: turned.id, x: 200, y: 140 });

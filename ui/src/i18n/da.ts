@@ -5386,6 +5386,8 @@ export const DA: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Roter visning: drej planen på skærmen og på dens tegningsark",
   "Adjust annotations": "Juster annotationer",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Almindelige tekster, mærker og rumstempler forbliver vandrette på skærmen og på tegningsark",
+  "Move overlapping labels apart": "Flyt overlappende etiketter fra hinanden",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Vandrette etiketter, som ingen har placeret manuelt, skubbes fri af hinanden",
   "Coordinate system of the file": "Filens koordinatsystem",
   "The file is in": "Filen er i",
   "the project's system": "projektets system",

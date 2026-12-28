@@ -246,6 +246,9 @@ public static class Views
     /// right, on screen and on paper; 0 when it is not turned (project north up). Its <c>orientation</c> is an angle, or
     /// <see cref="FollowUcs"/>: the UCS's X axis (none: not turned).
     /// </summary>
+    /// <summary>Whether a plan nudges its levelled labels apart where they overlap (forum topic 641): with Adjust annotations on, unless switched off (<c>nudgeLabels: false</c>).</summary>
+    public static bool NudgesLabels(Entity view) => view.Bool("levelLabels") && (view.Attrs["nudgeLabels"] is not JsonValue v || !v.TryGetValue<bool>(out var on) || on);
+
     public static double Orientation(IModelView m, Entity view)
     {
         if (!Orientable(view)) return 0;
@@ -1612,6 +1615,9 @@ public static class Views
         // another view's marker) goes with the elements it hides; with Reveal hidden on, drawn in the reveal colour instead.
         var hiddenHere = ViewHiding.Hidden(view);
         if (hiddenHere.Count > 0) marks.RemoveAll(mk => mk.Owner != null && (hiddenHere.Contains(mk.Owner) || VisibilityGraphics.OwnerOf(m, mk.Owner) is { } ho && hiddenHere.Contains(ho.Id)));
+        // Levelled labels that come to overlap, nudged apart (forum topic 641, decision 4830): those nobody placed by hand, worked
+        // out here each time, so the screen, sheets, the PDF and the plan DXF show the same; nothing is written to the model.
+        if (ctx.LabelAxis != 0 && NudgesLabels(view)) LabelNudges.Resolve(marks, ctx.LabelAxis, 0.5 * ctx.Mm);
         if (revealed.Count > 0)
             foreach (var mk in marks)
                 if (mk.Owner != null && (revealed.Contains(mk.Owner) || VisibilityGraphics.OwnerOf(m, mk.Owner) is { } ro && revealed.Contains(ro.Id))) ViewHiding.Recolor(mk);
@@ -2782,6 +2788,12 @@ public static class Views
                 {
                     if (v.Bool("levelLabels") == enabled) return new JsonObject { ["id"] = v.Id };
                     if (enabled) attrs["levelLabels"] = true; else attrs.Remove("levelLabels");
+                }
+                // Whether its levelled labels that overlap are nudged apart (forum topic 641, decision 4830): on unless switched off.
+                else if (a["nudgeLabels"] is JsonValue nudge && nudge.TryGetValue<bool>(out var parting))
+                {
+                    if ((v.Attrs["nudgeLabels"] is not JsonValue nv || !nv.TryGetValue<bool>(out var was) || was) == parting) return new JsonObject { ["id"] = v.Id };
+                    if (parting) attrs.Remove("nudgeLabels"); else attrs["nudgeLabels"] = false;
                 }
                 else if (value is null) attrs.Remove("orientation"); else attrs["orientation"] = value;
                 ctx.Replace(v.With(attrs: attrs));

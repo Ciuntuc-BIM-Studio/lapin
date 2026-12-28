@@ -5833,6 +5833,8 @@ export const SV: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Vrid vyn: vrid planen på skärmen och på dess ritningsblad",
   "Adjust annotations": "Justera anteckningar",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Vanliga texter, etiketter och rumsstämplar förblir vågräta på skärmen och på ritningsblad",
+  "Move overlapping labels apart": "Flytta isär överlappande etiketter",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Vågräta etiketter som ingen har placerat för hand flyttas en aning så att de inte överlappar",
   "Coordinate system of the file": "Filens koordinatsystem",
   "The file is in": "Filen är i",
   "the project's system": "projektets system",

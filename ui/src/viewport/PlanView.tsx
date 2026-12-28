@@ -1798,6 +1798,8 @@ export function PlanView() {
                 const id = planViewOf;
                 const following = orientationValue === FOLLOW_UCS;
                 const levelLabels = ownPlan ? nodes.get(ownPlan)?.props.levelLabels === true : false;
+                // Levelled labels that overlap nudged apart (decision 4830): on with Adjust annotations unless switched off.
+                const nudgeLabels = levelLabels && nodes.get(ownPlan!)?.props.nudgeLabels !== false;
                 openContextMenu(r.left, r.bottom + 4, [
                   { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
                   { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
@@ -1810,6 +1812,8 @@ export function PlanView() {
                   // Forum topic 641 (contributed by Antonio J. Estepa Giraldez): a saved plan's ordinary labels kept level on its screen.
                   { label: 'Adjust annotations', hint: 'Ordinary texts, tags and room stamps stay level on screen and on sheets', checked: levelLabels, disabled: !ownPlan,
                     onSelect: () => void execute('view.setOrientation', { id, levelLabels: !levelLabels }) },
+                  { label: 'Move overlapping labels apart', hint: 'Levelled labels nobody placed by hand are nudged clear of each other', checked: nudgeLabels, disabled: !ownPlan || !levelLabels,
+                    onSelect: () => void execute('view.setOrientation', { id, nudgeLabels: !nudgeLabels }) },
                 ]);
               }}><RotateCw size={14} /></button>
           )}

@@ -5828,6 +5828,8 @@ export const HE: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "סובב תצוגה: סובב את התוכנית על המסך ובגיליונות שלה",
   "Adjust annotations": "יישור הערות",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "טקסטים רגילים, תגיות וחותמות חדרים נשארים אופקיים במסך ובגיליונות",
+  "Move overlapping labels apart": "הרחקת תוויות חופפות",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "תוויות מיושרות שאיש לא מיקם ידנית מוזזות מעט כדי שלא יחפפו",
   "Coordinate system of the file": "מערכת הקואורדינטות של הקובץ",
   "The file is in": "הקובץ במערכת",
   "the project's system": "מערכת הפרויקט",

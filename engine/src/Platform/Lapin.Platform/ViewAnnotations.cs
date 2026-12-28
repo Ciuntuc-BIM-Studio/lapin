@@ -117,6 +117,11 @@ public sealed class ViewMark(string? owner)
     public List<PenDimension> Dimensions { get; } = [];
     /// <summary>What the mark tells the interface of itself (a dimension string: its points as drawn now, for its grips).</summary>
     public System.Text.Json.Nodes.JsonObject? Data { get; set; }
+    /// <summary>
+    /// A label levelled in a plan that adjusts its annotations (forum topic 641): its box, whether it was placed by hand, and how
+    /// it is drawn again moved, for <see cref="LabelNudges.Resolve"/>; null: not one (nothing nudges it, and it nudges nothing).
+    /// </summary>
+    public LabelSpot? Label { get; set; }
 
     public ViewMark Line(Vec2 a, Vec2 b, string layer, double width, string color = "#000000", double[]? dash = null)
     {

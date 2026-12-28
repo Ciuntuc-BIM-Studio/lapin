@@ -5833,6 +5833,8 @@ export const TH: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "หมุนมุมมอง: หมุนแปลนบนหน้าจอและบนแผ่นแบบ",
   "Adjust annotations": "ปรับคำอธิบายประกอบ",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "ข้อความทั่วไป ป้ายกำกับ และป้ายห้อง คงแนวนอนบนหน้าจอและบนแผ่นงาน",
+  "Move overlapping labels apart": "แยกป้ายที่ซ้อนกันออก",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "ป้ายที่จัดให้อยู่แนวนอนซึ่งไม่มีใครวางด้วยมือ จะถูกเลื่อนเล็กน้อยเพื่อไม่ให้ซ้อนกัน",
   "Coordinate system of the file": "ระบบพิกัดของไฟล์",
   "The file is in": "ไฟล์อยู่ในระบบ",
   "the project's system": "ระบบของโครงการ",

@@ -5386,6 +5386,8 @@ export const IT: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Ruota vista: gira la pianta sullo schermo e sulle sue tavole",
   "Adjust annotations": "Regola annotazioni",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Testi normali, etichette e timbri dei locali restano orizzontali a schermo e sulle tavole",
+  "Move overlapping labels apart": "Separa le etichette sovrapposte",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Le etichette orizzontali che nessuno ha posizionato a mano vengono spostate di poco per non sovrapporsi",
   "Coordinate system of the file": "Sistema di coordinate del file",
   "The file is in": "Il file è in",
   "the project's system": "il sistema del progetto",

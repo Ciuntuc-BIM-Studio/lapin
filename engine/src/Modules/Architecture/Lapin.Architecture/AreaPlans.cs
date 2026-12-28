@@ -751,10 +751,11 @@ public static partial class AreaPlans
         }
     }
 
-    static ViewMark Tag(ViewContext c, Entity area, Shape shape, AreaScheme scheme, TextStyle style, string? group)
+    static ViewMark Tag(ViewContext c, Entity area, Shape shape, AreaScheme scheme, TextStyle style, string? group, Vec2 nudge = default)
     {
         var o = shape.Final;
-        var at = Args.TryPoint(area.Attrs["stampAt"]) ?? Centre(o);
+        var placed = Args.TryPoint(area.Attrs["stampAt"]);
+        var at = (placed ?? Centre(o)) + nudge;
         var values = Values(area, shape, scheme, c.Book, group);
         var lines = TagText.Fill(scheme.Tag, c.Model, area, values, c.Book.Units).Split('|').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
         // An adjusted area says so even when its tag does not ask (a manual figure never looks automatic).
@@ -776,6 +777,9 @@ public static partial class AreaPlans
         var (x0, x1, y0, y1) = (at.X - width / 2 - h * 0.3, at.X + width / 2 + h * 0.3, top - step * Math.Max(0, lines.Count - 1) - h * 0.7, top + h * 0.7);
         mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
+        // Levelled: a label the plan may nudge clear of others (decision 4830), unless the user placed it (its stampAt).
+        if (c.LabelAxis != 0)
+            mark.Label = new LabelSpot([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], placed != null, by => Tag(c, area, shape, scheme, style, group, nudge + by));
         return mark;
     }
 

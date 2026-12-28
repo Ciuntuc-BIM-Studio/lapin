@@ -5818,6 +5818,8 @@ export const UK: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Повернути вид: повернути план на екрані та на його аркушах",
   "Adjust annotations": "Вирівняти анотації",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Звичайні тексти, марки та штампи приміщень залишаються горизонтальними на екрані та на аркушах",
+  "Move overlapping labels apart": "Розсувати мітки, що перекриваються",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Вирівняні мітки, які ніхто не розміщував вручну, трохи зсуваються, щоб не перекриватися",
   "Coordinate system of the file": "Система координат файлу",
   "The file is in": "Файл у системі",
   "the project's system": "система проєкту",

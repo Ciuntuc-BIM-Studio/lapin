@@ -5839,6 +5839,8 @@ export const LT: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Pasukti vaizdą: pasukti planą ekrane ir jo lapuose",
   "Adjust annotations": "Lygiuoti anotacijas",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Įprasti tekstai, žymos ir patalpų antspaudai lieka horizontalūs ekrane ir lapuose",
+  "Move overlapping labels apart": "Atitraukti persidengiančias etiketes",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Išlygintos etiketės, kurių niekas nepadėjo rankiniu būdu, šiek tiek pastumiamos, kad nepersidengtų",
   "Coordinate system of the file": "Failo koordinačių sistema",
   "The file is in": "Failas yra",
   "the project's system": "projekto sistema",

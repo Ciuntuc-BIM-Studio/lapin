@@ -5935,6 +5935,8 @@ export const JA: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "ビューを回転：画面上とシート上で平面図を回す",
   "Adjust annotations": "注記を水平に保つ",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "通常の文字、タグ、部屋スタンプを画面とシート上で水平に保ちます",
+  "Move overlapping labels apart": "重なったラベルを離す",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "手で配置されていない水平ラベルを、重ならないよう少しずらします",
   "Coordinate system of the file": "ファイルの座標系",
   "The file is in": "ファイルの座標系",
   "the project's system": "プロジェクトの座標系",

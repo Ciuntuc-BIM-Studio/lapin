@@ -5810,6 +5810,8 @@ export const VI: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Xoay khung nhìn: xoay mặt bằng trên màn hình và trên các bản vẽ",
   "Adjust annotations": "Điều chỉnh chú thích",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Văn bản thường, nhãn và tem phòng luôn nằm ngang trên màn hình và trên bản vẽ",
+  "Move overlapping labels apart": "Tách các nhãn chồng lên nhau",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Các nhãn được giữ nằm ngang mà không ai đặt bằng tay sẽ được dời một chút để không chồng lên nhau",
   "Coordinate system of the file": "Hệ tọa độ của tệp",
   "The file is in": "Tệp ở hệ",
   "the project's system": "hệ của dự án",

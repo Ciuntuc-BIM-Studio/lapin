@@ -5818,6 +5818,8 @@ export const RU: Record<string, string> = {
   "Rotate view: turn the plan on screen and on its sheets": "Повернуть вид: повернуть план на экране и на его листах",
   "Adjust annotations": "Выровнять аннотации",
   "Ordinary texts, tags and room stamps stay level on screen and on sheets": "Обычные тексты, марки и штампы помещений остаются горизонтальными на экране и на листах",
+  "Move overlapping labels apart": "Раздвигать перекрывающиеся метки",
+  "Levelled labels nobody placed by hand are nudged clear of each other": "Выровненные метки, которые никто не размещал вручную, слегка сдвигаются, чтобы не перекрываться",
   "Coordinate system of the file": "Система координат файла",
   "The file is in": "Файл в системе",
   "the project's system": "система проекта",

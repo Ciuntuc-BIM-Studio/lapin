@@ -4722,6 +4722,8 @@ export const EL: Record<string, string> = {
   'Rotate view: turn the plan on screen and on its sheets': 'Περιστροφή προβολής: στρέψτε την κάτοψη στην οθόνη και στα φύλλα της',
   'Adjust annotations': 'Προσαρμογή σχολιασμών',
   'Ordinary texts, tags and room stamps stay level on screen and on sheets': 'Τα συνήθη κείμενα, οι ετικέτες και οι σφραγίδες χώρων μένουν οριζόντια στην οθόνη και στα φύλλα',
+  'Move overlapping labels apart': 'Απομάκρυνση επικαλυπτόμενων ετικετών',
+  'Levelled labels nobody placed by hand are nudged clear of each other': 'Οι οριζόντιες ετικέτες που δεν τοποθετήθηκαν με το χέρι μετακινούνται λίγο ώστε να μην επικαλύπτονται',
   'Coordinate system of the file': 'Σύστημα συντεταγμένων του αρχείου',
   'The file is in': 'Το αρχείο είναι σε',
   'the project\'s system': 'το σύστημα του έργου',
