@@ -3181,6 +3181,7 @@ export const JA: Record<string, string> = {
   "Area type": "面積タイプ",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "面積が属するスキームのタイプ：算入方法と、面積図での塗りつぶし方",
   "Wall face": "壁面",
+  "Core face": "コアの面",
   "Which face of the walls round its point the area's outline follows": "面積の輪郭が、その点を囲む壁のどの面に沿うか",
   "Area plan of": "面積図の対象",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "この図が面積を表示する面積スキーム：指定すると面積図、なしは通常の平面図",

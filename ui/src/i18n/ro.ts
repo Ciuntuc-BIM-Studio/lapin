@@ -3085,6 +3085,7 @@ export const RO: Record<string, string> = {
   "Area type": "Tip de arie",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Tipul din schemă al ariei: cum se socotește, cum o umplu planurile de arii",
   "Wall face": "Fața peretelui",
+  "Core face": "Fața miezului",
   "Which face of the walls round its point the area's outline follows": "Ce față a pereților din jurul punctului ei urmează conturul ariei",
   "Area plan of": "Plan de arii pentru",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Schema de arii ale cărei arii le arată acest plan: un plan de arii; niciuna, un plan obișnuit",

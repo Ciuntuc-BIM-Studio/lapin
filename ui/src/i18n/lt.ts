@@ -3099,6 +3099,7 @@ export const LT: Record<string, string> = {
   "Area type": "Ploto tipas",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Schemos tipas, kuriam priklauso plotas: kaip jis skaičiuojamas, kaip plotų planai jį užpildo",
   "Wall face": "Sienos paviršius",
+  "Core face": "Šerdies paviršius",
   "Which face of the walls round its point the area's outline follows": "Kurio sienų aplink jo tašką paviršiaus laikosi ploto kontūras",
   "Area plan of": "Plotų planas schemai",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Plotų schema, kurios plotus rodo šis planas: plotų planas; jokios, įprastas planas",

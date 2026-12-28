@@ -1046,6 +1046,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .cad-overlay .cad-hv-cue { font-weight: 700; }
 /* Decision 1791: what a click takes, lit before it (ALIGN's face, axis or line). */
 .cad-overlay .cad-pick-line { fill: none; stroke: var(--accent); stroke-width: 4; stroke-opacity: 0.55; stroke-linecap: round; pointer-events: none; }
+.cad-overlay .cad-pick-line.cad-pick-other { stroke-width: 2; stroke-opacity: 0.35; stroke-dasharray: 5 3; }
 .cad-overlay .cad-pick-ref { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
 /* Decision 1792: a click's result in halftone (Trim, Extend, Fillet), over what changes, dashed. */
 .cad-overlay .cad-result { fill: none; stroke: var(--accent); stroke-width: 3; stroke-opacity: 0.5; stroke-linejoin: round; pointer-events: none; }

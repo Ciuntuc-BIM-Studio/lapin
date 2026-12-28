@@ -3087,6 +3087,7 @@ export const PL: Record<string, string> = {
   "Area type": "Typ powierzchni",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Typ schematu, do którego należy powierzchnia: jak się liczy, jak wypełniają ją rzuty powierzchni",
   "Wall face": "Lico ściany",
+  "Core face": "Lico rdzenia",
   "Which face of the walls round its point the area's outline follows": "Za którym licem ścian wokół jej punktu podąża obrys powierzchni",
   "Area plan of": "Rzut powierzchni schematu",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Schemat powierzchni, którego powierzchnie pokazuje ten rzut: rzut powierzchni; brak, zwykły rzut",

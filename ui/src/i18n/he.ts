@@ -3113,6 +3113,7 @@ export const HE: Record<string, string> = {
   "Area type": "סוג שטח",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "סוג הסכמה שהשטח שייך לו: איך הוא נספר, איך תוכניות השטחים ממלאות אותו",
   "Wall face": "פאת קיר",
+  "Core face": "פן הליבה",
   "Which face of the walls round its point the area's outline follows": "איזו פאה של הקירות סביב נקודתו קו המתאר של השטח עוקב אחריה",
   "Area plan of": "תוכנית שטחים של",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "סכמת השטח שתוכנית זו מציגה את שטחיה: תוכנית שטחים; ללא, תוכנית רגילה",

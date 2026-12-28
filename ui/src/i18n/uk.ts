@@ -3091,6 +3091,7 @@ export const UK: Record<string, string> = {
   "Area type": "Тип площі",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Тип схеми, до якого належить площа: як вона враховується, як плани площ її заливають",
   "Wall face": "Грань стіни",
+  "Core face": "Грань серцевини",
   "Which face of the walls round its point the area's outline follows": "За якою гранню стін навколо її точки йде контур площі",
   "Area plan of": "План площ схеми",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Схема площ, площі якої показує цей план: план площ; немає, звичайний план",

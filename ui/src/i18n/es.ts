@@ -3087,6 +3087,7 @@ export const ES: Record<string, string> = {
   "Area type": "Tipo de área",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "El tipo del esquema al que pertenece el área: cómo cuenta, cómo la rellenan los planos de áreas",
   "Wall face": "Cara del muro",
+  "Core face": "Cara del núcleo",
   "Which face of the walls round its point the area's outline follows": "Qué cara de los muros alrededor de su punto sigue el contorno del área",
   "Area plan of": "Plano de áreas de",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "El esquema de áreas cuyas áreas muestra este plano: un plano de áreas; ninguno, un plano normal",

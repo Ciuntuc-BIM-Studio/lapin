@@ -3091,6 +3091,7 @@ export const RU: Record<string, string> = {
   "Area type": "Тип площади",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Тип схемы, к которому относится площадь: как она учитывается, как планы площадей её заливают",
   "Wall face": "Грань стены",
+  "Core face": "Грань сердцевины",
   "Which face of the walls round its point the area's outline follows": "По какой грани стен вокруг её точки идёт контур площади",
   "Area plan of": "План площадей схемы",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Схема площадей, площади которой показывает этот план: план площадей; нет, обычный план",

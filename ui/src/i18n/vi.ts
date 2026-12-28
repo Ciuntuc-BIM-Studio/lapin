@@ -3069,6 +3069,7 @@ export const VI: Record<string, string> = {
   "Area type": "Loại diện tích",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Loại của sơ đồ mà diện tích thuộc về: cách nó được tính, cách các mặt bằng diện tích tô nó",
   "Wall face": "Mặt tường",
+  "Core face": "Mặt lõi",
   "Which face of the walls round its point the area's outline follows": "Đường bao của diện tích bám theo mặt nào của các tường quanh điểm của nó",
   "Area plan of": "Mặt bằng diện tích của",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Sơ đồ diện tích mà mặt bằng này hiển thị các diện tích của nó: mặt bằng diện tích; không có, là mặt bằng thường",

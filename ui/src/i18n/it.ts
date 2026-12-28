@@ -3087,6 +3087,7 @@ export const IT: Record<string, string> = {
   "Area type": "Tipo di area",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Il tipo dello schema a cui appartiene l’area: come conta, come la riempiono le piante delle aree",
   "Wall face": "Faccia del muro",
+  "Core face": "Faccia del nucleo",
   "Which face of the walls round its point the area's outline follows": "Quale faccia dei muri attorno al suo punto segue il contorno dell’area",
   "Area plan of": "Pianta delle aree di",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Lo schema di aree di cui questa pianta mostra le aree: una pianta delle aree; nessuno, una pianta normale",

@@ -2658,6 +2658,7 @@ export const PT_PT: Record<string, string> = {
   "Area type": "Tipo de área",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "O tipo de área definido no esquema determina a contabilização e o preenchimento nas plantas de áreas",
   "Wall face": "Face da parede",
+  "Core face": "Face do núcleo",
   "Which face of the walls round its point the area's outline follows": "Face das paredes envolventes que define o contorno da área",
   "Area plan of": "Planta de áreas de",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Escolha o esquema cujas áreas serão representadas nesta planta. Sem esquema, a planta é uma planta comum",

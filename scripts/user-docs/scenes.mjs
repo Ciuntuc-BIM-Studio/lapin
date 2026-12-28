@@ -5316,6 +5316,47 @@ export const scenes = [
     },
   },
   {
+    // Align's candidate lines on a wall (report 390): after the grid axis, a wall under the pointer lights its centreline strong and its core
+    // faces and faces dashed; a click on the centreline brings it onto the axis.
+    id: 'walls-align-lines',
+    touches: ['architecture', 'drafting', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const click = async (x, y) => {
+        const [px, py] = await t.planPoint(x, y);
+        await t.page.mouse.move(px, py, { steps: 4 });
+        await t.page.mouse.click(px, py);
+        await t.wait(700);
+      };
+      await t.cmd('drafting.addAxis', { x1: -1, y1: 0, x2: 9, y2: 0, tag: 'A' });
+      // Finish 50 mm, core 200 mm, finish 50 mm: a core thinner than the wall, so its faces are lines of their own.
+      const typeId = (await t.cmd('architecture.createWallType', { name: 'Plastered block 300', layers: [{ material: 'Plaster', thickness: 0.05 }, { material: 'Block', thickness: 0.2, core: true }, { material: 'Plaster', thickness: 0.05 }] })).id;
+      const w = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 0, y1: 1.2, x2: 8, y2: 1.2 });
+      await t.fit();
+      await t.wait(600);
+      await t.tool('modify.align');
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await click(8.5, 0);
+      // Over the wall (twice: the lines come from the engine the first time), a hair off its centreline.
+      const [hx, hy] = await t.planPoint(4, 1.2 + 0.01);
+      await t.page.mouse.move(hx, hy, { steps: 4 });
+      await t.wait(900);
+      await t.page.mouse.move(hx + 2, hy, { steps: 2 });
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-testid=pick-highlight][data-kind="Wall axis"]').count() === 1, 'the wall\'s centreline is lit as the line a click takes');
+      t.expect(await t.page.locator('[data-testid=pick-highlight] .cad-pick-other').count() >= 4, 'its other lines (core faces, faces) are lit lightly');
+      await t.shot('wall-align-lines', { of: '.plan-svg', pad: 0 });
+      await t.page.mouse.click(hx + 2, hy);
+      await t.wait(900);
+      const y = (await t.nodes()).find((n) => n.id === w.id).props.start[1];
+      t.expect(Math.abs(y) < 1e-3, `the wall's centreline lies on the axis (y = ${y})`);
+      await t.page.keyboard.press('Escape');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Align in 3D (forum topic 421, item 4; decisions 4040–4041): AL with the 3D view active takes faces. A wall's north face is the
     // reference, a second wall's north face comes flush onto it (in plan); then a slab's top comes level with another slab's top (up).
     id: 'align-3d',

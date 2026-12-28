@@ -3087,6 +3087,7 @@ export const FR: Record<string, string> = {
   "Area type": "Type de surface",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Le type du schéma auquel appartient la surface : comment elle compte, comment les plans de surfaces la remplissent",
   "Wall face": "Face du mur",
+  "Core face": "Face du noyau",
   "Which face of the walls round its point the area's outline follows": "Quelle face des murs autour de son point le contour de la surface suit",
   "Area plan of": "Plan de surfaces de",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Le schéma de surfaces dont ce plan montre les surfaces : un plan de surfaces ; aucun, un plan ordinaire",

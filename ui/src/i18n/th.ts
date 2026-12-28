@@ -3089,6 +3089,7 @@ export const TH: Record<string, string> = {
   "Area type": "ประเภทพื้นที่",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "ประเภทในรูปแบบที่พื้นที่นี้เป็น: นับอย่างไร ผังพื้นที่เติมสีอย่างไร",
   "Wall face": "ผิวผนัง",
+  "Core face": "ผิวแกนกลาง",
   "Which face of the walls round its point the area's outline follows": "โครงร่างของพื้นที่ตามผิวใดของผนังรอบจุดของพื้นที่",
   "Area plan of": "ผังพื้นที่ของ",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "รูปแบบพื้นที่ที่ผังนี้แสดงพื้นที่: ผังพื้นที่; ไม่มี คือผังธรรมดา",

@@ -3092,6 +3092,7 @@ export const EL: Record<string, string> = {
   "Area type": "Τύπος εμβαδού",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Ο τύπος του σχήματος στον οποίο ανήκει το εμβαδόν: πώς μετράει, πώς το γεμίζουν οι κατόψεις εμβαδών",
   "Wall face": "Όψη τοίχου",
+  "Core face": "Όψη πυρήνα",
   "Which face of the walls round its point the area's outline follows": "Ποια όψη των τοίχων γύρω από το σημείο του ακολουθεί το περίγραμμα του εμβαδού",
   "Area plan of": "Κάτοψη εμβαδών του",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Το σχήμα εμβαδών του οποίου τα εμβαδά δείχνει αυτή η κάτοψη: κάτοψη εμβαδών· κανένα, κοινή κάτοψη",

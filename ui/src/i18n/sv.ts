@@ -3089,6 +3089,7 @@ export const SV: Record<string, string> = {
   "Area type": "Areatyp",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "Schemats typ som arean tillhör: hur den räknas, hur areaplanerna fyller den",
   "Wall face": "Väggsida",
+  "Core face": "Kärnyta",
   "Which face of the walls round its point the area's outline follows": "Vilken sida av väggarna runt dess punkt areans kontur följer",
   "Area plan of": "Areaplan för",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "Areaschemat vars areor denna plan visar: en areaplan; inget, en vanlig plan",

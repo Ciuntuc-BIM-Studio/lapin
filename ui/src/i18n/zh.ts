@@ -3087,6 +3087,7 @@ export const ZH: Record<string, string> = {
   "Area type": "面积类型",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "面积所属的方案类型：如何计数，面积平面如何填充它",
   "Wall face": "墙面",
+  "Core face": "核心面",
   "Which face of the walls round its point the area's outline follows": "面积轮廓沿其点周围墙体的哪个面",
   "Area plan of": "面积平面的方案",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "此平面显示其面积的面积方案：面积平面；无，普通平面",

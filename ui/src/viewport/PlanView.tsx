@@ -1723,7 +1723,7 @@ export function PlanView() {
   }, [tool, pts, drawnTo?.x, drawnTo?.y, storey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setDrawnPath(null), []);
 
-  const marker = hover && (tool?.gesture || editor.dragging || cadStep?.want === 'point' || cadStep?.snap || dragTrace) ? toScreen(hover.point) : null;
+  const marker = hover && (tool?.gesture || editor.dragging || cadStep?.want === 'point' || cadStep?.snap || cadStep?.highlight || dragTrace) ? toScreen(hover.point) : null;
   const obOpen = useOnboarding((s) => s.open && s.sandbox);
   const workspace = useInterface((s) => s.workspace);
   const ghostTargets = obOpen ? missionTargets(workspace) : [];

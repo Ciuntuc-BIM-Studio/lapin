@@ -3087,6 +3087,7 @@ export const LO: Record<string, string> = {
   "Area type": "ປະເພດເນື້ອທີ່",
   "The scheme's type the area is of: how it counts, how the area plans fill it": "ປະເພດຂອງໂຄງຮ່າງທີ່ເນື້ອທີ່ເປັນ: ນັບແນວໃດ, ແຜນຜັງເນື້ອທີ່ເຕີມມັນແນວໃດ",
   "Wall face": "ດ້ານຝາ",
+  "Core face": "ໜ້າຂອງແກນ",
   "Which face of the walls round its point the area's outline follows": "ຂອບເຂດຂອງເນື້ອທີ່ຕາມດ້ານໃດຂອງຝາອ້ອມຈຸດຂອງມັນ",
   "Area plan of": "ແຜນຜັງເນື້ອທີ່ຂອງ",
   "The area scheme this plan shows the areas of: an area plan; none, an ordinary plan": "ໂຄງຮ່າງເນື້ອທີ່ທີ່ແຜນຜັງນີ້ສະແດງເນື້ອທີ່: ແຜນຜັງເນື້ອທີ່; ບໍ່ມີ, ແຜນຜັງທຳມະດາ",

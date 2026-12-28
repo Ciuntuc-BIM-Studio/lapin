@@ -160,7 +160,7 @@ export interface Step {
    * What a click at this point takes, lit before it, and what it is (ALIGN's face, axis or line; decision 1791). A step with it
    * does not light whole elements under the cursor.
    */
-  highlight?: (at: Vec2) => { shapes: Shape[]; label?: string } | null;
+  highlight?: (at: Vec2) => { shapes: Shape[]; label?: string; /** The element's other candidate lines, lit lightly (ALIGN, report 390). */ others?: Shape[] } | null;
 }
 
 /**
