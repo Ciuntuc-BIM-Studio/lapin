@@ -1177,4 +1177,37 @@ public class StairTests
             else Assert.True(posts.Count >= 15, $"{side}: the inner side's {posts.Count} posts (decision 4774: about 18)");
         }
     }
+
+    /// <summary>
+    /// Audit 28.12.2026: a split stair whose returns are shorter than its main flight (the landing after 12 of 24 risers) brings
+    /// both returns to the top inside the box round its high parts, beside the main flight. The opening kept the floor in front
+    /// of the last return only (decision 4796 looked at the last flight), so one stepped off the other return into the hole.
+    /// Each return keeps its arrival: the opening is the same on both sides of the main flight.
+    /// </summary>
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    public void A_split_stair_s_opening_leaves_the_floor_both_its_returns_arrive_on(string turn)
+    {
+        var f = TwoStoreys(out var upper);
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(-6, -6), new JsonArray(8, -6), new JsonArray(8, 8), new JsonArray(-6, 8)) });
+        var id = StairOf(f, StairSpec.Default() with { Shape = "split", LandingRiser = 12 }, turn);
+        var stair = f.Model.Get(id)!;
+        var (r, place, _) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        Assert.Equal([12, 6, 6], r.Flights.Select(x => x.Risers));
+        var o = StairBuilder.OpeningContour(f.Model, stair)!;
+        foreach (var fl in r.Flights.Skip(1))
+        {
+            var at = fl.Start + fl.Dir * r.RunOf(fl);
+            var w = r.WidthOf(fl);
+            foreach (var p in new[] { at + fl.Dir * 0.05, at + fl.Dir * 0.3, at + fl.Dir * 0.3 + fl.Dir.Perp * (w / 2 - 0.05), at + fl.Dir * 0.3 - fl.Dir.Perp * (w / 2 - 0.05) })
+                Assert.False(Polygon2.Contains(o, place.World(p)), $"the arrival {p} of the return from {fl.Start} is open");
+            // Its own treads stay open.
+            Assert.True(Polygon2.Contains(o, place.World(fl.Start + fl.Dir * (r.RunOf(fl) / 2))), "a return covered");
+        }
+        // The main flight's high treads and the landing stay open; the box less the two arrivals is a T, eight corners.
+        var main = r.Flights[0];
+        Assert.True(Polygon2.Contains(o, place.World(main.Start + main.Dir * (r.RunOf(main) - 0.1))), "the main flight covered");
+        Assert.Equal(8, o.Count);
+    }
 }

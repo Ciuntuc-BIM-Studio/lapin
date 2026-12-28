@@ -1187,31 +1187,45 @@ public static class StairBuilder
     /// <summary>
     /// The box round the stair's high parts without the floor one steps off onto (decision 4796): a stair whose top flight arrives
     /// inside that box (a four-flight stair, beside its own foot) keeps the floor in front of its last riser, as wide as the flight,
-    /// out to the box's far side, so the opening is an L (or a U when it is notched mid-side). Null when the arrival lies outside the
-    /// box, as a straight, L, U or split stair's does (their openings unchanged), or the stair is not of straight flights square to its frame.
+    /// out to the box's far side, so the opening is an L (or a U when it is notched mid-side); a split stair's two returns each keep
+    /// theirs (audit 28.12.2026). Null when the arrival lies outside the box, as a straight, L, U or split stair's does by default
+    /// (their openings unchanged), or the stair is not of straight flights square to its frame.
     /// </summary>
     static List<Vec2>? WithoutArrival(Resolved r, double x0, double x1, double y0, double y1)
     {
         const double eps = 1e-6;
         if (r.Arc != null || r.Sketch != null || r.Flights.Count < 2) return null;
-        var (at, dir) = r.Top;
-        if (Math.Abs(dir.X) > eps && Math.Abs(dir.Y) > eps) return null;
-        var across = dir.Perp * (r.WidthOf(r.Flights[^1]) / 2);
-        var far = at + dir * (Math.Max(x1 - x0, y1 - y0) * 2 + 1);
-        Vec2[] ends = [at - across, at + across, far - across, far + across];
-        double a0 = Math.Max(x0, ends.Min(p => p.X)), a1 = Math.Min(x1, ends.Max(p => p.X));
-        double b0 = Math.Max(y0, ends.Min(p => p.Y)), b1 = Math.Min(y1, ends.Max(p => p.Y));
-        if (a1 - a0 < 1e-3 || b1 - b0 < 1e-3) return null;
-        // What is left of the box: the strips round the arrival, joined into one outline (a ring would leave a floor island: kept a box).
-        var strips = new List<OutlineUnion.Loop>();
-        void Strip(double u0, double v0, double u1, double v1)
+        // What is left of the box: for each flight that reaches the top (a split stair's two returns; the last flight of any other),
+        // the strips round its arrival, joined into one outline (a ring would leave a floor island: kept a box).
+        var left = new List<(double X0, double Y0, double X1, double Y1)> { (x0, y0, x1, y1) };
+        var any = false;
+        foreach (var fl in r.Flights)
         {
-            if (u1 - u0 > 1e-3 && v1 - v0 > 1e-3) strips.Add(new([new(u0, v0), new(u1, v0), new(u1, v1), new(u0, v1)], null));
+            if (fl != r.Flights[^1] && Math.Abs(fl.Z0 + fl.Risers * r.RiserHeight - r.Height) > eps) continue;
+            var (at, dir) = (fl.Start + fl.Dir * r.RunOf(fl), fl.Dir);
+            if (Math.Abs(dir.X) > eps && Math.Abs(dir.Y) > eps) return null;
+            var across = dir.Perp * (r.WidthOf(fl) / 2);
+            var far = at + dir * (Math.Max(x1 - x0, y1 - y0) * 2 + 1);
+            Vec2[] ends = [at - across, at + across, far - across, far + across];
+            double a0 = Math.Max(x0, ends.Min(p => p.X)), a1 = Math.Min(x1, ends.Max(p => p.X));
+            double b0 = Math.Max(y0, ends.Min(p => p.Y)), b1 = Math.Min(y1, ends.Max(p => p.Y));
+            if (a1 - a0 < 1e-3 || b1 - b0 < 1e-3) continue;
+            any = true;
+            var next = new List<(double X0, double Y0, double X1, double Y1)>();
+            foreach (var (u0, v0, u1, v1) in left)
+            {
+                double c0 = Math.Max(u0, a0), c1 = Math.Min(u1, a1), d0 = Math.Max(v0, b0), d1 = Math.Min(v1, b1);
+                if (c1 - c0 < 1e-3 || d1 - d0 < 1e-3) { next.Add((u0, v0, u1, v1)); continue; }
+                next.Add((u0, v0, c0, v1));
+                next.Add((c1, v0, u1, v1));
+                next.Add((c0, v0, c1, d0));
+                next.Add((c0, d1, c1, v1));
+            }
+            left = next;
         }
-        Strip(x0, y0, a0, y1);
-        Strip(a1, y0, x1, y1);
-        Strip(a0, y0, a1, b0);
-        Strip(a0, b1, a1, y1);
+        if (!any) return null;
+        var strips = left.Where(s => s.X1 - s.X0 > 1e-3 && s.Y1 - s.Y0 > 1e-3)
+            .Select(s => new OutlineUnion.Loop([new(s.X0, s.Y0), new(s.X1, s.Y0), new(s.X1, s.Y1), new(s.X0, s.Y1)], null)).ToList();
         return strips.Count > 0 && OutlineUnion.Of(strips)?.Single is { } loop && loop.Corners.Count > 4 ? loop.Corners : null;
     }
 
