@@ -1,6 +1,6 @@
 # Schedules, second round (forum topic 121, benlungu's wishlist; proposed)
 
-Status: **proposed**, except stage S1 (built, decision 4862). Source: forum topic 121, post 7 (28.12.2026): a prioritised wishlist of
+Status: **approved** 28.12.2026 (§3, decision 4880); S1 built (decision 4862). Source: forum topic 121, post 7 (28.12.2026): a prioritised wishlist of
 schedule features, taken from daily BIM documentation and from what Revit users have asked for for years. The freeze he met (the
 field choices in the schedule's properties becoming unselectable) is a bug, fixed apart (agent N, same round).
 
@@ -52,6 +52,20 @@ By value and effort. Each is its own decision when taken; none starts before the
 - **S12 Re-import.** Read a CSV/XLSX exported from a schedule back (by the row's GlobalId column), show a preview of the changes, write them in one undo step (the Import preview used for libraries is the model for the dialog). Medium to large, after S7.
 
 ## 3. Questions for the user
+
+Answered 28.12.2026: accepted recommendations (decision 4880).
+
+1. Order: build S2 → S6 first (nested footers, group totals in formulas, hide on sheet only, editable built-ins, filter by sheet).
+   S7 (direct cell editing) and S8 (Excel paste) come after, not in this round.
+2. S5: doors and windows (without the cards), rooms and wall types first, as field schedule templates giving the same output as
+   today's fixed ones. The old fixed schedules stay beside them unchanged (extend, never break).
+3. S7 (later): typing into a grouped row writes every element behind it after a confirmation, in one undo step.
+4. S3: `{= … }` with `@total` and `@group` names inside the formula columns, not separate computed rows.
+5. S6: filter by what the sheet's views *show*, resolved by the one VisibilityGraphics resolver (the standing principle), cached
+   per model revision so it stays cheap.
+6. S10 (later): pictures first only for doors, windows, and wall and floor types.
+
+The questions as they were asked:
 
 1. Order: the wishlist puts footers, formulas on totals, hide-on-sheet, filter by sheet and editable built-ins first. Is that the order to build (S2–S6), or is direct editing (S7) and Excel paste (S8) more urgent?
 2. S5: which fixed schedules should become editable field schedules first (doors and windows without the cards, rooms, wall types)? And do the old fixed versions stay beside them?
