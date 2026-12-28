@@ -158,4 +158,188 @@ public class DivideTests
         Assert.Throws<CommandException>(() => f.Run("drafting.divide", new JsonObject { ["id"] = id, ["count"] = 3, ["size"] = 100 }));
         Assert.Throws<CommandException>(() => f.Run("drafting.divide", new JsonObject { ["id"] = "nothing", ["count"] = 3 }));
     }
+
+    // ------------------------------------------------------------ split into segments (forum topic 654)
+
+    static List<Entity> Pieces(Fixture f, JsonNode? r) => r!["pieces"]!.AsArray().Select(x => f.Model.Get((string)x!)!).ToList();
+    static JsonObject Split(string id, int count) => new() { ["id"] = id, ["count"] = count, ["split"] = true };
+
+    [Fact]
+    public void A_line_split_in_three_becomes_three_lines_end_to_end_the_first_keeping_its_id_and_no_marks()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "line", ["a"] = J(0, 0), ["b"] = J(9, 3) });
+        var before = Drafts.On(f.Model, v).Count();
+        var r = f.Run("drafting.divide", Split(id, 3));
+        var pieces = Pieces(f, r);
+        Assert.Equal(3, pieces.Count);
+        Assert.Equal(id, pieces[0].Id);
+        Assert.Empty(r!["ids"]!.AsArray());
+        Assert.Equal(before + 2, Drafts.On(f.Model, v).Count());
+        var lines = pieces.Select(e => Assert.IsType<Line>(Drafts.ShapeOf(e))).ToList();
+        Near(new Vec2(0, 0), lines[0].A); Near(new Vec2(3, 1), lines[0].B);
+        Near(new Vec2(3, 1), lines[1].A); Near(new Vec2(6, 2), lines[1].B);
+        Near(new Vec2(6, 2), lines[2].A); Near(new Vec2(9, 3), lines[2].B);
+    }
+
+    [Fact]
+    public void An_arc_split_gives_arcs_of_the_same_circle()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "arc", ["c"] = J(1, 2), ["r"] = 2, ["start"] = 0, ["end"] = Math.PI / 2 });
+        var arcs = Pieces(f, f.Run("drafting.divide", Split(id, 3))).Select(e => Assert.IsType<Arc>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(3, arcs.Count);
+        for (var k = 0; k < 3; k++)
+        {
+            Near(new Vec2(1, 2), arcs[k].C); Assert.Equal(2, arcs[k].R, 9);
+            Assert.Equal(k * Math.PI / 6, arcs[k].Start, 9); Assert.Equal((k + 1) * Math.PI / 6, arcs[k].End, 9);
+        }
+    }
+
+    [Fact]
+    public void A_circle_split_in_four_is_four_quarter_arcs_from_its_right_point_anticlockwise()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "circle", ["c"] = J(0, 0), ["r"] = 3 });
+        var arcs = Pieces(f, f.Run("drafting.divide", Split(id, 4))).Select(e => Assert.IsType<Arc>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(4, arcs.Count);
+        Near(new Vec2(3, 0), arcs[0].At(arcs[0].Start));
+        Assert.All(arcs, a => Assert.Equal(Math.PI / 2, a.Sweep, 9));
+        Assert.Equal(2 * Math.PI, arcs.Sum(a => a.Sweep), 9);
+        Near(new Vec2(0, 3), arcs[1].At(arcs[1].Start));
+        Near(new Vec2(3, 0), arcs[3].At(arcs[3].End));
+    }
+
+    [Fact]
+    public void A_polyline_with_an_arc_side_is_cut_along_its_length_the_cut_side_staying_an_arc()
+    {
+        var f = F();
+        var v = Plan(f);
+        // A half circle (radius 1, length π) bending clockwise from (0, 0) to (2, 0), then 5 straight down: π + 5 long.
+        var id = Draw(f, v, JsonNode.Parse("""{"type":"polyline","pts":[[0,0],[2,0],[2,-5]],"closed":false,"bulges":[-1,0]}""")!.AsObject());
+        var total = Math.PI + 5;
+        var pieces = Pieces(f, f.Run("drafting.divide", Split(id, 2))).Select(e => Assert.IsType<Polyline>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(2, pieces.Count);
+        // Halfway is on the straight side: the first piece is the whole half circle and part of the straight side.
+        Near(new Vec2(2, -(total / 2 - Math.PI)), pieces[0].Pts[^1]);
+        Near(pieces[0].Pts[^1], pieces[1].Pts[0]);
+        Assert.Equal(-1, pieces[0].BulgeOf(0), 9);
+        Assert.Equal(0, pieces[1].BulgeOf(0), 9);
+        Near(new Vec2(2, -5), pieces[1].Pts[^1]);
+        // In four: the first cut is a quarter of the way, inside the arc side, which is cut into two arcs of the same circle.
+        var id2 = Draw(f, v, JsonNode.Parse("""{"type":"polyline","pts":[[0,0],[2,0],[2,-5]],"closed":false,"bulges":[-1,0]}""")!.AsObject());
+        var four = Pieces(f, f.Run("drafting.divide", Split(id2, 4))).Select(e => Assert.IsType<Polyline>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(4, four.Count);
+        var cut = total / 4; // inside the arc: π/4 of a turn of π... the arc's angle at that length
+        var (c, r, from, sweep) = Bulge.Arc(new Vec2(0, 0), new Vec2(2, 0), -1);
+        var at = c + new Vec2(Math.Cos(from - cut / r), Math.Sin(from - cut / r)) * r;
+        Near(at, four[0].Pts[^1]);
+        Assert.Equal(Bulge.Of(-cut / r), four[0].BulgeOf(0), 9);
+        Assert.Equal(total, four.Sum(p => Enumerable.Range(0, p.SideCount).Sum(i => Bulge.Length(p.Side(i).A, p.Side(i).B, p.BulgeOf(i)))), 7); // points stored to 1e-9 m
+    }
+
+    [Fact]
+    public void A_closed_polyline_is_split_into_open_ones_from_its_first_vertex()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, JsonNode.Parse("""{"type":"polyline","pts":[[0,0],[4,0],[4,4],[0,4]],"closed":true}""")!.AsObject());
+        var pieces = Pieces(f, f.Run("drafting.divide", Split(id, 2))).Select(e => Assert.IsType<Polyline>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(2, pieces.Count);
+        Assert.All(pieces, p => Assert.False(p.Closed));
+        Assert.Equal([new Vec2(0, 0), new Vec2(4, 0), new Vec2(4, 4)], pieces[0].Pts);
+        Assert.Equal([new Vec2(4, 4), new Vec2(0, 4), new Vec2(0, 0)], pieces[1].Pts);
+    }
+
+    [Fact]
+    public void Measure_along_split_gives_pieces_of_the_length_from_the_picked_end_and_the_remainder_last()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "line", ["a"] = J(0, 0), ["b"] = J(10, 0) });
+        var r = f.Run("drafting.divide", new JsonObject { ["id"] = id, ["distance"] = 3, ["from"] = J(9.5, 0.1), ["split"] = true });
+        var lines = Pieces(f, r).Select(e => Assert.IsType<Line>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(4, lines.Count);
+        // From the end at 10: 10–7, 7–4, 4–1, and the 1 left over last; each piece runs the way the line did.
+        Near(new Vec2(7, 0), lines[0].A); Near(new Vec2(10, 0), lines[0].B);
+        Near(new Vec2(4, 0), lines[1].A); Near(new Vec2(7, 0), lines[1].B);
+        Near(new Vec2(1, 0), lines[2].A);
+        Near(new Vec2(0, 0), lines[3].A); Near(new Vec2(1, 0), lines[3].B);
+        Assert.Equal(id, Pieces(f, r)[0].Id);
+    }
+
+    [Fact]
+    public void Split_with_marks_does_both_in_one_undo_step_and_undo_brings_the_shape_back()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "line", ["a"] = J(0, 0), ["b"] = J(6, 0) });
+        var before = Drafts.On(f.Model, v).Select(e => e.Id).Order().ToList();
+        var r = f.Run("drafting.divide", new JsonObject { ["id"] = id, ["count"] = 3, ["split"] = true, ["marks"] = true });
+        Assert.Equal(3, r!["pieces"]!.AsArray().Count);
+        Assert.Equal(2, r["ids"]!.AsArray().Count);
+        Assert.Equal(before.Count + 2 + 2, Drafts.On(f.Model, v).Count());
+        f.Session.Undo();
+        Assert.Equal(before, Drafts.On(f.Model, v).Select(e => e.Id).Order().ToList());
+        Near(new Vec2(6, 0), Assert.IsType<Line>(Drafts.ShapeOf(f.Model.Get(id)!)).B);
+    }
+
+    [Fact]
+    public void Each_piece_keeps_the_layer_pen_colour_line_type_group_and_view()
+    {
+        var f = F();
+        var v = Plan(f);
+        f.Run("drafting.setLayer", new JsonObject { ["name"] = "A-DETAIL" });
+        var id = (string)f.Run("drafting.draw", new JsonObject
+        {
+            ["viewId"] = v, ["layer"] = "A-DETAIL", ["color"] = "#ff0000", ["weight"] = 0.5, ["lineType"] = "dashed",
+            ["shape"] = new JsonObject { ["type"] = "line", ["a"] = J(0, 0), ["b"] = J(4, 0) },
+        })!["ids"]![0]!;
+        var g = (string)f.Run("group.create", new JsonObject { ["ids"] = new JsonArray(id) })!["id"]!;
+        var lineType = f.Model.Get(id)!.Str("lineType");
+        Assert.NotNull(lineType);
+        var pieces = Pieces(f, f.Run("drafting.divide", Split(id, 2)));
+        Assert.All(pieces, e =>
+        {
+            Assert.Equal(v, e.Str("viewId"));
+            Assert.Equal("A-DETAIL", e.Str("layer"));
+            Assert.Equal("#ff0000", e.Str("color"));
+            Assert.Equal(0.5, e.Num("weight"), 9);
+            Assert.Equal(lineType, e.Str("lineType"));
+            Assert.Equal(g, Groups.Of(f.Model, e.Id)?.Id);
+        });
+    }
+
+    [Fact]
+    public void A_spline_is_not_cut_and_an_ellipse_is_cut_into_elliptical_arcs()
+    {
+        var f = F();
+        var v = Plan(f);
+        var sp = Draw(f, v, JsonNode.Parse("""{"type":"spline","pts":[[0,0],[1,1],[2,0],[3,1]]}""")!.AsObject());
+        var ex = Assert.Throws<CommandException>(() => f.Run("drafting.divide", Split(sp, 3)));
+        Assert.Contains("spline", ex.Message);
+        Assert.NotNull(f.Model.Get(sp));
+        var el = Draw(f, v, new JsonObject { ["type"] = "ellipse", ["c"] = J(0, 0), ["m"] = J(3, 0), ["ratio"] = 0.5 });
+        var arcs = Pieces(f, f.Run("drafting.divide", Split(el, 4))).Select(e => Assert.IsType<Ellipse>(Drafts.ShapeOf(e))).ToList();
+        Assert.Equal(4, arcs.Count);
+        Assert.All(arcs, a => { Assert.False(a.Whole); Near(new Vec2(0, 0), a.C); Assert.Equal(0.5, a.Ratio, 12); });
+        // From its major axis's end, anticlockwise; on a symmetric ellipse the quarters by length are its quarters by parameter.
+        Near(new Vec2(3, 0), arcs[0].At(arcs[0].Start), 1e-9);
+        Near(new Vec2(0, 1.5), arcs[0].At(arcs[0].End), 1e-3);
+        Near(arcs[0].At(arcs[0].End), arcs[1].At(arcs[1].Start), 1e-9);
+        Near(new Vec2(3, 0), arcs[3].At(arcs[3].End), 1e-9);
+    }
+
+    [Fact]
+    public void Split_asks_for_something_to_make()
+    {
+        var f = F();
+        var v = Plan(f);
+        var id = Draw(f, v, new JsonObject { ["type"] = "line", ["a"] = J(0, 0), ["b"] = J(2, 0) });
+        Assert.Throws<CommandException>(() => f.Run("drafting.divide", new JsonObject { ["id"] = id, ["count"] = 2, ["marks"] = false }));
+        Assert.Throws<CommandException>(() => f.Run("drafting.divide", new JsonObject { ["id"] = id, ["distance"] = 5, ["split"] = true }));
+    }
 }
