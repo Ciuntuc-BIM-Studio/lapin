@@ -20930,6 +20930,12 @@ export const UK: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D-вигляд знову з прихованими лініями.",
   "Totals under each group": "Підсумки під кожною групою",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Кожен рядок підсумку одразу під рядками свого значення, загальний підсумок наприкінці; рядки одного значення залишаються разом",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Ширина шахти (у світлі)",
+  "Shaft depth (clear)": "Глибина шахти (у світлі)",
+  "From the car": "За кабіною",
+  "Size the shaft from the car and its drive again": "Знову задати розміри шахти за кабіною та приводом",
+  "Shaft the car needs": "Шахта, потрібна кабіні",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

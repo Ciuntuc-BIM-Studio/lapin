@@ -14829,6 +14829,12 @@ export const LO: Record<string, string> = {
   "The 3D view is back to hidden line.": "ມຸມມອງ 3D ກັບເປັນແບບເສັ້ນທີ່ເຊື່ອງ.",
   "Totals under each group": "ຜົນລວມຢູ່ລຸ່ມແຕ່ລະກຸ່ມ",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "ແຖວຜົນລວມຍ່ອຍແຕ່ລະແຖວຢູ່ລຸ່ມແຖວຂອງຄ່ານັ້ນທັນທີ, ຜົນລວມທັງໝົດຢູ່ທ້າຍສຸດ; ແຖວຂອງຄ່າໜຶ່ງຖືກຮັກສາໄວ້ຮ່ວມກັນ",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "ຄວາມກວ້າງຂອງຊ່ອງລິຟ (ສຸດທິ)",
+  "Shaft depth (clear)": "ຄວາມເລິກຂອງຊ່ອງລິຟ (ສຸດທິ)",
+  "From the car": "ຕາມຫ້ອງໂດຍສານ",
+  "Size the shaft from the car and its drive again": "ກຳນົດຂະໜາດຊ່ອງລິຟໃໝ່ຕາມຫ້ອງໂດຍສານ ແລະ ລະບົບຂັບເຄື່ອນ",
+  "Shaft the car needs": "ຊ່ອງລິຟທີ່ຫ້ອງໂດຍສານຕ້ອງການ",
 };
 
 /** Phrases with a number or a name in them. */

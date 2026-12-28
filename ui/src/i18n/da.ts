@@ -14770,6 +14770,12 @@ export const DA: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D-visningen er tilbage til skjulte linjer.",
   "Totals under each group": "Totaler under hver gruppe",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Hver subtotallinje lige under rækkerne for sin værdi, totalen til sidst; rækkerne for en værdi holdes samlet",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Skaktbredde (fri)",
+  "Shaft depth (clear)": "Skaktdybde (fri)",
+  "From the car": "Ud fra stolen",
+  "Size the shaft from the car and its drive again": "Dimensionér skakten ud fra stolen og driften igen",
+  "Shaft the car needs": "Skakt, som stolen kræver",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

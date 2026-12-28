@@ -21,7 +21,13 @@ edition, requires `core` and `architecture`. Its tools sit in Architecture → E
 
 The shaft's clear size is the car with its drive's clearances (side, counterweight or jack zone, front for the doors,
 back; a through car has the front's at the back), widened when the landing doors need more wall to slide along (a
-centre door 2 × its width, a side door its width × (1 + 1/panels)). Pit under the lowest stop and headroom over the
+centre door 2 × its width, a side door its width × (1 + 1/panels)); a home lift's front is at least the door zone below, a
+through car's shaft the door zone at both ends. That is the derived shaft: `shaftWidth` and `shaftDepth` (in-app report #389,
+decisions 4843–4846) give the shaft a clear size of its own (a maker's), none stored meaning the derived one. The car stands
+at its landing doors for every drive: its clear front is the door zone (`ElevatorSpec.DoorZone`: the landing door's inset
+and panels, a 30 mm sill gap, the car door's panels stacked towards it, the car's wall) from the shaft's front, and the depth
+left is behind it. A shaft the car does not fit in with its walls and doors is refused; one under the derived size warns
+(`ElevatorLayout.ShaftChecks`). Pit under the lowest stop and headroom over the
 highest default to the drive and speed (`SuggestedPit`, `SuggestedHeadroom`) and follow a change of either until typed.
 Parts: the shaft (pit floor, walls with the landings' openings, cap; cut in plans: `GeometryPart.CutInPlan`), the
 machine room (on the cap, or a hydraulic lift's power unit room beside the shaft at the bottom), the car at the lowest

@@ -20930,6 +20930,12 @@ export const RU: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D-вид снова со скрытыми линиями.",
   "Totals under each group": "Итоги под каждой группой",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Каждая строка подитога прямо под строками своего значения, общий итог в конце; строки одного значения остаются вместе",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Ширина шахты (в свету)",
+  "Shaft depth (clear)": "Глубина шахты (в свету)",
+  "From the car": "По кабине",
+  "Size the shaft from the car and its drive again": "Снова задать размеры шахты по кабине и приводу",
+  "Shaft the car needs": "Шахта, нужная кабине",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

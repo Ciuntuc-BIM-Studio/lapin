@@ -20920,6 +20920,12 @@ export const LT: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D vaizdas grįžo į paslėptas linijas.",
   "Totals under each group": "Sumos po kiekviena grupe",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Kiekviena tarpinės sumos eilutė iškart po savo reikšmės eilutėmis, bendra suma – paskutinė; vienos reikšmės eilutės laikomos kartu",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Šachtos plotis (laisvas)",
+  "Shaft depth (clear)": "Šachtos gylis (laisvas)",
+  "From the car": "Pagal kabiną",
+  "Size the shaft from the car and its drive again": "Vėl nustatyti šachtos matmenis pagal kabiną ir pavarą",
+  "Shaft the car needs": "Šachta, kurios reikia kabinai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

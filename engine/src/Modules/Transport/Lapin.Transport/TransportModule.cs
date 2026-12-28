@@ -79,6 +79,9 @@ public sealed class TransportModule : ILapinModule
         new("headroom", "Headroom over the top stop", "length", Min: 2.2, Max: 8, ShowIf: NotVacuum),
         new("machineRoom", "Machine room", "choice", Choices: ElevatorSpec.MachineRooms, ShowIf: When("drive", "traction", "hydraulic")),
         new("shaftGlass", "Glass shaft", "bool", ShowIf: NotVacuum),
+        // The shaft's own clear size, a maker's (in-app report #389): none set, the car's with its drive's clearances.
+        new("shaftWidth", "Shaft width (clear)", "length", Min: 0.6, Max: 8, ShowIf: NotVacuum),
+        new("shaftDepth", "Shaft depth (clear)", "length", Min: 0.6, Max: 8, ShowIf: NotVacuum),
         new("shaftThickness", "Shaft wall thickness", "length", Min: 0.05, Max: 0.6, ShowIf: [new Dictionary<string, string[]> { ["shaftWallTypeId"] = [""], ["shaftGlass"] = ["!true"], ["drive"] = ["!vacuum"] }]),
         new("fireFighting", "Firefighters lift (EN 81-72)", "bool", ShowIf: NotVacuum),
         new("fireExit", "Evacuation lift (fire exit)", "bool"),
@@ -125,6 +128,7 @@ public sealed class TransportModule : ILapinModule
         r.Service<IStoreySpans>(new ElevatorSpans());
         r.Service<IIfcElementSets>(new ElevatorSets());
         r.Service<IScheduleSource>(new ElevatorSchedule());
+        r.Service<IProjectUpgrade>(new ElevatorOpeningsUpgrade());
         ElevatorSchedule.RegisterTemplate(r);
         Escalators.Register(r);
 
@@ -142,6 +146,9 @@ public sealed class TransportModule : ILapinModule
             var e = new Entity(ctx.NewId(), Class, "Elevator", attrs, Predefined);
             ctx.Add(e);
             Spatial.Contain(ctx, storey.Id, e.Id);
+            // A shaft of its own size the car does not fit in is refused (report #389), as the configurator's Apply refuses it.
+            if (ElevatorLayout.Resolve(ctx.Model, e, out var problem) == null && problem is { } why && why.StartsWith("The car does not fit", StringComparison.Ordinal))
+                throw new CommandException(why);
             Retype(ctx, e.Id);
             Sync(ctx, e.Id);
             return new JsonObject { ["id"] = e.Id };
@@ -357,6 +364,8 @@ public sealed class TransportModule : ILapinModule
             attrs["headroom"] = ElevatorSpec.SuggestedHeadroom(now.Drive, now.Speed);
         }
         if (!now.Vacuum) { foreach (var k in ElevatorStyles.VacuumFields) attrs.Remove(k); attrs.Remove("doorAngles"); }
+        // A vacuum lift has no shaft of its own size: its tube's.
+        else { attrs.Remove("shaftWidth"); attrs.Remove("shaftDepth"); }
         // A vacuum lift's cabin follows its tube until it is given its own.
         if (now.Vacuum && old is { Vacuum: true } && Math.Abs(old.TubeDiameter - now.TubeDiameter) > 1e-9
             && Json.Number(attrs["cabinDiameter"]) == Json.Number(before!["cabinDiameter"])
@@ -658,6 +667,7 @@ public sealed class TransportModule : ILapinModule
         {
             Row("Shaft, clear", $"{Mm(l.Wi)} × {Mm(l.Di)} mm"),
             Row("Shaft, outside", $"{Mm(l.OuterW)} × {Mm(l.OuterD)} mm"),
+            Row("Shaft the car needs", $"{Mm(s.DerivedShaftWidth)} × {Mm(s.DerivedShaftDepth)} mm"),
             Row("Car area", $"{M2(area)} m²"),
             Row("Allowed by EN 81-20 for the load", $"{M2(max)} m²"),
             Row("Rated load for this car", $"{En81.LoadForArea(area).ToString(CultureInfo.InvariantCulture)} kg"),
@@ -676,8 +686,13 @@ public sealed class TransportModule : ILapinModule
             ["plan"] = plan,
             ["section"] = new JsonObject { ["items"] = section, ["levels"] = levels, ["top"] = R(l.ZTop - l.ZB), ["bottom"] = R(l.ZBottom - l.ZB), ["width"] = R(l.OuterD) },
             ["summary"] = summary,
-            ["checks"] = new JsonArray([.. s.Checks(l.Travel).Select(x => (JsonNode)x)]),
-            ["suggested"] = new JsonObject { ["load"] = Math.Max(suggested, s.Load), ["persons"] = En81.Persons(Math.Max(suggested, s.Load), area) },
+            ["checks"] = new JsonArray([.. s.Checks(l.Travel).Concat(l.ShaftChecks()).Select(x => (JsonNode)x)]),
+            // The shaft the car takes (report #389): what the shaft's fields show when the shaft has no size of its own.
+            ["suggested"] = new JsonObject
+            {
+                ["load"] = Math.Max(suggested, s.Load), ["persons"] = En81.Persons(Math.Max(suggested, s.Load), area),
+                ["shaftWidth"] = R(s.DerivedShaftWidth), ["shaftDepth"] = R(s.DerivedShaftDepth),
+            },
         };
     }
 

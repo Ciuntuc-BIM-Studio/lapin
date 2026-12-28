@@ -14768,6 +14768,12 @@ export const ZH: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D 视图已恢复为隐藏线。",
   "Totals under each group": "每组下方显示合计",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "每个小计行紧接在其值的各行之下，总计在最后；同一值的各行保持在一起",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "井道宽度（净）",
+  "Shaft depth (clear)": "井道深度（净）",
+  "From the car": "按轿厢",
+  "Size the shaft from the car and its drive again": "按轿厢及其驱动重新确定井道尺寸",
+  "Shaft the car needs": "轿厢所需的井道",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

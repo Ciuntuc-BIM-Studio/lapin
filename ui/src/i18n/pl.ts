@@ -14775,6 +14775,12 @@ export const PL: Record<string, string> = {
   "The 3D view is back to hidden line.": "Widok 3D wrócił do linii ukrytych.",
   "Totals under each group": "Sumy pod każdą grupą",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Każdy wiersz podsumy tuż pod wierszami swojej wartości, suma ogólna na końcu; wiersze jednej wartości pozostają razem",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Szerokość szybu (w świetle)",
+  "Shaft depth (clear)": "Głębokość szybu (w świetle)",
+  "From the car": "Według kabiny",
+  "Size the shaft from the car and its drive again": "Wymiaruj szyb ponownie według kabiny i napędu",
+  "Shaft the car needs": "Szyb, którego potrzebuje kabina",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

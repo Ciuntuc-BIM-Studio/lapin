@@ -20952,6 +20952,12 @@ export const SV: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D-vyn är tillbaka till dolda linjer.",
   "Totals under each group": "Summor under varje grupp",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Varje delsummerad precis under raderna för sitt värde, totalsumman sist; raderna för ett värde hålls samman",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Schaktbredd (fri)",
+  "Shaft depth (clear)": "Schaktdjup (fritt)",
+  "From the car": "Från korgen",
+  "Size the shaft from the car and its drive again": "Dimensionera schaktet från korgen och drivningen igen",
+  "Shaft the car needs": "Schakt som korgen behöver",
 };
 
 /** Phrases with a number or a name in them. */

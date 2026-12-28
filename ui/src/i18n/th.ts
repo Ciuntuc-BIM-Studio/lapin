@@ -20952,6 +20952,12 @@ export const TH: Record<string, string> = {
   "The 3D view is back to hidden line.": "มุมมอง 3D กลับเป็นแบบเส้นซ่อนแล้ว.",
   "Totals under each group": "ผลรวมใต้แต่ละกลุ่ม",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "แถวผลรวมย่อยแต่ละแถวอยู่ใต้แถวของค่านั้นทันที ผลรวมทั้งหมดอยู่ท้ายสุด; แถวของค่าเดียวกันจะอยู่ด้วยกัน",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "ความกว้างช่องลิฟต์ (สุทธิ)",
+  "Shaft depth (clear)": "ความลึกช่องลิฟต์ (สุทธิ)",
+  "From the car": "ตามห้องโดยสาร",
+  "Size the shaft from the car and its drive again": "กำหนดขนาดช่องลิฟต์ใหม่ตามห้องโดยสารและระบบขับเคลื่อน",
+  "Shaft the car needs": "ช่องลิฟต์ที่ห้องโดยสารต้องการ",
 };
 
 /** Phrases with a number or a name in them. */

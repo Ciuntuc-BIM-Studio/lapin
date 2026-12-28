@@ -14729,6 +14729,12 @@ export const RO: Record<string, string> = {
   "The 3D view is back to hidden line.": "Vederea 3D e înapoi la linii ascunse.",
   "Totals under each group": "Totaluri sub fiecare grup",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Fiecare rând de subtotal chiar sub rândurile valorii sale, totalul general la urmă; rândurile unei valori rămân împreună",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Lățimea puțului (interior)",
+  "Shaft depth (clear)": "Adâncimea puțului (interior)",
+  "From the car": "După cabină",
+  "Size the shaft from the car and its drive again": "Dimensionează din nou puțul după cabină și acționare",
+  "Shaft the car needs": "Puțul de care are nevoie cabina",
 };
 
 /** Phrases with a number or a name in them. */

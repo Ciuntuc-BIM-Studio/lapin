@@ -19186,7 +19186,7 @@ export const scenes = [
   {
     // Elevators (docs/plan-elevators.md, testers' reports #54 and #97): the Elevator tool clicked in a three-storey house,
     // its configurator (the catalogue's kinds, the car, doors and stops, the shaft, EN 81's checks), the wheelchair-
-    // accessible style applied, the plan with the shaft cut and the car's cross, its properties with the stops, and 3D.
+    // accessible style applied in a shaft of its own size (in-app report #389), the plan with the shaft cut and the car's cross, its properties with the stops, and 3D.
     id: 'elevators',
     async run(t) {
       await t.fresh();
@@ -19214,10 +19214,23 @@ export const scenes = [
       await t.wait(1000);
       t.expect(await t.page.locator('.dialog .elevator-section rect').count() > 6, 'and its section from the pit to the top');
       await t.shot('elevator-section', { of: '.dialog', pad: 0 });
+      // The shaft's own size, a maker's (in-app report #389): shown as the car's until typed; the car stays at its doors, a shaft under its drive's clearances warns.
+      await t.page.locator('.dialog [role=tab]').nth(2).click();
+      await t.wait(800);
+      const width = t.page.locator('.dialog [data-field=shaftWidth] input');
+      t.expect(await width.count() === 1 && (await width.inputValue()).includes('1650'), `the shaft's width shows the car's (${await width.inputValue().catch(() => '?')})`);
+      await width.fill('1700'); await width.press('Enter');
+      const depth = t.page.locator('.dialog [data-field=shaftDepth] input');
+      await depth.fill('1800'); await depth.press('Enter');
+      await t.wait(1200);
+      t.expect(await t.page.locator('.dialog [data-action=elevator-shaftWidth-from-car]').count() === 1, 'a shaft of its own size offers the car\'s again');
+      t.expect(await t.page.locator('.dialog .elevator-checks li').filter({ hasText: '2100' }).count() === 1, 'a shaft shallower than the drive needs warns');
+      await t.shot('elevator-shaft-size', { of: '.dialog', pad: 0 });
       await t.page.locator('.dialog [data-action=elevator-apply]').click();
-      for (let i = 0; i < 24 && !(await lifts())[0].props.doorAngles; i++) await t.wait(250);
+      for (let i = 0; i < 24 && (await lifts())[0].props.shaftDepth !== 1.8; i++) await t.wait(250);
       const applied = (await lifts())[0];
       t.expect(applied.props.accessible === 'type2' && applied.props.load === 630, `the style applied (${applied.props.accessible}, ${applied.props.load} kg)`);
+      t.expect(applied.props.shaftWidth === 1.7 && applied.props.shaftDepth === 1.8, `the shaft's own size applied (${applied.props.shaftWidth} × ${applied.props.shaftDepth})`);
       const openings = (await t.nodes()).filter((n) => n.type === 'IfcOpeningElement' && n.props.elevatorId === lift.id);
       t.expect(openings.length === 3, `the shaft opens the three floors (${openings.length})`);
       await t.ui({ dialog: null, selection: null, selected: [] });

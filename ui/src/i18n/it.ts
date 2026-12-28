@@ -14736,6 +14736,12 @@ export const IT: Record<string, string> = {
   "The 3D view is back to hidden line.": "La vista 3D è tornata a linee nascoste.",
   "Totals under each group": "Totali sotto ogni gruppo",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Ogni riga di subtotale subito sotto le righe del suo valore, il totale generale per ultimo; le righe di un valore restano insieme",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Larghezza del vano (netta)",
+  "Shaft depth (clear)": "Profondità del vano (netta)",
+  "From the car": "Dalla cabina",
+  "Size the shaft from the car and its drive again": "Dimensiona di nuovo il vano dalla cabina e dal suo azionamento",
+  "Shaft the car needs": "Vano che serve alla cabina",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

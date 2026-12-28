@@ -18,7 +18,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { fieldShown, type FieldDescriptor } from '../../engine/protocol';
 import { relatingOf } from '../../engine/model';
 import { t, useLang } from '../../i18n';
-import { CLASS, DOOR_ANGLES, TUBE_PRESETS, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, stopsBetween, styleAbout, toggleStop, useElevatorDialog, type ElevatorStyle, type OwnStyle, type Preview } from './elevator';
+import { CLASS, DOOR_ANGLES, TUBE_PRESETS, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, shaftSize, stopsBetween, styleAbout, toggleStop, useElevatorDialog, type ElevatorStyle, type OwnStyle, type Preview } from './elevator';
 
 interface Draft { style?: string; attrs: Record<string, unknown> }
 
@@ -29,7 +29,7 @@ type Tab = (typeof TABS)[number][0];
 const FIELDS: Record<Tab, string[]> = {
   car: ['drive', 'load', 'persons', 'speed', 'accessible', 'tubeDiameter', 'cabinDiameter', 'cabinWidth', 'cabinDepth', 'cabinHeight', 'glass', 'tubeMaterial', 'tubeColor', 'cabinColor', 'fireFighting', 'fireExit'],
   doors: ['entrances', 'doorKind', 'doorWidth', 'doorHeight', 'doorOpening', 'doorPanels', 'doorFrame', 'cabinDoor', 'doorAngle'],
-  shaft: ['counterweight', 'jackSide', 'pit', 'headroom', 'machineRoom', 'shaftGlass', 'shaftThickness', 'columns', 'columnSize', 'frameColor', 'ringBeamHeight', 'headUnitHeight', 'baseRingHeight', 'rotation'],
+  shaft: ['shaftWidth', 'shaftDepth', 'counterweight', 'jackSide', 'pit', 'headroom', 'machineRoom', 'shaftGlass', 'shaftThickness', 'columns', 'columnSize', 'frameColor', 'ringBeamHeight', 'headUnitHeight', 'baseRingHeight', 'rotation'],
 };
 
 const FILL: Record<string, string> = { shaft: '#b8b4ad', machine: '#c9c4bb', cabin: '#e4e8ec', door: '#8d959d', weight: '#5d646c', tube: '#9cc8e8', frame: '#2b2f33' };
@@ -147,6 +147,18 @@ export function ElevatorDialog() {
 
   const rows = FIELDS[tab].filter((k) => fields.has(k) && fieldShown(fields.get(k)!, props)).map((k) => {
     const f = fields.get(k)!;
+    // The shaft's own size (report #389): shown as the car's until typed, back to the car's with a click.
+    if (k === 'shaftWidth' || k === 'shaftDepth') {
+      const size = shaftSize(props, preview?.suggested, k);
+      return (
+        <label key={k} className="field-line roof-field" data-field={k}><span className="eyebrow">{f.label}</span>
+          <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+            <FieldInput f={f} value={size.value} onChange={(v) => set(k, v)} />
+            {size.own && <button type="button" className="icon mini" data-action={`elevator-${k}-from-car`} title="Size the shaft from the car and its drive again" aria-label="From the car" onClick={() => set(k, null)}><RotateCcw size={12} /></button>}
+          </span>
+        </label>
+      );
+    }
     return (
       <label key={k} className="field-line roof-field"><span className="eyebrow">{f.label}</span>
         <FieldInput f={f} value={value(k)} onChange={(v) => set(k, v)} />

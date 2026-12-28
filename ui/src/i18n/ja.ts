@@ -21285,6 +21285,12 @@ export const JA: Record<string, string> = {
   "The 3D view is back to hidden line.": "3D ビューを隠線に戻しました。",
   "Totals under each group": "各グループの下に合計",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "各小計行を、その値の行の直下に表示し、総計を最後に置きます。同じ値の行はまとめて保たれます",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "シャフト幅（内寸）",
+  "Shaft depth (clear)": "シャフト奥行（内寸）",
+  "From the car": "かごから",
+  "Size the shaft from the car and its drive again": "かごと駆動方式からシャフトを再び決める",
+  "Shaft the car needs": "かごに必要なシャフト",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

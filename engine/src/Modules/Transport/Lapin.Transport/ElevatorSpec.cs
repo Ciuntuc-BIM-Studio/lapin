@@ -218,6 +218,51 @@ public sealed class ElevatorSpec
         ? DoorPanels >= 4 ? DoorWidth * 1.5 : DoorWidth * 2
         : DoorWidth * (1 + 1.0 / DoorPanels);
 
+    /// <summary>The door's panels one behind the other in depth: a centre door's halves side by side, so half of them; a side door's all.</summary>
+    public int StackedPanels => DoorOpening == "centre" ? Math.Max(1, DoorPanels / 2) : DoorPanels;
+    /// <summary>How deep a door's stacked panels are (the landing door's and the car door's alike).</summary>
+    public double PackDepth => ElevatorLayout.PanelThick + (StackedPanels - 1) * ElevatorLayout.PanelStep;
+
+    /// <summary>
+    /// From the shaft's inside face to the car's clear front (in-app report #389): the landing door's panels, the sill gap, the car
+    /// door's panels and the car's front wall. The car stands so far from its landing doors for every drive.
+    /// </summary>
+    public double DoorZone => ElevatorLayout.LandingInset + PackDepth + ElevatorLayout.SillGap + PackDepth + ElevatorLayout.CarDoorGap + ElevatorLayout.CarWall;
+
+    /// <summary>The shaft's clear width the car takes with its drive's clearances, widened when the landing doors' panels need more wall to slide along.</summary>
+    public double DerivedShaftWidth
+    {
+        get
+        {
+            var (side, zone, _, _) = Clearances;
+            return Math.Max(CabinWidth + (Counterweight == "back" ? 2 * side : side + zone), DoorWallNeed + 0.1);
+        }
+    }
+
+    /// <summary>
+    /// The shaft's clear depth the car takes: the car, the front's clearance (at least the door zone), the back's or the
+    /// counterweight's; a through car the door zone at either end, so both its doors stand at their landings.
+    /// </summary>
+    public double DerivedShaftDepth
+    {
+        get
+        {
+            var (_, zone, front, back) = Clearances;
+            if (Through) return CabinDepth + 2 * DoorZone;
+            return CabinDepth + Math.Max(front, DoorZone) + (Counterweight == "back" ? zone : back);
+        }
+    }
+
+    /// <summary>Whether the shaft has a width (or depth) of its own, a maker's: else the car's with its clearances.</summary>
+    public double? OwnShaftWidth => Vacuum ? null : Json.Number(a["shaftWidth"]) is { } w && w > 0 ? Math.Clamp(w, 0.6, 8) : null;
+    public double? OwnShaftDepth => Vacuum ? null : Json.Number(a["shaftDepth"]) is { } d && d > 0 ? Math.Clamp(d, 0.6, 8) : null;
+    /// <summary>The shaft's clear width and depth: its own when set, else what the car takes (<see cref="DerivedShaftWidth"/>, <see cref="DerivedShaftDepth"/>).</summary>
+    public double ShaftWidth => OwnShaftWidth ?? DerivedShaftWidth;
+    public double ShaftDepth => OwnShaftDepth ?? DerivedShaftDepth;
+    /// <summary>The least shaft the car fits in at all: its walls across; its door zone, its depth and its back wall (a through car's door zone at the back).</summary>
+    public double LeastShaftWidth => CabinWidth + 2 * ElevatorLayout.CarWall;
+    public double LeastShaftDepth => CabinDepth + DoorZone + (Through ? DoorZone : ElevatorLayout.CarWall);
+
     /// <summary>What EN 81-20 and EN 81-70 say of the configuration: each line a warning; none when it complies.</summary>
     public List<string> Checks(double travel)
     {
@@ -275,6 +320,7 @@ public static class ElevatorStyles
     [
         "drive", "load", "persons", "speed", "cabinWidth", "cabinDepth", "cabinHeight", "glass", "entrances", "doorWidth", "doorHeight",
         "doorOpening", "doorPanels", "counterweight", "accessible", "pit", "headroom", "machineRoom", "shaftThickness", "shaftGlass", "fireFighting", "fireExit",
+        "shaftWidth", "shaftDepth",
         .. VacuumFields,
     ];
 

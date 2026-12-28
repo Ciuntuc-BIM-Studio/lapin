@@ -20974,6 +20974,12 @@ export const VI: Record<string, string> = {
   "The 3D view is back to hidden line.": "Khung nhìn 3D trở lại chế độ đường ẩn.",
   "Totals under each group": "Tổng dưới mỗi nhóm",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Mỗi hàng tổng phụ nằm ngay dưới các hàng của giá trị đó, tổng cộng ở cuối; các hàng của một giá trị được giữ cùng nhau",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Chiều rộng giếng thang (thông thủy)",
+  "Shaft depth (clear)": "Chiều sâu giếng thang (thông thủy)",
+  "From the car": "Theo cabin",
+  "Size the shaft from the car and its drive again": "Định kích thước giếng thang lại theo cabin và bộ truyền động",
+  "Shaft the car needs": "Giếng thang mà cabin cần",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

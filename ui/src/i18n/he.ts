@@ -21052,6 +21052,12 @@ export const HE: Record<string, string> = {
   "The 3D view is back to hidden line.": "תצוגת התלת־ממד חזרה לקווים נסתרים.",
   "Totals under each group": "סכומים מתחת לכל קבוצה",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "כל שורת סכום ביניים ממש מתחת לשורות הערך שלה, הסכום הכולל בסוף; שורות של ערך נשארות יחד",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "רוחב הפיר (נטו)",
+  "Shaft depth (clear)": "עומק הפיר (נטו)",
+  "From the car": "לפי התא",
+  "Size the shaft from the car and its drive again": "קביעת מידות הפיר שוב לפי התא וההנעה שלו",
+  "Shaft the car needs": "הפיר שהתא צריך",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

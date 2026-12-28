@@ -20895,6 +20895,12 @@ export const EL: Record<string, string> = {
   "The 3D view is back to hidden line.": "Η τρισδιάστατη προβολή επέστρεψε σε κρυφές γραμμές.",
   "Totals under each group": "Σύνολα κάτω από κάθε ομάδα",
   "Each subtotal line right under the rows of its value, the grand total last; the rows of a value are kept together": "Κάθε γραμμή υποσυνόλου ακριβώς κάτω από τις γραμμές της τιμής της, το γενικό σύνολο τελευταίο· οι γραμμές μιας τιμής μένουν μαζί",
+  // Lift shafts sized on their own (in-app report #389).
+  "Shaft width (clear)": "Πλάτος φρεατίου (καθαρό)",
+  "Shaft depth (clear)": "Βάθος φρεατίου (καθαρό)",
+  "From the car": "Από τον θάλαμο",
+  "Size the shaft from the car and its drive again": "Διαστασιολόγηση του φρεατίου ξανά από τον θάλαμο και την κίνησή του",
+  "Shaft the car needs": "Φρεάτιο που χρειάζεται ο θάλαμος",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
