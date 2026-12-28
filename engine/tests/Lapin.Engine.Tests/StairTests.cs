@@ -1038,4 +1038,143 @@ public class StairTests
             foreach (var x in stations) Assert.Contains(posts, p => (p - x).Length < 1e-3);
         }
     }
+
+    /// <summary>
+    /// Decision 4796 (28.12.2026): a four-flight stair's opening in the floor above was the box round its high parts, which took in
+    /// the corner over its foot where its top flight arrives, so one stepped off into the hole. The opening is that box less the floor
+    /// in front of the last riser, as wide as the last flight, out to the box's side: an L round the well, the arrival corner closed,
+    /// turning either way, on landings or by winders; the slab above is cut so (its volume less the L's area times its thickness),
+    /// and the IfcOpeningElement exported is the L.
+    /// </summary>
+    [Theory]
+    [InlineData("four-flight", "left")]
+    [InlineData("four-flight", "right")]
+    [InlineData("four-flight-winders", "left")]
+    [InlineData("four-flight-winders", "right")]
+    public void A_four_flight_stair_s_opening_leaves_the_floor_its_top_flight_arrives_on(string key, string turn)
+    {
+        var f = TwoStoreys(out var upper);
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(-6, -6), new JsonArray(8, -6), new JsonArray(8, 8), new JsonArray(-6, 8)) })!["id"]!;
+        var before = f.Session.Geometry(slab)!.Parts.Sum(p => Measure.Volume(p.Solid));
+        var type = (string)f.Run("architecture.stairTypeFromLibrary", new JsonObject { ["key"] = key })!["id"]!;
+        var id = (string)f.Run("architecture.addStair", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x"] = 0, ["y"] = 0, ["x2"] = 1, ["y2"] = 0, ["turn"] = turn })!["id"]!;
+        var stair = f.Model.Get(id)!;
+        var (r, place, _) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        var o = StairBuilder.OpeningContour(f.Model, stair)!;
+        Assert.Equal(6, o.Count);
+        // The arrival corner: in front of the last riser, as wide as the last flight; closed.
+        var (at, dir) = r.Top;
+        var w = r.WidthOf(r.Flights[^1]);
+        foreach (var p in new[] { at + dir * (w / 2), at + dir * 0.05, at + dir * (w - 0.05) + dir.Perp * (w / 2 - 0.05), at + dir * (w - 0.05) - dir.Perp * (w / 2 - 0.05) })
+            Assert.False(Polygon2.Contains(o, place.World(p)), $"the arrival {p} is open");
+        // The well and every high part stay open: each high tread's centre, the landings and winders over the headroom limit.
+        var limit = r.Height - 0.2 - StairSpec.Default().Rules.Headroom;
+        foreach (var fl in r.Flights)
+            for (var i = 1; i <= fl.Risers; i++)
+                if (fl.Z0 + i * r.RiserHeight > limit && i < fl.Risers)
+                    Assert.True(Polygon2.Contains(o, place.World(fl.Start + fl.Dir * ((i - 0.5) * r.Tread))), $"tread {i} at {fl.Start + fl.Dir * ((i - 0.5) * r.Tread)} covered");
+        foreach (var ld in r.Landings.Where(x => x.Z > limit).Select(x => x.Outline).Concat(r.Winders.Where(x => x.Z > limit).Select(x => x.Outline)))
+            Assert.True(Polygon2.Contains(o, place.World(new Vec2(ld.Average(p => p.X), ld.Average(p => p.Y)))), "a landing covered");
+        var mids = r.Flights.Select(fl => fl.Start + fl.Dir * (r.RunOf(fl) / 2)).ToList();
+        Assert.True(Polygon2.Contains(o, place.World(new Vec2(mids.Average(p => p.X), mids.Average(p => p.Y)))), "the well covered");
+        // The box less one corner: its area less the arrival's (w × w when the first flight starts beside it).
+        double x0 = o.Min(p => p.X), x1 = o.Max(p => p.X), y0 = o.Min(p => p.Y), y1 = o.Max(p => p.Y);
+        var area = Math.Abs(Polygon2.SignedArea(o));
+        Assert.True(area < (x1 - x0) * (y1 - y0) - w * 0.5 * w, $"{area} of {(x1 - x0) * (y1 - y0)}");
+        // The floor above cut so, and the opening exported as that L.
+        var thickness = Slabs.Section(f.Model, f.Model.Get(slab)!).Sum(s => s.To - s.From);
+        Assert.Equal(before - area * thickness, f.Session.Geometry(slab)!.Parts.Sum(p => Measure.Volume(p.Solid)), 3);
+        using var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "x.ifc", new IfcExportOptions());
+        var path = Path.Combine(Path.GetTempPath(), $"stair4-{Guid.NewGuid():N}.ifc");
+        File.WriteAllBytes(path, ms.ToArray());
+        try
+        {
+            var g = new Fixture(new ArchitectureModule());
+            IfcImport.Run(g.Session, path, null, out _);
+            var floor = g.Model.OfClass(IfcClass.Slab).Single(x => Slabs.Holes(g.Model, x.Id).Any());
+            var hole = Assert.Single(Slabs.Holes(g.Model, floor.Id)).Contour;
+            Assert.Equal(area, Math.Abs(Polygon2.SignedArea(hole)), 3);
+            Assert.False(Polygon2.Contains(hole, place.World(at + dir * (w / 2))), "the exported opening takes the arrival");
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>
+    /// Decision 4796: the opening of every other shape of flights (whose top arrives outside the box round its high parts) is the
+    /// box it was, four corners; a round stair's too.
+    /// </summary>
+    [Theory]
+    [InlineData("straight", "landing")]
+    [InlineData("straight-landing", "landing")]
+    [InlineData("l", "landing")]
+    [InlineData("l", "winders")]
+    [InlineData("u", "landing")]
+    [InlineData("u", "winders")]
+    [InlineData("split", "landing")]
+    [InlineData("spiral", "landing")]
+    [InlineData("curved", "landing")]
+    public void Other_stairs_openings_are_the_box_they_were(string shape, string turn)
+    {
+        foreach (var side in new[] { "left", "right" })
+        {
+            var f = TwoStoreys(out var upper);
+            f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(-6, -6), new JsonArray(8, -6), new JsonArray(8, 8), new JsonArray(-6, 8)) });
+            var id = Stair(f, shape, turn, side);
+            var o = StairBuilder.OpeningContour(f.Model, f.Model.Get(id)!)!;
+            Assert.Equal(4, o.Count);
+            var area = Math.Abs(Polygon2.SignedArea(o));
+            Assert.Equal((o[1] - o[0]).Length * (o[2] - o[1]).Length, area, 6);
+        }
+        foreach (var key in new[] { "dogleg", "winder-u" })
+        {
+            var f = TwoStoreys(out var upper);
+            f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(-6, -6), new JsonArray(8, -6), new JsonArray(8, 8), new JsonArray(-6, 8)) });
+            var id = StairOf(f, StairSpec.Library[key]());
+            Assert.Equal(4, StairBuilder.OpeningContour(f.Model, f.Model.Get(id)!)!.Count);
+        }
+    }
+
+    /// <summary>
+    /// Decision 4797 (28.12.2026): a curved stair's outer side stood a post at every half step (about 18 cm) though its spacing is
+    /// 1.2 m: its half-step pieces are one line now, its posts spaced along the arc at most the spacing apart (as a drawn railing's
+    /// arc), none closer than half a tread, one at each end. The inner side keeps what decision 4774 gave it.
+    /// </summary>
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    public void A_curved_stair_s_outer_posts_are_spaced_along_its_arc(string turn)
+    {
+        var f = TwoStoreys(out _);
+        var rail = new StairRailing("both", 0.9, 0.04, 0.03, 1.2);
+        var id = StairOf(f, StairSpec.Default() with { Shape = "curved", InnerRadius = 1.5, Width = 1.2, Railing = rail, Name = "curved posts" }, turn);
+        var stair = f.Model.Get(id)!;
+        var (r, place, _) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        var arc = r.Arc!;
+        var centre = place.World(arc.Centre);
+        var g = f.Session.Geometry(id)!;
+        foreach (var side in new[] { "left", "right" })
+        {
+            var posts = PostsOn(g, side);
+            var line = Assert.Single(StairBuilder.RailingLines(f.Model, stair, side));
+            var outer = (line[0].P - centre).Length > arc.Walk;
+            var radius = (line[0].P - centre).Length;
+            double Along(Vec2 p) { var a = Math.Atan2(p.Y - centre.Y, p.X - centre.X) - Math.Atan2(line[0].P.Y - centre.Y, line[0].P.X - centre.X); a = Math.IEEERemainder(a, 2 * Math.PI); return Math.Abs(a) * radius; }
+            var along = posts.Select(p => Along(p.At)).Order().ToList();
+            var length = Along(line[^1].P);
+            if (outer)
+            {
+                Assert.True(posts.Count <= Math.Ceiling(length / rail.PostSpacing) + 1 && posts.Count >= 3, $"{side}: {posts.Count} posts on {length:0.00} m");
+                for (var i = 0; i + 1 < along.Count; i++)
+                {
+                    Assert.True(along[i + 1] - along[i] <= rail.PostSpacing + 1e-3, $"{side}: {along[i + 1] - along[i]:0.000} between posts");
+                    Assert.True(along[i + 1] - along[i] >= r.Tread / 2, $"{side}: {along[i + 1] - along[i]:0.000} between posts");
+                }
+                Assert.True(along[0] < 1e-3 && Math.Abs(along[^1] - length) < 1e-3, $"{side}: the ends {along[0]:0.000}, {along[^1]:0.000} of {length:0.000}");
+                // On the handrail's line (its half-step chords), within their sagitta of the arc.
+                foreach (var p in posts) Assert.InRange((p.At - centre).Length, radius - 0.01, radius + 1e-3);
+            }
+            else Assert.True(posts.Count >= 15, $"{side}: the inner side's {posts.Count} posts (decision 4774: about 18)");
+        }
+    }
 }

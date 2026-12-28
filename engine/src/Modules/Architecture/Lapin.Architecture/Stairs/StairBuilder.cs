@@ -1032,7 +1032,11 @@ public static class StairBuilder
             var world = path.Select(p => place.World(p.P, p.Surface)).ToList();
             // A handrail on the wall: the bar on brackets out to the stair's side (left as one climbs, or right).
             if (wallHandrail) { metal.AddRange(Railings.WallHandrail(world, rail, left ? 1 : -1)); continue; }
-            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)), minGap: PostGap(r));
+            // A round stair's outer side (decision 4797): its half-step pieces one line, posts at the type's spacing along the arc,
+            // as a drawn railing's, not one at every half step. The inner (pole) side and balusters keep what decision 4774 gave them.
+            var outerArc = r.Arc is { } arc && left != (arc.Step > 0) && rail.Style != "balusters" && world.Count > 2;
+            var (m, g) = Railings.Solids(world, rail, (at, half) => GroundUnder(r, place, at, half, at.Z + Math.Max(0.3, rail.Height)),
+                outerArc ? new int[world.Count - 1] : null, minGap: PostGap(r));
             metal.AddRange(m);
             glass.AddRange(g);
         }
@@ -1154,7 +1158,7 @@ public static class StairBuilder
 
     // ─── The opening in the floor above ─────────────────────────────────────
 
-    /// <summary>What the stair (or ramp) asks of the floor above: the box, in plan, of everything that comes within the headroom of that floor's underside.</summary>
+    /// <summary>What the stair (or ramp) asks of the floor above: the box, in plan, of everything that comes within the headroom of that floor's underside, less the floor its top flight arrives on when that lies inside the box (<see cref="WithoutArrival"/>).</summary>
     public static IReadOnlyList<Vec2>? OpeningContour(IModelView m, Entity stair)
     {
         if (TopPoint(m, stair) is not { } topAt || Spatial.StoreyOf(m, stair.Id) is not { } storey || TopStorey(m, stair, storey) is not { } top) return null;
@@ -1176,7 +1180,39 @@ public static class StairBuilder
         foreach (var wd in r.Winders) if (wd.Z > limit) pts.AddRange(wd.Outline);
         if (pts.Count < 3) return null;
         double x0 = pts.Min(p => p.X), x1 = pts.Max(p => p.X), y0 = pts.Min(p => p.Y), y1 = pts.Max(p => p.Y);
-        return [place.World(new Vec2(x0, y0)), place.World(new Vec2(x1, y0)), place.World(new Vec2(x1, y1)), place.World(new Vec2(x0, y1))];
+        var local = WithoutArrival(r, x0, x1, y0, y1) ?? [new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1)];
+        return [.. local.Select(p => place.World(p))];
+    }
+
+    /// <summary>
+    /// The box round the stair's high parts without the floor one steps off onto (decision 4796): a stair whose top flight arrives
+    /// inside that box (a four-flight stair, beside its own foot) keeps the floor in front of its last riser, as wide as the flight,
+    /// out to the box's far side, so the opening is an L (or a U when it is notched mid-side). Null when the arrival lies outside the
+    /// box, as a straight, L, U or split stair's does (their openings unchanged), or the stair is not of straight flights square to its frame.
+    /// </summary>
+    static List<Vec2>? WithoutArrival(Resolved r, double x0, double x1, double y0, double y1)
+    {
+        const double eps = 1e-6;
+        if (r.Arc != null || r.Sketch != null || r.Flights.Count < 2) return null;
+        var (at, dir) = r.Top;
+        if (Math.Abs(dir.X) > eps && Math.Abs(dir.Y) > eps) return null;
+        var across = dir.Perp * (r.WidthOf(r.Flights[^1]) / 2);
+        var far = at + dir * (Math.Max(x1 - x0, y1 - y0) * 2 + 1);
+        Vec2[] ends = [at - across, at + across, far - across, far + across];
+        double a0 = Math.Max(x0, ends.Min(p => p.X)), a1 = Math.Min(x1, ends.Max(p => p.X));
+        double b0 = Math.Max(y0, ends.Min(p => p.Y)), b1 = Math.Min(y1, ends.Max(p => p.Y));
+        if (a1 - a0 < 1e-3 || b1 - b0 < 1e-3) return null;
+        // What is left of the box: the strips round the arrival, joined into one outline (a ring would leave a floor island: kept a box).
+        var strips = new List<OutlineUnion.Loop>();
+        void Strip(double u0, double v0, double u1, double v1)
+        {
+            if (u1 - u0 > 1e-3 && v1 - v0 > 1e-3) strips.Add(new([new(u0, v0), new(u1, v0), new(u1, v1), new(u0, v1)], null));
+        }
+        Strip(x0, y0, a0, y1);
+        Strip(a1, y0, x1, y1);
+        Strip(a0, y0, a1, b0);
+        Strip(a0, b1, a1, y1);
+        return strips.Count > 0 && OutlineUnion.Of(strips)?.Single is { } loop && loop.Corners.Count > 4 ? loop.Corners : null;
     }
 
     /// <summary>Where a stair or a ramp arrives, in plan.</summary>
