@@ -161,7 +161,7 @@ export function MapImportDialog() {
           height: dem.height,
           heightsF32: dem.heightsF32,
           corners: dem.corners,
-          crs: 'EPSG:3857',
+          crs: 'EPSG:3857', confirm: true, // the place picked on the map itself (forum topic 645: no question)
           maxError,
           maxPoints,
           name: `Map terrain (${Math.round(metric.widthM)}×${Math.round(metric.heightM)} m)`,
@@ -177,7 +177,7 @@ export function MapImportDialog() {
           data: ortho.data,
           mime: ortho.mime,
           corners: ortho.corners,
-          crs: 'EPSG:3857',
+          crs: 'EPSG:3857', confirm: true, // the place picked on the map itself (forum topic 645: no question)
           name: `Map ${basemap}`,
           ...(storeyId ? { storeyId } : {}),
         });
@@ -190,7 +190,7 @@ export function MapImportDialog() {
             setStatus(`Extruding ${osm.length} buildings…`);
             const br = await execute('civil.importContextBuildings', {
               buildings: osm,
-              crs: 'EPSG:4326',
+              crs: 'EPSG:4326', confirm: true,
               source: 'OpenStreetMap',
               ...(storeyId ? { storeyId } : {}),
             }) as { count?: number } | null;

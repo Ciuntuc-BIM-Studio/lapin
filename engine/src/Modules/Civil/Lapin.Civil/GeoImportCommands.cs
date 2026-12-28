@@ -25,8 +25,101 @@ public static class GeoImportCommands
         Json.Number(a["datum"]) ?? ctx.Model.OfClass(IfcClass.GeographicElement).FirstOrDefault(Terrains.IsTerrain)?.NumOrNull("datum")
         ?? (zs.Any() ? Math.Floor(zs.Min()) : 0);
 
+    /// <summary>The elevation grid an importDem call gives: a GeoTIFF (data), an Esri ASCII grid (asc, with its prj), or a height grid.</summary>
+    static ElevationGrid DemGrid(JsonObject a)
+    {
+        ElevationGrid grid;
+        if ((string?)a["asc"] is { Length: > 0 } asc)
+        {
+            try { return AscGrid.Read(asc, AscGrid.CrsOfPrj((string?)a["prj"])); }
+            catch (FormatException e) { throw new CommandException(e.Message); }
+        }
+
+        if ((string?)a["data"] is { Length: > 0 } b64)
+        {
+            var bytes = Convert.FromBase64String(b64);
+            var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
+            grid = GeoTiff.ReadDem(bytes, wf);
+        }
+        else
+        {
+            var w = (int)(Json.Number(a["width"]) ?? 0);
+            var h = (int)(Json.Number(a["height"]) ?? 0);
+            if (w < 2 || h < 2) throw new CommandException("Give a GeoTIFF file or an elevation grid (width × height ≥ 2×2).");
+            var heights = ReadHeights(a, w * h);
+            double[] transform;
+            if (a["corners"] is JsonArray cs && cs.Count == 4)
+            {
+                var corners = cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToArray();
+                transform = ElevationGrid.TransformFromCorners(corners, w, h);
+            }
+            else if ((string?)a["worldFile"] is { Length: > 0 } wft && Orthophotos.WorldFile(wft) is { } wf)
+                transform = wf;
+            else
+                throw new CommandException("Give the grid's four corners or a world file.");
+            grid = new ElevationGrid(w, h, heights, transform, (string?)a["crs"]);
+        }
+        return grid;
+    }
+
+    /// <summary>
+    /// A file's coordinates and the system it names, as the import of that kind reads them (for <c>civil.geoCheck</c>, forum
+    /// topic 645): dxfPoints (data or text, layers), geoJson and cityJson (text), orthophoto (data and worldFile, or corners),
+    /// dem (data, asc or a height grid).
+    /// </summary>
+    static (string? Crs, List<(double X, double Y)> Sample) GeoSample(IModelView m, JsonObject a)
+    {
+        switch ((string?)a["kind"])
+        {
+            case "dxfPoints":
+            {
+                var layers = (a["layers"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet();
+                var raw = GeoImport.DxfSurvey(DxfReader.Read(Text(a, "DXF")), layers, a["contours"] is not JsonValue cv || !cv.TryGetValue<bool>(out var c) || c);
+                return (null, raw.Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "geoJson":
+            {
+                var (features, fileCrs) = GeoImport.GeoJson(Text(a, "GeoJSON"));
+                return (fileCrs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "cityJson":
+            {
+                var (buildings, fileCrs) = GeoImport.CityJson(Text(a, "CityJSON"));
+                return (fileCrs, buildings.SelectMany(b => b.Surfaces.SelectMany(s => s.Outer)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "orthophoto":
+            {
+                if (a["corners"] is JsonArray cs && cs.Count == 4)
+                    return (null, cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToList());
+                var bytes = Convert.FromBase64String((string?)a["data"] ?? "");
+                var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
+                if (GeoTiff.IsTiff(bytes)) { var rgb = GeoTiff.ReadOrthophoto(bytes, wf); return (rgb.Crs, rgb.MapCorners.ToList()); }
+                if (wf == null) throw new CommandException("Give the image's world file (.jgw, .pgw, .wld) or its four corners.");
+                var size = Orthophotos.PixelSize(bytes) ?? throw new CommandException("The image's size cannot be read.");
+                return (null, Orthophotos.MapCorners(wf, size.W, size.H).ToList());
+            }
+            case "dem":
+            {
+                var grid = DemGrid(a);
+                return (grid.Crs, grid.SampleMapCoords());
+            }
+            default: throw new CommandException("Which kind of file: dxfPoints, geoJson, cityJson, orthophoto or dem?");
+        }
+    }
+
     public static void Register(IModuleRegistry r)
     {
+        // What a georeferenced file's coordinates would be read in before it is imported (forum topic 645): the system it or
+        // the caller names, else the project's, else what the numbers suggest; whether they land near the project. The
+        // interface asks the user to confirm or choose the system when it is unknown or does not fit (GeoImport.Assess).
+        r.Query("geoCheck", (q, a) =>
+        {
+            var (fileCrs, sample) = GeoSample(q.Model, a);
+            var o = GeoImport.Assess(q.Model, (string?)a["crs"] ?? fileCrs, sample).ToJson();
+            o["points"] = sample.Count;
+            return o;
+        });
+
         r.Class(new(SiteFeatures.Class, "Site feature",
         [
             new("kind", "Kind", "choice", Choices: SiteFeatures.Kinds), new("source", "From", "text", ReadOnly: true),
@@ -49,7 +142,7 @@ public static class GeoImportCommands
             var sample = raw.Select(p => (p.X, p.Y)).ToList();
             // Map-sized numbers in a system Lapin does not know (a DXF names none): kept as they are, and said.
             var unknown = GeoRef.Get((string?)a["crs"]) == null && GeoRef.LooksLikeMap(sample) && GeoImport.Guess(sample) == null && Location.Crs(ctx.Model) == null;
-            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample);
+            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample, GeoImport.Confirmed(a));
             var pts = raw.Select(p => { var q = place(p.X, p.Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] ?? "Terrain from DXF");
             if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
@@ -70,7 +163,7 @@ public static class GeoImportCommands
             var (features, fileCrs) = GeoImport.GeoJson(Text(a, "GeoJSON"));
             if (features.Count == 0) throw new CommandException("The file has no feature with coordinates.");
             var crs = (string?)a["crs"] ?? fileCrs;
-            var place = GeoImport.Placer(ctx, crs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            var place = GeoImport.Placer(ctx, crs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList(), GeoImport.Confirmed(a));
             var storey = Storey(ctx, a);
             var areas = features.Count(f => f.Kind == "area");
             var parcelAll = a["parcels"] is JsonValue pv && pv.TryGetValue<bool>(out var pa) && pa;
@@ -100,7 +193,7 @@ public static class GeoImportCommands
             var (buildings, fileCrs) = GeoImport.CityJson(Text(a, "CityJSON"));
             if (buildings.Count == 0) throw new CommandException("The file has no building with surfaces.");
             var all = buildings.SelectMany(b => b.Surfaces.SelectMany(s => s.Outer)).ToList();
-            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? fileCrs, all.Select(p => (p.X, p.Y)).Take(1000).ToList());
+            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? fileCrs, all.Select(p => (p.X, p.Y)).Take(1000).ToList(), GeoImport.Confirmed(a));
             var datum = Datum(ctx, a, all.Select(p => p.Z));
             var storey = Storey(ctx, a);
             var ids = new JsonArray();
@@ -159,7 +252,7 @@ public static class GeoImportCommands
                 var size = Orthophotos.PixelSize(Images.Bytes(img)) ?? throw new CommandException("The image's size cannot be read.");
                 map = Orthophotos.MapCorners(wf, size.W, size.H);
             }
-            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? tiffCrs, map.ToList());
+            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? tiffCrs, map.ToList(), GeoImport.Confirmed(a));
             var corners = map.Select(p => place(p.X, p.Y)).ToList();
             var e = new Entity(ctx.NewId(), Orthophotos.Class, img.Name, new JsonObject
             {
@@ -170,41 +263,17 @@ public static class GeoImportCommands
             return new JsonObject { ["id"] = e.Id };
         });
 
-        // A terrain from a DEM raster: either a GeoTIFF file (data: base64) or a height grid (width, height, heights / heightsF32, corners or worldFile).
+        // A terrain from a DEM raster: a GeoTIFF file (data: base64), an Esri ASCII grid (asc: its text, prj: the .prj beside it;
+        // forum topic 645) or a height grid (width, height, heights / heightsF32, corners or worldFile).
         r.Command("importDem", "Terrain from DEM", (ctx, a) =>
         {
-            ElevationGrid grid;
-            if ((string?)a["data"] is { Length: > 0 } b64)
-            {
-                var bytes = Convert.FromBase64String(b64);
-                var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
-                grid = GeoTiff.ReadDem(bytes, wf);
-            }
-            else
-            {
-                var w = (int)(Json.Number(a["width"]) ?? 0);
-                var h = (int)(Json.Number(a["height"]) ?? 0);
-                if (w < 2 || h < 2) throw new CommandException("Give a GeoTIFF file or an elevation grid (width × height ≥ 2×2).");
-                var heights = ReadHeights(a, w * h);
-                double[] transform;
-                if (a["corners"] is JsonArray cs && cs.Count == 4)
-                {
-                    var corners = cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToArray();
-                    transform = ElevationGrid.TransformFromCorners(corners, w, h);
-                }
-                else if ((string?)a["worldFile"] is { Length: > 0 } wft && Orthophotos.WorldFile(wft) is { } wf)
-                    transform = wf;
-                else
-                    throw new CommandException("Give the grid's four corners or a world file.");
-                grid = new ElevationGrid(w, h, heights, transform, (string?)a["crs"]);
-            }
-
+            var grid = DemGrid(a);
             var maxError = Json.Number(a["maxError"]) ?? 0.25;
             var maxPoints = (int)(Json.Number(a["maxPoints"]) ?? 3000);
             var sample = grid.SampleMapCoords();
             if (sample.Count == 0) throw new CommandException("The elevation grid has no valid height values.");
             var crs = (string?)a["crs"] ?? grid.Crs;
-            var place = GeoImport.Placer(ctx, crs, sample);
+            var place = GeoImport.Placer(ctx, crs, sample, GeoImport.Confirmed(a));
             var pts = grid.Simplify(place, maxError, maxPoints);
             if (pts.Count < 3) throw new CommandException("The elevation grid yielded fewer than three valid points.");
             var result = Terrain(ctx, a, pts, (string?)a["name"] ?? "Terrain from DEM");
@@ -258,7 +327,7 @@ public static class GeoImportCommands
                             sample.Add((px, py));
                             if (sample.Count >= 500) break;
                         }
-            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample);
+            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample, GeoImport.Confirmed(a));
             var terrains = ContextBuildings.AllTerrains(ctx.Model);
             var storey = Storey(ctx, a);
             var source = (string?)a["source"] ?? "OpenStreetMap";

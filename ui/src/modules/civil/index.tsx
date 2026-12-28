@@ -23,6 +23,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
 import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
+import { confirmGeo } from './geoConfirm';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
@@ -100,7 +101,10 @@ const terrainFromDxf: ToolDef = {
       chosen = answer.split(',').map((x) => x.trim()).filter(Boolean);
     }
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
+    // The file's coordinate system said or chosen first (forum topic 645): a DXF names none.
+    const geo = await confirmGeo('dxfPoints', { data: file.data, ...(chosen?.length ? { layers: chosen } : {}) });
+    if (!geo) return;
+    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...geo, ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
     if (r?.unknownSystem) notify("Survey points imported with the file's own numbers: they look like map coordinates, but their system is not one Lapin knows (Stereo 70, Lambert-93, UTM, Web Mercator, WGS 84). Name it in Manage → Location, or convert the drawing first.");
     else if (r) landed('survey points', r.points);
   }),
@@ -112,7 +116,9 @@ const geoJson: ToolDef = {
   run: () => void pickText('.geojson,.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importGeoJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('geoJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importGeoJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('feature(s)', r.ids.length);
   }),
 };
@@ -123,7 +129,9 @@ const cityJson: ToolDef = {
   run: () => void pickText('.json,.city.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importCityJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('cityJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importCityJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('building(s)', r.ids.length);
   }),
 };
@@ -141,9 +149,13 @@ const orthophoto: ToolDef = {
     const data = await toBase64(image.file);
     const mime = tiff ? 'image/tiff' : /png$/i.test(image.file.name) ? 'image/png' : 'image/jpeg';
     const storeyId = useUi.getState().storeyId;
+    const worldFile = world ? await world.file.text() : undefined;
+    const geo = await confirmGeo('orthophoto', { data, ...(worldFile ? { worldFile } : {}) });
+    if (!geo) return;
     const r = await execute('civil.addOrthophoto', {
       data, mime, name: image.file.name.replace(/\.[^.]+$/, ''),
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...(worldFile ? { worldFile } : {}),
+      ...geo,
       ...(storeyId ? { storeyId } : {}),
     });
     if (r) notify('Orthophoto laid under the site.');
@@ -156,22 +168,31 @@ const fromMap: ToolDef = {
   run: () => useUi.setState({ dialog: 'mapImport' }),
 };
 
-/** A terrain from a GeoTIFF DEM raster (.tif / .tiff, optionally with a .tfw world file). */
+/**
+ * A terrain from an elevation raster: a GeoTIFF DEM (.tif / .tiff, optionally with a .tfw world file) or an Esri ASCII grid
+ * (.asc, optionally with the .prj beside it naming its system: forum topic 645). The file's coordinate system is said or
+ * chosen first.
+ */
 const terrainFromDem: ToolDef = {
-  id: 'civil.dem', label: 'DEM / GeoTIFF', icon: Mountain,
-  run: () => void pickFiles('.tif,.tiff,.tfw,.wld').then(async (files) => {
+  id: 'civil.dem', label: 'DEM / GeoTIFF / ASC', icon: Mountain,
+  run: () => void pickFiles('.tif,.tiff,.tfw,.wld,.asc,.prj').then(async (files) => {
     if (!files.length) return;
     const tiff = files.find((f) => /\.tiff?$/i.test(f.file.name));
+    const asc = files.find((f) => /\.asc$/i.test(f.file.name));
     const world = files.find((f) => /\.(tfw|wld)$/i.test(f.file.name));
-    if (!tiff) { notify('Pick a GeoTIFF DEM file (.tif or .tiff).'); return; }
+    const prj = files.find((f) => /\.prj$/i.test(f.file.name));
+    if (!tiff && !asc) { notify('Pick a GeoTIFF DEM (.tif, .tiff) or an Esri ASCII grid (.asc).'); return; }
     const tolStr = await promptText('Vertical tolerance for TIN simplification ({unit}):', formatLength(0.25, levelUnit()), { unit: unitName(levelUnit()) });
     if (tolStr == null) return;
     const maxError = Math.max(0.01, parseLevel(tolStr) ?? 0.25);
-    const data = await toBase64(tiff.file);
+    const source: Record<string, unknown> = tiff
+      ? { data: await toBase64(tiff.file), ...(world ? { worldFile: await world.file.text() } : {}) }
+      : { asc: await asc!.file.text(), ...(prj ? { prj: await prj.file.text() } : {}) };
+    const geo = await confirmGeo('dem', source);
+    if (!geo) return;
     const storeyId = useUi.getState().storeyId;
     const r = await execute('civil.importDem', {
-      data, name: tiff.file.name.replace(/\.[^.]+$/, ''), maxError,
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...source, name: (tiff ?? asc)!.file.name.replace(/\.[^.]+$/, ''), maxError, ...geo,
       ...(storeyId ? { storeyId } : {}),
     }) as { points: number; gridWidth: number; gridHeight: number } | null;
     if (r) notify(`Terrain created from ${r.gridWidth}×${r.gridHeight} DEM (${r.points} TIN points).`);

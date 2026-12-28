@@ -12284,6 +12284,40 @@ export const scenes = [
     },
   },
   {
+    // The file's coordinate system said before it comes in (forum topic 645): a survey DXF with no system, into a project in
+    // ETRS89 / UTM 30N tied at Madrid, read in the project's own system (not the zone its numbers would suggest) and confirmed;
+    // the same numbers declared as zone 29 land hundreds of kilometres away and are refused until confirmed.
+    id: 'site-crs-confirm',
+    touches: ['civil', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.storey();
+      await t.cmd('project.location', { crs: 'EPSG:25830', survey: { x: 0, y: 0, easting: 440000, northing: 4474000, elevation: 650 } });
+      const pt = (x, y, z) => `0\nPOINT\n8\nPCT\n10\n${x}\n20\n${y}\n30\n${z}\n`;
+      const dxf = `0\nSECTION\n2\nENTITIES\n${pt(440100, 4474050, 651.2)}${pt(440130, 4474050, 651.8)}${pt(440110, 4474090, 652.4)}0\nENDSEC\n0\nEOF\n`;
+      const far = await t.call('doc.query', { name: 'civil.geoCheck', args: { kind: 'dxfPoints', text: dxf, crs: 'EPSG:25829' } });
+      t.expect(far?.status === 'inconsistent' && far.distanceKm > 100, `read as zone 29 the points land far away (${far?.status}, ${far?.distanceKm} km)`);
+      await t.ui({ keyPlan: false });
+      await t.wait(600);
+      // The box the Site tab's imports open before a file that names no system.
+      // Its message is composed when it opens (the system's name and the distance put in a phrase): made in the picture's language.
+      await t.speak();
+      const asked = t.page.evaluate(async (text) => (await import('/src/modules/civil/geoConfirm.ts')).confirmGeo('dxfPoints', { text }), dxf);
+      const box = t.page.locator('.ask-box');
+      await box.waitFor({ timeout: 8000 });
+      t.expect((await box.locator('select').first().inputValue().catch(() => '')) !== '', 'the box offers a system');
+      t.expect(((await box.textContent()) ?? '').includes('EPSG:25830'), 'the project\'s ETRS89 / UTM 30N comes first');
+      await t.wait(400);
+      await t.shot('site-crs-confirm', { of: '.ask-box', pad: 12 });
+      await box.locator('.btn.primary').click();
+      const geo = await asked;
+      t.expect(geo?.crs === 'EPSG:25830' && geo?.confirm === true, `confirmed in the project's system (${JSON.stringify(geo)})`);
+      const r = await t.cmd('civil.importDxfPoints', { text: dxf, ...geo });
+      t.expect(r?.crs === 'EPSG:25830' && r?.points === 3, 'the survey comes in, the project keeps its system');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Forum topic 384, decision 1168: the parcel's setbacks by role (front, side, rear), an edge of its own, the lines worked out by
     // the engine and drawn in the first floor's plan too; the terrain's Setbacks in Properties.
     id: 'site-setbacks',

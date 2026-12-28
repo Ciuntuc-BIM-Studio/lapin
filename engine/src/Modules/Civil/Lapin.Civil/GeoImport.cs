@@ -20,19 +20,87 @@ namespace Lapin.Civil;
 public static class GeoImport
 {
     /// <summary>
-    /// How the file's coordinates land in the plan: converted from the file's
-    /// system to the project's, then through the survey point; small local
-    /// coordinates with no system stay as they are.
+    /// What a file's coordinates are read in, and whether that needs the user's word (forum topic 645): <c>local</c> (small
+    /// numbers with no system: kept as they are), <c>ok</c> (the file or the caller names a system Lapin knows, and its
+    /// coordinates land near the project), <c>unknown</c> (map-sized numbers in no named system: read in <see cref="From"/>, the
+    /// project's own system when it has one, else what the numbers or the project's place suggest), <c>inconsistent</c> (read so,
+    /// they land farther than <see cref="GeoImport.FarKm"/> from the project's survey point: a wrong zone or system).
     /// </summary>
-    public static Func<double, double, Vec2> Placer(ICommandContext ctx, string? fileCrs, IReadOnlyList<(double X, double Y)> sample)
+    public sealed record GeoCheck(string Status, string? FileCrs, string? From, string? Project, bool Tied, double? DistanceKm)
     {
-        if (sample.Count == 0) return (x, y) => new Vec2(x, y);
-        var known = GeoRef.Get(fileCrs);
-        var local = known == null && !GeoRef.LooksLikeMap(sample);
-        if (local) return (x, y) => new Vec2(x, y);
-        var from = known?.Id ?? Guess(sample) ?? Location.Crs(ctx.Model);
+        public JsonObject ToJson() => new()
+        {
+            ["status"] = Status, ["fileCrs"] = FileCrs, ["from"] = From, ["fromName"] = GeoRef.Get(From)?.Name, ["project"] = Project,
+            ["projectName"] = GeoRef.Get(Project)?.Name, ["tied"] = Tied, ["distanceKm"] = DistanceKm is { } d ? Math.Round(d, 1) : null,
+        };
+    }
+
+    /// <summary>How far (km) from the project's survey point a file's coordinates may land before they are taken for a wrong system.</summary>
+    public const double FarKm = 50;
+
+    /// <summary>
+    /// Where a file's coordinates (<paramref name="sample"/>) are read from, as <see cref="GeoCheck"/> says: the system named
+    /// (<paramref name="crs"/>, the caller's or the file's) when Lapin knows it; else the project's own system (kept: forum topic
+    /// 645), else the system the numbers look like (<see cref="GeoRef.Guess"/>; a UTM-looking guess, whose zone the numbers
+    /// cannot tell, gives way to the zone of the project's place when it has one). Nothing is changed.
+    /// </summary>
+    public static GeoCheck Assess(IModelView m, string? crs, IReadOnlyList<(double X, double Y)> sample)
+    {
+        var project = Location.Crs(m);
+        var tied = GeoRef.Georeferenced(m);
+        var file = GeoRef.Get(crs)?.Id;
+        if (sample.Count == 0 || (file == null && !GeoRef.LooksLikeMap(sample))) return new("local", file, null, project, tied, null);
+        var (cx, cy) = (sample.Average(p => p.X), sample.Average(p => p.Y));
+        // Read in `from`, how far the file's middle lands from the survey point (km); null when the project is not tied or it cannot be computed.
+        double? Km(string? from)
+        {
+            if (!tied || from == null || Location.Survey(m) is not { } sv) return null;
+            try
+            {
+                var to = project ?? from;
+                var (e, n) = GeoRef.Get(from) != null && GeoRef.Get(to) != null ? GeoRef.Convert(from, to, cx, cy) : (cx, cy);
+                return (GeoRef.ToPlan(m, e, n) - sv.At).Length / 1000;
+            }
+            catch (ArgumentException) { return null; }
+        }
+        if (file != null)
+        {
+            var km = Km(file);
+            return new(km > FarKm ? "inconsistent" : "ok", file, file, project, tied, km);
+        }
+        var guess = GeoRef.Guess(sample);
+        // A UTM zone guessed from the numbers alone is a guess of the zone too: the project's place says which (Spain's 30, not 35).
+        if (guess is { } g && g.StartsWith("EPSG:326", StringComparison.Ordinal) && GeoRef.BasePlace(m) is { } place) guess = GeoRef.PlaceCrs(place.Lon, place.Lat);
+        var candidates = new[] { project, guess }.Where(c => c != null && GeoRef.Get(c) != null).Distinct().ToList();
+        if (tied)
+        {
+            foreach (var c in candidates)
+                if (Km(c) is { } d && d <= FarKm) return new("unknown", null, c, project, tied, d);
+            var first = candidates.FirstOrDefault() ?? project;
+            return new("inconsistent", null, first, project, tied, Km(first));
+        }
+        return new("unknown", null, candidates.FirstOrDefault(), project, tied, null);
+    }
+
+    /// <summary>
+    /// How the file's coordinates land in the plan: converted from the system <see cref="Assess"/> reads them in to the
+    /// project's, then through the survey point; small local coordinates with no system stay as they are. Coordinates that
+    /// would land far from the project (<c>inconsistent</c>) are refused unless <paramref name="confirm"/> says the user
+    /// checked them (forum topic 645): a wrong zone moves a site hundreds of kilometres.
+    /// </summary>
+    public static Func<double, double, Vec2> Placer(ICommandContext ctx, string? fileCrs, IReadOnlyList<(double X, double Y)> sample, bool confirm = false)
+    {
+        var check = Assess(ctx.Model, fileCrs, sample);
+        if (check.Status == "local") return (x, y) => new Vec2(x, y);
+        if (check.Status == "inconsistent" && !confirm)
+            throw new CommandException(check.DistanceKm is { } km
+                ? $"Read in {GeoRef.Get(check.From)?.Name ?? check.From ?? "the project's system"}, the file's coordinates land {km:0} km from the project's survey point: name the file's coordinate system (crs), or confirm them (confirm: true)."
+                : "The file's coordinates do not fit the project's coordinate system: name the file's system (crs), or confirm them (confirm: true).");
+        var from = check.From;
         var project = Location.Crs(ctx.Model) ?? from;
-        if (from != null && GeoRef.Get(from)?.Geographic == true && project == from) project = GeoRef.Stereo70;
+        // A file in longitude and latitude ties a project with no system in the projected one of its place (Stereo 70 over
+        // Romania, as before; ETRS89 / UTM over Europe, forum topic 645; else the WGS 84 UTM zone).
+        if (from != null && GeoRef.Get(from)?.Geographic == true && project == from) project = GeoRef.PlaceCrs(sample.Average(p => p.X), sample.Average(p => p.Y));
         (double, double) ToProject(double x, double y) => from != null && project != null && GeoRef.Get(from) != null && GeoRef.Get(project) != null ? GeoRef.Convert(from, project, x, y) : (x, y);
         if (!GeoRef.Georeferenced(ctx.Model))
         {
@@ -42,6 +110,9 @@ public static class GeoImport
         var m = ctx.Model;
         return (x, y) => { var (e, n) = ToProject(x, y); return GeoRef.ToPlan(m, e, n); };
     }
+
+    /// <summary>Whether a command's arguments confirm coordinates that do not fit the project (<see cref="Placer"/>).</summary>
+    public static bool Confirmed(JsonObject a) => a["confirm"] is JsonValue v && v.TryGetValue<bool>(out var c) && c;
 
     /// <summary>The system map coordinates look like (<see cref="GeoRef.Guess"/>).</summary>
     public static string? Guess(IReadOnlyList<(double X, double Y)> pts) => GeoRef.Guess(pts);
