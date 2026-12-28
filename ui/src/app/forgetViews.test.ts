@@ -42,4 +42,16 @@ describe('forgetViews', () => {
     forgetViews(new Set(['other']));
     expect(useUi.getState().drawingViewId).toBe('keep');
   });
+
+  it('closes the plan tab of a deleted storey (audit 28.12.2026)', () => {
+    useUi.setState({ view: 'plan', storeyId: 's1' });
+    useUi.setState({ storeyId: 's2' });
+    expect(useUi.getState().viewTabs.map((t) => t.storeyId)).toEqual(['s1', 's2']);
+    // The storey went (its creation undone, or deleted): the session clears the active storey, then forgets what went.
+    useUi.setState({ storeyId: null });
+    forgetViews(new Set(['s2']));
+    const s = useUi.getState();
+    expect(s.viewTabs.some((t) => t.storeyId === 's2')).toBe(false);
+    expect(s.view).toBe('plan');
+  });
 });
