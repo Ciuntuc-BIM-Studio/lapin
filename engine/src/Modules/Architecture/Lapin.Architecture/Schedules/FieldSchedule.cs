@@ -366,7 +366,7 @@ public sealed class FieldSchedule : IScheduleSource
             }
         }
         // A column is of numbers when every value it has is one; its aggregate by default: numbers summed, texts listed.
-        var numeric = all.Select(vs => vs.Any(v => v.Exists) && vs.Where(v => v.Exists).All(v => v.Number != null)).ToArray();
+        var numeric = all.Select(vs => vs.Any(v => v.Exists) && vs.Where(v => v.Exists).All(v => v.IsNumber)).ToArray();
         // A level column is never added up: its values listed, none in the totals line.
         string AggregateOf(int i) => columns[i].Aggregate ?? (numeric[i] && columns[i].Level == null ? "sum" : "list");
         // Levels as the drawings write them (decision 867): the project's datum, or the mode the column says.
@@ -388,6 +388,11 @@ public sealed class FieldSchedule : IScheduleSource
             return c.Decimals is { } d ? v.ToString(d == 0 ? "0" : "0." + new string('0', d), CultureInfo.InvariantCulture) : Expr.Format(v, null);
         }
 
+        // Its number when it is shown as one: a number, or a text the column reads as one (its unit, decimals, format or level);
+        // a text that only looks like one („001”, „1.10”) keeps its text (decision 4910).
+        double? AsNumber(int i, FieldValue v) =>
+            v.Number is { } n && (v.IsNumber || columns[i].Unit != null || columns[i].Decimals != null || columns[i].Format != null || columns[i].Level != null) ? n : null;
+
         string Cell(int i, List<FieldValue> vs, bool total)
         {
             var present = vs.Where(v => v.Exists).ToList();
@@ -404,9 +409,9 @@ public sealed class FieldSchedule : IScheduleSource
             }
             if (total) return "";
             if (AggregateOf(i) == "first" || present.Count <= 1)
-                return present.FirstOrDefault() is { Exists: true } first ? first.Number is { } n && (first.Text == null || FieldValue.StrictNumber(first.Text) != null) ? Number(i, n) : first.Shown : "";
+                return present.FirstOrDefault() is { Exists: true } first ? AsNumber(i, first) is { } n ? Number(i, n) : first.Shown : "";
             // In order as the rows are (numbers as numbers, text in natural order: 1, 2, 10, not 1, 10, 2), each once.
-            return string.Join(", ", present.Order(ValueOrder).Select(v => v.Number is { } n && (v.Text == null || FieldValue.StrictNumber(v.Text) != null) ? Number(i, n) : v.Shown).Distinct(StringComparer.OrdinalIgnoreCase));
+            return string.Join(", ", present.Order(ValueOrder).Select(v => AsNumber(i, v) is { } n ? Number(i, n) : v.Shown).Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
         var shownGroups = o.GroupColumns ? o.GroupBy.Count : 0;
@@ -421,8 +426,7 @@ public sealed class FieldSchedule : IScheduleSource
             rows.Add((grouped ? string.Join("|", b.Cells) : key, cells, b.Sort));
         }
 
-        string Single(int i, FieldValue v) =>
-            !v.Exists ? "" : v.Number is { } n && (v.Text == null || FieldValue.StrictNumber(v.Text) != null || columns[i].Unit != null || columns[i].Decimals != null || columns[i].Format != null || columns[i].Level != null) ? Number(i, n) : v.Shown;
+        string Single(int i, FieldValue v) => !v.Exists ? "" : AsNumber(i, v) is { } n ? Number(i, n) : v.Shown;
 
         // Rows in the order of their cells, left to right (a group's "—" after the rest), as a person sorts them.
         int Compare((string Key, List<string> Cells, FieldValue[] Sort) x, (string Key, List<string> Cells, FieldValue[] Sort) y)

@@ -83,8 +83,9 @@ public static class ParamFormulas
             if (p["value"] is JsonValue v)
             {
                 if (v.TryGetValue<bool>(out var b)) return XValue.Of(b);
-                if (Json.Number(v) is { } n) return XValue.Of(n);
+                // A text keeps its text, a number too when it reads as one („001” is 1 to a formula and „001” to a schedule: decision 4910).
                 if (v.TryGetValue<string>(out var s)) return XValue.Read(s);
+                if (Json.Number(v) is { } n) return XValue.Of(n);
             }
         }
         // A field its own definition names (a placed part's parameters, L or a derived N), worked out on every ask.
@@ -92,7 +93,8 @@ public static class ParamFormulas
         // A property of a set the file gave it, named with its set (Pset_WallCommon.FireRating, Pset_Firma.CodLucrare).
         if (name.Contains('.') && (TagText.ImportedNode(e, name) ?? TagText.ImportedNode(type, name)) is { } setProperty) return Imported(setProperty);
         foreach (var x in new[] { e, type })
-            if (x?.Attrs.FirstOrDefault(kv => TagText.Squash(kv.Key) == key).Value is JsonValue av && Json.Number(av) is { } an) return XValue.Of(an);
+            if (x?.Attrs.FirstOrDefault(kv => TagText.Squash(kv.Key) == key).Value is JsonValue av && Json.Number(av) is { } an)
+                return av.TryGetValue<string>(out var at) ? XValue.Read(at) is { Number: not null } ar ? ar : new XValue(an, at) : XValue.Of(an);
         if ((more?.Invoke(name) ?? more?.Invoke(key)) is { } q) return XValue.Of(q);
         foreach (var x in new[] { e, type })
             if (x?.Attrs.FirstOrDefault(kv => TagText.Squash(kv.Key) == key).Value is JsonValue sv && sv.TryGetValue<string>(out var text)) return XValue.Read(text);
