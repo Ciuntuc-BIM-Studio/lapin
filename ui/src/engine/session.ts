@@ -39,12 +39,17 @@ export interface SessionState {
    * read only while its `error` is the one shown (the 31 places that set `error` themselves leave it as it was).
    */
   errorInfo: EngineProblem | null;
+  /**
+   * How many edits the engine refused so far (`failed`): a refusal said in the same words as the one before it is a new one all the
+   * same, for the banner's time and for a cell that must put its value back.
+   */
+  refusals: number;
   /** Why the engine is unreachable, once that has lasted (null while it is fine). */
   engineProblem: string | null;
 }
 
 export const useSession = create<SessionState>(() => ({
-  connected: false, info: null, nodes: new Map(), relations: new Map(), render: new Map(), meshes: new Map(), doc: null, version: -1, error: null, errorInfo: null, engineProblem: null,
+  connected: false, info: null, nodes: new Map(), relations: new Map(), render: new Map(), meshes: new Map(), doc: null, version: -1, error: null, errorInfo: null, refusals: 0, engineProblem: null,
 }));
 
 /** The web build runs the engine in a worker (VITE_ENGINE=worker); the desktop app and pnpm dev reach the local engine over its WebSocket. */
@@ -169,7 +174,7 @@ export async function amendLast(args: Record<string, unknown>): Promise<unknown>
 
 /** A refused edit, undo or redo said in the session: its text as `error`, its contract (when it has one) as `errorInfo`. */
 export function failed(e: unknown): void {
-  useSession.setState({ error: e instanceof Error ? e.message : String(e), errorInfo: problemOf(e) });
+  useSession.setState((s) => ({ error: e instanceof Error ? e.message : String(e), errorInfo: problemOf(e), refusals: s.refusals + 1 }));
 }
 
 /**
@@ -272,7 +277,7 @@ export const redoSteps = (count: number) => step('doc.redo', count);
 export const ERROR_SHOWN_MS = 12_000;
 let errorTimer: ReturnType<typeof setTimeout> | null = null;
 useSession.subscribe((s, was) => {
-  if (s.error === was.error) return;
+  if (s.error === was.error && s.refusals === was.refusals) return;
   if (errorTimer) { clearTimeout(errorTimer); errorTimer = null; }
   const shown = s.error;
   if (shown) errorTimer = setTimeout(() => { errorTimer = null; if (useSession.getState().error === shown) useSession.setState({ error: null }); }, ERROR_SHOWN_MS);

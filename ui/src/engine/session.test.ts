@@ -156,4 +156,21 @@ describe('the error banner', () => {
       expect(useSession.getState().error).toBeNull();
     } finally { vi.useRealTimers(); }
   });
+
+  it('a second refusal with the same words is a refusal too: its banner gets its own time, and the cells hear of it (audit 28.12.2026)', async () => {
+    const { ERROR_SHOWN_MS, failed } = await import('./session');
+    vi.useFakeTimers();
+    try {
+      failed(new Error('The height is more than zero.'));
+      const first = useSession.getState().refusals;
+      vi.advanceTimersByTime(ERROR_SHOWN_MS - 1000);
+      // Another value typed, refused with the same sentence a second before the first banner would go.
+      failed(new Error('The height is more than zero.'));
+      expect(useSession.getState().refusals).not.toBe(first);
+      vi.advanceTimersByTime(2000);
+      expect(useSession.getState().error).toBe('The height is more than zero.');
+      vi.advanceTimersByTime(ERROR_SHOWN_MS);
+      expect(useSession.getState().error).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
 });

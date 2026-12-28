@@ -61,10 +61,12 @@ export function Cell({ value, onCommit, suffix, onSuffix, suffixTitle, placehold
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   // The engine refused an edit (its banner shows, the model keeps the old value, so `value` did not change): a cell that is not
-  // being typed in shows the model's value again, not the refused one (audit 24.12.2026, finding 5).
+  // being typed in shows the model's value again, not the refused one (audit 24.12.2026, finding 5); also when the refusal is said
+  // in the same words as the one before it (`refusals` counts them).
   const error = useSession((s) => s.error);
+  const refusals = useSession((s) => s.refusals);
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (error && document.activeElement !== inputRef.current) setText(value); }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (error && document.activeElement !== inputRef.current) setText(value); }, [error, refusals]); // eslint-disable-line react-hooks/exhaustive-deps
   // An Alt-drag still running when the cell goes: its listeners end with it, and nothing is committed (finding 17).
   const endScrub = useRef<(() => void) | null>(null);
   useEffect(() => () => endScrub.current?.(), []);
