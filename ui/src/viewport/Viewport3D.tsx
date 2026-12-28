@@ -380,7 +380,8 @@ function meshOf(item: RenderItem): THREE.Group {
     const src = !copy && p.of ? refSource(p.of, meshes) : null;
     if (src) { const at = new THREE.Group(); placeCopy(at, p.of!.matrix); into.add(at); into = at; }
     const d = src ?? p;
-    const shared = !!copy || !!src;
+    // A copy's part laid with its own texture coordinates (a reveal, GitHub #340) keeps its faces' geometry its own.
+    const shared = (!!copy && !copy.ownUv.has(p)) || !!src;
     const soft = d.soft;
     const sg = shared && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(soft);
     // A reference draws its mesh's finest level alone: its copies are instanced by the merged drawing, which draws the finest only

@@ -1982,8 +1982,41 @@ public sealed partial class Session
         return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
             g?.LineColor ?? element.Mesh?.Parts.FirstOrDefault()?.Color ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
             [.. problems, .. g?.Diagnostics ?? []], parts,
-            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
+            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true, Uvs: WorldUvs(g!, element.Mesh, element.Instance.Xf, read)) : null,
             lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
+    }
+
+    /// <summary>
+    /// A copy's own texture coordinates (GitHub #340, decision 4743): for each part of its mesh whose texture lies in the world
+    /// (<see cref="GeometryPart.WorldTexture"/>), the box laid on the part placed by <paramref name="xf"/> and turned by its material,
+    /// as an element built in place has it; null when it has none.
+    /// </summary>
+    static float[]?[]? WorldUvs(ElementGeometry g, SharedMesh mesh, double[] xf, IModelView read)
+    {
+        if (g.Parts.Count != mesh.Parts.Count || xf.Length < 12) return null;
+        float[]?[]? o = null;
+        for (var i = 0; i < g.Parts.Count; i++)
+        {
+            if (!g.Parts[i].WorldTexture || mesh.Parts[i] is not { Uv: null, Positions.Length: > 0 } mp) continue;
+            var (pos, nrm) = (new float[mp.Positions.Length], new float[mp.Normals.Length]);
+            for (var k = 0; k + 2 < mp.Positions.Length; k += 3)
+            {
+                double x = mp.Positions[k], y = mp.Positions[k + 1], z = mp.Positions[k + 2];
+                pos[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z + xf[9]);
+                pos[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z + xf[10]);
+                pos[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z + xf[11]);
+            }
+            for (var k = 0; k + 2 < mp.Normals.Length; k += 3)
+            {
+                double x = mp.Normals[k], y = mp.Normals[k + 1], z = mp.Normals[k + 2];
+                nrm[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z);
+                nrm[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z);
+                nrm[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z);
+            }
+            var rotation = MaterialLook.Of(g.Parts[i].Material is { } mid ? read.Get(mid) : null).TextureRotation;
+            (o ??= new float[]?[g.Parts.Count])[i] = TextureProjection.Box(pos, nrm, rotation);
+        }
+        return o;
     }
 
     /// <summary>

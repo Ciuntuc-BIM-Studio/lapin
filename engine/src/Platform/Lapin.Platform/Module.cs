@@ -547,6 +547,12 @@ public sealed record GeometryPart
     public string? Material { get; init; }
     public string? Key { get; init; }
     /// <summary>
+    /// Whether its texture lies in the world's coordinates even when its element is drawn as a copy of a shared body (decision 2431
+    /// lays a copy's textures in its own frame): a door's or window's reveal, which goes on from its wall's layers (GitHub #340,
+    /// decision 4743). The copy then carries the part's world coordinates (<see cref="RenderInstance.Uvs"/>).
+    /// </summary>
+    public bool WorldTexture { get; init; }
+    /// <summary>
     /// The key its IFC GlobalId is derived from when that is not <see cref="Key"/>: a piece renamed by an upgrade that keeps the id it
     /// was exported with (a curtain wall's piece right of a bend line, decision 1557). Null: its key.
     /// </summary>

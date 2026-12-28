@@ -1342,7 +1342,7 @@ export const scenes = [
         { material: 'Render', thickness: 0.01 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
       const storeyId = await t.storey();
       const shapes = [
-        { shape: 'wrap', face: 'first' }, { shape: 'return', face: 'first' }, { shape: 'chamfer', size: 0.08, corners: 'both' },
+        { shape: 'wrap', face: 'first' }, { shape: 'return', face: 'first' }, { shape: 'return', face: 'both' }, { shape: 'chamfer', size: 0.08, corners: 'both' },
         { shape: 'bullnose', corners: 'both' }, { shape: 'pointed' }, { shape: 'cased', thickness: 0.03, material: 'Oak', legs: 0.1 },
       ];
       const ids = [];
@@ -1364,6 +1364,8 @@ export const scenes = [
       const end = t.page.locator('[data-testid=wall-end-end]');
       t.expect(await start.count() === 1 && await end.count() === 1, 'Properties offers Shape at start and Shape at end');
       t.expect(await end.inputValue() === 'wrap', `the end shows its shape (${await end.inputValue()})`);
+      // GitHub #333 (decision 4740): a wrap's or a return's face may be both faces.
+      t.expect(await t.page.locator('[data-testid=wall-end-end-face] option[value=both]').count() === 1, 'the face offers Both faces');
       await start.selectOption('chamfer');
       await t.wait(500);
       const wall = (await t.nodes()).find((n) => n.id === ids[0]);
@@ -1371,6 +1373,30 @@ export const scenes = [
       t.expect(await t.page.locator('[data-field=wall-end-start-size]').count() === 1, 'a chamfer takes its size');
       await t.page.locator('aside.props section[data-group="model.advanced.Ends"]').first().scrollIntoViewIfNeeded();
       await t.shot('wall-end-shapes-properties', { of: 'aside.props section[data-group="model.advanced.Ends"]', pad: 6 });
+    },
+  },
+  {
+    // The wall's finish layers in a reveal (GitHub #340, decision 4742): a wall plastered and skimmed inside, rendered outside; its
+    // window's reveal turns the skim and the plaster inside, nested, and the render outside. The jamb in plan, every layer drawn.
+    id: 'reveal-finish-layers',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Rendered brick, two finishes inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.02 }, { material: 'Gypsum skim', thickness: 0.01 }] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: await t.storey(), typeId: type, x1: 0, y1: 0, x2: 2.4, y2: 0 })).id;
+      const window = (await t.cmd('architecture.addWindow', { wallId: wall, along: 1.2, width: 0.9 })).id;
+      const structure = t.page.locator('select:has(option[value=noFinishes])').first();
+      if (await structure.count()) await structure.selectOption('all');
+      // A detail's scale, so each layer's line shows apart.
+      const scale = t.page.locator('[data-testid=plan] [data-testid=view-scale], .view-toolbar [data-testid=view-scale]').first();
+      const values = await scale.locator('option').evaluateAll((os) => os.map((o) => o.value));
+      await scale.selectOption(values.includes('20') ? '20' : '50');
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(900);
+      t.expect((await t.nodes()).some((n) => n.id === window), 'the window stands in the wall');
+      await t.shot('reveal-finish-layers', { clip: { x: 520, y: 170, width: 620, height: 600 } });
     },
   },
   {

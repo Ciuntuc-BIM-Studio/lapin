@@ -121,6 +121,11 @@ export interface RenderInstance {
    * render), per part of the mesh, in the mesh's own coordinates; null (or a null entry): the mesh part's own edges.
    */
   edges?: (Float32Array | null)[] | null;
+  /**
+   * A copy's own texture coordinates (metres, the box in the world) per part of the mesh, for a part whose texture lies in the world
+   * as its wall's does (a reveal: GitHub #340, decision 4743); null (or a null entry): the mesh part's, in its own frame.
+   */
+  uvs?: (Float32Array | null)[] | null;
 }
 
 /** A mesh many elements are drawn with, in its own coordinates; `box`: min x y z, max x y z. */
