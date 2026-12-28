@@ -18652,6 +18652,7 @@ export const RU: Record<string, string> = {
   "Inset from the centreline": "Отступ от оси стержней",
   "Opaque panel": "Непрозрачная панель",
   "Mark panels off their plane": "Отмечать панели вне своей плоскости",
+  "Vents open (°)": "Открытие вентиляционных створок (°)",
   "Other cells": "Другие ячейки",
   "Share of other cells": "Доля других ячеек",
   "Other cells below": "Другие ячейки ниже",

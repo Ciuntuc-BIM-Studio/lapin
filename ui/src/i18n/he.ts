@@ -18679,6 +18679,7 @@ export const HE: Record<string, string> = {
   "Inset from the centreline": "הסטה מקו המרכז פנימה",
   "Opaque panel": "פאנל אטום",
   "Mark panels off their plane": "סמן פאנלים שאינם במישורם",
+  "Vents open (°)": "פתיחת פתחי האוורור (°)",
   "Other cells": "תאים אחרים",
   "Share of other cells": "חלק התאים האחרים",
   "Other cells below": "תאים אחרים למטה",

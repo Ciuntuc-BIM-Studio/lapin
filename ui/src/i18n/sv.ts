@@ -18674,6 +18674,7 @@ export const SV: Record<string, string> = {
   "Inset from the centreline": "Indrag från stångaxeln",
   "Opaque panel": "Ogenomskinlig panel",
   "Mark panels off their plane": "Markera paneler utanför sitt plan",
+  "Vents open (°)": "Ventilationsluckor öppna (°)",
   "Other cells": "Andra celler",
   "Share of other cells": "Andel andra celler",
   "Other cells below": "Andra celler under",

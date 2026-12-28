@@ -219,6 +219,26 @@ public static class Domes
         return over.Count > 0 ? over.MaxBy(c => DomeTessellation.Centroid(c.Pts).Z).Id : cells.MinBy(c => (DomeTessellation.Centroid(c.Pts).Xy - q).Length).Id;
     }
 
+    /// <summary>
+    /// The turn that opens a vent by <paramref name="degrees"/> about its highest side (the side whose middle is highest), its
+    /// foot going out of the dome (along the shell's outward normal at the cell); null when the panel has no side to hang from.
+    /// </summary>
+    static Func<Solid, Solid>? Hinged(IReadOnlyList<Vec3> outer, DomeBuiltCell c, DomeBuild b, Func<Vec3, Vec3> dir, double degrees)
+    {
+        if (outer.Count < 3) return null;
+        var k = Enumerable.Range(0, outer.Count).MaxBy(i => outer[i].Z + outer[(i + 1) % outer.Count].Z);
+        var (a, z) = (outer[k], outer[(k + 1) % outer.Count]);
+        if ((z - a).Length < 1e-6) return null;
+        var axis = (z - a).Normalized();
+        var middle = DomeTessellation.Centroid(c.Corners);
+        var outward = dir(b.Shell!.Normal(b.Shell.Project(middle)));
+        var centre = outer.Aggregate(default(Vec3), (q, p) => q + p) * (1.0 / outer.Count);
+        var angle = degrees * Math.PI / 180;
+        // The way round that swings the panel's middle outwards.
+        if (Vec3.Dot(Features.Turn(centre, a, axis, angle) - centre, outward) < 0) angle = -angle;
+        return solid => SolidBuilder.Transform(solid, p => Features.Turn(p, a, axis, angle));
+    }
+
     static bool Inside(IReadOnlyList<Vec2> poly, Vec2 p)
     {
         var inside = false;
@@ -260,6 +280,8 @@ public static class Domes
             var t = s.PanelThickness;
             var outer = inset.Select(q => centre + u * q.X + v * q.Y - n * (s.PanelInset - t / 2)).ToList();
             if (Prism.Extrude(outer, null, -n * t, "dome") is not { } solid) continue;
+            // An open vent: turned out about its highest side (a top-hung sash), its foot swung away from the dome.
+            if (c.Kind == "vent" && s.VentOpen > 0 && Hinged(outer, c, b, Dir, s.VentOpen) is { } open) solid = open(solid);
             var mat = c.Kind == "opaque" ? opaque : glass;
             var off = s.MarkOffPlane && c.After > tol;
             var name = c.Kind switch { "opaque" => "Opaque panel", "vent" => "Vent", _ => "Glass panel" };

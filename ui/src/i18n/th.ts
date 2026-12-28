@@ -18674,6 +18674,7 @@ export const TH: Record<string, string> = {
   "Inset from the centreline": "ระยะร่นจากแกนชิ้นส่วน",
   "Opaque panel": "แผงทึบ",
   "Mark panels off their plane": "ทำเครื่องหมายแผงที่ออกนอกระนาบ",
+  "Vents open (°)": "การเปิดช่องระบายอากาศ (°)",
   "Other cells": "เซลล์อื่น",
   "Share of other cells": "สัดส่วนของเซลล์อื่น",
   "Other cells below": "เซลล์อื่นที่ต่ำกว่า",

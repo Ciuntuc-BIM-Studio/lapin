@@ -12552,6 +12552,7 @@ export const LO: Record<string, string> = {
   "Inset from the centreline": "ໄລຍະຖອຍຈາກແກນທ່ອນ",
   "Opaque panel": "ແຜ່ນທຶບ",
   "Mark panels off their plane": "ໝາຍແຜ່ນທີ່ອອກນອກລະນາບ",
+  "Vents open (°)": "ການເປີດຊ່ອງລະບາຍອາກາດ (°)",
   "Other cells": "ເຊວອື່ນ",
   "Share of other cells": "ສັດສ່ວນຂອງເຊວອື່ນ",
   "Other cells below": "ເຊວອື່ນທີ່ຕ່ຳກວ່າ",

@@ -12496,6 +12496,7 @@ export const PT: Record<string, string> = {
   "Inset from the centreline": "Recuo em relação ao eixo das barras",
   "Opaque panel": "Painel opaco",
   "Mark panels off their plane": "Marcar painéis fora do seu plano",
+  "Vents open (°)": "Abertura das aberturas de ventilação (°)",
   "Other cells": "Outras células",
   "Share of other cells": "Proporção de outras células",
   "Other cells below": "Outras células abaixo de",

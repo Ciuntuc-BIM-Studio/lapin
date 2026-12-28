@@ -18656,6 +18656,7 @@ export const VI: Record<string, string> = {
   "Inset from the centreline": "Lùi vào so với đường tim",
   "Opaque panel": "Tấm đặc",
   "Mark panels off their plane": "Đánh dấu các tấm lệch khỏi mặt phẳng của chúng",
+  "Vents open (°)": "Độ mở cửa thông gió (°)",
   "Other cells": "Các ô khác",
   "Share of other cells": "Tỷ lệ các ô khác",
   "Other cells below": "Các ô khác bên dưới",

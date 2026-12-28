@@ -12491,6 +12491,7 @@ export const ZH: Record<string, string> = {
   "Inset from the centreline": "距杆件轴线的内退",
   "Opaque panel": "不透明面板",
   "Mark panels off their plane": "标记偏离平面的面板",
+  "Vents open (°)": "通风板开启角度 (°)",
   "Other cells": "其他单元",
   "Share of other cells": "其他单元比例",
   "Other cells below": "低于此高度的其他单元",

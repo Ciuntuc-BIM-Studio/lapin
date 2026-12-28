@@ -18851,6 +18851,7 @@ export const JA: Record<string, string> = {
   "Inset from the centreline": "芯からの内側へのずらし",
   "Opaque panel": "不透明パネル",
   "Mark panels off their plane": "面から外れたパネルに印を付ける",
+  "Vents open (°)": "換気パネルの開き (°)",
   "Other cells": "その他のセル",
   "Share of other cells": "その他のセルの割合",
   "Other cells below": "下側のその他のセル",

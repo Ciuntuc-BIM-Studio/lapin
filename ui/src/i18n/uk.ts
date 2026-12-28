@@ -18652,6 +18652,7 @@ export const UK: Record<string, string> = {
   "Inset from the centreline": "Відступ від осі стрижнів",
   "Opaque panel": "Непрозора панель",
   "Mark panels off their plane": "Позначати панелі поза своєю площиною",
+  "Vents open (°)": "Відкриття вентиляційних стулок (°)",
   "Other cells": "Інші комірки",
   "Share of other cells": "Частка інших комірок",
   "Other cells below": "Інші комірки нижче",

@@ -18642,6 +18642,7 @@ export const LT: Record<string, string> = {
   "Inset from the centreline": "Įtrauka nuo strypų ašies",
   "Opaque panel": "Nepermatoma plokštė",
   "Mark panels off their plane": "Žymėti plokštes, išeinančias iš savo plokštumos",
+  "Vents open (°)": "Vėdinimo langelių atidarymas (°)",
   "Other cells": "Kitos ląstelės",
   "Share of other cells": "Kitų ląstelių dalis",
   "Other cells below": "Kitos ląstelės žemiau",

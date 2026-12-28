@@ -12493,6 +12493,7 @@ export const DA: Record<string, string> = {
   "Inset from the centreline": "Forskydning fra stangaksen",
   "Opaque panel": "Uigennemsigtigt panel",
   "Mark panels off their plane": "Marker paneler uden for deres plan",
+  "Vents open (°)": "Ventilationsklapper åbne (°)",
   "Other cells": "Andre celler",
   "Share of other cells": "Andel af andre celler",
   "Other cells below": "Andre celler under",

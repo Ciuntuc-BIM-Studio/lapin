@@ -12460,6 +12460,7 @@ export const FR: Record<string, string> = {
   "Inset from the centreline": "Retrait depuis l'axe des barres",
   "Opaque panel": "Panneau opaque",
   "Mark panels off their plane": "Marquer les panneaux hors de leur plan",
+  "Vents open (°)": "Ouverture des ventelles (°)",
   "Other cells": "Autres cellules",
   "Share of other cells": "Part des autres cellules",
   "Other cells below": "Autres cellules sous",

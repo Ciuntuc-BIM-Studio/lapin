@@ -18618,6 +18618,7 @@ export const EL: Record<string, string> = {
   "Inset from the centreline": "Εσοχή από τον άξονα των ράβδων",
   "Opaque panel": "Αδιαφανές πάνελ",
   "Mark panels off their plane": "Σήμανση πάνελ εκτός επιπέδου",
+  "Vents open (°)": "Άνοιγμα αεραγωγών (°)",
   "Other cells": "Άλλα κελιά",
   "Share of other cells": "Μερίδιο άλλων κελιών",
   "Other cells below": "Άλλα κελιά κάτω από",

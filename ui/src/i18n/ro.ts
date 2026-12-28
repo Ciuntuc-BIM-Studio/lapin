@@ -12452,6 +12452,7 @@ export const RO: Record<string, string> = {
   "Inset from the centreline": "Retragere față de axa barelor",
   "Opaque panel": "Panou opac",
   "Mark panels off their plane": "Marchează panourile ieșite din plan",
+  "Vents open (°)": "Deschiderea aerisirilor (°)",
   "Other cells": "Celelalte celule",
   "Share of other cells": "Proporția celorlalte celule",
   "Other cells below": "Celelalte celule sub",
