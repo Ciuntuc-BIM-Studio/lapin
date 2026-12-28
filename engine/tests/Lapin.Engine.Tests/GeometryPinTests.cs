@@ -142,6 +142,10 @@ public class GeometryPinTests(ITestOutputHelper output)
     // across the door's gap is masked a millimetre in from the jambs (IfcSlab.projection 0.9 → 0.002 m). 12.398 m in all.
     // The roof retaken 27.12.2026 (forum topic 627, decisions 4655-4656): with no fascia the hip feet are drawn back inside the
     // eave corners, so the hips are 0.413 m shorter (HipRafterLength 22.906 → 22.493 m), the roof's volume and its lines follow.
+    // The windows' plans retaken 28.12.2026 (Akani, forum chat 18.12.2026): no jamb lines across the wall, the frame's outline at LOD 100,
+    // the glass from member to member at 200 and its faces as lines at 300 (their symbol items); view0, a plan at 1:100, draws
+    // them simple (the frame and mullion cut, one glass line: IfcWindow.cut 4.04 → 1.64 m, projection 14.79 → 2.0 m, then 12.6 m with their
+    // sills, which keep the view's level of development at every scale). No part changed.
     static readonly Dictionary<string, double> Before = new()
     {
         ["00.IfcWall.parts"] = 4,
@@ -302,9 +306,9 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["07.IfcWindow.plan.hit.area"] = 0.3360000000000003,
         ["07.IfcWindow.plan.hit.items"] = 1,
         ["07.IfcWindow.plan.hit.length"] = 2.9600000000000004,
-        ["07.IfcWindow.plan.symbol.area"] = 0.31728000000000023,
-        ["07.IfcWindow.plan.symbol.items"] = 9,
-        ["07.IfcWindow.plan.symbol.length"] = 9.315999999999999,
+        ["07.IfcWindow.plan.symbol.area"] = 0.38399999999999856,
+        ["07.IfcWindow.plan.symbol.items"] = 10,
+        ["07.IfcWindow.plan.symbol.length"] = 11.48,
         ["07.IfcWindow.q.Lapin_Details..RevealAreaInside"] = 0.44100000000000006,
         ["07.IfcWindow.q.Lapin_Details..RevealAreaOutside"] = 0.44100000000000006,
         ["07.IfcWindow.q.Qto_WindowBaseQuantities..Area"] = 1.7999999999999998,
@@ -318,9 +322,9 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["08.IfcWindow.plan.hit.area"] = 0.33599999999999997,
         ["08.IfcWindow.plan.hit.items"] = 1,
         ["08.IfcWindow.plan.hit.length"] = 2.96,
-        ["08.IfcWindow.plan.symbol.area"] = 0.31727999999999995,
-        ["08.IfcWindow.plan.symbol.items"] = 9,
-        ["08.IfcWindow.plan.symbol.length"] = 9.316000000000003,
+        ["08.IfcWindow.plan.symbol.area"] = 0.3839999999999999,
+        ["08.IfcWindow.plan.symbol.items"] = 10,
+        ["08.IfcWindow.plan.symbol.length"] = 11.48,
         ["08.IfcWindow.q.Lapin_Details..RevealAreaInside"] = 0.44100000000000006,
         ["08.IfcWindow.q.Lapin_Details..RevealAreaOutside"] = 0.44100000000000006,
         ["08.IfcWindow.q.Qto_WindowBaseQuantities..Area"] = 1.7999999999999998,
@@ -482,15 +486,15 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view0.lines.IfcWall.cut.length"] = 57.94033926149114,
         ["view0.lines.IfcWall.hidden.length"] = 0.490659716552836, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.lines.IfcWall.projection.length"] = 2.939999999128489, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
-        ["view0.lines.IfcWindow.cut.length"] = 4.039999999999991,
-        ["view0.lines.IfcWindow.projection.length"] = 14.791999999999996,
+        ["view0.lines.IfcWindow.cut.length"] = 1.64,
+        ["view0.lines.IfcWindow.projection.length"] = 12.599999999999998,
         ["view0.lines.LapinCeiling.overhead.length"] = 333.3740995794866,
         ["view0.lines.LapinSkirting.hidden.length"] = 2.9399999999999986,
         ["view0.lines.LapinSkirting.projection.length"] = 72.13693077066092, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.lines.LapinUnderStair.cut.length"] = 7.944991228327205,
         ["view0.lines.LapinUnderStair.hidden.length"] = 17.864946716167026,
         ["view0.lines.LapinUnderStair.projection.length"] = 22.217946968814587,
-        ["view0.lines.length"] = 628.2381620235466, // lintels off in plan by default, no edges in a door's gap (decisions 4146-4147)
+        ["view0.lines.length"] = 623.6461620235451, // lintels off in plan by default, no edges in a door's gap (decisions 4146-4147)
         ["view0.outlines.length"] = 32.92529116435463,
         ["view1.cuts"] = 35,
         ["view1.cuts.area"] = 4.681364162278573,

@@ -14841,6 +14841,8 @@ export const ZH: Record<string, string> = {
   "Any sheet or none": "任意图纸或无",
   "This sheet (each the schedule is placed on)": "本图纸（放置该明细表的每张图纸）",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "仅限这些图纸上的视图所显示的元素，按其图面显示（考虑其可见性/图形以及在其中隐藏的元素）",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': '平面图在小于 1:50 的比例下如何绘制窗，适用于整个项目', 'Windows in plan: simple under 1:50': '平面图中的窗：小于 1:50 时简化', 'Windows in plan: by level of development': '平面图中的窗：按发展程度（LOD）',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

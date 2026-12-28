@@ -14802,6 +14802,8 @@ export const RO: Record<string, string> = {
   "Any sheet or none": "Orice planșă sau niciuna",
   "This sheet (each the schedule is placed on)": "Această planșă (fiecare pe care e pus extrasul)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Doar elementele pe care le arată vederile de pe aceste planșe, așa cum le arată desenele lor (Vizibilitate / Grafică și elementele ascunse în ele)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Cum desenează planurile ferestrele la scări mai mici de 1:50, pentru tot proiectul', 'Windows in plan: simple under 1:50': 'Ferestre în plan: simple sub 1:50', 'Windows in plan: by level of development': 'Ferestre în plan: după nivelul de dezvoltare',
 };
 
 /** Phrases with a number or a name in them. */

@@ -457,6 +457,12 @@ public static class Pens
     public static readonly (double Cut, double Seen, double Hidden, double Hatch, double Membrane) Default = (0.5, 0.25, 0.18, 0.13, 0.5);
     /// <summary>The line between two bands of one element (its layers' separation): two pens under the contour (0.5 → 0.25).</summary>
     public const double Separation = 0.25;
+    /// <summary>
+    /// A window's cut lines (its frame, mullions and sashes) when nothing styles them (Akani, forum chat 18.12.2026): the ISO pen
+    /// under the walls' (0.35 against 0.5), as architectural plans draw joinery, so a frame 60 mm wide reads as a frame and not
+    /// as a black bar beside the wall it stands in. Object styles (Windows, cut) or the category's line weight still set it.
+    /// </summary>
+    public const double WindowCut = 0.35;
     /// <summary>The ISO 128 pen series (mm) a category's lines can take.</summary>
     public static readonly double[] IsoWeights = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0];
     static readonly Dictionary<string, double> Named = new() { ["heavy"] = 0.7, ["medium"] = 0.5, ["light"] = 0.25, ["hairline"] = 0.13 };
@@ -697,7 +703,7 @@ public static class Pens
                     var cut = l.Role == LineRole.Cut;
                     var c = color ?? (o.Diagram is { } dl ? (cut ? dl.CutColor : dl.SeenColor) : "#000000");
                     var w = styled?.WidthMm ?? (WeightMm(g?.LineWeight) is { } mm ? (separation ? SeenWeight(mm) : cut ? mm : SeenWeight(mm))
-                        : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? Default.Cut : Default.Seen);
+                        : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? (LineStyles.CategoryOf(l.Class ?? "") == "windows" ? WindowCut : Default.Cut) : Default.Seen);
                     var dash = styled?.Dash is { Length: > 0 } sd ? sd : null;
                     pen = Of(Key($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, Dash(dash)));
                     break;

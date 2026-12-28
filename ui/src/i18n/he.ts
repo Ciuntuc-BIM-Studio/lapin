@@ -21125,6 +21125,8 @@ export const HE: Record<string, string> = {
   "Any sheet or none": "כל גיליון או ללא",
   "This sheet (each the schedule is placed on)": "גיליון זה (כל גיליון שהטבלה מוצבת בו)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "רק האלמנטים שהתצוגות בגיליונות אלה מציגות, כפי שהשרטוטים שלהן מציגים אותם (הנראות / גרפיקה שלהן והאלמנטים המוסתרים בהן)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'כיצד תוכניות משרטטות חלונות בקני מידה קטנים מ־1:50, לכל הפרויקט', 'Windows in plan: simple under 1:50': 'חלונות בתוכנית: פשוטים מתחת ל־1:50', 'Windows in plan: by level of development': 'חלונות בתוכנית: לפי רמת הפירוט',
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

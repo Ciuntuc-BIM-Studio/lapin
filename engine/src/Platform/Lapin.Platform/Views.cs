@@ -710,6 +710,11 @@ public static class Views
         var sticks = building <= PlanDetail.Lod100 ? q.Services.All<IStickAxes>() : [];
         // Doors' and windows' plan symbols at the view's level (frame and sashes simplified at 200, the opening and swing at 100).
         var joinerySymbols = PlanDetail.SymbolsOf(building);
+        // A window's (Akani, forum chat 18.12.2026): at most the simple symbol (the frame cut, one glass line) in a plan at a scale
+        // smaller than 1:50, where the sashes' and the glazing unit's lines would run together, as the other drawn symbols go by
+        // their legibility on paper; not in a view that sets its own level, nor where the project draws windows by the level of
+        // development alone (joinerySymbols.windowPlan "level").
+        var windowSymbols = paperScale > WindowPlan.DetailedTo + 1e-9 && ViewDetail.Own(view, vg) == null && WindowPlan.Of(m) == WindowPlan.Auto ? Math.Min(joinerySymbols, PlanDetail.Medium) : joinerySymbols;
         ViewFrame? frame = null;
         // The view's style: which layers of layered elements draw (all, all but the finishes, the cores).
         var style = ViewStyles.Of(m, view);
@@ -862,7 +867,7 @@ public static class Views
             if (view.Str("kind") == "plan" && !stored && Generator.SymbolicInPlan.Contains(e.Class) && symbolsHere != null)
                 foreach (var item0 in symbolsHere)
                 {
-                    if (!item0.At(e.Class is IfcClass.Door or IfcClass.Window ? joinerySymbols : detail) || !item0.In(entourage) || !item0.AtLod(building)) continue;
+                    if (!item0.At(e.Class == IfcClass.Window ? (item0.KeepsLevel ? joinerySymbols : windowSymbols) : e.Class == IfcClass.Door ? joinerySymbols : detail) || !item0.In(entourage) || !item0.AtLod(building)) continue;
                     var item = item0.OnPaper(paperScale);
                     // A drawn symbol's letter (an MEP symbol of the user's own): a text of the element's.
                     if (item.Kind == "text")

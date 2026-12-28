@@ -352,7 +352,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                     ["plan"] = Strokes([.. JoinerySymbols.Plan(spec, windowSwing: Joinery.WindowSwing(q.Model), sillsApart: true), .. JoinerySymbols.SillsPlan(spec, wall), .. JoinerySymbols.ThresholdPlan(spec, wall), .. JoinerySymbols.Dressings(spec, wall, "plan")]),
                     ["section"] = Strokes([.. JoinerySymbols.Section(spec), .. JoinerySymbols.Dressings(spec, wall, "section", JoinerySymbols.SectionCut(spec))]),
                 },
-                ["symbols"] = new JsonObject { ["convention"] = convention, ["hardware"] = hardware, ["windowSwing"] = Joinery.WindowSwing(q.Model) },
+                ["symbols"] = new JsonObject { ["convention"] = convention, ["hardware"] = hardware, ["windowSwing"] = Joinery.WindowSwing(q.Model), ["windowPlan"] = WindowPlan.Of(q.Model) },
                 // A garage door's room and panels as the engine works them out (topic #48), for the configurator's read-out.
                 ["garage"] = problem != null || !GarageDoors.Of(spec) ? null : new JsonObject
                 {
@@ -491,6 +491,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a["hardware"] is JsonValue hv && hv.TryGetValue<bool>(out var h)) o["hardware"] = h;
             // Window sashes' swings in plan (forum topic 34): auto, none, dashed, solid.
             if ((string?)a["windowSwing"] is { } ws) o["windowSwing"] = Joinery.WindowSwings.Contains(ws) ? ws : throw new CommandException("The window swing is auto, none, dashed or solid.");
+            // How plans draw windows by their scale (Akani, forum chat 18.12.2026): auto (simple at scales smaller than 1:50), level.
+            if ((string?)a["windowPlan"] is { } wp) o["windowPlan"] = WindowPlan.Modes.Contains(wp) ? wp : throw new CommandException("The window plan symbol is auto or level.");
             attrs["joinerySymbols"] = o;
             ctx.Replace(project.With(attrs: attrs));
             return null;

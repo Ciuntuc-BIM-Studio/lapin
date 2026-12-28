@@ -21025,6 +21025,8 @@ export const SV: Record<string, string> = {
   "Any sheet or none": "Valfritt ritningsblad eller inget",
   "This sheet (each the schedule is placed on)": "Detta ritningsblad (varje blad förteckningen är placerad på)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Bara de element som vyerna på dessa ritningsblad visar, så som deras ritningar visar dem (deras synlighet/grafik och elementen som är dolda i dem)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Hur planer ritar fönster i skalor mindre än 1:50, för hela projektet', 'Windows in plan: simple under 1:50': 'Fönster i plan: enkla under 1:50', 'Windows in plan: by level of development': 'Fönster i plan: efter detaljnivå',
 };
 
 /** Phrases with a number or a name in them. */

@@ -21025,6 +21025,8 @@ export const TH: Record<string, string> = {
   "Any sheet or none": "แผ่นงานใดก็ได้หรือไม่มี",
   "This sheet (each the schedule is placed on)": "แผ่นงานนี้ (ทุกแผ่นที่วางตารางไว้)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "เฉพาะองค์ประกอบที่มุมมองบนแผ่นงานเหล่านี้แสดง ตามที่แบบวาดแสดง (การมองเห็น / กราฟิก และองค์ประกอบที่ซ่อนไว้)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'วิธีที่แปลนวาดหน้าต่างในมาตราส่วนเล็กกว่า 1:50 สำหรับทั้งโครงการ', 'Windows in plan: simple under 1:50': 'หน้าต่างในแปลน: แบบง่ายเมื่อเล็กกว่า 1:50', 'Windows in plan: by level of development': 'หน้าต่างในแปลน: ตามระดับการพัฒนา',
 };
 
 /** Phrases with a number or a name in them. */

@@ -1956,15 +1956,27 @@ public static class Openings
         double half = spec.Width / 2, depth = f.YMax - f.YMin;
         // Where a click in plan picks it: the opening across the wall (not drawn).
         o.Add(new PlanItem("hit", true, [P(-half, -depth / 2), P(half, -depth / 2), P(half, depth / 2), P(-half, depth / 2)]));
-        // The jambs across the wall.
-        o.Add(new PlanItem("symbol", false, [P(-half, -depth / 2), P(-half, depth / 2)]));
-        o.Add(new PlanItem("symbol", false, [P(half, -depth / 2), P(half, depth / 2)]));
+        // The jambs across the wall: a door's. A window's are left to the wall's cut, which draws its reveals (Akani, forum chat
+        // 18.12.2026: a thin line across the whole wall at the hole's edge ran through the reveal's recess beside the frame).
+        if (spec.IsDoor)
+        {
+            o.Add(new PlanItem("symbol", false, [P(-half, -depth / 2), P(-half, depth / 2)]));
+            o.Add(new PlanItem("symbol", false, [P(half, -depth / 2), P(half, depth / 2)]));
+        }
         // The symbol engine's plan (docs/simboluri-tamplarie.md): the frame cut, the glass, a door's leaves and their arcs; once
         // for each level a view may draw it at (decision 405: LOD 100 the opening and its swing, 200 simplified, 300 and up whole).
         // A level the type gives a symbol of the user's draws that one instead (decision 943), mirrored with the element.
+        // A window's plain sill boards (the built-in symbol's outlines at LOD 300) keep the view's level where the scale draws the
+        // window simpler (Akani, forum chat 18.12.2026), as the detailed sills below do.
+        var boardsKeep = !spec.IsDoor && !BayWindows.Projecting(spec);
         foreach (var level in new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine })
-            foreach (var st in JoineryTaxonomy.PlanAt(m, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode, sillsApart: dressed)).Strokes)
-                o.Add(new PlanItem(st.Weight == "cut" ? "heavy" : st.Dashed ? "dashed" : "symbol", st.Closed, st.Pts.Select(q => P(q.X, q.Y)).ToList(), level, level));
+        {
+            var (strokes, chosen) = JoineryTaxonomy.PlanAt(m, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode, sillsApart: dressed));
+            var builtin = chosen?.Symbol == null;
+            foreach (var st in strokes)
+                o.Add(new PlanItem(st.Weight == "cut" ? "heavy" : st.Dashed ? "dashed" : "symbol", st.Closed, st.Pts.Select(q => P(q.X, q.Y)).ToList(), level, level)
+                    { KeepsLevel = boardsKeep && builtin && level == PlanDetail.Fine && st.Weight == "outline" });
+        }
         // A door's threshold seen under the cut, when its type asks for it (forum topic 204): at LOD 200 and up.
         foreach (var st in JoinerySymbols.ThresholdPlan(spec, depth))
             o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium));
@@ -1973,7 +1985,7 @@ public static class Openings
         if (dressed)
         {
             foreach (var st in JoinerySymbols.SillsPlan(spec, depth))
-                o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Fine));
+                o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Fine) { KeepsLevel = true });
             if (spec.SillsInPlan == true)
                 foreach (var st in JoinerySymbols.SillsPlan(spec, depth, boards: true))
                     o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium, PlanDetail.Medium));
@@ -1981,7 +1993,7 @@ public static class Openings
         // The dressings seen in plan: what crosses the cut (shutters, a grille) cut, a window box below it seen, a canopy above it overhead.
         if (dressed)
             foreach (var (kind, x0, x1, y0, y1) in DressingPlan(spec, depth, cutOverSill))
-            o.Add(new PlanItem(kind, true, [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], PlanDetail.Fine));
+            o.Add(new PlanItem(kind, true, [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], PlanDetail.Fine) { KeepsLevel = true });
         return o;
     }
 }

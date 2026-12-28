@@ -21047,6 +21047,8 @@ export const VI: Record<string, string> = {
   "Any sheet or none": "Bản vẽ bất kỳ hoặc không",
   "This sheet (each the schedule is placed on)": "Bản vẽ này (mỗi bản vẽ đặt bảng này)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Chỉ các phần tử mà các khung nhìn trên những bản vẽ này hiển thị, như bản vẽ của chúng hiển thị (Hiển thị / Đồ họa và các phần tử bị ẩn trong đó)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Cách mặt bằng vẽ cửa sổ ở tỷ lệ nhỏ hơn 1:50, cho toàn bộ dự án', 'Windows in plan: simple under 1:50': 'Cửa sổ trên mặt bằng: đơn giản dưới 1:50', 'Windows in plan: by level of development': 'Cửa sổ trên mặt bằng: theo mức độ phát triển',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

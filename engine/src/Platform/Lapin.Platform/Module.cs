@@ -731,6 +731,13 @@ public sealed record PlanItem(string Kind, bool Closed, IReadOnlyList<Vec2> Poin
     /// </summary>
     public (int Min, int Max)? Lods { get; init; }
 
+    /// <summary>
+    /// What a window has seen beside its frame (its sills, its dressings): drawn at the view's level of development even where a plan's
+    /// scale draws the window's own symbol simpler (<see cref="WindowPlan"/>), so a sill does not vanish from a plan at 1:100 while it
+    /// still covers the parapet's lines under it.
+    /// </summary>
+    public bool KeepsLevel { get; init; }
+
     /// <summary>Whether a view at level of development <paramref name="lod"/> draws it (<see cref="Lods"/>).</summary>
     public bool AtLod(int lod) => Lods is not { } r || (lod >= r.Min && lod <= r.Max);
 

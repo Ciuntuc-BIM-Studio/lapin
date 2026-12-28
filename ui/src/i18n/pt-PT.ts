@@ -14970,6 +14970,8 @@ export const PT_PT: Record<string, string> = {
   "Any sheet or none": "Qualquer folha ou nenhuma",
   "This sheet (each the schedule is placed on)": "Esta folha (cada uma em que a tabela está colocada)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Apenas os elementos que as vistas destas folhas mostram, como os seus desenhos os mostram (a sua Visibilidade / Gráficos e os elementos nelas ocultos)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Como as plantas desenham as janelas a escalas inferiores a 1:50, para todo o projeto', 'Windows in plan: simple under 1:50': 'Janelas em planta: simples abaixo de 1:50', 'Windows in plan: by level of development': 'Janelas em planta: pelo nível de desenvolvimento',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

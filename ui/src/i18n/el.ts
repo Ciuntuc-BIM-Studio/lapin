@@ -20968,6 +20968,8 @@ export const EL: Record<string, string> = {
   "Any sheet or none": "Οποιοδήποτε φύλλο ή κανένα",
   "This sheet (each the schedule is placed on)": "Αυτό το φύλλο (κάθε φύλλο όπου είναι τοποθετημένος ο πίνακας)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Μόνο τα στοιχεία που δείχνουν οι όψεις σε αυτά τα φύλλα, όπως τα δείχνουν τα σχέδιά τους (η Ορατότητα / Γραφικά τους και τα στοιχεία που είναι κρυμμένα σε αυτές)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Πώς οι κατόψεις σχεδιάζουν τα παράθυρα σε κλίμακες μικρότερες από 1:50, για όλο το έργο', 'Windows in plan: simple under 1:50': 'Παράθυρα σε κάτοψη: απλά κάτω από 1:50', 'Windows in plan: by level of development': 'Παράθυρα σε κάτοψη: κατά επίπεδο ανάπτυξης',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

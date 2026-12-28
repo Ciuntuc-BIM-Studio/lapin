@@ -14806,6 +14806,8 @@ export const DE: Record<string, string> = {
   "Any sheet or none": "Beliebiger Plan oder keiner",
   "This sheet (each the schedule is placed on)": "Dieser Plan (jeder, auf dem die Liste platziert ist)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Nur die Elemente, die die Ansichten auf diesen Plänen zeigen, so wie ihre Zeichnungen sie zeigen (ihre Sichtbarkeit/Grafik und die in ihnen ausgeblendeten Elemente)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Wie Grundrisse Fenster in Maßstäben kleiner als 1:50 zeichnen, für das ganze Projekt', 'Windows in plan: simple under 1:50': 'Fenster im Grundriss: einfach unter 1:50', 'Windows in plan: by level of development': 'Fenster im Grundriss: nach Detaillierungsgrad',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

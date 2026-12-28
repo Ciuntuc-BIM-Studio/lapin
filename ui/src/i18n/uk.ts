@@ -21003,6 +21003,8 @@ export const UK: Record<string, string> = {
   "Any sheet or none": "Будь-який аркуш або жоден",
   "This sheet (each the schedule is placed on)": "Цей аркуш (кожен, на якому розміщено специфікацію)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Лише елементи, які показують види на цих аркушах, так, як їх показують їхні креслення (їхня Видимість / Графіка та приховані в них елементи)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Як плани креслять вікна в масштабах, дрібніших за 1:50, для всього проєкту', 'Windows in plan: simple under 1:50': 'Вікна на плані: спрощено дрібніше 1:50', 'Windows in plan: by level of development': 'Вікна на плані: за рівнем опрацювання',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

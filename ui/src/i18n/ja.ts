@@ -21358,6 +21358,8 @@ export const JA: Record<string, string> = {
   "Any sheet or none": "任意のシートまたはなし",
   "This sheet (each the schedule is placed on)": "このシート（集計表が配置された各シート）",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "これらのシート上のビューが表示する要素のみ。図面での表示どおり（表示/グラフィックスと、ビューで非表示にした要素を反映）",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': '1:50 より小さい縮尺で平面図が窓をどう描くか（プロジェクト全体）', 'Windows in plan: simple under 1:50': '平面図の窓：1:50 未満は簡略', 'Windows in plan: by level of development': '平面図の窓：詳細度（LOD）に従う',
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

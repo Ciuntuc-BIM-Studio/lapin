@@ -20993,6 +20993,8 @@ export const LT: Record<string, string> = {
   "Any sheet or none": "Bet kuris lapas arba joks",
   "This sheet (each the schedule is placed on)": "Šis lapas (kiekvienas, kuriame padėtas žiniaraštis)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Tik elementai, kuriuos rodo šių lapų vaizdai, taip, kaip juos rodo jų brėžiniai (jų matomumas / grafika ir juose paslėpti elementai)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Kaip planai braižo langus mastelyje, mažesniame nei 1:50, visam projektui', 'Windows in plan: simple under 1:50': 'Langai plane: supaprastinti mažiau nei 1:50', 'Windows in plan: by level of development': 'Langai plane: pagal detalumo lygį',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

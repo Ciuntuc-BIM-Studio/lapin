@@ -14848,6 +14848,8 @@ export const PL: Record<string, string> = {
   "Any sheet or none": "Dowolny arkusz lub żaden",
   "This sheet (each the schedule is placed on)": "Ten arkusz (każdy, na którym umieszczono zestawienie)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Tylko elementy, które pokazują widoki na tych arkuszach, tak jak pokazują je ich rysunki (ich Widoczność / Grafika i elementy w nich ukryte)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Jak rzuty rysują okna w skalach mniejszych niż 1:50, dla całego projektu', 'Windows in plan: simple under 1:50': 'Okna na rzucie: uproszczone poniżej 1:50', 'Windows in plan: by level of development': 'Okna na rzucie: według poziomu szczegółowości',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

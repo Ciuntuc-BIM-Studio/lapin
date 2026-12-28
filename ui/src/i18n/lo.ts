@@ -14902,6 +14902,8 @@ export const LO: Record<string, string> = {
   "Any sheet or none": "ແຜ່ນໃດກໍໄດ້ ຫຼື ບໍ່ມີ",
   "This sheet (each the schedule is placed on)": "ແຜ່ນນີ້ (ແຕ່ລະແຜ່ນທີ່ຕາຕະລາງຖືກວາງ)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "ສະເພາະອົງປະກອບທີ່ມຸມມອງໃນແຜ່ນເຫຼົ່ານີ້ສະແດງ, ຕາມທີ່ແບບແຕ້ມສະແດງ (ການສະແດງ / ກຣາຟິກ ແລະ ອົງປະກອບທີ່ເຊື່ອງໄວ້)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'ວິທີທີ່ແຜນຜັງແຕ້ມປ່ອງຢ້ຽມໃນມາດຕາສ່ວນນ້ອຍກວ່າ 1:50, ສຳລັບທັງໂຄງການ', 'Windows in plan: simple under 1:50': 'ປ່ອງຢ້ຽມໃນແຜນຜັງ: ແບບງ່າຍ ຕ່ຳກວ່າ 1:50', 'Windows in plan: by level of development': 'ປ່ອງຢ້ຽມໃນແຜນຜັງ: ຕາມລະດັບການພັດທະນາ',
 };
 
 /** Phrases with a number or a name in them. */

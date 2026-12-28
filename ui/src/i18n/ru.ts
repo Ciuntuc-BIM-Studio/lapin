@@ -21003,6 +21003,8 @@ export const RU: Record<string, string> = {
   "Any sheet or none": "Любой лист или никакой",
   "This sheet (each the schedule is placed on)": "Этот лист (каждый, на котором размещена спецификация)",
   "Only the elements the views on these sheets show, as their drawings show them (their Visibility / Graphics and the elements hidden in them)": "Только элементы, которые показывают виды на этих листах, так, как их показывают их чертежи (их Видимость / Графика и скрытые в них элементы)",
+  // How plans draw windows by their scale (Akani, forum chat 18.12.2026).
+  'How plans draw windows at scales smaller than 1:50, for the whole project': 'Как планы рисуют окна в масштабах мельче 1:50, для всего проекта', 'Windows in plan: simple under 1:50': 'Окна на плане: упрощённо мельче 1:50', 'Windows in plan: by level of development': 'Окна на плане: по уровню проработки',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
