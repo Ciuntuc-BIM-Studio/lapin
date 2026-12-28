@@ -97,6 +97,16 @@ describe('applyDiff', () => {
   });
 });
 
+describe('the tools\' types that went (audit 28.12.2026)', () => {
+  it('forgets the curtain system type the tool draws with when it is deleted or its making undone', () => {
+    applyDiff(diff({ version: 1, reset: true, nodes: [node('cs', 'LapinCurtainSystemType')] }));
+    useUi.setState({ curtainSystemTypeId: 'cs' });
+    applyDiff(diff({ version: 2, removedNodes: ['cs'] }));
+    // Kept, the Curtain system tool sent the dead id with every system drawn, and the engine refused each.
+    expect(useUi.getState().curtainSystemTypeId).toBeNull();
+  });
+});
+
 describe('applyDiff over parts and shared meshes (docs/plan-instancing.md)', () => {
   const mesh = (id: string) => ({ id, parts: [], box: new Float32Array(6) });
   const inst = (nodeId: string, m: string): RenderItem => ({ nodeId, instance: { mesh: m, matrix: new Float32Array(12) } } as unknown as RenderItem);
