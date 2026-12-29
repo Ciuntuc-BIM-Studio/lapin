@@ -608,6 +608,22 @@ Exportul IFC scrie *ThermalTransmittance* în *Pset_WallCommon*, *Pset_SlabCommo
 
 ![Setările termice: Rsi și Rse ale fiecărui caz](shots/thermal-settings.webp)
 
+### Comportamentul dinamic: transmitanța periodică și defazajul
+
+Sub valoarea U, **Termic** arată cum răspunde peretele, planșeul sau acoperișul la variația zilnică a temperaturii de afară, după EN ISO 13786, pe 24 de ore. Contează pentru confortul de vară, iar unele țări o cer în reglementările lor energetice.
+
+- **Transmitanța periodică |Yie|** (W/m²K): cât din variația zilnică trece prin element. Cu cât e mai mică, cu atât mai bine.
+- **Factorul de amortizare f** = |Yie| ÷ U: cât amortizează masa straturilor variația (1: deloc).
+- **Defazajul**: cu cât mai târziu trece căldura, de la 0 la 24 de ore.
+- **Capacitatea termică areică κ1 și κ2** (kJ/m²K): căldura pe care fața interioară și cea exterioară o înmagazinează și o cedează.
+- **Masa pe suprafață** (kg/m²): ρ × grosime pentru fiecare strat, inclusiv tencuielile și căptușelile. Unele reguli naționale le lasă afară: scade-le pe ale lor înainte de a compara.
+
+Folosesc straturile și rezistențele superficiale ale valorii U, plus **densitatea ρ** și **căldura specifică c** ale fiecărui material (Gestionare → Materiale → Date). Lapin nu are valori orientative pentru acestea două: cât timp lipsește una, valorile arată **Incomplet** și stratul e numit. Un λ poate fi în continuare cel orientativ al lui Lapin; verifică-l, ca la U.
+
+Un strat de aer sau un strat cu R declarat contează doar ca rezistență, fără capacitate termică, și e listat ca atare. La un strat greu (un bloc vândut cu R declarat) rezultă un |Yie| mai mare decât cel real: ca să-i iei în calcul masa, golește R declarat și dă-i materialului un λ echivalent (grosime ÷ R). Un strat întrerupt de montanți nu se calculează.
+
+În etichete, tabele și formule: **{PeriodicTransmittance}**, **{DecrementFactor}**, **{TimeShift}** (ore), **{ArealHeatCapacityInside}**, **{ArealHeatCapacityOutside}**, **{SurfaceMass}** și **{DynamicMissing}** (ce lipsește). Exportul IFC le scrie în *Lapin_ThermalDynamics*, în unități SI (defazajul în secunde, capacitățile termice în J/(m²·K)): IFC nu are proprietăți standard pentru ele. Lapin dă valorile și nu le verifică față de limitele vreunei țări.
+
 ### Straturi cu montanți
 
 Într-un perete pe cadre din lemn sau metal, izolația e întreruptă de montanți, iar montanții lasă să treacă mai multă căldură. În **Tipuri de pereți**, butonul **Montanți prin strat** de lângă un strat adaugă un rând sub el: **materialul** montanților, **Lățimea montantului** și **Interaxul (de la ax la ax)**. Lapin arată fracțiunea pe care o ocupă (45 mm la 600 mm: **7,5 %**). Dacă nu știi lățimea și interaxul, lasă-le goale și scrie fracțiunea în **Sau fracțiunea**.
