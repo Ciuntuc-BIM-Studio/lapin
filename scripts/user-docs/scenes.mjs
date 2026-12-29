@@ -1696,8 +1696,9 @@ export const scenes = [
     touches: ['architecture'],
     async run(t) {
       await t.fresh();
-      // Measured from the reference line (the axis here), not the default core faces (decision 733, the user's answer of 19.11.2026).
-      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference' }));
+      // Measured from the reference line (the axis here), the default since GitHub #379 (decision 4944; the core faces before).
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference', tempDimRefChosen: false }));
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).readPrefs(null).tempDimRef) === 'reference', 'the reference line is the default');
       const brick = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
       const part = (await t.cmd('architecture.createWallType', { name: 'Partition 200', layers: [{ material: 'Brick', thickness: 0.2, core: true }] })).id;
       const storeyId = await t.storey();
@@ -1794,7 +1795,7 @@ export const scenes = [
       const [x1, y1] = await t.planPoint(7.5, -1.5);
       await t.shot('wall-temp-dims-core', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
       await t.keys('Escape', 'Escape');
-      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'core' }));
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference', tempDimRefChosen: false }));
       void north;
     },
   },
@@ -1807,7 +1808,7 @@ export const scenes = [
     async run(t) {
       await t.fresh();
       const prefs = async () => t.page.evaluate(async () => { const p = (await import('/src/app/prefs.ts')).usePrefs.getState(); return { walls: p.tempDimRef, openings: p.tempDimOpeningRef }; });
-      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'core', tempDimOpeningRef: 'openings' }));
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference', tempDimRefChosen: false, tempDimOpeningRef: 'openings' }));
       const layered = (await t.cmd('architecture.createWallType', { name: 'Plastered brick 375', layers: [
         { material: 'Plaster', thickness: 0.02 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Insulation', thickness: 0.1 }] })).id;
       const storeyId = await t.storey();
@@ -1827,13 +1828,13 @@ export const scenes = [
       await t.wait(300);
       await t.page.getByRole('menuitem').last().click();
       await t.page.waitForSelector('[data-testid=temp-dim-dialog]', { timeout: 10_000 });
-      t.expect(await t.page.locator('[data-testid=temp-dim-dialog] [data-field=temp-dim-walls-core]').isChecked(), 'Faces of core, the default, is chosen');
+      t.expect(await t.page.locator('[data-testid=temp-dim-dialog] [data-field=temp-dim-walls-reference]').isChecked(), 'Reference line, the default (GitHub #379), is chosen');
       t.expect(await t.page.locator('[data-testid=temp-dim-dialog] input[type=radio]').count() === 7, 'five choices for walls, two for doors and windows');
       await t.shot('temp-dim-properties', { of: '[data-testid=temp-dim-dialog]', pad: 0 });
       // Cancel leaves the choice as it was.
       await t.page.locator('[data-field=temp-dim-walls-axis]').check();
       await t.page.locator('[data-testid=temp-dim-cancel]').click();
-      t.expect((await prefs()).walls === 'core', 'Cancel keeps Faces of core');
+      t.expect((await prefs()).walls === 'reference', 'Cancel keeps Reference line');
       // Doors and windows from their centrelines, kept with OK.
       await t.ui({ dialog: 'tempDimProperties' });
       await t.page.waitForSelector('[data-testid=temp-dim-dialog]', { timeout: 10_000 });
@@ -1847,7 +1848,7 @@ export const scenes = [
       t.expect(await dim.getAttribute('data-own') === 'centre' && await dim.getAttribute('data-what') === 'centre', 'the window measured centre to centre to the next one');
       t.expect(Math.abs(Number(await dim.getAttribute('data-value')) - 2) < 1e-6, `2000 between the windows' centres (${await dim.getAttribute('data-value')})`);
       await t.ui({ selection: null, selected: [] });
-      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'core', tempDimOpeningRef: 'openings' }));
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference', tempDimRefChosen: false, tempDimOpeningRef: 'openings' }));
     },
   },
   {
@@ -1961,7 +1962,7 @@ export const scenes = [
       await t.wait(700);
       t.expect(await t.page.locator('[data-testid=column-dims][data-drawing=true]').count() === 1, 'a column being placed shows its distances');
       await t.keys('Escape', 'Escape');
-      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'core' }));
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'reference', tempDimRefChosen: false }));
     },
   },
   {

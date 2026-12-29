@@ -140,14 +140,14 @@ Where the ends of temporary dimensions stand is a setting of yours, kept on this
 - **Centrelines**: axis to axis (a column's centre).
 - **Faces**: finish face to finish face.
 - **Centre of core**: the middle of the core's layers to the other's. It is the axis for a wall Lapin draws (its axis stands on its core), and differs from it when the core is not centred on the axis, as in some imported walls.
-- **Faces of core** (the default): from the wall's core face nearest the other wall to the other's core face nearest it, the plaster and insulation left out on both sides. A wall whose only layer is its core measures from its faces.
-- **Reference line** (Lapin's own, below Revit's four, as Lapin measured first): from the wall's reference line, or its axis, to the other's near face.
+- **Faces of core**: from the wall's core face nearest the other wall to the other's core face nearest it, the plaster and insulation left out on both sides. A wall whose only layer is its core measures from its faces.
+- **Reference line** (the default; Lapin's own, below Revit's four): from the wall's reference line, or its axis when it keeps none, to the other's near face. The selected wall's end stands where you drew it and where its grips are, whatever its layers; click its dot to measure from a face or a core face instead. Until December 2026 the default was **Faces of core**; if you never changed it, Lapin now uses **Reference line**, and a choice you made is kept.
 
 **Doors and windows** ([their temporary dimensions](doors-windows.md#temporary-dimensions)): **Centrelines** measures from the opening's centre (to another opening's centre), **Openings** (the default) from its edges. Their dimensions to a wall end on the wall's face, core face, centre of core or axis as the walls' choice says.
 
 ![The Temporary dimension properties dialog](shots/temp-dim-properties.webp)
 
-While you draw, the line you click is measured by the same choice: with **Faces of core** the dimension starts at the new wall's core face toward its neighbour, worked out from the type chosen and the line it is drawn on (the bar's list, <kbd>Space</kbd>), so you can draw a wall at a clear distance of brickwork from the next one. Clicking a dot still changes that one dimension only. A right click on a dot opens **Make this the default** (the reference that dot's dimension shows now), the five choices and **Temporary dimension properties…**.
+While you draw, the line you click is measured by the same choice: with **Reference line** the dimension starts at the line you click; with **Faces of core** it starts at the new wall's core face toward its neighbour, worked out from the type chosen and the line it is drawn on (the bar's list, <kbd>Space</kbd>), so you can draw a wall at a clear distance of brickwork from the next one. Clicking a dot still changes that one dimension only. A right click on a dot opens **Make this the default** (the reference that dot's dimension shows now), the five choices and **Temporary dimension properties…**.
 
 ![Core face to core face while a wall is drawn](shots/wall-temp-dims-core.webp)
 

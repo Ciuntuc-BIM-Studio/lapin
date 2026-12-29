@@ -138,14 +138,14 @@ De unde și până unde stau capetele cotelor temporare e o setare a ta, păstra
 - **Axe**: de la axă la axă (centrul unui stâlp).
 - **Fețe**: de la fața finisată la fața finisată.
 - **Centrul miezului**: de la mijlocul straturilor miezului la al celuilalt. La un perete desenat în Lapin e chiar axa (axa lui stă pe miez) și diferă de ea când miezul nu e centrat pe axă, ca la unii pereți importați.
-- **Fețele miezului** (implicit): de la fața miezului peretelui dinspre celălalt perete la fața miezului celuilalt dinspre el, fără tencuială și izolație de nicio parte. Un perete al cărui singur strat e miezul se măsoară de la fețele lui.
-- **Linia de referință** (a Lapin, sub cele patru din Revit, cum măsura Lapin la început): de la linia de referință a peretelui, sau de la axa lui, la fața apropiată a celuilalt.
+- **Fețele miezului**: de la fața miezului peretelui dinspre celălalt perete la fața miezului celuilalt dinspre el, fără tencuială și izolație de nicio parte. Un perete al cărui singur strat e miezul se măsoară de la fețele lui.
+- **Linia de referință** (implicit; a Lapin, sub cele patru din Revit): de la linia de referință a peretelui, sau de la axa lui când nu păstrează niciuna, la fața apropiată a celuilalt. Capătul peretelui selectat stă unde l-ai desenat și unde îi sunt mânerele, oricare i-ar fi straturile; dai clic pe punctul lui ca să măsori de la o față sau de la o față a miezului. Până în decembrie 2026 implicit era **Fețele miezului**; dacă nu l-ai schimbat niciodată, Lapin folosește acum **Linia de referință**, iar o alegere făcută de tine rămâne.
 
 **Uși și ferestre** ([cotele lor temporare](doors-windows.md#cote-temporare)): **Axe** măsoară de la mijlocul golului (la mijlocul altui gol), **Goluri** (implicit) de la muchiile lui. Cotele lor până la un perete se opresc la fața, la fața miezului, la centrul miezului sau la axa peretelui, cum spune alegerea pentru pereți.
 
 ![Fereastra Proprietățile cotelor temporare](shots/temp-dim-properties.webp)
 
-Cât desenezi, linia pe care dai clic se măsoară după aceeași alegere: cu **Fețele miezului** cota pornește de la fața miezului peretelui nou dinspre vecin, calculată din tipul ales și din linia pe care e desenat (lista din bară, <kbd>Space</kbd>), ca să desenezi un perete la o distanță liberă de zidărie față de următorul. Clicul pe un punct schimbă tot doar acea cotă. Un clic dreapta pe un punct deschide **Fă-o implicită** (referința pe care o arată acum cota acelui punct), cele cinci alegeri și **Proprietățile cotelor temporare…**.
+Cât desenezi, linia pe care dai clic se măsoară după aceeași alegere: cu **Linia de referință** cota pornește de la linia pe care dai clic; cu **Fețele miezului** pornește de la fața miezului peretelui nou dinspre vecin, calculată din tipul ales și din linia pe care e desenat (lista din bară, <kbd>Space</kbd>), ca să desenezi un perete la o distanță liberă de zidărie față de următorul. Clicul pe un punct schimbă tot doar acea cotă. Un clic dreapta pe un punct deschide **Fă-o implicită** (referința pe care o arată acum cota acelui punct), cele cinci alegeri și **Proprietățile cotelor temporare…**.
 
 ![De la fața miezului la fața miezului cât se desenează un perete](shots/wall-temp-dims-core.webp)
 

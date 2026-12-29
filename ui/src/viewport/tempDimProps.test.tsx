@@ -21,8 +21,8 @@ describe('the Temporary Dimension Properties', () => {
     expect(html).not.toMatch(on('axis'));
   });
 
-  it('are remembered: faces of core and openings by default, any choice read back, anything else at its default', () => {
-    expect(DEFAULT_PREFS.tempDimRef).toBe('core');
+  it('are remembered: the reference line and openings by default (GitHub #379), any choice read back, anything else at its default', () => {
+    expect(DEFAULT_PREFS.tempDimRef).toBe('reference');
     expect(DEFAULT_PREFS.tempDimOpeningRef).toBe('openings');
     expect(readPrefs({ tempDimRef: 'coreCentre', tempDimOpeningRef: 'centre' })).toMatchObject({ tempDimRef: 'coreCentre', tempDimOpeningRef: 'centre' });
     expect(readPrefs({ tempDimOpeningRef: 'middle' }).tempDimOpeningRef).toBe('openings');
