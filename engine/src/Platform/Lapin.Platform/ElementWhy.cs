@@ -47,7 +47,7 @@ public static class ElementWhy
 
     static JsonObject Run(string label, string command, JsonObject args) => new() { ["label"] = label, ["command"] = command, ["args"] = args };
     static JsonObject Dialog(string label, string dialog) => new() { ["label"] = label, ["dialog"] = dialog };
-    static JsonArray Ids(string id) => [id];
+    static JsonArray Ids(string id) => new JsonArray(JsonValue.Create(id));
 
     /// <summary>Every reason that holds for <paramref name="e"/> (in <paramref name="view"/> when one is given), in the order Properties lists them.</summary>
     public static IEnumerable<JsonObject> Reasons(IQueryContext q, Entity e, Entity? view, VisibilityGraphics? vg)
