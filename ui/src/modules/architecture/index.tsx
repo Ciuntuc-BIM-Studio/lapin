@@ -1099,6 +1099,7 @@ const curtainTools: ToolDef = pulldownTool('architecture.curtainTools', 'Curtain
 const attachRoofTools: ToolDef = pulldownTool('architecture.attachRoofTools', 'Attach to roof', attachRoof.icon, [attachRoof, detachRoof]);
 const attachBottomTools: ToolDef = pulldownTool('architecture.attachBottomTools', 'Attach bottom', attachBottom.icon, [attachBottom, detachBottom]);
 const areaEditTools: ToolDef = pulldownTool('architecture.areaTools', 'Area by outline', areaOutline.icon, [areaOutline, areaAdd, areaSubtract]);
+const areaReports: ToolDef = pulldownTool('architecture.areaReports', 'Area schemes', areaSchemes.icon, [areaSchemes, buildingSummary]);
 const slopeMarkTools: ToolDef = pulldownTool('architecture.slopeMarks', 'Level point', floorSlopePoint.icon, [floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion]);
 const entranceTools: ToolDef = pulldownTool('architecture.entranceTools', 'Entrance steps', entranceSteps.icon, [entranceSteps, entranceRamp]);
 const stairScheduleTools: ToolDef = pulldownTool('architecture.stairSchedules', 'Under-stair schedule', underStairSchedule.icon, [underStairSchedule, stairPiecesSchedule]);
@@ -1131,7 +1132,7 @@ const architecture: LapinModule = {
       { label: 'Joins', tools: [joinTools], small: [filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities, spaceLayoutTool, shellTool] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
-      { label: 'Area', tools: [area], small: [areaEditTools, areaSchemes, areaLegend, buildingSummary] },
+      { label: 'Area', tools: [area], small: [areaEditTools, areaReports, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, slopeMarkTools] },
       { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceTools, underStair, stairScheduleTools] },
