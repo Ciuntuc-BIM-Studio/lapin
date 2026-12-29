@@ -18,34 +18,36 @@ describe('a wall\'s temporary dimensions (decision 693)', () => {
   it('measures from its axis to the near face of the parallel walls either side, and from each free end to the wall it runs toward', () => {
     const dims = wallDims(hostOf(host), walls, [], {});
     const by = Object.fromEntries(dims.map((d) => [d.key, d]));
-    // Left (+y): the north wall's near face at 4.85; right: the south wall's at 0.15.
+    // Left (+y): the north wall's reference line (its axis, it keeps none) at 5; right: the south wall's at 0 (GitHub #379).
     expect(by['x:left'].target.id).toBe('N');
-    expect(val(by['x:left'])).toBe(2.85);
+    expect(val(by['x:left'])).toBe(3);
     expect(by['x:right'].target.id).toBe('S');
-    expect(val(by['x:right'])).toBe(1.85);
-    // Its start at x = 1 runs west to the west wall's face at 0.15; its end at x = 4 runs east to 5.85.
+    expect(val(by['x:right'])).toBe(2);
+    // Its start at x = 1 runs west to the west wall's axis at 0; its end at x = 4 runs east to 6.
     expect(by['e:start'].target.id).toBe('W');
-    expect(val(by['e:start'])).toBe(0.85);
-    expect(val(by['e:end'])).toBe(1.85);
+    expect(val(by['e:start'])).toBe(1);
+    expect(val(by['e:end'])).toBe(2);
     // The dimensions across stand on the stretch the two walls share, the host's middle here.
     expect(by['x:left'].station).toBeCloseTo(1.5);
   });
 
   it('a click on the reference end cycles near face, far face, core faces, axis; on its own end reference, near face, far face', () => {
     const at = (picks: Parameters<typeof wallDims>[3]) => wallDims(hostOf(host), walls, [], picks).find((d) => d.key === 'x:left')!;
+    expect(val(at({}))).toBe(3); // the default: the other's axis, as it keeps no reference line
+    expect(val(at({ 'x:left': { opt: 0 } }))).toBe(2.85);
     expect(val(at({ 'x:left': { opt: 1 } }))).toBe(3.15);
     expect(val(at({ 'x:left': { opt: 2 } }))).toBe(2.9);
     expect(val(at({ 'x:left': { opt: 3 } }))).toBe(3.1);
     expect(val(at({ 'x:left': { opt: 4 } }))).toBe(3);
     expect(val(at({ 'x:left': { opt: 5 } }))).toBe(2.85); // round again
-    expect(val(at({ 'x:left': { own: 1 } }))).toBe(2.75); // its own left face
-    expect(val(at({ 'x:left': { own: 2 } }))).toBe(2.95); // its far face
+    expect(val(at({ 'x:left': { own: 1 } }))).toBe(2.9); // its own left face, to the other's axis
+    expect(val(at({ 'x:left': { own: 2 } }))).toBe(3.1); // its far face
   });
 
   it('measures from the reference line it keeps, and leaves out walls it does not face, in line with it or joined at its end', () => {
     // Kept on its right face, 100 mm right of its axis.
     const dims = wallDims(hostOf(host, -0.1), walls, [], {});
-    expect(val(dims.find((d) => d.key === 'x:right')!)).toBe(1.75);
+    expect(val(dims.find((d) => d.key === 'x:right')!)).toBe(1.9);
     // A parallel wall beside no part of it, a wall in line with it: no dimension to them.
     const apart = W('A', [8, 3], [12, 3]);
     const inline = W('I', [4.5, 2], [5, 2]);
@@ -66,45 +68,45 @@ describe('a wall\'s temporary dimensions (decision 693)', () => {
   it('a distance typed moves the wall square to itself, or its end along it, the reference staying', () => {
     const h = hostOf(host);
     const dims = wallDims(h, walls, [], {});
-    // 2850 → 2000 from the north wall: the wall goes 850 north.
+    // 3000 → 2000 from the north wall's axis: the wall goes 1000 north.
     const m = commitAcross(h, dims.find((d) => d.key === 'x:left')!, 2)!;
-    expect(m.a.y).toBeCloseTo(2.85);
-    expect(m.b.y).toBeCloseTo(2.85);
+    expect(m.a.y).toBeCloseTo(3);
+    expect(m.b.y).toBeCloseTo(3);
     expect(m.a.x).toBeCloseTo(1);
-    // 1850 → 2500 from the south wall: 650 further north.
-    expect(commitAcross(h, dims.find((d) => d.key === 'x:right')!, 2.5)!.a.y).toBeCloseTo(2.65);
-    // The start 850 → 300 from the west wall: it moves west to x = 0.45, the end staying.
+    // 2000 → 2500 from the south wall's axis: 500 further north.
+    expect(commitAcross(h, dims.find((d) => d.key === 'x:right')!, 2.5)!.a.y).toBeCloseTo(2.5);
+    // The start 1000 → 300 from the west wall's axis: it moves west to x = 0.3, the end staying.
     const e = commitEnd(h, dims.find((d) => d.key === 'e:start')!, 0.3)!;
-    expect(e.a.x).toBeCloseTo(0.45);
+    expect(e.a.x).toBeCloseTo(0.3);
     expect(e.b.x).toBeCloseTo(4);
-    // The end 1850 → 2850: back to x = 3, shorter.
-    expect(commitEnd(h, dims.find((d) => d.key === 'e:end')!, 2.85)!.b.x).toBeCloseTo(3);
+    // The end 2000 → 3000: back to x = 3, shorter.
+    expect(commitEnd(h, dims.find((d) => d.key === 'e:end')!, 3)!.b.x).toBeCloseTo(3);
     // Nothing when it already reads so, or when the wall would have no length.
-    expect(commitAcross(h, dims.find((d) => d.key === 'x:left')!, 2.85)).toBeNull();
-    expect(commitEnd(h, dims.find((d) => d.key === 'e:end')!, 4.85)).toBeNull();
+    expect(commitAcross(h, dims.find((d) => d.key === 'x:left')!, 3)).toBeNull();
+    expect(commitEnd(h, dims.find((d) => d.key === 'e:end')!, 5)).toBeNull();
   });
 
   it('across, a distance typed is a move of the whole wall, as a drag is (decision 1180)', () => {
     const h = hostOf(host);
     const dims = wallDims(h, walls, [], {});
-    // 2850 → 2000 from the north wall: element.transform's move 850 north, the same displacement commitAcross gives the axis.
+    // 3000 → 2000 from the north wall's axis: element.transform's move 1000 north, the same displacement commitAcross gives the axis.
     const by = acrossMove(h, dims.find((d) => d.key === 'x:left')!, 2)!;
     expect(by[0]).toBeCloseTo(0);
-    expect(by[1]).toBeCloseTo(0.85);
-    // 1850 → 2350 from the south wall: 500 north.
+    expect(by[1]).toBeCloseTo(1);
+    // 2000 → 2350 from the south wall's axis: 350 north.
     const b2 = acrossMove(h, dims.find((d) => d.key === 'x:right')!, 2.35)!;
     expect(b2[0]).toBeCloseTo(0);
-    expect(b2[1]).toBeCloseTo(0.5);
-    expect(acrossMove(h, dims.find((d) => d.key === 'x:left')!, 2.85)).toBeNull();
+    expect(b2[1]).toBeCloseTo(0.35);
+    expect(acrossMove(h, dims.find((d) => d.key === 'x:left')!, 3)).toBeNull();
   });
 
   it('a wall being drawn measures from the line clicked to the walls beside it', () => {
     // From (1, 2) towards (3, 2), on a line with the body to its left (faces 0 to 0.2 left of it).
     const drawn = { a: { x: 1, y: 2 }, b: { x: 3, y: 2 }, ref: 0, faces: [0, 0.2] as [number, number], joins: { start: [], end: [], path: [] } };
     const dims = wallDims(drawn, [south, north, west, east], [], {});
-    expect(val(dims.find((d) => d.key === 'x:left')!)).toBe(2.85);
-    expect(val(dims.find((d) => d.key === 'x:right')!)).toBe(1.85);
-    expect(val(dims.find((d) => d.key === 'e:end')!)).toBe(2.85);
+    expect(val(dims.find((d) => d.key === 'x:left')!)).toBe(3);
+    expect(val(dims.find((d) => d.key === 'x:right')!)).toBe(2);
+    expect(val(dims.find((d) => d.key === 'e:end')!)).toBe(3);
   });
 });
 
@@ -176,7 +178,8 @@ describe('a wall\'s length along its faces, and offsets from the corners (forum 
     const top = W('T', [0, 5], [-4, 5], [-0.15, 0.15], { joins: joins(['W']) });
     const d = by(wallDims(hostOf(host), [westT, top, host], [], {}));
     expect(d['x:left'].target.id).toBe('T');
-    expect(val(d['x:left'])).toBe(2.85);  // to its inner face: the interior corner
+    expect(val(d['x:left'])).toBe(3);     // to its axis (GitHub #379); the inner face, the interior corner, is one click away
+    expect(val(by(wallDims(hostOf(host), [westT, top, host], [], { 'x:left': { opt: 0 } }))['x:left'])).toBe(2.85);
     expect(d['x:left'].station).toBe(0);   // at the host's end by that corner
     const far = by(wallDims(hostOf(host), [westT, top, host], [], { 'x:left': { opt: 1 } }));
     expect(val(far['x:left'])).toBe(3.15); // to its outer face: the exterior corner

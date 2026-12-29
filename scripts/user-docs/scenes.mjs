@@ -1757,8 +1757,8 @@ export const scenes = [
       const dims = t.page.locator('[data-testid=wall-dims]');
       t.expect(await dims.count() === 1, 'a selected wall shows its temporary dimensions');
       const value = async (key) => Number(await dims.locator(`[data-dim="${key}"]`).getAttribute('data-value'));
-      t.expect(Math.abs(await value('x:left') - 2.85) < 1e-6 && Math.abs(await value('x:right') - 1.85) < 1e-6, 'across: 2850 to the north wall, 1850 to the south one');
-      t.expect(Math.abs(await value('e:start') - 0.85) < 1e-6 && Math.abs(await value('e:end') - 1.85) < 1e-6, 'along: 850 from its start to the west wall, 1850 from its end to the east one');
+      t.expect(Math.abs(await value('x:left') - 3) < 1e-6 && Math.abs(await value('x:right') - 2) < 1e-6, 'across: 3000 to the north wall\'s axis, 2000 to the south one\'s (its reference line, GitHub #379)');
+      t.expect(Math.abs(await value('e:start') - 1) < 1e-6 && Math.abs(await value('e:end') - 2) < 1e-6, 'along: 1000 from its start to the west wall\'s axis, 2000 from its end to the east one\'s');
       const [x0, y0] = await t.planPoint(-1.5, 6.5);
       const [x1, y1] = await t.planPoint(7.5, -1.5);
       await t.shot('wall-temp-dimensions', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
@@ -1771,9 +1771,9 @@ export const scenes = [
       await t.page.locator('[data-field=temp-dim]').press('Enter');
       await t.wait(900);
       const moved = (await t.nodes()).find((n) => n.id === host);
-      t.expect(Math.abs(moved.props.start[1] - 2.85) < 1e-6 && Math.abs(moved.props.end[1] - 2.85) < 1e-6, `2000 from the north wall: the wall at y = 2.85 (${JSON.stringify(moved.props.start)})`);
+      t.expect(Math.abs(moved.props.start[1] - 3) < 1e-6 && Math.abs(moved.props.end[1] - 3) < 1e-6, `2000 from the north wall's axis: the wall at y = 3 (${JSON.stringify(moved.props.start)})`);
       const stood = (await t.nodes()).find((n) => n.id === stem);
-      t.expect(Math.abs(stood.props.start[1] - 2.85) < 1e-6, `the wall joined to it followed, its end still on it (${JSON.stringify(stood.props.start)})`);
+      t.expect(Math.abs(stood.props.start[1] - 3) < 1e-6, `the wall joined to it followed, its end still on it (${JSON.stringify(stood.props.start)})`);
       // While drawing: from the line clicked to the walls beside it, read only.
       await t.ui({ selection: null, selected: [] });
       await t.keys('w', 'a');
