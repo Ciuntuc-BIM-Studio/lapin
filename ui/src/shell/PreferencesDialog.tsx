@@ -21,7 +21,7 @@ import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import type { ReviewMode } from '../viewport/impactReview';
 import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, UNDO_STEPS, UNDO_MEMORY_MAX, undoMemoryOf, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
-import { setDisplay, useDisplay, type Display } from '../app/display';
+import { GIZMO_MODES, setDisplay, setGizmoMode, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
 import { ColourField, PaletteManager } from './ColourField';
@@ -50,7 +50,7 @@ import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 import { DialogFooter } from './Dialog';
 
-const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', gizmo3d: 'gizmo-3d', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
+const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
 const DRAWING_TOGGLES: Partial<Record<keyof Display, string>> = { grid: 'grid-show', thinLines: 'thin-lines', drafts3d: 'drafts-3d', dxf3d: 'dxf-3d' };
 
 /** File → Share session…'s settings (decision 1115): a relay of one's own, and the port a session on the local network tries first. */
@@ -212,7 +212,6 @@ const DISPLAY: { key: keyof Display; label: string }[] = [
   { key: 'zoomToCursor', label: 'The wheel zooms to the cursor in 3D' },
   { key: 'orbitSelection', label: 'Orbit round the selection in 3D' },
   { key: 'dragMove3d', label: 'Hold a selected element for a moment, then drag it to move it in 3D' },
-  { key: 'gizmo3d', label: 'A gizmo on the selection in 3D (move, turn, scale)' },
   { key: 'drillSelect', label: 'Clicks drill into assemblies' },
   { key: 'sketchupKeys', label: 'SketchUp’s one-letter keys in 3D' },
 ];
@@ -404,9 +403,16 @@ export function PreferencesDialog() {
               <SpaceNavPrefs />
               <div className="pref-checks">
                 {DISPLAY.filter((d) => MOUSE_TOGGLES[d.key]).map((d) => (
-                  <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                  <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key] === true} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
                 ))}
               </div>
+              <h4 data-pref="gizmo-3d">Gizmo in 3D</h4>
+              <label className="row small">The gizmo on a selection (move, turn, scale) shows <select value={display.gizmoMode} data-field="prefs-gizmo-mode" aria-label="Gizmo in 3D" onChange={(e) => setGizmoMode(GIZMO_MODES.find((m) => m === e.target.value) ?? 'studio')}>
+                <option value="off">Never</option>
+                <option value="studio">In Studio (its tab, or Studio solids selected)</option>
+                <option value="always">On every selection</option>
+              </select></label>
+              <p className="muted small">Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.</p>
               <label data-pref="double-click" className="row small"><input type="checkbox" data-field="prefs-double-click-edits" checked={p.doubleClickEdits} onChange={(e) => setPrefs({ doubleClickEdits: e.target.checked })} /> A double click on an element opens its edit mode</label>
               <p className="muted small">On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.</p>
               <h4 data-pref="cursor">Cursor</h4>
@@ -458,7 +464,7 @@ export function PreferencesDialog() {
               <p className="muted small">The grid is for the screen only: sheets, PDF and DXF never show it. In a UCS it turns with its axes.</p>
               <div className="pref-checks">
                 {DISPLAY.filter((d) => DRAWING_TOGGLES[d.key]).map((d) => (
-                  <label key={d.key} className="row small" data-pref={DRAWING_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                  <label key={d.key} className="row small" data-pref={DRAWING_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key] === true} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
                 ))}
               </div>
               <h4 data-pref="snaps">Object snaps</h4>

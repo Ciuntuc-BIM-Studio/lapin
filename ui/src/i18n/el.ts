@@ -1,6 +1,20 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "Gizmo: next mode": "Χειριστήριο: επόμενη λειτουργία",
+  "Gizmo: off": "Χειριστήριο: ανενεργό",
+  "Gizmo: in Studio": "Χειριστήριο: στο Studio",
+  "Gizmo: always": "Χειριστήριο: πάντα",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Το χειριστήριο είναι κρυφό σε μια επιλογή· οι εντολές Μετακίνηση, Αντιγραφή και Περιστροφή εμφανίζουν ακόμη τις δικές τους λαβές.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Το χειριστήριο εμφανίζεται στο Studio: στην καρτέλα του, ή όταν είναι επιλεγμένα στερεά του Studio.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Το χειριστήριο εμφανίζεται σε κάθε επιλογή στο 3D: τα βέλη και τα τετράγωνα τη μετακινούν, οι δακτύλιοι την περιστρέφουν, οι μικροί κύβοι κλιμακώνουν ένα στερεό του Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Επιλέξτε ένα βέλος, ένα επίπεδο ή έναν δακτύλιο, ή πληκτρολογήστε X, Y ή Z· ή κάντε κλικ σε ένα σημείο βάσης",
+  "This turns about the vertical axis (Z) only.": "Αυτό περιστρέφεται μόνο γύρω από τον κατακόρυφο άξονα (Z).",
+  "Gizmo in 3D": "Χειριστήριο στο 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Το χειριστήριο σε μια επιλογή (μετακίνηση, περιστροφή, κλιμάκωση) εμφανίζεται",
+  "In Studio (its tab, or Studio solids selected)": "Στο Studio (η καρτέλα του, ή επιλεγμένα στερεά του Studio)",
+  "On every selection": "Σε κάθε επιλογή",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Οι εντολές Μετακίνηση, Αντιγραφή και Περιστροφή στην προβολή 3D εμφανίζουν τις δικές τους λαβές ό,τι κι αν επιλέξετε εδώ: κάντε κλικ σε ένα βέλος, ένα τετράγωνο ή έναν δακτύλιο, ή πατήστε X, Y ή Z, για να διαλέξετε την κατεύθυνση.",
   "The door is wider than the car.": "Η πόρτα είναι φαρδύτερη από τον θάλαμο.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Ένας οικιακός ανελκυστήρας (EN 81-41) κινείται το πολύ με 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Ένας οικιακός ανελκυστήρας (EN 81-41) μεταφέρει έως περίπου 500 kg.",

@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "Gizmo: next mode": "ຕົວຈັດການ: ໂໝດຖັດໄປ",
+  "Gizmo: off": "ຕົວຈັດການ: ປິດ",
+  "Gizmo: in Studio": "ຕົວຈັດການ: ໃນ Studio",
+  "Gizmo: always": "ຕົວຈັດການ: ສະເໝີ",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "ຕົວຈັດການຖືກເຊື່ອງໄວ້ເມື່ອມີການເລືອກ; ຍ້າຍ, ສຳເນົາ ແລະ ໝຸນ ຍັງສະແດງຈຸດຈັບຂອງຕົນເອງ.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "ຕົວຈັດການສະແດງໃນ Studio: ຢູ່ແຖບຂອງມັນ ຫຼື ເມື່ອເລືອກວັດຖຸແຂງຂອງ Studio.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "ຕົວຈັດການສະແດງໃນທຸກການເລືອກໃນ 3D: ລູກສອນ ແລະ ສີ່ຫຼ່ຽມຍ້າຍມັນ, ວົງແຫວນໝຸນມັນ, ກ້ອນຄິວນ້ອຍປັບຂະໜາດວັດຖຸແຂງຂອງ Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "ເລືອກລູກສອນ, ລະນາບ ຫຼື ວົງແຫວນ ຫຼື ພິມ X, Y ຫຼື Z; ຫຼື ຄລິກທີ່ຈຸດຖານ",
+  "This turns about the vertical axis (Z) only.": "ອັນນີ້ໝຸນສະເພາະອ້ອມແກນຕັ້ງ (Z) ເທົ່ານັ້ນ.",
+  "Gizmo in 3D": "ຕົວຈັດການໃນ 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "ຕົວຈັດການໃນການເລືອກ (ຍ້າຍ, ໝຸນ, ປັບຂະໜາດ) ສະແດງ",
+  "In Studio (its tab, or Studio solids selected)": "ໃນ Studio (ແຖບຂອງມັນ ຫຼື ເລືອກວັດຖຸແຂງ Studio)",
+  "On every selection": "ໃນທຸກການເລືອກ",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "ຍ້າຍ, ສຳເນົາ ແລະ ໝຸນ ໃນມຸມມອງ 3D ສະແດງຈຸດຈັບຂອງຕົນເອງບໍ່ວ່າທ່ານຈະເລືອກແນວໃດຢູ່ນີ້: ຄລິກລູກສອນ, ສີ່ຫຼ່ຽມ ຫຼື ວົງແຫວນ ຫຼື ກົດ X, Y ຫຼື Z ເພື່ອເລືອກທິດທາງ.",
   "The door is wider than the car.": "ປະຕູກວ້າງກວ່າຫ້ອງໂດຍສານ.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ລິຟບ້ານ (EN 81-41) ແລ່ນໄດ້ສູງສຸດ 0.15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ລິຟບ້ານ (EN 81-41) ບັນທຸກໄດ້ປະມານ 500 kg.",

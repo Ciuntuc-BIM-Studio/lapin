@@ -235,7 +235,7 @@ Alege o muchie, un colț sau o linie trasă de-a curmezișul unei fețe a unui s
 
 **O muchie curbă întreagă.** Marginea unui cilindru, sau muchia lăsată de un arc tras de-a curmezișul unei fețe, se alege întreagă: se luminează pe toată lungimea și se mută dintr-o bucată, toate punctele ei cu același vector, așa că bucățile ei rămân ale aceleiași curbe. Cercul de sus al unui cilindru mutat lateral face un cilindru oblic, cu laturile tot plane.
 
-**Gizmo-ul.** Cu **View → Gizmo** pornit, săgețile roșie, verde și albastră stau la mijlocul a ce e ales. Trage o săgeată ca să muți de-a lungul acelei axe, cu aceeași previzualizare, aceleași agățări și aceleași refuzuri ca la **Mută**; când eliberezi butonul, mutarea se face. Un clic pe o săgeată fără tragere pornește mutarea ținută pe acea axă: tastează o distanță și <kbd>Enter</kbd>.
+**Gizmo-ul.** Pe o muchie sau un colț ales, dacă **View → Gizmo** nu e oprit, săgețile roșie, verde și albastră stau la mijlocul a ce e ales. Trage o săgeată ca să muți de-a lungul acelei axe, cu aceeași previzualizare, aceleași agățări și aceleași refuzuri ca la **Mută**; când eliberezi butonul, mutarea se face. Un clic pe o săgeată fără tragere pornește mutarea ținută pe acea axă: tastează o distanță și <kbd>Enter</kbd>.
 
 ![Un colț al unui bloc tras în sus și în afară pe fața lui laterală cu agățarea În planul: acea față luminată și păstrată plană, fața de sus și cea pe care o părăsește, pliate](shots/studio-move-vertex.webp)
 

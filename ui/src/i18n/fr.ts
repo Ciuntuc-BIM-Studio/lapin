@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  "Gizmo: next mode": "Manipulateur : mode suivant",
+  "Gizmo: off": "Manipulateur : désactivé",
+  "Gizmo: in Studio": "Manipulateur : dans Studio",
+  "Gizmo: always": "Manipulateur : toujours",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Le manipulateur est masqué sur une sélection ; Déplacer, Copier et Faire pivoter affichent toutefois leurs propres poignées.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Le manipulateur s'affiche dans Studio : sur son onglet, ou quand des solides Studio sont sélectionnés.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Le manipulateur s'affiche sur toute sélection en 3D : les flèches et les carrés la déplacent, les anneaux la font pivoter, les petits cubes mettent à l'échelle un solide Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Choisissez une flèche, un plan ou un anneau, ou saisissez X, Y ou Z ; ou cliquez sur un point de base",
+  "This turns about the vertical axis (Z) only.": "Cela pivote uniquement autour de l'axe vertical (Z).",
+  "Gizmo in 3D": "Manipulateur en 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Le manipulateur sur une sélection (déplacer, pivoter, mettre à l'échelle) s'affiche",
+  "In Studio (its tab, or Studio solids selected)": "Dans Studio (son onglet, ou solides Studio sélectionnés)",
+  "On every selection": "Sur toute sélection",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Déplacer, Copier et Faire pivoter dans la vue 3D affichent leurs propres poignées quel que soit votre choix ici : cliquez sur une flèche, un carré ou un anneau, ou appuyez sur X, Y ou Z, pour choisir la direction.",
   "The door is wider than the car.": "La porte est plus large que la cabine.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Un élévateur domestique (EN 81-41) roule à 0,15 m/s au plus.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Un élévateur domestique (EN 81-41) porte jusqu'à environ 500 kg.",

@@ -1,6 +1,20 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "Gizmo: next mode": "ตัวจัดการ: โหมดถัดไป",
+  "Gizmo: off": "ตัวจัดการ: ปิด",
+  "Gizmo: in Studio": "ตัวจัดการ: ในสตูดิโอ",
+  "Gizmo: always": "ตัวจัดการ: เสมอ",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "ตัวจัดการถูกซ่อนเมื่อมีการเลือก; ย้าย คัดลอก และหมุน ยังคงแสดงจุดจับของตัวเอง.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "ตัวจัดการแสดงในสตูดิโอ: บนแท็บของสตูดิโอ หรือเมื่อเลือกโซลิดของสตูดิโอ.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "ตัวจัดการแสดงกับทุกการเลือกใน 3D: ลูกศรและสี่เหลี่ยมใช้ย้าย วงแหวนใช้หมุน ลูกบาศก์เล็กใช้ปรับขนาดโซลิดของสตูดิโอ.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "เลือกลูกศร ระนาบ หรือวงแหวน หรือพิมพ์ X, Y หรือ Z; หรือคลิกที่จุดฐาน",
+  "This turns about the vertical axis (Z) only.": "ตัวนี้หมุนรอบแกนตั้ง (Z) เท่านั้น.",
+  "Gizmo in 3D": "ตัวจัดการใน 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "ตัวจัดการบนส่วนที่เลือก (ย้าย หมุน ปรับขนาด) แสดง",
+  "In Studio (its tab, or Studio solids selected)": "ในสตูดิโอ (แท็บของสตูดิโอ หรือเลือกโซลิดของสตูดิโอ)",
+  "On every selection": "ทุกส่วนที่เลือก",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "ย้าย คัดลอก และหมุน ในมุมมอง 3D แสดงจุดจับของตัวเองไม่ว่าคุณจะเลือกอะไรที่นี่: คลิกลูกศร สี่เหลี่ยม หรือวงแหวน หรือกด X, Y หรือ Z เพื่อเลือกทิศทาง.",
   "The door is wider than the car.": "ประตูกว้างกว่าห้องโดยสาร.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ลิฟต์บ้าน (EN 81-41) วิ่งได้ไม่เกิน 0.15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ลิฟต์บ้าน (EN 81-41) รับน้ำหนักได้ราว 500 kg.",

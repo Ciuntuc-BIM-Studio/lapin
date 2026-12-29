@@ -14,6 +14,7 @@ import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
 import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
+import { GIZMO_PROMPT } from '../gizmoModel';
 import { movable, setFilter as setSubFilter, subMoveHook, useSubPick } from '../subPick';
 import { sketchPlaneOpen } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
@@ -78,6 +79,8 @@ export interface CadHost {
 type Next = Step | null | void | Promise<Step | null | void>;
 export interface Step {
   prompt: string;
+  /** In the 3D view, this step is Rotate's first (the gizmo's rings stand on the selection, docs/plan-gizmo-universal.md): its copy form says whether it turns a copy. */
+  gizmo?: 'rotate' | 'rotate-copy';
   want: 'point' | 'pick' | 'select' | 'text' | 'none';
   /** The point typed coordinates and distances are relative to, and ortho squares to. */
   base?: Vec2 | null;
@@ -1033,7 +1036,9 @@ const ucsDegrees = (): number => (useCad.getState().host?.isPlan?.() ? ucsOf(use
 function rotate(startWith: 'angle' | 'reference' = 'angle', copyFirst = false): Step | null | void | Promise<Step | null | void> {
   let copy = copyFirst;
   return withSelection((ids) => ({
-    prompt: 'Base point', want: 'point',
+    // In the 3D view the gizmo's rings stand on the selection too: a ring chosen (a click, or X, Y, Z) turns it (Gizmo3D.tsx).
+    ...(in3dModel() && !draftsOnly(ids) ? { prompt: GIZMO_PROMPT, gizmo: copyFirst ? 'rotate-copy' as const : 'rotate' as const } : { prompt: 'Base point' }),
+    want: 'point',
     point: (c) => {
       const ghost = shapesOf(ids);
       const go = async (deg: number) => {

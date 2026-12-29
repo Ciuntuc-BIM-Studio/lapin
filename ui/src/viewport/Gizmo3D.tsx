@@ -8,11 +8,17 @@
  * `a,b` in a plane, degrees, a factor or a percentage): Enter applies, Esc drops it. The centre's dot moves the pivot alone,
  * snapped to the model (a double click puts it back in the middle); World, Local and Plane turn the gizmo to the world, the
  * first element's own run or the Studio work plane. Grips, Move and Rotate stay as they were.
+ *
+ * Where it shows (docs/plan-gizmo-universal.md): by `Display.gizmoMode` (off, Studio: its tab or Studio solids selected, always); and,
+ * whatever the mode, for Move, Copy and Rotate started in the 3D view with a selection, which show only their own handles (arrows and
+ * squares, or rings): a handle clicked, or X, Y, Z (Shift for the plane, the same key again for the gizmo's Local axis, a third time
+ * to let go) holds a direction, the mouse previews along it and a click, or a typed value and Enter, does it; a click on the model
+ * instead is the command's base point, as ever.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useUi } from '../app/store';
+import { notify, useUi } from '../app/store';
 import { useDisplay } from '../app/display';
 import { gridSnapStep, useGridScale } from '../app/prefs';
 import { claimValue } from '../app/valueOwner';
@@ -21,18 +27,21 @@ import { num } from '../engine/model';
 import { gizmoOpsFor } from '../platform/modules';
 import { shownSelection } from '../platform/groups';
 import { useCameraWhile, type Vec3 } from './camera';
-import { carriedWith, useMove3d } from './moveIn3d';
+import { carriedWith, endMove3d, useMove3d } from './moveIn3d';
+import { cancel as cancelCommand, useCad } from './cad/session';
+import { keyIsForField } from './overlayKeys';
 import { useAxisDrag } from './axisDrag';
 import { formatLength, parseLength } from './liveInput';
-import { projector, rayAt, snapAt, type ViewRefs } from './scene3d';
+import { insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { objectSnapsOn } from './Grips3D';
 import { t } from '../i18n';
 import { frameOfView } from './workPlane';
 import { useWorkPlane } from './sketch/sketch3d';
 import { movable, useSubPick } from './subPick';
 import {
-  AXIS_COLOR, alongAxis, angleAbout, frameFor, inFrame, middle, moveRequest, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest,
-  typedValue, upright, useGizmo, valueLabel, worthIt, type GizmoAxis, type GizmoFrame, type GizmoHandle,
+  AXIS_COLOR, alongAxis, angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, middle, moveRequest,
+  nextHold, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest, typedValue, upright, useGizmo, useGizmoHold, valueLabel, worthIt,
+  type GizmoAxis, type GizmoCmd, type GizmoFrame, type GizmoHandle,
 } from './gizmoModel';
 
 
@@ -59,12 +68,19 @@ interface Drag {
 }
 
 export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { invalidate: React.RefObject<() => void> }) {
-  const on = useDisplay((d) => d.gizmo3d);
+  const mode = useDisplay((d) => d.gizmoMode);
+  const tab = useUi((s) => s.tab);
   const selected = useUi((s) => s.selected);
   const tool = useUi((s) => s.tool);
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
   const moving = useMove3d((s) => s.ids.length > 0);
+  // Move or Copy waiting for its base point, or Rotate for its hinge, in the 3D view: the gizmo shows that command's handles.
+  const moveCmd = useMove3d((s) => (s.ids.length > 0 && !s.base && !s.drag ? (s.copy ? 'copy' : 'move') : null));
+  const rotateStep = useCad((s) => s.step?.gizmo ?? null);
+  const cmd: GizmoCmd | null = moveCmd ?? (rotateStep ? 'rotate' : null);
+  const cmdCopy = cmd === 'copy' || rotateStep === 'rotate-copy';
+  const hold = useGizmoHold((s) => s.hold);
   const axisDrag = useAxisDrag((s) => !!s.spec);
   const { space, pivot: pivotSet, pivotFor } = useGizmo();
   const workPlane = useWorkPlane((s) => s.plane?.planeId ?? null);
@@ -74,17 +90,29 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const [drag, setDragState] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const setDrag = (d: Drag | null) => { dragRef.current = d; setDragState(d); };
-  const [armed, setArmed] = useState<{ handle: GizmoHandle; text: string } | null>(null);
+  const [armed, setArmed] = useState<{ handle: GizmoHandle; text: string; held?: boolean } | null>(null);
+  const armedRef = useRef(armed);
+  armedRef.current = armed;
+  /** The live value of a direction held by key (the mouse's, or the text typed). */
+  const [preview, setPreviewState] = useState<Drag | null>(null);
+  const previewRef = useRef<Drag | null>(null);
+  const setPreview = (d: Drag | null) => { previewRef.current = d; setPreviewState(d); };
+  /** Where the cursor was last (client px), and where the held direction's value is measured from. */
+  const pointer = useRef<{ x: number; y: number; shift: boolean } | null>(null);
+  const fromRef = useRef<Vec3 | null>(null);
+  const spaceBefore = useRef<'world' | 'local' | 'plane' | null>(null);
   const [tick, setTick] = useState(0);
 
   const chosen = useMemo(() => selected.map((id) => nodes.get(id)).filter((n): n is NonNullable<typeof n> => !!n), [selected, nodes]);
-  const usable = chosen.length > 0 && chosen.length === selected.length
-    && chosen.every((n) => n.editable && n.props.pinned !== true && !['IfcBuildingStorey', 'IfcProject', 'IfcSite', 'IfcBuilding', 'LapinView'].includes(n.type));
+  const usable = gizmoUsable(chosen, selected.length);
   // Edges, corners or lines of a solid picked: their own gizmo stands there instead (modules/studio/SubGizmo3D.tsx).
   const subPicked = useSubPick((s) => movable(s.picked));
-  const shown = on && usable && !tool && !moving && !axisDrag && !subPicked;
+  // Studio solids all (a module's free turns and scales: Studio's) are what the 'studio' mode looks for beside its tab.
+  const opsAll = useMemo(() => (usable ? gizmoOpsFor(chosen) : null), [usable, chosen]);
+  const passive = gizmoShown(mode, { studioTab: tab === 'studio', studioSelection: !!opsAll, subPick: false }) && !moving;
+  const shown = usable && !tool && !axisDrag && !subPicked && (cmd ? true : passive);
   useCameraWhile(shown);
-  const ops = useMemo(() => (shown ? gizmoOpsFor(chosen) : null), [shown, chosen]);
+  const ops = shown ? opsAll : null;
   const selKey = selected.join(',');
 
   // What is carried on the screen (the selection, its openings and fills), and its box in the model.
@@ -110,6 +138,8 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     return f ? { right: f.right, normal: f.normal } : null;
   }, [workPlane, nodes]);
   const frame: GizmoFrame = frameFor(space, chosen[0], plane);
+  /** A ring about this axis is offered: any element turns about the upright, a module's own solids about any axis. */
+  const canTurn = (a: GizmoAxis) => upright(frame[a]) || !!ops;
   const pivot = pivotSet && pivotFor === selKey ? pivotSet : box ? middle(box.min, box.max) : null;
 
   // The carried objects and where they stood.
@@ -141,7 +171,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => restore(), []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { restore(); setDrag(null); setArmed(null); }, [selKey, shown]);
+  useEffect(() => { restore(); setDrag(null); setArmed(null); setPreview(null); releaseHold(); }, [selKey, shown, cmd]);
 
   const level = () => num(activeStorey() ?? undefined, 'elevation');
   /** How long a metre is on the screen at the pivot (px). */
@@ -246,21 +276,29 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     return d;
   };
 
-  const apply = async (d: Drag, copy: boolean) => {
+  const apply = async (d: Drag, copyHeld: boolean) => {
     const h = d.handle;
     if (!pivot) return;
     const ids = [...selected];
+    // The command that asked for the gizmo (Move, Copy, Rotate) ends with the operation: one command, one undo step.
+    const command = cmd;
+    const copy = copyHeld || cmdCopy;
     try {
       if (h.kind === 'move' || h.kind === 'plane') {
         if (!worthIt(h, { by: d.by })) return;
         const r = moveRequest(ids, d.by, copy);
         await execute(r.command, r.args);
+        // A copy goes on as Copy's own does: the next click is another copy from the pivot, `*N` and `/N` make a row of the one made.
+        if (command === 'copy') {
+          useMove3d.setState({ base: pivot, at: { point: addk(pivot, d.by), kind: 'On level' }, lock: null, text: '', last: d.by });
+        } else if (command === 'move') endMove3d();
       } else if (h.kind === 'turn') {
         if (!worthIt(h, { degrees: d.degrees })) return;
         const axis = frame[h.axis];
         const r = turnRequest(ids, pivot, axis, d.degrees, copy);
         if (r) await execute(r.command, r.args);
         else if (ops) await ops.turn(ids, pivot, axis, d.degrees);
+        if (command === 'rotate') cancelCommand(true);
       } else if (h.kind === 'scale') {
         if (!worthIt(h, { factor: d.factor }) || !ops?.scale) return;
         await ops.scale(ids, pivot, d.factor, h.axis === 'all' ? null : frame[h.axis]);
@@ -272,6 +310,99 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
       setTick((n) => n + 1);
     }
   };
+
+  /** Where a handle's value is measured from when it is held by key: the cursor's own place on the axis, the plane or the ring. */
+  const originFor = (h: GizmoHandle, ray: ReturnType<typeof rayAt>): Vec3 => {
+    if (!pivot) return { x: 0, y: 0, z: 0 };
+    if (ray && h.kind === 'move') { const t = alongAxis(pivot, frame[h.axis], ray); return t != null ? addk(pivot, frame[h.axis], t) : pivot; }
+    if (ray && h.kind === 'plane') return rayOnPlane(pivot, frame[h.normal], ray) ?? pivot;
+    if (h.kind === 'turn') return (ray ? rayOnPlane(pivot, frame[h.axis], ray) : null) ?? addk(pivot, frame[planeAxes(h.axis)[0]], L);
+    return pivot;
+  };
+  const blank = (h: GizmoHandle, from: Vec3, text: string): Drag => ({ handle: h, from, start: { x: 0, y: 0 }, moved: true, by: { x: 0, y: 0, z: 0 }, along: 0, plane: [0, 0], degrees: 0, factor: 1, text, snap: null });
+  /** The held direction's value from the cursor (or the text typed): previewed on the screen. */
+  const refreshHeld = () => {
+    const a = armedRef.current;
+    if (!a?.held || !pivot) return;
+    const r = canvas.current?.getBoundingClientRect();
+    const at = pointer.current ?? (r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, shift: false } : null);
+    if (!at) return;
+    if (!fromRef.current) fromRef.current = originFor(a.handle, rayAt(refsRef.current, at.x, at.y));
+    const d = follow(blank(a.handle, fromRef.current, a.text), at.x, at.y, at.shift);
+    setPreview(d);
+    carry(matrixOf(d));
+  };
+  const refreshRef = useRef(refreshHeld);
+  refreshRef.current = refreshHeld;
+  // A new direction (or the frame it is in) is measured from the cursor's place anew.
+  useEffect(() => { fromRef.current = null; if (armed?.held) refreshRef.current(); }, [armed?.held, armed ? keyOf(armed.handle) : '', armed?.text, space]);
+
+  /** Lets the held direction go (the gizmo's frame as it was before, the preview put back). */
+  function releaseHold() {
+    if (useGizmoHold.getState().hold) useGizmoHold.setState({ hold: null });
+    if (spaceBefore.current) { useGizmo.setState({ space: spaceBefore.current }); spaceBefore.current = null; }
+    fromRef.current = null;
+  }
+  /** X, Y or Z pressed (Shift: the plane): the world's axis, then the gizmo's Local one, then none. */
+  const holdKey = (axis: GizmoAxis, shift: boolean) => {
+    if (!cmd || !pivot) return;
+    const prev = useGizmoHold.getState().hold;
+    const next = nextHold(prev, axis, shift, cmd);
+    if (next && cmd === 'rotate' && !canTurn(axis)) { notify('This turns about the vertical axis (Z) only.'); return; }
+    if (!next) { releaseHold(); setArmed(null); setPreview(null); restore(); return; }
+    if (!prev && spaceBefore.current == null) spaceBefore.current = space;
+    useGizmo.setState({ space: next.local ? 'local' : 'world' });
+    useGizmoHold.setState({ hold: next });
+    fromRef.current = null;
+    setDrag(null);
+    setArmed({ handle: holdHandle(next, cmd), text: '', held: true });
+  };
+  const holdKeyRef = useRef(holdKey);
+  holdKeyRef.current = holdKey;
+  /** The held direction applied as the preview stands (a click). */
+  const applyHeld = (copy: boolean) => {
+    const d = previewRef.current;
+    const a = armedRef.current;
+    if (!d || !a?.held) return;
+    setArmed(null); setPreview(null); releaseHold();
+    void apply(d, copy);
+  };
+  const applyHeldRef = useRef(applyHeld);
+  applyHeldRef.current = applyHeld;
+
+  // The command's keys and clicks while a direction can be held: X, Y, Z (only while the input box and the command line are empty,
+  // so no keyword and no typed value loses a letter), the cursor's place, and the click that does it.
+  useEffect(() => {
+    if (!shown || !cmd) return;
+    const onKey = (e: KeyboardEvent) => {
+      const axis = holdAxisOf(e.key);
+      if (!axis || e.repeat) return;
+      if (keyIsForField(e, '[data-gizmo="typed"]')) return;
+      const box = (e.target as HTMLElement | null)?.closest?.('[data-gizmo="typed"] input') as HTMLInputElement | null;
+      if (!holdKeyTaken(e, box?.value ?? '', useCad.getState().buffer)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      holdKeyRef.current(axis, e.shiftKey);
+    };
+    const onMove = (e: PointerEvent) => {
+      pointer.current = { x: e.clientX, y: e.clientY, shift: e.shiftKey };
+      if (armedRef.current?.held && !dragRef.current) refreshRef.current();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !armedRef.current?.held || !insideView(canvas.current, e.clientX, e.clientY)) return;
+      if ((e.target as Element | null)?.closest?.('.mode-chip, .axis-drag-value, .grip3d, .gizmo3d-space, input, button')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      applyHeldRef.current(e.ctrlKey || e.metaKey);
+    };
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerdown', onDown, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerdown', onDown, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, cmd, canvas]);
 
   // The window's mouse and keys while a handle is dragged.
   useEffect(() => {
@@ -345,14 +476,12 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const project = projector(refs);
   const o = project(pivot);
   if (!o) return null;
-  const free = !!ops;
-  const canTurn = (a: GizmoAxis) => upright(frame[a]) || free;
   const end = (a: GizmoAxis, k: number) => project(addk(pivot, frame[a], L * k));
 
   const press = (h: GizmoHandle) => (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.stopPropagation(); e.preventDefault();
-    setArmed(null);
+    setArmed(null); setPreview(null); releaseHold();
     const ray = rayAt(refs, e.clientX, e.clientY);
     let from = pivot;
     if (ray && h.kind === 'move') { const t = alongAxis(pivot, frame[h.axis], ray); if (t != null) from = addk(pivot, frame[h.axis], t); }
@@ -364,10 +493,13 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
 
   const active = drag?.handle ?? armed?.handle ?? null;
   const dim = (h: GizmoHandle) => (active && keyOf(active) !== keyOf(h) ? 0.25 : 1);
-  const label = drag && (drag.moved || drag.text) ? valueLabel(drag.handle, { along: drag.along, by: drag.plane, degrees: drag.degrees, factor: drag.factor }, formatLength) : null;
+  const live = drag ?? (armed?.held ? preview : null);
+  const label = live && (live.moved || live.text) ? valueLabel(live.handle, { along: live.along, by: live.plane, degrees: live.degrees, factor: live.factor }, formatLength) : null;
+  const handles = commandHandles(cmd);
   const armedAt = armed ? (armed.handle.kind === 'move' || armed.handle.kind === 'scale' && armed.handle.axis !== 'all' ? end(armed.handle.axis as GizmoAxis, 1.15) : armed.handle.kind === 'turn' ? end(planeAxes(armed.handle.axis)[0], 0.8) : { x: o.x + 18, y: o.y + 18 }) : null;
   const applyTyped = () => {
     if (!armed) return;
+    if (armed.held && !armed.text.trim()) { applyHeld(false); return; }
     const v = typedValue(armed.handle, armed.text, (t) => parseLength(t));
     if (v == null) return;
     const h = armed.handle;
@@ -376,7 +508,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     else if (h.kind === 'plane' && Array.isArray(v)) { const [a, b] = planeAxes(h.normal); d.by = inFrame(frame, { [a]: v[0], [b]: v[1] }); }
     else if (h.kind === 'turn' && typeof v === 'number') d.degrees = v;
     else if (h.kind === 'scale' && typeof v === 'number') d.factor = v;
-    setArmed(null);
+    setArmed(null); setPreview(null); releaseHold();
     void apply(d, false);
   };
   const placeholder = armed ? (armed.handle.kind === 'move' ? 'Distance' : armed.handle.kind === 'plane' ? 'a, b' : armed.handle.kind === 'turn' ? 'Angle (°)' : 'Factor') : '';
@@ -384,7 +516,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   return (
     <>
       <svg className="grip-overlay gizmo3d" data-testid="gizmo3d">
-        {AXES.filter(canTurn).map((a) => {
+        {handles.rings && AXES.filter(canTurn).map((a) => {
           const pts = ringPoints(pivot, frame, a, L * 0.78).map(project);
           if (pts.some((p) => !p)) return null;
           const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p!.x.toFixed(1)},${p!.y.toFixed(1)}`).join('');
@@ -396,18 +528,18 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
             </g>
           );
         })}
-        {AXES.map((n) => {
+        {handles.planes && AXES.map((n) => {
           const [a, b] = planeAxes(n);
           const q = [addk(addk(pivot, frame[a], L * 0.22), frame[b], L * 0.22), addk(addk(pivot, frame[a], L * 0.4), frame[b], L * 0.22), addk(addk(pivot, frame[a], L * 0.4), frame[b], L * 0.4), addk(addk(pivot, frame[a], L * 0.22), frame[b], L * 0.4)].map(project);
           if (q.some((p) => !p)) return null;
           const h: GizmoHandle = { kind: 'plane', normal: n };
           return <polygon key={`plane-${n}`} points={q.map((p) => `${p!.x},${p!.y}`).join(' ')} fill={AXIS_COLOR[n]} fillOpacity={0.35} stroke={AXIS_COLOR[n]} className="grip3d" data-gizmo={`plane-${n}`} opacity={dim(h)} style={{ cursor: 'move' }} onPointerDown={press(h)}><title>{t('Move in the plane')}</title></polygon>;
         })}
-        {AXES.map((a) => {
+        {handles.arrows && AXES.map((a) => {
           const tip = end(a, 1);
           if (!tip) return null;
           const h: GizmoHandle = { kind: 'move', axis: a };
-          const s = ops?.scale ? end(a, 0.62) : null;
+          const s = handles.scale && ops?.scale ? end(a, 0.62) : null;
           return (
             <g key={`move-${a}`} opacity={dim(h)}>
               <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[a]} strokeWidth={2.5} pointerEvents="none" />
@@ -417,21 +549,31 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
             </g>
           );
         })}
-        {ops?.scale && (() => {
+        {handles.scale && ops?.scale && (() => {
           const c = project(addk(addk(pivot, frame.x, L * 0.35), frame.y, L * 0.35));
           return c ? <rect x={c.x - 5} y={c.y - 5} width={10} height={10} fill="#fff" stroke="#777" strokeWidth={2} className="grip3d" data-gizmo="scale-all" opacity={dim({ kind: 'scale', axis: 'all' })} style={{ cursor: 'nwse-resize' }} onPointerDown={press({ kind: 'scale', axis: 'all' })}><title>{t('Scale every way')}</title></rect> : null;
         })()}
         <circle cx={o.x} cy={o.y} r={5} fill="#fff" stroke="#333" strokeWidth={1.5} className="grip3d" data-gizmo="pivot" style={{ cursor: 'crosshair' }}
           onPointerDown={press({ kind: 'pivot' })} onDoubleClick={() => useGizmo.setState({ pivot: null, pivotFor: '' })}><title>{t('The pivot: drag it to a point of the model; a double click puts it back')}</title></circle>
-        {drag?.snap && <circle cx={drag.snap.x} cy={drag.snap.y} r={5} className="face-sketch-snap" fill="none" stroke="#e0a000" strokeWidth={2} pointerEvents="none" />}
+        {hold && (hold.plane ? planeAxes(hold.axis) : [hold.axis]).map((a) => {
+          // The held direction, long and bright through the pivot.
+          const p = project(addk(pivot, frame[a], -L * 3)), q = project(addk(pivot, frame[a], L * 3));
+          return p && q ? <line key={`hold-${a}`} data-gizmo={`hold-${a}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={AXIS_COLOR[a]} strokeWidth={3} strokeLinecap="round" pointerEvents="none" /> : null;
+        })}
+        {live?.snap && <circle cx={live.snap.x} cy={live.snap.y} r={5} className="face-sketch-snap" fill="none" stroke="#e0a000" strokeWidth={2} pointerEvents="none" />}
       </svg>
       {label && <div className="axis-drag-value" style={{ left: o.x + 16, top: o.y - 34 }} data-gizmo="value" data-no-i18n><span>{label}</span></div>}
       {armed && armedAt && (
         <div className="axis-drag-value" style={{ left: armedAt.x + 10, top: armedAt.y - 12 }} data-gizmo="typed">
           <input autoFocus value={armed.text} placeholder={placeholder} aria-label={placeholder}
             onChange={(e) => setArmed({ ...armed, text: e.target.value })}
-            onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') applyTyped(); else if (e.key === 'Escape') setArmed(null); }}
-            onBlur={() => setArmed(null)} />
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') applyTyped();
+              // A held direction lets go first (what is typed first); the next Escape is the command's.
+              else if (e.key === 'Escape') { if (armed.held) { if (armed.text) setArmed({ ...armed, text: '' }); else { setArmed(null); setPreview(null); releaseHold(); restore(); } } else setArmed(null); }
+            }}
+            onBlur={() => { if (!armed.held) setArmed(null); }} />
         </div>
       )}
       <div className="gizmo3d-space" style={{ left: o.x - 60, top: o.y + SIZE + 14 }} data-gizmo="space">

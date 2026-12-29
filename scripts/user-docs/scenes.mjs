@@ -24818,7 +24818,7 @@ export const scenes = [
       // View → Gizmo on (after the picks, so its arrows do not stand over the second end): it stands between them; its blue arrow
       // dragged up, 1.5 m typed while holding it, let go.
       await page.mouse.move(5, 5);
-      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmo3d: true }));
+      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'studio' }));
       await t.wait(600);
       t.expect(await page.locator('[data-subgizmo=arrows]').count() === 1, 'the gizmo stands on the two picks');
       const tip = page.locator('[data-subgizmo=move-z-tip]');
@@ -24871,7 +24871,7 @@ export const scenes = [
       t.expect(await page.locator('[data-subpick=shapes] [data-subpick-curve=whole]').count() === 1, 'a chord of the rim lights the whole curved edge');
       await page.mouse.move(5, 5);
       await page.locator('[data-subpick=close]').click();
-      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmo3d: false }));
+      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'studio' }));
       void cyl;
     },
   },
@@ -24968,6 +24968,62 @@ export const scenes = [
       await t.wait(300);
       await t.shot('studio-follow-path', { of: '[data-testid=view3d]', pad: 0 });
       await t.keys('Escape');
+    },
+  },
+  {
+    // Move and Rotate through the gizmo in 3D (docs/plan-gizmo-universal.md, stage 2): with a floor selected, Move shows the arrows and
+    // squares only, X holds the red axis and 2 m typed moves it; Rotate shows the rings only and 90° typed turns it.
+    id: 'gizmo-3d-commands',
+    touches: ['core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, 0], [4, 0], [4, 3], [0, 3]] })).id;
+      const look = async (target, azimuth, pitch, distance) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(700);
+      };
+      const box = () => page.evaluate(async (ids) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.boxOf?.(ids) ?? null, [slab]);
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      await t.ui({ view: '3d', selection: slab, selected: [slab] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await look({ x: 2, y: 1.5, z: 0 }, -Math.PI * 0.62, -0.6, 10);
+      const b0 = await box();
+      t.expect(!!b0, 'the floor is drawn in 3D');
+      // The gizmo's default mode is Studio: nothing on a floor until a command asks.
+      await page.evaluate(() => document.activeElement?.blur?.());
+      t.expect(await page.locator('[data-testid=gizmo3d]').count() === 0, 'a floor selected shows no gizmo in the Studio mode');
+      await t.keys('m', ' ');
+      await t.wait(600);
+      t.expect(await page.locator('[data-gizmo=move-x]').count() >= 1 && await page.locator('[data-gizmo=plane-z]').count() === 1, 'Move shows the arrows and the squares');
+      t.expect(await page.locator('[data-gizmo=turn-z]').count() === 0, 'Move shows no ring');
+      await t.keys('x');
+      await t.wait(400);
+      t.expect(await page.locator('[data-gizmo=hold-x]').count() === 1, 'X holds the red axis, drawn long through the pivot');
+      await t.shot('gizmo-3d-move-held', { of: '[data-testid=view3d]', pad: 0 });
+      await page.keyboard.type(await length(2));
+      await t.keys('Enter');
+      await t.wait(1500);
+      const b1 = await box();
+      t.expect(Math.abs(b1.min.x - b0.min.x - 2) < 0.01 && Math.abs(b1.min.y - b0.min.y) < 0.01, `2 m typed moves it along X (moved ${(b1.min.x - b0.min.x).toFixed(3)})`);
+      t.expect(await page.locator('[data-testid=gizmo3d]').count() === 0, 'the move ended with the gizmo');
+      // Rotate: the rings only; Z, then 90 typed.
+      await t.ui({ selection: slab, selected: [slab] });
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await t.keys('r', 'o', ' ');
+      await t.wait(600);
+      t.expect(await page.locator('[data-gizmo=turn-z]').count() >= 1 && await page.locator('[data-gizmo=move-x]').count() === 0, 'Rotate shows the rings and no arrow');
+      await t.keys('z');
+      await t.wait(400);
+      t.expect(await page.locator('[data-gizmo=hold-z]').count() === 1, 'Z holds the upright ring');
+      await t.shot('gizmo-3d-rotate-held', { of: '[data-testid=view3d]', pad: 0 });
+      await page.keyboard.type('90');
+      await t.keys('Enter');
+      await t.wait(1500);
+      const b2 = await box();
+      t.expect(Math.abs((b2.max.x - b2.min.x) - 3) < 0.01 && Math.abs((b2.max.y - b2.min.y) - 4) < 0.01, 'the floor turned a quarter: 3 m by 4 m');
     },
   },
   {

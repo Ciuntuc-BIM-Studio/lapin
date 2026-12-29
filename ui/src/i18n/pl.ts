@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  "Gizmo: next mode": "Manipulator: następny tryb",
+  "Gizmo: off": "Manipulator: wyłączony",
+  "Gizmo: in Studio": "Manipulator: w Studio",
+  "Gizmo: always": "Manipulator: zawsze",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Manipulator jest ukryty przy zaznaczeniu; Przesuń, Kopiuj i Obróć nadal pokazują własne uchwyty.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Manipulator pojawia się w Studio: na jego karcie lub gdy zaznaczone są bryły Studio.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Manipulator pojawia się przy każdym zaznaczeniu w 3D: strzałki i kwadraty przesuwają, pierścienie obracają, małe sześciany skalują bryłę Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Wybierz strzałkę, płaszczyznę lub pierścień albo wpisz X, Y lub Z; albo kliknij punkt bazowy",
+  "This turns about the vertical axis (Z) only.": "To obraca się tylko wokół osi pionowej (Z).",
+  "Gizmo in 3D": "Manipulator w 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Manipulator przy zaznaczeniu (przesuwanie, obracanie, skalowanie) pojawia się",
+  "In Studio (its tab, or Studio solids selected)": "W Studio (jego karta lub zaznaczone bryły Studio)",
+  "On every selection": "Przy każdym zaznaczeniu",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Przesuń, Kopiuj i Obróć w widoku 3D pokazują własne uchwyty niezależnie od tego, co tu wybierzesz: kliknij strzałkę, kwadrat lub pierścień albo naciśnij X, Y lub Z, aby wybrać kierunek.",
   "The door is wider than the car.": "Drzwi są szersze niż kabina.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Dźwig domowy (EN 81-41) jedzie najwyżej 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Dźwig domowy (EN 81-41) unosi do ok. 500 kg.",

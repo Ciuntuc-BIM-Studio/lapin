@@ -1,6 +1,20 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "Gizmo: next mode": "Manipulator: nästa läge",
+  "Gizmo: off": "Manipulator: av",
+  "Gizmo: in Studio": "Manipulator: i Studio",
+  "Gizmo: always": "Manipulator: alltid",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Manipulatorn är dold på en markering; Flytta, Kopiera och Rotera visar ändå sina egna handtag.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Manipulatorn visas i Studio: på dess flik, eller när Studio-solider är markerade.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Manipulatorn visas på varje markering i 3D: pilar och kvadrater flyttar, ringar roterar, små kuber skalar en Studio-solid.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Välj en pil, ett plan eller en ring, eller skriv X, Y eller Z; eller klicka på en baspunkt",
+  "This turns about the vertical axis (Z) only.": "Detta roterar bara kring den lodräta axeln (Z).",
+  "Gizmo in 3D": "Manipulator i 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Manipulatorn på en markering (flytta, rotera, skala) visas",
+  "In Studio (its tab, or Studio solids selected)": "I Studio (dess flik, eller markerade Studio-solider)",
+  "On every selection": "På varje markering",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Flytta, Kopiera och Rotera i 3D-vyn visar sina egna handtag oavsett vad du väljer här: klicka på en pil, en kvadrat eller en ring, eller tryck på X, Y eller Z för att välja riktning.",
   "The door is wider than the car.": "Dörren är bredare än korgen.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "En hemhiss (EN 81-41) går högst 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "En hemhiss (EN 81-41) bär upp till cirka 500 kg.",

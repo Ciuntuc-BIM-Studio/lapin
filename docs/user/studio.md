@@ -235,7 +235,7 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 
 **A curved edge whole.** A cylinder's rim, or the edge an arc drawn across a face made, is picked whole: it lights along all of it and moves as one, all its points by the same vector, so its pieces stay those of the same curve. A cylinder's top circle moved sideways makes an oblique cylinder whose sides are still flat.
 
-**The gizmo.** With **View → Gizmo** on, the red, green and blue arrows stand at the middle of what is picked. Drag an arrow to move it along that axis, with the same preview, snaps and refusals as **Move**; let go, and the move is made. A click on an arrow without dragging starts the move held on that axis: type a distance and <kbd>Enter</kbd>.
+**The gizmo.** On a picked edge or corner, unless **View → Gizmo** is off, the red, green and blue arrows stand at the middle of what is picked. Drag an arrow to move it along that axis, with the same preview, snaps and refusals as **Move**; let go, and the move is made. A click on an arrow without dragging starts the move held on that axis: type a distance and <kbd>Enter</kbd>.
 
 ![A corner of a block dragged up and out on its side with the In the plane of inference: that side lit and kept flat, the top and the side it leaves folded](shots/studio-move-vertex.webp)
 

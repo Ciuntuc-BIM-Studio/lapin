@@ -12,6 +12,20 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  "Gizmo: next mode": "ギズモ: 次のモード",
+  "Gizmo: off": "ギズモ: オフ",
+  "Gizmo: in Studio": "ギズモ: Studio内",
+  "Gizmo: always": "ギズモ: 常に",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "選択中はギズモが非表示です。移動、コピー、回転は、それぞれ独自のハンドルを表示します。",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "ギズモはStudioで表示されます。Studioのタブ上、またはStudioソリッドを選択したときです。",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "ギズモは3Dのすべての選択に表示されます。矢印と四角形で移動、リングで回転、小さなキューブでStudioソリッドを拡大縮小します。",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "矢印、面、リングを選ぶか、X、Y、Zを入力するか、基点をクリックします",
+  "This turns about the vertical axis (Z) only.": "これは垂直軸(Z)まわりにのみ回転します。",
+  "Gizmo in 3D": "3Dのギズモ",
+  "The gizmo on a selection (move, turn, scale) shows": "選択に対するギズモ(移動・回転・拡大縮小)の表示",
+  "In Studio (its tab, or Studio solids selected)": "Studioのみ(Studioのタブ、またはStudioソリッドの選択時)",
+  "On every selection": "すべての選択",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "3Dビューの移動、コピー、回転は、ここでの設定に関係なく独自のハンドルを表示します。矢印、四角形、リングをクリックするか、X、Y、Zを押して方向を選択してください。",
   "The door is wider than the car.": "戸がかごより広くなっています。",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ホームエレベーター（EN 81-41）の速度は最大 0.15 m/s です。",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ホームエレベーター（EN 81-41）の積載は約 500 kg までです。",

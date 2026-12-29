@@ -40,6 +40,7 @@ import './cplane';
 import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
 import { Docked } from '../shell/OverlayDock';
+import { useGizmoHold } from './gizmoModel';
 
 /** How far from a drafted shape a pick over a face still takes the face's plane (pixels). */
 const PICK_REACH_PX = 10;
@@ -210,7 +211,9 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !inside(e)) return;
-      if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, input, button')) return;
+      if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, .grip3d, .gizmo3d-space, input, button')) return;
+      // A direction held by key on the gizmo (Rotate's rings): the click applies it, the gizmo's.
+      if (useGizmoHold.getState().hold) return;
       e.stopPropagation(); e.preventDefault();
       if (facePickRef.current) { void planeOnFace(e); return; }
       if (choosing) return;

@@ -425,7 +425,13 @@ A drag in 3D always orbits the view, even when the cursor is on an element. To m
 
 #### The gizmo
 
-**View → Gizmo** (also in **Preferences → Mouse**) puts a gizmo on the selection in 3D, in the middle of what is selected. It is an addition: grips, Move and Rotate stay as they are, and it is off until you turn it on.
+A gizmo stands on the selection in 3D, in the middle of what is selected. It is an addition: grips, Move and Rotate stay as they are. **Where it shows** is your choice, in **View → Gizmo** (the first entry, **Gizmo: next mode**, goes through them; also **Preferences → Mouse**), or with the **Gizmo** button beside **Display** on the 3D view's bar, which says the mode and goes to the next at each click:
+
+- **In Studio** (the default): on the Studio tab, when every element selected is a Studio solid, and on a picked edge or corner.
+- **Always**: on every selection in 3D.
+- **Off**: never on a selection. **Move**, **Copy** and **Rotate** still show their own handles (below).
+
+A gizmo shown before this choice existed and turned on stays **Always**; one that was off reads as **In Studio**. **Gizmo: next mode** (View → Gizmo) has no key by default: give it one in **Keyboard shortcuts**.
 
 - The **red, green and blue arrows** move the selection along X, Y or Z; the **squares** between two arrows move it in their plane. A corner, a middle or a crossing of the model near the cursor gives the move its point, otherwise the grid's snap step rounds it.
 - The **rings** turn it. The blue ring (about the upright) turns any element, as Rotate does; the red and green rings, and the **small white cubes** that scale it (along one axis, or every way with the cube between the red and green arrows), are there when every element selected is a Studio solid: each turn or scale becomes a step of the solid (**Rotate**, **Scale**), listed with its other steps and redone when its sketch changes. Hold <kbd>Shift</kbd> to keep a turn to 15° and a scale to tenths.
@@ -435,6 +441,19 @@ A drag in 3D always orbits the view, even when the cursor is on an element. To m
 - **World**, **Local** and **Plane** under the gizmo turn it along the model's axes, along the first element's own run (a wall's line, an object's rotation), or onto the Studio work plane when one is active (Sketch on face, a reference plane).
 
 Each drag is one undo step.
+
+**Move, Copy and Rotate use it too.** Start **Move** (M), **Copy** (CO) or **Rotate** (RO) in the 3D view with something selected, and the gizmo stands on it with that command's handles only, whatever the mode: the arrows and squares for Move and Copy, the rings for Rotate (the red and green ones where the element can be turned that way, as above). The prompt says *Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point*.
+
+- **Pick the direction:** click an arrow, a square or a ring; or press <kbd>X</kbd>, <kbd>Y</kbd> or <kbd>Z</kbd> to hold that axis (<kbd>Shift</kbd>+<kbd>X</kbd>, <kbd>Y</kbd>, <kbd>Z</kbd> holds the plane without that axis). The same key again holds the gizmo's **Local** axis, a third time lets go. The held direction is drawn long and bright through the pivot, the others dim.
+- **Give the value:** move the mouse and the selection follows along the held direction, with the model's snaps, and a click does it; or type a distance (`a, b` in a plane, an angle for a ring) and press <kbd>Enter</kbd>. Hold <kbd>Ctrl</kbd> at the click to leave a copy. In **Copy**, `*5` or `/5` typed after a copy makes a row, as ever.
+- The letters are the gizmo's only while the box and the command line are empty, so a word you type (such as the **C** of Move's Copy) or a coordinate keeps its letters.
+- Clicking a point of the model instead is the command's base point, exactly as before. Plans, sections and sheets have no gizmo; their commands are unchanged.
+
+Each one is a single undo step, and **Adjust last operation** (Shift+F9) opens with the same distance or angle.
+
+![Move held on the red axis: the arrows only, the held axis drawn long](shots/gizmo-3d-move-held.webp)
+
+![Rotate held on the upright ring](shots/gizmo-3d-rotate-held.webp)
 
 ![A stair moved in 3D by its top step's corner onto the floor's corner](shots/model-3d-move.webp)
 

@@ -11,6 +11,20 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  "Gizmo: next mode": "Manipuliatorius: kitas režimas",
+  "Gizmo: off": "Manipuliatorius: išjungtas",
+  "Gizmo: in Studio": "Manipuliatorius: Studijoje",
+  "Gizmo: always": "Manipuliatorius: visada",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Manipuliatorius paslėptas pasirinkus objektus; Perkelti, Kopijuoti ir Pasukti vis tiek rodo savo rankenėles.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Manipuliatorius rodomas Studijoje: jos skirtuke arba kai pasirinkti Studijos kietieji kūnai.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Manipuliatorius rodomas prie kiekvieno pasirinkimo 3D: rodyklės ir kvadratai perkelia, žiedai pasuka, maži kubeliai keičia Studijos kietojo kūno mastelį.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Pasirinkite rodyklę, plokštumą ar žiedą, arba įveskite X, Y ar Z; arba spustelėkite bazinį tašką",
+  "This turns about the vertical axis (Z) only.": "Tai sukasi tik aplink vertikalią ašį (Z).",
+  "Gizmo in 3D": "Manipuliatorius 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Manipuliatorius ant pasirinkimo (perkelti, pasukti, keisti mastelį) rodomas",
+  "In Studio (its tab, or Studio solids selected)": "Studijoje (jos skirtukas arba pasirinkti Studijos kietieji kūnai)",
+  "On every selection": "Ant kiekvieno pasirinkimo",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Perkelti, Kopijuoti ir Pasukti 3D rodinyje rodo savo rankenėles, ką bepasirinktumėte čia: spustelėkite rodyklę, kvadratą ar žiedą arba paspauskite X, Y ar Z, kad pasirinktumėte kryptį.",
   "The door is wider than the car.": "Durys platesnės už kabiną.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Namų liftas (EN 81-41) važiuoja ne greičiau kaip 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Namų liftas (EN 81-41) kelia iki maždaug 500 kg.",

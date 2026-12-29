@@ -13,7 +13,7 @@ import { useDisplay } from '../../app/display';
 import { t } from '../../i18n';
 import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { projector, rayAt, type ViewRefs } from '../../viewport/scene3d';
-import { AXIS_COLOR } from '../../viewport/gizmoModel';
+import { AXIS_COLOR, gizmoShown } from '../../viewport/gizmoModel';
 import { allPicked, movable, useSubPick } from '../../viewport/subPick';
 import type { Axis3 } from '../../viewport/snap3d';
 import { beginSubMove, picksOf, refusedOf, useSubMove } from './subMoveStore';
@@ -41,7 +41,8 @@ function onAxis(pivot: Vec3, dir: Vec3, ray: { origin: Vec3; dir: Vec3 } | null)
 
 export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
   void poseKey();
-  const on = useDisplay((d) => d.gizmo3d);
+  // A sub-pick is a Studio pick: shown in 'studio' and 'always', hidden only when the gizmo is off (docs/plan-gizmo-universal.md).
+  const on = useDisplay((d) => gizmoShown(d.gizmoMode, { studioTab: false, studioSelection: false, subPick: true }));
   const view = useUi((s) => s.view);
   const tool = useUi((s) => s.tool);
   const { picked, also } = useSubPick();

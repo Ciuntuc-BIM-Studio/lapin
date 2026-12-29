@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "Gizmo: next mode": "操纵器：下一模式",
+  "Gizmo: off": "操纵器：关",
+  "Gizmo: in Studio": "操纵器：在 Studio 中",
+  "Gizmo: always": "操纵器：始终",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "选择时操纵器处于隐藏状态；移动、复制和旋转仍会显示各自的控制柄。",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "操纵器在 Studio 中显示：在其选项卡上，或选中 Studio 实体时。",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "操纵器会在 3D 中的每个选择上显示：箭头和方块用于移动，圆环用于旋转，小立方体用于缩放 Studio 实体。",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "选择箭头、平面或圆环，或输入 X、Y 或 Z；或单击基点",
+  "This turns about the vertical axis (Z) only.": "此操作只绕垂直轴（Z）旋转。",
+  "Gizmo in 3D": "3D 中的操纵器",
+  "The gizmo on a selection (move, turn, scale) shows": "选择上的操纵器（移动、旋转、缩放）显示",
+  "In Studio (its tab, or Studio solids selected)": "在 Studio 中（其选项卡，或选中 Studio 实体）",
+  "On every selection": "在每个选择上",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "无论此处如何选择，3D 视图中的移动、复制和旋转都会显示各自的控制柄：单击箭头、方块或圆环，或按 X、Y 或 Z 来选择方向。",
   "The door is wider than the car.": "门比轿厢宽。",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "家用电梯（EN 81-41）速度最多 0.15 m/s。",
   "A home lift (EN 81-41) carries up to about 500 kg.": "家用电梯（EN 81-41）载重约 500 kg 以内。",

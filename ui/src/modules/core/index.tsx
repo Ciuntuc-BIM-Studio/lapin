@@ -5,7 +5,7 @@ import { LibraryImportHost } from '../../platform/ImportPreview';
 import { StoreySection } from './StoreySection';
 import { ImpactReview3D, ImpactReviewHost } from '../../viewport/ImpactReviewBar';
 import { toggleMethodPalette } from '../../shell/MethodPalette';
-import { toggleDrafts3d, toggleDragMove3d, toggleGizmo3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
+import { toggleDrafts3d, toggleDragMove3d, cycleGizmoMode, setGizmoMode, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
 import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelLeft, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
@@ -19,6 +19,7 @@ import { toggleRendering } from '../../viewport/renderMode';
 import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
 import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
+import { gizmoNotice } from '../../viewport/gizmoModel';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
 import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
@@ -528,8 +529,13 @@ const core: LapinModule = {
         { id: 'view.orbitSelection', label: 'Orbit around selection', icon: Orbit, run: () => { toggleOrbitSelection(); notify(useDisplay.getState().orbitSelection ? 'The 3D view orbits round the selection, or the point under the cursor.' : 'The 3D view orbits round its middle.'); } },
         // A selected element pressed, held still a moment and dragged in 3D moves, snapped (docs/plan-3d-modelling.md, report #104); off, the drag orbits.
         { id: 'view.dragMove3d', label: 'Drag to move in 3D', icon: Move, run: () => { toggleDragMove3d(); notify(useDisplay.getState().dragMove3d ? 'A selected element held still for a moment in 3D, then dragged, moves, snapped to the others.' : 'A drag in 3D orbits, even on the selection.'); } },
-        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; viewport/Gizmo3D.tsx): arrows, planes, rings, scale handles; off by default.
-        { id: 'view.gizmo3d', label: 'Gizmo', icon: Move3d, run: () => { toggleGizmo3d(); notify(useDisplay.getState().gizmo3d ? 'The selection in 3D shows a gizmo: arrows and squares move it, rings turn it, small cubes scale a Studio solid.' : 'The gizmo is hidden.'); } },
+        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; docs/plan-gizmo-universal.md): off, in Studio (the default) or always; Move, Copy and Rotate show their own handles whatever the mode.
+        splitTool('view.gizmoTools', [
+          { id: 'view.gizmo3d', label: 'Gizmo: next mode', icon: Move3d, run: () => { cycleGizmoMode(); notify(gizmoNotice(useDisplay.getState().gizmoMode)); } },
+          { id: 'view.gizmoOff', label: 'Gizmo: off', icon: Move3d, run: () => { setGizmoMode('off'); notify(gizmoNotice('off')); } },
+          { id: 'view.gizmoStudio', label: 'Gizmo: in Studio', icon: Move3d, run: () => { setGizmoMode('studio'); notify(gizmoNotice('studio')); } },
+          { id: 'view.gizmoAlways', label: 'Gizmo: always', icon: Move3d, run: () => { setGizmoMode('always'); notify(gizmoNotice('always')); } },
+        ]),
         // Drill-down picking (platform/assemblies.ts): a part picks its whole first, then a level deeper each click; off by default, kept on this computer.
         { id: 'view.drillSelect', label: 'Drill into assemblies', icon: ListTree, run: () => { toggleDrillSelect(); notify(useDisplay.getState().drillSelect ? 'A click picks the whole first, then its parts one level at a time; Esc steps back up.' : 'A click picks the element under the cursor (a group\'s member, its group).'); } },
         // The drawing methods palette (forum topic 352, decision 1021): a drawing tool's methods as icons over the view; kept on this computer.

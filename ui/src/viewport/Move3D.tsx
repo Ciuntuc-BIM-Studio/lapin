@@ -30,6 +30,7 @@ import { beginMove3d, carriedWith, endMove3d, moveArgs, moves, moveTarget, rowRe
 import { hitAt, insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3 } from './snap3d';
 import { letterAxis } from './path3dModel';
+import { GIZMO_PROMPT, gizmoUsable, useGizmoHold } from './gizmoModel';
 import { Docked } from '../shell/OverlayDock';
 
 /** How long a press stays still on the selection before a drag moves it (ms). */
@@ -161,7 +162,9 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
     };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !insideView(canvas.current, e.clientX, e.clientY)) return;
-      if ((e.target as Element | null)?.closest?.('.mode-chip, .axis-drag-value, input, button')) return;
+      if ((e.target as Element | null)?.closest?.('.mode-chip, .axis-drag-value, .grip3d, .gizmo3d-space, input, button')) return;
+      // A direction held by key (X, Y, Z) on the gizmo: the click applies it, the gizmo's (docs/plan-gizmo-universal.md).
+      if (useGizmoHold.getState().hold) return;
       e.stopPropagation(); e.preventDefault();
       const s = useMove3d.getState();
       if (s.drag) return;
@@ -306,7 +309,8 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
   const label = by ? formatLength(Math.hypot(by.x, by.y, by.z)) : '';
   const markClass = at?.kind === 'Endpoint' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
   const title = st.copy ? 'Copy' : 'Move';
-  const hint = !st.base ? 'Click the base point: a corner, an edge, a face' : st.drag ? 'Let go where it goes · → ← ↑ lock an axis · Esc cancels'
+  const gizmoOffered = (() => { const ns = useSession.getState().nodes; return gizmoUsable(st.ids.map((id) => ns.get(id)).filter((n): n is NonNullable<typeof n> => !!n), st.ids.length); })();
+  const hint = !st.base ? (gizmoOffered ? GIZMO_PROMPT : 'Click the base point: a corner, an edge, a face') : st.drag ? 'Let go where it goes · → ← ↑ lock an axis · Esc cancels'
     : st.copy ? 'Click where each copy goes, or type a length or dx,dy,dz · Enter or Esc ends' : 'Click where it goes, or type a length or dx,dy,dz · Esc cancels';
   const rowHint = st.copy && st.last ? 'After a copy: *5 makes five in a row, /5 five evenly up to it' : !st.drag ? 'Ctrl: copy or move' : null;
 

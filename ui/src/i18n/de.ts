@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  "Gizmo: next mode": "Gizmo: nächster Modus",
+  "Gizmo: off": "Gizmo: aus",
+  "Gizmo: in Studio": "Gizmo: in Studio",
+  "Gizmo: always": "Gizmo: immer",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Das Gizmo ist bei einer Auswahl ausgeblendet; Verschieben, Kopieren und Drehen zeigen weiterhin ihre eigenen Griffe.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Das Gizmo erscheint in Studio: auf seiner Registerkarte oder wenn Studio-Körper ausgewählt sind.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Das Gizmo erscheint bei jeder Auswahl in 3D: Pfeile und Quadrate verschieben sie, Ringe drehen sie, kleine Würfel skalieren einen Studio-Körper.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Wählen Sie einen Pfeil, eine Ebene oder einen Ring, oder geben Sie X, Y oder Z ein; oder klicken Sie auf einen Basispunkt",
+  "This turns about the vertical axis (Z) only.": "Dies dreht nur um die vertikale Achse (Z).",
+  "Gizmo in 3D": "Gizmo in 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Das Gizmo bei einer Auswahl (verschieben, drehen, skalieren) wird angezeigt",
+  "In Studio (its tab, or Studio solids selected)": "In Studio (seine Registerkarte oder ausgewählte Studio-Körper)",
+  "On every selection": "Bei jeder Auswahl",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Verschieben, Kopieren und Drehen in der 3D-Ansicht zeigen ihre eigenen Griffe, was Sie hier auch wählen: Klicken Sie auf einen Pfeil, ein Quadrat oder einen Ring, oder drücken Sie X, Y oder Z, um die Richtung zu wählen.",
   "The door is wider than the car.": "Die Tür ist breiter als der Fahrkorb.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Ein Hauslift (EN 81-41) fährt höchstens 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Ein Hauslift (EN 81-41) trägt bis etwa 500 kg.",

@@ -66,6 +66,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'zoom-cursor', page: 'mouse', label: 'The wheel zooms to the cursor in 3D', keywords: 'zoom to cursor wheel' },
   { id: 'orbit-selection', page: 'mouse', label: 'Orbit round the selection in 3D', keywords: 'orbit around selection' },
   { id: 'drag-move', page: 'mouse', label: 'Hold a selected element for a moment, then drag it to move it in 3D', keywords: 'drag move' },
+  { id: 'gizmo-3d', page: 'mouse', label: 'Gizmo in 3D', keywords: 'gizmo move rotate scale arrows rings studio axes x y z' },
   { id: 'drill', page: 'mouse', label: 'Clicks drill into assemblies', keywords: 'drill select group assembly' },
   { id: 'sketchup-keys', page: 'mouse', label: 'SketchUp’s one-letter keys in 3D', keywords: 'keys letters sketchup' },
   { id: 'double-click', page: 'mouse', label: 'A double click on an element opens its edit mode', keywords: 'edit sketch configurator' },

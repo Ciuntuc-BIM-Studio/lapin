@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "Gizmo: next mode": "Манипулятор: следующий режим",
+  "Gizmo: off": "Манипулятор: выключен",
+  "Gizmo: in Studio": "Манипулятор: в Studio",
+  "Gizmo: always": "Манипулятор: всегда",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Манипулятор скрыт при выборе; Переместить, Копировать и Повернуть по-прежнему показывают собственные ручки.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Манипулятор показывается в Studio: на его вкладке или когда выбраны тела Studio.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Манипулятор показывается при любом выборе в 3D: стрелки и квадраты перемещают, кольца поворачивают, маленькие кубики масштабируют тело Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Выберите стрелку, плоскость или кольцо либо введите X, Y или Z; или щёлкните базовую точку",
+  "This turns about the vertical axis (Z) only.": "Поворот идёт только вокруг вертикальной оси (Z).",
+  "Gizmo in 3D": "Манипулятор в 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Манипулятор при выборе (перемещение, поворот, масштабирование) показывается",
+  "In Studio (its tab, or Studio solids selected)": "В Studio (его вкладка или выбраны тела Studio)",
+  "On every selection": "При любом выборе",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Переместить, Копировать и Повернуть в 3D-виде показывают собственные ручки независимо от того, что вы выберете здесь: щёлкните стрелку, квадрат или кольцо либо нажмите X, Y или Z, чтобы выбрать направление.",
   "The door is wider than the car.": "Дверь шире кабины.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Домашний лифт (EN 81-41) движется не быстрее 0,15 м/с.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Домашний лифт (EN 81-41) поднимает примерно до 500 кг.",

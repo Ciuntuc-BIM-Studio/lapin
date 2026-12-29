@@ -20,6 +20,20 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  "Gizmo: next mode": "Công cụ biến đổi: chế độ tiếp theo",
+  "Gizmo: off": "Công cụ biến đổi: tắt",
+  "Gizmo: in Studio": "Công cụ biến đổi: trong Studio",
+  "Gizmo: always": "Công cụ biến đổi: luôn luôn",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "Công cụ biến đổi bị ẩn khi có vùng chọn; Di chuyển, Sao chép và Xoay vẫn hiện tay nắm riêng của chúng.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "Công cụ biến đổi hiện trong Studio: trên tab của Studio, hoặc khi các khối đặc Studio được chọn.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "Công cụ biến đổi hiện trên mọi vùng chọn trong 3D: mũi tên và hình vuông để di chuyển, vòng để xoay, khối lập phương nhỏ để đổi tỷ lệ một khối đặc Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Chọn một mũi tên, một mặt phẳng hoặc một vòng, hoặc nhập X, Y hay Z; hoặc nhấp vào một điểm gốc",
+  "This turns about the vertical axis (Z) only.": "Thao tác này chỉ xoay quanh trục đứng (Z).",
+  "Gizmo in 3D": "Công cụ biến đổi trong 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "Công cụ biến đổi trên vùng chọn (di chuyển, xoay, đổi tỷ lệ) hiện",
+  "In Studio (its tab, or Studio solids selected)": "Trong Studio (tab của Studio, hoặc khối đặc Studio được chọn)",
+  "On every selection": "Trên mọi vùng chọn",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Di chuyển, Sao chép và Xoay trong chế độ xem 3D hiện tay nắm riêng của chúng dù bạn chọn gì ở đây: nhấp vào một mũi tên, một hình vuông hoặc một vòng, hoặc nhấn X, Y hay Z để chọn hướng.",
   "The door is wider than the car.": "Cửa rộng hơn cabin.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Thang gia đình (EN 81-41) chạy tối đa 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Thang gia đình (EN 81-41) chở tối đa khoảng 500 kg.",

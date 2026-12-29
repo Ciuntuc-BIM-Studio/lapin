@@ -3,7 +3,9 @@
  * Display quality, the sky and landscape and the sun, which the ribbon splits over two groups. The ribbon's own buttons stay.
  */
 
-import { Eye } from 'lucide-react';
+import { Eye, Move3d } from 'lucide-react';
+import { cycleGizmoMode, useDisplay } from '../app/display';
+import { gizmoNotice } from './gizmoModel';
 import { notify, useUi } from '../app/store';
 import { xraySwitched, xrayNotice } from '../app/visualStyle';
 import { openContextMenu } from '../shell/ContextMenu';
@@ -12,6 +14,7 @@ import { displayMenuItems } from './viewMenus';
 import { Docked } from '../shell/OverlayDock';
 
 export function DisplayMenu3D() {
+  const gizmo = useDisplay((d) => d.gizmoMode);
   return (
     <Docked at="tl" order={2}>
       <div className="view3d-bar">
@@ -33,6 +36,9 @@ export function DisplayMenu3D() {
                 open: (dialog) => useUi.setState({ dialog }),
               }));
           }}><Eye size={14} /><span>Display</span></button>
+        {/* The gizmo's mode (docs/plan-gizmo-universal.md): off, in Studio, always; a click is the next one. */}
+        <button type="button" className="chip view-gizmo" data-testid="view3d-gizmo" data-mode={gizmo} title={gizmoNotice(gizmo)} aria-label={gizmoNotice(gizmo)}
+          onClick={cycleGizmoMode}><Move3d size={14} /><span>{gizmo === 'off' ? 'Gizmo: off' : gizmo === 'studio' ? 'Gizmo: in Studio' : 'Gizmo: always'}</span></button>
       </div>
     </Docked>
   );

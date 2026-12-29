@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  "Gizmo: next mode": "Manipulador: modo siguiente",
+  "Gizmo: off": "Manipulador: desactivado",
+  "Gizmo: in Studio": "Manipulador: en Studio",
+  "Gizmo: always": "Manipulador: siempre",
+  "The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.": "El manipulador está oculto en una selección; Desplazar, Copiar y Girar siguen mostrando sus propios tiradores.",
+  "The gizmo shows in Studio: on its tab, or when Studio solids are selected.": "El manipulador aparece en Studio: en su pestaña, o cuando hay sólidos de Studio seleccionados.",
+  "The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.": "El manipulador aparece en cualquier selección en 3D: las flechas y los cuadrados la desplazan, los anillos la giran, los cubos pequeños escalan un sólido de Studio.",
+  "Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point": "Elige una flecha, un plano o un anillo, o escribe X, Y o Z; o haz clic en un punto base",
+  "This turns about the vertical axis (Z) only.": "Esto gira solo alrededor del eje vertical (Z).",
+  "Gizmo in 3D": "Manipulador en 3D",
+  "The gizmo on a selection (move, turn, scale) shows": "El manipulador en una selección (desplazar, girar, escalar) aparece",
+  "In Studio (its tab, or Studio solids selected)": "En Studio (su pestaña, o sólidos de Studio seleccionados)",
+  "On every selection": "En cualquier selección",
+  "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Desplazar, Copiar y Girar en la vista 3D muestran sus propios tiradores elijas lo que elijas aquí: haz clic en una flecha, un cuadrado o un anillo, o pulsa X, Y o Z, para elegir la dirección.",
   "The door is wider than the car.": "La puerta es más ancha que la cabina.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Un ascensor doméstico (EN 81-41) va a 0,15 m/s como máximo.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Un ascensor doméstico (EN 81-41) lleva hasta unos 500 kg.",
