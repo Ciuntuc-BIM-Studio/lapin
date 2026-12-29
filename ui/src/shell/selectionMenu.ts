@@ -297,7 +297,7 @@ export function selectionItems(): MenuItem[] {
   const drawable = drawableElement(selected, useSession.getState().nodes);
   // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
   const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
-  return [...modifyItems(), ...offsetMenuItems(), ...letLabelsMoveItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...modifyItems(bindingText), ...offsetMenuItems(), ...letLabelsMoveItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /** Let it move with the others, on the right-click menu when the selection holds a text or a tag placed by hand. */

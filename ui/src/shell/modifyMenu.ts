@@ -7,7 +7,6 @@
 import { createElement } from 'react';
 import { useUi } from '../app/store';
 import { useSession } from '../engine/session';
-import { bindingText } from '../app/commands';
 import { activate, findTool } from '../platform/modules';
 import { isEditableLine } from '../viewport/cad/session';
 import type { MenuItem } from './ContextMenu';
@@ -27,8 +26,11 @@ export function modifyToolsFor(f: ModifyFacts): string[] {
   });
 }
 
-/** The Modify submenu for the selection, or nothing. */
-export function modifyItems(): MenuItem[] {
+/**
+ * The Modify submenu for the selection, or nothing. `keysOf` gives a command's keys as the shortcuts show them (app/commands'
+ * bindingText, passed in by selectionMenu so this file stays out of the commands ↔ menus import cycle).
+ */
+export function modifyItems(keysOf: (id: string) => string = () => ''): MenuItem[] {
   const { selected, view } = useUi.getState();
   if (!selected.length) return [];
   const nodes = useSession.getState().nodes;
@@ -39,7 +41,7 @@ export function modifyItems(): MenuItem[] {
   for (const id of modifyToolsFor({ view, editable, offsettable })) {
     const tool = findTool(id);
     if (!tool) continue;
-    const keys = bindingText(id).split(', ')[0] || tool.shortcut || '';
+    const keys = keysOf(id).split(', ')[0] || tool.shortcut || '';
     sub.push({ label: tool.label, shortcut: keys || undefined, icon: createElement(tool.icon, { size: 14, strokeWidth: 1.5 }), onSelect: () => activate(tool) });
   }
   return sub.length ? [{ label: 'Modify', submenu: sub, onSelect: () => undefined }] : [];
