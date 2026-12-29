@@ -79,7 +79,7 @@ part's type (one change for every instance), and the choice is kept as a transla
 
 | Stage | What | Checked by |
 |---|---|---|
-| **SC0** | Samples and reading: the container (ZIP, limits, refusing ZIP64, traversal and duplicate names as SolidCraft does), `document.json` read by its format number, refusing a newer one with its number named; the list of components, parameters, features and metadata shown before importing | Real `.sc` files from the owner and designs made from the repo's MIT `examples/*.json` scripts on a local bench (the CLI never shipped) |
+| **SC0** (built 29.12.2026, in `../lapin-solidcraft`, not published) | Samples and reading: the container (ZIP, limits, refusing ZIP64, traversal and duplicate names as SolidCraft does), `document.json` read by its format number, refusing a newer one with its number named; the list of components, parameters, features and metadata shown before importing | Real `.sc` files from the owner and designs made from the repo's MIT `examples/*.json` scripts on a local bench (the CLI never shipped) |
 | **SC1** | Reference import: each component's evaluated body (from `cache/bodies.bin`'s `SCBREP05` B-rep, else a STEP beside the file through Lapin's STEP import) as a static part type, occurrences as placed instances (instanced), names, colours, materials, folders; the BIM dialog of §3 with translation profiles | Extents, volumes and instance counts against the source |
 | **SC2** | Parameters: the user and model parameters into the part's parameters, expressions into Lapin formulas (`,` → `;`, `lt…ne` → comparisons, units, groups as prefixes); what a formula cannot say kept as a read-only value with the reason | Each parameter's value equal to SolidCraft's after translation |
 | **SC3** | Features: sketches (lines, arcs, circles, rectangles, polygons, slots, splines where Lapin's sketch has them) with their constraints and dimensions into Lapin's constrained sketch; extrude (distance, to, thin, taper), revolve, sweep, loft, fillet, chamfer, shell, combine, mirror, patterns into the part's steps | The fidelity gate at the design's values and at two other values of each parameter (SolidCraft's body for them from the user's exports or the bench) |
@@ -106,3 +106,18 @@ extension.
 2. ~~Which kinds of parts first~~ answered: every part comes in as a proxy and is remapped in Lapin.
 3. ~~Open module or a store extension~~ answered: a store extension, not installed by default.
 4. ~~SC6~~ answered: not now.
+
+## 7. SC0, built (29.12.2026)
+
+In the local repository `../lapin-solidcraft` (extension `ro.ciuntucbimstudio.solidcraft`, module `solidcraft`, desktop, contract
+and SDK 1.1; not on GitHub, not in the store). A local bench (`../_bench/solidcraft`, SolidCraft 0.77.0, commit 5b040d1d, never
+published) made 14 samples, 11 from SolidCraft's MIT examples and 3 of Lapin's own, each with its STEP, volume and area, and 7
+runs with other parameter values as the later stages' fidelity references. What is on disk is written down in the extension's
+`docs/format-sc.md` (format `solidcraft/108`: features stored by `type`, four kinds of parameters, occurrences with 4×4
+transforms, materials and appearances, the cache's `SCBREP05` bodies). `ScContainer` reads the ZIP within SolidCraft's bounds
+(ZIP64, several disks, encryption, traversal and duplicate or case-ambiguous names refused; CRC-32 and blob SHA-256 checked);
+`ScReader` reads formats up to 108, refuses a newer one with its number and reads an older one with a warning; the query
+`solidcraft.inspect` (host only) and File → Import → SolidCraft design… show the design (components and placements, the
+parameters with their expressions, the timeline with suppressed and rolled-back steps, materials, colours, what SC1 will bring as
+proxies), Import disabled until SC1. 68 xUnit tests, 5 vitest. SC1 will likely need two generic hooks in lapin-pro: an extension
+creating a part type from a B-rep or mesh and placing its instances, and reaching Lapin's STEP import.
