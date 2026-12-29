@@ -8,7 +8,7 @@ namespace Lapin.Platform;
 /// A layered element's behaviour under a daily temperature swing (EN ISO 13786, period 24 h; issue #290): the periodic thermal transmittance
 /// |Yie| (W/m²K), the decrement factor f = |Yie| / U, the time shift Δt (h, from 0 to 24: how much later the wave comes through), the areal
 /// heat capacities κ1 (the room's side) and κ2 (the outer one) (kJ/m²K), and the surface mass Σ ρ·d (kg/m², every layer, the plasters
-/// too). <see cref="Missing"/> names what a layer lacks for them, <see cref="MassMissing"/> the layers without ρ; <see cref="AsResistance"/>
+/// too). <see cref="Missing"/> names what a layer lacks for them, <see cref="MassMissing"/> the layers without ρ (a layer bridged by studs, in <see cref="Missing"/>, leaves the mass out too); <see cref="AsResistance"/>
 /// the layers taken as a resistance with no heat capacity (air, a declared R).
 /// </summary>
 public sealed record ThermalDynamicsResult(double? Yie, double? Decrement, double? TimeShift, double? Kappa1, double? Kappa2, double? SurfaceMass,
@@ -22,7 +22,7 @@ public sealed record ThermalDynamicsResult(double? Yie, double? Decrement, doubl
         static JsonArray A(IReadOnlyList<string> l) => new([.. l.Select(x => (JsonNode)x)]);
         return new()
         {
-            ["yie"] = R(Yie, 5), ["decrement"] = R(Decrement, 4), ["timeShift"] = R(TimeShift, 3), ["kappa1"] = R(Kappa1, 3), ["kappa2"] = R(Kappa2, 3),
+            ["yie"] = Yie is { } y ? ThermalDynamics.Rounded(y, 5) : null, ["decrement"] = Decrement is { } f ? ThermalDynamics.Rounded(f, 4) : null, ["timeShift"] = R(TimeShift, 3), ["kappa1"] = R(Kappa1, 3), ["kappa2"] = R(Kappa2, 3),
             ["surfaceMass"] = R(SurfaceMass, 2), ["complete"] = Complete, ["missing"] = A(Missing), ["massMissing"] = A(MassMissing), ["asResistance"] = A(AsResistance),
         };
     }
@@ -42,6 +42,10 @@ public static class ThermalDynamics
 
     /// <summary>Lapin's own IFC set for them: IFC has no standard property for any.</summary>
     public const string SetName = "Lapin_ThermalDynamics";
+
+    /// <summary>A value to <paramref name="decimals"/> decimals, or to four figures when it is under 0.001: a thick element's small one is never written as 0.</summary>
+    internal static double Rounded(double v, int decimals) =>
+        v is >= 0.001 or <= 0 ? Math.Round(v, decimals) : Math.Round(v, Math.Min(15, 3 - (int)Math.Floor(Math.Log10(v))));
 
     /// <summary>A 2 × 2 heat transfer matrix: the temperature and the heat flow at a layer's inner face to those at its outer one.</summary>
     readonly record struct Matrix(Complex A, Complex B, Complex C, Complex D)
@@ -71,6 +75,7 @@ public static class ThermalDynamics
         var massMissing = new List<string>();
         var asResistance = new List<string>();
         var mass = 0.0;
+        var bridged = t.Layers.Any(l => l.Bridge != null);
         // From the room outwards: the layers are listed from outside, but a floor's from its top, the room's side (as the Glaser check takes them).
         var downward = Thermal.Cases.First(x => x.Id == t.Case).Flow == "downward";
         var z = Resistance(t.Rsi);
@@ -78,6 +83,7 @@ public static class ThermalDynamics
         {
             var thick = l.Thickness > 1e-9;
             // The mass on the area, whatever the layer does to the heat (a declared R's block weighs too); an air layer has none.
+            // With studs through a layer it is not given: ρ here is the layer's between them, not theirs.
             if (thick && l.Source != "air")
             {
                 if (l.Density is { } own) mass += own * l.Thickness; else massMissing.Add(l.Name);
@@ -96,7 +102,7 @@ public static class ThermalDynamics
             if (l is { Lambda: { } lambda, Density: { } rho, SpecificHeat: { } c }) z = Layer(l.Thickness, lambda, rho, c).After(z);
         }
         z = Resistance(t.Rse).After(z);
-        double? surfaceMass = massMissing.Count == 0 ? mass : null;
+        double? surfaceMass = massMissing.Count == 0 && !bridged ? mass : null;
         ThermalDynamicsResult None() => new(null, null, null, null, null, surfaceMass, missing, massMissing, asResistance);
         if (missing.Count > 0 || t.U is not { } u || z.B.Magnitude is not (> 0 and < double.PositiveInfinity)) return None();
         // Yie = −1/Z12: its size, and its delay against the wave outside; κ = T/2π · |(Z11 − 1)/Z12|, |(Z22 − 1)/Z12|, surface resistances in.
@@ -128,8 +134,8 @@ public static class ThermalDynamics
         var p = new List<IfcStandardProperty>();
         if (r is { Yie: { } y, Decrement: { } f, TimeShift: { } h, Kappa1: { } k1, Kappa2: { } k2 })
             p.AddRange([
-                new("PeriodicThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", Math.Round(y, 5), "|Yie|, EN ISO 13786, 24 h"),
-                new("DecrementFactor", "IFCRATIOMEASURE", Math.Round(f, 4)),
+                new("PeriodicThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", Rounded(y, 5), "|Yie|, EN ISO 13786, 24 h"),
+                new("DecrementFactor", "IFCRATIOMEASURE", Rounded(f, 4)),
                 new("TimeShift", "IFCTIMEMEASURE", Math.Round(h * 3600), "s"),
                 new("InternalArealHeatCapacity", "IFCREAL", Math.Round(k1 * 1000), "J/(m²·K)"),
                 new("ExternalArealHeatCapacity", "IFCREAL", Math.Round(k2 * 1000), "J/(m²·K)"),
