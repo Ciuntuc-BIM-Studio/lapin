@@ -35,7 +35,7 @@ export const MENUS: Record<MenuId, { label: string; groups: MenuEntry[][] }> = {
   project: {
     label: 'Project',
     groups: [
-      [{ id: 'manage.projectInfo' }, { id: 'manage.projectSettings' }, { id: 'manage.levels' }, { id: 'manage.location' }],
+      [{ id: 'manage.projectInfo' }, { id: 'manage.projectSettings' }, { id: 'manage.levels' }, { id: 'manage.location' }, { id: 'architecture.buildingSummary' }],
       [{ id: 'manage.standards' }, { id: 'manage.materials' }, { id: 'manage.profiles' }],
       [{ id: 'manage.links' }, { id: 'manage.versions' }, { id: 'phases.manage' }, { id: 'options.manage' }, { id: 'manage.check' }],
       [{ id: 'file.saveTemplate', file: true }],

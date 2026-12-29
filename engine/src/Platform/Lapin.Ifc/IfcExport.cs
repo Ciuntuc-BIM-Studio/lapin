@@ -369,6 +369,7 @@ public static partial class IfcExport
             Assemblies();
             CurtainWallParts();
             Areas();
+            BuildingSets();
             Network();
             carry?.Finish(buildingRef);
             Finish();
@@ -1963,7 +1964,7 @@ public static partial class IfcExport
             }
             var zoneRefs = new Dictionary<string, string>();
             // A zone's own values (decision 1205: a scheme's site, coefficients, totals, targets): its zone written even with no area yet.
-            var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog)).ToList();
+            var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog, id => s.Geometry(id))).ToList();
             foreach (var v in values)
                 if (!zones.ContainsKey(v.ZoneKey)) zones[v.ZoneKey] = (v.ZoneName, v.ZoneObjectType, []);
             foreach (var (key, z) in zones)
@@ -1982,6 +1983,22 @@ public static partial class IfcExport
                 f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-members:" + key), Null, Null, Null, L(g.Members), Null, zone);
                 if (zoneRefs.TryGetValue(g.Parent, out var parent))
                     f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-in:" + key), Null, Null, Null, L(new[] { zone }), Null, parent);
+            }
+        }
+
+        /// <summary>
+        /// The sets the modules write on the IfcBuilding (decision 5011: the building summary, Lapin_BuildingSummary), worked out from
+        /// the model as exported; not for a selection's file (its building is the project's). GlobalIds from the building and the set.
+        /// </summary>
+        void BuildingSets()
+        {
+            if (o.Selection != null) return;
+            var buildingId = Spatial.Building(m)?.Id ?? project.Id;
+            foreach (var set in s.Catalog.All<IIfcBuildingValues>().SelectMany(x => x.Sets(m, s.Catalog, id => s.Geometry(id))))
+            {
+                if (set.Values.Count == 0) continue;
+                Define(buildingRef, f.Add("IFCPROPERTYSET", Gid(buildingId, "set:" + set.PropertySet), Null, S(set.PropertySet), Null,
+                    L(set.Values.Select(p => Single(p.Name, p.Number is { } n ? Typed(p.Measure, R(n)) : Typed("IFCLABEL", S(p.Text ?? "")))))), Gid(buildingId, "set-rel:" + set.PropertySet));
             }
         }
 

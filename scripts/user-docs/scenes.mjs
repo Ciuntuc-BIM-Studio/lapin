@@ -10118,6 +10118,24 @@ export const scenes = [
     },
   },
   {
+    // The building summary (forum topic 200, decision 5011): a small house with a pitched roof, two rooms, a typed reference
+    // ground level and site; the dialog with every figure, how each is measured, the storeys and the switches.
+    id: 'building-summary',
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t);
+      await t.cmd('architecture.addRoom', { storeyId: storey, name: 'Living', function: 'Living', points: [[0.15, 0.15], [6.95, 0.15], [6.95, 7.85], [0.15, 7.85]] });
+      await t.cmd('architecture.addRoom', { storeyId: storey, name: 'Technical', function: 'Technical', points: [[7.05, 0.15], [11.85, 0.15], [11.85, 7.85], [7.05, 7.85]] });
+      await t.cmd('architecture.updateBuildingSummary', { reference: -0.45, site: { area: 600 } });
+      await t.tool('architecture.buildingSummary');
+      t.expect(await t.page.locator('[aria-label="Building summary"]').count() > 0, 'the Building summary dialog opens');
+      await t.wait(800);
+      t.expect(await t.page.locator('[aria-label="Building summary"] tr').count() > 10, 'the summary lists its figures');
+      await t.shot('building-summary', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Convert to MEP runs (in-app idea #301, decisions 3330–3335): ductwork an IFC file brought as references, read and made runs.
     id: 'mep-convert-runs',
     touches: ['mep'],

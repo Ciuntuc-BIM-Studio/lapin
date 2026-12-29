@@ -46,7 +46,7 @@ public sealed partial class DocumentFields : IDocumentFields
 
     static Entity? Ground(IReadOnlyList<Entity> storeys) => storeys.FirstOrDefault(s => s.Num("elevation") >= BasementBelow);
 
-    static bool IsAttic(Entity s) => AtticName().IsMatch(s.Name);
+    internal static bool IsAttic(Entity s) => AtticName().IsMatch(s.Name);
 
     /// <summary>The storeys as S+P+nE+M (see the class).</summary>
     public static string LevelsText(IReadOnlyList<Entity> storeys)

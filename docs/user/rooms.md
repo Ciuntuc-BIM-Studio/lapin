@@ -43,6 +43,7 @@ Select a room by clicking its stamp or anywhere inside it. In the properties pan
 - **Name** and **Number.** New rooms are numbered by level: 101, 102… on the ground floor. A room's name is its function's until you give it one of your own; emptied, it goes back to the function.
 - **Function**, **Department** and **Floor finish.** Type anything, or pick a value other rooms already have.
   Left empty, a finished room's **Floor finish** is its finish's floor (the material of its top layer, shown greyed in the field): its tag, its formulas and documents read `{finishFloor}` as that until you type one of your own.
+- **Usable**: whether the room counts in the [building summary](#building-summary)'s usable floor area. Empty, it goes by its function: technical rooms, shafts and circulation are not usable unless you say **yes**; any other room is, unless you say **no**.
 - **Height.** Empty means the level's height.
 - **Ceiling**: what the room's ceiling is. **the slab above** (the default) measures it to the slab, under its finish's ceiling layers. **the false ceiling** takes the false ceiling over the room, when it has one ([False ceilings](ceilings.md)): the room's **Finished ceiling height** is the false ceiling's underside over its finished floor, its volume goes up to it, and its walls' finish set to go up to the ceiling stops under it (the finish's own ceiling layers stay under the slab, in the plenum).
 - **Own colour** and **Own hatch** override the colour scheme for this one room, and **Own opacity** its colour's opacity (empty: as its scheme).
@@ -181,6 +182,24 @@ The **area schedule** gives the site area, the footprint, the coefficients, the 
 **Adjustments.** For the special cases, keep the automatic outline and adjust it: select the area, then **Add to area** (a cantilever that counts) or **Subtract from area** (a void, a shaft) and draw the region over or against its outline. The area's final outline is the automatic one with the regions added and without those taken out, and it still follows the walls. The area's properties show automatic + adjustment = final, with **Reset to automatic**. The tag adds a line *adjusted: …* (or use `{areaAuto}`, `{areaAdjust}` and `{adjusted}` in the scheme's tag), the schedule adds the **Automatic** and **Adjustment** columns, and totals, checks and targets use the final area. If the walls move so that a region no longer touches the outline, the area's tag turns red until you check it.
 
 ![An area adjusted by hand: a shaft taken out, its tag says so](shots/area-adjusted.webp)
+
+## Building summary
+
+**Project → Building summary** (also in **Architecture → Area**) gathers the figures a building permit asks for, worked out from the model on every change and never stored. Each figure says how it was measured; type a value over one and it is marked **Typed** (empty it and the measured value is back). Rules differ by country: what counts where is yours to set, and the settings below the figures are only a starting point.
+
+- **Footprint**: the vertical projection of the storeys above ground onto the ground, to the outside face of their walls (PN-ISO 9836). Parts below ground, outside steps and ramps, and open balconies are left out unless you tick them in. Beside it, the area schemes' footprint ([Site, coefficients and targets](#site-coefficients-and-targets)); **Coverage reads** chooses which one the coverage ratio uses.
+- **Gross floor area**: each storey to the outside face of its walls, summed, with each storey's own figure below it. Basements, attics and underground garages are in unless you untick them; terraces, balconies and loggias are out unless you tick them in. A storey more than half under the reference ground level is a basement; one named attic, loft, pod or mansardă is an attic; a basement whose rooms are mostly garages is an underground garage.
+- **Usable floor area**: the rooms that are usable, to their finished faces. A room's **Usable** property says yes or no; left empty, its function decides, and **Not usable by function** lists the functions that are not usable (Technical, Circulation, Shaft to start with).
+- **Outdoor areas**: terraces, balconies, loggias and porches ([outdoor spaces](#outdoor-spaces)) and the balconies you draw, apart from the usable area.
+- **Gross volume**: each storey's outline up to the next storey (the top one to its own height, the one under a pitched roof up to the roof's wall plate), and the space under the pitched roofs' planes.
+- **Heights** from the **Reference ground level**: a level you type (from ±0.00), or the foot of a door you pick (the main entrance). **Ridge height** goes to the highest point of the roofs, **Cornice height** to where a pitched roof meets the outside face of the walls (a flat roof's top), **Parapet height** to the top of the walls of type parapet; **The height goes to** chooses which one is the **Building height**.
+- **Storeys above ground** and **below ground**, counted against the reference ground level.
+- **Least** and **Greatest roof pitch**: each roof's eave pitches; a flat roof counts as 0°, and an imported roof is read from its faces.
+- **Site area** (typed here, or a parcel; empty, the first area scheme's site, else the project's first parcel) and the **Coverage ratio**, footprint ÷ site.
+
+**Building summary schedule** makes a schedule of the same figures (also in the project browser's list of new schedules): place it on a sheet or export it to CSV or a workbook as any schedule. A number typed in its **Value** column types the figure over. The area schemes' formulas read the figures as `building.` and the figure's name: `building.coverage <= maxCoverage`, `building.height <= maxHeight`, `building.footprint`, `building.grossArea`, `building.usableArea`, `building.volume`, `building.storeysAbove`. In an IFC export the IfcBuilding carries the set **Lapin_BuildingSummary** with every figure that has a value (angles in radians), which point the height goes to, and the names of the typed ones. An imported IFC's elements are read as they are; nothing is added to them.
+
+![The building summary: the figures, how each is measured, the switches](shots/building-summary.webp)
 
 ## Space layout: rooms on the axes
 

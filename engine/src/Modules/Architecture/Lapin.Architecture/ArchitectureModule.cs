@@ -923,6 +923,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("number", "Number", "text"),
             new("function", "Function", "text"),
             new("department", "Department", "text"),
+            // Whether it counts in the building summary's usable area (decision 5011): yes, no; absent, by its function.
+            new(BuildingSummary.UsableKey, "Usable", "choice", Choices: BuildingSummary.UsableChoices),
             new("finishFloor", "Floor finish", "text"),
             new("height", "Height", "length", Min: 0.1),
             new("baseOffset", "Base offset", "length"),
@@ -944,6 +946,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // The building summary (forum topic 200, decision 5011): the building's figures, derived, as a schedule, a panel and IFC.
+        BuildingSummary.Register(r);
         // Plan regions from rooms (docs/plan-plan-regions.md R2, decision 1661): the rooms' outline pushed out to the walls round them.
         PlanRegionRooms.Register(r);
         // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.

@@ -4,7 +4,7 @@
  * legend. An area goes into the scheme and storey of the area plan in front.
  */
 
-import { Grid2x2Check, LayoutDashboard, ListChecks, SquareDashed, SquareMinus, SquarePlus } from 'lucide-react';
+import { ClipboardList, Grid2x2Check, LayoutDashboard, ListChecks, SquareDashed, SquareMinus, SquarePlus } from 'lucide-react';
 import { create } from 'zustand';
 import type { ToolContext, ToolDef } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
@@ -98,6 +98,9 @@ export const areaSubtract = adjustTool('subtract');
 
 /** The area schemes: their types, colours and checks, their area plans and schedules. */
 export const areaSchemes: ToolDef = { id: 'architecture.areaSchemes', label: 'Area schemes', icon: LayoutDashboard, run: () => useUi.setState({ dialog: 'areaSchemes' }) };
+
+/** The building summary (forum topic 200, decision 5011): the building's figures, their settings and the values typed over them; also in the Project menu. */
+export const buildingSummary: ToolDef = { id: 'architecture.buildingSummary', label: 'Building summary', icon: ClipboardList, run: () => useUi.setState({ dialog: 'buildingSummary' }) };
 
 /** An area legend: click where it goes on the area plan; its types, their totals and the scheme's checks. */
 export const areaLegend: ToolDef = {

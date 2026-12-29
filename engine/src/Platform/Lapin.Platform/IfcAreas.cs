@@ -27,4 +27,16 @@ public interface IIfcAreas
 
     /// <summary>The zones' own values; none by default.</summary>
     IEnumerable<IfcAreaZone> Zones(IModelView model, IServices services) => [];
+
+    /// <summary>The zones' own values with the elements' bodies at hand (a formula naming a building summary's height); by default as without.</summary>
+    IEnumerable<IfcAreaZone> Zones(IModelView model, IServices services, Func<string, ElementGeometry?>? geometry) => Zones(model, services);
+}
+
+/// <summary>A property set the IfcBuilding carries (decision 5011: the building summary's figures), Lapin's own (never a <c>Pset_</c> name).</summary>
+public sealed record IfcBuildingSet(string PropertySet, IReadOnlyList<IfcZoneValue> Values);
+
+/// <summary>What a module writes on the IfcBuilding: its sets, worked out from the model as exported (the elements' bodies as <paramref name="geometry"/> gives them).</summary>
+public interface IIfcBuildingValues
+{
+    IEnumerable<IfcBuildingSet> Sets(IModelView model, IServices services, Func<string, ElementGeometry?> geometry);
 }

@@ -644,7 +644,7 @@ public static partial class AreaPlans
                 var json = ToJson(s);
                 json["used"] = new JsonArray(measured.GroupBy(x => x.Type, StringComparer.OrdinalIgnoreCase)
                     .Select(g => (JsonNode)new JsonObject { ["type"] = g.First().Type, ["count"] = g.Count(), ["area"] = Math.Round(AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit), 4) }).ToArray());
-                var ev = Evaluate(m, q.Services, s, measured);
+                var ev = Evaluate(m, q.Services, s, measured, q.Geometry);
                 // The scheme's own totals as ownTotals: totals here are its sums per status, as the dialog has always read them.
                 if (json["totals"] is JsonArray own) { json.Remove("totals"); json["ownTotals"] = own; }
                 json["totals"] = new JsonObject { ["counted"] = Math.Round(ev.Counted, 4), ["exempt"] = Math.Round(ev.Exempt, 4), ["excluded"] = Math.Round(ev.Excluded, 4), ["areas"] = measured.Count };
@@ -868,7 +868,7 @@ public static partial class AreaPlans
                 Line($"Adjusted by hand: {adjustedCount} ({A(measured.Where(x => x.Adjusted).Sum(x => x.Automatic))} automatic, {(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment) is var d && d >= 0 ? "+" : "−")}{A(Math.Abs(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment)))})");
             // The checks and targets are the building's (every storey's areas of the scheme), as the schedule works them out.
             var all = Measure(m, c.Services, scheme);
-            var ev = Evaluate(m, c.Services, scheme, all);
+            var ev = Evaluate(m, c.Services, scheme, all, c.Geometry);
             if (all.Any(x => x.Storey?.Id != c.View.Str("storeyId")) && (scheme.Checks.Count > 0 || scheme.HasTargets)) Line("Whole building:", true);
             foreach (var text in TargetLines(scheme, ev, A)) Line(text);
             foreach (var r in ev.Checks) Line($"{(r.Holds == true ? "✓" : "✗")} {r.Check.Name}");
@@ -915,7 +915,7 @@ public sealed class AreaSchedule : IScheduleSource
         {
             var measured = measuredOf[scheme.Id];
             var order = scheme.Types.Select((t, i) => (t.Name, i)).ToDictionary(x => x.Name, x => x.i, StringComparer.OrdinalIgnoreCase);
-            var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured);
+            var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured, q.Geometry);
             void Total(string label, string what, double v, string group = "") => Add([scheme.Name, label, "", "", what, "", A(v), ""], group);
             void Areas(IEnumerable<AreaPlans.Measured> list, string group)
             {
@@ -1053,7 +1053,10 @@ sealed class AreaIfc : IIfcAreas
     }
 
     /// <summary>A scheme with a site, coefficients, a cap, totals or targets: their values as Lapin_AreaScheme on its zone (decision 1205).</summary>
-    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services) =>
+    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services) => Zones(m, services, null);
+
+    /// <summary>The same with the elements' bodies, for the building summary's figures a formula names.</summary>
+    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services, Func<string, ElementGeometry?>? geometry) =>
         AreaPlans.Of(m).Where(s => s.HasTargets || s.Checks.Count > 0 && m.OfClass(AreaPlans.Class).Any(a => AreaPlans.SchemeIdOf(a) == s.Id))
-            .Select(s => new IfcAreaZone(s.Id, s.Name, "AreaScheme", "Lapin_AreaScheme", AreaPlans.ZoneValues(s, AreaPlans.Evaluate(m, services, s))));
+            .Select(s => new IfcAreaZone(s.Id, s.Name, "AreaScheme", "Lapin_AreaScheme", AreaPlans.ZoneValues(s, AreaPlans.Evaluate(m, services, s, null, geometry))));
 }

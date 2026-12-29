@@ -43,6 +43,7 @@ Selectezi o încăpere cu un clic pe eticheta ei sau oriunde în interiorul ei. 
 - **Nume** și **Număr.** Încăperile noi sunt numerotate pe niveluri: 101, 102… la parter. Numele încăperii e cel al funcțiunii până îi dai unul al tău; golit, revine la funcțiune.
 - **Funcțiune**, **Departament** și **Finisajul pardoselii.** Scrii ce vrei sau alegi o valoare pe care o au deja alte încăperi.
   Lăsat gol, **Finisajul pardoselii** unei încăperi finisate este pardoseala finisajului ei (materialul stratului de sus, arătat estompat în câmp): eticheta, formulele și documentele ei citesc `{finishFloor}` astfel până scrii unul al tău.
+- **Utilă**: dacă încăperea intră în aria utilă a [sintezei clădirii](#sinteza-cladirii). Goală, decide funcțiunea: camerele tehnice, ghenele și circulațiile nu sunt utile decât dacă alegi **da**; orice altă încăpere este, decât dacă alegi **nu**.
 - **Înălțime.** Gol înseamnă înălțimea nivelului.
 - **Tavan**: ce e tavanul încăperii. **placa de deasupra** (implicit) o măsoară până la placă, sub straturile de tavan ale finisajului ei. **tavanul fals** ia tavanul fals de deasupra încăperii, când are unul ([Tavane false](ceilings.md)): **Înălțimea tavanului finit** a încăperii e intradosul tavanului fals peste pardoseala ei finită, volumul merge până la el, iar finisajul pereților pus să urce până la tavan se oprește sub el (straturile de tavan ale finisajului rămân sub placă, în plenum).
 - **Culoare proprie** și **Hașură proprie** înlocuiesc schema de culori doar pentru această încăpere, iar **Opacitate proprie** opacitatea culorii ei (gol: ca în schemă).
@@ -181,6 +182,24 @@ Formulele pot folosi `counted`, `exempt`, `excluded`, `total`, `areas` (câte su
 **Ajustări.** Pentru cazurile speciale păstrezi conturul automat și îl ajustezi: selectezi aria, apoi **Adaugă la arie** (o consolă care se socotește) sau **Scade din arie** (un gol, o ghenă) și desenezi zona peste conturul ei sau lipită de el. Conturul final al ariei e cel automat cu zonele adăugate și fără cele scoase, și urmează în continuare pereții. Proprietățile ariei arată automat + ajustare = final, cu **Resetează la automat**. Eticheta adaugă o linie *adjusted: …* (sau folosești `{areaAuto}`, `{areaAdjust}` și `{adjusted}` în eticheta schemei), extrasul adaugă coloanele **Automatic** și **Adjustment**, iar totalurile, verificările și țintele folosesc aria finală. Dacă pereții se mută așa încât o zonă nu mai atinge conturul, eticheta ariei se face roșie până o verifici.
 
 ![O arie ajustată de mână: o ghenă scoasă, eticheta o spune](shots/area-adjusted.webp)
+
+## Sinteza clădirii
+
+**Proiect → Sinteza clădirii** (și în **Arhitectură → Arie**) adună cifrele cerute de o autorizație de construire, calculate din model la fiecare schimbare și niciodată stocate. Fiecare cifră spune cum a fost măsurată; scrie o valoare peste una și ea e marcată **Introdusă** (golește-o și revine valoarea măsurată). Regulile diferă de la o țară la alta: ce se numără și unde stabilești tu, iar setările de sub cifre sunt doar un punct de plecare.
+
+- **Amprentă**: proiecția verticală pe teren a nivelurilor supraterane, până la fața exterioară a pereților (PN-ISO 9836). Părțile subterane, treptele și rampele exterioare și balcoanele deschise sunt lăsate deoparte, dacă nu le bifezi. Alături, amprenta din schemele de arii ([Teren, coeficienți și ținte](#teren-coeficienti-si-tinte)); **Procentul citește** alege pe care o folosește procentul de ocupare.
+- **Aria brută a pardoselii** (aria desfășurată): fiecare nivel până la fața exterioară a pereților, însumate, cu cifra fiecărui nivel dedesubt. Subsolurile, podurile (mansardele) și garajele subterane intră, dacă nu le debifezi; terasele, balcoanele și logiile nu intră, dacă nu le bifezi. Un nivel aflat mai mult de jumătate sub cota terenului de referință e subsol; unul numit attic, loft, pod sau mansardă e mansardă; un subsol ale cărui încăperi sunt mai ales garaje e garaj subteran.
+- **Aria utilă**: încăperile utile, până la fețele lor finite. Proprietatea **Utilă** a unei încăperi spune da sau nu; lăsată goală, decide funcțiunea, iar **Neutile după funcțiune** listează funcțiunile care nu sunt utile (la început Technical, Circulation, Shaft).
+- **Arii exterioare**: terasele, balcoanele, logiile și pridvoarele ([spații exterioare](#spatii-exterioare)) și balcoanele desenate, separat de aria utilă.
+- **Volum brut**: conturul fiecărui nivel până la nivelul următor (cel de sus până la înălțimea lui, cel de sub un acoperiș în pante până la talpa șarpantei), plus spațiul de sub planurile acoperișurilor în pante.
+- **Înălțimile** de la **Cota terenului de referință**: o cotă pe care o scrii (față de ±0,00) sau baza unei uși pe care o alegi (intrarea principală). **Înălțimea coamei** merge până la cel mai înalt punct al acoperișurilor, **Înălțimea la cornișă** până unde un acoperiș în pante întâlnește fața exterioară a pereților (vârful unui acoperiș terasă), **Înălțimea la atic** până la vârful pereților de tip atic (parapet); **Înălțimea merge până la** alege care dintre ele e **Înălțimea clădirii**.
+- **Niveluri supraterane** și **subterane**, numărate față de cota terenului de referință.
+- **Cea mai mică** și **cea mai mare pantă a acoperișului**: pantele streașinilor fiecărui acoperiș; un acoperiș terasă contează 0°, iar unul importat e citit din fețele lui.
+- **Suprafața terenului** (scrisă aici sau o parcelă; goală, terenul primei scheme de arii, altfel prima parcelă a proiectului) și **Procentul de ocupare**, amprenta ÷ teren.
+
+**Extrasul sintezei clădirii** face un extras cu aceleași cifre (și în lista de extrase noi din browserul proiectului): îl pui pe o planșă sau îl exporți în CSV ori într-un registru de calcul, ca pe orice extras. Un număr scris în coloana **Valoare** a lui e pus peste cifră. Formulele schemelor de arii citesc cifrele ca `building.` urmat de numele cifrei: `building.coverage <= maxCoverage`, `building.height <= maxHeight`, `building.footprint`, `building.grossArea`, `building.usableArea`, `building.volume`, `building.storeysAbove`. La exportul IFC, IfcBuilding poartă setul **Lapin_BuildingSummary** cu fiecare cifră care are o valoare (unghiurile în radiani), punctul până la care merge înălțimea și numele celor introduse de mână. Elementele unui IFC importat sunt citite așa cum sunt; nu li se adaugă nimic.
+
+![Sinteza clădirii: cifrele, cum e măsurată fiecare, comutatoarele](shots/building-summary.webp)
 
 ## Compartimentare: încăperi pe axe
 
