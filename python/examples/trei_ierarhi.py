@@ -1127,12 +1127,15 @@ tymp = [[-w_in / 2, door_h], [w_in / 2, door_h], [w_in / 2, spring_in]] + [p for
 portal_bodies.append({"name": "Tympanum", "plane": "xz", "points": tymp, "depth": 0.12, "offset": [0, -t_wall / 2 + 0.05, 0], "mode": "join"})
 PORTAL = part_type("TI Gothic portal", portal_bodies)
 xpc = (xp0 + xp1) / 2  # the porch's middle
+# `along` runs from the wall's start: the north porch wall's at the west wall (xw), the south one's at the wall between porch
+# and pronaos, whose centreline (xp, half the porch wall west of X02) the joined wall starts from; measured from X02 the south
+# window and portal opening stood 0.5 m west of their door (28.12.2026).
 NATIVE_OPENINGS = []  # (name, wall, along, sill, w, h, x, y, outward normal, shape) for the registers' cutters
 for name, wall, along, x, y, n_, kind in [
     ("Porch door north", "Porch wall north", xpc - xw, xpc, yc, (0, 1), "door"),
-    ("Porch door south", "Porch wall south", X02 - xpc, xpc, -yc, (0, -1), "door"),
+    ("Porch door south", "Porch wall south", xp - xpc, xpc, -yc, (0, -1), "door"),
     ("Porch window north", "Porch wall north", xpc - xw, xpc, yc, (0, 1), "window"),
-    ("Porch window south", "Porch wall south", X02 - xpc, xpc, -yc, (0, -1), "window"),
+    ("Porch window south", "Porch wall south", xp - xpc, xpc, -yc, (0, -1), "window"),
     ("West window", "West wall", yc, xw, 0.0, (-1, 0), "window"),
     ("Naos window north", "Naos wall north, west", (-R_lat - X04) / 2, (X04 - R_lat) / 2, yc, (0, 1), "window"),
     ("Naos window south", "Naos wall south, west", (-R_lat - X04) / 2, (X04 - R_lat) / 2, -yc, (0, -1), "window"),
