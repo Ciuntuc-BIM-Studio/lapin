@@ -211,7 +211,8 @@ public static partial class PartSketches
                 if (!names.Contains($"Body {k}")) name = $"Body {k}";
         var body = new JsonObject { ["name"] = name, ["sketch"] = (string?)sketch["id"] };
         if (((string?)a["shape"])?.Trim() is { Length: > 0 } shape) body["shape"] = shape;
-        Holes(body, a["holes"]);
+        if (a["regions"] is JsonArray { Count: > 0 } regions) body["regions"] = regions.DeepClone();
+        else Holes(body, a["holes"]);
         Fields(body, a, defaults, name);
         if (a["depth"] != null || ((string?)body["op"] ?? "extrude") == "extrude") body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");
         if (a["when"] != null) body["when"] = Formula(a["when"], defaults, $"„{name}”'s condition");

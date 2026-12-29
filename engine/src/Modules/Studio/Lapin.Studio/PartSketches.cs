@@ -142,6 +142,8 @@ public static partial class PartSketches
                 sk["offset"] = off.DeepClone();
             }
             else if (so["offset"] != null) throw new CommandException($"„{name}”'s offset is [x, y, z], numbers or formulas.");
+            // A sketch following a plan's lines (stage R3): its link kept.
+            if (so["master"] is JsonObject master) sk["master"] = master.DeepClone();
             sk["shapes"] = new JsonArray(shapes.Select(s => (JsonNode)ShapeJson(s.Id, solved.TryGetValue(s.Id, out var sv) ? sv : s.Shape)).ToArray());
             sk["constraints"] = new JsonArray(cs.Select(c => (JsonNode)c).ToArray());
             o.Add((JsonNode)sk);
@@ -159,6 +161,16 @@ public static partial class PartSketches
         foreach (var h in b["holes"] as JsonArray ?? []) given.Add((string?)h ?? throw new CommandException("A body's holes name shapes of its sketch."));
         var shapes = ShapesOf(sketch);
         var what = (string?)b["name"] is { Length: > 0 } bn ? $"„{bn}”" : "A body";
+        if (FromRegions(b))
+        {
+            // Found again when built: a region lost is the part's Problem then, not a refusal now.
+            foreach (var r in (b["regions"] as JsonArray)!)
+                if (r is not JsonObject { } ro || ro["at"] is not JsonArray { Count: 2 }) throw new CommandException($"{what}: each of its regions has a point [u, v].");
+            var rb = (JsonObject)b.DeepClone();
+            rb.Remove("points"); rb.Remove("plane"); rb.Remove("shape"); rb.Remove("holes");
+            if (rb["depth"] == null && ((string?)rb["op"] ?? "extrude") == "extrude") throw new CommandException("A body needs its depth.");
+            return rb;
+        }
         if (auto) Outlines(shapes, b, what);
         var outline = (string?)b["shape"] ?? (auto ? null : ProfileLoops(shapes, null, given, what).Outer.Ids[0]);
         if (!auto && b["shape"] != null) ProfileLoops(shapes, outline, given, what);

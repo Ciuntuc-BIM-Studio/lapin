@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjustRunner, amendQueue, argOf, openAdjustLast, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from './adjustLast';
+import { adjustRunner, amendQueue, argOf, openAdjustLast, optionLabel, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from './adjustLast';
 import { useSession } from '../engine/session';
 import type { AdjustState, AdjustValue } from '../engine/protocol';
 
@@ -33,6 +33,13 @@ describe('Adjust last operation', () => {
     expect(argOf(len, Number.NaN)).toBeNull();
     const count: AdjustValue = { name: 'count', kind: 'count', value: [4] };
     expect(argOf(count, 5.6)).toBe(6);
+    // A choice (what several regions become, R1): the index of another of its options.
+    const mode: AdjustValue = { name: 'mode', kind: 'choice', value: [0], options: ['new', 'each', 'join'] };
+    expect(argOf(mode, 2)).toBe(2);
+    expect(argOf(mode, 0)).toBeNull();
+    expect(argOf(mode, 3)).toBeNull();
+    expect(optionLabel('each')).toBe('A solid each');
+    expect(paramLabel('mode')).toBe('Make');
     expect(argOf(count, 4.2)).toBeNull();
     const by: AdjustValue = { name: 'by', kind: 'vector', value: [0, 3, 0] };
     expect(argOf(by, 5, 1)).toEqual([0, 5, 0]);

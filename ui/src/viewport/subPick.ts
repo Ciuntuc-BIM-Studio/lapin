@@ -35,7 +35,8 @@ export type SubPick =
    * edge to edge of the face, so moved off it, it becomes an edge of the solid.
    */
   | { kind: 'line'; id: string; name: string; point: number[]; normal: number[]; draftId: string; a: number[]; b: number[]; points: number[][]; across: boolean; length: number; moveRefused?: string; closed?: boolean }
-  | { kind: 'boundary'; viewId: string; outline: number[][]; holes: number[][][]; normal: number[]; storeyId?: string | null; area: number };
+  /** A closed region of the outlines drawn on a view; `point`: where it was picked, inside it (several regions, R1). */
+  | { kind: 'boundary'; viewId: string; outline: number[][]; holes: number[][][]; normal: number[]; storeyId?: string | null; area: number; point?: number[] };
 
 export const FILTER_OFF: SubFilter = { faces: false, edges: false, vertices: false, boundaries: false, ctrl: false, open: false };
 const KEY = 'lapin.subPick';
@@ -63,10 +64,28 @@ export const useSubPick = create<{ filter: SubFilter; hover: SubPick | null; pic
  */
 export function withPick(s: { picked: SubPick | null; also?: SubPick[] }, lit: SubPick): { picked: SubPick | null; also: SubPick[] } {
   const all = allPicked(s);
+  // Faces and regions on one plane (docs/plan-sketch-regions-parts.md R1): added, or taken off when picked, for Push/Pull and DME on them all.
+  if (areal(lit) && all.length && all.every((p) => areal(p) && coplanar(p, lit))) {
+    const rest = all.filter((p) => !samePick(p, lit));
+    if (rest.length === all.length) return { picked: all[0]!, also: [...all.slice(1), lit] };
+    return { picked: rest[0] ?? null, also: rest.slice(1) };
+  }
   if (!movable(lit) || !all.length || all.some((p) => !movable(p) || p.id !== lit.id)) return { picked: lit, also: [] };
   const rest = all.filter((p) => !samePick(p, lit));
   if (rest.length === all.length) return { picked: all[0]!, also: [...all.slice(1), lit] };
   return { picked: rest[0] ?? null, also: rest.slice(1) };
+}
+
+/** A face or a region: what Push/Pull and DME take, several at once on one plane. */
+export const areal = (p: SubPick | null): p is Extract<SubPick, { kind: 'face' | 'boundary' }> => !!p && (p.kind === 'face' || p.kind === 'boundary');
+
+/** Two faces or regions on one plane: parallel normals, the one's corner on the other's plane. */
+function coplanar(a: Extract<SubPick, { kind: 'face' | 'boundary' }>, b: Extract<SubPick, { kind: 'face' | 'boundary' }>): boolean {
+  const [n, m] = [a.normal, b.normal];
+  const ln = Math.hypot(n[0], n[1], n[2]), lm = Math.hypot(m[0], m[1], m[2]);
+  if (!(ln > 0 && lm > 0) || (n[0] * m[0] + n[1] * m[1] + n[2] * m[2]) / (ln * lm) < 1 - 1e-6) return false;
+  const o = a.outline[0], q = b.outline[0];
+  return !!o && !!q && Math.abs(((q[0] - o[0]) * n[0] + (q[1] - o[1]) * n[1] + (q[2] - o[2]) * n[2]) / ln) < 1e-4;
 }
 
 /** What is picked: the pick and what Shift-click added to it. */

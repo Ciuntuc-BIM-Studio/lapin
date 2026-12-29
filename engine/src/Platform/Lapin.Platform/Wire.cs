@@ -188,8 +188,8 @@ public sealed record DocState(bool CanUndo, bool CanRedo, string? UndoLabel, str
 /// </summary>
 public sealed record AdjustState(string Command, string Label, long Seq, IReadOnlyList<AdjustValue> Params, IReadOnlyList<string> Ids);
 
-/// <summary>One value of <see cref="AdjustState"/>: its argument's name, its kind (length, angle, count, factor, vector: lengths), its value (one number, or a vector's), its bounds.</summary>
-public sealed record AdjustValue(string Name, string Kind, IReadOnlyList<double> Value, double? Min = null, double? Max = null);
+/// <summary>One value of <see cref="AdjustState"/>: its argument's name, its kind (length, angle, count, factor, vector: lengths; choice: the index of one of its options), its value (one number, or a vector's), its bounds, a choice's options.</summary>
+public sealed record AdjustValue(string Name, string Kind, IReadOnlyList<double> Value, double? Min = null, double? Max = null, IReadOnlyList<string>? Options = null);
 
 public sealed record Diff(
     long Version,

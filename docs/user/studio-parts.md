@@ -154,6 +154,10 @@ Depth, angle and offsets accept a value in the project's unit or a formula of th
 
 ![The Parts editor: a profile drawn on the part's sketch, EXTRUDE on the command line with its New/Join/Cut/Intersect keywords](shots/parts-editor-commands.webp)
 
+**Several regions of the sketch.** One sketch may hold the lines of several bodies, as in Inventor: draw it once, then make each body from the regions it needs. At the first prompt of EXTRUDE, REVOLVE, SWEEP or LOFT type **RE** (**REgions**) and click inside the regions: Shift or Ctrl+click adds one or takes a picked one off, Ctrl+Shift+click only takes off, **U** takes off the last and **C** clears. Regions that touch become one outline; a region inside another stays a hole unless you pick it too. Enter goes on to the depth (or the axis and the angle, the path, the loft's other sketches), where **NEW**, **J**, **CUT**, **INT** or **EACH** (**A solid each**: a body for each separate outline, for EXTRUDE and REVOLVE) chooses what they make; a sweep and a loft take the regions picked, merged, as their profile; Join, Cut and Intersect act on the body before, as the part's other bodies do. The body remembers its regions by the sketch's lines round them, not by their outlines: change a dimension of the sketch and the body follows. When a change leaves a region with no lines closing round it, the body is not built and the part's Problems name it, so nothing changes without your knowing; pick its regions again.
+
+![A part's sketch with the regions picked filled, on the command line EXTRUDE's REgions](shots/part-regions-pick.webp)
+
 ### The browser
 
 ![The browser: origin, bodies with their sketches, steps](shots/studio-part-tree.webp)
@@ -366,6 +370,21 @@ One placed part stands where the selection was, and it is selected. The whole st
 **Studio → Parts → Explode part** (or **EXPLODEPART**, Rhino's **ExplodeBlock**, or <kbd>EXPLODE</kbd> with only placed parts selected) gives the part back as plain things: its bodies become **Studio solids** with their sketches on reference planes where the part had them, and its members become ordinary elements. The part itself stays in the project (**Studio → Parts…**), ready to place again. It is **one undo step**.
 
 ![The part exploded: the plate, the upright, the cut and the hole are solids again, each selected](shots/save-as-part-exploded.webp)
+
+## Parts that follow a plan's lines
+
+**Draft → Part → Parts from regions** (or **MPR**) makes parts from the regions of a plan's lines and keeps them linked to those lines, as Inventor's *Make Components* from a skeleton sketch does. Draw the layout once on a plan (a table top split into its boards, a slab into its bays), run the command and click inside the regions, by the same rule as Push/Pull: Shift or Ctrl+click adds one or takes a picked one off, Ctrl+Shift+click only takes off, **U** takes off the last, **C** clears; **G** starts a new group. Enter goes on to the depth, where you choose what they make:
+
+- **EACH** (the default): a part for each separate outline (regions that touch become one);
+- **ONE**: one part with a body for each outline;
+- **GROUPS**: a part for each group you gathered with **G**;
+- **INTO**: with a placed part selected, the regions become more bodies of it.
+
+**PUB** (**PUBlish**) makes the plan's driving dimensions the parts' parameters (**D1**, **D2**…, renamed in the Parts editor if you like), read from the plan, so a depth typed as `=D1 / 4` follows a dimension too. Each new part is placed where its regions are.
+
+Move a line of the plan, or change one of its dimensions, and every linked part is built again in the same undo step, still the same parts with the same ids (schedules, tags and links keep finding them). When a change leaves a part's region with no lines closing round it, the part says so in its Problems: select it and run **Re-pick regions** (**REPICK**) to click its regions again. **Unlink from master** lets a part go: its sketch is its own from then on, as one made with **Part from sketch**.
+
+![Three parts made from one plan's regions; one line moved, all three follow](shots/parts-from-regions.webp)
 
 ## Sculptural modelling & CNC output
 

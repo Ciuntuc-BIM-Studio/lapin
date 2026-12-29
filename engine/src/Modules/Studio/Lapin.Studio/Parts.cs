@@ -274,7 +274,9 @@ public static class Parts
         // What its cutter bodies take by default (decision 1233): a word of the bodies' names, their elements', materials' or classes.
         if (((string?)o[Cutters.FilterKey])?.Trim() is { Length: > 0 } word) def[Cutters.FilterKey] = word;
         // Built with its defaults: every corner, depth and condition reads, and something is made.
-        if (AllBodies(def, Values(def, null)).Count == 0 && members == null) throw new CommandException("With its defaults the part makes no body.");
+        // A part whose bodies' regions were lost on its sketch is kept, its Problems saying so (stage R2), not refused.
+        if (AllBodies(def, Values(def, null)).Count == 0 && members == null && !(def["bodies"] as JsonArray ?? []).OfType<JsonObject>().Any(PartSketches.FromRegions))
+            throw new CommandException("With its defaults the part makes no body.");
         return def;
     }
 
@@ -432,7 +434,8 @@ public static class Parts
         // The placed part's own material over every body's, its part's for the bodies without one (forum topic 60).
         var (over, fallback) = (StudioModule.OwnMaterial(m, e), StudioModule.OwnMaterial(m, type));
         var local = set.Local(m, mirror, over, fallback);
-        if (local.Count == 0) return ([], [], null);
+        // Nothing built still tells why (a body's regions lost on its sketch, stage R2).
+        if (local.Count == 0) return ([], [.. set.Problems], null);
         var z = Spatial.Elevation(m, e) + e.Num("z");
         var xf = Xf(at, z, rotation, TiltOf(e));
         var parts = local.Select(p => p with { Solid = StoredBodies.Place(p.Solid, xf) }).ToList();

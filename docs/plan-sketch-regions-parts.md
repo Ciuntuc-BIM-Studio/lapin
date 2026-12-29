@@ -78,10 +78,10 @@ becomes `W` of each part, read from it), so a change in one place resizes all of
 
 | Stage | What |
 |---|---|
-| **R1** | §1 in the model: several regions for Push/Pull, DME and EXTRUDE on the level and on faces; Shift/Ctrl add or take off, Ctrl+Shift takes off, Backspace, Clear, the fill and the +/− cursor; neighbours merged, islands as holes unless picked; New, Join, Cut and EACH |
-| **R2** | §1 and §2 in the Parts editor: EXTRUDE and REVOLVE on a part's sketch with several regions, the five choices, the picks kept by point and sketch ids and found again when the sketch changes |
-| **R3** | §3: Make parts from regions (one part, a part each, groups, into a part), the link to the master, rebuild on change with GlobalIds kept, published dimensions as parameters, Unlink, Re-pick |
-| **R4** | REVOLVE, SWEEP and LOFT taking several regions as profiles where it makes sense; the guide's pages and scenes (EN, RO) at every stage |
+| **R1** (built 29.12.2026, decisions 5022–5025) | §1 in the model: several regions for Push/Pull, DME and EXTRUDE on the level and on faces; Shift/Ctrl add or take off, Ctrl+Shift takes off, Backspace, Clear, the fill and the +/− cursor; neighbours merged, islands as holes unless picked; New, Join, Cut and EACH |
+| **R2** (built 29.12.2026, decisions 5026–5028) | §1 and §2 in the Parts editor: EXTRUDE and REVOLVE on a part's sketch with several regions, the five choices, the picks kept by point and sketch ids and found again when the sketch changes |
+| **R3** (built 29.12.2026, decisions 5029–5032) | §3: Make parts from regions (one part, a part each, groups, into a part), the link to the master, rebuild on change with GlobalIds kept, published dimensions as parameters, Unlink, Re-pick |
+| **R4** (built 29.12.2026, decision 5033) | REVOLVE, SWEEP and LOFT taking several regions as profiles where it makes sense; the guide's pages and scenes (EN, RO) at every stage |
 
 ## 5. Tests
 

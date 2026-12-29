@@ -154,6 +154,10 @@ Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului s
 
 ![Editorul de piese: un profil desenat pe schița piesei, EXTRUDE pe linia de comandă cu cuvintele New/Join/Cut/Intersect](shots/parts-editor-commands.webp)
 
+**Mai multe regiuni ale schiței.** O schiță poate ține liniile mai multor corpuri, ca în Inventor: o desenezi o dată, apoi faci fiecare corp din regiunile de care are nevoie. La primul prompt al lui EXTRUDE, REVOLVE, SWEEP sau LOFT scrie **RE** (**REgions**, regiuni) și dă clic în interiorul regiunilor: Shift sau Ctrl+clic adaugă una sau o scoate pe una deja aleasă, Ctrl+Shift+clic doar scoate, **U** scoate ultima, iar **C** le golește. Regiunile care se ating devin un singur contur; o regiune din interiorul alteia rămâne gol dacă nu o alegi și pe ea. Enter trece la adâncime (sau la axă și unghi, la traseu, la celelalte schițe ale loftului), unde **NEW**, **J**, **CUT**, **INT** sau **EACH** (**Câte un solid**: un corp pentru fiecare contur separat, la EXTRUDE și REVOLVE) aleg ce fac; o măturare și un loft iau regiunile alese, unite, ca profil; Îmbină, Tăietură și Intersectează lucrează pe corpul dinainte, ca celelalte corpuri ale piesei. Corpul își ține minte regiunile după liniile schiței din jurul lor, nu după contururi: schimbi o cotă a schiței și corpul o urmează. Când o schimbare lasă o regiune fără linii care să se închidă în jurul ei, corpul nu se construiește și Problemele piesei îl numesc, ca nimic să nu se schimbe fără să știi; alege-i din nou regiunile.
+
+![Schița unei piese cu regiunile alese umplute, pe linia de comandă REgions al lui EXTRUDE](shots/part-regions-pick.webp)
+
 ### Navigatorul
 
 ![Navigatorul: origine, corpuri cu schițele lor, pași](shots/studio-part-tree.webp)
@@ -363,6 +367,21 @@ O singură piesă plasată stă acolo unde era selecția și rămâne selectată
 **Studio → Piese → Explodează piesa** (sau **EXPLODEPART**, cuvântul Rhino **ExplodeBlock**, sau <kbd>EXPLODE</kbd> când sunt selectate doar piese plasate) dă piesa înapoi ca lucruri obișnuite: corpurile ei devin **solide Studio**, cu schițele pe planurile de referință unde le avea piesa, iar membrii ei devin elemente obișnuite. Piesa rămâne în proiect (**Studio → Piese…**), gata de plasat din nou. Este **un singur pas de anulare**.
 
 ![Piesa explodată: placa, montantul, tăietura și gaura sunt din nou solide, fiecare selectat](shots/save-as-part-exploded.webp)
+
+## Piese care urmează liniile unui plan
+
+**Desen → Piesă → Piese din regiuni** (sau **MPR**) face piese din regiunile liniilor unui plan și le ține legate de acele linii, cum face *Make Components* din Inventor pornind de la o schiță schelet. Desenează o dată așezarea pe un plan (un blat împărțit în plăcile lui, o placă în ochiurile ei), rulează comanda și dă clic în interiorul regiunilor, după aceeași regulă ca la Push/Pull: Shift sau Ctrl+clic adaugă una sau o scoate pe una deja aleasă, Ctrl+Shift+clic doar scoate, **U** scoate ultima, **C** le golește; **G** începe un grup nou. Enter trece la adâncime, unde alegi ce fac:
+
+- **EACH** (implicit): o piesă pentru fiecare contur separat (regiunile care se ating devin una);
+- **ONE**: o singură piesă, cu un corp pentru fiecare contur;
+- **GROUPS**: o piesă pentru fiecare grup adunat cu **G**;
+- **INTO**: cu o piesă plasată selectată, regiunile devin corpuri noi ale ei.
+
+**PUB** (**PUBlish**) face din cotele de comandă ale planului parametrii pieselor (**D1**, **D2**…, pe care îi poți redenumi în editorul de piese), citiți din plan, așa că o adâncime scrisă `=D1 / 4` urmează și ea o cotă.
+
+Fiecare piesă nouă se plasează acolo unde îi sunt regiunile. Muți o linie a planului sau îi schimbi o cotă, și fiecare piesă legată se reconstruiește în același pas de anulare, rămânând aceleași piese cu aceleași id-uri (extrasele, etichetele și legăturile le găsesc mai departe). Când o schimbare lasă o regiune a unei piese fără linii care să se închidă în jurul ei, piesa o spune în Problemele ei: selecteaz-o și rulează **Alege din nou regiunile** (**REPICK**) ca să-i alegi din nou regiunile. **Dezleagă de schița principală** dezleagă o piesă: de atunci schița ei e a ei, ca la una făcută cu **Piesă din schiță**.
+
+![Trei piese făcute din regiunile unui singur plan; o linie mutată, toate trei o urmează](shots/parts-from-regions.webp)
 
 ## Modelare sculpturală și ieșire CNC
 

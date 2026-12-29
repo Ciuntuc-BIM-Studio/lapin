@@ -154,6 +154,11 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         StairSketches.Register(r);
         // The wall profile and the section profile on the shared sketch canvas (audit S11 stage 2).
         ProfileBoards.Register(r);
+        // Parts that follow a master sketch (plan-sketch-regions-parts R3), after the constraints have solved the master's lines.
+        r.Command("partsFromRegions", "Parts from regions", PartSketches.PartsFromRegions);
+        r.Command("unlinkPartMaster", "Unlink from master", PartSketches.UnlinkMaster);
+        r.Command("repickPartRegions", "Re-pick regions", PartSketches.RepickRegions);
+        r.Service<ICommandFollowUp>(new PartSketches.MasterFollow());
         r.Service<IProjectUpgrade>(new FamilyPartUpgrade());
         // After it: every part's bodies of formula corners drawn from sketches of its own (audit S6), as the part editor edits them.
         r.Service<IProjectUpgrade>(new PartSketchUpgrade());

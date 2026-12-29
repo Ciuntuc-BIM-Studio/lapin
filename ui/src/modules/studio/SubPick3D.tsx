@@ -22,7 +22,8 @@ import { useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { allPicked, closeFilter, edgeReach, movable, pickOf, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, withPick, type SubAtAnswer, type SubPick } from '../../viewport/subPick';
 import { beginSubMove, refusedOf, useSubMove } from './subMoveStore';
 import { t } from '../../i18n';
-import { edgeStep, faceDrag, regionDrag, type RegionDto } from './directTools';
+import { edgeStep, faceDrag, regionDrag, regionsDrag, type RegionDto } from './directTools';
+import { rayOnPlane, type RegionPick } from './regionPicks';
 import { Docked } from '../../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
@@ -101,7 +102,7 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       const ui = useUi.getState();
       const work = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? activeStorey()?.id ?? null, sketch: useWorkPlane.getState().plane?.planeId }, useSession.getState().nodes);
       const region = work ? await query<RegionDto | null>('studio.regionAt', { viewId: work.id, ray: probe.ray }).catch(() => null) : null;
-      return region ? { kind: 'boundary', ...region } : null;
+      return region ? { kind: 'boundary', ...region, point: rayOnPlane(probe.ray, region.normal, region.outline[0]!) ?? undefined } : null;
     };
     let frame = 0;
     const onMove = (e: PointerEvent) => {
@@ -199,8 +200,9 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
                 onClick={() => void beginSubMove(picks)}>Move</button>
             )}
             {movable(picked) && <span className="mode-hint" data-subpick="shift">Shift-click adds more</span>}
-            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
-            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picks, 'pushPull')}>Push/Pull</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picks, 'dme')}>Extrude new solid (DME)</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && !several && <span className="mode-hint" data-subpick="shift-regions">Shift-click adds more</span>}
             {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
             {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
             <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null, also: [] })}><X size={12} /></button>
@@ -214,9 +216,18 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
 /** What the chip calls what is picked. */
 const CHIP: Record<SubPick['kind'], string> = { face: 'Face', edge: 'Edge', vertex: 'Vertex', line: 'Line across the face', boundary: 'Region' };
 
-/** Push/Pull or DME on what was picked: the drag at once, on the face (or its region) or on the closed region. */
-function start(p: SubPick, mode: 'pushPull' | 'dme'): void {
+/** A face or a region picked, as several regions are extruded (R1): by its view or its element, and a point inside it. */
+function asRegion(p: SubPick): RegionPick | null {
+  if (p.kind === 'boundary') return { viewId: p.viewId, point: p.point ?? p.outline[0]!, normal: p.normal, outline: p.outline, holes: p.holes, area: p.area, storeyId: p.storeyId };
+  if (p.kind === 'face') return { id: p.id, name: p.name, point: p.point, normal: p.normal, outline: p.outline, holes: [], area: 0 };
+  return null;
+}
+
+/** Push/Pull or DME on what was picked: the drag at once, on the face (or its region) or on the closed region; several, on them all. */
+function start(all: SubPick[], mode: 'pushPull' | 'dme'): void {
+  const p = all[0]!;
   useSubPick.setState({ picked: null, also: [], hover: null });
+  if (all.length > 1) { void regionsDrag(mode, all.map(asRegion).filter((r): r is RegionPick => !!r)); return; }
   if (p.kind === 'boundary') { void regionDrag(mode, p); return; }
   if (p.kind === 'face') void faceDrag(mode, { id: p.id, point: p.point, normal: p.normal }, { normal: { x: p.normal[0], y: p.normal[1], z: p.normal[2] }, outline: p.outline.map((q) => ({ x: q[0], y: q[1], z: q[2] })) });
 }

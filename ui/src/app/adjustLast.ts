@@ -28,7 +28,12 @@ useSession.subscribe((s, was) => {
 const LABELS: Record<string, string> = {
   distance: 'Distance', by: 'Displacement', angle: 'Angle', factor: 'Factor', count: 'Count', step: 'Step', fit: 'Overall length',
   spacing: 'Spacing', rows: 'Rows', rowStep: 'Row step', offset: 'Offset', radius: 'Radius', d1: 'First distance', d2: 'Second distance', sag: 'Sag',
+  mode: 'Make',
 };
+
+/** The words a choice's options are shown by (what several regions become, docs/plan-sketch-regions-parts.md R1), else the option itself. */
+const OPTIONS: Record<string, string> = { new: 'New solid', each: 'A solid each', join: 'Join', cut: 'Cut', intersect: 'Intersect', auto: 'Out adds, in cuts' };
+export const optionLabel = (o: string): string => OPTIONS[o] ?? o;
 
 /** What a value is called in the panel: its word, else its argument's name. */
 export const paramLabel = (name: string): string => LABELS[name] ?? name;
@@ -57,7 +62,8 @@ export function argOf(p: AdjustValue, next: number, axis = 0): number | number[]
     if (axis < 0 || axis >= p.value.length || Math.abs(p.value[axis] - next) < 1e-12) return null;
     return p.value.map((v, i) => (i === axis ? next : v));
   }
-  const v = p.kind === 'count' ? Math.round(next) : next;
+  const v = p.kind === 'count' || p.kind === 'choice' ? Math.round(next) : next;
+  if (p.kind === 'choice' && (v < 0 || v >= (p.options?.length ?? 0))) return null;
   return Math.abs(p.value[0] - v) < 1e-12 ? null : v;
 }
 

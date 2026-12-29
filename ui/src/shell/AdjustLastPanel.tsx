@@ -11,7 +11,7 @@ import { Docked } from './OverlayDock';
 import { LengthField, NumberField } from './cells';
 import { useUi } from '../app/store';
 import { amendLast, useSession } from '../engine/session';
-import { adjustRunner, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from '../app/adjustLast';
+import { adjustRunner, optionLabel, panelShown, paramLabel, staleBy, takeFocus, useAdjustPanel } from '../app/adjustLast';
 import type { AdjustValue } from '../engine/protocol';
 
 const AXES = ['X', 'Y', 'Z'];
@@ -55,6 +55,10 @@ export function AdjustLastPanel() {
                   ? <span className="adjust-last-vector">{p.value.map((v, i) => (
                     <span key={i} className="adjust-last-axis"><span className="muted small" data-no-i18n>{AXES[i]}</span>
                       <LengthField metres={v} noUnit={i < p.value.length - 1} testId={`adjust-${p.name}-${i}`} onCommit={(m) => set(p, m, i)} /></span>))}</span>
+                  : p.kind === 'choice'
+                    ? <select value={p.value[0]} data-testid={`adjust-${p.name}`} onChange={(e) => set(p, Number(e.target.value))}>
+                      {(p.options ?? []).map((o, i) => <option key={o} value={i}>{optionLabel(o)}</option>)}
+                    </select>
                   : p.kind === 'length'
                     ? <LengthField metres={p.value[0]} min={p.min ?? undefined} max={p.max ?? undefined} testId={`adjust-${p.name}`} onCommit={(m) => set(p, m)} />
                     : <NumberField value={p.value[0]} min={p.min ?? undefined} max={p.max ?? undefined} integer={p.kind === 'count'} suffix={p.kind === 'angle' ? '°' : undefined} testId={`adjust-${p.name}`} onCommit={(n) => set(p, n)} />}

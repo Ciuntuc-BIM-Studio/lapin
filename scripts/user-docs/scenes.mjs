@@ -24768,6 +24768,211 @@ export const scenes = [
     },
   },
   {
+    // Several regions at once (docs/plan-sketch-regions-parts.md, stage R1): Shift-click adds regions of the level's lines to Push/Pull,
+    // Shift-click on a picked one takes it off, Ctrl+Shift only takes off; Enter goes on, the neighbours merged into one solid.
+    id: 'sketch-regions',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const draw = async (shape) => (await t.cmd('drafting.draw', { viewId: plan, shape })).ids[0];
+      // A 6 × 3 m rectangle split by two lines into three regions, a 1 m square island in the right one.
+      await draw({ type: 'polyline', pts: [[0, 0], [6, 0], [6, 3], [0, 3]], closed: true });
+      await draw({ type: 'line', a: [2, -0.5], b: [2, 3.5] });
+      await draw({ type: 'line', a: [4, -0.5], b: [4, 3.5] });
+      await draw({ type: 'polyline', pts: [[4.5, 1], [5.5, 1], [5.5, 2], [4.5, 2]], closed: true });
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 3, y: 1.5, z: 0 }, azimuth: Math.PI / 3, pitch: -0.9, distance: 10 }, false));
+      await t.wait(800);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const click = async (p, keys) => {
+        const a = await screen(p);
+        t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`);
+        await page.mouse.move(a.x - 20, a.y - 10); await page.mouse.move(a.x, a.y, { steps: 6 });
+        for (const k of keys) await page.keyboard.down(k);
+        await t.wait(500);
+        await page.mouse.click(a.x, a.y);
+        await t.wait(700);
+        for (const k of [...keys].reverse()) await page.keyboard.up(k);
+      };
+      const count = async () => Number(await page.locator('[data-region-picks-chip]').getAttribute('data-region-picks-chip').catch(() => 0));
+      await t.tool('studio.pushPull');
+      // Shift-click the left and middle regions and the right one: three picked.
+      await click({ x: 1, y: 1.5, z: 0 }, ['Shift']);
+      await click({ x: 3, y: 1.5, z: 0 }, ['Shift']);
+      await click({ x: 5, y: 0.5, z: 0 }, ['Shift']);
+      t.expect(await count() === 3, 'Shift-click adds each region: three picked, the chip counts them');
+      // Shift-click on the middle one again takes it off; Ctrl+Shift on the left one only takes off.
+      await click({ x: 3, y: 1.5, z: 0 }, ['Shift']);
+      t.expect(await count() === 2, 'Shift-click on a picked region takes it off');
+      await click({ x: 3, y: 1.5, z: 0 }, ['Control', 'Shift']);
+      t.expect(await count() === 2, 'Ctrl+Shift never adds');
+      await click({ x: 3, y: 1.5, z: 0 }, ['Shift']);
+      // The cursor over the island with Shift held: a +.
+      const isl = await screen({ x: 5, y: 1.5, z: 0 });
+      await page.keyboard.down('Shift');
+      await page.mouse.move(isl.x, isl.y, { steps: 6 });
+      await t.wait(900);
+      await t.shot('sketch-regions-pick', { of: '[data-testid=view3d]', pad: 0 });
+      await page.keyboard.up('Shift');
+      // Enter: the distance; the three neighbours make one solid, the island a hole.
+      await page.mouse.move(isl.x - 40, isl.y - 60, { steps: 4 });
+      await t.keys('Enter');
+      await t.wait(600);
+      t.expect(await page.locator('[data-axis-drag=choice]').count() === 1, 'the bar offers what the regions become');
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      await page.locator('.axis-drag-value input').fill(await length(0.4));
+      await t.keys('Enter');
+      await t.wait(1200);
+      const made = (await t.nodes()).filter((n) => n.props.operation === 'prism');
+      t.expect(made.length === 1, 'the neighbouring regions make one solid');
+      t.expect(Array.isArray(made[0]?.props.holes) && made[0].props.holes.length === 1, 'the island left out is its hole');
+      await t.keys('Escape');
+    },
+  },
+  {
+    // Several regions of a part's sketch (docs/plan-sketch-regions-parts.md, stage R2): one sketch of three regions, EXTRUDE's REgions
+    // picks two of them (Shift adds, Shift on a picked one takes it off), Enter, the depth: one body of the two, its regions kept.
+    id: 'part-regions',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const def = { sketches: [], bodies: [{ name: 'Base', plane: 'xy', points: [[0, 0.6], [0.1, 0.6], [0.1, 0.7], [0, 0.7]], depth: 0.02 }] };
+      const part = await t.cmd('studio.createPart', { name: 'Plate', def });
+      const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [0, 0] });
+      await t.ui({ view: '3d', selection: placed.id, selected: [placed.id] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: -1.0, distance: 2.2, target: { x: 0.3, y: 0.25, z: 0 } }, false));
+      await t.wait(1000);
+      await t.keys('Tab');
+      const tree = page.locator('[data-testid=part-tree]');
+      await tree.waitFor({ timeout: 10_000 });
+      await page.locator('[data-part-tool=sketch]').click();
+      await page.locator('[data-testid=part-add-sketch-button]').click();
+      const bar = page.locator('[data-testid=part-sketch-bar]');
+      await bar.waitFor({ timeout: 15_000 });
+      await t.wait(1200);
+      const board = await page.evaluate(async () => (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId);
+      t.expect(board, 'the part\'s sketch is open on its board');
+      // A 0.6 × 0.4 m plate split in three by two lines.
+      const draw = async (shape) => (await t.cmd('drafting.draw', { viewId: board, shape })).ids[0];
+      await draw({ type: 'polyline', pts: [[0, 0], [0.6, 0], [0.6, 0.4], [0, 0.4]], closed: true });
+      await draw({ type: 'line', a: [0.2, 0], b: [0.2, 0.4] });
+      await draw({ type: 'line', a: [0.4, 0], b: [0.4, 0.4] });
+      // The editor framed the sketch's plane on opening it: the plate in view again.
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: -1.0, distance: 1.6, target: { x: 0.3, y: 0.25, z: 0 } }, false));
+      await t.wait(1000);
+      await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).startCommand('EXTRUDE'));
+      const prompt = async () => (await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().step?.prompt)) ?? '';
+      await t.until(async () => /REgions/.test(await prompt()), `EXTRUDE in the part offers REgions (${await prompt()})`);
+      await page.keyboard.type('RE');
+      await page.keyboard.press('Enter');
+      await t.until(async () => /Click inside the regions/.test(await prompt()), `REgions asks for the regions (${await prompt()})`);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const picked = () => page.evaluate(async () => (await import('/src/modules/studio/regionPicks.ts')).useRegionPicks.getState().picks.length);
+      const click = async (p, keys) => {
+        const a = await screen(p);
+        t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`);
+        await page.mouse.move(a.x - 15, a.y - 8); await page.mouse.move(a.x, a.y, { steps: 5 });
+        for (const k of keys) await page.keyboard.down(k);
+        await t.wait(300);
+        await page.mouse.click(a.x, a.y);
+        await t.wait(800);
+        for (const k of [...keys].reverse()) await page.keyboard.up(k);
+      };
+      await click({ x: 0.1, y: 0.2, z: 0 }, []);
+      const hist = async () => (await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().history.slice(-4).join(' | ')));
+      const host = async () => JSON.stringify(await page.evaluate(async () => { const c = (await import('/src/viewport/cad/session.ts')).useCad.getState(); return { host: c.host?.viewId, want: c.step?.want, board: (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId }; }));
+      await t.until(async () => (await picked()) === 1, `a click picks the left region (${await hist()}; ${await host()}; ${JSON.stringify(await screen({ x: 0.1, y: 0.2, z: 0 }))})`);
+      await click({ x: 0.3, y: 0.2, z: 0 }, ['Shift']);
+      await click({ x: 0.5, y: 0.2, z: 0 }, ['Shift']);
+      await t.until(async () => (await picked()) === 3, 'Shift-click adds the middle and right regions');
+      await click({ x: 0.5, y: 0.2, z: 0 }, ['Shift']);
+      await t.until(async () => (await picked()) === 2, 'Shift-click on the right one takes it off');
+      await t.wait(600);
+      await t.shot('part-regions-pick');
+      await page.keyboard.press('Enter');
+      await t.until(async () => /Depth/.test(await prompt()), `Enter asks for the depth (${await prompt()})`);
+      t.expect(/EACH/.test(await prompt()), `the depth offers A solid each (${await prompt()})`);
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      await page.keyboard.type(await length(0.05));
+      await page.keyboard.press('Enter');
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the two regions make one more body of the part');
+      const bodies = await page.evaluate(async (id) => {
+        const s = await import('/src/engine/session.ts');
+        const tr = await s.query('studio.partTree', { id });
+        return (tr?.steps ?? []).map((x) => x.body).filter(Boolean);
+      }, placed.id);
+      t.expect(bodies.length === 2, `the part has two bodies (${JSON.stringify(bodies).slice(0, 200)})`);
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
+    },
+  },
+  {
+    // Parts that follow a plan's lines (docs/plan-sketch-regions-parts.md, stage R3): MPR on a plan of three regions, G between
+    // the picks, GROUPS: three parts placed where their regions are; a line moved, all three follow in one step.
+    id: 'parts-from-regions',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const draw = async (shape) => (await t.cmd('drafting.draw', { viewId: plan, shape })).ids[0];
+      await draw({ type: 'polyline', pts: [[0, 0], [3, 0], [3, 1], [0, 1]], closed: true });
+      const split = await draw({ type: 'line', a: [1, 0], b: [1, 1] });
+      await draw({ type: 'line', a: [2, 0], b: [2, 1] });
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 1.5, y: 0.5, z: 0 }, azimuth: Math.PI / 3, pitch: -0.9, distance: 5 }, false));
+      await t.wait(800);
+      await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).startCommand('MPR'));
+      const prompt = async () => (await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().step?.prompt)) ?? '';
+      await t.until(async () => /Click inside the regions/.test(await prompt()) && /new group/.test(await prompt()), `MPR asks for the regions, with G (${await prompt()})`);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const picked = () => page.evaluate(async () => (await import('/src/modules/studio/regionPicks.ts')).useRegionPicks.getState().picks.length);
+      const click = async (p, keys) => {
+        const a = await screen(p);
+        t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`);
+        await page.mouse.move(a.x - 15, a.y - 8); await page.mouse.move(a.x, a.y, { steps: 5 });
+        for (const k of keys) await page.keyboard.down(k);
+        await t.wait(300);
+        await page.mouse.click(a.x, a.y);
+        await t.wait(800);
+        for (const k of [...keys].reverse()) await page.keyboard.up(k);
+      };
+      const word = async (w) => { await page.keyboard.type(w); await page.keyboard.press('Enter'); await t.wait(400); };
+      await click({ x: 0.5, y: 0.5, z: 0 }, []);
+      await word('G');
+      await click({ x: 1.5, y: 0.5, z: 0 }, ['Shift']);
+      await word('G');
+      await click({ x: 2.5, y: 0.5, z: 0 }, ['Shift']);
+      await t.until(async () => (await picked()) === 3, 'three regions picked, in three groups');
+      await page.keyboard.press('Enter');
+      await t.until(async () => /GROUPS ✓/.test(await prompt()), `with groups, GROUPS is chosen (${await prompt()})`);
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      await page.keyboard.type(await length(0.05));
+      await page.keyboard.press('Enter');
+      const placed = async () => (await t.nodes()).filter((n) => n.props.operation === 'part');
+      await t.until(async () => (await placed()).length === 3, 'three parts, placed where their regions are');
+      const ids = (await placed()).map((n) => n.id).sort();
+      // The first line moved: every linked part follows, in the same step, the same parts.
+      const r = await t.cmd('drafting.updateDraft', { ids: [split], shape: { type: 'line', a: [1.4, 0], b: [1.4, 1] } });
+      t.expect((r?.partsFollowed ?? []).length === 3, `the three parts follow the line moved (${JSON.stringify(r?.partsFollowed)})`);
+      t.expect(JSON.stringify((await placed()).map((n) => n.id).sort()) === JSON.stringify(ids), 'still the same parts, their ids kept');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(1200);
+      await t.shot('parts-from-regions', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Sketching in 3D (docs/plan-studio-sketch.md, decision 374): SketchUp's way (Line on the face under the cursor, the red axis
     // inferred, a typed length; a rectangle typed and pulled at once) and CAD's (Sketch on face, RECTANGLE on it, Finish sketch).
     id: 'studio-sketch-3d',

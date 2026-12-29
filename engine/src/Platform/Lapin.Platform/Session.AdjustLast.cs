@@ -34,7 +34,7 @@ public sealed partial class Session
     public AdjustState? AdjustFor(string author)
     {
         if (LiveAdjustable(author) is not { } a) return null;
-        var values = AdjustLast.Offered(a.Command, a.Args).Select(x => new AdjustValue(x.Param.Name, x.Param.Kind, x.Value, x.Param.Min, x.Param.Max)).ToList();
+        var values = AdjustLast.Offered(a.Command, a.Args).Select(x => new AdjustValue(x.Param.Name, x.Param.Kind, x.Value, x.Param.Min, x.Param.Max, x.Param.Options)).ToList();
         return new AdjustState(a.Command, a.Step.Label, a.Step.Seq, values, IdsOf(a));
     }
 

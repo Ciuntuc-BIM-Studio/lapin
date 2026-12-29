@@ -339,14 +339,16 @@ export function vocabularyWords() {
 
 /**
  * The adjustable commands (engine/src/Platform/Lapin.Platform/AdjustLast.cs): each `Adjust("name", Kind("arg", min: …, max: …), …),`
- * line as [name, [{name, kind, min?, max?}]], the kinds length, angle, count, factor and vector.
+ * line as [name, [{name, kind, min?, max?}]], the kinds length, angle, count, factor and vector; a choice as {name, kind, options}.
  */
 export function adjustFromSource(files) {
   const out = [];
   for (const { file, src } of files) {
     if (!file.endsWith('AdjustLast.cs')) continue;
     for (const m of src.matchAll(/^\s*Adjust\("([\w.-]+)",(.*)\),\s*$/gm)) {
-      const params = [...m[2].matchAll(/(Length|Angle|Count|Factor|Vector)\("(\w+)"((?:,\s*(?:(?:min|max):\s*[-\d.eE]+|carries:\s*"\w+"))*)\)/g)].map((p) => {
+      const params = [...m[2].matchAll(/(Length|Angle|Count|Factor|Vector|Choice)\("(\w+)"((?:,\s*(?:(?:min|max):\s*[-\d.eE]+|carries:\s*"\w+"|"\w+"))*)\)/g)].map((p) => {
+        // A choice's words (what several regions become): its options, in order.
+        if (p[1] === 'Choice') return { name: p[2], kind: 'choice', options: [...p[3].matchAll(/"(\w+)"/g)].map((o) => o[1]) };
         const bound = (k) => { const b = new RegExp(`${k}:\\s*([-\\d.eE]+)`).exec(p[3]); return b ? { [k]: Number(b[1]) } : {}; };
         const carries = /carries:\s*"(\w+)"/.exec(p[3])?.[1];
         return { name: p[2], kind: p[1].toLowerCase(), ...bound('min'), ...bound('max'), ...(carries ? { carries } : {}) };
