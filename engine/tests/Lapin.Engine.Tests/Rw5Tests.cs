@@ -251,6 +251,11 @@ public class Rw5Tests
     [InlineData("User Defined: GDA2020 UTM zone 55S", "WGS84/55 CM 147.0E", null, "GDA2020 UTM zone 55S", false)]
     [InlineData("--UTM WGS 84 UTM zone 32N", "--Software Version 8", "EPSG:32632", null, false)]
     [InlineData("Projection: UTM zone 33N", "Datum: WGS 84", "EPSG:32633", null, false)]
+    // The ETRS89 zones Lapin knows (forum topic 645), said as such; another realization, or one outside Europe, is not one of them.
+    [InlineData("User Defined: ETRS89 / UTM zone 32N", "--Localization File: None", "EPSG:25832", null, false)]
+    [InlineData("User Defined: ETRS89 / UTM zone 32N", "--Localization File: site.loc", null, "ETRS89 / UTM zone 32N", true)]
+    [InlineData("User Defined: ETRF2000 UTM zone 32N", "--Localization File: None", null, "ETRF2000 UTM zone 32N", false)]
+    [InlineData("User Defined: ETRS89 / UTM zone 55N", "--Localization File: None", null, "ETRS89 / UTM zone 55N", false)]
     // No system named, whatever the instrument: none said.
     [InlineData("User Defined: Local", "--Software Version 8", null, null, false)]
     [InlineData("User Defined: None", "--Scale Point not used", null, null, false)]
@@ -379,5 +384,78 @@ public class Rw5Tests
         var mixed = Gnss(1000 - 600000, 1000 - 5000000, lastHasGps: false);
         Assert.Null(Rw5.Read(mixed).MapCrs);
         Assert.Throws<CommandException>(() => F().Run("civil.importRw5", new JsonObject { ["text"] = mixed, ["placement"] = "map" }));
+    }
+
+    static JsonObject Check(Fixture f, string text, string? placement = null)
+    {
+        var a = new JsonObject { ["kind"] = "rw5", ["text"] = text };
+        if (placement != null) a["placement"] = placement;
+        return (JsonObject)f.Session.Query("civil.geoCheck", a)!;
+    }
+
+    [Fact]
+    public void A_job_far_from_the_project_is_refused_until_confirmed_as_the_other_imports_are()
+    {
+        // A project in UTM 32N; the same grid 200 km east, with no raw positions to contradict it.
+        var here = Job("User Defined: UTM WGS 84 UTM zone 32N");
+        var there = here.Replace("E 680", "E 880");
+        var f = F();
+        Assert.Equal("ok", (string?)Check(f, here)["status"]);
+        f.Run("civil.importRw5", new JsonObject { ["text"] = here });
+        Assert.Equal("ok", (string?)Check(f, here)["status"]);
+        var far = Check(f, there);
+        Assert.Equal("inconsistent", (string?)far["status"]);
+        Assert.Equal(200, (double)far["distanceKm"]!, 0);
+        var n = f.Model.OfClass(IfcClass.GeographicElement).Count();
+        Assert.Throws<CommandException>(() => f.Run("civil.importRw5", new JsonObject { ["text"] = there }));
+        Assert.Equal(n, f.Model.OfClass(IfcClass.GeographicElement).Count());
+        // Confirmed: placed where its coordinates say.
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = there, ["confirm"] = true })!;
+        var (e, _) = GeoRef.ToMap(f.Model, Terrains.Points(f.Model.Get((string)r["id"]!)!)[0].Xy);
+        Assert.InRange(e, 879999.999, 880030.001);
+    }
+
+    [Fact]
+    public void A_job_placed_from_its_raw_positions_is_checked_by_those_never_by_its_local_numbers()
+    {
+        var text = Gnss(1000 - 600000, 1000 - 5000000);
+        // In a project beside it: fits, and the check changes nothing of what the import does.
+        var f = F();
+        f.Run("civil.importRw5", new JsonObject { ["text"] = Gnss(0, 0) });
+        Assert.Equal("ok", (string?)Check(f, text, "map")["status"]);
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map" })!;
+        Assert.True((bool)r["fromGps"]!);
+        // In a project elsewhere: far, and confirmed it is still placed from its positions.
+        var g = F();
+        g.Run("civil.importRw5", new JsonObject { ["text"] = Job("User Defined: UTM WGS 84 UTM zone 32N") });
+        Assert.Equal("inconsistent", (string?)Check(g, text, "map")["status"]);
+        Assert.Throws<CommandException>(() => g.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map" }));
+        r = (JsonObject)g.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map", ["confirm"] = true })!;
+        Assert.True((bool)r["fromGps"]!);
+        var (e, n) = GeoRef.ToMap(g.Model, Terrains.Points(g.Model.Get((string)r["id"]!)!)[0].Xy);
+        Assert.Equal((600000.0, 5000000.0), (Math.Round(e, 2), Math.Round(n, 2)));
+    }
+
+    [Fact]
+    public void A_job_with_no_system_is_asked_about_only_in_a_project_on_the_map_and_never_guessed()
+    {
+        var none = Job();
+        // A project with no place on the map: local, no question, no system suggested.
+        Assert.Equal("local", (string?)Check(F(), none)["status"]);
+        var f = F();
+        f.Run("civil.importRw5", new JsonObject { ["text"] = Job("User Defined: UTM WGS 84 UTM zone 32N") });
+        var c = Check(f, none);
+        Assert.Equal(("unknown", "EPSG:32632"), ((string?)c["status"], (string?)c["from"]));
+        // Said to be local: nothing more to ask, near; far it would land elsewhere in the project's own coordinates.
+        Assert.Equal("ok", (string?)Check(f, none, "local")["status"]);
+        var far = none.Replace("E 680", "E 880");
+        Assert.Equal("inconsistent", (string?)Check(f, far, "local")["status"]);
+        Assert.Throws<CommandException>(() => f.Run("civil.importRw5", new JsonObject { ["text"] = far, ["placement"] = "local" }));
+        f.Run("civil.importRw5", new JsonObject { ["text"] = far, ["placement"] = "local", ["confirm"] = true });
+        // A project tied by a local job, with no system: nothing is guessed for it.
+        var own = F();
+        own.Run("civil.importRw5", new JsonObject { ["text"] = none });
+        c = Check(own, none);
+        Assert.Equal(("ok", null), ((string?)c["status"], (string?)c["from"]));
     }
 }
