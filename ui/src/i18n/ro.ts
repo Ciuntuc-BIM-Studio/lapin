@@ -9984,7 +9984,7 @@ export const RO: Record<string, string> = {
   'Both corners': 'Ambele colțuri',
   'Layer 1\'s corner (R)': 'Colțul stratului 1 (R)',
   'Last layer\'s corner (L)': 'Colțul ultimului strat (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Câte straturi ale feței se întorc (gol: toate până la miez)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Câte straturi ale feței se întorc (gol: toate până la miez; un număr poate cuprinde și miezul). Un strat întors cu prioritatea unui miez se oprește la primul strat de prioritate egală sau mai mare',
   'The chamfer\'s size, along the face and across the end': 'Mărimea teșiturii, de-a lungul feței și peste capăt',
   'half': 'jumătate',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Raza (gol: jumătate din grosimea peretelui, tot capătul rotunjit)',

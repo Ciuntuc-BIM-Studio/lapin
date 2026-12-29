@@ -9991,7 +9991,7 @@ export const IT: Record<string, string> = {
   'Both corners': 'Entrambi gli spigoli',
   'Layer 1\'s corner (R)': 'Spigolo dello strato 1 (R)',
   'Last layer\'s corner (L)': 'Spigolo dell\'ultimo strato (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Quanti strati della faccia girano (vuoto: tutti fino al nucleo)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Quanti strati della faccia girano (vuoto: tutti fino al nucleo; un numero può includere il nucleo). Uno strato girato con la priorità di un nucleo si ferma al primo strato di priorità uguale o maggiore',
   'The chamfer\'s size, along the face and across the end': 'La dimensione dello smusso, lungo la faccia e attraverso l\'estremità',
   'half': 'metà',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Il raggio (vuoto: metà dello spessore del muro, tutta l\'estremità arrotondata)',

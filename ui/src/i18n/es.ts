@@ -10030,7 +10030,7 @@ export const ES: Record<string, string> = {
   'Both corners': 'Ambas esquinas',
   'Layer 1\'s corner (R)': 'Esquina de la capa 1 (R)',
   'Last layer\'s corner (L)': 'Esquina de la última capa (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Cuántas capas de la cara giran (vacío: todas hasta el núcleo)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Cuántas capas de la cara giran (vacío: todas hasta el núcleo; un número puede incluir el núcleo). Una capa girada con prioridad de núcleo se detiene en la primera capa de prioridad igual o mayor',
   'The chamfer\'s size, along the face and across the end': 'El tamaño del chaflán, a lo largo de la cara y a través del extremo',
   'half': 'mitad',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'El radio (vacío: la mitad del espesor del muro, todo el extremo redondeado)',

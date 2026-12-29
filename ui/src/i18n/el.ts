@@ -16107,7 +16107,7 @@ export const EL: Record<string, string> = {
   'Both corners': 'Και οι δύο γωνίες',
   'Layer 1\'s corner (R)': 'Γωνία της στρώσης 1 (R)',
   'Last layer\'s corner (L)': 'Γωνία της τελευταίας στρώσης (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Πόσες στρώσεις της παρειάς γυρίζουν (κενό: όλες μέχρι τον πυρήνα)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Πόσες στρώσεις της παρειάς γυρίζουν (κενό: όλες μέχρι τον πυρήνα· ένας αριθμός μπορεί να περιλάβει τον πυρήνα). Μια στρώση που γυρίζει με προτεραιότητα πυρήνα σταματά στην πρώτη στρώση ίσης ή υψηλότερης προτεραιότητας',
   'The chamfer\'s size, along the face and across the end': 'Το μέγεθος της λοξοτόμησης, κατά μήκος της παρειάς και κατά πλάτος του άκρου',
   'half': 'μισό',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Η ακτίνα (κενό: το μισό πάχος του τοίχου, ολόκληρο το άκρο στρογγυλεμένο)',

@@ -9988,7 +9988,7 @@ export const DE: Record<string, string> = {
   'Both corners': 'Beide Ecken',
   'Layer 1\'s corner (R)': 'Ecke von Schicht 1 (R)',
   'Last layer\'s corner (L)': 'Ecke der letzten Schicht (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Wie viele Schichten der Seite umgelegt werden (leer: alle bis zum Kern)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Wie viele Schichten der Seite umgelegt werden (leer: alle bis zum Kern; eine Zahl kann den Kern einschließen). Eine umgelegte Schicht mit der Priorität eines Kerns endet an der ersten Schicht gleicher oder höherer Priorität',
   'The chamfer\'s size, along the face and across the end': 'Die Größe der Fase, entlang der Seite und quer zum Ende',
   'half': 'halb',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Der Radius (leer: die halbe Wanddicke, das ganze Ende gerundet)',

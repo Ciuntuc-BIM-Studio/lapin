@@ -16165,7 +16165,7 @@ export const LT: Record<string, string> = {
   "Both corners": "Abu kampai",
   "Layer 1's corner (R)": "1 sluoksnio kampas (R)",
   "Last layer's corner (L)": "Paskutinio sluoksnio kampas (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "Kiek pusės sluoksnių apsiveria (tuščia: visi iki šerdies)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "Kiek pusės sluoksnių apsiveria (tuščia: visi iki šerdies; skaičius gali apimti ir šerdį). Apsiveriantis sluoksnis su šerdies prioritetu sustoja ties pirmuoju tokio pat ar aukštesnio prioriteto sluoksniu",
   "The chamfer's size, along the face and across the end": "Nusklembimo dydis išilgai paviršiaus ir skersai galo",
   "half": "pusė",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "Spindulys (tuščia: pusė sienos storio, užapvalintas visas galas)",

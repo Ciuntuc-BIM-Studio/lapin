@@ -16915,7 +16915,7 @@ export const SV: Record<string, string> = {
   "Both corners": "Båda hörnen",
   "Layer 1's corner (R)": "Skikt 1:s hörn (R)",
   "Last layer's corner (L)": "Sista skiktets hörn (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "Hur många skikt av sidan som viker runt (tomt: alla fram till kärnan)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "Hur många skikt av sidan som viker runt (tomt: alla fram till kärnan; ett tal kan ta med kärnan). Ett vikt skikt med en kärnas prioritet slutar vid det första skiktet med samma eller högre prioritet",
   "The chamfer's size, along the face and across the end": "Fasningens storlek, längs ytan och tvärs över änden",
   "half": "halv",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "Radien (tomt: halva väggtjockleken, hela änden avrundad)",

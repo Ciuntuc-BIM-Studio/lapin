@@ -10023,7 +10023,7 @@ export const ZH: Record<string, string> = {
   'Both corners': '两个角',
   'Layer 1\'s corner (R)': '第 1 层的角 (R)',
   'Last layer\'s corner (L)': '最后一层的角 (L)',
-  'How many layers of the face turn (empty: every one up to the core)': '该面有多少层折回(留空:直至核心层的每一层)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': '该面有多少层折回(留空:直至核心层的每一层;填数字可包括核心层)。具有核心层优先级的折回层止于第一个优先级相同或更高的层',
   'The chamfer\'s size, along the face and across the end': '倒角的大小,沿面方向和跨端部方向',
   'half': '一半',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': '半径(留空:墙厚的一半,整个端部做成圆头)',

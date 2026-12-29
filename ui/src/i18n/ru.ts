@@ -16141,7 +16141,7 @@ export const RU: Record<string, string> = {
   "Both corners": "Оба угла",
   "Layer 1's corner (R)": "Угол слоя 1 (R)",
   "Last layer's corner (L)": "Угол последнего слоя (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "Сколько слоёв грани загибаются (пусто: все до сердцевины)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "Сколько слоёв грани загибаются (пусто: все до сердцевины; число может включить сердцевину). Загнутый слой с приоритетом сердцевины останавливается у первого слоя с таким же или более высоким приоритетом",
   "The chamfer's size, along the face and across the end": "Размер фаски вдоль грани и поперёк торца",
   "half": "половина",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "Радиус (пусто: половина толщины стены, скруглён весь торец)",

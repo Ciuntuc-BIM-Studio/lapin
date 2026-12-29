@@ -10030,7 +10030,7 @@ export const PL: Record<string, string> = {
   'Both corners': 'Oba narożniki',
   'Layer 1\'s corner (R)': 'Narożnik warstwy 1 (R)',
   'Last layer\'s corner (L)': 'Narożnik ostatniej warstwy (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Ile warstw lica się zawija (puste: wszystkie aż do rdzenia)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Ile warstw lica się zawija (puste: wszystkie aż do rdzenia; liczba może objąć rdzeń). Zawinięta warstwa o priorytecie rdzenia kończy się na pierwszej warstwie o równym lub wyższym priorytecie',
   'The chamfer\'s size, along the face and across the end': 'Rozmiar fazy, wzdłuż lica i w poprzek końca',
   'half': 'połowa',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Promień (puste: połowa grubości ściany, cały koniec zaokrąglony)',

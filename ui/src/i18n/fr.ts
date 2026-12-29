@@ -9992,7 +9992,7 @@ export const FR: Record<string, string> = {
   'Both corners': 'Les deux angles',
   'Layer 1\'s corner (R)': 'Angle de la couche 1 (R)',
   'Last layer\'s corner (L)': 'Angle de la dernière couche (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Combien de couches de la face contournent l\'extrémité (vide : toutes jusqu\'au noyau)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Combien de couches de la face contournent l\'extrémité (vide : toutes jusqu\'au noyau ; un nombre peut inclure le noyau). Une couche retournée de la priorité d\'un noyau s\'arrête à la première couche de priorité égale ou supérieure',
   'The chamfer\'s size, along the face and across the end': 'La taille du chanfrein, le long de la face et en travers de l\'extrémité',
   'half': 'moitié',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Le rayon (vide : la moitié de l\'épaisseur du mur, toute l\'extrémité arrondie)',

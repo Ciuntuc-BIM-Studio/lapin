@@ -16141,7 +16141,7 @@ export const UK: Record<string, string> = {
   "Both corners": "Обидва кути",
   "Layer 1's corner (R)": "Кут шару 1 (R)",
   "Last layer's corner (L)": "Кут останнього шару (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "Скільки шарів грані загинаються (порожньо: усі до серцевини)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "Скільки шарів грані загинаються (порожньо: усі до серцевини; число може охопити серцевину). Загнутий шар із пріоритетом серцевини зупиняється біля першого шару з таким самим або вищим пріоритетом",
   "The chamfer's size, along the face and across the end": "Розмір фаски вздовж грані та впоперек торця",
   "half": "половина",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "Радіус (порожньо: половина товщини стіни, заокруглений увесь торець)",

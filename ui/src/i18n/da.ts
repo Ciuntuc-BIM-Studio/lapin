@@ -10025,7 +10025,7 @@ export const DA: Record<string, string> = {
   'Both corners': 'Begge hjørner',
   'Layer 1\'s corner (R)': 'Hjørnet af lag 1 (R)',
   'Last layer\'s corner (L)': 'Hjørnet af sidste lag (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Hvor mange lag af siden der drejer om (tom: alle op til kernen)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Hvor mange lag af siden der drejer om (tom: alle op til kernen; et tal kan tage kernen med). Et drejet lag med en kernes prioritet stopper ved det første lag med samme eller højere prioritet',
   'The chamfer\'s size, along the face and across the end': 'Affasningens størrelse, langs siden og på tværs af enden',
   'half': 'halv',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'Radius (tom: halvdelen af væggens tykkelse, hele enden afrundet)',

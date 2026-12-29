@@ -1385,6 +1385,41 @@ export const scenes = [
     },
   },
   {
+    // Returned ends that keep the layers' priorities (GitHub #380, decision 4938): a cavity wall (render, a brick core ranked 60, air,
+    // a brick leaf ranked 50, plasterboard). Above: the last face's two layers returned, the leaf closing the cavity and stopping at
+    // the core; below: the first face's two layers, the core turning over the leaf. Every layer drawn, in plan.
+    id: 'wall-end-priorities',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Cavity brick 445', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.11, core: true, priority: 60 }, { material: 'Air', thickness: 0.05 },
+        { material: 'Brick', thickness: 0.25, priority: 50 }, { material: 'Plasterboard', thickness: 0.015 }] })).id;
+      const storeyId = await t.storey();
+      const ids = [];
+      for (const [i, face] of ['last', 'first'].entries()) {
+        const id = (await t.cmd('architecture.addWall', { storeyId, typeId: type, x1: 0, y1: -i * 1.4, x2: 2, y2: -i * 1.4 })).id;
+        await t.cmd('architecture.setWallEndShape', { ids: [id], end: 'both', shape: { shape: 'return', face, layers: 2 } });
+        ids.push(id);
+      }
+      const structure = t.page.locator('select:has(option[value=noFinishes])').first();
+      if (await structure.count()) await structure.selectOption('all');
+      await t.fit();
+      await t.wait(600);
+      const walls = (await t.nodes()).filter((n) => ids.includes(n.id));
+      t.expect(walls.length === 2 && walls.every((w) => w.props.endShapes?.start?.layers === 2), `both walls return two layers (${JSON.stringify(walls.map((w) => w.props.endShapes))})`);
+      // The key plan's card hidden, the picture framed on the two walls with both their ends.
+      await t.page.evaluate(() => { const k = document.querySelector('[data-testid=key-plan]'); const card = k?.parentElement; if (card) card.style.visibility = 'hidden'; });
+      const [cx, cy] = await t.planPoint(1, -0.7);
+      await t.page.mouse.move(cx, cy);
+      await t.page.mouse.wheel(0, 240);
+      await t.wait(600);
+      const [x0, y0] = await t.planPoint(-0.15, 0.6);
+      const [x1, y1] = await t.planPoint(2.15, -2);
+      await t.shot('wall-end-priorities', { clip: { x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0) } });
+    },
+  },
+  {
     // The wall's finish layers in a reveal (GitHub #340, decision 4742): a wall plastered and skimmed inside, rendered outside; its
     // window's reveal turns the skim and the plaster inside, nested, and the render outside. The jamb in plan, every layer drawn.
     id: 'reveal-finish-layers',

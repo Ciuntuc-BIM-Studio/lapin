@@ -144,7 +144,7 @@ export function EndShapeField({ value, onChange, inherit, disabled, testId = 'en
       </select>
       {v && (v.shape === 'wrap' || v.shape === 'return') && face}
       {v?.shape === 'return' && (
-        <input type="number" min={1} step={1} style={{ width: 52 }} data-testid={`${testId}-layers`} title="How many layers of the face turn (empty: every one up to the core)" placeholder="all"
+        <input type="number" min={1} step={1} style={{ width: 52 }} data-testid={`${testId}-layers`} title="How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher" placeholder="all"
           value={v.layers ?? ''} disabled={disabled} onChange={(e) => set({ layers: e.target.value === '' ? undefined : Math.max(1, Math.round(Number(e.target.value))) })} />
       )}
       {v?.shape === 'chamfer' && <>

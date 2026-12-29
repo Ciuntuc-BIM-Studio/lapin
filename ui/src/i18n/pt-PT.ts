@@ -9571,7 +9571,7 @@ export const PT_PT: Record<string, string> = {
   'Both corners': 'Ambas as esquinas',
   'Layer 1\'s corner (R)': 'Esquina da camada 1 (R)',
   'Last layer\'s corner (L)': 'Esquina da última camada (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'Quantas camadas da face contornam (vazio: todas até ao núcleo)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'Quantas camadas da face contornam (vazio: todas até ao núcleo; um número pode incluir o núcleo). Uma camada contornada com prioridade de núcleo pára na primeira camada de prioridade igual ou superior',
   'The chamfer\'s size, along the face and across the end': 'O tamanho do chanfro, ao longo da face e através da extremidade',
   'half': 'metade',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'O raio (vazio: metade da espessura da parede, toda a extremidade arredondada)',

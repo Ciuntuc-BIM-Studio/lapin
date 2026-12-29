@@ -16977,7 +16977,7 @@ export const HE: Record<string, string> = {
   "Both corners": "שתי הפינות",
   "Layer 1's corner (R)": "הפינה של שכבה 1 (R)",
   "Last layer's corner (L)": "הפינה של השכבה האחרונה (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "כמה שכבות של הפן פונות (ריק: כולן עד הליבה)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "כמה שכבות של הפן פונות (ריק: כולן עד הליבה; מספר יכול לכלול את הליבה). שכבה שפונה בעדיפות של ליבה נעצרת בשכבה הראשונה בעדיפות שווה או גבוהה יותר",
   "The chamfer's size, along the face and across the end": "גודל השיפוע, לאורך הפן ולרוחב הקצה",
   "half": "חצי",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "הרדיוס (ריק: חצי מעובי הקיר, הקצה כולו מעוגל)",

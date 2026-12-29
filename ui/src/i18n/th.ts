@@ -16915,7 +16915,7 @@ export const TH: Record<string, string> = {
   "Both corners": "ทั้งสองมุม",
   "Layer 1's corner (R)": "มุมของชั้นที่ 1 (R)",
   "Last layer's corner (L)": "มุมของชั้นสุดท้าย (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "จำนวนชั้นของผิวที่พับ (เว้นว่าง: ทุกชั้นจนถึงแกนกลาง)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "จำนวนชั้นของผิวที่พับ (เว้นว่าง: ทุกชั้นจนถึงแกนกลาง; ตัวเลขอาจรวมแกนกลางด้วย) ชั้นที่พับซึ่งมีลำดับความสำคัญเท่าแกนกลางจะหยุดที่ชั้นแรกที่มีลำดับเท่ากันหรือสูงกว่า",
   "The chamfer's size, along the face and across the end": "ขนาดการลบมุม ตามแนวผิวและข้ามปลาย",
   "half": "ครึ่ง",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "รัศมี (เว้นว่าง: ครึ่งหนึ่งของความหนาผนัง ทั้งปลายมน)",

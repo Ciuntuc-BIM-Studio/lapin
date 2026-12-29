@@ -10084,7 +10084,7 @@ export const LO: Record<string, string> = {
   'Both corners': 'ທັງສອງມຸມ',
   'Layer 1\'s corner (R)': 'ມຸມຂອງຊັ້ນທີ 1 (R)',
   'Last layer\'s corner (L)': 'ມຸມຂອງຊັ້ນສຸດທ້າຍ (L)',
-  'How many layers of the face turn (empty: every one up to the core)': 'ຈຳນວນຊັ້ນຂອງໜ້າທີ່ພັບ (ຫວ່າງ: ທຸກຊັ້ນຈົນເຖິງແກນ)',
+  'How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher': 'ຈຳນວນຊັ້ນຂອງໜ້າທີ່ພັບ (ຫວ່າງ: ທຸກຊັ້ນຈົນເຖິງແກນ; ຕົວເລກອາດລວມແກນນຳ). ຊັ້ນທີ່ພັບທີ່ມີລຳດັບຄວາມສຳຄັນເທົ່າແກນ ຈະຢຸດຢູ່ຊັ້ນທຳອິດທີ່ມີລຳດັບເທົ່າກັນ ຫຼື ສູງກວ່າ',
   'The chamfer\'s size, along the face and across the end': 'ຂະໜາດການລົບຫຼ່ຽມ, ຕາມໜ້າ ແລະ ຂ້າມປາຍ',
   'half': 'ເຄິ່ງໜຶ່ງ',
   'The radius (empty: half the wall\'s thickness, the whole end rounded)': 'ລັດສະໝີ (ຫວ່າງ: ເຄິ່ງໜຶ່ງຂອງຄວາມໜາຝາ, ທັງປາຍມົນ)',

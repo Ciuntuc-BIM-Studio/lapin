@@ -17089,7 +17089,7 @@ export const JA: Record<string, string> = {
   "Both corners": "両方の角",
   "Layer 1's corner (R)": "層 1 の角（R）",
   "Last layer's corner (L)": "最後の層の角（L）",
-  "How many layers of the face turn (empty: every one up to the core)": "面で回り込む層の数（空欄：コアまでのすべて）",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "面で回り込む層の数（空欄：コアまでのすべて。数値ではコアも含められます）。コアの優先度を持つ回り込む層は、同じかそれ以上の優先度の最初の層で止まります",
   "The chamfer's size, along the face and across the end": "面取りの寸法（面に沿った方向と端部を横切る方向）",
   "half": "半分",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "半径（空欄：壁厚の半分、端部全体を丸める）",

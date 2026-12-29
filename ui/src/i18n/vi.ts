@@ -16232,7 +16232,7 @@ export const VI: Record<string, string> = {
   "Both corners": "Cả hai góc",
   "Layer 1's corner (R)": "Góc của lớp 1 (R)",
   "Last layer's corner (L)": "Góc của lớp cuối (L)",
-  "How many layers of the face turn (empty: every one up to the core)": "Số lớp của mặt quay vòng (để trống: tất cả đến lõi)",
+  "How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher": "Số lớp của mặt quay vòng (để trống: tất cả đến lõi; một con số có thể gồm cả lõi). Lớp quay vòng có mức ưu tiên của lõi dừng ở lớp đầu tiên có mức ưu tiên bằng hoặc cao hơn",
   "The chamfer's size, along the face and across the end": "Kích thước mặt vát, dọc theo mặt và ngang qua đầu",
   "half": "một nửa",
   "The radius (empty: half the wall's thickness, the whole end rounded)": "Bán kính (để trống: một nửa độ dày tường, bo tròn cả đầu)",
