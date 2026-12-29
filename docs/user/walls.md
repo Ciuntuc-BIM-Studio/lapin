@@ -574,6 +574,22 @@ The IFC export writes *ThermalTransmittance* in *Pset_WallCommon*, *Pset_SlabCom
 
 ![The thermal settings: Rsi and Rse of each case](shots/thermal-settings.webp)
 
+### Dynamic behaviour: periodic transmittance and time shift
+
+Under the U-value, **Thermal** shows how the wall, floor or roof answers the daily swing of the temperature outside, by EN ISO 13786 over 24 hours. It matters for summer comfort, and some countries ask for it in their energy rules.
+
+- **Periodic transmittance |Yie|** (W/m²K): how much of the daily swing comes through. The lower, the better.
+- **Decrement factor f** = |Yie| ÷ U: how much the layers' mass damps the swing (1: not at all).
+- **Time shift**: how much later the heat comes through, from 0 to 24 hours.
+- **Areal heat capacity κ1 and κ2** (kJ/m²K): the heat the inner and the outer side store and give back.
+- **Surface mass** (kg/m²): ρ × thickness of every layer, plasters and linings too. Some national rules leave them out: take theirs away before you compare.
+
+They use the layers and the surface resistances of the U-value, and each material's own **density ρ** and **specific heat c** (Manage → Materials → Data). Lapin has no indicative values for these two: while one is missing the values read **Incomplete** and the layer is named. A λ may still be Lapin's indicative one; check it, as for U.
+
+An air layer, or a layer with a declared R, counts as a resistance alone, with no heat capacity, and is listed as such. For a heavy layer (a block sold with a declared R) this gives a higher |Yie| than the real one: to count its mass, clear the declared R and give the material an equivalent λ (thickness ÷ R). A layer bridged by studs is not computed.
+
+In tags, schedules and formulas: **{PeriodicTransmittance}**, **{DecrementFactor}**, **{TimeShift}** (hours), **{ArealHeatCapacityInside}**, **{ArealHeatCapacityOutside}**, **{SurfaceMass}** and **{DynamicMissing}** (what is missing). The IFC export writes them in *Lapin_ThermalDynamics*, in SI units (the time shift in seconds, the heat capacities in J/(m²·K)): IFC has no standard properties for them. Lapin gives the values and does not check them against a country's limits.
+
 ### Layers with studs
 
 In a timber or light frame wall the insulation is interrupted by studs, and the studs let more heat through. In **Wall types**, the **Studs through the layer** button beside a layer adds a row under it: the studs' **material**, their **Stud width** and their **Spacing (centre to centre)**. Lapin shows the fraction they take (45 mm at 600 mm: **7.5 %**). If you do not know the width and spacing, leave them empty and type the fraction in **Or the fraction** instead.
