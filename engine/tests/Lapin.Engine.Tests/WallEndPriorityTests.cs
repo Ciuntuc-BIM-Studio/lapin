@@ -154,4 +154,54 @@ public sealed class WallEndPriorityTests
         Assert.Equal(Length * W * Height, All(f, wall), 6);
         Assert.Equal(Length * W, PlanArea(f, wall), 6);
     }
+
+    /// <summary>
+    /// A wall with no finish on its outer face: a brick leaf (ranked 50, not the core) outside, an air gap, the core (60), a render.
+    /// A plain Wrapped end turns that one layer (GitHub #380 follow-up, decision 4992).
+    /// </summary>
+    static string Bare(Fixture f, JsonObject endShape, int leafRank = 50, int coreRank = 60) =>
+        (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Fair-faced leaf",
+            ["layers"] = new JsonArray(L("Brick", Leaf, priority: leafRank), L("Air", Air), L("Brick", Core, true, coreRank), L("Render", Render)),
+            ["endShape"] = endShape,
+        })!["id"]!;
+
+    static JsonObject Wrapped(string face) => new() { ["shape"] = "wrap", ["face"] = face };
+
+    [Fact]
+    public void A_plain_wrap_of_a_core_ranked_outer_layer_closes_the_gap_and_stops_at_the_core_ranked_higher()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, Length, 0, Bare(f, Wrapped("first")), height: Height);
+        Assert.Empty(Problems(f, wall));
+        // The leaf (50) turns across the air only; the core (60) and the render run on to both ends.
+        Ends(f, wall, 0, 0);
+        Ends(f, wall, 1, Leaf);
+        Ends(f, wall, 2, 0);
+        Ends(f, wall, 3, 0);
+        var leaf = Vertices(f, wall, 0);
+        Assert.Equal(Leaf + Air, leaf.Max(p => p.Y) - leaf.Min(p => p.Y), 6);
+        Assert.Equal(Length * Leaf * Height + 2 * Leaf * Air * Height, Volume(f, wall, 0), 6);
+        var w = Leaf + Air + Core + Render;
+        Assert.Equal(Length * w * Height, All(f, wall), 6);
+        Assert.Equal(Length * w, PlanArea(f, wall), 6);
+    }
+
+    [Fact]
+    public void A_plain_wrap_of_a_layer_ranked_over_the_core_crosses_it_and_a_finish_still_wraps_over_all()
+    {
+        // The leaf ranked 70 over the core's 60: it crosses the air, the core and the render to the other face.
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, Length, 0, Bare(f, Wrapped("first"), leafRank: 70), height: Height);
+        foreach (var layer in new[] { 1, 2, 3 }) Ends(f, wall, layer, Leaf);
+        var w = Leaf + Air + Core + Render;
+        Assert.Equal(w, Vertices(f, wall, 0).Max(p => p.Y) - Vertices(f, wall, 0).Min(p => p.Y), 6);
+        Assert.Equal(Length * w * Height, All(f, wall), 6);
+        // The render on the other face is a finish (0): wrapped alone it runs over the whole end, as before.
+        var g = new Fixture();
+        var other = g.Wall(0, 0, Length, 0, Bare(g, Wrapped("last")), height: Height);
+        foreach (var layer in new[] { 0, 1, 2 }) Ends(g, other, layer, Render);
+        Assert.Equal(w, Vertices(g, other, 3).Max(p => p.Y) - Vertices(g, other, 3).Min(p => p.Y), 6);
+    }
 }
