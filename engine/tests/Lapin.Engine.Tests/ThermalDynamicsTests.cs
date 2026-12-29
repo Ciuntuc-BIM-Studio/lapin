@@ -94,7 +94,23 @@ public sealed class ThermalDynamicsTests
         Close(a.Kappa1!.Value, b.Kappa2, 1e-9);
         Assert.True(Math.Abs(a.Kappa1.Value - b.Kappa1!.Value) > 5);
         // A layer of metres stays a number: hardly anything comes through.
-        Assert.InRange(ThermalDynamics.Of(T("wall", 0.13, 0.04, L("Rock", 20, 2, 2500, 900))).Yie ?? 0, 0, 1e-20);
+        var rock = ThermalDynamics.Of(T("wall", 0.13, 0.04, L("Rock", 20, 2, 2500, 900)));
+        Assert.True(rock.Complete);
+        Assert.InRange(rock.Yie!.Value, double.Epsilon, 1e-20);
+    }
+
+    [Fact]
+    public void A_very_small_transmittance_is_never_written_as_zero()
+    {
+        // 600 mm of wood wool: |Yie| 4.914e-6 W/m²K, under the five decimals the others are written to.
+        var t = T("wall", 0.13, 0.04, Wool(0.6));
+        var r = ThermalDynamics.Of(t);
+        Close(4.9138e-6, r.Yie, 1e-10);
+        var o = r.ToJson();
+        Assert.Equal(4.914e-6, (double)o["yie"]!, 9);
+        Assert.True((double)o["yie"]! > 0 && (double)o["decrement"]! > 0);
+        var set = ThermalDynamics.IfcSet(t)!;
+        Assert.All(set.Properties.Take(2), p => Assert.True((double)p.Value > 0, p.Name));
     }
 
     static Fixture F() => new(new ArchitectureModule());
@@ -167,6 +183,7 @@ public sealed class ThermalDynamicsTests
         f.Run("architecture.updateWallType", new JsonObject { ["id"] = type, ["layers"] = new JsonArray(Layer("Cement board", 0.015), wool, Layer("Polypropylene", 0.001), Layer("Gypsum board", 0.015)) });
         Assert.True(Thermal.Of(f.Model, f.Model.Get(type)!)!.Bridged);
         Assert.Equal(["Wood wool (studs)"], ((JsonArray)Query(f, type)["missing"]!).Select(x => (string)x!));
+        Assert.Null(Query(f, type)["surfaceMass"]);   // the studs' share weighs differently: not given rather than wrong
 
         // A floor: a light finish on top, concrete under it. κ1, the room's side above, is the finish's: the smaller one.
         var g = F();
