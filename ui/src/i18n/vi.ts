@@ -14658,6 +14658,12 @@ export const VI: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Vị trí đỉnh dầm so với đỉnh cao độ của nó (nơi cao độ phía trên bắt đầu): 0 đặt nó ở đó, độ dịch chuyển âm hạ nó xuống. Giống Dịch chuyển đỉnh trong Thuộc tính, đặt trước khi đặt dầm.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Vị trí chân cột so với cao độ của nó: 0 đặt cột đứng trên cao độ, độ dịch chuyển âm hạ nó xuống. Giống Dịch chuyển chân trong Thuộc tính, đặt trước khi đặt cột.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "Vị trí đỉnh cột so với đỉnh cao độ của nó (nơi cao độ phía trên bắt đầu): 0 đặt nó ở đó, độ dịch chuyển âm hạ nó xuống; để trống thì cột giữ chiều cao của nó. Giống Dịch chuyển đỉnh trong Thuộc tính, đặt trước khi đặt cột.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "Đỉnh của nó lên tới đâu: tầng phía trên tầng của nó, một tầng của dự án, hoặc không nối (chiều cao riêng). Chiều cao của nó theo các tầng khi chúng di chuyển",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "Cột lên tới đâu: tầng phía trên tầng của nó (mặc định, trừ khi loại của nó có chiều cao), một tầng của dự án, hoặc chiều cao riêng. Chiều cao của nó theo các tầng khi chúng di chuyển",
+  "The column's own height; blank: its type's, else its storey's": "Chiều cao riêng của cột; để trống: của loại cột, nếu không thì của tầng",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "Cao độ đỉnh của cột là tầng phía trên, một tầng của dự án, hoặc không nối.",
+  "The storey its top level went to is gone: it keeps its own height.": "Tầng mà cao độ đỉnh của nó tới đã không còn: nó giữ chiều cao riêng.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "Cao độ đỉnh và độ lệch đỉnh đặt đỉnh của nó tại hoặc dưới chân: nó giữ chiều cao riêng.",
   "Select what to hide in the view first.": "Hãy chọn trước những gì cần ẩn trong khung nhìn.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Hãy chọn trước những gì cần hiện lại (Hiện các cấu kiện đã ẩn cho thấy những gì khung nhìn đang ẩn).",
   "Look in": "Tìm trong",
@@ -21981,4 +21987,5 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 loại ${m[1]}: cabin ít nhất ${m[2]} × ${m[3]} mm.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 loại ${m[1]}: cửa rộng ít nhất ${m[2]} mm.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Thang thủy lực đi được khoảng 18 m; thang này đi ${m[1]} m.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: đỉnh của nó sẽ ở tại hoặc dưới chân (${m[2]} m so với ${m[3]} m). Hãy chọn tầng cao hơn hoặc độ lệch đỉnh nhỏ hơn.`],
 ];

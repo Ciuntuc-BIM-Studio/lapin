@@ -11,7 +11,7 @@ import { parseNumber } from './cellKeys';
 import { useUi } from '../app/store';
 import { FrameRow } from './DialogFrame';
 import { execute, useSession } from '../engine/session';
-import { typeOf } from '../engine/model';
+import { storeys, typeOf } from '../engine/model';
 import type { FieldDescriptor, NodeDto } from '../engine/protocol';
 import { sameKind } from './params';
 import { MaterialPicker } from '../modules/core/MaterialPicker';
@@ -19,6 +19,7 @@ import { MaterialPick } from '../modules/architecture/MaterialPick';
 
 export function FieldRow({ node, field, compact }: { node: NodeDto; field: FieldDescriptor; compact?: boolean }) {
   const nodes = useSession((s) => s.nodes);
+  const relations = useSession((s) => s.relations);
   const typeNode = useSession((s) => (compact ? typeOf(s, node.id) : undefined));
   useUi((s) => s.selected);
   const v = node.props[field.key];
@@ -40,6 +41,18 @@ export function FieldRow({ node, field, compact }: { node: NodeDto; field: Field
     input = <input type="checkbox" checked={v === true} ref={(el) => { if (el) el.indeterminate = varies; }} onChange={(e) => update(e.target.checked)} />;
   } else if (field.kind === 'choice') {
     input = <select className="cell" value={!varies && typeof v === 'string' ? v : ''} onChange={(e) => update(e.target.value)}>{varies && <option value="">varies</option>}{!varies && typeof v !== 'string' && <option value="" disabled>—</option>}{(field.choices ?? []).map((c) => <option key={c} value={c}>{c}</option>)}</select>;
+  } else if (field.kind === 'storeyTop') {
+    // Where its top goes (a column's top level, decision 4980): the storey above, a storey of the project, or unconnected (its own height).
+    const cur = varies ? '' : storeyTopValue(node);
+    input = (
+      <select className="cell" data-field={field.key} value={cur} onChange={(e) => update(e.target.value === 'unconnected' ? null : e.target.value)}
+        title="Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move">
+        {varies && <option value="">varies</option>}
+        <option value="above">Storey above</option>
+        {storeys({ nodes, relations }).map((st) => <option key={st.id} value={st.id} data-no-i18n>{st.name}</option>)}
+        <option value="unconnected">Unconnected height</option>
+      </select>
+    );
   } else if (field.kind === 'material') {
     // A project material by name (a roof's covering, decision 328): picked from the project's, or a new one made.
     input = <MaterialPicker value={!varies && typeof v === 'string' ? v : ''} placeholder={varies ? 'varies' : 'none'} allowEmpty onChange={(name) => update(name)} />;
@@ -64,4 +77,11 @@ export function FieldRow({ node, field, compact }: { node: NodeDto; field: Field
     return <FrameRow label={field.label} title={field.key} differs={differs} differsLabel="Differs from its type" resetLabel="Back to the type’s value" onReset={differs ? () => update(tv) : undefined} pickNode={pick} edit={edit}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
   }
   return <><dt title={field.key}>{field.label}</dt><dd className={field.readOnly ? 'ro' : ''}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</dd></>;
+}
+
+/** A top level as its select shows it: the one held, else the storey above when a top offset says so (decision 4931), else unconnected. */
+export function storeyTopValue(node: NodeDto, key = 'top'): string {
+  const v = node.props[key];
+  if (typeof v === 'string' && v) return v;
+  return typeof node.props.topOffset === 'number' ? 'above' : 'unconnected';
 }

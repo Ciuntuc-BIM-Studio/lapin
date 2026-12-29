@@ -14586,6 +14586,12 @@ export const TH: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "ตำแหน่งด้านบนของคานเทียบกับด้านบนของระดับของมัน (ที่ที่ระดับด้านบนเริ่มต้น): 0 วางไว้ตรงนั้น ค่าติดลบจะลดลง เหมือนกับระยะเยื้องด้านบนในคุณสมบัติ ตั้งค่าก่อนวาง.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "ฐานของเสาอยู่ตรงไหนเทียบกับระดับของมัน: 0 วางไว้บนระดับ ค่าติดลบจะลดลง เหมือนกับระยะเยื้องฐานในคุณสมบัติ ตั้งก่อนวาง.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "ตำแหน่งด้านบนของเสาเทียบกับด้านบนของระดับของมัน (ที่ที่ระดับด้านบนเริ่มต้น): 0 วางไว้ตรงนั้น ค่าติดลบจะลดลง เว้นว่างไว้ เสาจะคงความสูงเดิม เหมือนกับระยะเยื้องด้านบนในคุณสมบัติ ตั้งค่าก่อนวาง.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "ยอดของมันไปถึงไหน: ชั้นเหนือชั้นของมัน ชั้นใดชั้นหนึ่งของโครงการ หรือไม่เชื่อมต่อ (ความสูงของมันเอง) ความสูงจะตามชั้นเมื่อชั้นเลื่อน",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "เสาขึ้นไปถึงไหน: ชั้นเหนือชั้นของมัน (ค่าเริ่มต้น เว้นแต่ประเภทของมันมีความสูง) ชั้นใดชั้นหนึ่งของโครงการ หรือความสูงของมันเอง ความสูงจะตามชั้นเมื่อชั้นเลื่อน",
+  "The column's own height; blank: its type's, else its storey's": "ความสูงของเสาเอง ว่าง: ของประเภทของมัน มิฉะนั้นของชั้นของมัน",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "ระดับบนของเสาคือชั้นด้านบน ชั้นใดชั้นหนึ่งของโครงการ หรือไม่เชื่อมต่อ.",
+  "The storey its top level went to is gone: it keeps its own height.": "ชั้นที่ระดับบนของมันไปถึงไม่มีแล้ว: มันคงความสูงของมันเองไว้.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "ระดับบนและระยะเลื่อนบนทำให้ยอดอยู่ที่หรือต่ำกว่าฐาน: มันคงความสูงของมันเองไว้.",
   "Select what to hide in the view first.": "เลือกสิ่งที่จะซ่อนในมุมมองก่อน.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "เลือกสิ่งที่จะแสดงอีกครั้งก่อน (แสดงที่ซ่อนจะแสดงสิ่งที่มุมมองซ่อนอยู่).",
   "Look in": "มองใน",
@@ -21955,4 +21961,5 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 แบบ ${m[1]}: ห้องโดยสารอย่างน้อย ${m[2]} × ${m[3]} mm.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 แบบ ${m[1]}: ประตูกว้างอย่างน้อย ${m[2]} mm.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `ลิฟต์ไฮดรอลิกวิ่งได้ราว 18 m; ตัวนี้วิ่ง ${m[1]} m.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: ยอดจะอยู่ที่หรือต่ำกว่าฐาน (${m[2]} m เทียบกับ ${m[3]} m) เลือกชั้นที่สูงกว่า หรือระยะเลื่อนบนที่น้อยกว่า`],
 ];

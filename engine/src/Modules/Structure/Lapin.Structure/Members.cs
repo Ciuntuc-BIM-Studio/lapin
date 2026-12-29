@@ -32,24 +32,19 @@ public static class Columns
     }
 
     /// <summary>
-    /// Where a column's top stands from the top of its level (where the level above starts), as a beam's top offset is measured
-    /// (in-app report #391); absent: the column keeps its height (its own, its type's, its storey's) from its base.
+    /// Where a column's top stands from the level its top goes to (<see cref="ColumnTop"/>): the storey above (the top of its own
+    /// storey, as a beam's top offset is measured) or one named (in-app report #391, decisions 4931, 4980).
     /// </summary>
-    public const string TopOffsetKey = "topOffset";
+    public const string TopOffsetKey = ColumnTop.OffsetKey;
 
-    /// <summary>The least a column's top offset may leave it (m).</summary>
-    public const double MinHeight = 0.01;
+    /// <summary>The least a column's top may leave it (m).</summary>
+    public const double MinHeight = ColumnTop.MinHeight;
 
     /// <summary>
-    /// A column's drawn height: with a <see cref="TopOffsetKey"/>, from its base to the top of its level plus the offset (when that
-    /// leaves it at least <see cref="MinHeight"/>; else, as without one, its own height, its type's or its storey's).
+    /// A column's drawn height: to its top level plus its top offset, when it has one that leaves it at least <see cref="MinHeight"/>;
+    /// else (unconnected) its own height, its type's or its storey's (<see cref="ColumnTop.Height"/>).
     /// </summary>
-    public static double Height(IModelView m, Entity column, Entity? type) =>
-        TopHeight(m, column) is { } h && h >= MinHeight ? h : column.NumOrNull("height") ?? type?.NumOrNull("height") ?? Place.StoreyHeight(m, column);
-
-    /// <summary>The height a column's top offset asks for (null without one): the top of its level plus the offset, less its base offset.</summary>
-    public static double? TopHeight(IModelView m, Entity column) =>
-        column.NumOrNull(TopOffsetKey) is { } t ? Place.StoreyHeight(m, column) + t - column.Num("baseOffset") : null;
+    public static double Height(IModelView m, Entity column, Entity? type) => ColumnTop.Height(m, column, type);
 
     /// <summary>
     /// The column as built (docs/plan-attach-to.md §3.6): its ends attached to bodies read now. Its own body and what is
@@ -105,8 +100,7 @@ public static class Columns
             solid = Prism.Extrude(Up(outlineOf), holes.Select(Up).ToList(), new Vec3(0, 0, Spec(m, column).Height), "column") ?? solid;
         }
         var problems = new List<string>(built.Problems);
-        if (TopHeight(m, column) is { } asked && asked < MinHeight)
-            problems.Add("The column's top offset puts its top at or under its base: it keeps its height.");
+        if (ColumnTop.Problem(m, column) is { } topProblem) problems.Add(topProblem);
         double? top = null;
         if (head != null)
         {

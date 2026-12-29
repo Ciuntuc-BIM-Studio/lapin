@@ -14575,6 +14575,12 @@ export const UK: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Де верх балки розташований відносно верху свого рівня (там, де починається рівень вище): 0 ставить його туди, від'ємний зсув опускає. Те саме, що «Зсув верху» у властивостях, задається перед розміщенням.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Де низ колони розташований відносно її рівня: 0 ставить його на рівень, від'ємне зміщення опускає. Те саме, що «Зміщення основи» у властивостях, задається перед розміщенням.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "Де верх колони розташований відносно верху свого рівня (там, де починається рівень вище): 0 ставить його туди, від'ємний зсув опускає; порожньо — колона зберігає свою висоту. Те саме, що «Зсув верху» у властивостях, задається перед розміщенням.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "Докуди сягає його верх: поверх над його власним, поверх проєкту або без прив'язки (власна висота). Його висота слідує за поверхами, коли вони зміщуються",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "Докуди піднімається колона: поверх над її власним (типово, якщо її тип не має висоти), поверх проєкту або власна висота. Її висота слідує за поверхами, коли вони зміщуються",
+  "The column's own height; blank: its type's, else its storey's": "Власна висота колони; порожньо: висота її типу, інакше її поверху",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "Верхній рівень колони — поверх вище, поверх проєкту або без прив'язки.",
+  "The storey its top level went to is gone: it keeps its own height.": "Поверху, до якого сягав його верхній рівень, більше немає: він зберігає власну висоту.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "Верхній рівень і зміщення верху ставлять його верх на основу чи нижче: він зберігає власну висоту.",
   "Select what to hide in the view first.": "Спершу виберіть, що сховати на вигляді.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Спершу виберіть, що показати знову (Показати приховане показує те, що ховає вигляд).",
   "Look in": "Шукати в",
@@ -21940,4 +21946,5 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 тип ${m[1]}: кабіна щонайменше ${m[2]} × ${m[3]} мм.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 тип ${m[1]}: двері завширшки щонайменше ${m[2]} мм.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Гідравлічний ліфт піднімається приблизно до 18 м; цей — на ${m[1]} м.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: його верх опинився б на основі чи нижче (${m[2]} m проти ${m[3]} m). Виберіть вищий поверх або менше зміщення верху.`],
 ];

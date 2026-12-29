@@ -11112,21 +11112,27 @@ export const scenes = [
     },
   },
   {
-    // In-app report #391: a column's Top offset in Properties (from the top of its level, whatever its base) and in the Column tool's bar.
+    // In-app report #391: a column's Top (decision 4980) and Top offset in Properties (from that level, whatever its base) and in the Column tool's bar.
     id: 'structure-column-top-offset',
     touches: ['structure'],
     async run(t) {
       await t.fresh();
       const s = await t.storey();
-      const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, baseOffset: -0.5, topOffset: 0 })).id;
+      // Decision 4980: its Top a storey of the project (two up), as a wall's, with the Top offset from that level.
+      await t.cmd('storey.update', { id: s, elevation: 0, height: 3 });
+      const up = (await t.cmd('storey.createMany', { elevation: 3, heights: [3, 3] })).ids;
+      const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, baseOffset: -0.5, top: up[1], topOffset: -0.3 })).id;
       await select(t, id);
       await t.until(async () => (await t.page.locator('aside.props dt[title=topOffset]').count()) === 1, 'a column shows its Top offset in Properties (the class\'s fields, FieldRow)');
+      t.expect(await t.page.locator('aside.props select[data-field=top]').count() === 1, 'a column shows its Top (storey above, a storey, unconnected) in Properties');
+      t.expect(await t.page.locator('aside.props select[data-field=top]').inputValue() === up[1], 'its Top names the storey it goes to');
       await t.page.locator('aside.props dt[title=topOffset]').scrollIntoViewIfNeeded();
       await t.shot('structure-column-top-offset-properties', { of: 'aside.props', pad: 0 });
       await t.ui({ selection: null, selected: [] });
       await t.tool('structure.column');
       await t.wait(600);
       t.expect(await t.page.locator('[data-field=column-top-offset]').count() >= 1, 'the Column tool offers a Top offset');
+      t.expect(await t.page.locator('[data-field=column-top-level]').count() >= 1, 'the Column tool offers a Top');
       await t.shot('structure-column-top-offset-tool', { of: '[data-testid=command-line]', pad: 0 });
       await t.page.keyboard.press('Escape');
     },

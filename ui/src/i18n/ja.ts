@@ -14758,6 +14758,12 @@ export const JA: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "梁の上端が、そのレベルの上端（上のレベルが始まる位置）からどの位置にあるか：0でその位置に合わせ、負のオフセットで下げます。配置前に設定する、プロパティの上端オフセットと同じです。",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "柱の下端が、そのレベルからどの位置にあるか：0でレベルの上に立て、負のオフセットで下げます。配置前に設定する、プロパティの下端オフセットと同じです。",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "柱の上端が、そのレベルの上端（上のレベルが始まる位置）からどの位置にあるか：0でその位置に合わせ、負のオフセットで下げます。空欄なら柱は高さを保ちます。配置前に設定する、プロパティの上端オフセットと同じです。",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "上端の行き先: 自身の階の上の階、プロジェクトの階、または非接続 (自身の高さ)。階が動くと高さも追従します",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "柱の上端: 自身の階の上の階 (既定、タイプに高さがある場合を除く)、プロジェクトの階、または独自の高さ。階が動くと高さも追従します",
+  "The column's own height; blank: its type's, else its storey's": "柱自身の高さ。空欄: タイプの高さ、なければ階の高さ",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "柱の上端レベルは、上の階、プロジェクトの階、または非接続です。",
+  "The storey its top level went to is gone: it keeps its own height.": "上端レベルの行き先の階がありません: 自身の高さを保ちます。",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "上端レベルと上端オフセットにより上端が基部以下になります: 自身の高さを保ちます。",
   "Select what to hide in the view first.": "先にビューで非表示にするものを選択してください。",
   "Select what to show again first (Reveal hidden shows what the view hides).": "先に再表示するものを選択してください（非表示を解除すると、ビューで非表示になっているものが表示されます）。",
   "Look in": "検索範囲",
@@ -22286,4 +22292,5 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 タイプ ${m[1]}：かごは ${m[2]} × ${m[3]} mm 以上です。`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 タイプ ${m[1]}：戸の幅は ${m[2]} mm 以上です。`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `油圧エレベーターの行程は約 18 m までです。このエレベーターは ${m[1]} m です。`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: 上端が基部以下になります (${m[2]} m 対 ${m[3]} m)。より高い階か、より小さい上端オフセットを選んでください。`],
 ];

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 const store = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() };
-import { beamArgs, columnArgs, columnLeanArgs, columnTopArgs, formatSlope, parseLean, parseSlope, parseToward, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, setColumnTopOffset, useColumnTop, setColumnLean, setColumnLeanToward, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnLean, useColumnPrefs, setColumnTopClick, useColumnTopClick } from './beamOptions';
+import { beamArgs, columnArgs, columnLeanArgs, columnTopArgs, formatSlope, parseLean, parseSlope, parseToward, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, setColumnTopOffset, setColumnTopLevel, setColumnHeight, useColumnTop, setColumnLean, setColumnLeanToward, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnLean, useColumnPrefs, setColumnTopClick, useColumnTopClick } from './beamOptions';
 import { leanFromTop, leanGhost } from './columnAnchor';
 
 describe('The Beam tool\'s top offset (report #185)', () => {
@@ -38,7 +38,7 @@ describe('The Column tool\'s base offset (report #185)', () => {
 });
 
 describe('The Column tool\'s top offset (in-app report #391)', () => {
-  beforeEach(() => { store.clear(); useColumnPrefs.setState({ baseOffset: 0 }); useColumnTop.setState({ topOffset: null }); });
+  beforeEach(() => { store.clear(); useColumnPrefs.setState({ baseOffset: 0 }); useColumnTop.setState({ topOffset: null, top: 'type', height: null }); });
   it('sends nothing when blank (the column keeps its height), and the offset when set, 0 included', () => {
     expect(columnArgs()).toEqual({});
     setColumnTopOffset(0);
@@ -55,6 +55,27 @@ describe('The Column tool\'s top offset (in-app report #391)', () => {
     setColumnTopOffset(Number.NaN);
     expect(useColumnTop.getState().topOffset).toBeNull();
     expect(localStorage.getItem('lapin.column.topOffset')).toBeNull();
+  });
+});
+
+describe('The Column tool\'s top level (in-app report #391, decision 4980)', () => {
+  beforeEach(() => { store.clear(); useColumnPrefs.setState({ baseOffset: 0 }); useColumnTop.setState({ topOffset: null, top: 'type', height: null }); });
+  it('sends a storey chosen with its offset, the storey above, or unconnected with its height', () => {
+    setColumnTopLevel('s2');
+    setColumnTopOffset(-0.3);
+    expect(columnArgs()).toEqual({ top: 's2', topOffset: -0.3 });
+    setColumnTopOffset(null);
+    setColumnTopLevel('above');
+    expect(columnArgs()).toEqual({ top: 'above' });
+    setColumnTopLevel('unconnected');
+    expect(columnArgs()).toEqual({ top: null });
+    setColumnHeight(2.6);
+    expect(columnArgs()).toEqual({ top: null, height: 2.6 });
+    setColumnHeight(-1);
+    expect(useColumnTop.getState().height).toBeNull();
+    setColumnTopLevel('');
+    expect(useColumnTop.getState().top).toBe('type');
+    expect(columnArgs()).toEqual({});
   });
 });
 

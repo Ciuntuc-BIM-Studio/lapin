@@ -1435,6 +1435,14 @@ public static class Fields
                 var c = (string?)value;
                 return c != null && (f.Choices ?? []).Contains(c) ? c : throw new CommandException($"{f.Label} must be one of {string.Join(", ", f.Choices ?? [])}.");
             }
+            // Where an element's top goes (a column's top level, decision 4980): "above" (the storey above) or a storey of the project; null (removed) is unconnected.
+            case "storeyTop":
+            {
+                var t = value is JsonValue tv && tv.TryGetValue<string>(out var top) ? top : null;
+                if (t == "above") return t;
+                return t != null && (model == null || model.Get(t) is { Class: IfcClass.BuildingStorey }) ? t
+                    : throw new CommandException($"{f.Label} is the storey above, a storey of the project, or unconnected.");
+            }
             case "color":
             {
                 var c = (string?)value;

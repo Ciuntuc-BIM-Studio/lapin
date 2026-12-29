@@ -8716,6 +8716,12 @@ export const DA: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Hvor bjælkens overside står i forhold til toppen af dens niveau (hvor niveauet ovenover begynder): 0 sætter den dér, en negativ forskydning sænker den. Den samme som topforskydningen i Egenskaber, angivet før placeringen.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Hvor søjlens fod står i forhold til dens niveau: 0 stiller den på niveauet, en negativ forskydning sænker den. Den samme som fodforskydningen i Egenskaber, angivet før placeringen.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "Hvor søjlens top står i forhold til toppen af dens niveau (hvor niveauet ovenover begynder): 0 sætter den dér, en negativ forskydning sænker den; tom beholder søjlen sin højde. Den samme som topforskydningen i Egenskaber, angivet før placeringen.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "Hvor dens top går til: etagen over dens egen, en etage i projektet eller ikke forbundet (dens egen højde). Dens højde følger etagerne, når de flyttes",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "Hvor søjlen går op til: etagen over dens egen (standard, medmindre dens type har en højde), en etage i projektet eller en egen højde. Dens højde følger etagerne, når de flyttes",
+  "The column's own height; blank: its type's, else its storey's": "Søjlens egen højde; tom: dens types, ellers dens etages",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "En søjles øverste niveau er etagen ovenover, en etage i projektet eller ikke forbundet.",
+  "The storey its top level went to is gone: it keeps its own height.": "Etagen, som dens øverste niveau gik til, er væk: den beholder sin egen højde.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "Dens øverste niveau og topforskydning lægger toppen ved eller under foden: den beholder sin egen højde.",
   "Select what to hide in the view first.": "Vælg først, hvad der skal skjules i visningen.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Vælg først, hvad der skal vises igen (Vis skjulte viser, hvad visningen skjuler).",
   "Look in": "Søg i",
@@ -15776,4 +15782,5 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 type ${m[1]}: kabinen er mindst ${m[2]} × ${m[3]} mm.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 type ${m[1]}: døren er mindst ${m[2]} mm bred.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `En hydraulisk elevator kører op til ca. 18 m; denne kører ${m[1]} m.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: toppen ville ligge ved eller under foden (${m[2]} m mod ${m[3]} m). Vælg en højere etage eller en mindre topforskydning.`],
 ];

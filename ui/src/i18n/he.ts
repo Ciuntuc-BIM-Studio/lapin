@@ -14650,6 +14650,12 @@ export const HE: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "מיקום החלק העליון של הקורה ביחס לראש המפלס שלה (היכן שהמפלס שמעליה מתחיל): 0 מציב אותו שם, היסט שלילי מוריד אותו. כמו היסט עליון במאפיינים, מוגדר לפני ההצבה.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "מיקום בסיס העמוד ביחס למפלס שלו: 0 מציב אותו על המפלס, היסט שלילי מוריד אותו. כמו היסט בסיס במאפיינים, מוגדר לפני ההצבה.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "מיקום החלק העליון של העמוד ביחס לראש המפלס שלו (היכן שהמפלס שמעליו מתחיל): 0 מציב אותו שם, היסט שלילי מוריד אותו; ריק, העמוד שומר על גובהו. כמו היסט עליון במאפיינים, מוגדר לפני ההצבה.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "עד היכן מגיע החלק העליון שלו: הקומה שמעל לקומה שלו, קומה של הפרויקט, או לא מחובר (הגובה שלו עצמו). הגובה שלו עוקב אחר הקומות כשהן זזות",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "עד היכן עולה העמוד: הקומה שמעל לקומה שלו (ברירת המחדל, אלא אם לסוג שלו יש גובה), קומה של הפרויקט, או גובה משלו. הגובה שלו עוקב אחר הקומות כשהן זזות",
+  "The column's own height; blank: its type's, else its storey's": "הגובה של העמוד עצמו; ריק: של הסוג שלו, אחרת של הקומה שלו",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "המפלס העליון של עמוד הוא הקומה שמעל, קומה של הפרויקט, או לא מחובר.",
+  "The storey its top level went to is gone: it keeps its own height.": "הקומה שאליה הגיע המפלס העליון שלו איננה עוד: הוא שומר על הגובה שלו.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "המפלס העליון וההיסט העליון שלו מציבים את החלק העליון בבסיס או מתחתיו: הוא שומר על הגובה שלו.",
   "Select what to hide in the view first.": "בחר תחילה מה להסתיר בתצוגה.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "בחר תחילה מה להציג שוב (הצג מוסתרים מראה מה שהתצוגה מסתירה).",
   "Look in": "חפש ב",
@@ -22053,4 +22059,5 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 סוג ${m[1]}: התא לפחות ${m[2]} × ${m[3]} מ"מ.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 סוג ${m[1]}: רוחב הדלת לפחות ${m[2]} מ"מ.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `מעלית הידראולית עולה עד כ-18 מ'; זו עולה ${m[1]} מ'.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: החלק העליון שלו יהיה בבסיס או מתחתיו (${m[2]} m לעומת ${m[3]} m). בחרו קומה גבוהה יותר או היסט עליון קטן יותר.`],
 ];

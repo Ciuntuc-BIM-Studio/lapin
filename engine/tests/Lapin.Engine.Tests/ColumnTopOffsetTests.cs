@@ -32,11 +32,14 @@ public class ColumnTopOffsetTests
     double StoreyTop(Fixture f) { var s = f.Model.Get(f.Storey)!; return s.Num("elevation") + s.Num("height", 3); }
 
     [Fact]
-    public void Without_a_top_offset_a_column_keeps_its_height_and_its_top_moves_with_its_base()
+    public void Unconnected_a_column_keeps_its_height_and_its_top_moves_with_its_base_on_the_storey_above_its_top_stays()
     {
         var f = F();
-        var c = Column(f, new JsonObject { ["baseOffset"] = -0.5 });
+        var c = Column(f, new JsonObject { ["baseOffset"] = -0.5, ["top"] = null });
         Assert.Equal((-0.5, StoreyTop(f) - 0.5), Z(f, c));
+        // A new column goes to the storey above (decision 4980): its top stays on the level whatever its base offset, as a wall's.
+        var d = Column(f, new JsonObject { ["baseOffset"] = -0.5 });
+        Assert.Equal((-0.5, StoreyTop(f)), Z(f, d));
     }
 
     [Fact]
@@ -63,7 +66,7 @@ public class ColumnTopOffsetTests
     public void Set_in_Properties_it_is_one_undo_step_and_blank_gives_the_height_back()
     {
         var f = F();
-        var c = Column(f, new JsonObject { ["baseOffset"] = -0.5 });
+        var c = Column(f, new JsonObject { ["baseOffset"] = -0.5, ["top"] = null });
         f.Run("element.update", new JsonObject { ["id"] = c, ["attrs"] = new JsonObject { ["topOffset"] = -0.25 } });
         Assert.Equal((-0.5, StoreyTop(f) - 0.25), Z(f, c));
         f.Session.Undo();
@@ -90,6 +93,7 @@ public class ColumnTopOffsetTests
         var f = F();
         var fields = f.Session.Catalog.Class(IfcClass.Column)!.Fields.Select(x => x.Key).ToList();
         Assert.Contains("topOffset", fields);
-        Assert.Equal(fields.IndexOf("baseOffset") + 1, fields.IndexOf("topOffset"));
+        // Its Top (decision 4980) between them.
+        Assert.Equal(fields.IndexOf("baseOffset") + 2, fields.IndexOf("topOffset"));
     }
 }

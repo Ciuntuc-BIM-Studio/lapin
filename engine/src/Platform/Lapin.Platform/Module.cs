@@ -483,7 +483,7 @@ public interface IQueryContext
 public sealed record FieldDescriptor(
     string Key,
     string Label,
-    string Kind = "number",          // number | length | angle | text | bool | choice | ref | color | table | material (by name) | materialRef (by id)
+    string Kind = "number",          // number | length | angle | text | bool | choice | ref | color | table | material (by name) | materialRef (by id) | storeyTop ("above" or a storey id; none: unconnected)
     double? Min = null,
     double? Max = null,
     string[]? Choices = null,

@@ -8775,6 +8775,12 @@ export const LO: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "ດ້ານເທິງຂອງຄານຢູ່ບ່ອນໃດທຽບກັບດ້ານເທິງຂອງຊັ້ນຂອງມັນ (ບ່ອນທີ່ຊັ້ນຂ້າງເທິງເລີ່ມ): 0 ວາງມັນຢູ່ບ່ອນນັ້ນ, ຄ່າລົບຫຼຸດລົງ. ຄືກັນກັບໄລຍະຍ້າຍດ້ານເທິງໃນຄຸນສົມບັດ, ຕັ້ງກ່ອນວາງ.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "ຖານຂອງເສົາຢູ່ບ່ອນໃດທຽບກັບຊັ້ນຂອງມັນ: 0 ວາງມັນເທິງຊັ້ນ, ຄ່າລົບຫຼຸດລົງ. ຄືກັນກັບໄລຍະຍ້າຍຖານໃນຄຸນສົມບັດ, ຕັ້ງກ່ອນວາງ.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "ດ້ານເທິງຂອງເສົາຢູ່ບ່ອນໃດທຽບກັບດ້ານເທິງຂອງຊັ້ນຂອງມັນ (ບ່ອນທີ່ຊັ້ນຂ້າງເທິງເລີ່ມ): 0 ວາງມັນຢູ່ບ່ອນນັ້ນ, ຄ່າລົບຫຼຸດລົງ; ຫວ່າງເປົ່າ ເສົາຮັກສາຄວາມສູງຂອງມັນ. ຄືກັນກັບໄລຍະຍ້າຍດ້ານເທິງໃນຄຸນສົມບັດ, ຕັ້ງກ່ອນວາງ.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "ຍອດຂອງມັນໄປຮອດໃສ: ຊັ້ນເທິງຊັ້ນຂອງມັນ, ຊັ້ນໃດໜຶ່ງຂອງໂຄງການ, ຫຼື ບໍ່ເຊື່ອມຕໍ່ (ຄວາມສູງຂອງມັນເອງ). ຄວາມສູງຂອງມັນຕາມຊັ້ນເມື່ອຊັ້ນຍ້າຍ",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "ເສົາຂຶ້ນໄປຮອດໃສ: ຊັ້ນເທິງຊັ້ນຂອງມັນ (ຄ່າເລີ່ມຕົ້ນ, ເວັ້ນແຕ່ປະເພດຂອງມັນມີຄວາມສູງ), ຊັ້ນໃດໜຶ່ງຂອງໂຄງການ, ຫຼື ຄວາມສູງຂອງມັນເອງ. ຄວາມສູງຂອງມັນຕາມຊັ້ນເມື່ອຊັ້ນຍ້າຍ",
+  "The column's own height; blank: its type's, else its storey's": "ຄວາມສູງຂອງເສົາເອງ; ວ່າງ: ຂອງປະເພດມັນ, ຖ້າບໍ່ມີ ຂອງຊັ້ນມັນ",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "ລະດັບເທິງຂອງເສົາແມ່ນຊັ້ນຂ້າງເທິງ, ຊັ້ນໃດໜຶ່ງຂອງໂຄງການ, ຫຼື ບໍ່ເຊື່ອມຕໍ່.",
+  "The storey its top level went to is gone: it keeps its own height.": "ຊັ້ນທີ່ລະດັບເທິງຂອງມັນໄປຮອດບໍ່ມີແລ້ວ: ມັນຮັກສາຄວາມສູງຂອງມັນເອງ.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "ລະດັບເທິງ ແລະ ການເລື່ອນເທິງເຮັດໃຫ້ຍອດຂອງມັນຢູ່ທີ່ ຫຼື ຕ່ຳກວ່າຖານ: ມັນຮັກສາຄວາມສູງຂອງມັນເອງ.",
   "Select what to hide in the view first.": "ເລືອກສິ່ງທີ່ຈະເຊື່ອງໃນມຸມມອງກ່ອນ.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "ເລືອກສິ່ງທີ່ຈະສະແດງຄືນກ່ອນ (ສະແດງສິ່ງທີ່ເຊື່ອງ ຈະສະແດງສິ່ງທີ່ມຸມມອງເຊື່ອງໄວ້).",
   "Look in": "ຊອກໃນ",
@@ -15833,4 +15839,5 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 ປະເພດ ${m[1]}: ຫ້ອງໂດຍສານຢ່າງໜ້ອຍ ${m[2]} × ${m[3]} mm.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 ປະເພດ ${m[1]}: ປະຕູກວ້າງຢ່າງໜ້ອຍ ${m[2]} mm.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `ລິຟໄຮໂດຼລິກແລ່ນໄດ້ປະມານ 18 m; ອັນນີ້ແລ່ນ ${m[1]} m.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: ຍອດຂອງມັນຈະຢູ່ທີ່ ຫຼື ຕ່ຳກວ່າຖານ (${m[2]} m ທຽບກັບ ${m[3]} m). ເລືອກຊັ້ນທີ່ສູງກວ່າ ຫຼື ການເລື່ອນເທິງທີ່ນ້ອຍກວ່າ.`],
 ];

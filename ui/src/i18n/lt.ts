@@ -14588,6 +14588,12 @@ export const LT: Record<string, string> = {
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Kur sijos viršus yra nuo savo lygio viršaus (kur prasideda aukščiau esantis lygis): 0 jį ten padeda, neigiamas poslinkis nuleidžia. Toks pat kaip viršaus poslinkis Savybėse, nustatomas prieš padedant.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Kur kolonos apačia yra nuo jos lygio: 0 pastato ją ant lygio, neigiamas poslinkis nuleidžia. Toks pat kaip apačios poslinkis Savybėse, nustatomas prieš padedant.",
   "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "Kur kolonos viršus yra nuo savo lygio viršaus (kur prasideda aukščiau esantis lygis): 0 jį ten padeda, neigiamas poslinkis nuleidžia; tuščia – kolona išlaiko savo aukštį. Toks pat kaip viršaus poslinkis Savybėse, nustatomas prieš padedant.",
+  "Where its top goes: the storey above its own, a storey of the project, or unconnected (its own height). Its height follows the storeys when they move": "Iki kur siekia jo viršus: aukštas virš jo paties, projekto aukštas arba nesusietas (jo paties aukštis). Jo aukštis seka aukštus, kai jie pasislenka",
+  "Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move": "Iki kur kyla kolona: aukštas virš jos pačios (numatyta, nebent jos tipas turi aukštį), projekto aukštas arba jos pačios aukštis. Jos aukštis seka aukštus, kai jie pasislenka",
+  "The column's own height; blank: its type's, else its storey's": "Kolonos pačios aukštis; tuščia: jos tipo, kitaip jos aukšto",
+  "A column's top level is the storey above, a storey of the project, or unconnected.": "Kolonos viršutinis lygis yra aukštas virš jos, projekto aukštas arba nesusietas.",
+  "The storey its top level went to is gone: it keeps its own height.": "Aukšto, iki kurio siekė jo viršutinis lygis, nebėra: jis išlaiko savo aukštį.",
+  "Its top level and top offset put its top at or under its base: it keeps its own height.": "Viršutinis lygis ir viršaus poslinkis nuleidžia jo viršų iki pagrindo ar žemiau: jis išlaiko savo aukštį.",
   "Select what to hide in the view first.": "Pirmiausia pasirinkite, ką slėpti vaizde.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Pirmiausia pasirinkite, ką vėl rodyti („Rodyti paslėptus“ parodo, ką vaizdas slepia).",
   "Look in": "Ieškoti",
@@ -21871,4 +21877,5 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^EN 81-70 type (\d): the car is at least (\S+) × (\S+) mm\.$/, (m) => `EN 81-70 tipas ${m[1]}: kabina bent ${m[2]} × ${m[3]} mm.`],
   [/^EN 81-70 type (\d): the door is at least (\S+) mm wide\.$/, (m) => `EN 81-70 tipas ${m[1]}: durys bent ${m[2]} mm pločio.`],
   [/^A hydraulic lift travels up to about 18 m; this one travels (\S+) m\.$/, (m) => `Hidraulinis liftas kyla iki maždaug 18 m; šis kyla ${m[1]} m.`],
+  [/^„(.+)”: its top would be at or under its base \((\S+) m against (\S+) m\)\. Choose a storey higher up, or a smaller top offset\.$/, (m) => `„${m[1]}”: jo viršus būtų ties pagrindu ar žemiau (${m[2]} m prieš ${m[3]} m). Pasirinkite aukštesnį aukštą arba mažesnį viršaus poslinkį.`],
 ];

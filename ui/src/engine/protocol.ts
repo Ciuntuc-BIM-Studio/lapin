@@ -162,7 +162,7 @@ export interface Diff {
 
 export interface FieldDescriptor {
   key: string; label: string;
-  kind: 'number' | 'length' | 'angle' | 'text' | 'bool' | 'choice' | 'ref' | 'color' | 'table' | 'material' | 'materialRef';
+  kind: 'number' | 'length' | 'angle' | 'text' | 'bool' | 'choice' | 'ref' | 'color' | 'table' | 'material' | 'materialRef' | 'storeyTop';
   min?: number | null; max?: number | null; choices?: string[] | null; readOnly?: boolean;
   /** An angle that is a slope (a roof's pitch, forum topic 646): kept in degrees, typed in the project's slope input unit. */
   slope?: boolean;
