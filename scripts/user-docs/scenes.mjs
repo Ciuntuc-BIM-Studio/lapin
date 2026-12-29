@@ -1229,11 +1229,20 @@ export const scenes = [
       await t.tool('architecture.wallTypes');
       t.expect(await t.page.locator('.dialog [data-testid=wall-legend]').count() === 1, 'the wall types show their legend');
       // A layer's declared sd (issue #262): a field on every layer row (one per layer's priority field), each empty (μ·d) until typed.
+      // On the dialog frame (the default since decision 4567) it is one of the layer's details, under the row's chevron: open them all.
+      const layerMore = t.page.locator('.dialog [data-testid=wall-stack] [data-action=layer-more]');
+      const toggleDetails = async (want) => {
+        for (let k = 0; k < await layerMore.count(); k++) {
+          if ((await layerMore.nth(k).getAttribute('aria-expanded') === 'true') !== want) { await layerMore.nth(k).click(); await t.wait(80); }
+        }
+      };
+      await toggleDetails(true);
       const sdFields = t.page.locator('.dialog [data-field=layer-declared-sd]');
       const layerRows = await t.page.locator('.dialog [data-field=layer-priority]').count();
       const sdCount = await sdFields.count();
       t.expect(layerRows > 0 && sdCount === layerRows, `the wall types show a declared sd on every layer row (${sdCount} of ${layerRows})`);
       t.expect((await sdFields.evaluateAll((els) => els.map((e) => e.value))).every((v) => v === ''), 'each layer\'s declared sd starts empty (μ·d)');
+      await toggleDetails(false);
       await t.shot('wall-types', { of: '.dialog', pad: 0 });
       // The preview (decision 529): the type in a sample wall with a T, drawn by the engine in plan, section and 3D; a hovered
       // row's layer lit in all three; made apart from the project, which gets nothing from it.
@@ -11926,21 +11935,28 @@ export const scenes = [
       for (const [x, y] of corners) columns.push((await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col })).id);
       for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
       await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
-      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y, typeId: pad });
+      // A column under the middle of the floor, held at both ends (k = 0.7): on the default profile a column is read by EN 1992-1-2's
+      // Methods A and B, which ask l0,fi up to 3 m and λfi up to 30 and a small eccentricity; the corner columns, slender and bent by
+      // the beams, are past both and say so.
+      const middle = (await t.cmd('structure.addColumn', { storeyId: ground, x: 3, y: 2, typeId: col })).id;
+      for (const [x, y] of [...corners, [3, 2]]) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y, typeId: pad });
       await t.cmd('analysis.defaultCases', {});
       await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 15 });
+      await t.cmd('analysis.setDesign', { ids: [middle], ky: 0.7, kz: 0.7 });
       await t.cmd('analysis.setDesign', { fireResistance: 90 });
       await t.wait(600);
       await t.tool('analysis.run');
       const dialog = t.page.locator('[aria-label="Analysis results"]');
       await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
       await t.ui({ dialog: null });
-      await select(t, columns[0]);
+      await select(t, middle);
       await propsTab(t, 'data');
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) > 0, 'a column lists its checks in its properties');
-      const found = await t.call('doc.query', { name: 'analysis.check', args: { id: columns[0] } });
+      const found = await t.call('doc.query', { name: 'analysis.check', args: { id: middle } });
       const fire = found.members[0].checks.find((c) => c.key === 'concrete.fire');
-      t.expect(fire && fire.done && fire.ok, `the column holds R 90 (${JSON.stringify(fire)})`);
+      t.expect(fire && fire.done && fire.ok && /Method/.test(fire.note), `the column holds R 90 by Method A or B (${JSON.stringify(fire)})`);
+      const corner = (await t.call('doc.query', { name: 'analysis.check', args: { id: columns[0] } })).members[0].checks.find((c) => c.key === 'concrete.fire');
+      t.expect(corner && !corner.done, `a corner column, past both methods, is not verified (${JSON.stringify(corner)})`);
       await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
       await t.shot('analysis-fire', { of: '[data-group=analysisChecks]', pad: 6 });
     },
@@ -21332,10 +21348,21 @@ export const scenes = [
       await t.fresh();
       await t.keys('ControlOrMeta+v');
       await t.wait(600);
-      const [px, py] = await t.planPoint(3, 2);
-      await t.page.mouse.move(px, py, { steps: 8 });
-      await t.wait(400);
+      // A point of the plan itself: in a view under 900 px wide the paste's hint and the live bar stand in the top-centre stack under
+      // the key plan (the overlay docks, decision 4563), over the plan's middle, so the clip is shown and placed where no overlay lies.
+      const freePoint = async () => {
+        for (const [x, y] of [[3, 0], [2, -1], [4, -2], [1, -3], [3, 2]]) {
+          const [qx, qy] = await t.planPoint(x, y);
+          await t.page.mouse.move(qx, qy, { steps: 4 });
+          await t.wait(700);
+          if (await t.page.evaluate(([qx, qy]) => { const e = document.elementFromPoint(qx, qy); return !!e?.closest('.view-area') && !e.closest('.odocks'); }, [qx, qy])) return [qx, qy];
+        }
+        return t.planPoint(3, 0);
+      };
+      await freePoint();
       await t.shot('clip-paste');
+      // Once more: the hint and the bar may have come in since.
+      const [px, py] = await freePoint();
       await t.page.mouse.click(px, py);
       await t.wait(1200);
       const pasted = (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
@@ -23053,14 +23080,14 @@ export const scenes = [
       // The window's title names the project, with a dot while it holds unsaved changes (forum topic 257).
       t.expect(/House/.test(await t.page.title()) && !(await t.page.title()).includes('•'), `the project is saved after the issue (${await t.page.title()})`);
       await t.shot('cde-issued', { of: '.dialog', pad: 0 });
-      await t.button('Close', { exact: true });
+      await t.page.locator('.dialog-head button[title=Close]').click(); // the dialog's own Close (a view tab's close is a Close button too)
       await t.tool('manage.projectFolder');
       await t.page.waitForSelector('[data-testid=cde-issues]', { timeout: 10_000 });
       await t.page.locator('[data-testid=cde-issues] tbody tr button.link').first().click();
       await t.wait(400);
       t.expect((await t.page.locator('[data-testid=cde-storage]').innerText()).match(/\d/) != null, 'the size the issues take in the project file is shown');
       await t.shot('cde-issues', { of: '.dialog', pad: 0 });
-      await t.button('Close', { exact: true });
+      await t.page.locator('.dialog-head button[title=Close]').click();
       // The same sheet again: Issue… proposes a new revision of issue 1 (decision 824), P02, "New issue" still a choice.
       await t.wait(300);
       await t.tool('manage.issue');
@@ -28073,10 +28100,11 @@ export const scenes = [
       const drafted = async () => (await t.nodes()).filter((n) => n.props.viewId === boardId && n.props.shape).length;
       await bar.locator('[data-sketch-tool=LINE]').click();
       const box = await page.locator('[data-testid=view3d]').boundingBox();
-      await page.mouse.move(box.x + box.width * 0.58, box.y + box.height * 0.2);
-      await page.mouse.click(box.x + box.width * 0.58, box.y + box.height * 0.2);
-      await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.2);
-      await page.mouse.click(box.x + box.width * 0.78, box.y + box.height * 0.2);
+      // Low in the view: the sketch bar is docked over its top (the overlay docks, decision 4563), so a click at 20 % fell on its tools.
+      await page.mouse.move(box.x + box.width * 0.58, box.y + box.height * 0.85);
+      await page.mouse.click(box.x + box.width * 0.58, box.y + box.height * 0.85);
+      await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.85);
+      await page.mouse.click(box.x + box.width * 0.78, box.y + box.height * 0.85);
       await t.until(async () => (await drafted()) === before + 1, 'two clicks with Line draw a line on the sketch');
       await t.wait(600);
       await t.shot('studio-part-sketch-line', { of: '[data-testid=view3d]', pad: 0 });
@@ -30107,7 +30135,8 @@ export const scenes = [
       await t.wait(500);
       t.expect((await t.page.locator('[data-testid=refs-list] tbody').innerText()).includes('Fire safety permit'), 'the permits folder lists the permit');
       await t.shot('reference-documents', { of: '.dialog', pad: 0 });
-      await t.page.getByRole('button', { name: 'Close', exact: true }).click();
+      // The dialog's own Close in its footer (the tabs, the header and the outcome line have a Close of their own too).
+      await t.page.locator('.dialog [data-action=dialog-close]').click();
       await t.wait(500);
       t.expect(await t.page.locator('[data-testid=refs-expiring]').count() === 1, 'the status bar counts the permit that expires within 30 days');
       await t.shot('reference-expiring', { of: 'footer.status', pad: 0 });

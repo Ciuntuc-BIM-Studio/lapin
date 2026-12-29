@@ -206,7 +206,7 @@ The forces come from equilibrium alone: a truss that its loads do not balance is
 
 ![A beam's design checks and values](shots/analysis-design.webp)
 
-With a fire resistance set (R 90 here), the checks of a rectangular concrete beam or column, and of a concrete slab or wall, on the Eurocode path include the **Fire resistance R** row, read for the element's size and its bars' axis distance.
+With a fire resistance set (R 90 here), the checks of a rectangular concrete beam or column, and of a concrete slab or wall, on the Eurocode path include the **Fire resistance R** row, read for the element's size and its bars' axis distance. A column is read by EN 1992-1-2's Methods A and B (Tables 5.2a and 5.2b), which hold for l0,fi up to 3 m, λfi up to 30 and a small eccentricity: a slender column, or one bent much by the beams, is past both and its row says it is not verified (give it buckling length factors ky and kz where it is held at both ends). A wall is read by Table 5.4. The tables Lapin holds for beams and slabs are CTE DB SI's, read under the Spanish (es) concrete profile only; under the others their row says they are not verified. The picture is a column under the middle of the floor, held at both ends (k = 0.7).
 
 ![A column's fire resistance row in its design checks](shots/analysis-fire.webp)
 

@@ -204,7 +204,7 @@ Eforturile vin numai din echilibru: o grindă cu zăbrele pe care încărcările
 
 ![Verificările și valorile de calcul ale unei grinzi](shots/analysis-design.webp)
 
-Cu o rezistență la foc setată (aici R 90), verificările unei grinzi sau ale unui stâlp dreptunghiular de beton, ca și ale unei plăci sau ale unui perete de beton, pe calea Eurocode includ rândul **Rezistența la foc R**, citit după dimensiunea elementului și distanța până la axul barelor.
+Cu o rezistență la foc setată (aici R 90), verificările unei grinzi sau ale unui stâlp dreptunghiular de beton, ca și ale unei plăci sau ale unui perete de beton, pe calea Eurocode includ rândul **Rezistența la foc R**, citit după dimensiunea elementului și distanța până la axul barelor. Un stâlp e citit după Metodele A și B din EN 1992-1-2 (Tabelele 5.2a și 5.2b), valabile pentru l0,fi până la 3 m, λfi până la 30 și o excentricitate mică: un stâlp zvelt, sau unul încovoiat mult de grinzi, iese din amândouă și rândul lui spune că nu e verificat (dă-i factorii lungimii de flambaj ky și kz acolo unde e prins la ambele capete). Un perete e citit după Tabelul 5.4. Tabelele pe care Lapin le are pentru grinzi și plăci sunt cele din CTE DB SI, citite doar sub profilul de beton spaniol (es); sub celelalte rândul lor spune că nu sunt verificate. În imagine e un stâlp sub mijlocul planșeului, prins la ambele capete (k = 0,7).
 
 ![Rândul de rezistență la foc din verificările unui stâlp](shots/analysis-fire.webp)
 
