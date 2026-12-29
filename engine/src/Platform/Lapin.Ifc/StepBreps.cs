@@ -10,7 +10,17 @@ namespace Lapin.Ifc;
 /// its faces: how many, how many drawn as the file has them, and those drawn approximately or left out, by why.
 /// </summary>
 public sealed record StepSolid(string Name, string? Product, MeshBuilder Mesh, string? Color, int Faces, int Read,
-    IReadOnlyDictionary<string, int> Approximated, IReadOnlyDictionary<string, int> Skipped);
+    IReadOnlyDictionary<string, int> Approximated, IReadOnlyDictionary<string, int> Skipped)
+{
+    /// <summary>The solid's entity number in the file: the same for every placement of one shape (contract 1.5, <see cref="StepProducts"/>).</summary>
+    public int Shape { get; init; }
+    /// <summary>Where this placement puts the shape: from its own representation's frame into the file's top one, the move in metres.</summary>
+    public Xf At { get; init; } = Xf.Identity;
+    /// <summary>The shape's triangles in its own representation's frame, metres (shared by its placements: not to be changed).</summary>
+    public MeshBuilder? Local { get; init; }
+    /// <summary>The assembly occurrences this placement goes through, top first (NEXT_ASSEMBLY_USAGE_OCCURRENCE names: „Side:2”); empty at the top.</summary>
+    public IReadOnlyList<string> Occurrences { get; init; } = [];
+}
 
 /// <summary>A STEP file's solids, its length unit (metres per unit), its schema, and what was left out of it as a whole.</summary>
 public sealed record StepRead(List<StepSolid> Solids, double Unit, string Schema, List<string> Notes);
@@ -93,13 +103,23 @@ public static class StepBreps
                 meshes[id] = mesh;
             }
             var (faces, read, approx, skipped) = Fidelity(step, id);
-            foreach (var (at, product) in placed.TryGetValue(id, out var pl) ? pl : [(Xf.Identity, (string?)null)])
+            MeshBuilder? local = null;
+            if (mesh != null)
+            {
+                local = new MeshBuilder();
+                local.Append(mesh);
+                if (after != 1) for (var i = 0; i < local.V.Count; i++) local.V[i] *= after;
+            }
+            foreach (var (at, product, path) in placed.TryGetValue(id, out var pl) ? pl : [(Xf.Identity, (string?)null, (IReadOnlyList<string>)[])])
             {
                 var m = new MeshBuilder();
                 if (mesh != null) m.Append(mesh);
                 if (at != Xf.Identity) m.Transform(at);
                 if (after != 1) for (var i = 0; i < m.V.Count; i++) m.V[i] *= after;
-                o.Add(new StepSolid(name, product, m, colours.GetValueOrDefault(id), faces, read, approx, skipped));
+                o.Add(new StepSolid(name, product, m, colours.GetValueOrDefault(id), faces, read, approx, skipped)
+                {
+                    Shape = id, At = after == 1 ? at : at with { O = at.O * after }, Local = local, Occurrences = path,
+                });
             }
         }
         var surfaces = step.OfType("SHELL_BASED_SURFACE_MODEL").Count();
@@ -136,7 +156,7 @@ public static class StepBreps
     /// component's representation the first) and mapped items, each with the name of the product whose shape it is. Plain
     /// relationships (a part's shape and its B-rep's) join representations into one frame. A solid in no representation stands as it is.
     /// </summary>
-    static Dictionary<int, List<(Xf At, string? Product)>> Placements(StepFile step, IfcModel model, HashSet<int> solids, List<string> notes)
+    static Dictionary<int, List<(Xf At, string? Product, IReadOnlyList<string> Path)>> Placements(StepFile step, IfcModel model, HashSet<int> solids, List<string> notes)
     {
         // Representations: every entity named …REPRESENTATION with items (name, items, context).
         var items = new Dictionary<int, List<int>>();
@@ -148,7 +168,14 @@ public static class StepBreps
         }
         var parent = items.Keys.ToDictionary(k => k, k => k);
         int Find(int k) { while (parent[k] != k) k = parent[k] = parent[parent[k]]; return k; }
-        var edges = new List<(int Child, int Parent, Xf T)>();
+        var edges = new List<(int Child, int Parent, Xf T, string? Occurrence)>();
+        // The occurrence a placement is of (AP214: a CONTEXT_DEPENDENT_SHAPE_REPRESENTATION joining the relationship to a
+        // NEXT_ASSEMBLY_USAGE_OCCURRENCE's shape), by the relationship's number: its name, else its id.
+        var occurrence = new Dictionary<int, string>();
+        foreach (var cd in step.OfType("CONTEXT_DEPENDENT_SHAPE_REPRESENTATION"))
+            if (cd[0] is StepRef rel && step.Get(step.Get(cd[1])?[2]) is { Type: "NEXT_ASSEMBLY_USAGE_OCCURRENCE" } nauo
+                && (nauo[1] as string is { Length: > 0 } on ? on : nauo[0] as string) is { Length: > 0 } occ)
+                occurrence.TryAdd(rel.Id, occ);
         Xf Axis(object? r) => r is StepRef a && step.Get(a) is { Type: "AXIS2_PLACEMENT_3D" } ? model.Axis2Placement(a.Id) : Xf.Identity;
         foreach (var id in step.Entities.Keys)
         {
@@ -163,11 +190,11 @@ public static class StepBreps
             }
             if (rr is null || rr.ElementAtOrDefault(2) is not StepRef r1 || rr.ElementAtOrDefault(3) is not StepRef r2 || !items.ContainsKey(r1.Id) || !items.ContainsKey(r2.Id)) continue;
             if (transform is StepRef t && step.Get(t) is { Type: "ITEM_DEFINED_TRANSFORMATION" } idt)
-                edges.Add((r1.Id, r2.Id, Axis(idt[3]).Then(Inverse(Axis(idt[2])))));
+                edges.Add((r1.Id, r2.Id, Axis(idt[3]).Then(Inverse(Axis(idt[2]))), occurrence.GetValueOrDefault(id)));
             else if (transform != null)
             {
                 notes.Add("A placement given by a transformation operator was read as none.");
-                edges.Add((r1.Id, r2.Id, Xf.Identity));
+                edges.Add((r1.Id, r2.Id, Xf.Identity, occurrence.GetValueOrDefault(id)));
             }
             else parent[Find(r1.Id)] = Find(r2.Id);
         }
@@ -175,18 +202,18 @@ public static class StepBreps
         foreach (var (rep, its) in items)
             foreach (var it in its)
                 if (step.Entities.TryGetValue(it, out var mi) && mi.Type == "MAPPED_ITEM" && step.Get(mi[1]) is { Type: "REPRESENTATION_MAP" } map && map[1] is StepRef mapped && items.ContainsKey(mapped.Id))
-                    edges.Add((mapped.Id, rep, Axis(mi[2]).Then(Inverse(Axis(map[0])))));
+                    edges.Add((mapped.Id, rep, Axis(mi[2]).Then(Inverse(Axis(map[0]))), mi[0] as string is { Length: > 0 } mn ? mn : null));
         var groups = items.Keys.GroupBy(Find).ToDictionary(g => g.Key, g => g.ToList());
-        var children = edges.Select(x => (Child: Find(x.Child), Parent: Find(x.Parent), x.T)).Where(x => x.Child != x.Parent).ToList();
+        var children = edges.Select(x => (Child: Find(x.Child), Parent: Find(x.Parent), x.T, x.Occurrence)).Where(x => x.Child != x.Parent).ToList();
         var isChild = children.Select(x => x.Child).ToHashSet();
         var under = children.ToLookup(x => x.Parent);
         // The product each group is the shape of (SHAPE_DEFINITION_REPRESENTATION → PRODUCT_DEFINITION_SHAPE → … → PRODUCT's name).
         var products = new Dictionary<int, string>();
         foreach (var sdr in step.OfType("SHAPE_DEFINITION_REPRESENTATION"))
             if (sdr[1] is StepRef rep && items.ContainsKey(rep.Id) && ProductName(step, sdr[0]) is { Length: > 0 } pn) products.TryAdd(Find(rep.Id), pn);
-        var placed = new Dictionary<int, List<(Xf, string?)>>();
+        var placed = new Dictionary<int, List<(Xf, string?, IReadOnlyList<string>)>>();
         var count = 0;
-        void Walk(int g, Xf at, int depth, HashSet<int> path)
+        void Walk(int g, Xf at, int depth, HashSet<int> path, List<string> occurrences)
         {
             if (depth > StepFile.MaxDepth || count > MaxInstances || !path.Add(g)) return;
             foreach (var rep in groups[g])
@@ -196,13 +223,18 @@ public static class StepBreps
                         var l = placed.TryGetValue(it, out var known) ? known : placed[it] = [];
                         // Listed again by a representation of its own (not joined to the first): the same solid in the same place once.
                         if (l.Any(x => Same(x.Item1, at))) continue;
-                        l.Add((at, products.GetValueOrDefault(g)));
+                        l.Add((at, products.GetValueOrDefault(g), occurrences.ToArray()));
                         count++;
                     }
-            foreach (var c in under[g]) Walk(c.Child, at.Then(c.T), depth + 1, path);
+            foreach (var c in under[g])
+            {
+                if (c.Occurrence != null) occurrences.Add(c.Occurrence);
+                Walk(c.Child, at.Then(c.T), depth + 1, path, occurrences);
+                if (c.Occurrence != null) occurrences.RemoveAt(occurrences.Count - 1);
+            }
             path.Remove(g);
         }
-        foreach (var g in groups.Keys.Where(g => !isChild.Contains(g))) Walk(g, Xf.Identity, 0, []);
+        foreach (var g in groups.Keys.Where(g => !isChild.Contains(g))) Walk(g, Xf.Identity, 0, [], []);
         if (count > MaxInstances) notes.Add($"Only the first {MaxInstances:N0} placed solids were read.");
         return placed;
     }
