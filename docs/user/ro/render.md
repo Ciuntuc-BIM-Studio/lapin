@@ -14,7 +14,7 @@ Randarea cere vederea **Mediu** sau **Realist** (Vedere → **Calitate afișare*
 
 ## Fila Randează
 
-Fila **Randează** adună ce îi trebuie unei imagini, ca scurtături: nimic nu s-a mutat de unde era. **Camera** și **Salvează vederea 3D**; **Soare și umbre** (ziua, ora și cerul) la *Iluminat*; **Materiale**; **Randează**, **Setări randare**, **Panoramă și video**, **Coada de randare** și **Calitate afișare**; iar în aplicația desktop, **Trimite la randare** și **Trimite la Blender** (vezi [Trimite la un program de randare](send-to-renderer.md)).
+Fila **Randează** adună ce îi trebuie unei imagini, ca scurtături: nimic nu s-a mutat de unde era. **Camera** și **Salvează vederea 3D**; **Soare și umbre** (ziua, ora și cerul) și **Pune lumina** (lumini punctuale, spoturi și lumini de suprafață, vezi [Lumini puse pentru randare](views.md#lumini-puse-pentru-randare)) la *Iluminat*; **Materiale**; **Randează**, **Setări randare**, **Panoramă și video**, **Coada de randare** și **Calitate afișare**; iar în aplicația desktop, **Trimite la randare** și **Trimite la Blender** (vezi [Trimite la un program de randare](send-to-renderer.md)).
 
 ![Fila Randează](shots/render-tab.webp)
 
