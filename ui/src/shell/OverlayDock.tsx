@@ -7,8 +7,8 @@
  *   bottom:  bl · bc · br: stacks that grow upward from the view's bottom edge (above the command line, whatever its height)
  *
  * `<Docked at="br" order={2}>` puts its children into that stack: a smaller `order` stands nearer the edge the stack grows from.
- * `medium={{ at: 'bc', order: 0 }}` moves it to another stack in a view 900 px wide or less (the live bar and the tool's prompt stand at the bottom
- * edge there, clear of the plan's middle and of the key plan). `low` marks what may give way when a stack would take over the view's middle (it hides, and returns when there is room); `whenSqueezed`
+ * `medium={{ at: 'bl', order: 0 }}` moves it to another stack in a view 900 px wide or less (the live bar stands at the foot in bl, the zoom buttons on its
+ * row when they fit; the tool's prompt in bc on a row over them; clear of the plan's middle and of the key plan). `low` marks what may give way when a stack would take over the view's middle (it hides, and returns when there is room); `whenSqueezed`
  * is what stands in its place then (a card's pill).
  * What the user can drag (the floating command line, the panels) keeps its own freedom; only its default place comes from a dock.
  */

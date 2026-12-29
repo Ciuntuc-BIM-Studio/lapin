@@ -4997,6 +4997,9 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
   .odock-tc { margin-top: 8px; }
   .odock-tr { justify-self: end; }
   .odock-tl { flex-wrap: wrap; }
+  /* The foot of a medium view, from the edge up: the live bar (in bl) with the zoom buttons (br) on its row when both fit, else the zoom over the bar; then the
+     bc stack (the tool's prompt, cards) on a row of its own over them, so nothing lies over the plan's middle. */
+  .odock-bottom > .odock-bc { order: 1; flex: 1 1 100%; margin-inline: 0; }
 }
 /* Narrow: all stacked. */
 @container (max-width: 520px) {

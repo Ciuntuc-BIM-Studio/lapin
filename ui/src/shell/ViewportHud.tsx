@@ -71,7 +71,7 @@ export function splitHintTokens(text: string): { text: string; key?: string }[] 
 /** The tool's prompt as a banner over the view. */
 function PlainHint({ text }: { text: string }) {
   const box = useRef<HTMLDivElement>(null);
-  return <Docked at="tc" order={3} medium={{ at: 'bc', order: 1 }}><div ref={box} className="hud-hint" data-overlay="hud-hint">{text}</div></Docked>;
+  return <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}><div ref={box} className="hud-hint" data-overlay="hud-hint">{text}</div></Docked>;
 }
 
 /** Reactive keycap hint bar: highlights Shift/Ctrl/Alt/Space live while held. */
@@ -90,7 +90,7 @@ function KeycapHint({ text }: { text: string }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', clear); };
   }, []);
   return (
-    <Docked at="tc" order={3} medium={{ at: 'bc', order: 1 }}>
+    <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}>
       <div ref={box} className="hud-hint" data-overlay="hud-hint">
         {splitHintTokens(text).map((tok, i) => tok.key
           ? <kbd key={i} className={`hint-key${held.has(tok.key) ? ' on' : ''}`} data-no-i18n>{tok.text}</kbd>
@@ -108,7 +108,7 @@ function IdleHintBar({ tool }: { tool: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   if (!keys) return null;
   return (
-    <Docked at="tc" order={3} medium={{ at: 'bc', order: 1 }}>
+    <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}>
       <div ref={box} className="hud-hint idle" data-overlay="hud-hint" data-testid="idle-hint" data-widget="idle-hint">
         {keys.map((k, i) => <span key={k.key}>{i > 0 && ' · '}<kbd className="hint-key" data-no-i18n>{k.key}</kbd> {t(k.does)}</span>)}
       </div>

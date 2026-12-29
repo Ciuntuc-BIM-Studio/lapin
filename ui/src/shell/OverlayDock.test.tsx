@@ -41,8 +41,12 @@ describe('the overlay docks (audit P25)', () => {
     expect([901, 1000, 1600].map(isMedium)).toEqual([false, false, false]);
     for (const f of ['viewport/LiveBox', 'shell/ViewportHud']) {
       const src = readFileSync(new URL(`../${f}.tsx`, import.meta.url), 'utf8');
-      expect(src, `${f} moves to the bottom dock at medium widths`).toMatch(/<Docked at="tc"[^>]*medium=\{\{ at: 'bc'/);
+      expect(src, `${f} moves to the bottom dock at medium widths`).toMatch(/<Docked at="tc"[^>]*medium=\{\{ at: '(bl|bc)'/);
     }
+    // The bar (bl) shares its row with the zoom (br) when both fit, else the zoom stands over it; the prompt's stack (bc) is a row of its own over both.
+    expect(readFileSync(new URL('../viewport/LiveBox.tsx', import.meta.url), 'utf8')).toMatch(/medium=\{\{ at: 'bl', order: 0 \}\}/);
+    const medium = /@container \(max-width: 900px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    expect(medium).toMatch(/\.odock-bottom > \.odock-bc \{[^}]*order: 1;[^}]*flex: 1 1 100%/);
   });
 
   it('squeezes a stack that passes its share of the view', () => {
