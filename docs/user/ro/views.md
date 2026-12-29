@@ -371,6 +371,16 @@ Pe un corp cu tip, datele sunt ale tipului, deci toate corpurile tipului luminea
 
 ![Secțiunea Corp de iluminat a unei lumini](shots/light-properties.webp)
 
+#### Lumini puse pentru randare
+
+O lumină nu are nevoie de un corp de iluminat. Vedere → **Randează** → **Pune lumina** are o **Lumină punctuală** (un clic: luminează în toate direcțiile), un **Spot** (clic unde este, apoi punctul pe care îl luminează; în 3D al doilea clic ia înălțimea a ce apeși) și o **Lumină de suprafață** (un panou de 0,6 × 0,6 m cu fața în jos, un clic). Bara le dă **Înălțimea**, **Fluxul luminos** și **Temperatura de culoare** înainte de clic. **Îndreaptă lumina** îndreaptă una deja pusă: o alegi, apoi punctul pe care să-l lumineze. O astfel de lumină nu e un element MEP și nu se exportă în IFC: planurile o desenează ca simbol (un cerc cu un X, un cerc cu direcția lui, sau conturul panoului), în categoria **Lumini pentru randare** din Vizibilitate/Grafică, vederea 3D ca câteva linii, iar vederea în direct, randările și exporturile GLB o folosesc ca pe orice corp. Secțiunea ei **Corp de iluminat** are aceleași câmpuri, cu **Rotația** și **Înclinarea sub orizontală** (90°: drept în jos) în proprietăți; se mută, se rotește și se copiază ca orice element.
+
+![Un spot pus pentru randare, îndreptat spre o masă](shots/light-placed.webp)
+
+**O piesă care luminează.** Ca să lumineze doar becul unei lămpi importate, dă piesei un material care **Luminează**: pune **Nivel de selecție** pe **Piesă** (sau apasă pe lampă în 3D și apoi <kbd>Alt</kbd>+<kbd>↓</kbd>) și alege materialul în câmpul **Material** al piesei (**Proprie** îl readuce). Restul lămpii își păstrează materialul și se schimbă doar acea lampă, chiar dacă altele au același corp. În Gestionare → **Materiale**, **Cum luminează** spune cum dă lumina un material care luminează: **Jos** și **Sus** (implicit, dintr-un punct al piesei), **Lateral** (după rotația elementului), **De-a lungul feței** (încotro privesc fețele piesei, pentru un panou plat) sau **De pe toată suprafața**: lumenii se împart pe fețele piesei, așa că o randare arată chiar becul ca sursă, iar vederea în direct luminează din mijlocul lui. Un bec mic luminat de pe toată suprafața are nevoie de mai mult timp ca randarea să se curețe de grăunte decât un punct.
+
+**EULUMDAT.** Butonul de lângă **Distribuție** citește și fișierul **EULUMDAT** al unui producător (`.ldt`, formatul european): intensitățile, toate cele patru simetrii, lumenii și temperatura de culoare, pe care o setează.
+
 Pune o oră după apus în Vedere → **Soare și umbre** și vederea arată noaptea: cerul devine albastru închis, cu stele, soarele se stinge și expunerea se deschide, deci camerele sunt luminate de lămpile lor. Ziua, aceleași lămpi abia se văd lângă lumina zilei, cum e și în realitate.
 
 ![O sufragerie noaptea, luminată de două spoturi în tavan, un pendul și un spot pe colțul din fund](shots/lights-night.webp)

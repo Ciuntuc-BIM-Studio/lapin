@@ -62,7 +62,8 @@ public static class MeshLights
         int areas = 0, profiled = 0;
         foreach (var s in Lights.Sources(q))
         {
-            if (!s.Spec.On || s.Spec.Lumens <= 0 || !carried.Contains(s.ElementId)) continue;
+            // A light placed for rendering has no body to carry: it goes with what the scene carries.
+            if (!s.Spec.On || s.Spec.Lumens <= 0 || !carried.Contains(s.ElementId) && m.Get(s.ElementId)?.Class != RenderLights.Class) continue;
             var profile = s.Spec.Profile is { Length: > 0 } key ? Lights.Profile(m, key) : null;
             var light = Convert(s, profile, origin);
             if (s.Spec.Kind == "area" && profile == null) areas++;
@@ -94,6 +95,8 @@ public static class MeshLights
         MeshLight Make(string kind, double cd, double inner = 0, double outer = 0) =>
             new(s.ElementId, kind, cd, (r, g, b), at, s.Aim, s.Across, inner, outer, spec.Kind, profile?.Key);
         var lm = spec.Lumens;
+        // A material shining from its whole surface: its lumens every way from its middle, as a point (glTF has no glowing light).
+        if (spec.Surface) return Make("point", PointCandela(lm));
         if (profile != null)
         {
             if (spec.Kind == "spot" || profile.FieldAngle is > 0 and < 180)

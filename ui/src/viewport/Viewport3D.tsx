@@ -57,7 +57,7 @@ import { useDiagramSettings } from './diagramProject';
 import { memoryRatio, useGraphicsMemory } from './graphicsMemory';
 import { detailedVegetation, nightOf, Realism, skyLightShare, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { skySettingsOf } from './skyScene';
-import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
+import { buildTraceScene, exposureFactor, resolutionOf, surfaceGlow, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
 import type { Shot } from './cameraPath';
 import { fitSize, planTiles, stitch, TILE_MARGIN, TILE_SIDE, to16, viewOffsetOf } from './stillTiles';
@@ -65,7 +65,7 @@ import { stillFileName } from './renderQueue';
 import type { PathTraceView, TraceLook, TraceSky } from './pathTraceView';
 import { finished, progressOf, readout, setRenderSettings, setRendering, toggleRendering, useRenderApi, useRenderMode, useRenderSettings, type StillJob, type StillResult } from './renderMode';
 import { projectTitle, saveFile } from '../engine/files';
-import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
+import { fixtureGlow, kelvinRgb, LightRig, liveSources, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
 import { cacheUniformArrays } from './uniformArrays';
 import { cameraOnlyRefit, cascadedSun, fitKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
@@ -202,7 +202,21 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 }
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
+/**
+ * A part's faces in its material (addSurfaceIn), each mesh's material told the material's id (`userData.materialId`), so the path
+ * tracer finds the faces of a material that shines from its whole surface (pathTrace.ts surfaceGlow, forum topic 660).
+ */
 function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false, uv?: Float32Array | null) {
+  const before = group.children.length;
+  addSurfaceIn(group, nodeId, positions, normals, indices, color, material, grain, shared, uv);
+  if (!material) return;
+  for (let i = before; i < group.children.length; i++) {
+    const m = (group.children[i] as THREE.Mesh).material;
+    if (m && !Array.isArray(m)) m.userData.materialId = material;
+  }
+}
+
+function addSurfaceIn(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false, uv?: Float32Array | null) {
   // A copy's geometries (decision 2407) are its mesh's, made once and shared by every copy (copies3d.ts); an element's own, its own.
   const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}${uv ? '|uv' : ''}`, make) : make());
   const nodes = useSession.getState().nodes;
@@ -1104,7 +1118,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         if (n !== lightsAsked) return;
         glowFixtures(false);
         lightSources = list;
-        rig.setProfile(useRenderProfile.getState().profile, list, lightProfiles);
+        rig.setProfile(useRenderProfile.getState().profile, liveSources(list), lightProfiles);
         rig.markDirty();
         probes.stale();
         roomLight.stale();
@@ -1703,7 +1717,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (!rig.active) return;
       const shown = lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false);
       for (const x of shown) items.current.get(x.id)?.object.traverse((o) => { if (o.castShadow) o.castShadow = false; });
-      const c = rig.update(shown, lightProfiles, [cam.position.x, cam.position.y, cam.position.z], [controls.target.x, controls.target.y, controls.target.z]);
+      const c = rig.update(liveSources(shown), lightProfiles, [cam.position.x, cam.position.y, cam.position.z], [controls.target.x, controls.target.y, controls.target.z]);
       if (c.shadowed > 0) shadowsStale = true;
       roomLight.boxes(rig.pooled());
       const b = useLightBudget.getState();
@@ -1739,6 +1753,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         instances: [...layer.traceInstances(useLooks.getState().looks), ...veg.traceInstances()],
         planes: renderer.clippingPlanes,
         lights: lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false),
+        // The materials shining from their whole surface (forum topic 660): their faces emit.
+        glow: surfaceGlow(lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false)),
         profiles: lightProfiles,
         ground: terrain ? null : spec.ground ? { z: 0, material: meadow } : { z: elevationRef.current, material: plainGround },
       };

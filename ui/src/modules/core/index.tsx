@@ -69,6 +69,7 @@ import { XrefSection } from './XrefSection';
 import { LayerSection } from './LayerSection';
 import { filedClass } from './classLayersModel';
 import { isLightish, LightSection } from './LightSection';
+import { aimLight, placeAreaLight, placePointLight, placeSpotLight } from './placeLight';
 import { ArrayCrumb, ArraySection, arrayOf } from './ArraySection';
 import { arrayScopeParts, sourceEdit } from '../../platform/arrays';
 import { arrayGrips } from './arrayGrips';
@@ -475,7 +476,8 @@ const core: LapinModule = {
     id: 'render', label: 'Render', order: 85,
     groups: [
       { label: 'Camera', tools: [cameraTool, saveView3dTool] },
-      { label: 'Lighting', tools: [sunTool] },
+      // Lights for rendering, apart from MEP (forum topic 660, decisions 5063-5066, 5068): a point, a spot aimed at a point, a panel; aimed again.
+      { label: 'Lighting', tools: [sunTool, splitTool('render.placeLight', [placePointLight, placeSpotLight, placeAreaLight, aimLight])] },
       { label: 'Materials', tools: [materialsTool] },
       { label: 'Render', tools: [renderTool, renderSettingsTool, renderMovieTool, renderQueueTool, displayQualityTool] },
       { label: 'Send', shown: () => !engineInBrowser, tools: [sendToRendererTool, sendToBlenderTool] },

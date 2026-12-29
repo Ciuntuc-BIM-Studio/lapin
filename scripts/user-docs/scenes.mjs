@@ -18506,6 +18506,41 @@ export const scenes = [
       await fov.click(); await fov.fill('60'); await fov.press('Enter');
       await t.wait(600);
       t.expect((await t.nodes()).find((n) => n.id === camera.id)?.props.camera?.fov === 60, 'the field of view is kept with the camera');
+    // Lights placed for rendering (forum topic 660, decisions 5063-5066): a room at night with no fixture at all, lit by a spot
+    // placed with light.place and aimed at a coffee table, and a point light in the far corner; the realistic view. The spot is
+    // checked to carry its aim (rotation and tilt) and to be counted by the view's lights.
+    id: 'light-placed',
+    touches: ['architecture', 'furniture'],
+    async run(t) {
+      await t.fresh();
+      const storeyId = await t.storey();
+      const room = [[0, 0], [5, 0], [5, 4], [0, 4]];
+      const walls = [];
+      for (let i = 0; i < 4; i++) walls.push((await t.cmd('architecture.addWall', { storeyId, x1: room[i][0], y1: room[i][1], x2: room[(i + 1) % 4][0], y2: room[(i + 1) % 4][1] })).id);
+      await t.cmd('architecture.addSlab', { storeyId, points: room });
+      const storeys = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => (a.props.elevation ?? 0) - (b.props.elevation ?? 0));
+      const above = storeys.find((s) => (s.props.elevation ?? 0) > 0.5);
+      if (above) await t.cmd('architecture.addSlab', { storeyId: above.id, points: room });
+      await t.cmd('furniture.place', { storeyId, kind: 'coffeeTable', x: 3.8, y: 3.0, against: false });
+      const spot = (await t.cmd('light.place', { storeyId, kind: 'spot', at: [2.4, 1.8], z: 2.4, aimAt: [3.8, 3.0, 0.4], lumens: 900, kelvin: 3000, beam: 25, field: 45 })).id;
+      await t.cmd('light.place', { storeyId, kind: 'point', at: [2.0, 3.6], z: 2.2, lumens: 300, kelvin: 2700 });
+      const placed = (await t.nodes()).find((n) => n.id === spot);
+      t.expect(placed?.type === 'LapinLight' && Math.abs((placed.props.tilt ?? 0) - 45) < 15, `the spot is aimed down at the table (${JSON.stringify(placed?.props)})`);
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const look = () => t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.69, pitch: -0.2, distance: 4.4, target: { x: 3.6, y: 2.9, z: 0.8 } }, false));
+      try {
+        await t.ui({ view: '3d', keyPlan: false });
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-10-15', hour: 22 }));
+        await profile('realistic');
+        await look();
+        await t.wait(3500);
+        const lights = await t.page.evaluate(async () => (await import('/src/viewport/lights3d.ts')).useLightBudget.getState());
+        t.expect(lights.total === 2, `the two placed lights light the room (${JSON.stringify(lights)})`);
+        await t.shot('light-placed', { of: '[data-testid=view3d]', pad: 0 });
+      } finally {
+        await profile('drawing');
+      }
     },
   },
   {

@@ -377,6 +377,16 @@ On a fixture with a type the data are the type's, so every fixture of the type l
 
 ![A light's Light section](shots/light-properties.webp)
 
+#### Lights placed for rendering
+
+A light does not need a fixture. View → **Render** → **Place light** has a **Point light** (one click: it lights every way), a **Spot light** (click where it is, then the point it lights; in 3D the second click takes the height of what you click on) and an **Area light** (a 0.6 × 0.6 m panel facing down, one click). The bar sets their **Height**, **Luminous flux** and **Colour temperature** before you click. **Aim light** points one already placed: pick it, then the point it is to light. Such a light is not an MEP element and not exported to IFC: plans draw it as a symbol (a circle with a cross, a circle with its aim, or the panel's outline), in the **Lights for rendering** category of Visibility/Graphics, the 3D view as a few lines, and the live view, renders and GLB exports use it like any fixture. Its **Light** section has the same fields, with its **Rotation** and **Tilt below the horizontal** (90°: straight down) in the properties; it moves, turns and is copied as any element.
+
+![A spot light placed for rendering, aimed at a table](shots/light-placed.webp)
+
+**A glowing part.** To make only the bulb of an imported lamp shine, give that part a material that **Lights**: set **Selection level** to **Part** (or click the lamp in 3D and press <kbd>Alt</kbd>+<kbd>↓</kbd>), and choose the material in the part's **Material** field (**Its own** puts it back). The rest of the lamp keeps its material, and only that lamp changes, even when others share its body. In Manage → **Materials**, **Shines** says how a material that lights gives off its light: **Down** and **Up** (the default, from a point of the part), **Sideways** (along the element's rotation), **Along its face** (the way the part's faces look, for a flat panel), or **From its whole surface**: the lumens are spread over the part's faces, so a render shows the bulb itself as the light, and the live view lights from its middle. A small bulb lit from its whole surface takes a render longer to clear of grain than a point.
+
+**EULUMDAT.** The button beside **Distribution** also reads a maker's **EULUMDAT** file (`.ldt`, the European format): its intensities, all four symmetries, its lumens and its colour temperature, which it sets.
+
 Set an hour after sunset in View → **Sun and shadows** and the view shows the night: the sky turns dark blue with its stars, the sun goes out and the exposure opens, so the rooms are lit by their lamps. By day the same lamps are faint beside the daylight, as they are.
 
 ![A living room at night, lit by two ceiling lights, a pendant and a spot on the far corner](shots/lights-night.webp)

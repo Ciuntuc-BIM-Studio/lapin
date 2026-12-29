@@ -87,6 +87,8 @@ public sealed class CoreModule : ILapinModule
         ProjectFonts.Register(r);
         // Light fixtures, lamps and glowing materials as lights (docs/plan-render.md, S2).
         Lighting.Lights.Register(r);
+        // A material on one part of an element (forum topic 660): a lamp's bulb that lights, laid over its built parts.
+        PartMaterials.Register(r);
         Views.Register(r);
         // Tag by Category (decision 1189): the modules' taggers, one call.
         TagByCategory.Register(r);

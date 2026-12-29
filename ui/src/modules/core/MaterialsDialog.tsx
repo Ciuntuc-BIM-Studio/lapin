@@ -80,7 +80,7 @@ export function MaterialsDialog() {
   const nodes = useSession((s) => s.nodes);
   const error = useSession((s) => s.error);
   // A material's light data (docs/plan-render.md, S2), read from the session so the tick follows an undo.
-  const matLight = (id: string) => nodes.get(id)?.props.light as { lumens?: number } | undefined;
+  const matLight = (id: string) => nodes.get(id)?.props.light as { lumens?: number; emit?: string; aim?: string } | undefined;
   const [list, setList] = useState<Material[]>([]);
   const [hatches, setHatches] = useState<Hatch[]>([]);
   const [selected, setSelected] = useState<string | null>(takeMaterialBack);
@@ -336,6 +336,16 @@ export function MaterialsDialog() {
                   onChange={(e) => void execute('light.set', e.target.checked ? { ids: [m.id], kind: 'area', lumens: 1000, kelvin: 3500, at: 'centre' } : { ids: [m.id], clear: true })} /> Lights</label>
                 {!!matLight(m.id) && <label className="small">lm <input className="num" key={`${m.id}l${String(matLight(m.id)?.lumens)}`} defaultValue={matLight(m.id)?.lumens ?? 1000}
                   onBlur={(e) => commitDecimalField(e.target, matLight(m.id)?.lumens ?? 1000, { min: 0, max: 1e6 }, (v) => void execute('light.set', { ids: [m.id], lumens: v }))} /></label>}
+                {/* How it shines (forum topic 660): from one point aimed as before, or from the whole surface of the parts made of it. */}
+                {!!matLight(m.id) && <label className="small" title="From its whole surface: the parts made of it give their light from every face (a bulb, a light cove); the others shine from one point, aimed">Shines <select data-field="material-light-emit"
+                  value={matLight(m.id)?.emit === 'surface' ? 'surface' : matLight(m.id)?.aim ?? 'down'}
+                  onChange={(e) => void execute('light.set', e.target.value === 'surface' ? { ids: [m.id], emit: 'surface' } : { ids: [m.id], emit: 'aim', aim: e.target.value })}>
+                  <option value="down">Down</option>
+                  <option value="up">Up</option>
+                  <option value="side">Sideways</option>
+                  <option value="normal">Along its face</option>
+                  <option value="surface">From its whole surface</option>
+                </select></label>}
               </>}
             </div>
             <p className="muted small">What is not set comes from the name: glass is clear, a metal metallic, a tile glossy. The 3D exports name each material as here, with these values.</p>
