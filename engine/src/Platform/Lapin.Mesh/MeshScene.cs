@@ -222,6 +222,18 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     public IReadOnlyList<string>? SkippedIds { get; init; }
 
     /// <summary>The session's visible elements as a scene.</summary>
+    /// <summary>
+    /// Where an export's origin is in the model (internal: 0; base: the base point; survey: the survey point) and what its root
+    /// adds back to reach real coordinates; a survey asked of a project without its coordinates falls back to the base point.
+    /// </summary>
+    public static ((double X, double Y, double Z) At, (double X, double Y, double Z) Root, bool NoSurvey) OriginOf(IModelView m, string origin)
+    {
+        var basePoint = Location.Base(m);
+        var at = origin == "internal" ? (0.0, 0.0, 0.0) : (basePoint.At.X, basePoint.At.Y, basePoint.Elevation);
+        if (origin != "survey") return (at, (0, 0, 0), false);
+        return Location.Survey(m) is { Easting: { } e, Northing: { } n } survey ? ((survey.At.X, survey.At.Y, 0), (e, n, survey.Elevation), false) : (at, (0, 0, 0), true);
+    }
+
     public static MeshScene Build(Session session, MeshExportOptions o) => Build(session.Reader, o);
 
     /// <summary>
@@ -252,18 +264,8 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var only = reach?.Values.SelectMany(r => r.Ids).ToHashSet();
 
         // Where the export's origin is in the model, and what the root adds back to reach real coordinates.
-        var basePoint = Location.Base(m);
-        var (ox, oy, oz) = o.Origin == "internal" ? (0.0, 0.0, 0.0) : (basePoint.At.X, basePoint.At.Y, basePoint.Elevation);
-        var root = (0.0, 0.0, 0.0);
-        if (o.Origin == "survey")
-        {
-            if (Location.Survey(m) is { Easting: { } e, Northing: { } n } survey)
-            {
-                (ox, oy, oz) = (survey.At.X, survey.At.Y, 0);
-                root = (e, n, survey.Elevation);
-            }
-            else notes.Add("The project has no survey point with its coordinates: the export is from the base point.");
-        }
+        var ((ox, oy, oz), root, noSurvey) = OriginOf(m, o.Origin);
+        if (noSurvey) notes.Add("The project has no survey point with its coordinates: the export is from the base point.");
 
         var materials = new List<MeshMaterial>();
         var materialIndex = new Dictionary<string, int>();

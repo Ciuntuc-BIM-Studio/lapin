@@ -26,6 +26,7 @@ public sealed partial class EngineDispatcher
     (object? Result, Diff? Diff) ExportMesh(JsonObject p, Func<ArraySegment<byte>, string, JsonObject> deliver)
     {
         var options = Lapin.Mesh.MeshExportOptions.From(p, session.Catalog);
+        if ((string?)p["link"] is { } linkId) return ExportLinkMesh(linkId, options, p, deliver);
         // The kinds and storeys chosen (the export survey's), and what lies outside a section box (Fragments, BOS: whole elements, as IFC; report #222), left out as the hidden are.
         if (p["kinds"] is JsonArray || p["storeys"] is JsonArray || p["sectionBox"] is JsonObject)
         {
@@ -42,6 +43,31 @@ public sealed partial class EngineDispatcher
         var name = $"{(session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project")}.{result.Extension ?? options.Extension}";
         var delivered = deliver(bytes, name);
         foreach (var (k, v) in result.ToJson()) delivered[k] = v?.DeepClone();
+        return (delivered, null);
+    }
+
+    /// <summary>
+    /// A separate link's 3D (decision 4907): the source exported whole, placed as the link stands and from the host export's
+    /// origin, its ids behind the link's (<see cref="Lapin.Mesh.LinkedMesh"/>), so a presenter loads a federated model a model at a time.
+    /// A view, ids, cut planes, cameras and the sun are the host's: none is asked of the source; of the hidden, only the link's keys.
+    /// </summary>
+    (object? Result, Diff? Diff) ExportLinkMesh(string linkId, Lapin.Mesh.MeshExportOptions options, JsonObject p, Func<ArraySegment<byte>, string, JsonObject> deliver)
+    {
+        var link = session.Model.Get(linkId) is { Class: Links.Class } l ? l : throw new CommandException($"„{linkId}” is not a link.");
+        if (!LinkedModels.IsSeparate(link)) throw new CommandException($"„{link.Name}” is part of the project: its elements come with the project's own export.");
+        var src = LinkedModels.Of(link, session.Path) ?? throw new CommandException($"„{link.Name}”'s project cannot be found.");
+        var (hostOrigin, hostRoot, _) = Lapin.Mesh.MeshScene.OriginOf(session.Model, options.Origin);
+        var at = LinkedModels.Placement.Of(link);
+        // What the host hides of the link (a 4D day's elements not yet standing, by their keys) hidden in the source by its own ids.
+        var prefix = link.Id + "#";
+        var hidden = options.Hidden?.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).Select(k => k[prefix.Length..]).ToHashSet();
+        var own = options with { Origin = "internal", ViewId = null, Hidden = hidden is { Count: > 0 } ? hidden : null, Ids = null, Planes = null, Cameras = false, Sun = false };
+        if (p["realistic"] is JsonValue rv && rv.TryGetValue<bool>(out var realistic) && realistic && _render is Lapin.Mesh.RenderLinkWriter writer)
+            own = own with { Realistic = writer.Look.For(src.Session.Query, (string?)p["plants"] != "simple") };
+        var (bytes, result) = Lapin.Mesh.MeshExport.Write(src.Session, own, scene => Lapin.Mesh.LinkedMesh.Place(scene, at, hostOrigin, hostRoot, link.Id, link.Name));
+        var delivered = deliver(bytes, $"{Path.GetFileNameWithoutExtension(src.File)}.{result.Extension ?? options.Extension}");
+        foreach (var (k, v) in result.ToJson()) delivered[k] = v?.DeepClone();
+        delivered["link"] = link.Id;
         return (delivered, null);
     }
 
