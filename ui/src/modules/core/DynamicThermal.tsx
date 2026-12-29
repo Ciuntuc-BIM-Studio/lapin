@@ -16,7 +16,7 @@ export function DynamicThermal({ d }: { d: ThermalDynamics }) {
             ? <dd className="num" data-testid="thermal-yie">{fmtYie(d.yie)} <span className="muted small">W/m²K</span></dd>
             : <dd data-testid="thermal-dynamic-incomplete">Incomplete</dd>}
         </span>
-        {d.decrement != null && <span className="qrow"><dt>Decrement factor f</dt><dd className="num" data-testid="thermal-decrement">{d.decrement.toFixed(3)}</dd></span>}
+        {d.decrement != null && <span className="qrow"><dt>Decrement factor f</dt><dd className="num" data-testid="thermal-decrement">{fmtYie(d.decrement)}</dd></span>}
         {d.timeShift != null && <span className="qrow"><dt>Time shift</dt><dd className="num" data-testid="thermal-shift">{fmtShift(d.timeShift)}</dd></span>}
         {d.kappa1 != null && <span className="qrow"><dt>Areal heat capacity κ1 (inside)</dt><dd className="num" data-testid="thermal-kappa1">{d.kappa1.toFixed(1)} <span className="muted small">kJ/m²K</span></dd></span>}
         {d.kappa2 != null && <span className="qrow"><dt>Areal heat capacity κ2 (outside)</dt><dd className="num" data-testid="thermal-kappa2">{d.kappa2.toFixed(1)} <span className="muted small">kJ/m²K</span></dd></span>}

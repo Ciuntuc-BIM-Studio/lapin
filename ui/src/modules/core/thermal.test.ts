@@ -110,6 +110,8 @@ describe('the dynamic characteristics (issue #290)', () => {
     expect(fmtYie(0.02628)).toBe('0.026');
     expect(fmtYie(0.00049)).toBe('< 0.001');
     expect(fmtYie(0.0005)).toBe('0.001');
+    expect(fmtYie(0.000004914)).toBe('< 0.001');
+    expect(fmtYie(0)).toBe('< 0.001');
   });
   it('sends the user to the material\'s data for ρ, c and λ, not for studs', () => {
     expect(['Brick (ρ)', 'Brick (c)', 'Brick (λ)'].every(isMaterialData)).toBe(true);

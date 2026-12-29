@@ -35,8 +35,8 @@ export interface ThermalDynamics {
   complete: boolean; missing: string[]; massMissing: string[]; asResistance: string[];
 }
 
-/** |Yie| to three decimals; one under 0.001 is not shown as 0. */
-export const fmtYie = (y: number) => (y > 0 && y < 0.0005 ? '< 0.001' : y.toFixed(3));
+/** |Yie| or f to three decimals; one that would read 0.000 is shown as under 0.001 (something always comes through). */
+export const fmtYie = (y: number) => (y < 0.0005 ? '< 0.001' : y.toFixed(3));
 /** A time shift as hours and minutes (12.22 h: "12 h 13 min"). */
 export function fmtShift(h: number): string {
   const min = Math.round(h * 60);
